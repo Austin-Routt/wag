@@ -705,6 +705,25 @@ member in a family without a generic (`generate.go`, its comment says so), and t
 check's N6). plan.md said that one `walton.yml` scheme has no compendium entry; ten have none, nine of
 them written for WAG, and it says so now (N9).
 
+Added 2026-11-28, before their tests and the code, from the independent check of proposal version 4 and
+batch N (the workspace's verify/rule-family/proposal/review-v4/REVIEW-v4.md, W2, W3 and N4, each checked
+against the code before it was acted on). Go's proposal check reads `links.json` as R2 did before batch N:
+`questionTargets` (proposal.go) takes a link's formulas as written, where the catalogue's generator reads
+them through the cleaning's edits (`generate.go`), so it would hold a correct answer at
+`popular_practice(A)` to the misspelt `popular_practise(A)` (no proposal touches the six such questions
+today). Batch N's reading of `changes.json` matches `sources.go` line by line, but no test pinned its
+eight-step loop, its compaction of a formula or its trimming of a list item. And `validate.py` reads
+`changes.json` while the gold does not pin it, though R16's contract is that a gold pins every input the
+check reads: dropping one of the cleaning's edits changes R2's verdict, and R16 says nothing. None of
+these changes a figure of the batch.
+
+| Case | Setup | Expected |
+|---|---|---|
+| MG6 | The proposal check (`questionTargets`, `checkAnswer`) on an example answering `5/CQ1` of `popular_practice` at `walton.yml`'s formula `popular_practice(A)`, and on one at the misspelt `popular_practise(A)` | The first taken, the second refused: the check reads a link's formulas through the cleaning's edits of its scheme, as the generator does (before: the reverse, "answer_to: popular_practice(A) is not what 5/CQ1 targets in popular_practice (popular_practise(A))") |
+| MG7 | `validate.py` on MG1's gold, in a copy of its inputs whose `changes.json` takes `popular_practise(A)` to `popular_practice(A)` in two steps, through an intermediate formula written with spaces inside | Accepted, as MG1: R2 follows the edits to their end (up to eight steps), each step's formula compared without spaces, as `edited` and `compact` read it |
+| MG8 | As MG7 with the edit in one step, its before and after written with Go's whitespace around the list item (a tab before the dash, two spaces after it, a no-break space at the end) and spaces inside the before-formula; and apart, the before-item ending in U+001C | The first accepted: the item is trimmed of Go's whitespace and compared without spaces, as `listItem` and `compact` read it. The second refused, R2 seeing no question at `popular_practice(…)` as before batch N: Go does not trim U+001C, so the edit does not match there either |
+| MG9 | A gold pins `changes.json` beside the other inputs `validate.py` reads (R16); a copy of the inputs in which `changes.json` alone differs | R16 refuses the gold until it is re-pinned. To be applied after the EthiX safeguard's list is frozen: its commit re-pins `gold.json`, which the owner's verdicts of exchange 3 are tied to until they are imported, and the protocol's step 1 leaves no other change between its start and the freeze. Neither Go nor the EthiX adapter reads the pin (the adapter checks the pins of the files a build reads) |
+
 Added 2026-11-28, before their tests and the code, from the independent check of batch M (the
 workspace's verify/x3-fixes/review-m/REVIEW-m.md: one error, three warnings, six notes, each checked
 against the code before it was acted on). None is to change a figure of the batch.
