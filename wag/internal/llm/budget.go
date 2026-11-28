@@ -282,7 +282,7 @@ func (b *Budget) Reserve(p Profile, req Request) (Spent, error) {
 // input count, a total less a complete output is the input. inKnown says
 // whether the split between input and output is the provider's.
 func reportedUsage(p Profile, req Request, u Usage, in, out int) (int, int, bool, error) {
-	for _, count := range []*int{u.InputTokens, u.OutputTokens, u.ReasoningTokens, u.CachedTokens, u.TotalTokens} {
+	for _, count := range []*int{u.InputTokens, u.OutputTokens, u.ReasoningTokens, u.CachedTokens, u.CacheWriteTokens, u.TotalTokens} {
 		if count != nil && *count < 0 {
 			return 0, 0, false, fmt.Errorf("negative usage count")
 		}

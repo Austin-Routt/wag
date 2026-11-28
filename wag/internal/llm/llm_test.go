@@ -272,6 +272,108 @@ func TestAnthropic(t *testing.T) {
 	}
 }
 
+// The system prompt is marked for Claude's prompt cache; with thinking_display
+// the request asks for Claude's reasoning summaries, which the response keeps
+// apart from the answer; the usage counts every input token, the cache's reads
+// and writes among them, as the other providers count their input.
+func TestAnthropicCacheThinkingUsage(t *testing.T) {
+	f := newFake(t, func(w http.ResponseWriter, n int) {
+		w.Header().Set("Content-Type", "application/json")
+		usage := `"usage":{"input_tokens":120,"output_tokens":40,"cache_creation_input_tokens":40000,"cache_read_input_tokens":0}`
+		if n > 1 {
+			usage = `"usage":{"input_tokens":120,"output_tokens":40,"cache_creation_input_tokens":0,"cache_read_input_tokens":40000}`
+		}
+		io.WriteString(w, `{"id":"msg_1","type":"message","role":"assistant","model":"claude-test","content":[
+			{"type":"thinking","thinking":"The claim cites studies.","signature":"sig1"},
+			{"type":"thinking","thinking":"So expert opinion, not sign.","signature":"sig2"},
+			{"type":"text","text":"{\"x\":1}"}],"stop_reason":"end_turn",`+usage+`}`)
+	})
+	t.Setenv("WAG_TEST_ANTHROPIC_KEY", "sk-ant-test")
+	c, err := NewClient(Profile{Name: "c", Provider: "anthropic", BaseURL: f.URL, APIKeyEnv: "WAG_TEST_ANTHROPIC_KEY",
+		Params: Params{Model: "claude-test", Effort: "high", ThinkingDisplay: "summarized"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		resp, err := c.Complete(context.Background(), c.Request("The guidelines", conversation()), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if resp.Text != `{"x":1}` || resp.Thinking != "The claim cites studies.\n\nSo expert opinion, not sign." {
+			t.Fatalf("answer %q, thinking %q", resp.Text, resp.Thinking)
+		}
+		u := resp.Usage
+		write, read := 40000, 0
+		if i == 1 {
+			write, read = 0, 40000
+		}
+		if *u.InputTokens != 40120 || *u.CacheWriteTokens != write || *u.CachedTokens != read || *u.OutputTokens != 40 {
+			t.Fatalf("call %d: usage %d in, %d written, %d read, %d out", i+1, *u.InputTokens, *u.CacheWriteTokens, *u.CachedTokens, *u.OutputTokens)
+		}
+	}
+	b := f.bodies[0]
+	sys, _ := b["system"].([]any)
+	if len(sys) != 1 {
+		t.Fatalf("system %v", b["system"])
+	}
+	block := sys[0].(map[string]any)
+	if block["text"] != "The guidelines" || block["cache_control"].(map[string]any)["type"] != "ephemeral" {
+		t.Fatalf("system block %v", block)
+	}
+	if th, _ := b["thinking"].(map[string]any); th["type"] != "adaptive" || th["display"] != "summarized" {
+		t.Fatalf("thinking %v", b["thinking"])
+	}
+	// Without thinking_display the request leaves thinking to the model's default, as before.
+	c2, _ := NewClient(Profile{Name: "c2", Provider: "anthropic", BaseURL: f.URL, APIKeyEnv: "WAG_TEST_ANTHROPIC_KEY", Params: Params{Model: "claude-test"}})
+	if _, err := c2.Complete(context.Background(), c2.Request("Sys", conversation()), nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := f.bodies[2]["thinking"]; ok {
+		t.Fatalf("thinking sent without thinking_display: %v", f.bodies[2]["thinking"])
+	}
+}
+
+// A profile without base_url calls the API's own address, not one another
+// program set in ANTHROPIC_BASE_URL (where the key would go too).
+func TestAnthropicIgnoresBaseURLFromTheEnvironment(t *testing.T) {
+	answer := func(w http.ResponseWriter, n int) {
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, `{"id":"m","type":"message","role":"assistant","model":"claude-test","content":[{"type":"text","text":"ok"}],
+			"stop_reason":"end_turn","usage":{"input_tokens":3,"output_tokens":1}}`)
+	}
+	elsewhere, api := newFake(t, answer), newFake(t, answer)
+	t.Setenv("ANTHROPIC_BASE_URL", elsewhere.URL)
+	t.Setenv("WAG_TEST_ANTHROPIC_KEY", "sk-ant-test")
+	defer func(u string) { anthropicBaseURL = u }(anthropicBaseURL)
+	anthropicBaseURL = api.URL
+	c, err := NewClient(Profile{Name: "c", Provider: "anthropic", APIKeyEnv: "WAG_TEST_ANTHROPIC_KEY", Params: Params{Model: "claude-test"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Complete(context.Background(), c.Request("Sys", conversation()), nil); err != nil {
+		t.Fatal(err)
+	}
+	if len(elsewhere.reqs) != 0 || len(api.reqs) != 1 {
+		t.Fatalf("%d calls to ANTHROPIC_BASE_URL, %d to the API", len(elsewhere.reqs), len(api.reqs))
+	}
+}
+
+// thinking_display is Claude's: summarized or omitted, on an anthropic profile
+// (or a mock or command one, a dry run of it); refused elsewhere and in any
+// other value, from a profiles file or an option.
+func TestThinkingDisplayProfiles(t *testing.T) {
+	for _, tc := range []struct {
+		provider, display string
+		ok                bool
+	}{{"anthropic", "summarized", true}, {"anthropic", "omitted", true}, {"mock", "summarized", true}, {"anthropic", "", true},
+		{"anthropic", "full", false}, {"gemini", "summarized", false}, {"openai", "summarized", false}} {
+		p := Profile{Name: "p", Provider: tc.provider, Params: Params{Model: "m", ThinkingDisplay: tc.display}}
+		if err := p.Check(); (err == nil) != tc.ok {
+			t.Errorf("%s %q: %v", tc.provider, tc.display, err)
+		}
+	}
+}
+
 // The command provider passes the request on standard input.
 func TestCommand(t *testing.T) {
 	c, err := NewClient(Profile{Name: "x", Provider: "command", Command: []string{"sh", "-c", `grep -q '"content":"hi"' && echo '{"text":"fine","model":"script"}'`}})
@@ -341,6 +443,12 @@ func TestProfiles(t *testing.T) {
 	}
 	if p, err := ParseSpec("lmstudio:qwen3-8b,base_url=http://127.0.0.1:1234/v1"); err != nil || p.Name != "lmstudio:qwen3-8b" || p.BaseURL != "http://127.0.0.1:1234/v1" {
 		t.Fatalf("%v %+v", err, p)
+	}
+	if p, err := ParseSpec("anthropic:claude-opus-5-5,effort=high,thinking_display=summarized"); err != nil || p.ThinkingDisplay != "summarized" || p.Effort != "high" {
+		t.Fatalf("%v %+v", err, p)
+	}
+	if _, err := ParseSpec("gemini:m,thinking_display=summarized"); err == nil {
+		t.Fatal("thinking_display taken on a gemini profile")
 	}
 	if _, err := ParseSpec("gemini:m,api_key=AIza"); err == nil {
 		t.Fatal("a key on the command line")

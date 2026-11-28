@@ -47,6 +47,12 @@ type Params struct {
 	// ThinkingBudget is Gemini 2.5's thinking budget in tokens (0 turns
 	// thinking off where the model allows it, -1 lets the model decide).
 	ThinkingBudget *int `json:"thinking_budget,omitempty"`
+	// ThinkingDisplay is how Claude returns its reasoning (provider
+	// anthropic): "summarized" returns a summary of it, kept in
+	// Response.Thinking and so in the call's record; "omitted" returns none;
+	// "" leaves the model's default (none, on the current models). Claude
+	// reasons, and is billed for it, the same either way.
+	ThinkingDisplay string `json:"thinking_display,omitempty"`
 	// Output is "text" (the default), "json" (the provider's JSON mode) or
 	// "schema" (JSON constrained to Schema, where the provider supports it).
 	Output string `json:"output,omitempty"`
@@ -72,8 +78,11 @@ type Usage struct {
 	InputTokens     *int `json:"input_tokens,omitempty"`
 	OutputTokens    *int `json:"output_tokens,omitempty"`    // the answer's tokens
 	ReasoningTokens *int `json:"reasoning_tokens,omitempty"` // tokens spent reasoning, when reported apart
-	CachedTokens    *int `json:"cached_tokens,omitempty"`    // input tokens served from a cache
-	TotalTokens     *int `json:"total_tokens,omitempty"`
+	CachedTokens    *int `json:"cached_tokens,omitempty"`    // input tokens served from a cache (in InputTokens)
+	// CacheWriteTokens are input tokens written to the provider's cache (in
+	// InputTokens): Claude bills them at 1.25 times its input rate.
+	CacheWriteTokens *int `json:"cache_write_tokens,omitempty"`
+	TotalTokens      *int `json:"total_tokens,omitempty"`
 }
 
 // Response is what the model answered.
@@ -81,7 +90,12 @@ type Response struct {
 	// Text is the answer: the text parts of the reply, without a reasoning
 	// block that some engines put before it (<think>…</think>), which is not
 	// kept.
-	Text         string `json:"text"`
+	Text string `json:"text"`
+	// Thinking is the model's reasoning as the provider returns it, apart
+	// from the answer: Claude's thinking summaries (thinking_display
+	// "summarized"). It is recorded with the call and never read as the
+	// answer.
+	Thinking     string `json:"thinking,omitempty"`
 	FinishReason string `json:"finish_reason,omitempty"` // in the provider's words: STOP, end_turn, stop, MAX_TOKENS…
 	Model        string `json:"model,omitempty"`         // the model (version) that served the request, when reported
 	ResponseID   string `json:"response_id,omitempty"`

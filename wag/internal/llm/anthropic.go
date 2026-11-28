@@ -14,10 +14,21 @@ import (
 // Anthropic calls the Claude API through Anthropic's SDK (Messages). A
 // declined request is served again by a model the API picks for the
 // refusal's category (server-side fallback), instead of failing; the
-// response's model says which served it.
+// response's model says which served it. The system prompt is marked for
+// Anthropic's prompt cache, so that a call within five minutes of the last
+// one reads it at a twentieth of the input rate instead of paying for it
+// again (an annotation run sends the same guidelines and scheme collection
+// with every claim).
 type Anthropic struct {
 	client anthropic.Client
 }
+
+// anthropicBaseURL is the API's address unless a profile names another
+// (base_url). The SDK would otherwise take ANTHROPIC_BASE_URL from the
+// environment, where another program (Claude Code, a proxy) may have set
+// it: the calls, and the key, would go there while the run records no
+// endpoint.
+var anthropicBaseURL = "https://api.anthropic.com"
 
 func newAnthropic(p Profile) (*Anthropic, error) {
 	// The SDK retries on its own by default; WAG retries (Client), so that
@@ -32,6 +43,8 @@ func newAnthropic(p Profile) (*Anthropic, error) {
 	}
 	if p.BaseURL != "" {
 		opts = append(opts, option.WithBaseURL(p.BaseURL))
+	} else {
+		opts = append(opts, option.WithBaseURL(anthropicBaseURL))
 	}
 	return &Anthropic{client: anthropic.NewClient(opts...)}, nil
 }
@@ -59,7 +72,15 @@ func (a *Anthropic) Complete(ctx context.Context, req Request) (*Response, error
 		Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaServerSideFallback2026_07_01},
 	}
 	if req.System != "" {
-		params.System = []anthropic.BetaTextBlockParam{{Text: req.System}}
+		params.System = []anthropic.BetaTextBlockParam{{Text: req.System, CacheControl: anthropic.NewBetaCacheControlEphemeralParam()}}
+	}
+	switch req.ThinkingDisplay {
+	case "":
+	case "summarized", "omitted":
+		params.Thinking = anthropic.BetaThinkingConfigParamUnion{OfAdaptive: &anthropic.BetaThinkingConfigAdaptiveParam{
+			Display: anthropic.BetaThinkingConfigAdaptiveDisplay(req.ThinkingDisplay)}}
+	default:
+		return nil, &Error{Provider: "anthropic", Kind: KindInvalid, Message: "thinking_display is summarized or omitted, not " + req.ThinkingDisplay}
 	}
 	if req.MaxOutputTokens > 0 {
 		params.MaxTokens = int64(req.MaxOutputTokens)
@@ -90,9 +111,12 @@ func (a *Anthropic) Complete(ctx context.Context, req Request) (*Response, error
 		}
 		return nil, AsError("anthropic", err)
 	}
+	// Claude's input_tokens leave out what the cache served and what it wrote;
+	// InputTokens counts them all, as the other providers count their input.
+	in := resp.Usage.InputTokens + resp.Usage.CacheCreationInputTokens + resp.Usage.CacheReadInputTokens
 	out := &Response{Model: string(resp.Model), ResponseID: resp.ID, FinishReason: string(resp.StopReason),
-		Usage: Usage{InputTokens: intp(int(resp.Usage.InputTokens)), OutputTokens: intp(int(resp.Usage.OutputTokens)),
-			CachedTokens: intp(int(resp.Usage.CacheReadInputTokens))}}
+		Usage: Usage{InputTokens: intp(int(in)), OutputTokens: intp(int(resp.Usage.OutputTokens)),
+			CachedTokens: intp(int(resp.Usage.CacheReadInputTokens)), CacheWriteTokens: intp(int(resp.Usage.CacheCreationInputTokens))}}
 	if httpResp != nil {
 		out.RequestID = httpResp.Header.Get("Request-Id")
 	}
@@ -102,13 +126,22 @@ func (a *Anthropic) Complete(ctx context.Context, req Request) (*Response, error
 		return out, &Error{Provider: "anthropic", Kind: KindBlocked, RequestID: out.RequestID,
 			Message: "Claude declined (" + string(resp.StopDetails.Category) + ")"}
 	}
-	var text strings.Builder
+	var text, thinking strings.Builder
 	for _, b := range resp.Content {
-		if t, ok := b.AsAny().(anthropic.BetaTextBlock); ok {
+		switch t := b.AsAny().(type) {
+		case anthropic.BetaTextBlock:
 			text.WriteString(t.Text)
+		case anthropic.BetaThinkingBlock:
+			if t.Thinking != "" {
+				if thinking.Len() > 0 {
+					thinking.WriteString("\n\n")
+				}
+				thinking.WriteString(t.Thinking)
+			}
 		}
 	}
 	out.Text = text.String()
+	out.Thinking = thinking.String()
 	if strings.TrimSpace(out.Text) == "" {
 		return out, &Error{Provider: "anthropic", Kind: KindEmpty, RequestID: out.RequestID, Message: "no text in the answer (stop reason " + out.FinishReason + ")"}
 	}

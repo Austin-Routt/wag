@@ -242,11 +242,12 @@ The model names are examples; use the ones your provider lists.
 | `name` | What seats call it. |
 | `provider` | `wag-llm providers` lists them; see below. |
 | `model` | The provider's model name. |
-| `base_url` | The endpoint, for a local or other compatible server. |
+| `base_url` | The endpoint, for a local or other compatible server. For Claude, `https://api.anthropic.com` unless given here: an `ANTHROPIC_BASE_URL` another program set in the environment is not followed, so the calls and the key go where the profile says. |
 | `api_key_env` | The environment variable that holds the key, if not the provider's usual one. |
 | `temperature`, `top_p`, `top_k`, `max_output_tokens`, `seed` | Sent only when set; otherwise the provider's defaults apply. |
 | `effort` | How much the model reasons: Gemini's thinking level (`minimal`, `low`, `medium`, `high`), Claude's effort (`low` … `max`), OpenAI's `reasoning_effort`. |
 | `thinking_budget` | Gemini 2.5's thinking budget in tokens (`0` turns it off where the model allows; `-1` lets the model decide). |
+| `thinking_display` | Claude only: `summarized` returns a summary of the model's reasoning with each answer, kept in the call's record (`calls.jsonl`, the response's `thinking`) and never read as the answer; `omitted` returns none. Unset, the model's default applies (none on the current models). Claude reasons, and bills its reasoning, the same either way; the API never returns the reasoning itself, only this summary. |
 | `output` | `text` (default); `json` (the provider's JSON mode: the reply is the JSON envelope alone); `schema` (JSON constrained to `schema_file`, where the provider supports it). |
 | `extra` | Fields added to the request as they are (an engine's own options, e.g. llama.cpp's `grammar`). |
 | `system` | Replaces the seat's system prompt (to compare wordings). |
@@ -256,7 +257,9 @@ The model names are examples; use the ones your provider lists.
 | `command` | For the `command` provider. |
 | `replies` | For the `mock` provider. |
 
-Gemini's thoughts are never requested (`include_thoughts` stays off). Only how much the model thinks is configurable, and the trace records the thinking tokens it reports. A reasoning block that some local engines put before the answer (`<think>…</think>`) is removed before parsing and is not kept.
+Gemini's thoughts are never requested (`include_thoughts` stays off). Only how much the model thinks is configurable, and the trace records the thinking tokens it reports. A reasoning block that some local engines put before the answer (`<think>…</think>`) is removed before parsing and is not kept. Claude's reasoning summaries are kept when the profile asks for them (`thinking_display`).
+
+**Claude's prompt cache.** WAG marks the system prompt of every Claude call for Anthropic's prompt cache. An annotation run sends the same guidelines and scheme collection (about 41,000 tokens) with every claim: the first call writes them to the cache (billed at 1.25 times the input rate), and a call within five minutes of the last reads them at a twentieth of it. The usage a call records counts every input token (`input_tokens`), with those read from the cache (`cached_tokens`) and written to it (`cache_write_tokens`) apart. WAG's own cost estimate prices every input token at the input rate: it is too high once a run has read its cache, and too low by up to a fifth of the cached part for a call that only writes it (calls more than five minutes apart). The Console's figures are the bill.
 
 ## Providers
 

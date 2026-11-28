@@ -154,6 +154,18 @@ func (p *Profile) Check() error {
 	if p.APIKeyEnv != "" && strings.ContainsAny(p.APIKeyEnv, " =") {
 		return fmt.Errorf("profile %s: api_key_env is the name of an environment variable, not a key", p.Name)
 	}
+	switch p.ThinkingDisplay {
+	case "":
+	case "summarized", "omitted":
+		// Claude's; the mock and command providers (a dry run of a paid
+		// profile) take it and send nothing. Another provider would ignore
+		// it while the run recorded it.
+		if p.Provider != "anthropic" && p.Provider != "mock" && p.Provider != "command" {
+			return fmt.Errorf("profile %s: thinking_display is Claude's (provider anthropic), not %s's", p.Name, p.Provider)
+		}
+	default:
+		return fmt.Errorf("profile %s: thinking_display is summarized or omitted, not %q", p.Name, p.ThinkingDisplay)
+	}
 	return nil
 }
 
@@ -249,8 +261,8 @@ func ParseProfiles(b []byte) ([]Profile, error) {
 
 // ParseSpec reads a profile from the command line: [NAME=]PROVIDER:MODEL,
 // then options as key=value separated by commas (temperature, top_p, top_k,
-// max_output_tokens, seed, effort, thinking_budget, output, base_url,
-// api_key_env, min_interval, timeout, retries). Without NAME, the profile
+// max_output_tokens, seed, effort, thinking_budget, thinking_display, output,
+// base_url, api_key_env, min_interval, timeout, retries). Without NAME, the profile
 // is named PROVIDER:MODEL.
 //
 //	gemini:gemini-2.5-flash,temperature=0.7,min_interval=6s
@@ -307,6 +319,8 @@ func ParseSpec(spec string) (Profile, error) {
 			}
 		case "effort":
 			p.Effort = v
+		case "thinking_display":
+			p.ThinkingDisplay = v
 		case "output":
 			p.Output = v
 		case "schema_file":
