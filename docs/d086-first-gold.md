@@ -461,7 +461,7 @@ sixth:
 |---|---|---|
 | SC1 | `validate.py` with an `items.json` whose `ancestors`, `siblings` or `children` is a text, a number, `true`, an object, `""`, `0`, `false` or `{}`, at the thesis (13292.1) and at a later claim | Refused, each: one line naming the claim and the field, exit 1, no traceback |
 | SC2 | The same field null, or absent, at either claim | Accepted: no claim of its context |
-| SC3 | `validate.py` with `kialo_parents` absent, null, a text, a number, an object, `""`, `0`, `false` or `{}`, at the thesis and at a later claim | Refused, each, with one line: `validate.py` finds the thesis by its empty list (`[]`) and R7 reads every parent |
+| SC3 | `validate.py` with `kialo_parents` absent, null, a text, a number, an object, `""`, `0`, `false` or `{}`, at the thesis and at a later claim | Refused, each, with one line: `validate.py` finds the thesis by its empty list (`[]`) and R7 reads every parent. (Since batch M, 2026-11-28, it finds the thesis by its name, SC17-SC20; the refusals stand, since it reads only batches made from Kialo, whose every claim gives its parents: W2 of the check of M.) |
 | SC4 | `validate.py` with a `kialo_parents` entry that is a text, null, or an object whose `claim_id` or `relation` is absent, null or a number | Refused, each, with one line naming the entry |
 | SC5 | `validate.py` with `items.json`'s `items` not a list, or holding a text; an item with no `kialo_claim_id`, a number, or one of spaces (a tab and U+00A0, which Go trims); two items with one id; an item whose `text` is absent or a number | Refused, each, with one line, exit 1, no traceback |
 | SC5b | `validate.py` with an `items.json` that is not JSON (added with the code, after the cases above) | Refused with one line, exit 1, no traceback |
@@ -637,7 +637,7 @@ only U+0020 out of the statement and premise ids it sends, which the game looks 
 | Case | Setup | Expected |
 |---|---|---|
 | T25 | `to_wag.py` on a gold that `validate.py` accepts, whose target formula of 13292.204, a premise's formula targeted by a claim, and the thesis's conclusion each hold a tab, U+00A0 or U+3000 | Each id is sent without Go's whitespace, as `norm` compares it, and played as without it: 13292.204 `as_intended` (before, the game refused it, S7, and the row was `not_played`) |
-| T26 | The game schemes WAG's data gives the replay (`/api/meta`, read from `wag/data/nascq/schemes.json`) | None has `carneades_id` `other`: so the first route the replay tries for a claim coded `other` is Other, and a row labelled `conclusion_changed` is its first route's move (T24's correction rests on this) |
+| T26 | The game schemes WAG's data gives the replay (`/api/meta`, read from `wag/data/nascq/schemes.json`) | None has `carneades_id` `other`: so the first route the replay tries for a claim coded `other` is Other, and a row labelled `conclusion_changed` is its first route's move (T24's correction rests on this) (Corrected 2026-11-28, N3 of the check of M: one has, the optional AS:other, which `/api/meta` marks so and the replay skips; the test checks that a scheme called other is optional. T24's correction rests on that.) |
 
 **Every agreement field on every shape (F4's tracked gap; N2's RL-A1 and RL-A4).** F4's tracked gap, a
 target part's letter case, is one of a kind: on a value that is not a text, an empty text, the text
@@ -704,6 +704,61 @@ that they are the family's generic, or for the generic every member; the generat
 member in a family without a generic (`generate.go`, its comment says so), and they say so now (the same
 check's N6). plan.md said that one `walton.yml` scheme has no compendium entry; ten have none, nine of
 them written for WAG, and it says so now (N9).
+
+Added 2026-11-28, before their tests and the code, from the independent check of batch M (the
+workspace's verify/x3-fixes/review-m/REVIEW-m.md: one error, three warnings, six notes, each checked
+against the code before it was acted on). None is to change a figure of the batch.
+
+**`agreement.py`'s whole run (E1).** TS11 made every field read alike, but the figures on premises and
+bindings where the two files give a claim the same scheme (`same_scheme`) read the primary's bindings
+and premises unguarded: bindings that are a number, a text or a list, premises that are not a list, a
+premise that is not an object, or a premise's formula, role or status that is not a text stopped the
+run with a traceback. Go's measure has no such figures.
+
+| Case | Setup | Expected |
+|---|---|---|
+| TS12 | `agreement.py` on two annotation files that give one claim the same scheme, one of them with each shape of TS11 in turn, and with the primary's bindings null, a text, a number or a list, or an object whose values are a number, a list or an object; its premises null, a text, a number or an object; a premise that is a text, a number or a list; a premise whose formula, role or status is a number, a list or an object; and the same shapes in the other file | Read to the end, each, its report written: no traceback. Bindings that are not an object are none; premises that are not a list are none; a premise that is not an object is left out; a formula that is not a text is `""`, a role that is not a text `premise`, a status that is not a text not `supplied`; a binding's value is read as its text. `agreement.json` regenerates byte for byte |
+
+**Annotation files as Go reads them (W1, W3).** Go decodes an annotation file's items into objects whose
+numbers are float64s, and refuses a number beyond float64's range anywhere in them; it refuses a
+`format` that is `""`, not a text, or another than the two. The shared reader read both.
+
+| Case | Setup | Expected |
+|---|---|---|
+| AN3 | `validate.py` on a gold, and `agreement.py` and `to_wag.py` on an annotator's file, whose items hold `1e400`, `-1e400`, `1.7976931348623159e308` or an integer of 310 digits anywhere in an item (a member, a list, an object); and, apart, `1.7976931348623158e308`, `1e-400` and the largest integer below float64's limit; and files whose `format` is `""`, `2` or `"wag-annotation/3"` | The first refused, one line naming the file, as Go refuses them; the second read, as Go reads them (the largest float, 0); the formats refused, one line, as Go refuses them. A number beyond the range in `items.json`, or outside an annotation file's items, is read, as Go reads those raw |
+| AN4 | The same tools on an annotation file whose `items` is null; one that gives a claim twice; one whose claim id is U+001C; one whose `format` is null | Null items are no items (Go: none); the claim given twice refused, one line; the id U+001C read as an id (Go's `TrimSpace` leaves it; Python's `strip()` does not); a null format read as format 1 (Go: format 1) |
+| AN5 | `agreement.py` given `--assigned` (an `items.json`), `--case` and `--families` files each with a member given twice, NaN, or nesting deeper than 10,000; `to_wag.py` given such an `items.json` | Each refused, one line naming the file, by the shared reader (tested before only on the annotation files) |
+
+**The thesis by its name, and the replay's ids (W3).**
+
+| Case | Setup | Expected |
+|---|---|---|
+| SC24 | Both tools on an `items.json` whose discussion's `thesis_claim_id` is ` 13292.1`, a space before the id, the claim 13292.1 giving `kialo_parents` `[]` | The name read as written by both, not trimmed: no claim is ` 13292.1`, so both refuse 13292.1's `[]` (SC19) |
+| SC25 | `validate.py` on the gold with an `items.json` that lacks one of the gold's claims | That claim reported as not a claim of `items.json`, and not taken for the thesis: no R16 line about its Kialo parent (the note "Corrected and added with the code" above) |
+| T27 | `to_wag.py` on a claim coded `other` that answers a question at a premise (the route `cq-other`), the premise's formula holding a tab, U+00A0 or U+3000 | The premise sent without Go's whitespace, as T25's four other sites are |
+| CK1 | Go's Check on annotations whose target claim is `3`, `"none"`, `""`, absent, null, or a claim of the dataset | `3` and `"none"` reported as no claim of the dataset, by their value as written; `""`, absent and null not reported; a claim of the dataset not reported. The rule reads the raw value, not the measure's `none` |
+| GS1 | The copies of Go's whitespace that the Python of the batch keeps (`validate.py`, `agreement.py`, `to_wag.py`, `gojson.py`) | Each equal to Go's set (`unicode.IsSpace`): the test of the three copies covers the fourth, `gojson.GO_SPACE` |
+
+**The reader loaded by its path (N6).** The three scripts put their folder first on `sys.path` and
+imported `gojson`, so the folder's files took priority over every later import of the process, and a
+second copy of a script in one process got the first copy's reader.
+
+| Case | Setup | Expected |
+|---|---|---|
+| GJ1 | `agreement.py` loaded in one process from two folders in turn, each with its own `gojson.py`; and with a module named `gojson` already loaded | Each copy uses the `gojson.py` beside it; `sys.path` is as it was, and no `gojson` is left in `sys.modules` by the load; no bytecode is written beside the scripts (`python3 -I` without `-B`) |
+
+**The rest.** §1 of `annotation-records.md` said that `validate.py` refuses a claim whose `kialo_parents`
+is absent or null "since it finds the thesis by its empty list"; since M it finds the thesis by its
+name, and refuses such a claim because it reads only batches made from Kialo, whose every claim gives
+its parents (W2; SC3's expected text gave the same old reason). §11 says that a run's view reads an
+absent plain field as `none`; that also changes, on malformed annotations only, which claims a run
+reviews (`Disagrees`) and the run report's scheme counts (N1). T26 said that no game scheme has
+`carneades_id` `other`; one has, the optional AS:other, which the replay skips, as its test checks
+(N3). `gojson.nesting()` and `validate.py`'s import of `go_json` are no longer used and go (N4);
+`validate.py`'s refusal of a lone `Items` names its file, as AN2 asks (N5). The loader's remedies name
+one build for one refusal; a game recorded on 2026-11-27 between 01:33 (8c26ef1, the question that
+refuses Other) and 03:53 (fce7a9a, nameless values refused) can need an older build than its first
+refusal's remedy names: a limit recorded in `c5-item-f.md`, not mended here (N2).
 
 ## 7. Out of this plan
 

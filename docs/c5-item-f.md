@@ -563,6 +563,17 @@ whose only question that refuses Other is `CQ:worth_finding_out_first`. A9.13j i
 step itself (a game state with the bridge played, the recorded move replayed into it), since no build
 recorded such a move.
 
+A limit, from the independent check of batch M (N2, found by reasoning from the commits' dates, not by a
+game): each remedy names a build for the refusal that stops the replay, the first. A game can hold moves
+of two dated kinds, and the build named for the first can refuse the second: a game recorded on
+2026-11-27 between 01:33 (8c26ef1, the question that refuses Other) and 03:53 (fce7a9a, values that
+name nothing refused) can hold both a move that argues a protected exception by its form and a value
+that names nothing, and 6916369, which the form's remedy names, refuses the second; the reserved
+claim's remedy (f38d189 or 6916369) and a retired bridge move (refused since D075) combine so too. The
+remedies say "or earlier", which takes in a build that replays both, but they do not say which. No
+saved game is known to combine them; naming the oldest build a game needs would mean reading the whole
+record before the replay, which the loader does not do.
+
 ## Not here
 
 - Replay-1, the 33 reference games on the frozen data (TestReferenceDigests), and Replay-2, the new

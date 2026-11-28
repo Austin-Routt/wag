@@ -75,8 +75,9 @@ with no claim known to be the thesis, so R16's thesis rule is not checked there.
 independent check of L and K2): Go read `thesis_claim_id` through a struct, in any case, the last of two
 spellings read, and made no check of R16's thesis rule without it. An entry of `ancestors`, `siblings`
 or `children` that is not a claim (an object with a text `claim_id`) is skipped and the others kept
-(R19, case CT16). `validate.py` also refuses a claim whose `kialo_parents` is absent or null, since
-it finds the thesis by its empty list (`[]`); Go reads such a claim as having no Kialo parent, as a
+(R19, case CT16). `validate.py` also refuses a claim whose `kialo_parents` is absent or null: it reads
+only batches made from Kialo, whose every claim gives its parents (the thesis `[]`; until batch M it
+found the thesis by that empty list, W2 of the check of M); Go reads such a claim as having no Kialo parent, as a
 dataset not made from Kialo has none, and its R7 then reports a claim other than the thesis whose
 record names a Kialo parent that `items.json` does not give (SC14). `dataset.json`, which only Go
 reads, keeps its lone spellings (`TestALoneSpellingLoads`).
@@ -376,7 +377,10 @@ batch has another part than the four); a binding that is not a text, null or a m
 bindings unresolved (each wrote a number, `true` or a list its own way). `TestTS11ParityWithPythonOnEveryField`
 compares every field on such values and on the gold and the batch's two annotators; `agreement.json`
 regenerates byte for byte, and the Go figures equal it. A field's value in a run's view (`compared`) is
-`none`, not `""`, for an absent plain field since then.
+`none`, not `""`, for an absent plain field since then. That also changes, on malformed annotations
+only, which claims a run reviews (`Disagrees`: a scheme absent on one side and `"none"` on the other, or
+`3` against `true`, no longer differ; `3` against `"3"` now differs) and the run report's scheme counts
+(an absent or non-text scheme counts under `none`) (N1 of the check of M).
 
 These fields are also the ones a run compares to decide which claims the reviewer reviews (*Review
 the disagreements*): a claim whose annotations differ in their exact target or bindings is reviewed,
