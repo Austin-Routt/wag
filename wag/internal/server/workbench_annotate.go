@@ -280,7 +280,7 @@ func (s *Server) runAction(w http.ResponseWriter, r *http.Request, run *annotate
 		if action == "next" && len(items) == 0 {
 			next := run.Status().NextItem
 			if next == "" {
-				httpError(w, fmt.Errorf("every annotator has annotated every claim of the run"), http.StatusConflict)
+				httpError(w, fmt.Errorf("no claim is left to ask: every annotator has annotated every claim of the run, or, in a run made with answer once, had its reply"), http.StatusConflict)
 				return
 			}
 			items = []string{next}

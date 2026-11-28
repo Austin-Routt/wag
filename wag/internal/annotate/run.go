@@ -426,6 +426,12 @@ func Open(dir string, datasets func(id, dir string) (*Dataset, error)) (*Run, er
 	}
 	if r.Settings.AnswerOnce {
 		r.readReplied()
+		// A claim left unfinished by a program that ended (its failure was
+		// never written) is recorded now; run.json lacks it until the next
+		// start writes it, as it writes what recoverFromLog took.
+		if r.drift == "" && len(r.loadErrors) == 0 && r.markUnfinished() {
+			r.runDirty = true
+		}
 	}
 	r.recount()
 	return r, nil
@@ -868,8 +874,9 @@ func (r *Run) Stop() {
 // Annotate has every annotator annotate the given claims (all the run's
 // claims if none), in the dataset's order, skipping those it has already
 // annotated; the annotators work in parallel. It returns when they are
-// done, or stopped. A claim that fails is recorded and retried by the
-// next call; an annotator whose key or model is refused stops.
+// done, or stopped. A claim that fails is recorded and asked again by the
+// next call, unless the run was made with AnswerOnce and its model replied
+// to it; an annotator whose key or model is refused stops.
 func (r *Run) Annotate(ctx context.Context, items []string) (err error) {
 	ctx, err = r.begin(ctx, "annotating")
 	if err != nil {
@@ -895,6 +902,12 @@ func (r *Run) Annotate(ctx context.Context, items []string) (err error) {
 		}(p.Name, c)
 	}
 	wg.Wait()
+	r.mu.Lock()
+	if r.markUnfinished() { // stopped while a claim was under way: it is not asked again
+		r.recount()
+		r.persistRun()
+	}
+	r.mu.Unlock()
 	return ctx.Err()
 }
 
@@ -919,6 +932,37 @@ func failure(e *llm.Error, err error) string {
 			e.Provider, e.RetryAfter.Round(time.Minute), err)
 	}
 	return err.Error()
+}
+
+// notFinished is the failure recorded for a claim of a run made with
+// AnswerOnce that its model replied to but that is neither annotated nor
+// failed: the run stopped (by hand, at a record it could not write, or with
+// its program) before the claim was finished, during the repair of an
+// unusable reply, say. The claim is not asked again.
+const notFinished = "its model replied, but the run stopped before the claim was finished; " +
+	"a run made with answer once does not ask it again: its calls are in calls.jsonl"
+
+// answered says whether a run made with AnswerOnce has had the annotator's
+// model reply to the claim, and so will not ask it again. Caller holds r.mu.
+func (r *Run) answered(name, id string) bool {
+	return r.Settings.AnswerOnce && r.replied[name][id]
+}
+
+// markUnfinished records as failed (notFinished) each claim of a run made
+// with AnswerOnce that an annotator's model replied to and that is neither
+// annotated nor failed, so that the run's progress, run.json and the report
+// count it; it says whether it recorded one. Caller holds r.mu or owns r.
+func (r *Run) markUnfinished() bool {
+	marked := false
+	for _, p := range r.Settings.Annotators {
+		for _, id := range r.Settings.Items {
+			if r.answered(p.Name, id) && r.anns[p.Name][id] == nil && r.failures[p.Name][id] == "" {
+				r.failures[p.Name][id] = notFinished
+				marked = true
+			}
+		}
+	}
+	return marked
 }
 
 func (r *Run) fail(name, item, msg string) {
@@ -965,7 +1009,7 @@ func (r *Run) annotateAll(ctx context.Context, name string, c *llm.Client, items
 			}
 		}
 		r.progress[name].Current = id
-		answered := r.Settings.AnswerOnce && r.replied[name][id] // replied to already: not asked again
+		answered := r.answered(name, id) // replied to already: not asked again
 		r.mu.Unlock()
 		if done || answered {
 			continue
@@ -1371,7 +1415,7 @@ type Status struct {
 	Reviewed   int         `json:"reviewed"`
 	Verdicts   int         `json:"verdicts"`
 	Missing    []string    `json:"missing_clients,omitempty"` // annotators or reviewer without a client
-	NextItem   string      `json:"next_item,omitempty"`       // the first claim not every annotator has annotated
+	NextItem   string      `json:"next_item,omitempty"`       // the first claim an annotator has still to be asked (not annotated; in an AnswerOnce run, not replied to either)
 	Files      []string    `json:"files"`
 	Disagreed  int         `json:"disagreed"` // claims whose annotations differ on a field
 	Annotated2 int         `json:"annotated_by_two"`
@@ -1436,13 +1480,13 @@ func (r *Run) Status() Status {
 		s.Missing = append(s.Missing, rp.Name)
 	}
 	for _, id := range r.Settings.Items {
-		all := true
+		left := false // an annotator has still to be asked the claim
 		for _, p := range r.Settings.Annotators {
-			if r.anns[p.Name][id] == nil {
-				all = false
+			if r.anns[p.Name][id] == nil && !r.answered(p.Name, id) {
+				left = true
 			}
 		}
-		if !all && s.NextItem == "" {
+		if left && s.NextItem == "" {
 			s.NextItem = id
 		}
 		names, anns := r.annotationsOf(id)
