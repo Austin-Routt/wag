@@ -779,6 +779,32 @@ one build for one refusal; a game recorded on 2026-11-27 between 01:33 (8c26ef1,
 refuses Other) and 03:53 (fce7a9a, nameless values refused) can need an older build than its first
 refusal's remedy names: a limit recorded in `c5-item-f.md`, not mended here (N2).
 
+Added 2026-11-28, before their tests and the code, from the independent check of batch O (the
+workspace's verify/x3-fixes/review-o/REVIEW-o.md: one error, four warnings, five notes, each checked
+against the code before it was acted on). From here a finding is mended when it can change a result, a
+measurement or a step of the protocol; the rest are recorded as limits (§1 of `annotation-records.md`).
+E1: the planted defect O17 (the thesis found by its empty list of parents) was called equivalent; it is
+not, and no case caught it. W1: tests that ended at the run's exit, or never reached Go's limits, a
+second item, the format's near misses, two of the three scripts' loaders or `--pilot`. W2: `validate.py`
+stopped with a traceback on the gold with no format. W4: `to_wag.py` read its case record with
+`json.load`, though §1 says the three read the files they are given with the shared reader.
+
+| Case | Setup | Expected |
+|---|---|---|
+| SC25b | `validate.py` with an `items.json` that lacks 13292.13, 13292.14's target formula (into 13292.13#1) made `no_such_formula(tax_meat)`, and 13292.13's record (a) as it is but for its `kialo_parent` and `kialo_relation`, null; (b) its target and polarity null, as the thesis's are | 13292.13 refused in one line, not a claim of `items.json` (SC25). (a) 13292.14's target is read: R13, it names `no_such_formula(tax_meat)`, which is not a conclusion of 13292.13#1. (b) It is not: a claim other than the thesis needs a target and a polarity, so 13292.13's record is malformed (R16), and a target into a malformed record is not read. The thesis is the claim of that name, not one with no parents (O17 caught) |
+| AN3b | `agreement.py` and `to_wag.py` on an annotation file whose item holds the integer 2^1024 − 2^970 (the halfway point above the largest float64), that integer less one, or the largest float64 written as an integer plus one; one whose second item holds `1e400`; and files whose format is `" wag-annotation/1"`, `"WAG-annotation/1"` or `"wag-annotation/2 "`; `validate.py` on a gold in such a format | The halfway point refused (Go rounds it up, out of range); the two below it read; the second item's number refused, naming item 2; the three formats refused, one line naming the file, as Go refuses them; `validate.py`'s refusal of a format names its file too (N3) |
+| AN4b | `validate.py` on the gold with its format null, or with no format | Refused, one line naming the file: it is read as format 1, as Go reads it, but its instances have ids, as format 2's do, so it needs `"format": "wag-annotation/2"` (before: a traceback, `KeyError: 're_parented'`) |
+| AN5b | `agreement.py`'s `--pilot` file with a member given twice, `NaN`, or nesting deeper than 10,000 levels; `to_wag.py`'s case record (`--case`, or `case.json` beside the items file) with the same, not JSON, or missing | Each refused, one line naming the file, by the shared reader (before: `to_wag.py` read its case record with `json.load`: a traceback, or a member given twice and `NaN` read) |
+| GJ1b | `validate.py` and `to_wag.py` run with `python3 -I` (no `-B`) from a folder that holds them and their `gojson.py`; `to_wag.py` imported in one process from two folders, each with its own `gojson.py`, with a module named `gojson` already loaded | No bytecode written beside them; each `to_wag.py` uses the `gojson.py` beside it, `sys.path` is as it was, and the other `gojson` stays in `sys.modules` |
+| TS12b | TS12's shapes, the figures where the scheme agrees asserted, not only the run's end; with bindings and premises null (TS12's test read null as its default), a role or a status that is not a text in a premise that otherwise matches the other file's, a status that is a list holding `"supplied"`, and premises that are one premise object | Bindings that are not an object: no binding figure; a value read as its text (`3`, `["a"]` and null against `"smoke"`: 0; `"Smoke"` and `["smoke"]`: 1); premises not a list, or a premise not an object: none (0 against one premise); a role that is not a text: `premise` (1 against the same premise); a status that is not a text, the list holding `"supplied"` among them: not supplied; a formula that is not a text: `""` (0), its status still counted |
+
+**The rest.** §11's account of the `none` change gave one wrong example: a scheme absent on one side and
+`"none"` on the other no longer differ in the scheme, but the claim is still reviewed, its instances
+differing (N1). The record of batch O counted TS12, AN3 and GJ1 red before, not AN4 and AN5, which pin
+what was right (N2; the workspace's record is corrected). `test_gj1` removes its folders (N4); MG5's
+child no longer puts the batch folder on `sys.path`, which nothing there needs since GJ1 (N5). Recorded as
+limits, not mended (W3 and part of W2): see §1 of `annotation-records.md`.
+
 ## 7. Out of this plan
 
 Batch 2 recoded under the guidelines' version 4 (plan §4, item 2), other discussions and the probe set

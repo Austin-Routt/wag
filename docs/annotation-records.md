@@ -91,7 +91,15 @@ by their name as written (null is none), each an object whose numbers are within
 decodes them as float64s and refuses `1e400` there, not in `items.json`; AN3), with a claim id Go's
 `TrimSpace` leaves something of, given once; its format absent, null, `wag-annotation/1` or
 `wag-annotation/2` (AN3, AN4); a refusal is one line naming the file, the gold's in `validate.py` too
-(N5 of the check of M). Ids and digests are read whole: Python's `$` also matches before a final
+(N5 of the check of M), and `to_wag.py`'s case record too (AN5b). The scripts are run on Python 3.12 and
+3.13, as CI and the gate run them. Their limits, recorded and met by no file of the batch: on Python
+3.11, a value nested deeper than about 1,000 levels stops `agreement.py`'s binding figures and
+`validate.py`'s R16 message; on any version, a formula nested deeper than about 1,000 parentheses stops
+their recursive readers of formulas, and `agreement.py --case` stops on an item nested deeper than about
+1,000 levels (Go reads 10,000); and a format-1 record that lacks a field the format-1 rules read stops
+`validate.py` with a traceback. Format 1 is frozen (the format-1 gold and the pilot annotators' files); a
+format-2 record is checked whole first (R16), and a format-2 file that has lost its format is refused in
+one line (AN4b) (W2, W3 of the check of O). Ids and digests are read whole: Python's `$` also matches before a final
 newline, so an instance id `13292.1#2\n` was one in `validate.py` and `agreement.py`, and a rounds
 entry's `agreed_rev` ending in a newline was a digest in `verify_gold.py` (SC23).
 
@@ -381,9 +389,12 @@ bindings unresolved (each wrote a number, `true` or a list its own way). `TestTS
 compares every field on such values and on the gold and the batch's two annotators; `agreement.json`
 regenerates byte for byte, and the Go figures equal it. A field's value in a run's view (`compared`) is
 `none`, not `""`, for an absent plain field since then. That also changes, on malformed annotations
-only, which claims a run reviews (`Disagrees`: a scheme absent on one side and `"none"` on the other, or
-`3` against `true`, no longer differ; `3` against `"3"` now differs) and the run report's scheme counts
-(an absent or non-text scheme counts under `none`) (N1 of the check of M).
+only, which fields a run lists as differing, and so for some which claims it reviews (`Disagrees`: a
+scheme, a role or a target claim given as `3` on one side and `true` on the other no longer differ, and
+`3` against `"3"` now differ, in that field; a scheme absent on one side and `"none"` on the other no
+longer differ in the scheme, though the claim is still reviewed, its instances differing), and the run
+report's scheme counts (an absent or non-text scheme counts under `none`) (N1 of the check of M; its
+example corrected after the check of O, N1).
 
 These fields are also the ones a run compares to decide which claims the reviewer reviews (*Review
 the disagreements*): a claim whose annotations differ in their exact target or bindings is reviewed,
