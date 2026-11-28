@@ -2153,9 +2153,16 @@ class RenamedLinks(unittest.TestCase):
                        ('assumption', 'case_exception(meat_production)')],
           'conclusion': 'rule_waived(meat_production)'}
 
-    def reply(self, wid, shape, formula, kind, cq):
+    # ad_hominem (42): its assumptions attack_well_supported and character_relevant have no arguments; links.json
+    # maps 42 CQ2 to the second, misspelt character_revelant (case MG10).
+    AH = {'number': '42', 'bindings': {'A': 'meat_production', 'S': 'tax_meat'},
+          'premises': [('premise', 'bad_character(meat_production)'), ('assumption', 'attack_well_supported'),
+                       ('assumption', 'character_relevant'), ('exception', 'stronger_than_character(tax_meat)')],
+          'conclusion': 'bad_not_accepted(meat_production,tax_meat)'}
+
+    def reply(self, wid, shape, formula, kind, cq, part='premise'):
         """The gold with a secondary instance 13292.2#4 of a scheme coded wid, and 13292.141 a reply of
-        that kind, naming that question, at one of its premise-side formulas."""
+        that kind, naming that question, at one of its formulas (premise-side unless part says)."""
         g = copy.deepcopy(GOLD)
         item(g, '13292.2')['instances'].append({
             'id': '13292.2#4', 'primary': False,
@@ -2165,7 +2172,7 @@ class RenamedLinks(unittest.TestCase):
             'premises': [{'role': r, 'formula': f, 'en': 'x', 'status': 'explicit'} for r, f in shape['premises']],
             'conclusion': {'formula': shape['conclusion'], 'en': 'x'}})
         r = item(g, '13292.141')
-        r['target']['actual'] = {'claim': '13292.2', 'instance': '13292.2#4', 'part': 'premise', 'formula': formula}
+        r['target']['actual'] = {'claim': '13292.2', 'instance': '13292.2#4', 'part': part, 'formula': formula}
         r['role']['kind'], r['role']['cq'] = kind, cq
         return g
 
@@ -2192,6 +2199,22 @@ class RenamedLinks(unittest.TestCase):
         self.refused(self.reply('exceptional', self.EX, 'case_exception(meat_production)', 'premise_attack', None),
                      "R2 target case_exception(meat_production) of exceptional has CQs ['56 CQ1'] but kind=premise_attack")
 
+    def test_mg10_a_formula_with_no_arguments_and_one_with_spaces(self):
+        # MG10 (the check of proposal version 5 and batch P, W1): R2 reads a formula with no arguments by the
+        # formula itself, at a target as in its table, and a formula by its predicate whatever Go's whitespace.
+        self.accepted(self.reply('ad_hominem', self.AH, 'character_relevant', 'cq_answer', '42 CQ2'))
+        self.accepted(self.reply('ad_hominem', self.AH, 'attack_well_supported', 'cq_answer', '42 CQ1'))
+        self.refused(self.reply('ad_hominem', self.AH, 'character_relevant', 'premise_attack', None),
+                     "R2 target character_relevant of ad_hominem has CQs ['42 CQ2'] but kind=premise_attack")
+        # At the exception, written with a space before its parenthesis: R2 finds 42 CQ3. What is pinned is no R2
+        # error: R8 still asks the reply to conclude the exception's negation, which 13292.141 does not, and the
+        # lexicon's check reads a formula as written (a limit, annotation-records.md §1).
+        code, errors, out = run(self.reply('ad_hominem', self.AH, 'stronger_than_character (tax_meat)', 'cq_answer',
+                                           '42 CQ3', part='exception'))
+        self.assertEqual(code, 1, out)
+        self.assertEqual([e for e in errors if ' R2 ' in e], [], out)
+        self.assertIn('13292.141: R8 an answer at the exception stronger_than_character (tax_meat) concludes', out)
+
     def test_mg4_an_upstream_id_reads_as_its_new_one(self):
         self.accepted(self.reply('popular_practise', self.PP, 'popular_practice(meat_production)', 'cq_answer', '5 CQ1'))
         self.accepted(self.reply('exeptional', self.EX, 'case_exception(meat_production)', 'cq_answer', '56 CQ1'))
@@ -2215,11 +2238,11 @@ class RenamedLinks(unittest.TestCase):
             "    for l in e.get('walton_links') or []:\n"
             "        lid = ns['MIGRATED'].get(l['id'], l['id'])\n"
             "        sch = ns['W'][lid]\n"
-            "        preds = {ns['parse'](f)[1] or f for k in ('premises', 'assumptions', 'exceptions', 'conclusions') for f in sch.get(k) or []}\n"
+            "        preds = {ns['cq_key'](f) for k in ('premises', 'assumptions', 'exceptions', 'conclusions') for f in sch.get(k) or []}\n"
             "        for m in l.get('cq_map') or []:\n"
             "            for w in m['walton']:\n"
             "                f = ns['edited'](lid, w['formula'])\n"
-            "                if (ns['parse'](f)[1] or f) not in preds:\n"
+            "                if ns['cq_key'](f) not in preds:\n"
             "                    bad.append((e['number'], l['id'], w['formula']))\n"
             "print(json.dumps(bad))\n")
         r = subprocess.run([sys.executable, '-I', '-B', '-c', code], capture_output=True, text=True)

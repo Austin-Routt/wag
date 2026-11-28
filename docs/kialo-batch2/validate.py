@@ -160,6 +160,15 @@ def nows(f):
     \\s also takes U+001C to U+001F (the independent review of D096's application, N1; RC21)."""
     return re.sub('[' + re.escape(GO_SPACE) + ']+', '', f or '')
 
+def cq_key(f):
+    """Where R2 looks for a formula's questions, in its table and at a target alike: the formula's
+    predicate, or, for a formula of no arguments, the formula itself; read without negation and
+    without Go's whitespace, as compact reads it (case MG10: before, a target was looked up by its
+    predicate alone, which a formula of no arguments lacks, and one written with a space before its
+    parenthesis was not read)."""
+    neg, p, args = parse(nows(f))
+    return p if p is not None else args[0]
+
 def goals(ins):
     """An instance's goal premises, as goal_of_agent(P,G) (R9). Two-person
     practical reasoning states its agent's goal in its first premise,
@@ -443,7 +452,7 @@ for e in comp:
         for m in l.get('cq_map') or []:
             for w in m['walton']:
                 f = edited(lid, w['formula'])
-                pred = parse(f)[1] or f
+                pred = cq_key(f)
                 cq_pred.setdefault(lid, {}).setdefault(pred, set()).add(('comp', f"{m.get('printed_under') or e['number']} {m['cq']}", w['locus']))
 # The questions the game asks of the scheme that plays each walton.yml scheme,
 # those it asks at its conclusion, and where it asks each (R2 for a
@@ -456,7 +465,7 @@ for e in edges:
         concl_cqs.setdefault(wid, set()).add(e['cq'])
     place_of[(wid, e['cq'])] = (e.get('locus'), parse(e['pattern'])[1] if 'pattern' in e else None)
     if 'pattern' in e:
-        pred = parse(e['pattern'])[1]
+        pred = cq_key(e['pattern'])
         cq_pred.setdefault(wid, {}).setdefault(pred, set()).add(('game', e['cq'], e['locus']))
 
 def walton_predicates(wid):
@@ -859,7 +868,7 @@ for it in gold['items']:
                 elif nows(f) not in formulas(ins_t, part): continue  # R13 said so
                 twid = ins_t['scheme']['walton_id']
                 twid = MIGRATED.get(twid, twid) if isinstance(twid, str) else twid  # an old id reads as its new one (MG4)
-                pred = parse(f)[1]
+                pred = cq_key(f)
                 avail = cq_pred.get(twid, {}).get(pred, set()) if isinstance(twid, str) else set()
                 game = sorted(x[1] for x in avail if x[0] == 'game')
                 compl = sorted(x[1] for x in avail if x[0] == 'comp')

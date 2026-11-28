@@ -97,7 +97,8 @@ decodes them as float64s and refuses `1e400` there, not in `items.json`; AN3), w
 `validate.py`'s R16 message; on any version, a formula nested deeper than about 1,000 parentheses stops
 their recursive readers of formulas, and `agreement.py --case` stops on an item nested deeper than about
 1,000 levels (Go reads 10,000); and a format-1 record that lacks a field the format-1 rules read stops
-`validate.py` with a traceback. Format 1 is frozen (the format-1 gold and the pilot annotators' files); a
+`validate.py` with a traceback; `validate.py`'s check of the lexicon's atoms reads a formula as written, so a target
+written with a space before its parenthesis is refused there, though R13 and R2 read it without spaces, as Go does (MG10). Format 1 is frozen (the format-1 gold and the pilot annotators' files); a
 format-2 record is checked whole first (R16), and a format-2 file that has lost its format is refused in
 one line (AN4b) (W2, W3 of the check of O). Ids and digests are read whole: Python's `$` also matches before a final
 newline, so an instance id `13292.1#2\n` was one in `validate.py` and `agreement.py`, and a rounds
