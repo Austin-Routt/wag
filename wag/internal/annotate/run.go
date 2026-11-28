@@ -62,6 +62,14 @@ type Settings struct {
 	// (docs/annotation-records.md): wag-annotation/2 since the identity
 	// contract; a run made before has none, and is format 1.
 	Format string `json:"format,omitempty"`
+	// AnswerOnce: a claim an annotator's model has replied to is not asked
+	// again when the run is continued, whether its reply could be used or
+	// not (an unusable, empty or blocked answer is a reply; a call with no
+	// response is none). A continued run then asks only the claims never
+	// asked and those asked with no reply, so each claim is answered once,
+	// as the EthiX protocol scores it, and a claim whose answer fails the
+	// same way each time cannot stop every continuation at it.
+	AnswerOnce bool `json:"answer_once,omitempty"`
 }
 
 // Progress is how far one annotator, or the reviewer, has got.
@@ -157,6 +165,9 @@ type Run struct {
 	runDirty      bool
 	fromLog       map[string]bool
 	calls         map[*pendingCall]bool // the model calls under way (call)
+	// replied: annotator → the claims its model has replied to, from this
+	// process's calls and, for a reopened run, calls.jsonl (AnswerOnce).
+	replied map[string]map[string]bool
 }
 
 var unsafe = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
@@ -269,7 +280,8 @@ func newRun(dir string, d *Dataset, s Settings) *Run {
 	r := &Run{ID: filepath.Base(dir), Dir: dir, Dataset: d, Settings: s, clients: map[string]*llm.Client{},
 		anns: map[string]map[string]Annotation{}, failures: map[string]map[string]string{}, reviews: map[string]*Review{},
 		verdicts: map[string]Verdict{}, progress: map[string]*Progress{}, onDisk: map[string]map[string]bool{},
-		reviewsOnDisk: map[string]*Review{}, fromLog: map[string]bool{}, calls: map[*pendingCall]bool{}}
+		reviewsOnDisk: map[string]*Review{}, fromLog: map[string]bool{}, calls: map[*pendingCall]bool{},
+		replied: map[string]map[string]bool{}}
 	r.inputHashes = copyHashes(d.Hashes)
 	r.promptHash = sha([]byte(d.AnnotatorSystem()))
 	r.curPrompt = r.promptHash
@@ -279,6 +291,7 @@ func newRun(dir string, d *Dataset, s Settings) *Run {
 	}
 	for _, p := range s.Annotators {
 		r.anns[p.Name], r.failures[p.Name], r.onDisk[p.Name] = map[string]Annotation{}, map[string]string{}, map[string]bool{}
+		r.replied[p.Name] = map[string]bool{}
 		r.progress[p.Name] = &Progress{Name: p.Name, Role: "annotator", Total: len(s.Items)}
 	}
 	if s.Reviewer != nil {
@@ -410,6 +423,9 @@ func Open(dir string, datasets func(id, dir string) (*Dataset, error)) (*Run, er
 		// Not for a run that cannot be continued: what it could not write
 		// could never be written.
 		r.recoverFromLog() // a call log it cannot read damages the run (loadErrors)
+	}
+	if r.Settings.AnswerOnce {
+		r.readReplied()
 	}
 	r.recount()
 	return r, nil
@@ -565,6 +581,9 @@ func (r *Run) logCall(role, name, item string, attempt int, a llm.Attempt, lette
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if role == "annotator" && a.Response != nil && r.replied[name] != nil {
+		r.replied[name][item] = true // a reply, with an error beside it or not (AnswerOnce)
+	}
 	if p := r.progress[progressKey(role, name)]; p != nil {
 		p.Calls++
 		if a.Response != nil {
@@ -946,8 +965,9 @@ func (r *Run) annotateAll(ctx context.Context, name string, c *llm.Client, items
 			}
 		}
 		r.progress[name].Current = id
+		answered := r.Settings.AnswerOnce && r.replied[name][id] // replied to already: not asked again
 		r.mu.Unlock()
-		if done {
+		if done || answered {
 			continue
 		}
 		it := r.Dataset.Item(id)

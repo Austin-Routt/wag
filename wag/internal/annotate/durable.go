@@ -282,6 +282,42 @@ func (r *Run) unsaved() []string {
 // taken only from a line that names its letters. A log that cannot be read
 // through makes the run damaged, and nothing is taken from it: continuing
 // could ask again for what it holds. Caller owns r.
+// readReplied reads from calls.jsonl the claims each annotator's model has
+// replied to (a call line with a response, an error beside it or not), for
+// a run made with AnswerOnce. A line it cannot read is skipped, as a line cut
+// by a crash; a log it cannot open damages the run (loadErrors).
+func (r *Run) readReplied() {
+	f, err := os.Open(filepath.Join(r.Dir, "calls.jsonl"))
+	if os.IsNotExist(err) {
+		return
+	}
+	if err != nil {
+		r.loadErrors = append(r.loadErrors, "calls.jsonl: "+err.Error())
+		return
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 0, 1<<20), 256<<20)
+	for sc.Scan() {
+		var row struct { // a call line, without the request (the long part)
+			Role string `json:"role"`
+			Name string `json:"name"`
+			Item string `json:"item"`
+			Call struct {
+				Response json.RawMessage `json:"response"`
+			} `json:"call"`
+		}
+		if json.Unmarshal(sc.Bytes(), &row) != nil || row.Role != "annotator" || r.replied[row.Name] == nil ||
+			len(row.Call.Response) == 0 || string(row.Call.Response) == "null" {
+			continue
+		}
+		r.replied[row.Name][row.Item] = true
+	}
+	if err := sc.Err(); err != nil {
+		r.loadErrors = append(r.loadErrors, "calls.jsonl: "+err.Error())
+	}
+}
+
 func (r *Run) recoverFromLog() {
 	if !r.lacksResults() {
 		return

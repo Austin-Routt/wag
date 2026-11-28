@@ -378,3 +378,40 @@ func TestBudgetRecordLimitsAndHalt(t *testing.T) {
 		t.Fatalf("an empty price table: %v", err)
 	}
 }
+
+// --answer-once is a mode of the run (the EthiX protocol's 2j, case A6): set
+// when the run is made, saved with it, and refused at a continuation that
+// gives the other value, as --independent-first-pass is.
+func TestAnnotateAnswerOnceIsTheRunsMode(t *testing.T) {
+	for _, once := range []bool{true, false} {
+		_, data, out := annotateFixture(t, "http://127.0.0.1:1", 2)
+		q := strings.ReplaceAll(recordReply, `"`, `\"`)
+		prof := filepath.Join(filepath.Dir(out), "mock.json")
+		if err := os.WriteFile(prof, []byte(`[{"name": "l", "provider": "mock", "model": "m", "replies": ["`+q+`"]}]`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		args := []string{"--models", prof, "--dataset", data, "--out", out, "--annotators", "l"}
+		if once {
+			args = append(args, "--answer-once")
+		}
+		if err := annotateCmd(context.Background(), args); err != nil {
+			t.Fatal(err)
+		}
+		raw, err := os.ReadFile(filepath.Join(out, "run.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Contains(string(raw), `"answer_once": true`); got != once {
+			t.Fatalf("answer once %v: run.json says %v:\n%s", once, got, raw)
+		}
+		other := fmt.Sprintf("--answer-once=%v", !once)
+		err = annotateCmd(context.Background(), []string{"--models", prof, "--out", out, "--annotators", "l", other})
+		if err == nil || !strings.Contains(err.Error(), "annotation mode differs") {
+			t.Fatalf("answer once %v: continued with %s: %v", once, other, err)
+		}
+		same := fmt.Sprintf("--answer-once=%v", once)
+		if err := annotateCmd(context.Background(), []string{"--models", prof, "--out", out, "--annotators", "l", same}); err != nil {
+			t.Fatalf("answer once %v: continued with %s: %v", once, same, err)
+		}
+	}
+}

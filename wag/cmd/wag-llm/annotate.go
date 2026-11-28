@@ -30,6 +30,7 @@ func annotateCmd(ctx context.Context, args []string) error {
 	out := fs.String("out", "", "the run's folder (created; an existing run there continues)")
 	limit := fs.Int("limit", 0, "annotate only the first N claims (0: all)")
 	independent := fs.Bool("independent-first-pass", false, "withhold this annotator's earlier answers; preserve source context")
+	answerOnce := fs.Bool("answer-once", false, "a claim the model has replied to is not asked again when the run is continued (each claim answered once)")
 	all := fs.Bool("review-all", false, "with --reviewer: review every claim two annotators annotated, not only those where they disagree")
 	limits := addBudgetFlags(fs)
 	_ = fs.Parse(args)
@@ -118,6 +119,9 @@ func annotateCmd(ctx context.Context, args []string) error {
 			if f.Name == "independent-first-pass" && *independent != run.Settings.IndependentFirstPass {
 				modeChanged = true
 			}
+			if f.Name == "answer-once" && *answerOnce != run.Settings.AnswerOnce {
+				modeChanged = true
+			}
 		})
 		if modeChanged {
 			return fmt.Errorf("annotation mode differs from the saved run; create a new run")
@@ -143,7 +147,8 @@ func annotateCmd(ctx context.Context, args []string) error {
 		if *limit > 0 && *limit < len(items) {
 			items = items[:*limit]
 		}
-		if run, err = annotate.New(*out, d, annotate.Settings{Annotators: ann, Reviewer: rev, Items: items, IndependentFirstPass: *independent}, nil); err != nil {
+		if run, err = annotate.New(*out, d, annotate.Settings{Annotators: ann, Reviewer: rev, Items: items, IndependentFirstPass: *independent,
+			AnswerOnce: *answerOnce}, nil); err != nil {
 			return err
 		}
 	}
