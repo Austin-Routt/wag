@@ -93,6 +93,11 @@ import sys
 import urllib.error
 import urllib.request
 
+# The batch's JSON reader (gojson.py, beside this file), read without writing bytecode into the checkout.
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gojson import annotation_items, load as go_load  # noqa: E402
+
 # The game's scheme for each walton.yml scheme it plays (its Carneades id), read
 # from the server's data (/api/meta) when the game is made, so that a replay on
 # other data (wag-server --data on a frozen folder) plays that data's schemes.
@@ -175,11 +180,18 @@ def side_of(item, kialo_relation):
 GO_SPACE = "\t\n\v\f\r \x85\xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
 
 
+def compact(formula):
+    """A formula without the whitespace Go's strings.Fields removes (GO_SPACE), as the replay sends it as a
+    statement's id (case T25: before, only U+0020 was taken out, and the game, which looks a statement up as
+    written, refused an id with a tab) and compares it (T21)."""
+    return re.sub("[" + re.escape(GO_SPACE) + "]+", "", formula or "")
+
+
 def norm(formula):
     """A formula as the replay compares it: without the whitespace Go's strings.Fields removes
     (GO_SPACE; case T21: a tab, U+00A0 or U+3000 is no difference, as validate.py and agreement.py
     compare formulas), and not(...) written as ¬."""
-    f = re.sub("[" + re.escape(GO_SPACE) + "]+", "", formula or "")
+    f = compact(formula)
     if f.startswith("not(") and f.endswith(")"):
         f = "¬" + f[4:-1]
     return f
@@ -195,13 +207,23 @@ def main():
     ap.add_argument("--case", help="the case record (wag-case/1) whose profile the game has: its agent, actors and "
                     "actions (D094 (b)); default: case.json beside the items file")
     args = ap.parse_args()
-    ann = {i["kialo_claim_id"]: i for i in json.load(open(args.annotations))["items"]}
-    items = json.load(open(args.items))
+    # The files read as Go reads them (case AN2): one line, no traceback, where Go refuses one.
+    try:
+        ann = annotation_items(go_load(args.annotations))
+    except (OSError, ValueError) as e:
+        sys.exit(f"{args.annotations}: {e}")
+    try:
+        items = go_load(args.items)
+    except (OSError, ValueError) as e:
+        sys.exit(f"{args.items}: {e}")
     base = args.base.rstrip("/")
-    thesis_id = items["discussion"]["thesis_claim_id"]
+    disc = items.get("discussion") if isinstance(items, dict) else None
+    thesis_id = disc.get("thesis_claim_id") if isinstance(disc, dict) else None
+    if not isinstance(thesis_id, str):
+        sys.exit(f"{args.items}: its discussion names no thesis (thesis_claim_id)")
     th = ann.get(thesis_id, {})
     claim = (primary(th).get("conclusion") or {}).get("formula") or "should_be_performed(tax_meat)"
-    claim = claim.replace(" ", "")
+    claim = compact(claim)
     # The game's profile is the case's (D094 (b)): its agent, and the actions
     # the discussion deliberates, each with its actor and aliases.
     case_path = args.case or os.path.join(os.path.dirname(os.path.abspath(args.items)), "case.json")
@@ -419,7 +441,7 @@ def main():
         if wid == "none" and side == "con" and str(tgt0.get("part", "")).startswith("premise") and trec:
             # A bare denial of a premise is a challenge (audit P5): the
             # premise's author must argue for it.
-            arg, f = trec["arg"], (tgt0.get("formula") or "").replace(" ", "")
+            arg, f = trec["arg"], compact(tgt0.get("formula"))
             cq = "CQ:premise_acceptable"
             for o in call(base, f"/api/games/{gid}/moves?target={arg}") or []:
                 if isinstance(o, dict) and o.get("locus") == "premise" and o.get("stmt") == f and o.get("question"):
@@ -457,7 +479,7 @@ def main():
                     stmt, changed_target = changed["conclusion_change"]["annotated"], True
             elif tpart.startswith("premise") or tpart.startswith("exception"):
                 f = tgt.get("formula") or (tpart.split(":", 1)[1].strip() if ":" in tpart else "")
-                stmt = f.replace(" ", "") or None
+                stmt = compact(f) or None
         literal = " ".join(a.get("literal") or [it["text"]])[:300]
         wag = WALTON_TO_WAG.get(wid)
         bindings = {k: words(v) for k, v in (inst.get("bindings") or {}).items()}
@@ -489,7 +511,7 @@ def main():
             if tpart.startswith("premise"):
                 f = tgt.get("formula") or (tpart.split(":", 1)[1] if ":" in tpart else "")
                 if f:
-                    act["target_premise_id"] = f.strip().replace(" ", "")
+                    act["target_premise_id"] = compact(f)
             actions.append(("cq", act))
         elif (a.get("role") or {}).get("kind") == "cq_answer" and wid == "other" and cq and str(cq).startswith("CQ:") and trec:
             # An answer coded with Other is played through its question too,
@@ -499,7 +521,7 @@ def main():
             if tpart.startswith("premise"):
                 f = tgt.get("formula") or (tpart.split(":", 1)[1] if ":" in tpart else "")
                 if f:
-                    act["target_premise_id"] = f.strip().replace(" ", "")
+                    act["target_premise_id"] = compact(f)
             actions.append(("cq-other", act))
         if tpart == "inference":
             # An inference is an argument, not an independent statement.

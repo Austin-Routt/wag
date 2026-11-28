@@ -151,3 +151,62 @@ func TestSC14R7AClaimItemsJSONGivesNoParent(t *testing.T) {
 		}
 	}
 }
+
+// SC13's second setup as the case writes it (the check of L and K2, N2: it was
+// tried with a sibling entry): a Kialo parent entry with claim_id and another
+// spelling holding another value. R7 and R19 both read claim_id.
+func TestSC13AParentEntryWithTwoSpellings(t *testing.T) {
+	d, c := builtin(t)
+	run := func(entry func(parent map[string]any) map[string]any) (r7, r19 []string) {
+		set := clone(t, d.Gold)
+		a := set["13292.218"]
+		for _, x := range inst(a, 0)["premises"].([]any) {
+			if pm := x.(map[string]any); pm["status"] == "inferred" {
+				pm["cite"] = "13292.777777"
+			}
+		}
+		dd := *d
+		dd.Items = append([]Item(nil), d.Items...)
+		k := -1
+		for i, it := range dd.Items {
+			if it.ID == "13292.218" {
+				k = i
+			}
+		}
+		var raw map[string]any
+		if err := json.Unmarshal(dd.Items[k].Raw, &raw); err != nil {
+			t.Fatal(err)
+		}
+		parents := raw["kialo_parents"].([]any)
+		parents[0] = entry(parents[0].(map[string]any))
+		b, _ := json.Marshal(raw)
+		dd.Items[k].Raw = b
+		for _, p := range c.CheckIn(a, &dd, set, 2) {
+			switch {
+			case strings.HasPrefix(p, "R7 "):
+				r7 = append(r7, p)
+			case strings.HasPrefix(p, "R19 "):
+				r19 = append(r19, p)
+			}
+		}
+		return r7, r19
+	}
+	with := func(p map[string]any, k string, v any) map[string]any {
+		q := map[string]any{}
+		for kk, vv := range p {
+			q[kk] = vv
+		}
+		q[k] = v
+		return q
+	}
+	// claim_id the parent, CLAIM_ID the cited claim: R7 finds its parent; R19 not the cited claim.
+	if r7, r19 := run(func(p map[string]any) map[string]any { return with(p, "CLAIM_ID", "13292.777777") }); len(r7) != 0 || len(r19) != 1 {
+		t.Errorf("CLAIM_ID holding the cited claim: R7 %v, R19 %v", r7, r19)
+	}
+	// claim_id the cited claim, CLAIM_ID the parent: R7 reads another parent; R19 finds the cited claim.
+	if r7, r19 := run(func(p map[string]any) map[string]any {
+		return with(with(p, "CLAIM_ID", p["claim_id"]), "claim_id", "13292.777777")
+	}); len(r7) == 0 || len(r19) != 0 {
+		t.Errorf("claim_id holding the cited claim: R7 %v, R19 %v", r7, r19)
+	}
+}

@@ -242,7 +242,7 @@ def read_rounds(path):
               and isinstance(e.get('objections'), list) and all(isinstance(o, str) and o for o in e['objections'])
               and bool(e['objections']) == (e['review'] == 'objections'))
         if ok and e['review'] == 'agreed':
-            ok = (isinstance(e.get('agreed_rev'), str) and bool(SHA.match(e['agreed_rev']))
+            ok = (isinstance(e.get('agreed_rev'), str) and bool(SHA.fullmatch(e['agreed_rev']))  # whole (case SC23)
                   and e.get('agreed_by') in AGREED_BY and isinstance(e.get('agreed_date'), str)
                   and valid_date(e['agreed_date']))
         elif ok:

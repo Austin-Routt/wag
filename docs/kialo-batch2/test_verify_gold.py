@@ -406,6 +406,19 @@ class VerifyGold(unittest.TestCase):
         self.assertIn('13292.6: not a claim', r.stderr)
         self.unchanged()
 
+    def test_sc23_a_digest_read_whole(self):
+        # Case SC23 (docs/d086-first-gold.md §6): an agreed revision ending in a newline is no digest
+        # (SHA.match read it, since Python's $ also matches before a final newline).
+        self.agree('13292.6')
+        doc = load_json(self.rounds)
+        doc['claims']['13292.6']['agreed_rev'] += '\n'
+        with open(self.rounds, 'wb') as fh:
+            fh.write(dump(doc))
+        r = self.run_script([verdict('13292.6', 'gold', self.bytes)])
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('13292.6: not a claim', r.stderr)
+        self.unchanged()
+
     def test_the_repository_rounds_file(self):
         """d086-rounds.json is readable, and every claim of items.json is in exactly one round."""
         doc = load_json(os.path.join(HERE, 'd086-rounds.json'))

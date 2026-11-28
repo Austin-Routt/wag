@@ -148,7 +148,11 @@ func (s *Server) loadAs(e *Export, inspect bool, decisions []Trace, seed int64) 
 		}
 		cfg, err := r.config(s.contexts)
 		if errors.Is(err, game.ErrReservedClaim) {
-			return nil, fmt.Errorf("%w. WAG accepted such a claim until 2026-11-28 and refuses it since: this build cannot load the game; a WAG build of commit f38d189 or earlier can, "+
+			// f38d189 bounds a protected exception by its form (F1); a game
+			// that also argues one so needs a build from before it (A9.13i,
+			// the check of L and K2, N4).
+			return nil, fmt.Errorf("%w. WAG accepted such a claim until 2026-11-28 and refuses it since: this build cannot load the game; a WAG build of commit f38d189 or earlier can "+
+				"(6916369 or earlier, if one of its moves also argues a protected exception by its form where its data's question about it refuses Other), "+
 				"with the scheme data the game was played with (--data, if they are not that build's own), and the export stays readable as a record", err)
 		}
 		if err != nil {
@@ -200,20 +204,21 @@ func (s *Server) loadAs(e *Export, inspect bool, decisions []Trace, seed int64) 
 		rd.draw(gs, i)
 		if err := replay(gs, m); err != nil {
 			if !same && !errors.Is(err, errBridgeRetired) && !errors.Is(err, errNameless) && !errors.Is(err, errExceptionForm) {
-				return nil, fmt.Errorf("move %d (%s): %v. The game was played with other scheme data (%s; this server's is %s): "+
-					"start the server with --data on the data of that version to replay it exactly", i+1, m.PlayerID, err, orUnknown(playedWith), s.data.Hash())
+				return nil, fmt.Errorf("move %d (%s): %v. %s: start the server with --data on %s to replay it (%s)",
+					i+1, m.PlayerID, err, playedOn(playedWith, s.data.Hash()), dataOf(playedWith), formCondition)
 			}
-			// The bound by the exception's form is the data's: data without a
-			// question that refuses Other bounds nothing, so this build replays
-			// such a game on that data, and data with one bounds it as this
-			// data does (A9.13c-A9.13e; the check of K, WK1). Which the game's
-			// data is, this server does not know.
+			// The bound by the exception's form is the data's: data whose
+			// question about the exception does not refuse Other bounds
+			// nothing, so this build replays such a game on that data, and
+			// data with one bounds it as this data does (A9.13c-A9.13e; the
+			// check of K, WK1; per exception since the check of L and K2, N4).
+			// Which the game's data is, this server does not know.
 			var form *exceptionFormError
 			if !same && errors.As(err, &form) {
-				return nil, fmt.Errorf("move %d (%s): %w: %s. The game was played with other scheme data (%s; this server's is %s): "+
-					"if that data has no question that refuses Other, this build replays it with --data on the data of that version; "+
-					"if it has one, a WAG build of commit 6916369 or earlier does, with that data, and the export stays readable as a record",
-					i+1, m.PlayerID, errExceptionForm, form.refusal, orUnknown(playedWith), s.data.Hash())
+				return nil, fmt.Errorf("move %d (%s): %w: %s. %s: if that data's question about this exception does not refuse Other, "+
+					"this build replays it with --data on that data; if it does, as this server's does, a WAG build of commit 6916369 or earlier does, "+
+					"with that data, and the export stays readable as a record",
+					i+1, m.PlayerID, errExceptionForm, form.refusal, playedOn(playedWith, s.data.Hash()))
 			}
 			return nil, fmt.Errorf("move %d (%s): %w", i+1, m.PlayerID, err)
 		}
@@ -302,7 +307,32 @@ type OtherDataError struct{ PlayedWith, Here string }
 
 func (e *OtherDataError) Error() string {
 	return fmt.Sprintf("the game was played with other scheme data (%s; this server's is %s): start the server with --data on the data of that version "+
-		"to replay it exactly, or open it read-only to look at it with this server's data", e.PlayedWith, e.Here)
+		"to replay it (%s), or open it read-only to look at it with this server's data", e.PlayedWith, e.Here, formCondition)
+}
+
+// formCondition is when a --data remedy does not hold (A9.13f, A9.13g; the
+// check of L and K2, W3): this build bounds a protected exception by its form
+// where the data's question about it refuses Other, and a game recorded before
+// that bound may argue one so (A9.13d).
+const formCondition = "unless one of its moves argues a protected exception by its form where that data's question about it refuses Other: " +
+	"this build refuses such a move since 2026-11-28, and a WAG build of commit 6916369 or earlier replays it"
+
+// playedOn says what is known of the data a game was played with: other data,
+// or, for a record whose export names none, that it is not recorded (A9.13h:
+// it was said to be other data).
+func playedOn(playedWith, here string) string {
+	if playedWith == "" {
+		return fmt.Sprintf("The export does not record the scheme data the game was played with (this server's is %s)", here)
+	}
+	return fmt.Sprintf("The game was played with other scheme data (%s; this server's is %s)", playedWith, here)
+}
+
+// dataOf names the data a --data remedy needs.
+func dataOf(playedWith string) string {
+	if playedWith == "" {
+		return "the data it was played with"
+	}
+	return "the data of that version"
 }
 
 // errBridgeRetired marks a recorded move that a free-text bridge let through.

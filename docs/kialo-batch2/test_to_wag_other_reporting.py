@@ -15,18 +15,20 @@ spec.loader.exec_module(replay)
 class OtherReporting(unittest.TestCase):
 
     def route(self, wid='other', role='premise_attack', polarity='against', cq=None, refuse_cq=False, new_statement=False, conclusion_kind="matched", lose_reply=False, part='premise', new_conclusion='new_statement',
-              conclusion=None, parent_wid='negative_consequences', parent_concludes=None, board=None, cq_error='S-test: scripted CQ refusal'):
+              conclusion=None, parent_wid='negative_consequences', parent_concludes=None, board=None, cq_error='S-test: scripted CQ refusal',
+              target_formula=None, thesis_formula=None):
         # conclusion: the reply's annotated conclusion, given (T21, T22); parent_wid: the parent's scheme (one the
         # game lacks plays it with Other, T24); parent_concludes: the formula the parent's argument concludes in
         # place of its annotated one (T22); board: with it, a move about a statement that is neither the thesis,
         # an argument's conclusion nor one of these is refused (S7), as the game refuses it (T22); cq_error: the
-        # refusal of a scripted CQ route (T24).
+        # refusal of a scripted CQ route (T24); target_formula, thesis_formula: the reply's target formula and the
+        # thesis's conclusion as written (T25). Every call is kept in self.calls.
         claim = 'should_be_performed(tax_meat)'
         premise = 'brings_about(tax_meat,starvation_from_reduced_meat_access)'
 
         def inst(cid, wid, formula, bindings):
             return {'id': cid + '#1', 'primary': True, 'scheme': {'walton_id': wid, 'fit': 'reconstructed'}, 'bindings': bindings, 'premises': [], 'conclusion': {'formula': formula, 'en': formula or 'Reply'}}
-        ann = {'items': [{'kialo_claim_id': 'thesis', 'instances': [inst('thesis', 'none', claim, {})]}, {'kialo_claim_id': 'parent', 'literal': ['A reconstructed consequence argument.'], 'instances': [inst('parent', parent_wid, '¬' + claim, {'A': 'tax_meat', 'G': 'starvation_from_reduced_meat_access'})], 'role': {'kind': 'independent_con', 'polarity': 'against'}, 'target': {'actual': {'claim': 'thesis', 'part': 'conclusion', 'formula': claim}}}, {'kialo_claim_id': 'reply', 'literal': ['The people said to be harmed do not consume the taxed good.'], 'instances': [inst('reply', wid, ('¬' if polarity == 'against' else '') + premise, {})], 'role': {'kind': role, 'polarity': polarity, 'cq': cq}, 'target': {'actual': None if new_statement else {'claim': 'parent', 'instance': 'parent#1', 'part': part, 'formula': None if part == 'inference' else '¬' + claim if part == 'conclusion' else premise}}}]}
+        ann = {'items': [{'kialo_claim_id': 'thesis', 'instances': [inst('thesis', 'none', thesis_formula or claim, {})]}, {'kialo_claim_id': 'parent', 'literal': ['A reconstructed consequence argument.'], 'instances': [inst('parent', parent_wid, '¬' + claim, {'A': 'tax_meat', 'G': 'starvation_from_reduced_meat_access'})], 'role': {'kind': 'independent_con', 'polarity': 'against'}, 'target': {'actual': {'claim': 'thesis', 'part': 'conclusion', 'formula': claim}}}, {'kialo_claim_id': 'reply', 'literal': ['The people said to be harmed do not consume the taxed good.'], 'instances': [inst('reply', wid, ('¬' if polarity == 'against' else '') + premise, {})], 'role': {'kind': role, 'polarity': polarity, 'cq': cq}, 'target': {'actual': None if new_statement else {'claim': 'parent', 'instance': 'parent#1', 'part': part, 'formula': target_formula or (None if part == 'inference' else '¬' + claim if part == 'conclusion' else premise)}}}]}
         if part == 'exception':
             # R8: a claim at an exception concludes it against the argument, its negation for it.
             ann["items"][-1]["instances"][0]["conclusion"]["formula"] = ('¬' if polarity == 'for' else '') + premise
@@ -43,8 +45,10 @@ class OtherReporting(unittest.TestCase):
         items = {'discussion': {'thesis_claim_id': 'thesis'}, 'items': [{'kialo_claim_id': x['kialo_claim_id'], 'text': 'Synthetic routing fixture', 'kialo_parents': []} for x in ann['items']]}
         state = {'id': 'test', 'active': 'Pro', 'arguments': {}, 'statements': {claim: {'label': 'out'}}}
         actions = []
+        self.calls = []
 
         def transport(base, path, body=None):
+            self.calls.append((path, body))
             if path == '/api/meta':
                 return {'schemes': [{'id': 'AS:negative_consequences', 'carneades_id': 'negative_consequences'}, {'id': 'AS:other', 'carneades_id': 'other', 'optional': True}]}
             if path.endswith('/export'):
@@ -95,6 +99,62 @@ class OtherReporting(unittest.TestCase):
             self.rows = {x['claim']: x for x in report['moves']}
             result = next((x for x in report['moves'] if x['claim'] == 'reply'))
         return (result, actions)
+
+    def test_t25_ids_sent_without_gos_whitespace(self):
+        # Case T25 (the check of L and K2, W4): the replay sends a statement's id as norm compares it, without
+        # Go's whitespace; the game looks a statement up as written, so an id with a tab was refused (S7).
+        premise = 'brings_about(tax_meat,starvation_from_reduced_meat_access)'
+        for space in ('\t', '\u00a0', '\u3000'):
+            with self.subTest(space=repr(space)):
+                written = premise.replace(',', ',' + space, 1)
+                result, actions = self.route(target_formula=written, board={premise})
+                self.assertEqual(actions[-1]['target_stmt_id'], premise)
+                self.assertEqual(result['integration'], 'as_intended')
+                # A bare denial, played as a challenge of that premise.
+                result, actions = self.route(wid='none', target_formula=written)
+                self.assertEqual(actions[-1]['type'], 'question')
+                self.assertEqual(actions[-1]['target_premise_id'], premise)
+                # An answer through a question at that premise, by a scheme the game has.
+                result, actions = self.route(wid='negative_consequences', role='cq_answer', cq='CQ:likelihood', target_formula=written)
+                self.assertTrue(any(a.get('target_premise_id') == premise for a in actions), actions)
+                self.assertFalse(any(space in json.dumps(a, ensure_ascii=False) for a in actions), actions)
+                # The thesis's conclusion, the game's claim.
+                self.route(thesis_formula='should_be_performed(' + space + 'tax_meat)')
+                made = [b for path, b in self.calls if path == '/api/games']
+                self.assertEqual(made[0]['claim'], 'should_be_performed(tax_meat)')
+
+    def test_t26_the_replay_maps_no_scheme_to_other(self):
+        # Case T26: an optional scheme (Other, which /api/meta marks so) is not mapped, so a claim coded other
+        # is played with Other first, and a conclusion_changed row is its first route's move (T24). The
+        # game's data has no scheme whose carneades_id is other (TestT26NoPlayedSchemeIsOther, in Go, reads
+        # /api/meta itself).
+        meta = {'schemes': [{'id': 'AS:negative_consequences', 'carneades_id': 'negative_consequences'},
+                            {'id': 'AS:other', 'carneades_id': 'other', 'optional': True}]}
+        self.assertNotIn('other', replay.game_schemes(meta))
+        data = json.loads((Path(__file__).parent / '../../wag/data/nascq/schemes.json').read_text(encoding='utf-8'))
+        self.assertFalse([k for k, v in data.items() if v.get('carneades_id') == 'other'])
+
+    def test_an2_the_files_read_as_go_reads_them(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p / 'items.json').write_text(json.dumps({'discussion': {'thesis_claim_id': 'thesis'}, 'items': []}))
+            for raw, why in ((b'{"items": [], "items": []}', "gives the member 'items' twice in one object"),
+                             (b'{"Items": []}', 'requires an items array'),
+                             (b'{"items": [{"kialo_claim_id": "x", "n": NaN}]}', 'is not JSON (NaN is not a JSON value)')):
+                with self.subTest(why=why):
+                    (p / 'ann.json').write_bytes(raw)
+                    r = subprocess.run([sys.executable, '-I', '-B', str(Path(__file__).parent / 'to_wag.py'), str(p / 'ann.json'),
+                                        str(p / 'items.json'), 'http://127.0.0.1:9'], capture_output=True, text=True)
+                    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                    self.assertNotIn('Traceback', r.stderr)
+                    self.assertEqual(r.stderr.strip(), f"{p / 'ann.json'}: {why}")
+            (p / 'ann.json').write_text('{"items": []}')
+            (p / 'items.json').write_text('{"items": []}')
+            r = subprocess.run([sys.executable, '-I', '-B', str(Path(__file__).parent / 'to_wag.py'), str(p / 'ann.json'),
+                                str(p / 'items.json'), 'http://127.0.0.1:9'], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertEqual(r.stderr.strip(), f"{p / 'items.json'}: its discussion names no thesis (thesis_claim_id)")
 
     def test_t1_explicit_other_premise_attack_is_intended(self):
         result, _ = self.route()

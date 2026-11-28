@@ -43,6 +43,11 @@ import os
 import re
 import sys
 
+# The batch's JSON reader (gojson.py, beside this file), read without writing bytecode into the checkout.
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gojson import annotation_items as gojson_items, load as go_load  # noqa: E402
+
 REPO = os.path.normpath(os.path.dirname(os.path.abspath(__file__)) + "/../..") + "/"
 WALTON = REPO + "docs/scheme-registry/walton-clean/walton.yml"
 POSITIONS = REPO + "wag/data/annotation/positions.json"
@@ -106,7 +111,8 @@ def structure(ins):
     return signature(ins) + "[" + ";".join(sorted(ps)) + "]by=" + by
 
 
-INSTANCE_ID = re.compile(r"^(.+)#([1-9][0-9]*)$")
+# Read whole (fullmatch, case SC23): Python's $ also matches before a final newline, where Go's does not.
+INSTANCE_ID = re.compile(r"(.+)#([1-9][0-9]*)")
 
 
 def target_instance(S, claim, ref):
@@ -119,7 +125,7 @@ def target_instance(S, claim, ref):
         return None
     if ref is None or isinstance(ref, str) and (ref == "" or ref.startswith("primary")):
         return primary_instance(t)
-    if not isinstance(ref, str) or not INSTANCE_ID.match(ref):
+    if not isinstance(ref, str) or not INSTANCE_ID.fullmatch(ref):
         return None
     insts = t.get("instances")
     for ins in (insts if isinstance(insts, list) else []):
@@ -185,8 +191,10 @@ def bindings(item):
             out.append(k + "=(unstated)")
         elif is_marker(v, "unresolved"):
             return UNRESOLVED
+        elif v is not None and not isinstance(v, str):
+            return UNRESOLVED  # each measure wrote a number, true or a list its own way (case TS11)
         else:
-            out.append(k + "=" + ("" if v is None else str(v)))
+            out.append(k + "=" + ("" if v is None else v))
     return ";".join(out)
 
 
@@ -379,30 +387,44 @@ def primary(item):
     return p if p is not None else {}
 
 
+def get(m, k):
+    """m[k] where m is an object, else None, as Go's FieldIn reads a field (case TS11: before, a role,
+    target, evidence or scheme that is not an object raised)."""
+    return m.get(k) if isinstance(m, dict) else None
+
+
+def plain(v):
+    """A plain field as both measures read it (case TS11): its text as written; any other value, an absent
+    one, and "" are none (before, agreement.py kept a number as a number and wrote none for any value
+    Python reads as false, and Go wrote any value with fmt.Sprint and an absent one as "")."""
+    return v if isinstance(v, str) and v != "" else "none"
+
+
 def scheme_id(item):
     """The primary instance's walton_id as written, as Go's FieldIn reads it (AG1, docs/annotation-records.md
     §11: Python's strip took off what Go keeps)."""
-    s = (primary(item).get("scheme") or {})
-    sid = s.get("walton_id")
-    return sid if isinstance(sid, str) and sid else "none"
+    return plain(get(get(primary(item), "scheme"), "walton_id"))
 
 
 def fit(item):
-    return ((primary(item).get("scheme") or {}).get("fit") or "none")
+    return plain(get(get(primary(item), "scheme"), "fit"))
 
 
 def part_kind(part):
-    p = (part or "").lower()
-    for k in ("conclusion", "premise", "exception", "inference", "argument"):
-        if p.startswith(k):
-            return "inference" if k == "argument" else k
-    return p or "none"
+    """A target's part as both measures read it (case TS11): cut at its first ':' or '(' unless that is its
+    first character, trimmed of Go's whitespace, its case kept; none if it is not a text or nothing is
+    left. Before, agreement.py lowercased it, matched a prefix and read "argument" as "inference"."""
+    if not isinstance(part, str):
+        return "none"
+    cuts = [j for j in (part.find(":"), part.find("(")) if j >= 0]
+    if cuts and min(cuts) > 0:
+        part = part[:min(cuts)]
+    return part.strip(GO_SPACE) or "none"
 
 
 def target(item):
-    a = (item.get("target") or {}).get("actual") or {}
-    part = a.get("part")  # {"unresolved": why} is no part: target_part says so
-    return str(a.get("claim") or "none"), part_kind(part if isinstance(part, str) else None)
+    a = get(item.get("target"), "actual")
+    return plain(get(a, "claim")), part_kind(get(a, "part"))  # {"unresolved": why} is no part: target_part says so
 
 
 def round3(x):
@@ -483,12 +505,12 @@ def family_of(families):
 FIELDS = {
     "scheme": scheme_id,
     "fit": fit,
-    "role": lambda i: (i.get("role") or {}).get("kind") or "none",
-    "polarity": lambda i: (i.get("role") or {}).get("polarity") or "none",
+    "role": lambda i: plain(get(i.get("role"), "kind")),
+    "polarity": lambda i: plain(get(i.get("role"), "polarity")),
     "target_claim": lambda i: target(i)[0],
-    "target_part": lambda i: UNRESOLVED if is_marker(((i.get("target") or {}).get("actual") or {}).get("part"), "unresolved") else target(i)[1],
+    "target_part": lambda i: UNRESOLVED if is_marker(get(get(i.get("target"), "actual"), "part"), "unresolved") else target(i)[1],
     "re_parented": re_parented,
-    "evidence": lambda i: (i.get("evidence") or {}).get("status") or "none",
+    "evidence": lambda i: plain(get(i.get("evidence"), "status")),
     "cq": lambda i: question(i),
     "target_instance": lambda i, S: exact(i, "target_instance", S),
     "target_instance_v2": lambda i, S: exact(i, "target_instance_v2", S),
@@ -522,6 +544,22 @@ def field_value(name, item, S):
     return fn(item, S) if name in ("target_instance", "target_instance_v2", "target_formula") else fn(item)
 
 
+def read(path):
+    """A JSON file read as Go reads it (case AN2): refused with one line, no traceback, where Go refuses it."""
+    try:
+        return go_load(path)
+    except (OSError, ValueError) as e:
+        sys.exit(f"{path}: {e}")
+
+
+def annotation_items(path):
+    """An annotation file's items by claim, read as Go reads one (gojson.annotation_items; cases AN1, AN2)."""
+    try:
+        return gojson_items(read(path))
+    except ValueError as e:
+        sys.exit(f"{path}: {e}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("a")
@@ -532,19 +570,25 @@ def main():
     ap.add_argument("--assigned", help="items.json: all assigned claims, including missing replies")
     ap.add_argument("--case", help="case.json: read the aliases of its actions as the actions, where an action stands")
     args = ap.parse_args()
-    A = {i["kialo_claim_id"]: i for i in json.load(open(args.a))["items"]}
-    B = {i["kialo_claim_id"]: i for i in json.load(open(args.b))["items"]}
+    A, B = annotation_items(args.a), annotation_items(args.b)
     if args.case:
         import yaml
-        case = json.load(open(args.case))
+        case = read(args.case)
         schemes = {s["id"]: s for s in yaml.safe_load(open(WALTON, encoding="utf-8"))["argument_schemes"]}
         places = json.load(open(POSITIONS, encoding="utf-8"))
         A, B = canonical(A, case, schemes, places), canonical(B, case, schemes, places)
-    assigned = [i["kialo_claim_id"] for i in json.load(open(args.assigned))["items"]] if args.assigned else list(dict.fromkeys([*A,*B]))
+    if args.assigned:  # an items.json, read as Go reads it, its items by their name as written
+        doc = read(args.assigned)
+        its = doc.get("items") if isinstance(doc, dict) else None
+        if not isinstance(its, list) or not all(isinstance(i, dict) and isinstance(i.get("kialo_claim_id"), str) for i in its):
+            sys.exit(f"{args.assigned}: its items are not a list of claims")
+        assigned = [i["kialo_claim_id"] for i in its]
+    else:
+        assigned = list(dict.fromkeys([*A, *B]))
     if len(set(assigned)) != len(assigned):
         ap.error("assignment list contains duplicate claim IDs")
     ids = [k for k in assigned if k in A and k in B]
-    fam = family_of(json.load(open(args.families))) if args.families else {}
+    fam = family_of(read(args.families)) if args.families else {}
 
     fields = FIELDS
     value = field_value
@@ -597,7 +641,7 @@ def main():
                              "B": collections.Counter(value("role", B[k], B) for k in ids)}
 
     if args.pilot:
-        P = {i["kialo_claim_id"]: i for i in json.load(open(args.pilot))["items"]}
+        P = annotation_items(args.pilot)
         pid = [k for k in ids if k in P]
 
         def pilot_scheme(i):

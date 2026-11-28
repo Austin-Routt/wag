@@ -373,5 +373,98 @@ class GoReading(unittest.TestCase):
             with self.subTest(codepoint=hex(cp)):
                 self.assertEqual(ag.split_formula(chr(cp) + "p(" + chr(cp) + "a" + chr(cp) + ")" + chr(cp)), ("p", ["a"]))
 
+class EveryFieldEveryShape(unittest.TestCase):
+    """Case TS11 (docs/d086-first-gold.md §6): every field read as Go's FieldIn reads it, on any shape, with
+    no exception (the parity itself is TestTS11ParityWithPythonOnEveryField, in Go); SC23: an instance id is
+    read whole; AN1, AN2: the files read as Go reads them."""
+
+    def test_plain_fields_are_texts_else_none(self):
+        for v, want in ((None, "none"), ("", "none"), ("none", "none"), ("x", "x"), (" x ", " x "), (3, "none"),
+                        (0, "none"), (1.5, "none"), (True, "none"), (False, "none"), ([], "none"), (["x"], "none"),
+                        ({}, "none"), ({"a": 1}, "none")):
+            with self.subTest(v=v):
+                item = {"role": {"kind": v, "polarity": v}, "evidence": {"status": v},
+                        "target": {"actual": {"claim": v, "part": "premise"}},
+                        "instances": [{"primary": True, "scheme": {"walton_id": v, "fit": v}}]}
+                for f in ("scheme", "fit", "role", "polarity", "target_claim", "evidence"):
+                    self.assertEqual(ag.field_value(f, item, {}), want, f)
+
+    def test_containers_that_are_not_objects(self):
+        for v in (None, "x", 3, ["x"], True):
+            with self.subTest(v=v):
+                item = {"role": v, "evidence": v, "target": v, "instances": [{"primary": True, "scheme": v, "bindings": v}]}
+                values = {f: ag.field_value(f, item, {}) for f in ag.FIELDS}
+                for f in ("scheme", "fit", "role", "polarity", "target_claim", "target_part", "evidence"):
+                    self.assertEqual(values[f], "none", f)
+                self.assertEqual(values["cq"], "")
+                self.assertEqual(values["bindings"], "")
+                item = {"target": {"actual": v}}
+                self.assertEqual(ag.field_value("target_claim", item, {}), "none")
+
+    def test_a_part_cut_trimmed_its_case_kept(self):
+        for part, want in (("premise", "premise"), ("Premise", "Premise"), (" premise", "premise"), ("premise\u3000", "premise"),
+                           ("premise: f(x)", "premise"), ("premise(x)", "premise"), ("premises", "premises"),
+                           ("argument", "argument"), (":premise", ":premise"), ("(x)", "(x)"), ("", "none"),
+                           ("\u3000", "none"), (" : f", "none")):
+            with self.subTest(part=part):
+                self.assertEqual(ag.part_kind(part), want)
+        self.assertEqual(ag.part_kind(None), "none")
+        self.assertEqual(ag.part_kind(3), "none")
+
+    def test_a_binding_that_is_not_a_text_leaves_the_bindings_unresolved(self):
+        for v in (3, 1.5, True, ["x"], {"a": 1}, {"unresolved": ""}):
+            with self.subTest(v=v):
+                item = {"instances": [{"primary": True, "bindings": {"A": "tax", "B": v}}]}
+                self.assertEqual(ag.bindings(item), ag.UNRESOLVED)
+        item = {"instances": [{"primary": True, "bindings": {"A": "tax", "B": None, "C": "", "D": "none"}}]}
+        self.assertEqual(ag.bindings(item), "A=tax;B=;C=;D=none")
+
+    def test_the_first_instance_marked_primary(self):
+        item = {"instances": [{"primary": False, "scheme": {"walton_id": "a"}}, {"primary": True, "scheme": {"walton_id": "b"}},
+                              {"primary": True, "scheme": {"walton_id": "c"}}]}
+        self.assertEqual(ag.scheme_id(item), "b")
+
+    def test_a_target_formula_compacted(self):
+        S = {"c.1": claim_with("c.1", "may_occur(x)")}
+        a = ag.exact({"target": {"actual": {"claim": "c.1", "instance": "c.1#1", "part": "conclusion", "formula": " p( a , b ) "}}}, "target_formula", S)
+        self.assertEqual(a, "p(a,b)")
+
+    def test_sc23_an_instance_id_ending_in_a_newline(self):
+        S = {"c.1": claim_with("c.1", "may_occur(x)")}
+        S["c.1"]["instances"][1]["id"] = "c.1#2\n"
+        self.assertIsNone(ag.target_instance(S, "c.1", "c.1#2\n"))
+        self.assertIsNotNone(ag.target_instance(S, "c.1", "c.1#1"))
+
+    def run_agreement(self, a_bytes):
+        import subprocess, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            pa, pb = os.path.join(d, "a.json"), os.path.join(d, "b.json")
+            with open(pa, "wb") as fh:
+                fh.write(a_bytes)
+            with open(pb, "wb") as fh:
+                fh.write(b'{"items": [{"kialo_claim_id": "1.1"}]}')
+            return subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "agreement.py"), pa, pb],
+                                  capture_output=True, text=True)
+
+    def test_an1_an2_files_read_as_go_reads_them(self):
+        for raw, why in ((b'{"items": [{"kialo_claim_id": "1.1"}], "items": []}', "gives the member 'items' twice in one object"),
+                         (b'{"items": [{"kialo_claim_id": "1.1", "x": NaN}]}', "is not JSON (NaN is not a JSON value)"),
+                         (b'{"Items": [{"kialo_claim_id": "1.1"}]}', "requires an items array"),
+                         (b'{"items": [], "Items": []}', "member 'Items' is another spelling of 'items'"),
+                         (b'{"items": [{"kialo_claim_id": "1.1"}], "x": 1\xc2\xa0}', "is not JSON (U+00A0 outside a string)"),
+                         (b'{"items": [{"kialo_claim_id": "1.1", "x": ' + b'[' * 10001 + b']' * 10001 + b'}]}',
+                          "is nested deeper than Go reads, 10,000 levels"),
+                         (b'{"items": [{"kialo_claim_id": " "}]}', "item 1 needs a nonempty textual kialo_claim_id")):
+            with self.subTest(why=why):
+                r = self.run_agreement(raw)
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertNotIn("Traceback", r.stderr)
+                self.assertEqual(r.stderr.strip().splitlines()[-1].split(": ", 1)[1], why)
+        # A lone surrogate is read as U+FFFD and written out, not raised on.
+        r = self.run_agreement(b'{"items": [{"kialo_claim_id": "1.1", "role": {"kind": "a\\ud800"}}]}')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

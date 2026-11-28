@@ -530,7 +530,7 @@ data, which asks no question at the exception); a list's variables left as varia
 defensive `defer` and nil check) and NK4 (no test of a negated statement's display text, which is
 unchanged) change nothing; NK5 (an operator's opposite written `¬p && q`) and NK6 (`walton_id` absent:
 "none" in Python, "" in Go, which `validate.py` refuses) are from before; NK7: game-rules.md says what
-`wag-llm --replay` does with a recorded move the form bound now refuses.
+`wag-llm replay` does with a recorded move the form bound now refuses (the command named `wag-llm --replay` there until the check of L and K2, N6).
 
 Added 2026-11-28, before their tests and the code, from the independent check of L and K2 (the
 workspace's verify/x3-fixes/review-l/REVIEW-l.md, W3 and N4, each checked against the code). K2 made the
@@ -555,6 +555,13 @@ refusals was missing (the check's planted defect RL-K2 survived).
 Planted for them: `OtherDataError`'s old remedy (A9.13f); the generic remedy without the condition
 (A9.13g); "played with other scheme data" for a record that names none (A9.13h); the reserved claim's
 remedy without 6916369 (A9.13i); the named error for any S5 refusal (A9.13j, the check's RL-K2).
+
+Corrected with the code (2026-11-28): A9.13c's condition is read per exception (N4: "if that data's
+question about this exception does not refuse Other ... if it does, as this server's does"), where it
+read "if that data has no question that refuses Other"; the two are the same on the four data versions,
+whose only question that refuses Other is `CQ:worth_finding_out_first`. A9.13j is tried on the replay
+step itself (a game state with the bridge played, the recorded move replayed into it), since no build
+recorded such a move.
 
 ## Not here
 

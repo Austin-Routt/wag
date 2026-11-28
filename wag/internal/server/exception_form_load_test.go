@@ -42,7 +42,7 @@ func TestA913AGameRecordedBeforeTheBoundByForm(t *testing.T) {
 		if !errors.Is(err, errExceptionForm) {
 			t.Fatalf("with other data: %v", err)
 		}
-		for _, want := range []string{"6916369 or earlier", "--data", "the data of that version"} {
+		for _, want := range []string{"6916369 or earlier", "--data", "on that data", "The game was played with other scheme data (0000"} {
 			if !strings.Contains(err.Error(), want) {
 				t.Errorf("A9.13c, inspect %v: %q lacks %q", inspect, err, want)
 			}

@@ -19,8 +19,12 @@ except for the adjudication records and the pinned inputs.
 A file is format 2 when it says so ("format": "wag-annotation/2";
 docs/annotation-records.md, decision D092), else format 1: format 1 is
 checked by the rules it was made under (R1-R11), format 2 by R2-R21."""
-import hashlib, itertools, json, json.scanner, os, re, sys
+import hashlib, json, os, re, sys
 import yaml
+# The batch's JSON reader (gojson.py, beside this file), read without writing bytecode into the checkout.
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gojson import go_json, load as go_load, spellings  # noqa: E402
 
 DOC = os.path.dirname(os.path.abspath(__file__)) + '/'
 REPO = os.path.normpath(DOC + '../..') + '/'
@@ -41,7 +45,15 @@ if '--items' in ARGS:
     ITEMS = ARGS[i + 1]
     del ARGS[i:i + 2]
 ANN = ARGS[0] if ARGS else DOC + 'gold.json'
-gold = json.load(open(ANN, encoding='utf-8'))
+# The file checked is read as Go reads an annotation file (case AN2): its JSON so, and its names as
+# written, two spellings of items or format refused (AN1).
+try:
+    gold = go_load(ANN)
+except (OSError, ValueError) as e:
+    print(f'ERRORS (1):\n{os.path.basename(ANN)}: {e}'); sys.exit(1)
+if not isinstance(gold, dict) or spellings(gold, ('items', 'format')):
+    print(f'ERRORS (1):\n{os.path.basename(ANN)}: '
+          + (spellings(gold, ('items', 'format')) if isinstance(gold, dict) else 'is not an object')); sys.exit(1)
 IS_GOLD = gold.get('annotator') == 'gold'
 FORMAT = gold.get('format')
 if FORMAT not in (None, 'wag-annotation/1', 'wag-annotation/2'):
@@ -56,84 +68,9 @@ if not F2 and os.path.exists(DOC + 'format1/walton.yml'):
     WALTON_PATH = DOC + 'format1/walton.yml'
 lex = json.load(open(DOC + 'lexicon.json', encoding='utf-8'))
 # items.json is checked whole before any rule reads it (source_errors, below).
-LONE_SURROGATE = re.compile('[\ud800-\udfff]')
-
-
-GO_DEPTH = 10000  # the nesting encoding/json reads (its maxNestingDepth)
-
-
-def nesting(text):
-    """How deep a JSON text's arrays and objects nest, its strings left out (they may hold brackets)."""
-    s = re.sub(r'[^\[\]{}]', '', re.sub(r'"(?:[^"\\]|\\.)*"', '""', text))
-    return max(itertools.accumulate(1 if c in '[{' else -1 for c in s), default=0)
-
-
-def go_json(raw):
-    """items.json read as Go reads it (checkedJSON, wag/internal/annotate/json_check.go; cases SC15 and
-    SC16, the independent check of F3, F5 and F6). Refused, with its reason: a file that is not UTF-8;
-    one that is not JSON (NaN and Infinity are not); a member given twice in one object; nesting deeper
-    than Go reads, 10,000 levels (an items.json is five deep). Read: a number of any length, and a lone
-    surrogate escape as U+FFFD, as Go reads it, so that two names, or two ids, that differ only there are
-    one name, or one id, given twice. Python's C reader stops short of Go's depth, how short by version
-    (994 levels in 3.11, about 9,997 in 3.12 and 9,998 in 3.13: found by CI's Python 3.12), so deeper
-    files are read by its pure-Python reader, with room for Go's depth."""
-    def once(pairs):
-        obj = {}
-        for k, v in pairs:
-            k = LONE_SURROGATE.sub('\ufffd', k)
-            if k in obj:
-                raise ValueError(f'gives the member {k!r} twice in one object')
-            obj[k] = v
-        return obj
-
-    def no_constant(name):
-        raise ValueError(f'is not JSON ({name} is not a JSON value)')
-
-    def fffd(doc):
-        """The strings the object hook does not see, values and those in lists, walked without
-        recursion: a file nested as deep as Go reads is read, not refused with a traceback."""
-        if isinstance(doc, str):
-            return LONE_SURROGATE.sub('\ufffd', doc)
-        stack = [doc] if isinstance(doc, (dict, list)) else []
-        while stack:
-            v = stack.pop()
-            for k, x in list(v.items() if isinstance(v, dict) else enumerate(v)):
-                if isinstance(x, str):
-                    v[k] = LONE_SURROGATE.sub('\ufffd', x)
-                elif isinstance(x, (dict, list)):
-                    stack.append(x)
-        return doc
-    try:
-        text = raw.decode('utf-8')
-    except UnicodeDecodeError:
-        raise ValueError('is not UTF-8')
-    if nesting(text) > GO_DEPTH:
-        raise ValueError(f'is nested deeper than Go reads, {GO_DEPTH:,} levels')
-    kw = dict(object_pairs_hook=once, parse_constant=no_constant,
-              parse_int=lambda t: int(t) if len(t) <= 4000 else float(t))
-    try:
-        try:
-            doc = json.loads(text, **kw)
-        except RecursionError:
-            dec = json.JSONDecoder(**kw)
-            dec.scan_once = json.scanner.py_make_scanner(dec)
-            limit = sys.getrecursionlimit()
-            sys.setrecursionlimit(limit + 3 * GO_DEPTH)
-            try:
-                doc = dec.decode(text)
-            finally:
-                sys.setrecursionlimit(limit)
-    except json.JSONDecodeError as e:
-        raise ValueError(f'is not JSON ({e})')
-    except RecursionError:
-        raise ValueError('is nested deeper than it can be read')
-    return fffd(doc)
-
-
 try:
-    with open(ITEMS, 'rb') as fh:
-        ITEMS_DOC = go_json(fh.read())
-except ValueError as e:
+    ITEMS_DOC = go_load(ITEMS)
+except (OSError, ValueError) as e:
     print(f'ERRORS (1):\nitems.json: {e}'); sys.exit(1)
 WALTON = yaml.safe_load(open(WALTON_PATH, encoding='utf-8'))
 W = {s['id']: s for s in WALTON['argument_schemes']}
@@ -240,30 +177,29 @@ def valid_date(d):
 
 def source_errors(doc):
     """items.json, read whole before any rule reads it (docs/annotation-records.md §1; F5 of the
-    external review of exchange 3, cases SC1-SC6): its items a list of objects, each with a
-    kialo_claim_id (a text, not blank as Go trims it, used once) and a text; its context lists
-    where given and not null; kialo_parents a list (the thesis has []) of objects with a text
-    claim_id and relation, which R7 reads, and which finds the thesis by its empty list. An entry
-    of ancestors, siblings or children that is not a claim is R19's to skip (CT16), not refused."""
-    def spellings(obj, names):
-        """Two spellings of one of these members in one object, as Go's canonicalNames refuses them
-        (case SC12): the one written as named would be read, the other not. A spelling is a name
-        strings.EqualFold matches: rune by rune, an ASCII letter in either case, and K (U+212A) and
-        ſ (U+017F), the only other runes Go folds to an ASCII letter (not ß to ss, as casefold does)."""
-        def go_fold(key, name):
-            return len(key) == len(name) and all(
-                {'\u212a': 'k', '\u017f': 's'}.get(c, c.lower() if 'A' <= c <= 'Z' else c) == n
-                for c, n in zip(key, name))
-        for name in names:
-            spelt = sorted(k for k in obj if go_fold(k, name))
-            if len(spelt) > 1:
-                return f'member {spelt[0] if spelt[0] != name else spelt[1]!r} is another spelling of {name!r}'
-        return None
+    external review of exchange 3, cases SC1-SC6, SC12 and SC17-SC20): its discussion an object that
+    names its thesis (thesis_claim_id, a text as written, one spelling: this reads only batches made
+    from Kialo, whose import names it); its items a list of objects, each with a kialo_claim_id (a text,
+    not blank as Go trims it, used once) and a text; its context lists where given and not null;
+    kialo_parents a list of objects with a text claim_id and relation, which R7 reads, and [] only for
+    the thesis the discussion names, which gives [] (SC19: so the thesis the rules read by its name is
+    the claim with no Kialo parent). An entry of ancestors, siblings or children that is not a claim is
+    R19's to skip (CT16), not refused."""
     if isinstance(doc, dict) and spellings(doc, ('discussion', 'items')):
         return [f'items.json: {spellings(doc, ("discussion", "items"))}']
     its = doc.get('items') if isinstance(doc, dict) else None
     if not isinstance(its, list) or not all(isinstance(i, dict) for i in its):
         return ['items.json: its items are not a list of objects']
+    disc = doc.get('discussion')
+    if disc is not None and not isinstance(disc, dict):
+        return ['items.json: its discussion is not an object']
+    if disc is not None and spellings(disc, ('thesis_claim_id',)):
+        return [f'items.json: its discussion: {spellings(disc, ("thesis_claim_id",))}']
+    thesis = (disc or {}).get('thesis_claim_id')
+    if thesis is not None and not isinstance(thesis, str):
+        return ["items.json: its discussion's thesis_claim_id is not a text"]
+    if thesis is None or thesis.strip(GO_SPACE) == '':
+        return ['items.json: its discussion names no thesis (thesis_claim_id): a batch made from Kialo names it']
     out, seen = [], set()
     for n, it in enumerate(its, 1):
         cid = it.get('kialo_claim_id')
@@ -285,6 +221,11 @@ def source_errors(doc):
                 if not (isinstance(x, dict) and isinstance(x.get('claim_id'), str) and isinstance(x.get('relation'), str)):
                     out.append(f'{cid}: in items.json, kialo_parents entry {k} is not a Kialo parent '
                                '(an object with a text claim_id and relation)')
+            if parents == [] and cid != thesis:
+                out.append(f'{cid}: in items.json, kialo_parents is [], but the thesis the discussion names is {thesis}: '
+                           'only the thesis has no Kialo parent')
+            if parents and cid == thesis:
+                out.append(f'{cid}: in items.json, the thesis the discussion names has a Kialo parent')
         for field in ('ancestors', 'siblings', 'children'):
             if it.get(field) is not None and not isinstance(it[field], list):
                 out.append(f'{cid}: in items.json, {field} is not a list')
@@ -294,6 +235,9 @@ SOURCE_ERRORS = source_errors(ITEMS_DOC)
 if SOURCE_ERRORS:
     print(f'ERRORS ({len(SOURCE_ERRORS)}):'); print('\n'.join(SOURCE_ERRORS)); sys.exit(1)
 items = ITEMS_DOC['items']
+# The thesis is the claim the discussion names (SC17-SC20), as Go finds it; SC19 makes it the claim with no
+# Kialo parent.
+THESIS_ID = ITEMS_DOC['discussion']['thesis_claim_id']
 
 # 1. 50 items, in items.json order
 if not isinstance(gold.get('items'), list) or not all(isinstance(i, dict) for i in gold['items']):
@@ -336,7 +280,8 @@ POS = {'agent': {}, 'action': {}}
 ACTORS, ACTOR, CANON, CONTEXTS, DEFAULT_CTX, THESIS = set(), {}, {}, set(), None, {}
 INST = {}  # instance id -> (claim, instance)
 MALFORMED = set()  # format 2: items that break the field contract (R16)
-ID_RE = re.compile(r'^(.+)#([1-9][0-9]*)$')
+# Read whole (fullmatch, case SC23): Python's $ also matches before a final newline, where Go's does not.
+ID_RE = re.compile(r'(.+)#([1-9][0-9]*)')
 # Every input this check reads, which a gold pins (R16; docs/annotation-records.md §2).
 PINNED = {'items.json': ITEMS, 'lexicon.json': DOC + 'lexicon.json', 'case.json': CASE,
           'walton.yml': WALTON_PATH, 'id-migrations.json': REPO + 'docs/scheme-registry/walton-clean/id-migrations.json',
@@ -414,7 +359,9 @@ def target_instance(claim, ref):
         return None
     if not F2:
         return primary(G[claim])
-    x = INST.get(ref) if isinstance(ref, str) else None
+    # A well-formed id of that claim, read whole, as Go's R13 reads it (case SC23), then the instance with it.
+    m = ID_RE.fullmatch(ref) if isinstance(ref, str) else None
+    x = INST.get(ref) if m and m.group(1) == claim else None
     return x[1] if x and x[0] == claim else None
 
 def typed(sch):
@@ -529,12 +476,12 @@ def shape_errors(it):
         return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 1
     cid = it.get('kialo_claim_id')
     parents = kp.get(cid) or []
-    thesis = not parents
+    thesis = cid == THESIS_ID
     lit = it.get('literal')
     if not isinstance(lit, list) or not lit or not all(text(x) for x in lit):
         bad('literal', "is not a list of the claim's propositions")
     if 'retired' in it:
-        ok = isinstance(it['retired'], list) and all(isinstance(x, str) and ID_RE.match(x) and ID_RE.match(x).group(1) == cid
+        ok = isinstance(it['retired'], list) and all(isinstance(x, str) and ID_RE.fullmatch(x) and ID_RE.fullmatch(x).group(1) == cid
                                                        for x in it['retired'])
         if not ok: bad('retired', f"is not a list of ids of {cid}'s instances")
     insts = it.get('instances')
@@ -610,10 +557,13 @@ def shape_errors(it):
             if any(t_.get(k) is not None for k in ('kialo_parent', 'kialo_relation', 'actual')):
                 bad('target', 'is not null: the thesis has no target (its kialo_parent, kialo_relation and actual are null)')
         else:
-            if t_.get('kialo_parent') != parents[0].get('claim_id'):
-                bad('target.kialo_parent', f'is {t_.get("kialo_parent")!r}, not {parents[0].get("claim_id")!r}')
-            if t_.get('kialo_relation') != parents[0].get('relation'):
-                bad('target.kialo_relation', f'is {t_.get("kialo_relation")!r}, not {parents[0].get("relation")!r}')
+            # A claim items.json does not have has no Kialo parent there (the thesis is found by its name now,
+            # so such a claim is no longer taken for it).
+            first = parents[0] if parents else {}
+            if t_.get('kialo_parent') != first.get('claim_id'):
+                bad('target.kialo_parent', f'is {t_.get("kialo_parent")!r}, not {first.get("claim_id")!r}')
+            if t_.get('kialo_relation') != first.get('relation'):
+                bad('target.kialo_relation', f'is {t_.get("kialo_relation")!r}, not {first.get("relation")!r}')
             a_ = t_.get('actual')
             if not isinstance(a_, dict) or not a_:
                 bad('target.actual', f'is {a_!r}: only the thesis has no actual target')
@@ -674,7 +624,7 @@ for it in gold['items']:
             err(f'{cid}: bad adjudication')
         elif ad['changed_fields'] == [] and ad['reason'] != 'agreed':
             err(f'{cid}: empty changes but reason != agreed')
-    thesis = not kp.get(cid)
+    thesis = cid == THESIS_ID
     # R12 (format 2): every instance has an id of its own claim, used once and
     # never retired.
     if F2:
@@ -689,7 +639,7 @@ for it in gold['items']:
         seen = set()
         for ins in it['instances']:
             iid = ins.get('id')
-            m = ID_RE.match(iid) if isinstance(iid, str) else None
+            m = ID_RE.fullmatch(iid) if isinstance(iid, str) else None
             if not m or m.group(1) != cid:
                 err(f'{cid}: R12 an instance has the id {iid!r}, not {cid}#<n>')
             elif iid in seen:

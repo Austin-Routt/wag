@@ -50,6 +50,17 @@ func FieldIn(a Annotation, field string, set map[string]Annotation) string {
 		}
 		return nil
 	}
+	// A plain field is its text as written; any other value, an absent
+	// one, and "" are none, in agreement.py alike (case TS11, the parity
+	// gap F4 of the external review of exchange 3 tracked: str wrote any
+	// value with fmt.Sprint and an absent one as "", where agreement.py
+	// wrote none).
+	plain := func(v any) string {
+		if s, ok := v.(string); ok && s != "" {
+			return s
+		}
+		return "none"
+	}
 	actual, _ := get(a["target"], "actual").(map[string]any)
 	// D102: a target whose formula or part is unresolved leaves the item's
 	// relation unsettled, so its role, question and target part, instance
@@ -64,25 +75,29 @@ func FieldIn(a Annotation, field string, set map[string]Annotation) string {
 	}
 	switch field {
 	case "scheme":
-		return str(get(primary(a)["scheme"], "walton_id"))
+		return plain(get(primary(a)["scheme"], "walton_id"))
 	case "fit":
-		return str(get(primary(a)["scheme"], "fit"))
+		return plain(get(primary(a)["scheme"], "fit"))
 	case "role":
-		return str(get(a["role"], "kind"))
+		return plain(get(a["role"], "kind"))
 	case "polarity":
-		return str(get(a["role"], "polarity"))
+		return plain(get(a["role"], "polarity"))
 	case "target_claim":
-		return str(get(get(a["target"], "actual"), "claim"))
+		return plain(get(get(a["target"], "actual"), "claim"))
 	case "target_part":
 		pv := get(get(a["target"], "actual"), "part")
 		if isMarker(pv, "unresolved") {
 			return Unresolved
 		}
-		p := str(pv)
-		if i := strings.IndexAny(p, ":("); i > 0 { // "premise: f(x)" → premise
-			p = strings.TrimSpace(p[:i])
+		// Cut at its first ':' or '(' unless that is its first character
+		// ("premise: f(x)" → premise), trimmed of Go's whitespace, its case
+		// kept; none if it is not a text or nothing is left (TS11:
+		// agreement.py lowercased it and matched a prefix).
+		p, _ := pv.(string)
+		if i := strings.IndexAny(p, ":("); i > 0 {
+			p = p[:i]
 		}
-		return p
+		return plain(strings.TrimSpace(p))
 	case "re_parented":
 		// Derived, as the guidelines say the tooling computes it (§5, item
 		// 1): the actual target claim is not the Kialo parent. The
@@ -96,7 +111,7 @@ func FieldIn(a Annotation, field string, set map[string]Annotation) string {
 		parent, _ := t["kialo_parent"].(string)
 		return strconv.FormatBool(claim != parent)
 	case "evidence":
-		return str(get(a["evidence"], "status"))
+		return plain(get(a["evidence"], "status"))
 	case "cq":
 		cq, _ := get(a["role"], "cq").(string)
 		return cq
@@ -115,8 +130,16 @@ func FieldIn(a Annotation, field string, set map[string]Annotation) string {
 				parts[i] = k + "=(unstated)"
 			case isMarker(v, "unresolved"):
 				return Unresolved
+			case v == nil:
+				parts[i] = k + "="
 			default:
-				parts[i] = k + "=" + str(v)
+				s, ok := v.(string)
+				if !ok {
+					// Each measure wrote a number, true or a list its own
+					// way (TS11): not compared.
+					return Unresolved
+				}
+				parts[i] = k + "=" + s
 			}
 		}
 		return strings.Join(parts, ";")
@@ -643,7 +666,16 @@ func (c *Collection) CheckIn(a Annotation, d *Dataset, set map[string]Annotation
 			add("evidence %q is not source, definition, example or assertion", s)
 		}
 	}
-	if t := FieldOf(a, "target_claim"); t != "" && d != nil && d.Item(t) == nil {
+	// The target claim as written, any value but null (the measure's
+	// target_claim reads a value that is not a text as none, case TS11;
+	// this check reads it so that it is reported).
+	var tc any
+	if tg, _ := a["target"].(map[string]any); tg != nil {
+		if act, _ := tg["actual"].(map[string]any); act != nil {
+			tc = act["claim"]
+		}
+	}
+	if t := fmt.Sprint(tc); tc != nil && t != "" && d != nil && d.Item(t) == nil {
 		add("its target %s is not a claim of the dataset", t)
 	}
 	// A claim at an exception, an answer, argues that the exception holds, so

@@ -41,14 +41,14 @@ func jsonText(v any) string {
 	return string(b)
 }
 
-// thesisID is the discussion's thesis, from items.json's discussion; "" if
-// it names none.
+// thesisID is the discussion's thesis, from items.json's discussion: its
+// thesis_claim_id as written (readThesis; cases SC17-SC20: it was read through
+// a struct, in any case); "" if it names none, as a dataset not made from
+// Kialo may, R16's thesis rule then unchecked. FromDir refuses a discussion
+// readThesis cannot read.
 func (d *Dataset) thesisID() string {
-	var x struct {
-		Thesis string `json:"thesis_claim_id"`
-	}
-	_ = json.Unmarshal(d.Discussion, &x)
-	return x.Thesis
+	s, _ := readThesis(d.Discussion)
+	return s
 }
 
 // checkCitations is R19 (guidelines §2 item 3), as validate.py checks it: an

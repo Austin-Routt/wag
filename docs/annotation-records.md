@@ -62,13 +62,34 @@ one id given twice); an id is blank when Go's `strings.TrimSpace` leaves nothing
 U+3000 alone is blank, U+001C is not), and is otherwise used as written (`" 13292.1"` and
 `"13292.1"` are two ids); nesting deeper than Go reads, 10,000 levels, is refused by both, and
 `validate.py` reads to that depth in any Python, whose own C reader stops short of it (an `items.json`
-is five deep). An entry of `ancestors`, `siblings`
+is five deep); a character outside the strings that is not ASCII, which JSON has none of, is refused
+by both on any Python (SC21: Python 3.11 and 3.12's pure-Python reader, which reads past the C one's
+depth, read `1٢` as 12), and the text is read once from left to right (SC22). The discussion names its
+thesis by `thesis_claim_id`, read as written, a text, two spellings refused, the discussion an object
+where given (SC17, SC18); both tools find the thesis by that name, and both refuse a claim whose
+`kialo_parents` is `[]` other than the thesis named, and a thesis named that gives a Kialo parent (SC19),
+so that the claim `validate.py`'s rules once found by its `[]` is the one named. `validate.py`, which
+reads only batches made from Kialo, refuses an `items.json` whose discussion names no thesis (SC20); Go
+reads a dataset that names none (one not made from Kialo, as EthiX's, gives no `kialo_parents` either)
+with no claim known to be the thesis, so R16's thesis rule is not checked there. Since 2026-11-28 (the
+independent check of L and K2): Go read `thesis_claim_id` through a struct, in any case, the last of two
+spellings read, and made no check of R16's thesis rule without it. An entry of `ancestors`, `siblings`
 or `children` that is not a claim (an object with a text `claim_id`) is skipped and the others kept
 (R19, case CT16). `validate.py` also refuses a claim whose `kialo_parents` is absent or null, since
 it finds the thesis by its empty list (`[]`); Go reads such a claim as having no Kialo parent, as a
 dataset not made from Kialo has none, and its R7 then reports a claim other than the thesis whose
 record names a Kialo parent that `items.json` does not give (SC14). `dataset.json`, which only Go
 reads, keeps its lone spellings (`TestALoneSpellingLoads`).
+
+An annotation file (the gold, an annotator's) is read so too (cases AN1 and AN2, since 2026-11-28): Go
+reads its `items` and `format` by their names as written (a lone `Items` is no items; a struct read it as
+the items), two spellings refused; `validate.py` reads the file it checks, and `agreement.py` and
+`to_wag.py` the files they are given, with the JSON reader the three share, `gojson.py` (beside them;
+read without writing bytecode into the checkout): its JSON as Go reads it, its items by their name as
+written, each an object with a claim id Go's `TrimSpace` leaves something of, given once; a refusal is
+one line naming the file. Ids and digests are read whole: Python's `$` also matches before a final
+newline, so an instance id `13292.1#2\n` was one in `validate.py` and `agreement.py`, and a rounds
+entry's `agreed_rev` ending in a newline was a digest in `verify_gold.py` (SC23).
 
 The typing of predicate positions (which argument of a predicate is an agent and which an action,
 §3) is `wag/data/annotation/positions.json`, until the catalogue types each scheme's variables
@@ -342,6 +363,20 @@ no scheme and no conclusion; and the primary instance is the first object whose 
 boolean true, else the first object (agreement.py took a later one whose `primary` was `"true"` or
 1). `TestTS9ParityWithPythonOnEveryShape` compares the two on every such shape and on every item of
 the format-2 gold.
+
+Every field is read alike by the two on any value (case TS11, since 2026-11-28; the parity gap F4 of
+the external review of exchange 3 tracked, a target part's letter case, was one of a kind): a plain field
+(scheme, fit, role, polarity, target claim, evidence) is its text as written, and any other value, an
+absent one and `""` are `none` (Go wrote any value with `fmt.Sprint` and an absent one as `""`;
+`agreement.py` wrote `none` for an absent value and for any value Python reads as false, kept a number
+as a number, and raised on a role, target, evidence or scheme that is not an object); a target's part is
+cut at its first `:` or `(` unless that is its first character, trimmed of Go's whitespace, its case
+kept (`agreement.py` lowercased it, matched a prefix and read `argument` as `inference`; no file of the
+batch has another part than the four); a binding that is not a text, null or a marker leaves the
+bindings unresolved (each wrote a number, `true` or a list its own way). `TestTS11ParityWithPythonOnEveryField`
+compares every field on such values and on the gold and the batch's two annotators; `agreement.json`
+regenerates byte for byte, and the Go figures equal it. A field's value in a run's view (`compared`) is
+`none`, not `""`, for an absent plain field since then.
 
 These fields are also the ones a run compares to decide which claims the reviewer reviews (*Review
 the disagreements*): a claim whose annotations differ in their exact target or bindings is reviewed,

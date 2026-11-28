@@ -230,8 +230,15 @@ a rule of the dialogue, not a change of who proves an exception:
   was played with), and the loader says so; one played on data without the
   question replays on this build with `--data` on that data, which bounds
   nothing by the form; the loader's message for a game played on other data
-  gives both remedies, each with its condition. A model player's trace with such a move
-  does not replay on this build either: `wag-llm --replay` reports where the
+  gives both remedies, each with its condition, the condition read per
+  exception (the question about the exception refusing Other). The loader's
+  other remedies for a game played on other data, its refusal as other data
+  and its message for a move that fails there for another reason, say the same
+  condition beside `--data`; a record whose export names no data is said to be
+  so, not to be other data; and the remedy for a claim in the engine's
+  undercutter namespace names 6916369 for a game that also argues such a
+  move (since 2026-11-28, the independent check of L and K2, A9.13f-A9.13j). A model player's trace with such a move
+  does not replay on this build either: `wag-llm replay TRACE.jsonl` reports where the
   replay differs from the trace, from the refused move on. S5 reads a
   statement as the engine keys it (since 2026-11-28; the independent check of
   F1, F2 and F4): the engine reads a formula with the negation identity
@@ -329,7 +336,7 @@ they name.
 A game made before step C5.2 has no profile and plays without these rules.
 Its export, a reference game's and a Kialo import's included, loads and
 replays as it was played. A trace a model player recorded before then is
-replayed through a new game (`wag-llm --replay`), which has a profile, so it
+replayed through a new game (`wag-llm replay TRACE.jsonl`), which has a profile, so it
 replays with the build it was recorded with, and with the data it was
 played with (`--data` and the frozen files, wag/data/frozen).
 

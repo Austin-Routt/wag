@@ -62,7 +62,7 @@ test seam that ends the turn after the reply is recorded and before its move is 
 | G4 | A game whose model seat's reply was used (its move played), saved and loaded | No reply is reused: the next model turn calls the provider |
 | G5 | G1's folder, with a trace of another game (another id, data or move list) | The resume is refused, saying which |
 | G5b | G1's folder, with its moves recorded as played but its last call's reply refused as a move (a second attempt was due) | The resumed turn plays the recorded reply, is refused, and asks the provider once, with the recorded conversation, the reply and the refusal's reason |
-| G6 | G2's game, exported and replayed (`wag-llm --replay`) | It replays without asking a model: every decision's reply is in the trace |
+| G6 | G2's game, exported and replayed (`wag-llm replay`) | It replays without asking a model: every decision's reply is in the trace |
 | G7 | A save that fails right after the provider's answer | The move waits; the game says why; once a save succeeds, the move is played from the reply in memory, with no new call |
 
 ## Planted defects (each must be caught)

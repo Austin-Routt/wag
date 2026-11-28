@@ -47,8 +47,10 @@ func TestA913dTheFormBoundIsTheData(t *testing.T) {
 				t.Fatalf("%s, inspect %v: %v, want the named change", name, inspect, err)
 			}
 			msg := err.Error()
-			for _, want := range []string{"if that data has no question that refuses Other, this build replays it with --data",
-				"if it has one, a WAG build of commit 6916369 or earlier does"} {
+			// Per exception since the check of L and K2 (N4): the bound is the
+			// question about the exception, not any question of the data.
+			for _, want := range []string{"if that data's question about this exception does not refuse Other, this build replays it with --data",
+				"if it does, as this server's does, a WAG build of commit 6916369 or earlier does"} {
 				if !strings.Contains(msg, want) {
 					t.Errorf("A9.13c %s: %q lacks %q", name, msg, want)
 				}

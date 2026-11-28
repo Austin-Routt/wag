@@ -669,6 +669,15 @@ whose annotated conclusion is unstated, 13292.108, .6, .11 and .218; 13292.29 co
 its target, which it attacks); and two comments say what Python's C reader reads (N7: about 9,997 levels
 in 3.12, 9,998 in 3.13). W6 (the gate ran only the default Python) was done with d5c613b.
 
+Corrected and added with the code (2026-11-28). SC19's second setup gives two lines in `validate.py`,
+which lists every error (13292.1's `[]` and the named thesis's parent), and one in Go, which stops at the
+first. SC23: `validate.py` reported R12 alone, since its R13 looked a target's instance up by the id as
+written; Go's R13 reads the id whole and as one of the target claim's, and `validate.py`'s now does so
+too, so both report R13 for the eight claims that target `13292.1#2\n` (a valid id reads as before).
+`to_wag.py` and `agreement.py` read their files with the reader `validate.py` uses, which moved to
+`gojson.py` beside them. A claim the gold has and `items.json` does not is no longer taken for a thesis by
+`validate.py`'s R16 (it compared its Kialo parent with none), now that the thesis is found by its name.
+
 ## 7. Out of this plan
 
 Batch 2 recoded under the guidelines' version 4 (plan §4, item 2), other discussions and the probe set

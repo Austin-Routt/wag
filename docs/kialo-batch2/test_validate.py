@@ -15,9 +15,11 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 DOC = os.path.dirname(os.path.abspath(__file__))
@@ -89,17 +91,17 @@ def render_english(g):
     return g
 
 
-def run(gold, case=None, pin=True, items=None, english=True):
+def run(gold, case=None, pin=True, items=None, english=True, python=sys.executable):
     """validate.py's exit status, its error lines and its whole output. With
     a case, it is written beside the gold and named with --case, and the
     gold's pin follows it unless pin is false; so with items (--items). Its
     formulas get walton.yml's English first (render_english) unless english
-    is false."""
+    is false. python is the interpreter it runs under (case SC21)."""
     if english:
         gold = render_english(gold)
     with tempfile.TemporaryDirectory() as d:
         path = os.path.join(d, 'gold.json')
-        cmd = [sys.executable, '-I', '-B', os.path.join(DOC, 'validate.py'), path]
+        cmd = [python, '-I', '-B', os.path.join(DOC, 'validate.py'), path]
         for name, value, flag in (('case.json', case, '--case'), ('items.json', items, '--items')):
             if value is None:
                 continue
@@ -1590,7 +1592,7 @@ class English(unittest.TestCase):
     def test_en3_a_template_changed_and_the_gold_left_as_it_was(self):
         # The review's mutation: walton.yml's interference/2 changed in a copy of the inputs validate.py reads.
         with tempfile.TemporaryDirectory() as root:
-            for rel in ('docs/kialo-batch2/validate.py', 'docs/kialo-batch2/lexicon.json', 'docs/kialo-batch2/items.json',
+            for rel in ('docs/kialo-batch2/validate.py', 'docs/kialo-batch2/gojson.py', 'docs/kialo-batch2/lexicon.json', 'docs/kialo-batch2/items.json',
                         'docs/kialo-batch2/case.json', 'docs/scheme-registry/walton-clean/walton.yml',
                         'docs/scheme-registry/walton-clean/id-migrations.json', 'docs/scheme-registry/links.json',
                         'wag/data/annotation/positions.json', 'wag/data/nascq/schemes.json',
@@ -1717,7 +1719,7 @@ class EnglishCoverage(unittest.TestCase):
 
     def test_en13_templates_filled_as_go_fills_them(self):
         with tempfile.TemporaryDirectory() as root:
-            for rel in ('docs/kialo-batch2/validate.py', 'docs/kialo-batch2/lexicon.json', 'docs/kialo-batch2/items.json',
+            for rel in ('docs/kialo-batch2/validate.py', 'docs/kialo-batch2/gojson.py', 'docs/kialo-batch2/lexicon.json', 'docs/kialo-batch2/items.json',
                         'docs/kialo-batch2/case.json', 'docs/scheme-registry/walton-clean/walton.yml',
                         'docs/scheme-registry/walton-clean/id-migrations.json', 'docs/scheme-registry/links.json',
                         'wag/data/annotation/positions.json', 'wag/data/nascq/schemes.json',
@@ -1959,7 +1961,7 @@ class SourceShape(unittest.TestCase):
                 self.refused(self.json_with(f'"x": {value}'), f'items.json: is not JSON ({value} is not a JSON value)')
         # An integer of 5,000 digits, and nesting 10,000 deep (Go's bound), in a member no rule reads:
         # read (Python refused the first, beyond its 4,300 digits, and its C reader stops short of the
-        # second, how short by version: 994 levels in 3.11, about 9,998 in 3.12 and 3.13; Go reads both).
+        # second, how short by version: 994 levels in 3.11, about 9,997 in 3.12 and 9,998 in 3.13; Go reads both).
         self.accepted(self.json_with('"x": ' + '7' * 5000))
         self.accepted(self.json_with('"x": ' + '[' * 9999 + ']' * 9999))
         # One level deeper, and nested 20,000 deep: refused, one line, as Go refuses them (the second
@@ -1998,6 +2000,137 @@ class SourceShape(unittest.TestCase):
                 self.assertIn('items not in items.json order or count differs: 50', out)
         # A file that is not UTF-8: refused, one line (Go: "JSON is not valid UTF-8").
         self.refused(self.json_with().replace(b'"13292.115"', b'"13292.115\xff"', 1), 'items.json: is not UTF-8')
+
+
+class ThesisTextAndIds(unittest.TestCase):
+    """Cases SC17-SC23 (docs/d086-first-gold.md §6; the independent check of L and K2, E1, N8, W1, N1
+    and W2): the discussion's thesis is read by its name as written, and is the one claim with no Kialo
+    parent; a character that is not ASCII outside the strings is refused on any Python; the text is read
+    once from left to right; ids and digests are read whole."""
+    refused, accepted, source, json_with = SourceShape.refused, SourceShape.accepted, SourceShape.source, SourceShape.json_with
+    NONE = 'items.json: its discussion names no thesis (thesis_claim_id): a batch made from Kialo names it'
+
+    def disc(self, discussion, drop=False):
+        items = copy.deepcopy(ITEMS)
+        if drop:
+            del items['discussion']
+        else:
+            items['discussion'] = discussion
+        return items
+
+    def test_sc17_two_spellings_of_the_thesis(self):
+        self.refused(self.disc(dict(ITEMS['discussion'], Thesis_Claim_Id='13292.115')),
+                     "items.json: its discussion: member 'Thesis_Claim_Id' is another spelling of 'thesis_claim_id'")
+
+    def test_sc18_a_lone_spelling_and_values_of_another_type(self):
+        base = {k: v for k, v in ITEMS['discussion'].items() if k != 'thesis_claim_id'}
+        for name in ('THESIS_CLAIM_ID', 'theſis_claim_id'):
+            with self.subTest(name=name):
+                self.refused(self.disc(dict(base, **{name: '13292.1'})), self.NONE)
+        for d in ('13292.1', ['13292.1'], 3, True):
+            with self.subTest(discussion=d):
+                self.refused(self.disc(d), 'items.json: its discussion is not an object')
+        for v in (3, ['13292.1'], {'id': '13292.1'}, True):
+            with self.subTest(thesis=v):
+                self.refused(self.disc(dict(base, thesis_claim_id=v)), "items.json: its discussion's thesis_claim_id is not a text")
+
+    def test_sc19_only_the_named_thesis_has_no_kialo_parent(self):
+        code, errors, out = run(copy.deepcopy(GOLD), items=self.source('13292.115', 'kialo_parents', []), english=False)
+        self.assertEqual(code, 1, out)
+        self.assertNotIn('Traceback', out)
+        self.assertEqual(errors, ['13292.115: in items.json, kialo_parents is [], but the thesis the discussion names is '
+                                  '13292.1: only the thesis has no Kialo parent'], out)
+        code, errors, out = run(copy.deepcopy(GOLD), items=self.disc(dict(ITEMS['discussion'], thesis_claim_id='13292.115')),
+                                english=False)
+        self.assertEqual(code, 1, out)
+        self.assertNotIn('Traceback', out)
+        self.assertEqual(errors, ['13292.1: in items.json, kialo_parents is [], but the thesis the discussion names is '
+                                  '13292.115: only the thesis has no Kialo parent',
+                                  '13292.115: in items.json, the thesis the discussion names has a Kialo parent'], out)
+
+    def test_sc20_a_batch_that_names_no_thesis(self):
+        base = {k: v for k, v in ITEMS['discussion'].items() if k != 'thesis_claim_id'}
+        for items in (self.disc(base), self.disc(dict(base, thesis_claim_id=None)), self.disc(dict(base, thesis_claim_id='')),
+                      self.disc(dict(base, thesis_claim_id=' 　')), self.disc(None), self.disc(None, drop=True)):
+            with self.subTest(discussion=items.get('discussion', 'absent')):
+                self.refused(items, self.NONE)
+
+    def pythons(self):
+        """This Python and the others installed of 3.11, 3.12 and 3.13 (CI has one)."""
+        out = [sys.executable]
+        for v in ('3.11', '3.12', '3.13'):
+            p = shutil.which('python' + v)
+            if p and os.path.realpath(p) not in {os.path.realpath(x) for x in out}:
+                out.append(p)
+        return out
+
+    def test_sc21_not_ascii_outside_a_string_on_every_python(self):
+        text = json.dumps(ITEMS, ensure_ascii=True)
+        member = lambda raw: ('{' + raw + ', ' + text[1:]).encode('utf-8')
+        files = {'U+0662': [member('"x": ' + '[' * n + '1٢' + ']' * n) for n in (1000, 9999)],
+                 'U+00A0': [member('"x": 1')],
+                 'U+FEFF': [b'\xef\xbb\xbf' + text.encode('ascii')]}
+        for python in self.pythons():
+            for char, raws in files.items():
+                for raw in raws:
+                    with self.subTest(python=python, char=char, size=len(raw)):
+                        code, errors, out = run(copy.deepcopy(GOLD), items=raw, english=False, python=python)
+                        self.assertEqual(code, 1, out)
+                        self.assertNotIn('Traceback', out)
+                        self.assertEqual(errors, [f'items.json: is not JSON ({char} outside a string)'], out)
+
+    def test_sc22_the_text_read_once(self):
+        # An unterminated string of 128 KB of escaped quotes: refused at once (the old reading took a
+        # time that grew with the square of its length, about a minute here).
+        raw = b'{"discussion": {"thesis_claim_id": "13292.1"}, "items": [{"text": "' + b'\\"' * (64 * 1024)
+        start = time.monotonic()
+        code, errors, out = run(copy.deepcopy(GOLD), items=raw, english=False)
+        self.assertLess(time.monotonic() - start, 15)
+        self.assertEqual(code, 1, out)
+        self.assertNotIn('Traceback', out)
+        self.assertEqual(len(errors), 1, out)
+        self.assertTrue(errors[0].startswith('items.json: is not JSON (Unterminated string'), out)
+        # A text with an escaped quote and then 10,001 opening brackets: no nesting, read.
+        self.accepted(self.json_with(text='he said " ' + '[' * 10001))
+
+    def test_an2_the_file_checked_read_as_go_reads_it(self):
+        # Case AN2: the gold (or an annotator's file) validate.py checks is read as Go reads an annotation
+        # file: JSON as Go reads it, its items and format by their names as written, one line, no traceback.
+        text = json.dumps(GOLD, ensure_ascii=True)
+        for raw, why in (('{"items": [], ' + text[1:], "gives the member 'items' twice in one object"),
+                         (text[:-1] + ', "x": NaN}', 'is not JSON (NaN is not a JSON value)'),
+                         ('{"Items": [], ' + text[1:], "member 'Items' is another spelling of 'items'"),
+                         (text[:-1] + ', "x": 1}', 'is not JSON (U+00A0 outside a string)'),
+                         ('[' * 10001 + ']' * 10001, 'is nested deeper than Go reads, 10,000 levels'),
+                         ('[]', 'is not an object')):
+            with self.subTest(why=why):
+                with tempfile.TemporaryDirectory() as d:
+                    path = os.path.join(d, 'gold.json')
+                    with open(path, 'wb') as fh:
+                        fh.write(raw.encode('utf-8'))
+                    r = subprocess.run([sys.executable, '-I', '-B', os.path.join(DOC, 'validate.py'), path],
+                                       capture_output=True, text=True)
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertNotIn('Traceback', r.stdout + r.stderr)
+                self.assertEqual(r.stdout, f'ERRORS (1):\ngold.json: {why}\n')
+        # A lone surrogate escape in a note is read as U+FFFD, as Go reads it: the gold is checked as usual.
+        g = copy.deepcopy(GOLD)
+        text = json.dumps(g, ensure_ascii=True).replace('"annotator": "gold"', '"annotator": "gold", "x": "a\\ud800"', 1)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'gold.json')
+            with open(path, 'w', encoding='utf-8') as fh:
+                fh.write(text)
+            r = subprocess.run([sys.executable, '-I', '-B', os.path.join(DOC, 'validate.py'), path], capture_output=True, text=True)
+        self.assertNotIn('Traceback', r.stdout + r.stderr)
+        self.assertTrue(r.stdout.startswith('items 50'), r.stdout)
+
+    def test_sc23_an_instance_id_ending_in_a_newline(self):
+        g = json.loads(json.dumps(GOLD).replace('"13292.1#2"', '"13292.1#2\\n"'))
+        code, errors, out = run(g, english=False)
+        self.assertEqual(code, 1, out)
+        self.assertNotIn('Traceback', out)
+        self.assertTrue(any(' R12 ' in e or ': R12' in e for e in errors), out)
+        self.assertTrue(any('R13' in e for e in errors), out)
 
 
 class Repin(unittest.TestCase):

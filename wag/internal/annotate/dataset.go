@@ -206,6 +206,13 @@ func load(fsys fs.FS, dir, source string) (*Dataset, error) {
 		return nil, fmt.Errorf("%s: its items are not a list of objects", m.Items)
 	}
 	d.Discussion = top["discussion"]
+	// The discussion names its thesis by thesis_claim_id, read as written
+	// (cases SC17-SC20, the independent check of L and K2: Go read it
+	// through a struct, in any case, the last of two spellings read).
+	thesis, err := readThesis(d.Discussion)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %v", m.Items, err)
+	}
 	seen := map[string]bool{}
 	for i, raw := range items {
 		var it map[string]json.RawMessage
@@ -231,6 +238,21 @@ func load(fsys fs.FS, dir, source string) (*Dataset, error) {
 		}
 		if err := checkContext(raw); err != nil {
 			return nil, fmt.Errorf("%s: %s: %v", m.Items, id, err)
+		}
+		// A claim with no Kialo parent ([]) is the thesis the discussion
+		// names, and the thesis it names, where it gives its parents, has
+		// none (SC19): so the thesis R16 and R7 read by its name is the claim
+		// validate.py finds by its []. A dataset not made from Kialo gives
+		// no kialo_parents, and names no thesis or any.
+		if empty, given := emptyParents(raw); given {
+			switch {
+			case empty && id != thesis && thesis == "":
+				return nil, fmt.Errorf("%s: %s: kialo_parents is [], but the discussion names no thesis: only the thesis has no Kialo parent", m.Items, id)
+			case empty && id != thesis:
+				return nil, fmt.Errorf("%s: %s: kialo_parents is [], but the thesis the discussion names is %s: only the thesis has no Kialo parent", m.Items, id, thesis)
+			case !empty && id == thesis:
+				return nil, fmt.Errorf("%s: %s: the thesis the discussion names has a Kialo parent", m.Items, id)
+			}
 		}
 		d.Items = append(d.Items, Item{ID: id, Text: text, Raw: raw})
 	}
@@ -383,29 +405,34 @@ func parseAnnotations(b []byte) (map[string]Annotation, error) {
 // parseAnnotationFile reads an annotation file and its format: 2 when it
 // says "format": "wag-annotation/2", 1 when it names none (or format 1).
 func parseAnnotationFile(b []byte) (int, map[string]Annotation, error) {
-	var f struct {
-		Format *string         `json:"format"`
-		Items  json.RawMessage `json:"items"`
-	}
-	if err := checkedJSON(b, &f); err != nil {
+	// Read by their names as written, as items.json is (case AN1, the
+	// independent check of L and K2): a struct matched items and format in
+	// any case, so a lone Items was read as the items.
+	var top map[string]json.RawMessage
+	if err := checkedJSON(b, &top); err != nil {
 		return 0, nil, err
 	}
 	if err := canonicalNames(b, []string{"items", "format"}); err != nil {
 		return 0, nil, err
 	}
 	format := 1
-	if f.Format != nil {
-		n, err := formatNumber(*f.Format)
-		if err != nil || *f.Format == "" {
-			return 0, nil, fmt.Errorf("annotation file: its format %q is not %s or %s", *f.Format, Format1, Format2)
+	if raw, ok := top["format"]; ok && !bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
+		var s string
+		if json.Unmarshal(raw, &s) != nil {
+			return 0, nil, fmt.Errorf("annotation file: its format %s is not %s or %s", raw, Format1, Format2)
+		}
+		n, err := formatNumber(s)
+		if err != nil || s == "" {
+			return 0, nil, fmt.Errorf("annotation file: its format %q is not %s or %s", s, Format1, Format2)
 		}
 		format = n
 	}
-	if len(f.Items) == 0 {
+	rawItems, ok := top["items"]
+	if !ok {
 		return 0, nil, fmt.Errorf("annotation file requires an items array (legacy null means empty)")
 	}
 	var items []Annotation
-	if err := json.Unmarshal(f.Items, &items); err != nil {
+	if err := json.Unmarshal(rawItems, &items); err != nil {
 		return 0, nil, fmt.Errorf("annotation items: %v", err)
 	}
 	out := map[string]Annotation{}
@@ -512,6 +539,51 @@ func readParents(raw json.RawMessage) ([]string, error) {
 		out = append(out, id+" "+rel)
 	}
 	return out, nil
+}
+
+// readThesis reads the thesis a discussion names (cases SC17-SC20): its
+// thesis_claim_id as written, one spelling, a text where given and not null;
+// "" when it names none (no discussion, no thesis_claim_id, null, or a text
+// Go's TrimSpace leaves nothing of). The discussion, where given and not null,
+// is an object.
+func readThesis(raw json.RawMessage) (string, error) {
+	if len(raw) == 0 || bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
+		return "", nil
+	}
+	var m map[string]json.RawMessage
+	if json.Unmarshal(raw, &m) != nil {
+		return "", fmt.Errorf("its discussion is not an object")
+	}
+	if err := canonicalNames(raw, []string{"thesis_claim_id"}); err != nil {
+		return "", fmt.Errorf("its discussion: %v", err)
+	}
+	v, ok := m["thesis_claim_id"]
+	if !ok || bytes.Equal(bytes.TrimSpace(v), []byte("null")) {
+		return "", nil
+	}
+	var s string
+	if !isText(v, &s) {
+		return "", fmt.Errorf("its discussion's thesis_claim_id is not a text")
+	}
+	if strings.TrimSpace(s) == "" {
+		return "", nil
+	}
+	return s, nil
+}
+
+// emptyParents tells whether a claim gives its kialo_parents (a list, not
+// null) and whether that list is empty.
+func emptyParents(raw json.RawMessage) (empty, given bool) {
+	var m map[string]json.RawMessage
+	if json.Unmarshal(raw, &m) != nil {
+		return false, false
+	}
+	v, ok := m["kialo_parents"]
+	var entries []json.RawMessage
+	if !ok || json.Unmarshal(v, &entries) != nil || entries == nil {
+		return false, false
+	}
+	return len(entries) == 0, true
 }
 
 // checkContext refuses a claim's Kialo context the checks could not read
