@@ -199,6 +199,74 @@ class OtherReporting(unittest.TestCase):
                     self.assertNotIn('Traceback', r.stderr)
                     self.assertEqual(r.stderr.strip(), f"{p / 'items.json'}: {why}")
 
+    def test_an3b_an5b_gj1b_formats_the_case_record_and_the_loader(self):
+        # Cases AN3b, AN5b and GJ1b (the check of batch O): the format's near misses refused; the case
+        # record read by the shared reader, before any call to the server (one line naming the file); and
+        # the reader loaded by its path, with no bytecode written beside the script.
+        import os, shutil, subprocess
+        here = Path(__file__).parent
+        run = lambda p, *extra: subprocess.run([sys.executable, '-I', '-B', str(here / 'to_wag.py'), str(p / 'ann.json'),
+                                                str(p / 'items.json'), 'http://127.0.0.1:9', *extra],
+                                               capture_output=True, text=True)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p / 'items.json').write_text(json.dumps({'discussion': {'thesis_claim_id': 'thesis'}, 'items': []}))
+            for fmt in (' wag-annotation/1', 'WAG-annotation/1', 'wag-annotation/2 '):
+                with self.subTest(format=fmt):
+                    (p / 'ann.json').write_text(json.dumps({'format': fmt, 'items': []}))
+                    r = run(p)
+                    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                    self.assertEqual(r.stderr.strip(),
+                                     f"{p / 'ann.json'}: its format {fmt!r} is not wag-annotation/1 or wag-annotation/2")
+            (p / 'ann.json').write_text('{"items": []}')
+            # No case.json beside items.json, and none given: one line, not a traceback.
+            r = run(p)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertNotIn('Traceback', r.stderr)
+            self.assertTrue(r.stderr.strip().startswith(f"{p / 'case.json'}: "), r.stderr)
+            for raw, why in ((b'{"a": 1, "a": 2}', "gives the member 'a' twice in one object"),
+                             (b'{"a": NaN}', 'is not JSON (NaN is not a JSON value)'),
+                             (b'{"a": ' + b'[' * 10001 + b']' * 10001 + b'}', 'is nested deeper than Go reads, 10,000 levels'),
+                             (b'{"a": ', None)):
+                for given in (False, True):
+                    with self.subTest(case=raw[:12], given=given):
+                        path = p / ('given.json' if given else 'case.json')
+                        path.write_bytes(raw)
+                        r = run(p, '--case', str(path)) if given else run(p)
+                        path.unlink()
+                        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                        self.assertNotIn('Traceback', r.stderr)
+                        if why is None:
+                            self.assertTrue(r.stderr.strip().startswith(f"{path}: is not JSON"), r.stderr)
+                        else:
+                            self.assertEqual(r.stderr.strip(), f"{path}: {why}")
+        # GJ1b: two copies of to_wag.py in one process, each with its own gojson.py; and run with -I (no -B).
+        folders = []
+        for k in range(2):
+            f = tempfile.mkdtemp()
+            self.addCleanup(shutil.rmtree, f, True)
+            for name in ('to_wag.py', 'gojson.py'):
+                shutil.copy(here / name, f)
+            with open(os.path.join(f, 'gojson.py'), 'a', encoding='utf-8') as fh:
+                fh.write(f"\nWHICH = {k}\n")
+            folders.append(f)
+        sentinel = type(sys)('gojson')
+        sys.modules['gojson'] = sentinel
+        path = list(sys.path)
+        try:
+            for k, f in enumerate(folders):
+                spec = importlib.util.spec_from_file_location(f'to_wag_copy_{k}', os.path.join(f, 'to_wag.py'))
+                m = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(m)
+                self.assertEqual(m.go_load.__globals__['WHICH'], k)
+                self.assertEqual(sys.path, path)
+                self.assertIs(sys.modules['gojson'], sentinel)
+        finally:
+            sys.modules.pop('gojson', None)
+        r = subprocess.run([sys.executable, '-I', os.path.join(folders[0], 'to_wag.py'), '--help'], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(os.path.exists(os.path.join(folders[0], '__pycache__')), os.listdir(folders[0]))
+
     def test_t1_explicit_other_premise_attack_is_intended(self):
         result, _ = self.route()
         self.assertEqual(result['played'], 'other')

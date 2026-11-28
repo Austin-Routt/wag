@@ -470,11 +470,13 @@ class EveryFieldEveryShape(unittest.TestCase):
 class WholeRunAndReader(unittest.TestCase):
     """Cases TS12, AN3-AN5 and GJ1 (d086-first-gold.md §6; the independent check of batch M)."""
 
-    @staticmethod
-    def item(scheme="sign", bindings=None, premises=None, **fields):
+    DEFAULT = object()   # bindings or premises as the other file gives them; None is a null (TS12b)
+
+    @classmethod
+    def item(cls, scheme="sign", bindings=DEFAULT, premises=DEFAULT, **fields):
         prim = {"id": "1.1#1", "primary": True, "scheme": {"walton_id": scheme, "fit": "explicit"},
-                "bindings": {"S": "smoke"} if bindings is None else bindings,
-                "premises": [{"role": "premise", "formula": "sign_of(smoke,fire)", "status": "explicit"}] if premises is None else premises,
+                "bindings": {"S": "smoke"} if bindings is cls.DEFAULT else bindings,
+                "premises": [{"role": "premise", "formula": "sign_of(smoke,fire)", "status": "explicit"}] if premises is cls.DEFAULT else premises,
                 "conclusion": {"formula": "fire"}}
         it = {"kialo_claim_id": "1.1", "instances": [prim], "role": {"kind": "rebuttal", "polarity": "against"},
               "target": {"actual": {"claim": "1.0", "instance": "1.0#1", "part": "conclusion", "formula": "x"}}}
@@ -492,6 +494,9 @@ class WholeRunAndReader(unittest.TestCase):
                 paths.append(path)
             r = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "agreement.py"), *paths, *extra,
                                 "--json", os.path.join(d, "out.json")], capture_output=True, text=True)
+            # The report, read before the folder goes (TS12b).
+            out = os.path.join(d, "out.json")
+            self.last_report = _json.load(open(out, encoding="utf-8")) if os.path.exists(out) else None
             return r, d
 
     def test_ts12_the_whole_run_on_every_shape(self):
@@ -531,6 +536,47 @@ class WholeRunAndReader(unittest.TestCase):
                     self.assertNotIn("Traceback", r.stderr, r.stderr)
                     self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_ts12b_the_figures_on_every_shape(self):
+        # TS12b (the check of batch O, W1): the figures where the scheme agrees, as TS12 states them, against
+        # an item whose binding is "smoke" and whose one premise is sign_of(smoke,fire), explicit.
+        same = "sign_of(smoke,fire)"
+        cases = []   # (the odd item's fields, premise figure, binding figure, the odd side's supplied count)
+        for v in (None, "text", 3, 1.5, True, [1, 2], ["S"], {"x": 1}):            # bindings not an object, or no S
+            cases.append((dict(bindings=v), 1.0, None, 0))
+        for v in (3, ["a"], {"a": 1}, None):                                         # a value read as its text
+            cases.append((dict(bindings={"S": v}), 1.0, 0.0, 0))
+        for v in ("Smoke", ["smoke"]):
+            cases.append((dict(bindings={"S": v}), 1.0, 1.0, 0))
+        for v in (None, "text", 3, {"role": "premise", "formula": same, "status": "explicit"}):   # not a list: none
+            cases.append((dict(premises=v), 0.0, 1.0, 0))
+        for v in ("text", 3, [same], None):                                          # a premise not an object: left out
+            cases.append((dict(premises=[v]), 0.0, 1.0, 0))
+        for v in (3, [same], {"x": 1}, None, True):                                  # a formula not a text: ""
+            cases.append((dict(premises=[{"role": "premise", "formula": v, "status": "supplied"}]), 0.0, 1.0, 1))
+        for v in (3, ["premise"], {"x": 1}, None, True):                             # a role not a text: premise
+            cases.append((dict(premises=[{"role": v, "formula": same, "status": "supplied"}]), 1.0, 1.0, 1))
+        for v in (3, ["supplied"], {"supplied": 1}, None, True):                    # a status not a text: not supplied
+            cases.append((dict(premises=[{"role": "premise", "formula": same, "status": v}]), 1.0, 1.0, 0))
+        for kw, prem, bind, sup in cases:
+            for side in ("A", "B"):
+                with self.subTest(shape=repr(kw)[:80], side=side):
+                    doc_odd, doc_ok = {"items": [self.item(**kw)]}, {"items": [self.item()]}
+                    a, b = (doc_odd, doc_ok) if side == "A" else (doc_ok, doc_odd)
+                    r, _ = self.run_files(a, b)
+                    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                    got = self.last_report["same_scheme"]
+                    self.assertEqual(got, {"items": 1, "premise_jaccard_mean": prem, "binding_word_jaccard_mean": bind,
+                                           "supplied_premises_A_B": [sup, 0] if side == "A" else [0, sup]})
+        # A formula that is not a text is "", not its text: 3 against the formula "3" is 0 (RG2 of the check of O).
+        odd = self.item(premises=[{"role": "premise", "formula": 3, "status": "explicit"}])
+        ok = self.item(premises=[{"role": "premise", "formula": "3", "status": "explicit"}])
+        for side in ("A", "B"):
+            with self.subTest(formula=3, against="3", side=side):
+                a, b = ({"items": [odd]}, {"items": [ok]}) if side == "A" else ({"items": [ok]}, {"items": [odd]})
+                r, _ = self.run_files(a, b)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertEqual(self.last_report["same_scheme"]["premise_jaccard_mean"], 0.0)
+
     def test_an3_numbers_beyond_float64_and_formats(self):
         ok = {"items": [self.item()]}
         refused = "item 1 holds a number beyond float64's range, which Go refuses there"
@@ -547,10 +593,26 @@ class WholeRunAndReader(unittest.TestCase):
             with self.subTest(read=raw[:20]):
                 r, _ = self.run_files(b'{"items": [{"kialo_claim_id": "1.1", "notes": {"x": ' + raw + b'}}]}', ok)
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        # AN3b: Go's limit for an integer is the halfway point above the largest float64 (rounded up, out of
+        # range); one below it, and the largest float64 as an integer plus one, are read. A second item too.
+        limit = 2 ** 1024 - 2 ** 970
+        for raw, read in ((str(limit).encode(), False), (str(limit - 1).encode(), True),
+                          (str(int(1.7976931348623157e308) + 1).encode(), True)):
+            with self.subTest(limit=raw[-12:], read=read):
+                r, d = self.run_files(b'{"items": [{"kialo_claim_id": "1.1", "notes": {"x": ' + raw + b'}}]}', ok)
+                self.assertEqual(r.returncode, 0 if read else 1, r.stdout + r.stderr)
+                if not read:
+                    self.assertEqual(r.stderr.strip().splitlines()[-1], f"{os.path.join(d, 'a.json')}: {refused}")
+        r, d = self.run_files(b'{"items": [{"kialo_claim_id": "1.1"}, {"kialo_claim_id": "1.2", "x": 1e400}]}', ok)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertEqual(r.stderr.strip().splitlines()[-1],
+                         f"{os.path.join(d, 'a.json')}: item 2 holds a number beyond float64's range, which Go refuses there")
         # Outside the items Go reads a number raw: read.
         r, _ = self.run_files(b'{"x": 1e400, "items": [{"kialo_claim_id": "1.1"}]}', ok)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        for fmt, shown in ((b'""', "''"), (b"2", "2"), (b'"wag-annotation/3"', "'wag-annotation/3'")):
+        for fmt, shown in ((b'""', "''"), (b"2", "2"), (b'"wag-annotation/3"', "'wag-annotation/3'"),
+                           (b'" wag-annotation/1"', "' wag-annotation/1'"), (b'"WAG-annotation/1"', "'WAG-annotation/1'"),
+                           (b'"wag-annotation/2 "', "'wag-annotation/2 '")):                    # AN3b: no near miss
             with self.subTest(format=fmt):
                 r, d = self.run_files(b'{"format": ' + fmt + b', "items": [{"kialo_claim_id": "1.1"}]}', ok)
                 self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
@@ -575,7 +637,7 @@ class WholeRunAndReader(unittest.TestCase):
         bad = {"twice": (b'{"a": 1, "a": 2}', "gives the member 'a' twice in one object"),
                "nan": (b'{"a": NaN}', "is not JSON (NaN is not a JSON value)"),
                "deep": (b'{"a": ' + b"[" * 10001 + b"]" * 10001 + b"}", "is nested deeper than Go reads, 10,000 levels")}
-        for flag in ("--assigned", "--case", "--families"):
+        for flag in ("--assigned", "--case", "--families", "--pilot"):                         # --pilot: AN5b
             for name, (raw, why) in bad.items():
                 with self.subTest(flag=flag, file=name):
                     with tempfile.TemporaryDirectory() as d:
@@ -594,6 +656,7 @@ class WholeRunAndReader(unittest.TestCase):
         folders = []
         for k in range(2):
             d = tempfile.mkdtemp()
+            self.addCleanup(shutil.rmtree, d, True)     # N4 of the check of O: no folder left behind
             for name in ("agreement.py", "gojson.py"):
                 shutil.copy(os.path.join(HERE, name), d)
             with open(os.path.join(d, "gojson.py"), "a", encoding="utf-8") as fh:

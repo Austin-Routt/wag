@@ -2206,7 +2206,6 @@ class RenamedLinks(unittest.TestCase):
             "import json, sys\n"
             "sys.dont_write_bytecode = True\n"
             f"sys.argv = ['validate.py', {os.path.join(DOC, 'gold.json')!r}]\n"
-            f"sys.path.insert(0, {DOC!r})\n"
             "ns = {'__name__': 'mg5', '__file__': " + repr(os.path.join(DOC, 'validate.py')) + "}\n"
             f"src = open({os.path.join(DOC, 'validate.py')!r}, encoding='utf-8').read()\n"
             "cut = src.index('def walton_predicates')\n"
@@ -2364,6 +2363,82 @@ class CheckOfM(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn('13292.61: not a claim of items.json', errors, out)
         self.assertFalse([e for e in errors if e.startswith('13292.61: R16')], errors)
+
+    def test_sc25b_a_target_into_a_claim_items_json_lacks(self):
+        # SC25b (the check of batch O, E1): the claim items.json lacks is judged by its record's shape, as
+        # any claim is; the thesis is the claim of that name, not one with no parents (O17).
+        items = copy.deepcopy(ITEMS)
+        items['items'] = [i for i in items['items'] if i['kialo_claim_id'] != '13292.13']
+        r13 = '13292.14: R13 its target names no_such_formula(tax_meat), which is not a conclusion of 13292.13#1'
+        for shape, read in (('parents null', True), ('like the thesis', False)):
+            with self.subTest(shape=shape):
+                g = copy.deepcopy(GOLD)
+                item(g, '13292.14')['target']['actual']['formula'] = 'no_such_formula(tax_meat)'
+                t = item(g, '13292.13')['target']
+                t['kialo_parent'] = t['kialo_relation'] = None
+                if not read:
+                    t['actual'] = None
+                    item(g, '13292.13')['role']['polarity'] = None
+                code, errors, out = run(g, items=items, english=False)
+                self.assertEqual(code, 1, out)
+                self.assertIn('13292.13: not a claim of items.json', errors, out)
+                self.assertEqual(r13 in errors, read, errors)
+
+    def test_an3b_go_limits_a_second_item_and_the_formats_near_misses(self):
+        # AN3b: the halfway point above the largest float64 refused, the two below it read, a second item's
+        # number refused by its place; the format's near misses refused, the file named (N3 of the check of O).
+        text = json.dumps(GOLD, ensure_ascii=True)
+        first = text.index('"kialo_claim_id": "13292.1"')
+        limit = 2 ** 1024 - 2 ** 970
+        for number, read in ((str(limit), False), (str(limit - 1), True), (str(int(1.7976931348623157e308) + 1), True)):
+            with self.subTest(number=number[-12:], read=read):
+                r = self.raw_run((text[:first] + '"x": ' + number + ', ' + text[first:]).encode('utf-8'))
+                if read:
+                    self.assertTrue(r.stdout.startswith('items 50'), r.stdout[:200])
+                else:
+                    self.assertEqual(r.stdout, "ERRORS (1):\ngold.json: item 1 holds a number beyond float64's range, "
+                                               "which Go refuses there\n")
+        second = text.index('"kialo_claim_id"', first + 1)
+        r = self.raw_run((text[:second] + '"x": 1e400, ' + text[second:]).encode('utf-8'))
+        self.assertEqual(r.stdout, "ERRORS (1):\ngold.json: item 2 holds a number beyond float64's range, which Go refuses there\n")
+        for fmt in (' wag-annotation/1', 'WAG-annotation/1', 'wag-annotation/2 '):
+            with self.subTest(format=fmt):
+                g = dict(copy.deepcopy(GOLD), format=fmt)
+                r = self.raw_run(json.dumps(g).encode('utf-8'))
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertTrue(r.stdout.startswith(f"ERRORS (1):\ngold.json: the file is in format {fmt!r}:"), r.stdout)
+
+    def test_an4b_the_gold_with_no_format(self):
+        # AN4b: a format-2 file that has lost its format is refused in one line, not a traceback.
+        for how in ('null', 'absent'):
+            with self.subTest(format=how):
+                g = copy.deepcopy(GOLD)
+                if how == 'null':
+                    g['format'] = None
+                else:
+                    del g['format']
+                r = self.raw_run(json.dumps(g).encode('utf-8'))
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertNotIn('Traceback', r.stdout + r.stderr)
+                self.assertEqual(r.stdout, 'ERRORS (1):\ngold.json: has no format, so it is read as format 1, as Go reads '
+                                           'it, but its instances have ids, as format 2\'s do: a format-2 file says '
+                                           '"format": "wag-annotation/2"\n')
+        # A file that says format 1 is not told it has none (its format-2 records stop format 1's rules: §1's limits).
+        r = self.raw_run(json.dumps(dict(copy.deepcopy(GOLD), format='wag-annotation/1')).encode('utf-8'))
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertNotIn('has no format', r.stdout + r.stderr)
+
+    def test_gj1b_no_bytecode_beside_validate(self):
+        # GJ1b: run as CI runs it (-I without -B), validate.py writes no bytecode beside it: it loads its
+        # reader by its path. (In a folder of its own it finds no gold, after the reader is loaded.)
+        import shutil
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        for name in ('validate.py', 'gojson.py'):
+            shutil.copy(os.path.join(DOC, name), d)
+        r = subprocess.run([sys.executable, '-I', os.path.join(d, 'validate.py')], capture_output=True, text=True)
+        self.assertNotIn('Traceback', r.stdout + r.stderr)
+        self.assertFalse(os.path.exists(os.path.join(d, '__pycache__')), os.listdir(d))
 
 
 class Repin(unittest.TestCase):

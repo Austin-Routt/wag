@@ -71,7 +71,8 @@ if not isinstance(gold, dict) or spellings(gold, ('items', 'format')):
 IS_GOLD = gold.get('annotator') == 'gold'
 FORMAT = gold.get('format')
 if FORMAT not in (None, 'wag-annotation/1', 'wag-annotation/2'):
-    print(f'ERRORS (1):\nthe file is in format {FORMAT!r}: this reads format 1 (no "format", or wag-annotation/1) and wag-annotation/2')
+    print(f'ERRORS (1):\n{os.path.basename(ANN)}: the file is in format {FORMAT!r}: this reads format 1 (no "format", '
+          'or wag-annotation/1) and wag-annotation/2')
     sys.exit(1)
 F2 = FORMAT == 'wag-annotation/2'
 # The file's items as Go's parseAnnotationFile reads them (cases AN2-AN4): null is none; each an object
@@ -83,6 +84,12 @@ except ValueError as e:
     print(f'ERRORS (1):\n{os.path.basename(ANN)}: {e}'); sys.exit(1)
 if gold['items'] is None:
     gold['items'] = []
+# A file with no format is format 1, as Go reads it; one whose instances have ids, as only format 2's do,
+# has lost its format, and format 1's rules cannot read its records (case AN4b): refused in one line.
+if FORMAT is None and any(isinstance(it, dict) and isinstance(it.get('instances'), list)
+                  and any(isinstance(x, dict) and 'id' in x for x in it['instances']) for it in gold['items']):
+    print(f'ERRORS (1):\n{os.path.basename(ANN)}: has no format, so it is read as format 1, as Go reads it, but its '
+          'instances have ids, as format 2\'s do: a format-2 file says "format": "wag-annotation/2"'); sys.exit(1)
 WALTON_PATH = REPO + 'docs/scheme-registry/walton-clean/walton.yml'
 # A format-1 file is a kept version (D039: the gold before format 2 is kept as
 # it was): it is checked against the walton.yml it was made with, which

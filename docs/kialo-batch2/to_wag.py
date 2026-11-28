@@ -241,7 +241,12 @@ def main():
     # The game's profile is the case's (D094 (b)): its agent, and the actions
     # the discussion deliberates, each with its actor and aliases.
     case_path = args.case or os.path.join(os.path.dirname(os.path.abspath(args.items)), "case.json")
-    case = json.load(open(case_path, encoding="utf-8"))
+    # Read by the shared reader, as the other files given are, before the game is made (case AN5b): a
+    # refusal is one line naming the file.
+    try:
+        case = go_load(case_path)
+    except (OSError, ValueError) as e:
+        sys.exit(f"{case_path}: {e}")
     st = call(base, "/api/games", {"title": "Kialo 13292, annotated (batch 2)", "mode": "debate", "allow_other": True,
                                    "seats": [{"name": "Pro", "kind": "human"}, {"name": "Con", "kind": "human"}],
                                    "claim": claim, "concede_on_pass": False, "max_rounds": 0, "case": case})
