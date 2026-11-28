@@ -975,7 +975,12 @@ func questionTargets(p *Proposal, src *Sources, s Scheme, q, named string) ([]Fo
 				for _, l := range e.Links {
 					for _, r := range l.CQMap {
 						if src.migrate(l.ID) == s.ID && r.CQ == label {
-							out = append(out, r.Walton...)
+							// links.json's formula as the cleaning's edits of the
+							// scheme leave it, as the generator reads it (case MG6)
+							for _, fl := range r.Walton {
+								fl.Formula = src.edited(s.ID, fl.Formula)
+								out = append(out, fl)
+							}
 						}
 					}
 				}

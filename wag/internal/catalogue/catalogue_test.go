@@ -1742,6 +1742,48 @@ func TestProposalRenamedSchemeLinks(t *testing.T) {
 	}
 }
 
+// Case MG6 (docs/d086-first-gold.md §6; the independent check of proposal
+// version 4, W3): the proposal check reads a link's formulas through the
+// cleaning's edits of its scheme, as the generator does (generate.go,
+// targets). links.json keeps popular_practise(A) under 5/CQ1, which the
+// cleaning made popular_practice(A): an answer at walton.yml's formula is
+// taken, one at the misspelt formula is refused, and the target contract
+// asks nothing of a question that targets the cleaned formula.
+func TestMG6ProposalReadsLinksThroughTheEdits(t *testing.T) {
+	s := sources(t)
+	if s.edited("popular_practice", "popular_practise(A)") != "popular_practice(A)" {
+		t.Skip("the cleaning no longer edits popular_practise(A)")
+	}
+	w, ok := findWalton(s, "popular_practice")
+	if !ok {
+		t.Fatal("walton.yml has no popular_practice")
+	}
+	got, why := questionTargets(&Proposal{}, s, w, "5/CQ1", "")
+	if why != "" || len(got) != 1 || got[0].Formula != "popular_practice(A)" {
+		t.Errorf("questionTargets(popular_practice, 5/CQ1) = %v %q, want popular_practice(A)", got, why)
+	}
+	p := &Proposal{Decisions: []string{"D999"}, Title: "t"}
+	answer := func(target string) []string {
+		x := ProposalExample{AnswerTo: &AnswerTo{Scheme: "popular_practice", Question: "5/CQ1", Target: target, Polarity: "attack",
+			Bindings: map[string]string{"A": "eating meat"}}}
+		return checkAnswer(p, s, map[string]Scheme{"popular_practice": w}, x)
+	}
+	if msgs := answer("popular_practice(A)"); len(msgs) != 0 {
+		t.Errorf("an answer at walton.yml's formula is refused: %v", msgs)
+	}
+	want := "answer_to: popular_practise(A) is not what 5/CQ1 targets in popular_practice (popular_practice(A))"
+	if msgs := answer("popular_practise(A)"); len(msgs) != 1 || msgs[0] != want {
+		t.Errorf("an answer at the misspelt formula: %v, want %q", msgs, want)
+	}
+	q := &Proposal{Decisions: []string{"D999"}, Title: "t", Schemes: []Scheme{w},
+		Questions: map[string][]PQuery{"popular_practice": {{ID: "5/CQ1", Asks: "q", Target: "popular_practice(A)"}}}}
+	for _, f := range CheckProposal(q, s) {
+		if strings.Contains(f.Msg, "links.json maps 5/CQ1") {
+			t.Errorf("the target contract holds the cleaned formula to the misspelt one: %s", f.Msg)
+		}
+	}
+}
+
 // The check of version 3 of proposal D008-D074 (W3): a printed question
 // that the link maps to no formula (the catalogue's undercutting question)
 // is not asked of the proposal, which could give it no target.

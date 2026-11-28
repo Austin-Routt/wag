@@ -2227,6 +2227,72 @@ class RenamedLinks(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout.strip().splitlines()[-1]), [])
 
+    # Cases MG7 and MG8 (the independent check of proposal version 4 and batch N, N4): R2 reads the
+    # cleaning's edits as sources.go does, run on a copy of validate.py's inputs whose changes.json
+    # writes popular_practice's one edit of its 5/CQ1 formula otherwise.
+    INPUTS = ('docs/kialo-batch2/validate.py', 'docs/kialo-batch2/gojson.py', 'docs/kialo-batch2/lexicon.json',
+              'docs/kialo-batch2/items.json', 'docs/kialo-batch2/case.json', 'docs/scheme-registry/walton-clean/walton.yml',
+              'docs/scheme-registry/walton-clean/id-migrations.json', 'docs/scheme-registry/links.json',
+              'docs/scheme-registry/walton-clean/changes.json', 'wag/data/annotation/positions.json',
+              'wag/data/nascq/schemes.json', 'wag/data/nascq/critical_questions.json', 'wag/data/nascq/edges.json')
+    CHANGES = 'docs/scheme-registry/walton-clean/changes.json'
+
+    def run_with_changes(self, g, change):
+        """validate.py on gold g in a copy of its inputs, change(entry, entries) applied to changes.json's
+        edit of popular_practise(A) under popular_practice (the gold's pin follows it, if it has one)."""
+        g = render_english(g)
+        with tempfile.TemporaryDirectory() as root:
+            for rel in self.INPUTS:
+                os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+                shutil.copyfile(os.path.join(REPO, rel), os.path.join(root, rel))
+            with open(os.path.join(root, self.CHANGES), encoding='utf-8') as fh:
+                entries = json.load(fh)
+            hits = [c for c in entries if c.get('scheme_after') == 'popular_practice'
+                    and c.get('before') == '      - popular_practise(A)']
+            self.assertEqual(len(hits), 1, 'changes.json no longer has the one edit these cases change')
+            change(hits[0], entries)
+            raw = json.dumps(entries, ensure_ascii=False, indent=1).encode('utf-8')
+            with open(os.path.join(root, self.CHANGES), 'wb') as fh:
+                fh.write(raw)
+            if 'changes.json' in (g.get('inputs') or {}):
+                g = dict(g, inputs=dict(g['inputs'], **{'changes.json': hashlib.sha256(raw).hexdigest()}))
+            gpath = os.path.join(root, 'gold.json')
+            with open(gpath, 'w', encoding='utf-8') as fh:
+                json.dump(g, fh, ensure_ascii=False)
+            r = subprocess.run([sys.executable, '-I', '-B', os.path.join(root, 'docs/kialo-batch2/validate.py'), gpath],
+                               capture_output=True, text=True)
+        return r.returncode, [line for line in r.stdout.splitlines() if ERROR.match(line)], r.stdout + r.stderr
+
+    def mg1(self):
+        return self.reply('popular_practice', self.PP, 'popular_practice(meat_production)', 'cq_answer', '5 CQ1')
+
+    def test_mg7_an_edit_in_two_steps(self):
+        # popular_practise(A) -> popular_practis( A ) -> popular_practice(A): followed to its end, each
+        # step's formula compared without spaces (one step, or a lookup with the spaces kept, stops at
+        # the intermediate formula, and R2 sees no question at popular_practice).
+        def two_steps(e, entries):
+            e['after'] = '      - popular_practis( A )'
+            entries.append(dict(e, before='      - popular_practis(A)', after='      - popular_practice(A)'))
+        code, errors, out = self.run_with_changes(self.mg1(), two_steps)
+        self.assertEqual((code, errors), (0, []), out)
+
+    def test_mg8_go_whitespace_around_and_inside_an_edit(self):
+        # The item trimmed of Go's whitespace (a tab, two spaces after the dash, a no-break space at the
+        # end) and the before-formula compared without its inner spaces: taken.
+        def spaced(e, entries):
+            e['before'] = '\t-  popular_practise( A )\u00a0'
+            e['after'] = '\t-  popular_practice(A)\u00a0'
+        code, errors, out = self.run_with_changes(self.mg1(), spaced)
+        self.assertEqual((code, errors), (0, []), out)
+        # U+001C, which Go's TrimSpace leaves, at the before-item's end: the edit does not match, in Go
+        # as here, so R2 reads links.json's misspelt formula and sees no question at popular_practice.
+        def unit_separator(e, entries):
+            e['before'] = '      - popular_practise(A)\u001c'
+        code, errors, out = self.run_with_changes(self.mg1(), unit_separator)
+        self.assertEqual(code, 1, out)
+        self.assertEqual(errors, ['13292.141: R2 cq_answer but popular_practice.popular_practice has no CQ',
+                                  '13292.141: R2 cq 5 CQ1 not in []'], out)
+
 
 class CheckOfM(unittest.TestCase):
     """Cases AN3, AN4, SC24 and SC25 (d086-first-gold.md §6; the independent check of batch M), and N5's
