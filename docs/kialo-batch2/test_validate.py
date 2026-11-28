@@ -1595,6 +1595,7 @@ class English(unittest.TestCase):
             for rel in ('docs/kialo-batch2/validate.py', 'docs/kialo-batch2/gojson.py', 'docs/kialo-batch2/lexicon.json', 'docs/kialo-batch2/items.json',
                         'docs/kialo-batch2/case.json', 'docs/scheme-registry/walton-clean/walton.yml',
                         'docs/scheme-registry/walton-clean/id-migrations.json', 'docs/scheme-registry/links.json',
+                        'docs/scheme-registry/walton-clean/changes.json',
                         'wag/data/annotation/positions.json', 'wag/data/nascq/schemes.json',
                         'wag/data/nascq/critical_questions.json', 'wag/data/nascq/edges.json'):
                 os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
@@ -1722,6 +1723,7 @@ class EnglishCoverage(unittest.TestCase):
             for rel in ('docs/kialo-batch2/validate.py', 'docs/kialo-batch2/gojson.py', 'docs/kialo-batch2/lexicon.json', 'docs/kialo-batch2/items.json',
                         'docs/kialo-batch2/case.json', 'docs/scheme-registry/walton-clean/walton.yml',
                         'docs/scheme-registry/walton-clean/id-migrations.json', 'docs/scheme-registry/links.json',
+                        'docs/scheme-registry/walton-clean/changes.json',
                         'wag/data/annotation/positions.json', 'wag/data/nascq/schemes.json',
                         'wag/data/nascq/critical_questions.json', 'wag/data/nascq/edges.json'):
                 os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
@@ -2131,6 +2133,98 @@ class ThesisTextAndIds(unittest.TestCase):
         self.assertNotIn('Traceback', out)
         self.assertTrue(any(' R12 ' in e or ': R12' in e for e in errors), out)
         self.assertTrue(any('R13' in e for e in errors), out)
+
+
+class RenamedLinks(unittest.TestCase):
+    """Cases MG1-MG5 (d086-first-gold.md §6): R2 reads links.json as the catalogue does, a link's id
+    through id-migrations.json and its formulas through the cleaning's edits of that scheme
+    (changes.json), so that a link that keeps an upstream id or a misspelt predicate asks its
+    questions where walton.yml has the formulas."""
+
+    # popular_practice (5): its link keeps popular_practise, and its CQ1 the predicate popular_practise.
+    PP = {'number': '5', 'bindings': {'A': 'meat_production'},
+          'premises': [('premise', 'popular_practice(meat_production)'), ('premise', 'to_think_acceptable(meat_production)'),
+                       ('assumption', 'have_grounds_think(meat_production)')],
+          'conclusion': 'acceptable_in_case(meat_production)'}
+    # exceptional (56): its link keeps exeptional; CQ1 at case_exception(A).
+    EX = {'number': '56', 'bindings': {'A': 'meat_production', 'X': 'tax_meat'},
+          'premises': [('premise', 'rule_can_waived(tax_meat)'), ('premise', 'case_exception(meat_production)'),
+                       ('assumption', 'case_exception(meat_production)')],
+          'conclusion': 'rule_waived(meat_production)'}
+
+    def reply(self, wid, shape, formula, kind, cq):
+        """The gold with a secondary instance 13292.2#4 of a scheme coded wid, and 13292.141 a reply of
+        that kind, naming that question, at one of its premise-side formulas."""
+        g = copy.deepcopy(GOLD)
+        item(g, '13292.2')['instances'].append({
+            'id': '13292.2#4', 'primary': False,
+            'scheme': {'walton_id': wid, 'compendium': shape['number'], 'wag_id': None, 'fit': 'reconstructed',
+                       'confidence': 0.5, 'alternatives': []},
+            'label': 'case MG', 'bindings': shape['bindings'],
+            'premises': [{'role': r, 'formula': f, 'en': 'x', 'status': 'explicit'} for r, f in shape['premises']],
+            'conclusion': {'formula': shape['conclusion'], 'en': 'x'}})
+        r = item(g, '13292.141')
+        r['target']['actual'] = {'claim': '13292.2', 'instance': '13292.2#4', 'part': 'premise', 'formula': formula}
+        r['role']['kind'], r['role']['cq'] = kind, cq
+        return g
+
+    def accepted(self, g):
+        code, errors, out = run(g)
+        self.assertEqual((code, errors), (0, []), out)
+
+    def refused(self, g, text):
+        code, errors, out = run(g)
+        self.assertEqual(code, 1, out)
+        self.assertTrue(errors and all(e.startswith('13292.141: R2 ') for e in errors), out)
+        self.assertTrue(any(text in e for e in errors), out)
+
+    def test_mg1_answers_at_a_renamed_link(self):
+        self.accepted(self.reply('popular_practice', self.PP, 'popular_practice(meat_production)', 'cq_answer', '5 CQ1'))
+        self.accepted(self.reply('popular_practice', self.PP, 'have_grounds_think(meat_production)', 'cq_answer', '5 CQ2'))
+
+    def test_mg2_an_attack_where_the_book_asks_a_question(self):
+        self.refused(self.reply('popular_practice', self.PP, 'popular_practice(meat_production)', 'premise_attack', None),
+                     "R2 target popular_practice(meat_production) of popular_practice has CQs ['5 CQ1'] but kind=premise_attack")
+
+    def test_mg3_the_exceptional_case(self):
+        self.accepted(self.reply('exceptional', self.EX, 'case_exception(meat_production)', 'cq_answer', '56 CQ1'))
+        self.refused(self.reply('exceptional', self.EX, 'case_exception(meat_production)', 'premise_attack', None),
+                     "R2 target case_exception(meat_production) of exceptional has CQs ['56 CQ1'] but kind=premise_attack")
+
+    def test_mg4_an_upstream_id_reads_as_its_new_one(self):
+        self.accepted(self.reply('popular_practise', self.PP, 'popular_practice(meat_production)', 'cq_answer', '5 CQ1'))
+        self.accepted(self.reply('exeptional', self.EX, 'case_exception(meat_production)', 'cq_answer', '56 CQ1'))
+        self.refused(self.reply('exeptional', self.EX, 'case_exception(meat_production)', 'premise_attack', None),
+                     "has CQs ['56 CQ1'] but kind=premise_attack")
+
+    def test_mg5_every_link_formula_is_its_schemes(self):
+        # Every formula of links.json's question maps, read as R2 reads it (validate.py's own
+        # MIGRATED and edited, from the part of it that builds R2's table, run on the gold), has a
+        # predicate of its link's scheme in walton.yml (six did not before: popular_practise, ...).
+        code = (
+            "import json, sys\n"
+            "sys.dont_write_bytecode = True\n"
+            f"sys.argv = ['validate.py', {os.path.join(DOC, 'gold.json')!r}]\n"
+            f"sys.path.insert(0, {DOC!r})\n"
+            "ns = {'__name__': 'mg5', '__file__': " + repr(os.path.join(DOC, 'validate.py')) + "}\n"
+            f"src = open({os.path.join(DOC, 'validate.py')!r}, encoding='utf-8').read()\n"
+            "cut = src.index('def walton_predicates')\n"
+            "exec(compile(src[:cut], 'validate.py', 'exec'), ns)\n"
+            "bad = []\n"
+            "for e in ns['comp']:\n"
+            "    for l in e.get('walton_links') or []:\n"
+            "        lid = ns['MIGRATED'].get(l['id'], l['id'])\n"
+            "        sch = ns['W'][lid]\n"
+            "        preds = {ns['parse'](f)[1] or f for k in ('premises', 'assumptions', 'exceptions', 'conclusions') for f in sch.get(k) or []}\n"
+            "        for m in l.get('cq_map') or []:\n"
+            "            for w in m['walton']:\n"
+            "                f = ns['edited'](lid, w['formula'])\n"
+            "                if (ns['parse'](f)[1] or f) not in preds:\n"
+            "                    bad.append((e['number'], l['id'], w['formula']))\n"
+            "print(json.dumps(bad))\n")
+        r = subprocess.run([sys.executable, '-I', '-B', '-c', code], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout.strip().splitlines()[-1]), [])
 
 
 class Repin(unittest.TestCase):

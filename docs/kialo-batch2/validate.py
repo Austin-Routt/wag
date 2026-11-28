@@ -382,14 +382,41 @@ def canon(a):
 def context_of(ins):
     return ins.get('context', DEFAULT_CTX)
 
-# CQ tables: walton id -> {predicate: [(cq label or game id)]}
+# The cleaning's edits of each scheme's formulas (walton-clean/changes.json), which the
+# catalogue follows to read a links.json formula as walton.yml has it (sources.go, edited):
+# five links keep an upstream id and six formulas a predicate the cleaning corrected.
+def list_item(line):
+    """A YAML list item's text, as sources.go's listItem reads a changes.json line, or None."""
+    t = line.strip(GO_SPACE) if isinstance(line, str) else ''
+    return t[2:].strip(GO_SPACE) if t.startswith('- ') else None
+
+EDITS = {}
+for c in json.load(open(REPO + 'docs/scheme-registry/walton-clean/changes.json', encoding='utf-8')):
+    b, a = list_item(c.get('before')), list_item(c.get('after'))
+    if b is not None and a is not None and c.get('scheme_after') != 'language':
+        EDITS.setdefault(c.get('scheme_after'), {})[nows(b)] = a
+
+def edited(scheme, formula):
+    """A formula of a scheme as the cleaning's edits leave it (sources.go, edited)."""
+    for _ in range(8):
+        n = EDITS.get(scheme, {}).get(nows(formula))
+        if n is None or nows(n) == nows(formula):
+            break
+        formula = n
+    return formula
+
+# CQ tables: walton id -> {predicate: [(cq label or game id)]}. R2 reads links.json as the
+# catalogue does: a link's id through id-migrations.json, its formulas through the cleaning's
+# edits of that scheme (cases MG1-MG5, d086-first-gold.md §6).
 cq_pred = {}
 for e in comp:
     for l in e.get('walton_links') or []:
+        lid = MIGRATED.get(l['id'], l['id'])
         for m in l.get('cq_map') or []:
             for w in m['walton']:
-                pred = parse(w['formula'])[1] or w['formula']
-                cq_pred.setdefault(l['id'], {}).setdefault(pred, set()).add(('comp', f"{m.get('printed_under') or e['number']} {m['cq']}", w['locus']))
+                f = edited(lid, w['formula'])
+                pred = parse(f)[1] or f
+                cq_pred.setdefault(lid, {}).setdefault(pred, set()).add(('comp', f"{m.get('printed_under') or e['number']} {m['cq']}", w['locus']))
 # The questions the game asks of the scheme that plays each walton.yml scheme,
 # those it asks at its conclusion, and where it asks each (R2 for a
 # challenge's wag_cq): its locus, and its pattern's predicate.
@@ -803,8 +830,9 @@ for it in gold['items']:
                     if nows(f) not in formulas(ins_t, part): err(f'{cid}: target {part} {f} is not a {part} of {tc} primary instance'); continue
                 elif nows(f) not in formulas(ins_t, part): continue  # R13 said so
                 twid = ins_t['scheme']['walton_id']
+                twid = MIGRATED.get(twid, twid) if isinstance(twid, str) else twid  # an old id reads as its new one (MG4)
                 pred = parse(f)[1]
-                avail = cq_pred.get(twid, {}).get(pred, set())
+                avail = cq_pred.get(twid, {}).get(pred, set()) if isinstance(twid, str) else set()
                 game = sorted(x[1] for x in avail if x[0] == 'game')
                 compl = sorted(x[1] for x in avail if x[0] == 'comp')
                 if avail and kind != 'cq_answer': err(f'{cid}: R2 target {f} of {twid} has CQs {game or compl} but kind={kind}')
