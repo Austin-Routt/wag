@@ -678,6 +678,33 @@ too, so both report R13 for the eight claims that target `13292.1#2\n` (a valid 
 `gojson.py` beside them. A claim the gold has and `items.json` does not is no longer taken for a thesis by
 `validate.py`'s R16 (it compared its Kialo parent with none), now that the thesis is found by its name.
 
+Added 2026-11-28, before their tests and the code, from the independent check of proposal
+D019-D020-D024-D026's version 3 (the workspace's verify/rule-family/proposal/review-v3/REVIEW-v3.md,
+W3), with a sibling of it found while checking it. R2 builds its table of the book's questions from
+`links.json`, under each link's id and each formula's predicate as `links.json` writes them. Five links
+keep an upstream id that `id-migrations.json` renames (`exeptional`, `exeption_to_rule`,
+`popular_practise`, `epistemic_ignorence`, `treat`), and six of `links.json`'s formulas keep a predicate
+that the cleaning corrected (`popular_practise`, `property_precion_needed`, `certainity_no_need`,
+`character_revelant`, `evidence_not_commited`, `commited_opposite`). For those R2 sees no question where
+the book asks one: it refuses the `cq_answer` the guidelines call for, and takes a `premise_attack` where
+it should ask for a `cq_answer`. The catalogue reads `links.json` through both (`sources.go`: a link's id
+through `id-migrations.json`, a formula through the cleaning's edits of its scheme, `changes.json`); R2 is
+to read it so too. No item of the batch uses these schemes, so no figure changes.
+
+| Case | Setup | Expected |
+|---|---|---|
+| MG1 | `validate.py` on the gold with a secondary instance of `popular_practice` added to 13292.2 (its link keeps the upstream id `popular_practise`, and its CQ1 the misspelt predicate, `popular_practise(A)`), and 13292.141 a `cq_answer` at that instance's premise `popular_practice(…)` naming `5 CQ1`, or at its assumption `have_grounds_think(…)` naming `5 CQ2` | Accepted (before: refused, "R2 cq_answer but popular_practice.popular_practice has no CQ") |
+| MG2 | As MG1, 13292.141 a `premise_attack` at `popular_practice(…)` | Refused, R2: the target has 5 CQ1, so the reply is a `cq_answer` (before: accepted) |
+| MG3 | As MG1 and MG2 with `exceptional` (56: its link keeps `exeptional`; CQ1 at `case_exception(A)`): 13292.141 a `cq_answer` at `case_exception(…)` naming `56 CQ1`, and a `premise_attack` there | The answer accepted and the attack refused, as in MG1 and MG2 (before: the reverse) |
+| MG4 | MG1 and MG3's answers with the instance coded by the upstream id (`popular_practise`, `exeptional`) | As with the cleaned id: an old id reads as its new one, in R2 as in the scheme table (before: `exeptional`'s answer accepted, `popular_practise`'s refused) |
+| MG5 | Every formula of `links.json`'s question maps, read as R2 reads it, against the formulas of its link's scheme in `walton.yml` | Each predicate is one of the scheme's (before: six were not) |
+
+Two lines on the catalogue's generated contrasts (its README's `contrasts` row and DRAFTING.md) said
+that they are the family's generic, or for the generic every member; the generator also lists every
+member in a family without a generic (`generate.go`, its comment says so), and they say so now (the same
+check's N6). plan.md said that one `walton.yml` scheme has no compendium entry; ten have none, nine of
+them written for WAG, and it says so now (N9).
+
 ## 7. Out of this plan
 
 Batch 2 recoded under the guidelines' version 4 (plan §4, item 2), other discussions and the probe set

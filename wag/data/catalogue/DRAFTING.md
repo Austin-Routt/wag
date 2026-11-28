@@ -81,7 +81,7 @@ Draft these only for assumptions and exceptions. A premise can always be challen
 
 ### `contrasts`
 
-There is one item per close relative; the generator lists the family's generic scheme and the registry's close pairs.
+There is one item per close relative; the generator lists the family's generic scheme (for the generic, every member; in a family without a generic, every other member) and the registry's close pairs.
 
 **Write one or two sentences** that say when to choose this scheme rather than the other, by what the text gives you:
 

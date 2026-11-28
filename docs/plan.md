@@ -112,7 +112,7 @@ One file per scheme, for example `catalogue/schemes/negative_consequences.yml`, 
 | `wag/data/nascq/*.json` | 17 schemes, 34 CQs, 55 ask edges, 9 backup edges (since step C5.3's switch, 2026-11-28: negative consequences at CQ:side_effect; 8 from step C5.2, 2026-11-27; 9, 24, 35 and 4 before) | The game's data, generated from the catalogue, tested |
 | `wag/data/schemes/families.json` | 21 families | Drafted |
 
-Only one `walton.yml` scheme has no compendium entry: `defeasible_modus_ponens`. An earlier version of this plan counted six, from an older list. `links.json` links the other five:
+Ten `walton.yml` schemes have no compendium entry: `defeasible_modus_ponens`, which the book does not print as a scheme (§3), and nine written for WAG, which the book does not have: the answer schemes `bad_outweighs_good`, `good_outweighs_bad`, `better_means` and `finding_out_first`, the bridges `bridge_from_agent`, `bridge_from_continuing`, `bridge_from_possible_good` and `bridge_from_possible_harm`, and `harm_reduction`. (This said one until 2026-11-28, written before those nine.) An earlier version of this plan counted six, from an older list. `links.json` links the other five, under their upstream ids (`id-migrations.json`):
 - `epistemic_ignorance` and `exception_to_rule`, partly;
 - `exceptional`, `popular_practice` and `threat`, exactly.
 
