@@ -1191,7 +1191,8 @@ class Rules(unittest.TestCase):
         code, errors, out = run(g)
         self.assertEqual(code, 1, out)
         self.assertNotIn('Traceback', out)
-        self.assertIn('the file\'s items are not a list of objects', out)
+        # One line naming the file, as Go refuses it (N5 of the check of M; the shared reader since then).
+        self.assertIn('gold.json: its items are not a list of objects', out)
 
     def test_r16_a_malformed_target_is_not_read(self):
         # The claims that challenge a malformed claim's instance are not
@@ -2225,6 +2226,78 @@ class RenamedLinks(unittest.TestCase):
         r = subprocess.run([sys.executable, '-I', '-B', '-c', code], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout.strip().splitlines()[-1]), [])
+
+
+class CheckOfM(unittest.TestCase):
+    """Cases AN3, AN4, SC24 and SC25 (d086-first-gold.md §6; the independent check of batch M), and N5's
+    one line naming the file for a lone Items."""
+
+    def raw_run(self, raw):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'gold.json')
+            with open(path, 'wb') as fh:
+                fh.write(raw)
+            return subprocess.run([sys.executable, '-I', '-B', os.path.join(DOC, 'validate.py'), path],
+                                  capture_output=True, text=True)
+
+    def test_n5_a_lone_items_named_with_its_file(self):
+        text = json.dumps(GOLD, ensure_ascii=True)
+        r = self.raw_run(('{"Items": ' + text[text.index('"items": ') + 9:]).encode('utf-8'))
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertEqual(r.stdout, 'ERRORS (1):\ngold.json: requires an items array\n')
+
+    def test_an3_a_number_beyond_float64_in_an_item(self):
+        text = json.dumps(GOLD, ensure_ascii=True)
+        first = text.index('"kialo_claim_id": "13292.1"')
+        for number in ('1e400', '-1e400', '1.7976931348623159e308', '1' + '0' * 309):
+            with self.subTest(number=number[:24]):
+                raw = text[:first] + '"x": [' + number + '], ' + text[first:]
+                r = self.raw_run(raw.encode('utf-8'))
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertEqual(r.stdout, "ERRORS (1):\ngold.json: item 1 holds a number beyond float64's range, "
+                                           "which Go refuses there\n")
+        for number in ('1.7976931348623158e308', '1e-400', str(int(1.7976931348623157e308))):
+            with self.subTest(read=number[:24]):
+                raw = text[:first] + '"x": ' + number + ', ' + text[first:]
+                r = self.raw_run(raw.encode('utf-8'))
+                self.assertNotIn('Traceback', r.stdout + r.stderr)
+                self.assertTrue(r.stdout.startswith('items 50'), r.stdout[:200])
+        # Outside the items, a number is read raw, as Go reads it.
+        r = self.raw_run((text[:-1] + ', "x": 1e400}').encode('utf-8'))
+        self.assertTrue(r.stdout.startswith('items 50'), r.stdout[:200])
+
+    def test_an4_items_null_a_claim_twice_an_odd_id(self):
+        g = copy.deepcopy(GOLD)
+        g['items'] = None
+        code, errors, out = run(g)
+        self.assertNotIn('Traceback', out)
+        self.assertIn('items not in items.json order or count differs: 0', out)
+        g = copy.deepcopy(GOLD)
+        g['items'].append(copy.deepcopy(g['items'][3]))
+        r = self.raw_run(json.dumps(render_english(g)).encode('utf-8'))
+        self.assertEqual(r.stdout, f"ERRORS (1):\ngold.json: two items are {g['items'][3]['kialo_claim_id']}\n")
+        g = copy.deepcopy(GOLD)
+        g['items'][3]['kialo_claim_id'] = '\u001c'
+        code, errors, out = run(g)
+        self.assertNotIn('needs a nonempty textual kialo_claim_id', out)
+        self.assertIn('\u001c: not a claim of items.json', out)
+
+    def test_sc24_a_thesis_name_with_a_space_read_as_written(self):
+        items = copy.deepcopy(ITEMS)
+        items['discussion'] = dict(items['discussion'], thesis_claim_id=' 13292.1')
+        code, errors, out = run(copy.deepcopy(GOLD), items=items, english=False)
+        self.assertEqual(code, 1, out)
+        self.assertNotIn('Traceback', out)
+        self.assertEqual(errors, ['13292.1: in items.json, kialo_parents is [], but the thesis the discussion names is '
+                                  ' 13292.1: only the thesis has no Kialo parent'], out)
+
+    def test_sc25_a_claim_items_json_lacks_is_not_taken_for_the_thesis(self):
+        items = copy.deepcopy(ITEMS)
+        items['items'] = [i for i in items['items'] if i['kialo_claim_id'] != '13292.61']
+        code, errors, out = run(copy.deepcopy(GOLD), items=items, english=False)
+        self.assertEqual(code, 1, out)
+        self.assertIn('13292.61: not a claim of items.json', errors, out)
+        self.assertFalse([e for e in errors if e.startswith('13292.61: R16')], errors)
 
 
 class Repin(unittest.TestCase):

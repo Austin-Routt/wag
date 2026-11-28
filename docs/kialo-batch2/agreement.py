@@ -43,10 +43,24 @@ import os
 import re
 import sys
 
-# The batch's JSON reader (gojson.py, beside this file), read without writing bytecode into the checkout.
-sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gojson import annotation_items as gojson_items, load as go_load  # noqa: E402
+# The batch's JSON reader, gojson.py beside this file, loaded by its path (case GJ1): not through
+# sys.path, which would put this folder before every later import of the process, nor from sys.modules,
+# where another folder's copy may be; and without writing bytecode into the checkout.
+def _load_gojson():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        'wag_gojson', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gojson.py'))
+    module = importlib.util.module_from_spec(spec)
+    before, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = before
+    return module
+
+
+_gojson = _load_gojson()
+gojson_items, go_load = _gojson.annotation_items, _gojson.load
 
 REPO = os.path.normpath(os.path.dirname(os.path.abspath(__file__)) + "/../..") + "/"
 WALTON = REPO + "docs/scheme-registry/walton-clean/walton.yml"
@@ -451,16 +465,35 @@ def re_parented(item):
     return text(a.get("claim")) != text(t.get("kialo_parent"))
 
 
+def premises_of(item):
+    """The primary's premises as the figures where the scheme agrees read them (case TS12): premises that
+    are not a list are none, and a premise that is not an object is left out (before, either stopped the
+    run with a traceback)."""
+    ps = primary(item).get("premises")
+    return [p for p in ps if isinstance(p, dict)] if isinstance(ps, list) else []
+
+
+def bindings_of(item):
+    """The primary's bindings for those figures: an object, else none (case TS12)."""
+    b = primary(item).get("bindings")
+    return b if isinstance(b, dict) else {}
+
+
+def text_or(v, default):
+    return v if isinstance(v, str) else default
+
+
 def predicates(item):
     out = collections.Counter()
-    for p in primary(item).get("premises") or []:
-        f = p.get("formula") or ""
+    for p in premises_of(item):
+        f = text_or(p.get("formula"), "") or ""
+        role = text_or(p.get("role"), "") or "premise"
         m = re.match(r"\s*(¬?)\s*([a-z_][A-Za-z0-9_]*)\s*\((.*)\)\s*$", f)
         if m:
             arity = len(split_args(m.group(3)))
-            out[(p.get("role") or "premise", m.group(1) + m.group(2) + "/" + str(arity))] += 1
+            out[(role, m.group(1) + m.group(2) + "/" + str(arity))] += 1
         else:
-            out[(p.get("role") or "premise", f.strip())] += 1
+            out[(role, f.strip())] += 1
     return out
 
 
@@ -622,12 +655,11 @@ def main():
         if scheme_id(A[k]) != scheme_id(B[k]) or scheme_id(A[k]) in ("none", "other"):
             continue
         prem.append(jaccard(predicates(A[k]), predicates(B[k])))
-        ba, bb = primary(A[k]).get("bindings") or {}, primary(B[k]).get("bindings") or {}
+        ba, bb = bindings_of(A[k]), bindings_of(B[k])
         for v in set(ba) & set(bb):
             bind.append(jaccard(words(ba[v]), words(bb[v])))
-        sa = collections.Counter(p.get("status") for p in primary(A[k]).get("premises") or [])
-        sb = collections.Counter(p.get("status") for p in primary(B[k]).get("premises") or [])
-        sup.append((sa.get("supplied", 0), sb.get("supplied", 0)))
+        sup.append((sum(p.get("status") == "supplied" for p in premises_of(A[k])),
+                    sum(p.get("status") == "supplied" for p in premises_of(B[k]))))
     report["same_scheme"] = {
         "items": len(prem),
         "premise_jaccard_mean": round3(sum(prem) / len(prem)) if prem else None,

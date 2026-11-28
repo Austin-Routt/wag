@@ -340,7 +340,8 @@ class CompactParity(unittest.TestCase):
 
     def test_the_three_copies_are_gos_set(self):
         want = "".join(chr(cp) for cp in GO_SPACES)
-        for name in ("agreement", "validate", "to_wag"):
+        # GS1: the shared reader's copy too (gojson.GO_SPACE), the fourth.
+        for name in ("agreement", "validate", "to_wag", "gojson"):
             with self.subTest(module=name):
                 self.assertEqual(sorted(_go_space(name)), sorted(want))
 
@@ -464,6 +465,161 @@ class EveryFieldEveryShape(unittest.TestCase):
         r = self.run_agreement(b'{"items": [{"kialo_claim_id": "1.1", "role": {"kind": "a\\ud800"}}]}')
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertNotIn("Traceback", r.stderr)
+
+
+class WholeRunAndReader(unittest.TestCase):
+    """Cases TS12, AN3-AN5 and GJ1 (d086-first-gold.md §6; the independent check of batch M)."""
+
+    @staticmethod
+    def item(scheme="sign", bindings=None, premises=None, **fields):
+        prim = {"id": "1.1#1", "primary": True, "scheme": {"walton_id": scheme, "fit": "explicit"},
+                "bindings": {"S": "smoke"} if bindings is None else bindings,
+                "premises": [{"role": "premise", "formula": "sign_of(smoke,fire)", "status": "explicit"}] if premises is None else premises,
+                "conclusion": {"formula": "fire"}}
+        it = {"kialo_claim_id": "1.1", "instances": [prim], "role": {"kind": "rebuttal", "polarity": "against"},
+              "target": {"actual": {"claim": "1.0", "instance": "1.0#1", "part": "conclusion", "formula": "x"}}}
+        it.update(fields)
+        return it
+
+    def run_files(self, a, b, *extra):
+        import subprocess, tempfile, json as _json
+        with tempfile.TemporaryDirectory() as d:
+            paths = []
+            for name, doc in (("a.json", a), ("b.json", b)):
+                path = os.path.join(d, name)
+                with open(path, "wb") as fh:
+                    fh.write(doc if isinstance(doc, bytes) else _json.dumps(doc).encode("utf-8"))
+                paths.append(path)
+            r = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "agreement.py"), *paths, *extra,
+                                "--json", os.path.join(d, "out.json")], capture_output=True, text=True)
+            return r, d
+
+    def test_ts12_the_whole_run_on_every_shape(self):
+        # E1 of the check of M: the figures where the scheme agrees read the primary's bindings and
+        # premises; a shape TS11 reads stopped the run with a traceback there.
+        odd = [None, "text", 3, 1.5, True, [1, 2], ["S"], {"x": 1}]
+        shapes = []
+        for v in odd:
+            shapes.append(dict(bindings=v))
+        for v in ({"S": 3}, {"S": ["a"]}, {"S": {"a": 1}}, {"S": None}):
+            shapes.append(dict(bindings=v))
+        for v in (None, "text", 3, {"formula": "p(x)"}):
+            shapes.append(dict(premises=v))
+        for v in ("text", 3, ["p(x)"], None):
+            shapes.append(dict(premises=[v]))
+        for key in ("formula", "role", "status"):
+            for v in (3, ["p(x)"], {"x": 1}, None, True):
+                shapes.append(dict(premises=[{"role": "premise", "formula": "p(x)", "status": "supplied", key: v}]))
+        # TS11's shapes of the other fields, through the whole run too.
+        for key in ("role", "target", "evidence", "instances"):
+            for v in (None, "text", 3, [1], {"x": 1}):
+                shapes.append({key: v})
+        for v in (None, "text", 3, [1]):
+            shapes.append(dict(scheme=v))
+        for n, shape in enumerate(shapes):
+            for side in ("A", "B"):
+                with self.subTest(n=n, shape=repr(shape)[:80], side=side):
+                    kw = dict(shape)
+                    if "scheme" in kw:
+                        odd_item = self.item()
+                        odd_item["instances"][0]["scheme"] = kw["scheme"]
+                    else:
+                        odd_item = self.item(**kw)
+                    doc_odd, doc_ok = {"items": [odd_item]}, {"items": [self.item()]}
+                    a, b = (doc_odd, doc_ok) if side == "A" else (doc_ok, doc_odd)
+                    r, _ = self.run_files(a, b)
+                    self.assertNotIn("Traceback", r.stderr, r.stderr)
+                    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_an3_numbers_beyond_float64_and_formats(self):
+        ok = {"items": [self.item()]}
+        refused = "item 1 holds a number beyond float64's range, which Go refuses there"
+        for raw in (b"1e400", b"-1e400", b"1.7976931348623159e308", b"1" + b"0" * 309):
+            for where in (b'{"x": %s}', b'{"x": [%s]}', b'{"x": {"y": %s}}'):
+                with self.subTest(number=raw[:20], where=where):
+                    doc = b'{"items": [{"kialo_claim_id": "1.1", "notes": ' + (where % raw) + b'}]}'
+                    r, d = self.run_files(doc, ok)
+                    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                    self.assertNotIn("Traceback", r.stderr)
+                    self.assertEqual(r.stderr.strip().splitlines()[-1], f"{os.path.join(d, 'a.json')}: {refused}")
+        largest_int = str(int(1.7976931348623157e308)).encode()
+        for raw in (b"1.7976931348623158e308", b"1e-400", largest_int):
+            with self.subTest(read=raw[:20]):
+                r, _ = self.run_files(b'{"items": [{"kialo_claim_id": "1.1", "notes": {"x": ' + raw + b'}}]}', ok)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        # Outside the items Go reads a number raw: read.
+        r, _ = self.run_files(b'{"x": 1e400, "items": [{"kialo_claim_id": "1.1"}]}', ok)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for fmt, shown in ((b'""', "''"), (b"2", "2"), (b'"wag-annotation/3"', "'wag-annotation/3'")):
+            with self.subTest(format=fmt):
+                r, d = self.run_files(b'{"format": ' + fmt + b', "items": [{"kialo_claim_id": "1.1"}]}', ok)
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertEqual(r.stderr.strip().splitlines()[-1],
+                                 f"{os.path.join(d, 'a.json')}: its format {shown} is not wag-annotation/1 or wag-annotation/2")
+
+    def test_an4_null_items_a_claim_twice_an_odd_id_a_null_format(self):
+        ok = {"items": [self.item()]}
+        r, _ = self.run_files(b'{"items": null}', ok)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r, d = self.run_files(b'{"items": [{"kialo_claim_id": "1.1"}, {"kialo_claim_id": "1.1"}]}', ok)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertEqual(r.stderr.strip().splitlines()[-1], f"{os.path.join(d, 'a.json')}: two items are 1.1")
+        r, _ = self.run_files(b'{"items": [{"kialo_claim_id": "\\u001c"}]}', ok)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r, _ = self.run_files(b'{"format": null, "items": [{"kialo_claim_id": "1.1"}]}', ok)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_an5_the_other_files_given_read_by_the_shared_reader(self):
+        import tempfile
+        ok = {"items": [self.item()]}
+        bad = {"twice": (b'{"a": 1, "a": 2}', "gives the member 'a' twice in one object"),
+               "nan": (b'{"a": NaN}', "is not JSON (NaN is not a JSON value)"),
+               "deep": (b'{"a": ' + b"[" * 10001 + b"]" * 10001 + b"}", "is nested deeper than Go reads, 10,000 levels")}
+        for flag in ("--assigned", "--case", "--families"):
+            for name, (raw, why) in bad.items():
+                with self.subTest(flag=flag, file=name):
+                    with tempfile.TemporaryDirectory() as d:
+                        path = os.path.join(d, "given.json")
+                        with open(path, "wb") as fh:
+                            fh.write(raw)
+                        r, _ = self.run_files(ok, ok, flag, path)
+                        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                        self.assertNotIn("Traceback", r.stderr)
+                        self.assertEqual(r.stderr.strip().splitlines()[-1], f"{path}: {why}")
+
+    def test_gj1_the_reader_loaded_by_its_path(self):
+        # N6 of the check of M: each copy of agreement.py uses the gojson.py beside it; sys.path and
+        # sys.modules keep no trace of the load.
+        import shutil, tempfile
+        folders = []
+        for k in range(2):
+            d = tempfile.mkdtemp()
+            for name in ("agreement.py", "gojson.py"):
+                shutil.copy(os.path.join(HERE, name), d)
+            with open(os.path.join(d, "gojson.py"), "a", encoding="utf-8") as fh:
+                fh.write(f"\nWHICH = {k}\n")
+            folders.append(d)
+        sentinel = type(sys)("gojson")
+        sys.modules["gojson"] = sentinel
+        path = list(sys.path)
+        try:
+            for k, d in enumerate(folders):
+                spec = importlib.util.spec_from_file_location(f"agreement_copy_{k}", os.path.join(d, "agreement.py"))
+                m = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(m)
+                self.assertEqual(m.go_load.__globals__["WHICH"], k)
+                self.assertEqual(os.path.dirname(m.go_load.__globals__["__file__"]), d)
+                self.assertEqual(sys.path, path)
+                self.assertIs(sys.modules["gojson"], sentinel)
+                self.assertNotIn("wag_gojson", sys.modules)
+        finally:
+            sys.modules.pop("gojson", None)
+        # Run as CI runs the scripts (-I without -B): no bytecode beside them.
+        import subprocess
+        d = folders[0]
+        r = subprocess.run([sys.executable, "-I", os.path.join(d, "agreement.py"), "--help"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(os.path.exists(os.path.join(d, "__pycache__")), os.listdir(d))
 
 
 if __name__ == "__main__":

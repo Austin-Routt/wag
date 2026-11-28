@@ -86,9 +86,12 @@ An annotation file (the gold, an annotator's) is read so too (cases AN1 and AN2,
 reads its `items` and `format` by their names as written (a lone `Items` is no items; a struct read it as
 the items), two spellings refused; `validate.py` reads the file it checks, and `agreement.py` and
 `to_wag.py` the files they are given, with the JSON reader the three share, `gojson.py` (beside them;
-read without writing bytecode into the checkout): its JSON as Go reads it, its items by their name as
-written, each an object with a claim id Go's `TrimSpace` leaves something of, given once; a refusal is
-one line naming the file. Ids and digests are read whole: Python's `$` also matches before a final
+loaded by its path, without writing bytecode into the checkout, GJ1): its JSON as Go reads it, its items
+by their name as written (null is none), each an object whose numbers are within float64's range (Go
+decodes them as float64s and refuses `1e400` there, not in `items.json`; AN3), with a claim id Go's
+`TrimSpace` leaves something of, given once; its format absent, null, `wag-annotation/1` or
+`wag-annotation/2` (AN3, AN4); a refusal is one line naming the file, the gold's in `validate.py` too
+(N5 of the check of M). Ids and digests are read whole: Python's `$` also matches before a final
 newline, so an instance id `13292.1#2\n` was one in `validate.py` and `agreement.py`, and a rounds
 entry's `agreed_rev` ending in a newline was a digest in `verify_gold.py` (SC23).
 

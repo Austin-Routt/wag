@@ -289,3 +289,84 @@ print(json.dumps([[[v(ag.field_value(f, it, c["S"])) for f in doc["fields"]] for
 		t.Errorf("%d values compared", compared)
 	}
 }
+
+// Cases SC24 and CK1 (docs/d086-first-gold.md §6; the independent check of
+// batch M, W3): the thesis's name is read as written, not trimmed; the
+// Check's target-claim rule reads the raw value, not the measure's none.
+// validate.py's side of SC24 is in test_validate.py (CheckOfM).
+
+func TestSC24AThesisNameWithASpaceReadAsWritten(t *testing.T) {
+	refusedAs(t, `{"discussion": {"thesis_claim_id": " 1.1"}, "items": [`+thesisItem+`, `+replyItem+`]}`,
+		"items.json: 1.1: kialo_parents is [], but the thesis the discussion names is  1.1: only the thesis has no Kialo parent")
+}
+
+func TestCK1TheCheckReadsTheTargetClaimAsWritten(t *testing.T) {
+	d, c := builtin(t)
+	item := func(target any, set bool) Annotation {
+		var a Annotation
+		b, _ := json.Marshal(d.Gold["13292.7"])
+		_ = json.Unmarshal(b, &a)
+		actual := map[string]any{}
+		if tg, _ := a["target"].(map[string]any); tg != nil {
+			if act, _ := tg["actual"].(map[string]any); act != nil {
+				for k, v := range act {
+					actual[k] = v
+				}
+			}
+		}
+		if set {
+			actual["claim"] = target
+		} else {
+			delete(actual, "claim")
+		}
+		a["target"] = map[string]any{"actual": actual}
+		return a
+	}
+	reported := func(a Annotation) []string {
+		var out []string
+		for _, p := range c.Check(a, d) {
+			if strings.Contains(p, "is not a claim of the dataset") {
+				out = append(out, p)
+			}
+		}
+		return out
+	}
+	for _, tc := range []struct {
+		target any
+		set    bool
+		want   string
+	}{
+		{float64(3), true, "its target 3 is not a claim of the dataset"},
+		{"none", true, "its target none is not a claim of the dataset"},
+		{"", true, ""},
+		{nil, true, ""},
+		{nil, false, ""},
+		{"13292.115", true, ""},
+	} {
+		got := reported(item(tc.target, tc.set))
+		switch {
+		case tc.want == "" && len(got) > 0:
+			t.Errorf("target %#v (set %v): reported %v, want nothing", tc.target, tc.set, got)
+		case tc.want != "" && (len(got) != 1 || got[0] != tc.want):
+			t.Errorf("target %#v: reported %v, want %q", tc.target, got, tc.want)
+		}
+	}
+}
+
+// Case AN4's Go side (W3 of the check of M, RM-D3): an annotation file whose
+// format is null is format 1, and null items are no items.
+func TestAN4NullFormatAndNullItems(t *testing.T) {
+	format, items, err := parseAnnotationFile([]byte(`{"format": null, "items": null}`))
+	if err != nil || format != 1 || len(items) != 0 {
+		t.Errorf("format %d, %d items, %v; want format 1, no items, no error", format, len(items), err)
+	}
+	for _, raw := range []string{`{"format": "", "items": []}`, `{"format": 2, "items": []}`, `{"format": "wag-annotation/3", "items": []}`,
+		`{"items": [{"kialo_claim_id": "x", "n": 1e400}]}`, `{"items": [{"kialo_claim_id": "x"}, {"kialo_claim_id": "x"}]}`} {
+		if _, _, err := parseAnnotationFile([]byte(raw)); err == nil {
+			t.Errorf("%s: read, want refused (AN3, AN4)", raw)
+		}
+	}
+	if _, items, err := parseAnnotationFile([]byte("{\"items\": [{\"kialo_claim_id\": \"\\u001c\"}]}")); err != nil || len(items) != 1 {
+		t.Errorf("an id U+001C: %v, %d items; want read (Go's TrimSpace leaves it)", err, len(items))
+	}
+}

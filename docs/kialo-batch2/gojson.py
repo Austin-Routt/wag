@@ -8,10 +8,11 @@ is any character outside its strings that is not ASCII); a member given twice in
 than Go reads, 10,000 levels. Read: a number of any length, and a lone surrogate escape as U+FFFD, as Go
 reads it, so that two names, or two ids, that differ only there are one name, or one id, given twice.
 
-The scripts import it from their own folder, without writing bytecode there."""
+The scripts load it by its path, from their own folder, without writing bytecode there (case GJ1)."""
 import itertools
 import json
 import json.scanner
+import math
 import re
 import sys
 
@@ -41,12 +42,6 @@ def outside_strings(text):
             break
         i = m.end()
     return ''.join(out)
-
-
-def nesting(text):
-    """How deep a JSON text's arrays and objects nest, its strings left out (they may hold brackets)."""
-    s = re.sub(r'[^\[\]{}]', '', outside_strings(text))
-    return max(itertools.accumulate(1 if c in '[{' else -1 for c in s), default=0)
 
 
 def go_json(raw):
@@ -138,20 +133,52 @@ def spellings(obj, names):
     return None
 
 
+def beyond_float64(v):
+    """Whether v holds a number beyond float64's range, which Go refuses where it decodes numbers as
+    float64s, an annotation file's items (case AN3): a number Python reads as infinite (1e400, or an
+    integer longer than go_json reads as an integer), or an integer whose float would be. Rounded to
+    the largest float, or to 0, a number is read, as Go reads it. Walked without recursion."""
+    stack = [v]
+    while stack:
+        x = stack.pop()
+        if isinstance(x, bool):
+            continue
+        if isinstance(x, float):
+            if math.isinf(x):
+                return True
+        elif isinstance(x, int):
+            try:
+                float(x)
+            except OverflowError:
+                return True
+        elif isinstance(x, dict):
+            stack.extend(x.values())
+        elif isinstance(x, list):
+            stack.extend(x)
+    return False
+
+
 def annotation_items(doc):
-    """An annotation file's items by claim, as Go's parseAnnotationFile reads them (cases AN1, AN2): its
-    items and format by their names as written, two spellings refused; its items a list (null is none),
-    each an object with a claim id Go's TrimSpace leaves something of, given once. ValueError otherwise."""
+    """An annotation file's items by claim, as Go's parseAnnotationFile reads them (cases AN1-AN4): its
+    items and format by their names as written, two spellings refused; its format absent, null,
+    wag-annotation/1 or wag-annotation/2; its items a list (null is none), each an object whose numbers
+    are within float64's range, with a claim id Go's TrimSpace leaves something of, given once.
+    ValueError otherwise."""
     if not isinstance(doc, dict):
         raise ValueError('is not an object')
     two = spellings(doc, ('items', 'format'))
     if two:
         raise ValueError(two)
+    if doc.get('format') not in (None, 'wag-annotation/1', 'wag-annotation/2'):
+        raise ValueError(f"its format {doc.get('format')!r} is not wag-annotation/1 or wag-annotation/2")
     if 'items' not in doc:
         raise ValueError('requires an items array')
     its = doc['items'] if doc['items'] is not None else []
     if not isinstance(its, list) or not all(isinstance(i, dict) for i in its):
         raise ValueError('its items are not a list of objects')
+    for n, it in enumerate(its, 1):
+        if beyond_float64(it):
+            raise ValueError(f"item {n} holds a number beyond float64's range, which Go refuses there")
     out = {}
     for n, it in enumerate(its, 1):
         cid = it.get('kialo_claim_id')

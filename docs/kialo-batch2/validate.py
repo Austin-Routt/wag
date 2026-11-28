@@ -21,10 +21,24 @@ docs/annotation-records.md, decision D092), else format 1: format 1 is
 checked by the rules it was made under (R1-R11), format 2 by R2-R21."""
 import hashlib, json, os, re, sys
 import yaml
-# The batch's JSON reader (gojson.py, beside this file), read without writing bytecode into the checkout.
-sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gojson import go_json, load as go_load, spellings  # noqa: E402
+# The batch's JSON reader, gojson.py beside this file, loaded by its path (case GJ1): not through
+# sys.path, which would put this folder before every later import of the process, nor from sys.modules,
+# where another folder's copy may be; and without writing bytecode into the checkout.
+def _load_gojson():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        'wag_gojson', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gojson.py'))
+    module = importlib.util.module_from_spec(spec)
+    before, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = before
+    return module
+
+
+_gojson = _load_gojson()
+go_load, spellings = _gojson.load, _gojson.spellings
 
 DOC = os.path.dirname(os.path.abspath(__file__)) + '/'
 REPO = os.path.normpath(DOC + '../..') + '/'
@@ -60,6 +74,15 @@ if FORMAT not in (None, 'wag-annotation/1', 'wag-annotation/2'):
     print(f'ERRORS (1):\nthe file is in format {FORMAT!r}: this reads format 1 (no "format", or wag-annotation/1) and wag-annotation/2')
     sys.exit(1)
 F2 = FORMAT == 'wag-annotation/2'
+# The file's items as Go's parseAnnotationFile reads them (cases AN2-AN4): null is none; each an object
+# whose numbers are within float64's range, with a claim id Go's TrimSpace leaves something of, given
+# once; refused otherwise, one line naming the file (N5 of the check of M: a lone Items was not named so).
+try:
+    _gojson.annotation_items(gold)
+except ValueError as e:
+    print(f'ERRORS (1):\n{os.path.basename(ANN)}: {e}'); sys.exit(1)
+if gold['items'] is None:
+    gold['items'] = []
 WALTON_PATH = REPO + 'docs/scheme-registry/walton-clean/walton.yml'
 # A format-1 file is a kept version (D039: the gold before format 2 is kept as
 # it was): it is checked against the walton.yml it was made with, which
@@ -240,8 +263,6 @@ items = ITEMS_DOC['items']
 THESIS_ID = ITEMS_DOC['discussion']['thesis_claim_id']
 
 # 1. 50 items, in items.json order
-if not isinstance(gold.get('items'), list) or not all(isinstance(i, dict) for i in gold['items']):
-    print('ERRORS (1):\nthe file\'s items are not a list of objects'); sys.exit(1)
 ids = [i['kialo_claim_id'] for i in items]
 gids = [i.get('kialo_claim_id') for i in gold['items']]
 if gids != ids: err('items not in items.json order or count differs: %d' % len(gids))

@@ -93,10 +93,24 @@ import sys
 import urllib.error
 import urllib.request
 
-# The batch's JSON reader (gojson.py, beside this file), read without writing bytecode into the checkout.
-sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gojson import annotation_items, load as go_load  # noqa: E402
+# The batch's JSON reader, gojson.py beside this file, loaded by its path (case GJ1): not through
+# sys.path, which would put this folder before every later import of the process, nor from sys.modules,
+# where another folder's copy may be; and without writing bytecode into the checkout.
+def _load_gojson():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        'wag_gojson', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gojson.py'))
+    module = importlib.util.module_from_spec(spec)
+    before, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = before
+    return module
+
+
+_gojson = _load_gojson()
+annotation_items, go_load = _gojson.annotation_items, _gojson.load
 
 # The game's scheme for each walton.yml scheme it plays (its Carneades id), read
 # from the server's data (/api/meta) when the game is made, so that a replay on

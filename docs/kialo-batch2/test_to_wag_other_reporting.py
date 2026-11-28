@@ -156,6 +156,49 @@ class OtherReporting(unittest.TestCase):
             self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
             self.assertEqual(r.stderr.strip(), f"{p / 'items.json'}: its discussion names no thesis (thesis_claim_id)")
 
+    def test_t27_the_cq_other_routes_premise_without_gos_whitespace(self):
+        # Case T27 (W3 of the check of M): an answer coded Other is played through its question (route
+        # cq-other); its premise is sent as T25's four other sites send theirs.
+        premise = 'brings_about(tax_meat,starvation_from_reduced_meat_access)'
+        for space in ('\t', '\u00a0', '\u3000'):
+            with self.subTest(space=repr(space)):
+                written = premise.replace(',', ',' + space, 1)
+                result, actions = self.route(wid='other', role='cq_answer', cq='CQ:likelihood', target_formula=written)
+                sent = [a for a in actions if a.get('answers_cq_id') == 'CQ:likelihood' and a.get('scheme_id') == 'AS:other']
+                self.assertTrue(sent, actions)
+                self.assertEqual(sent[0]['target_premise_id'], premise)
+                self.assertFalse(any(space in json.dumps(a, ensure_ascii=False) for a in actions), actions)
+
+    def test_an3_to_an5_the_files_read_as_go_reads_them(self):
+        # Cases AN3-AN5 (the check of M): an annotation file's items with a number beyond float64's range,
+        # a format Go refuses, a claim given twice; and items.json read by the shared reader.
+        import subprocess
+        run = lambda p: subprocess.run([sys.executable, '-I', '-B', str(Path(__file__).parent / 'to_wag.py'),
+                                        str(p / 'ann.json'), str(p / 'items.json'), 'http://127.0.0.1:9'],
+                                       capture_output=True, text=True)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p / 'items.json').write_text(json.dumps({'discussion': {'thesis_claim_id': 'thesis'}, 'items': []}))
+            for raw, why in ((b'{"items": [{"kialo_claim_id": "x", "n": [1e400]}]}', "item 1 holds a number beyond float64's range, which Go refuses there"),
+                             (b'{"format": "", "items": []}', "its format '' is not wag-annotation/1 or wag-annotation/2"),
+                             (b'{"format": 2, "items": []}', "its format 2 is not wag-annotation/1 or wag-annotation/2"),
+                             (b'{"items": [{"kialo_claim_id": "x"}, {"kialo_claim_id": "x"}]}', 'two items are x')):
+                with self.subTest(why=why):
+                    (p / 'ann.json').write_bytes(raw)
+                    r = run(p)
+                    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                    self.assertNotIn('Traceback', r.stderr)
+                    self.assertEqual(r.stderr.strip(), f"{p / 'ann.json'}: {why}")
+            (p / 'ann.json').write_text('{"items": []}')
+            for raw, why in ((b'{"items": [], "items": []}', "gives the member 'items' twice in one object"),
+                             (b'{"items": [], "x": NaN}', 'is not JSON (NaN is not a JSON value)')):
+                with self.subTest(items_json=why):
+                    (p / 'items.json').write_bytes(raw)
+                    r = run(p)
+                    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                    self.assertNotIn('Traceback', r.stderr)
+                    self.assertEqual(r.stderr.strip(), f"{p / 'items.json'}: {why}")
+
     def test_t1_explicit_other_premise_attack_is_intended(self):
         result, _ = self.route()
         self.assertEqual(result['played'], 'other')
