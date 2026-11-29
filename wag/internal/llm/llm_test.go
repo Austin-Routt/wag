@@ -10,6 +10,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/anthropics/anthropic-sdk-go"
 )
 
 // fakeServer records the requests it gets and answers with handle.
@@ -371,6 +373,32 @@ func TestThinkingDisplayProfiles(t *testing.T) {
 		if err := p.Check(); (err == nil) != tc.ok {
 			t.Errorf("%s %q: %v", tc.provider, tc.display, err)
 		}
+	}
+}
+
+// Claude's calls are sent without streaming, and the SDK refuses, before
+// sending it, a call whose output limit it expects to take more than ten
+// minutes (an hour for 128,000 tokens): every call of such a profile would
+// fail with no reply. The profile is refused instead, at its check.
+func TestAnthropicOutputLimitProfiles(t *testing.T) {
+	for _, tc := range []struct {
+		provider string
+		limit    int
+		ok       bool
+	}{{"anthropic", 0, true}, {"anthropic", 16000, true}, {"anthropic", MaxAnthropicOutput, true},
+		{"anthropic", MaxAnthropicOutput + 1, false}, {"anthropic", 32000, false},
+		{"mock", 32000, true}, {"command", 32000, true}, {"gemini", 32000, true}} {
+		p := Profile{Name: "p", Provider: tc.provider, Command: []string{"true"}, Params: Params{Model: "m", MaxOutputTokens: tc.limit}}
+		if err := p.Check(); (err == nil) != tc.ok {
+			t.Errorf("%s %d: %v", tc.provider, tc.limit, err)
+		}
+	}
+	// The bound is the SDK's own: the largest limit it sends without streaming.
+	if _, err := anthropic.CalculateNonStreamingTimeout(MaxAnthropicOutput, "claude-opus-5-5", nil); err != nil {
+		t.Errorf("the SDK refuses %d: %v", MaxAnthropicOutput, err)
+	}
+	if _, err := anthropic.CalculateNonStreamingTimeout(MaxAnthropicOutput+1, "claude-opus-5-5", nil); err == nil {
+		t.Errorf("the SDK takes %d: the bound is not its own", MaxAnthropicOutput+1)
 	}
 }
 
