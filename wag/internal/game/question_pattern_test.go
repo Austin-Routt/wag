@@ -200,3 +200,30 @@ func TestPremiseChallengeIsAnsweredForItsPremise(t *testing.T) {
 		t.Errorf("the agent's answer did not close the challenge of %s (%s)", p1, gs.LastRejection)
 	}
 }
+
+// A defence offered for the generic challenge of a premise is among the answers due when it names the
+// premise asked about, and not when it names another premise of the argument. The shipped data offer no
+// such defence (the challenge is answered by an argument for the premise), so the templates are set here.
+// From the independent reviewer's follow-up of 28 November 2026 (their probe, with the command line's
+// fixture, wizardGame). It catches the answers due without the question's premise, which the shipped
+// data could not (planted defect Q8 of 79aaaf7).
+func TestAnswersDueKeepAnOfferedDefenceOfThePremiseAsked(t *testing.T) {
+	gs, arg, premises := wizardGame(t, 1)
+	wizardAsk(t, gs, arg, premises[0])
+	obs := gs.BuildObservation()
+	obs.AvailableActions = nil
+	for _, premise := range premises {
+		obs.AvailableActions = append(obs.AvailableActions, nascq.ActionTemplate{
+			Type: "support", SchemeID: nascq.OtherSchemeID, TargetArgID: arg,
+			AnswersCQID: nascq.CQPremiseAcceptable, TargetPremiseID: premise, LocusStmtID: premise,
+		})
+	}
+	due := dueAnswers(obs)
+	if len(due) != 1 || due[0].TargetPremiseID != premises[0] {
+		t.Fatalf("answers due %+v; want the defence of %s only", due, premises[0])
+	}
+	wizardPlay(t, gs, due[0].Action(map[string]string{"P1": "The source and the reconstruction keep the same condition."}))
+	if gs.Questions[0].Open() {
+		t.Fatal("the defence offered did not answer its question")
+	}
+}

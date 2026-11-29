@@ -227,10 +227,11 @@ func (h *HumanAgent) chooseTargeted(obs *Observation, typ string) nascq.Proposed
 
 	// --- Step 2: the critical question ---
 	var cqs []nascq.ActionTemplate
-	seen = map[string]bool{}
+	seenQuestions := map[[2]string]bool{}
 	for _, tmpl := range tmpls {
-		if tmpl.TargetArgID == target && !seen[tmpl.AnswersCQID] {
-			seen[tmpl.AnswersCQID] = true
+		key := [2]string{tmpl.AnswersCQID, tmpl.LocusStmtID}
+		if tmpl.TargetArgID == target && !seenQuestions[key] {
+			seenQuestions[key] = true
 			cqs = append(cqs, tmpl)
 		}
 	}
@@ -238,22 +239,22 @@ func (h *HumanAgent) chooseTargeted(obs *Observation, typ string) nascq.Proposed
 	for i, c := range cqs {
 		asked := ""
 		for _, q := range gs.Questions {
-			if q.Open() && q.TargetArgID == target && q.CQID == c.AnswersCQID {
+			if q.Open() && q.TargetArgID == target && q.CQID == c.AnswersCQID && q.LocusStmtID == c.LocusStmtID {
 				asked = fmt.Sprintf("  [asked by %s]", q.Asker)
 			}
 		}
-		h.printf("    [%d] %s — %s (about the %s)%s\n", i+1, c.CQName, gs.QuestionText(c.AnswersCQID, target), c.Locus.Kind, asked)
+		h.printf("    [%d] %s — %s (about the %s)%s\n", i+1, c.CQName, gs.QuestionAbout(c.AnswersCQID, target, c.LocusStmtID), c.Locus.Kind, asked)
 	}
 	cq := cqs[h.readChoice(1, len(cqs))-1]
 	if typ == "question" {
 		h.printf("\n  %s\n", gs.Effect(cq, nil))
-		return nascq.ProposedAction{Type: "question", AnswersCQID: cq.AnswersCQID, TargetArgID: target}
+		return nascq.ProposedAction{Type: "question", AnswersCQID: cq.AnswersCQID, TargetArgID: target, TargetPremiseID: cq.TargetPremiseID}
 	}
 
 	// --- Step 3: the scheme backing the answer ---
 	var backups []nascq.ActionTemplate
 	for _, tmpl := range tmpls {
-		if tmpl.TargetArgID == target && tmpl.AnswersCQID == cq.AnswersCQID {
+		if tmpl.TargetArgID == target && tmpl.AnswersCQID == cq.AnswersCQID && tmpl.LocusStmtID == cq.LocusStmtID {
 			backups = append(backups, tmpl)
 		}
 	}
