@@ -586,11 +586,9 @@ READING_FIELDS = ("target_claim", "target_part", "target_instance", "target_form
 
 def accepted_readings(item):
     """An item's accepted readings, each as the item with that reading for its target and the reading's
-    question for its own: a gold's (D115); an item without them has none, and so has an annotator's (an item
-    with no adjudication, as the Go measure tells them apart): an annotator gives one target, and cannot earn
-    agreement by listing more."""
-    if "adjudication" not in item:
-        return []
+    question for its own (D115); an item without them has none. reading_for reads them on the gold's side
+    only: an annotator gives one target, and cannot earn agreement by listing more, whatever its item carries
+    (a model's reply may carry any key, an adjudication too)."""
     t = item.get("target")
     acc = t.get("accepted") if isinstance(t, dict) else None
     out = []
@@ -606,9 +604,12 @@ def accepted_readings(item):
     return out
 
 
-def reading_for(item, S, other, T):
-    """The item as compared with other: the first accepted reading that other's target matches on every
-    target field (read in each one's own file), else the item itself."""
+def reading_for(item, S, other, T, gold=True):
+    """The item as compared with other: when it is the gold's (gold, the file whose annotator is "gold", as
+    validate.py reads it; the Go measure's side named gold), the first accepted reading that other's target
+    matches on every target field (read in each one's own file); else the item itself."""
+    if not gold:
+        return item
     for v in accepted_readings(item):
         if all(field_value(f, v, S) == field_value(f, other, T) != UNRESOLVED for f in READING_FIELDS):
             return v
@@ -621,6 +622,12 @@ def read(path):
         return go_load(path)
     except (OSError, ValueError) as e:
         sys.exit(f"{path}: {e}")
+
+
+def is_gold(path):
+    """Whether the annotation file is the gold's: its annotator is "gold" (validate.py's IS_GOLD)."""
+    doc = read(path)
+    return isinstance(doc, dict) and doc.get("annotator") == "gold"
 
 
 def annotation_items(path):
@@ -665,9 +672,11 @@ def main():
     value = field_value
     report = {"items": len(ids), "fields": {}, "disagreements": collections.defaultdict(list)}
     report["coverage"] = {"assigned":len(assigned), "basis":"provided_assignment" if args.assigned else "observed_union", "annotated_A":sum(k in A for k in assigned), "annotated_B":sum(k in B for k in assigned), "both":len(ids), "neither":sum(k not in A and k not in B for k in assigned)}
-    # An accepted reading of a gold (D115) is compared in its place where the other side matches it.
-    EA = {k: reading_for(A[k], A, B[k], B) for k in ids}
-    EB = {k: reading_for(B[k], B, A[k], A) for k in ids}
+    # An accepted reading of the gold (D115) is compared in its place where the other side matches it; an
+    # annotator's own readings never are.
+    gold_a, gold_b = is_gold(args.a), is_gold(args.b)
+    EA = {k: reading_for(A[k], A, B[k], B, gold_a) for k in ids}
+    EB = {k: reading_for(B[k], B, A[k], A, gold_b) for k in ids}
     for name in fields:
         every = [(value(name, EA[k], A), value(name, EB[k], B)) for k in ids]
         # An unresolved value is neither agreement nor disagreement: left out,

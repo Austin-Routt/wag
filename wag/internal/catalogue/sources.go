@@ -165,9 +165,12 @@ type MapItem struct {
 
 // CQMapRow maps a printed critical question to formulas.
 type CQMapRow struct {
-	CQ     string         `json:"cq" yaml:"cq"`
-	Note   string         `json:"note" yaml:"note,omitempty"`
-	Walton []FormulaLocus `json:"walton" yaml:"walton"`
+	CQ   string `json:"cq" yaml:"cq"`
+	Note string `json:"note" yaml:"note,omitempty"`
+	// PrintedUnder is the entry a question is printed under, when it is not
+	// the link's own (validate.py's R2 names the question by it).
+	PrintedUnder string         `json:"printed_under,omitempty" yaml:"printed_under,omitempty"`
+	Walton       []FormulaLocus `json:"walton" yaml:"walton"`
 }
 
 // FormulaLocus is a formula and its role, as links.json gives them.

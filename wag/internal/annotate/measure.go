@@ -321,9 +321,14 @@ func Agree(nameA, nameB string, a, b map[string]Annotation) Pair {
 	return agree(nameA, nameB, a, b, a, b)
 }
 
-// agree compares a and b, reading their targets in setA and setB. A gold's
+// GoldName is the name an agreement report gives the dataset's gold
+// (report.go), which no annotator may take (checkResultNames): only the side
+// so named has accepted readings that count (D115).
+const GoldName = "gold"
+
+// agree compares a and b, reading their targets in setA and setB. The gold's
 // accepted reading is compared in place of its target where the other side's
-// target matches it (D115; readingFor).
+// target matches it (D115; readingFor); the gold is the side named GoldName.
 func agree(nameA, nameB string, a, b, setA, setB map[string]Annotation) Pair {
 	p := Pair{A: nameA, B: nameB, Fields: map[string]FieldAgreement{}}
 	var ids []string
@@ -336,7 +341,7 @@ func agree(nameA, nameB string, a, b, setA, setB map[string]Annotation) Pair {
 	p.Items = len(ids)
 	ea, eb := map[string]Annotation{}, map[string]Annotation{}
 	for _, id := range ids {
-		ea[id], eb[id] = readingFor(a[id], setA, b[id], setB), readingFor(b[id], setB, a[id], setA)
+		ea[id], eb[id] = readingFor(a[id], setA, b[id], setB, nameA == GoldName), readingFor(b[id], setB, a[id], setA, nameB == GoldName)
 	}
 	for _, f := range Fields {
 		var xs, ys []string
@@ -356,13 +361,11 @@ var readingFields = []string{"target_claim", "target_part", "target_instance", "
 // acceptedReadings returns an annotation's accepted readings (a gold's
 // target.accepted, docs/annotation-records.md §6; since 2026-11-29, D115),
 // each as the annotation with that reading for its target and the reading's
-// question for its own; none for an annotation without them, and none for
-// an annotator's (one with no adjudication, as R12 and R16 tell them apart):
-// an annotator gives one target, and cannot earn agreement by listing more.
+// question for its own; none for an annotation without them. readingFor
+// reads them on the gold's side only: an annotator gives one target, and
+// cannot earn agreement by listing more, whatever its record carries (a
+// model's reply may carry any key, an adjudication too).
 func acceptedReadings(x Annotation) []Annotation {
-	if _, gold := x["adjudication"]; !gold {
-		return nil
-	}
 	t, _ := x["target"].(map[string]any)
 	acc, _ := t["accepted"].([]any)
 	var out []Annotation
@@ -396,12 +399,12 @@ func acceptedReadings(x Annotation) []Annotation {
 	return out
 }
 
-// readingFor returns x as it is compared with other: the first of x's
-// accepted readings that other's target matches on every readingFields
-// field (each read in its own set), else x itself (agreement.py's
-// reading_for).
-func readingFor(x Annotation, set map[string]Annotation, other Annotation, otherSet map[string]Annotation) Annotation {
-	if other == nil {
+// readingFor returns x as it is compared with other: when x is the gold's,
+// the first of x's accepted readings that other's target matches on every
+// readingFields field (each read in its own set); else x itself
+// (agreement.py's reading_for).
+func readingFor(x Annotation, set map[string]Annotation, other Annotation, otherSet map[string]Annotation, gold bool) Annotation {
+	if other == nil || !gold {
 		return x
 	}
 	for _, v := range acceptedReadings(x) {
@@ -852,7 +855,7 @@ func AgreeAssigned(nameA, nameB string, a, b map[string]Annotation, assigned []s
 				if bb[id] == nil {
 					continue
 				}
-				ra, rb := readingFor(aa[id], a, bb[id], b), readingFor(bb[id], b, aa[id], a)
+				ra, rb := readingFor(aa[id], a, bb[id], b, nameA == GoldName), readingFor(bb[id], b, aa[id], a, nameB == GoldName)
 				if x := FieldIn(ra, f, a); x != Unresolved && x == FieldIn(rb, f, b) {
 					same++
 				}

@@ -3079,13 +3079,17 @@ decisions:
       the gold codes all 7 of its none instances. A claim that answers the
       discussion's argument targets 13292.1#2 (at a premise, an exception, or
       its conclusion for the same goal); a new argument for or against the
-      thesis on another ground, or an amendment of the thesis's own action,
-      targets 13292.1#1 at its conclusion, as the gold does. The target of an
+      thesis on another ground, or an amendment of the thesis's own action
+      that answers no objection (13292.190, 13292.46), targets 13292.1#1 at its
+      conclusion; an amendment that answers an objection, a harm it cites or a
+      failure it predicts, targets the conclusion of the argument it answers,
+      as OC6 says of a mitigation (13292.145, .194, .45, .202 and .235), as the
+      gold does: all 8 of its amendments follow the rule. The target of an
       attack is read from what its conclusion meets (Bezou-Vrakatseli et al.
       2024, p. 3633; Prakken, adjudication dialogues, p. 6); the thesis
       statement is the conclusion a Kialo reply meets (Bezou-Vrakatseli et al.
       2024, pp. 3629, 3631).
-    recorded: "Applied: guidelines §3 and §4; docs/annotation-records.md §5, §8 and R14; the Go check of an annotator's record applies R14's thesis rule (identity.go, TestThesisConcludesTheThesisAction). No gold change"
+    recorded: "Applied: guidelines §3 and §4; docs/annotation-records.md §5, §8 and R14; the Go check of an annotator's record applies R14's thesis rule (identity.go, TestThesisConcludesTheThesisAction). No gold change. Corrected the same day after the independent review of its commit (E2): the rule first sent every amendment of the thesis's action to 13292.1#1, against OC6 and the gold's five amendments that answer an objection"
 
 - id: D112
   title: The question map and the families in the prompt; the most specific scheme (G2)
@@ -3249,7 +3253,10 @@ decisions:
     R7 requires the field only for a claim with more than one Kialo parent, its
     entries naming claim_id and relation; the annotator never read that rule.
     Run (a) of phase 1 wrote an empty list on 7 claims, run (b) on 4, both used
-    claim for claim_id: 9 of run (a)'s 9 validator problems and 6 of run (b)'s.
+    claim for claim_id: 9 of run (a)'s 9 problems in WAG's own check and 6 of
+    run (b)'s. validate.py, which checks more, found 31 in run (a) and 30 in
+    run (b), of which a null role.move 17 and 16 and bindings on an other or
+    none instance 6 and 3, two more rules the annotator never read.
     State the rule, or accept an empty list?
   category: annotation
   blocks: [annotation]
@@ -3262,10 +3269,13 @@ decisions:
     by: owner ("Based on your analysis, proced the close the remainig gaps. For the decisions, gi with your recommendations which should be supported by the literature.", 2026-11-29, on the developer's recommendations in the phase-1 report)
     decision: >-
       State it: guidelines §4 gives the contract and an entry's shape, and
-      "never leave a field out" excepts the field. R7 is unchanged. Every rule
-      the validator enforces is stated where the annotator reads it (Visser et
-      al. 2021, p. 104; Lawrence et al. 2020, p. 108).
-    recorded: "Applied: guidelines §4 and §5 item 2"
+      says which fields are there only where they apply, never null (the
+      field, role.move, by, context, comparison, label, note, cite and
+      retired), and that an other or none instance has no bindings. R7 is
+      unchanged. Every rule the validator enforces is stated where the
+      annotator reads it (Visser et al. 2021, p. 104; Lawrence et al. 2020,
+      p. 108), and WAG's own check of a reply applies these too.
+    recorded: "Applied: guidelines §4 and §5 item 2. Completed the same day after the independent review of its commit (E4): the null fields and the bindings of other and none were enforced by validate.py but unstated, and §4 called the field the one exception to never leaving a field out; the Go check (CheckIn) now refuses them as validate.py does"
 
 - id: D119
   title: The case record lists the graded tax (G4)

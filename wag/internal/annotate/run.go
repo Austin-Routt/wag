@@ -175,14 +175,23 @@ var unsafe = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
 // FileName is a name made safe for a file name.
 func FileName(name string) string { return strings.Trim(unsafe.ReplaceAllString(name, "_"), "_") }
 
+// reservedNames are names a run gives others than its annotators: the gold
+// (the side of an agreement whose accepted readings count, GoldName) and a
+// verdict's other choices (Verdict.Choice).
+var reservedNames = map[string]bool{GoldName: true, "reviewer": true, "none": true, "unsure": true}
+
 // checkResultNames prevents distinct annotators from sharing a saved file or
-// a progress key after filename sanitizing or reviewer-role qualification.
+// a progress key after filename sanitizing or reviewer-role qualification,
+// and an annotator from taking a name the run gives another.
 func checkResultNames(s Settings) error {
 	files := map[string]string{}
 	for _, p := range s.Annotators {
 		filename := strings.ToLower(FileName(p.Name)) // one file on case-insensitive file systems
 		if filename == "" {
 			return fmt.Errorf("annotator %q has no usable result filename", p.Name)
+		}
+		if reservedNames[filename] || reservedNames[strings.ToLower(p.Name)] {
+			return fmt.Errorf("annotator %q takes a name the run gives the gold or a verdict's choice; choose another name", p.Name)
 		}
 		if other, ok := files[filename]; ok {
 			return fmt.Errorf("annotators %q and %q share result filename %q; choose distinct names", other, p.Name, filename)

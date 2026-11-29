@@ -1344,7 +1344,8 @@ The pilot's phase 1 (wag-workspace `verify/ethix-2026-11-27/pilot/results-phase1
 eight places where WAG's rules were silent, contradictory or promised what the prompt lacked (G1-G8). The owner
 asked for the developer's recommendations, supported by the literature, and they are decided as D111-D123 (the
 register; the reasons and the quotes in wag-workspace `verify/gaps-2026-11-29/DECISIONS.md`). Most change no
-item: six state in the guidelines what the gold already did (D111, D113, D114, D116-D118), one gives the
+item: six state in the guidelines what the gold already did (D111, D113, D114, D116-D118; D111 and D118 as
+completed after the commit's independent review), one gives the
 annotator the question map the guidelines promised (D112), one completes the case record (D119), and three
 concern the runs (D120-D122). Two items change, by `recode_gaps_1129.py`, and no formula, scheme, role or target
 of any item:

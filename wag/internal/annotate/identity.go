@@ -200,6 +200,23 @@ func (c *Collection) checkIdentity(a Annotation, d *Dataset, set map[string]Anno
 		if !ok {
 			add("R16 the instance %s says nothing of primary (true or false)", id)
 		}
+		// R16 (D118): a field that applies only somewhere is left out
+		// elsewhere, never null, and an other or none instance binds no
+		// variable, as validate.py reads them (guidelines §4, "No value").
+		for _, k := range []string{"label", "note", "comparison"} {
+			if v, has := in[k]; has {
+				if _, text := v.(string); !text {
+					add("R16 the instance %s's %s is %s: text, or no %s at all", id, k, jsonText(v), k)
+				}
+			}
+		}
+		if sc, _ := in["scheme"].(map[string]any); sc != nil {
+			if w := sc["walton_id"]; w == "other" || w == "none" {
+				if bm, _ := in["bindings"].(map[string]any); len(bm) > 0 {
+					add("R16 the instance %s is %s, which binds no variable: its bindings are {}", id, w)
+				}
+			}
+		}
 		if p && own == nil {
 			own = in
 		}
@@ -231,6 +248,9 @@ func (c *Collection) checkIdentity(a Annotation, d *Dataset, set map[string]Anno
 	// re-parenting.
 	tg, _ := a["target"].(map[string]any)
 	role, _ := a["role"].(map[string]any)
+	if mv, ok := role["move"]; ok && mv != "side_effect" && mv != "alternative_means" {
+		add("R16 its role.move is %s: side_effect or alternative_means, or no move at all (D118)", jsonText(mv))
+	}
 	if _, ok := tg["re_parented"]; ok {
 		add("R16 it records re_parented, which is derived from the target, not recorded")
 	}

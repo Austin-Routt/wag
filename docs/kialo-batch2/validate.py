@@ -919,7 +919,15 @@ for it in gold['items']:
         avail = cq_pred.get(owid, {}).get(cq_key(o['formula']), set()) if isinstance(owid, str) else set()
         game = sorted(x[1] for x in avail if x[0] == 'game')
         want = game if game else sorted(x[1] for x in avail if x[0] == 'comp')
-        if want and o['cq'] not in want:
+        # The reading is read with the gold's own role (agreement substitutes only its target and
+        # question), so it is a record R2 allows: a cq_answer exactly where a question is asked, naming
+        # it (the review of D115's commit, W2).
+        if r.get('kind') == 'cq_answer' and not want:
+            err(f'{cid}: R2 its accepted reading {k + 1} at {o["formula"]} of {owid} has no question, but the gold\'s role is cq_answer (D115)')
+        elif r.get('kind') != 'cq_answer' and want:
+            err(f'{cid}: R2 its accepted reading {k + 1} at {o["formula"]} of {owid} has the questions {want}, but the gold\'s '
+                f'role is {r.get("kind")}: a claim there answers them (D115)')
+        elif want and o['cq'] not in want:
             err(f'{cid}: R2 its accepted reading {k + 1} at {o["formula"]} of {owid} answers {want}, not {o["cq"]} (D115)')
         elif not want and o['cq'] is not None:
             err(f'{cid}: R2 its accepted reading {k + 1} names {o["cq"]}, but {owid}.{cq_key(o["formula"])} has no question (D115)')

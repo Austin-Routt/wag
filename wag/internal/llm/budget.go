@@ -460,7 +460,10 @@ func (b *Budget) Charge(p Profile, req Request, w Spent, resp *Response) error {
 				if usageErr == nil && inKnown {
 					used.Cost = pricedUsage(gotIn, gotOut, u, pr) // the cache's tokens at its rates (D120)
 				} else {
-					used.Cost = priced(gotIn, gotOut, pr)
+					// The input's split is not known: priced at the dearest
+					// input rate, as the reservation was, so that malformed
+					// usage keeps at least its estimate.
+					used.Cost = float64(gotIn)/1e6*pr.inputCeiling() + float64(gotOut)/1e6*pr.Output
 				}
 				// Without the provider's split, the total is priced at the
 				// dearer rate: an upper bound.

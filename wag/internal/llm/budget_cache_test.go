@@ -149,3 +149,30 @@ func TestBudgetCheckCacheRates(t *testing.T) {
 		t.Errorf("zero cache rates: %v", err)
 	}
 }
+
+// Malformed usage keeps at least its reservation: its input, whose split is
+// not known, is priced at the dearest input rate, as the reservation was
+// (the independent review of D120's commit, E6). A total smaller than the
+// input and output reported is malformed.
+func TestBudgetMalformedUsageKeepsItsReservation(t *testing.T) {
+	p := Profile{Name: "p", Provider: "mock", Params: Params{MaxOutputTokens: 1000}}
+	text := strings.Repeat("x", 997) // with "sys", an estimate of 1000 input tokens
+	b := &Budget{MaxCost: 1, Prices: map[string]Price{"*": opus55}}
+	c, _ := budgetClient(p, b, Usage{InputTokens: intp(1000), OutputTokens: intp(10), TotalTokens: intp(5)}, 0)
+	_ = ask(c, text) // an accounting violation may stop later attempts; this one is charged
+	if s := b.Spent(); s.Cost < 0.025-1e-12 {
+		t.Fatalf("spent %+v: a malformed usage was charged less than its reservation, 0.025", s)
+	}
+}
+
+// Under a cost limit too, a reply that gives only a total is bounded at the
+// dearest rate, the cache-write rate included (the review's N1).
+func TestBudgetUnsplitTotalUnderACostLimit(t *testing.T) {
+	p := Profile{Name: "p", Provider: "mock", Params: Params{MaxOutputTokens: 10}}
+	b := &Budget{MaxCost: 1, Prices: map[string]Price{"*": {Input: 4, Output: 3, CacheWrite: f64(5)}}}
+	c, _ := budgetClient(p, b, Usage{TotalTokens: intp(100)}, 0)
+	_ = ask(c, "x")
+	if s := b.Spent(); math.Abs(s.Cost-500e-6) > 1e-15 {
+		t.Fatalf("spent %+v; want 100 tokens at 5 per million", s)
+	}
+}

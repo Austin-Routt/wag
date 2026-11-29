@@ -58,6 +58,15 @@ retired:
   - phrase: the action it allows
     now: the action that grants or secures the right (OC13)
     why: final check of D055-D059 v5, warning 3 (example 6's note)
+  - phrase: So does an amendment of the thesis's own action (a tax
+    now: an amendment that answers no objection targets 13292.1#1; one that answers an objection targets the conclusion of the argument it answers, as OC6 says of a mitigation (guidelines §3, D111)
+    why: the independent review of the gaps' commit 2f8d6d5 (E2, 2026-11-29); the gold's five amendments that answer an objection target it
+  - phrase: for or against a formula that a question of the target's scheme is about
+    now: for or against a premise, an assumption or an exception that a question of the target's scheme is about; a claim at a conclusion is a rebuttal (§5 item 3)
+    why: the independent review of the gaps' commit 2f8d6d5 (E3, 2026-11-29); questions.json lists the game's questions at conclusions too
+  - phrase: never leave a field out
+    now: give every field the format names; the fields that apply only somewhere are left out elsewhere, never null (guidelines §4, "No value")
+    why: the independent review of the gaps' commit 2f8d6d5 (E4, 2026-11-29); validate.py refuses a null role.move, by, label, note or comparison
   - phrase: to the agent or the addressee
     now: the one who acts (OC13)
     why: fourth review of D055-D059, error (example 16's note)

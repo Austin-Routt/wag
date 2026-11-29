@@ -224,8 +224,6 @@ func runCatalogueCheck(repo, dir, books string) int {
 	return 0
 }
 
-// runCatalogueShow prints a walton.yml scheme's formulas by role with their
-// English readings, for whoever drafts or verifies its entry.
 // runQuestions prints questions.json (D112): the map of each walton.yml
 // scheme's critical questions to the formulas they are about, which the
 // annotator is given. wag/data/annotation/questions.json is its output, and
@@ -250,6 +248,8 @@ func runQuestions(repo string) int {
 	return 0
 }
 
+// runCatalogueShow prints a walton.yml scheme's formulas by role with their
+// English readings, for whoever drafts or verifies its entry.
 func runCatalogueShow(repo, id string) int {
 	repo, _, err := catalogueDirs(repo, "")
 	if err != nil {

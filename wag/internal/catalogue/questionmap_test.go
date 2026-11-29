@@ -109,3 +109,32 @@ func TestQuestionMapHoldsTheChecksTable(t *testing.T) {
 		}
 	}
 }
+
+// A question printed under another entry is named by that entry, as
+// validate.py's R2 names it (a cq_map row's printed_under; the review of
+// D112's commit, N3). No row has one today.
+func TestQuestionMapNamesTheEntryAQuestionIsPrintedUnder(t *testing.T) {
+	s := sources(t)
+	set := false
+	for i := range s.Links {
+		if s.Links[i].Number != "28" {
+			continue
+		}
+		for j := range s.Links[i].Links {
+			if rows := s.Links[i].Links[j].CQMap; len(rows) > 0 {
+				rows[0].PrintedUnder = "27"
+				set = true
+			}
+		}
+	}
+	if !set {
+		t.Fatal("entry 28 has no question to move")
+	}
+	b, err := s.QuestionMap()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(b, []byte(`"27 CQ1"`)) || bytes.Contains(b, []byte(`"28 CQ1"`)) {
+		t.Error("a question printed under entry 27 is not named 27 CQ1")
+	}
+}

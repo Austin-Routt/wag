@@ -724,35 +724,45 @@ class AcceptedReadings(unittest.TestCase):
         return change
 
     def test_an_annotators_own_readings_do_not_count(self):
-        # An item with no adjudication is an annotator's: its own accepted readings are not honoured, so
-        # listing the gold's target among them earns nothing at a third place.
+        # Only the gold's file (annotator "gold") has accepted readings that count. An annotator's item that
+        # lists its own earns nothing at a third place, with an adjudication or without (the review of D115's
+        # commit, W1: a model's reply may carry any key); the same item in the gold's file counts.
         import copy, json, subprocess, tempfile
         with open(os.path.join(HERE, "gold.json"), encoding="utf-8") as fh:
             gold = json.load(fh)
         g141 = next(i for i in gold["items"] if i["kialo_claim_id"] == "13292.141")
         g141["target"].pop("accepted")
         own = dict(g141["target"]["actual"])
-        other = copy.deepcopy(gold)
-        other["annotator"] = "model-x"
-        it = next(i for i in other["items"] if i["kialo_claim_id"] == "13292.141")
-        it.pop("adjudication")
-        it["target"]["actual"].update(instance="13292.2#3", formula="causes(significant_ghg_emissions,climate_change_driven)")
-        it["target"]["accepted"] = [dict(own, cq=it["role"]["cq"], why="the gold's own target")]
-        with tempfile.TemporaryDirectory() as d:
-            files = []
-            for name, doc in (("gold.json", gold), ("other.json", other)):
-                path = os.path.join(d, name)
-                with open(path, "w", encoding="utf-8") as fh:
-                    json.dump(doc, fh, ensure_ascii=False)
-                files.append(path)
-            out = os.path.join(d, "report.json")
-            r = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "agreement.py"), *files, "--json", out],
-                               capture_output=True, text=True)
-            self.assertEqual(r.returncode, 0, r.stderr)
-            with open(out, encoding="utf-8") as fh:
-                rep = json.load(fh)
-        self.assertEqual([x["claim"] for x in rep["disagreements"].get("target_formula", []) if x["claim"] == "13292.141"],
-                         ["13292.141"])
+
+        def disagree(annotator, adjudication, swap=False):
+            other = copy.deepcopy(gold)
+            other["annotator"] = annotator
+            it = next(i for i in other["items"] if i["kialo_claim_id"] == "13292.141")
+            if not adjudication:
+                it.pop("adjudication")
+            it["target"]["actual"].update(instance="13292.2#3", formula="causes(significant_ghg_emissions,climate_change_driven)")
+            it["target"]["accepted"] = [dict(own, cq=it["role"]["cq"], why="the gold's own target")]
+            base = copy.deepcopy(gold)
+            if swap:  # the item with the readings is the gold's; the other file is an annotator's
+                base["annotator"] = "model-y"
+            with tempfile.TemporaryDirectory() as d:
+                files = []
+                for name, doc in (("a.json", base), ("b.json", other)):
+                    path = os.path.join(d, name)
+                    with open(path, "w", encoding="utf-8") as fh:
+                        json.dump(doc, fh, ensure_ascii=False)
+                    files.append(path)
+                out = os.path.join(d, "report.json")
+                r = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "agreement.py"), *files, "--json", out],
+                                   capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                with open(out, encoding="utf-8") as fh:
+                    rep = json.load(fh)
+            return [x["claim"] for x in rep["disagreements"].get("target_formula", []) if x["claim"] == "13292.141"]
+
+        self.assertEqual(disagree("model-x", adjudication=False), ["13292.141"])
+        self.assertEqual(disagree("model-x", adjudication=True), ["13292.141"])
+        self.assertEqual(disagree("gold", adjudication=True, swap=True), [])
 
     def test_at_the_accepted_reading_with_its_question(self):
         for f, d in self.report(self.at_reading("14 CQ1")).items():

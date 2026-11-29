@@ -400,7 +400,7 @@ func TestAgreementFieldsAcrossFormats(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p := Agree("format 1", "format 2", old, d.Gold)
+	p := Agree("format 1", GoldName, old, d.Gold) // the format-2 gold is the gold: its accepted readings count (D115)
 	// target_instance is the targeting decision (the target claim with its
 	// primary instance, or with which secondary one): D039 changed the coding of 13292.12's primary,
 	// not which of its instances 13292.194 and .45 target. D008-D074 made
@@ -893,7 +893,7 @@ func TestAgreementPyMatchesGoAcrossFormats(t *testing.T) {
 	d, _ := builtin(t)
 	b, _ := os.ReadFile(filepath.Join(dir, "gold-format1.json"))
 	_, old, _ := parseAnnotationFile(b)
-	p := Agree("1", "2", old, d.Gold)
+	p := Agree("1", GoldName, old, d.Gold) // gold.json is the gold, as agreement.py reads its annotator
 	for _, f := range Fields {
 		w, ok := py1.Fields[f]
 		if !ok {
@@ -1046,13 +1046,16 @@ func TestAgreementPyMatchesGoOnTargets(t *testing.T) {
 		t.Fatal(err)
 	}
 	delete(inst(old["13292.108"], 0), "primary")
+	// The gold's side is named as agreement.py reads it from the file's
+	// annotator: gold.json is the gold's, a and b are annotators' (D115).
 	pairs := []struct {
 		name   string
 		x, y   map[string]Annotation
 		px, py string
+		nx, ny string
 	}{
-		{"two format-2 sets", a, b, write("a", Format2, a), write("b", Format2, b)},
-		{"format 1, an unflagged lone instance", old, d.Gold, write("old", "", old), filepath.Join(dir, "gold.json")},
+		{"two format-2 sets", a, b, write("a", Format2, a), write("b", Format2, b), "a", "b"},
+		{"format 1, an unflagged lone instance", old, d.Gold, write("old", "", old), filepath.Join(dir, "gold.json"), "old", GoldName},
 	}
 	for _, pr := range pairs {
 		out := filepath.Join(tmp, "out.json")
@@ -1072,7 +1075,7 @@ func TestAgreementPyMatchesGoOnTargets(t *testing.T) {
 		if err := json.Unmarshal(rb, &res); err != nil {
 			t.Fatal(err)
 		}
-		p := Agree("x", "y", pr.x, pr.y)
+		p := Agree(pr.nx, pr.ny, pr.x, pr.y)
 		for _, f := range Fields {
 			g, w := p.Fields[f], res.Fields[f]
 			if g.Agreement != w.Agreement || g.Unresolved != w.Unresolved || (g.Kappa == nil) != (w.Kappa == nil) || g.Kappa != nil && *g.Kappa != *w.Kappa {

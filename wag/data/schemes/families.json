@@ -5,7 +5,7 @@
    "id": "F01",
    "name": "Position to know (source-based arguments)",
    "basis": [
-    "book-p.14: \"Argument from expert opinion is a subtype of the more general argumentation scheme for argument from position to know\" (catalogue)",
+    "book-p.14: the book classes expert opinion under position to know, as its subtype (catalogue)",
     "walton: category file B/1 \"arguments from position to know\"",
     "proposed (witness testimony, credible source)"
    ],
@@ -52,7 +52,7 @@
    "id": "F02",
    "name": "Popular opinion (ad populum)",
    "basis": [
-    "book-ch9: \"SUBTYPES OF ARGUMENT FROM POPULAR OPINION\" 4.1-4.11 (p. 311); comment on 5: \"a variant on the pop scheme\" (p. 314)",
+    "book-ch9: \"SUBTYPES OF ARGUMENT FROM POPULAR OPINION\" 4.1-4.11 (p. 311); its comment on 5 calls 5 a variant of the popular opinion scheme (p. 314)",
     "walton: category file B/4"
    ],
    "generic": "popular_opinion",
@@ -124,7 +124,7 @@
      "scheme": "popular_practice",
      "relation": "variant",
      "compendium": "5",
-     "note": "book: \"a variant on the pop scheme\""
+     "note": "the book's comment: a variant of the popular opinion scheme (p. 314)"
     }
    ]
   },

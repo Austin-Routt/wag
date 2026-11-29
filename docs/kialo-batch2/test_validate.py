@@ -338,6 +338,20 @@ class Rules(unittest.TestCase):
         self.accepted(g)[0]['cq'] = None
         self.fails(g, '13292.141', ['R2'], "answers ['14 CQ1'], not None")
 
+    def test_d115_an_accepted_reading_fits_the_golds_role(self):
+        # The reading is read with the gold's own role, its target and question substituted (the review of
+        # D115's commit, W2): a cq_answer's reading is at a formula a question is about, and another role's
+        # is not, as R2 has it of any record.
+        g = copy.deepcopy(GOLD)
+        bad = next(p['formula'] for p in item(g, '13292.7')['instances'][0]['premises'] if p['formula'].startswith('bad('))
+        self.accepted(g)[0].update(claim='13292.7', instance='13292.7#1', part='premise', formula=bad, cq=None)
+        self.fails(g, '13292.141', ['R2'], "has no question, but the gold's role is cq_answer")
+        g = copy.deepcopy(GOLD)
+        f = next(p['formula'] for p in item(g, '13292.7')['instances'][0]['premises'] if p['formula'].startswith('brings_about('))
+        item(g, '13292.2')['target']['accepted'] = [{'claim': '13292.7', 'instance': '13292.7#1', 'part': 'premise',
+                                                     'formula': f, 'cq': 'CQ:likelihood', 'why': 'a probe'}]
+        self.fails(g, '13292.2', ['R2'], "but the gold's role is premise_backing")
+
     def test_d115_an_accepted_reading_names_an_instance_and_its_formula(self):
         g = copy.deepcopy(GOLD)
         self.accepted(g)[0]['instance'] = '13292.2#9'

@@ -35,7 +35,7 @@ families:
 - family: F02
   name: Popular opinion (ad populum)
   relation: variant
-  note: 'book: "a variant on the pop scheme"'
+  note: 'the book''s comment: a variant of the popular opinion scheme (p. 314)'
   status: generated
 premise_map:
 - entry: "5"

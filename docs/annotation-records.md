@@ -363,9 +363,13 @@ format 1 (scheme, fit, role, polarity, target claim, target part, re-parenting, 
 A target that matches one of a gold's accepted readings (§6, `target.accepted`; since 2026-11-29,
 D115) counts as matching the gold's own target in `target_claim`, `target_part`, `target_instance`,
 `target_instance_v2` and `target_formula`, and its `cq` is compared with that reading's question.
-The other fields are compared as always. Only a gold's item (one with an `adjudication`) has accepted
-readings that count: an annotator's item that lists some earns nothing by them, and `validate.py`
-refuses them in a file that is not a gold (R16).
+The other fields are compared as always. Only the gold's accepted readings count: the gold's file
+(its `annotator` is `gold`, as `validate.py` and `agreement.py` read it) and the side of WAG's measure
+named `gold`, which no annotator may be called. An annotator's item that lists some earns nothing by
+them, whatever it carries (an `adjudication` too), and `validate.py` refuses them in a file that is not
+a gold (R16). A reading is compared with the gold's own role, so it fits it (R2): a `cq_answer`'s reading
+is at a formula a question is about, and names that question; another role's is at a formula no
+question is about, and names none (since 2026-11-29, after the review of D115's commit).
 
 A value that is unresolved, or that cannot be read in the annotator's file (a target claim it did not
 annotate), is left out of that field's agreement and counted apart (`unresolved`): missing data is
