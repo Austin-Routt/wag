@@ -214,9 +214,11 @@ func instantiateTemplates(scheme *ASNode, bindings map[string]string) (premises 
 //	S7: Target exists — the target argument, or the target statement, is in the graph
 //	Q1: Question locus — a question alone can be about a premise or the
 //	    inference only; an exception or a counterclaim must be argued
-//	S8: Locus statement — a premise locus names a premise of the target (the
-//	    mover's TargetPremiseID, or the locus pattern with the target's
-//	    bindings); an exception locus designates an exception of the target
+//	S8: Locus statement — a premise locus names a premise of the target: the
+//	    one the locus pattern designates with the target's bindings (a
+//	    TargetPremiseID the mover names must be that one), or, for a locus
+//	    without a pattern, the mover's TargetPremiseID; an exception locus
+//	    designates an exception of the target
 //	S9: Scheme fit — a direct move or a move about a statement concludes
 //	    the statement it is about, or its opposite, so its scheme must be
 //	    able to conclude that (see fit)
@@ -714,7 +716,19 @@ func (n *NASCQ) validateTarget(action ProposedAction, va *ValidatedAction, graph
 				return nil, fmt.Errorf("S8: premise %q not found in argument %q",
 					action.TargetPremiseID, action.TargetArgID)
 			}
-			if locus.Pattern == "" && action.AnswersCQID != "" && n.CoveredPremises(graph, action.TargetArgID, targetScheme)[action.TargetPremiseID] {
+			if locus.Pattern != "" {
+				// A question with a pattern is about the premise the pattern
+				// designates: a move that names another premise is not about
+				// that question (a question's identity holds its premise).
+				switch m := graph.PremiseMatching(action.TargetArgID, locus.Pattern); m {
+				case action.TargetPremiseID:
+				case "":
+					return nil, fmt.Errorf("S8: argument %q has no premise matching %q", action.TargetArgID, locus.Pattern)
+				default:
+					return nil, fmt.Errorf("S8: CQ %q is about premise %q of %q, not %q",
+						action.AnswersCQID, m, action.TargetArgID, action.TargetPremiseID)
+				}
+			} else if action.AnswersCQID != "" && n.CoveredPremises(graph, action.TargetArgID, targetScheme)[action.TargetPremiseID] {
 				return nil, fmt.Errorf("S8: a critical question of its own is about premise %q of %q: ask that one",
 					action.TargetPremiseID, action.TargetArgID)
 			}

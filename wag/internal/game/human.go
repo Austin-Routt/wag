@@ -79,6 +79,20 @@ func (h *HumanAgent) resignAtEnd() nascq.ProposedAction {
 	return nascq.ProposedAction{Type: "resign"}
 }
 
+// howToAnswer names the move that answers an open question: what closes it
+// (ExecuteTurn). The challenge of a premise has no defence of its own: an
+// argument for the premise answers it (For or against).
+func howToAnswer(gs *GameState, q OpenQuestion) string {
+	switch {
+	case q.CQID == nascq.CQPremiseAcceptable:
+		return fmt.Sprintf("For or against → for %s", q.LocusStmtID)
+	case q.LocusStmtID != "":
+		return fmt.Sprintf("Defend → %s → %s, or For or against → for %s", q.TargetArgID, gs.NASCQ.GetCQ(q.CQID).Name, q.LocusStmtID)
+	default:
+		return fmt.Sprintf("Defend → %s → %s", q.TargetArgID, gs.NASCQ.GetCQ(q.CQID).Name)
+	}
+}
+
 // choose walks the player through a move.
 func (h *HumanAgent) choose(obs *Observation) nascq.ProposedAction {
 	gs := obs.GameState
@@ -87,8 +101,8 @@ func (h *HumanAgent) choose(obs *Observation) nascq.ProposedAction {
 	// The questions this player must answer come first.
 	for _, q := range gs.Questions {
 		if q.Open() && q.Owner == obs.ActivePlayer.ID {
-			h.printf("\n  ! %s asks you about %s: %s\n    Answer it: Defend → %s → %s.\n",
-				q.Asker, q.TargetArgID, gs.QuestionText(q.CQID, q.TargetArgID), q.TargetArgID, gs.NASCQ.GetCQ(q.CQID).Name)
+			h.printf("\n  ! %s asks you about %s: %s\n    Answer it: %s.\n",
+				q.Asker, q.TargetArgID, gs.QuestionAbout(q.CQID, q.TargetArgID, q.LocusStmtID), howToAnswer(gs, q))
 		}
 	}
 

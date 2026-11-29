@@ -188,6 +188,9 @@ a rule of the dialogue, not a change of who proves an exception:
   question about an exception or the conclusion is not asked alone (Q1): an
   exception is the critic's to support (D003), and a counterclaim is argued.
   The same question about the same argument and premise is asked once (Q2).
+  A scheme's question at a premise is about the premise it designates (its
+  pattern, with the argument's bindings): a move that names another premise
+  for it is refused (S8).
 - **While it is pending.** The question is an argument for the negative
   answer, with no premise, owned by the asker, at the presumption's weight.
   On a premise it ties that premise's presumption, so the premise is out; on
