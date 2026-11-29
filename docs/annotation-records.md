@@ -214,7 +214,7 @@ Fields this contract does not name are allowed and not read.
 | `scheme` | yes | `walton_id`, `compendium` (null if none), `wag_id` (null if none), `fit`, `confidence`, `alternatives`; `description` optional |
 | `bindings` | yes | Every variable of the scheme, each to an atom; in a fragment, a variable of formulas it does not state is `{"unstated": "<why>"}` |
 | `premises` | yes | As in format 1: `role`, `formula`, `en`, `status`; `note` optional; `cite` when `status` is `inferred` (R19), and not needed otherwise |
-| `conclusion` | yes | `formula` (null only for `other` and `none`, and for a fragment whose conclusion names a variable it leaves unstated: no formula can be written without it), `en` |
+| `conclusion` | yes | `formula` (null only for `other` when it concludes no formula, for `none` when the claim states no proposition, and for a fragment whose conclusion names a variable it leaves unstated: no formula can be written without it; a `none` instance otherwise concludes the claim's own statement, since 2026-11-29, D111), `en` |
 | `comparison` | in `better_means` | `more surely`, `sooner` or `at lower cost` (R9) |
 | `by` | no | `"the discussion"` on an instance that is not the claim's own but the argument the discussion needs for the claim (§13, D096); absent, the instance is the claim's |
 | `label`, `note` | no | Free text |
@@ -247,8 +247,19 @@ instance of it is `{"unresolved": why}`.
 - When the annotator cannot tell which instance, part or formula is meant, the field is
   `{"unresolved": "<why>"}`. An unresolved target is development material: it is kept, it is not
   scored on the fields it leaves open (§10), and a verified item has none (§9).
-- An entry of `other_kialo_parents` that names a part (`premise`, `exception`, `conclusion`) names its
-  `instance` and `formula` the same way.
+- `other_kialo_parents` is there only when the claim has more than one Kialo parent (R7). Each entry
+  has the further parent's `claim_id` and `relation` (`pro` or `con`) as `items.json` gives them, and
+  may give what the claim does there: its `role`, `cq` and `polarity`, and its target in that parent.
+  An entry that names a part (`premise`, `exception`, `conclusion`) names its `instance` and `formula`
+  the same way as `actual` does. The guidelines state this where the annotator reads it (§4, since
+  2026-11-29, D118).
+- **Accepted readings (a gold only; since 2026-11-29, D115).** Where a gold judges a second target as
+  reasonable as its own, it lists it in `target.accepted`: a list of targets named as `actual` is
+  (`claim`, `instance`, `part`, `formula`), each with `cq`, the question that the reading answers (or
+  null), and `why`, the reading in words. The replay plays `actual`; agreement counts a target that
+  matches an accepted one as matching `actual`, and then compares the question with that reading's
+  (§11). An annotator's file has no `accepted`: an annotator gives one target, or marks it
+  unresolved.
 
 ## 7. Challenges
 
@@ -264,7 +275,7 @@ circumstances, say), and it then names the claim's primary instance unless it sa
 
 | Kind | Written as | Where |
 |---|---|---|
-| Not applicable | `null` | Only where §4–§7 say: `role.cq` when the role is not `cq_answer`; the thesis's `polarity`, `kialo_parent`, `kialo_relation` and `actual`; the formula of an `inference` target, or of a challenge about a whole instance; a challenge's `cq` when the book prints no question for it, and its `wag_cq` when the game has none; `compendium`, `wag_id` and `candidate_pattern` when there are none; the conclusion formula of `other` and `none`, and of a fragment whose conclusion names a variable it leaves unstated (the absence is recorded once, in that variable's `{"unstated"}`) |
+| Not applicable | `null` | Only where §4–§7 say: `role.cq` when the role is not `cq_answer`; the thesis's `polarity`, `kialo_parent`, `kialo_relation` and `actual`; the formula of an `inference` target, or of a challenge about a whole instance; a challenge's `cq` when the book prints no question for it, and its `wag_cq` when the game has none; `compendium`, `wag_id` and `candidate_pattern` when there are none; the conclusion formula of `other` when it concludes no formula, of `none` when the claim states no proposition (D111), and of a fragment whose conclusion names a variable it leaves unstated (the absence is recorded once, in that variable's `{"unstated"}`) |
 | Unknown | `{"unresolved": "<why>"}` | A target's `instance`, `part` or `formula` |
 | Absent | `{"unstated": "<why>"}` | A fragment's binding of a variable of formulas it does not state; and `urls: []`, an empty list, when a claim cites nothing |
 | False | `false` | Only a real yes or no: `primary` |
@@ -303,7 +314,7 @@ annotator has not annotated cannot be looked up, and is not reported.
 |---|---|---|
 | R12 | Every instance has an id `<claim>#<n>` of its own claim, unique in the item and not retired (a retired id is the item's own); an annotator's record (one with no `adjudication`) lists its primary instance first, as `<claim>#1` | yes |
 | R13 | A target, and each `other_kialo_parents` entry that names a part (any part, the inference included), names an instance of its claim, and a formula of that instance in that part; a format-1 target names the primary instance's | yes |
-| R14 | An agent position is bound to an actor of the case, an action position to an action or an alias of one, and every action of an instance with an agent is its agent's | yes (with a case record) |
+| R14 | An agent position is bound to an actor of the case, an action position to an action or an alias of one, and every action of an instance with an agent is its agent's; and the thesis's primary instance concludes `should_be_performed` of the case's thesis action (the guidelines §4; the Go check since 2026-11-29, D111) | yes (with a case record) |
 | R15 | An instance's context is one of the case's, and a claim's primary instance is in its target instance's context | yes (with a case record) |
 | R16 | Every field of §4–§8, each of its type; nulls only where §8 allows them, markers only where it allows them; no `re_parented`; `kialo_parent` and `kialo_relation` as `items.json` has them; a gold names its case and pins every input it is checked against | in part: bindings (every variable, a fragment's unstated ones marked, and only formulas it binds), the target and polarity nulls, an empty target, `re_parented`, one primary instance, a fragment's conclusion |
 | R17 | A `verified` item's revision and its claim's text are the ones verified, `by` is the owner, and it has no unresolved value | no |
@@ -348,6 +359,13 @@ format 1 (scheme, fit, role, polarity, target claim, target part, re-parenting, 
 | `target_formula` | The exact formula targeted; a format-1 conclusion target is its instance's conclusion. It does depend on how the target claim is coded: the formula attacked is that coding's |
 | `bindings` | The primary instance's bindings, every variable and its atom |
 | `instances` | Every instance's scheme and conclusion: how the claim was divided into inferences. An instance by the discussion (§13) is left out: it is not how the claim itself was divided (since 2026-11-27) |
+
+A target that matches one of a gold's accepted readings (§6, `target.accepted`; since 2026-11-29,
+D115) counts as matching the gold's own target in `target_claim`, `target_part`, `target_instance`,
+`target_instance_v2` and `target_formula`, and its `cq` is compared with that reading's question.
+The other fields are compared as always. Only a gold's item (one with an `adjudication`) has accepted
+readings that count: an annotator's item that lists some earns nothing by them, and `validate.py`
+refuses them in a file that is not a gold (R16).
 
 A value that is unresolved, or that cannot be read in the annotator's file (a target claim it did not
 annotate), is left out of that field's agreement and counted apart (`unresolved`): missing data is

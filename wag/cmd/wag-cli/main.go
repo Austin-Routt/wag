@@ -99,6 +99,7 @@ func main() {
 	catDir := flag.String("catalogue", "", "with --catalogue-gen, --catalogue-check or --game-gen: the catalogue's directory (default: wag/data/catalogue of the repository)")
 	repoDir := flag.String("repo", "", "with the --catalogue commands: the repository's root (default: found from the working directory)")
 	books := flag.String("book", "", "with --catalogue-check: the book's text for the copy check, as comma-separated files (plain text, or JSON with \"text\" keys; default: docs/book-catalogue/catalogue.json if present)")
+	questions := flag.Bool("questions", false, "print questions.json, the map of each walton.yml scheme's critical questions to the formulas they are about, which the annotator is given (wag/data/annotation/questions.json; D112), and exit")
 	catShow := flag.String("catalogue-show", "", "print a walton.yml scheme's formulas by role, with their English readings (rendered from walton.yml's templates, which often repeat the book: read them, do not copy them), and exit")
 	catBy := flag.String("by", "wag-cli --catalogue-gen", "with --catalogue-gen: who generates, for a new entry's history")
 	proposal := flag.String("proposal", "", "check a proposal for a decision that changes walton.yml (docs/proposals/*.yml) and write its view beside it (.md): the proposed schemes, and every example rendered in English; status 1 on an error")
@@ -135,6 +136,9 @@ func main() {
 	}
 	if *catShow != "" {
 		os.Exit(runCatalogueShow(*repoDir, *catShow))
+	}
+	if *questions {
+		os.Exit(runQuestions(*repoDir))
 	}
 	if *proposal != "" {
 		os.Exit(runProposal(*repoDir, *proposal, *proposalWalton))

@@ -643,6 +643,27 @@ def shape_errors(it):
                 bad(f'target.other_kialo_parents[{k}]', 'needs claim_id and relation (pro or con)')
             elif 'part' in o:
                 out += [f'R16 target.other_kialo_parents[{k}]{e}' for e in target_shape(o, claim_key='claim_id')]
+        # D115 (since 2026-11-29): a gold may list the readings it accepts beside its own target;
+        # an annotator's file gives one target, or marks it unresolved.
+        if 'accepted' in t_:
+            acc = t_['accepted']
+            if not IS_GOLD:
+                bad('target.accepted', "is a gold's field: an annotator gives one target, or marks it unresolved (D115)")
+            elif thesis or not isinstance(acc, list) or not acc:
+                bad('target.accepted', 'is not a list of the readings the gold accepts beside its target (D115)')
+            else:
+                for k, o in enumerate(acc):
+                    if not isinstance(o, dict) or set(o) != {'claim', 'instance', 'part', 'formula', 'cq', 'why'}:
+                        bad(f'target.accepted[{k}]', 'needs exactly claim, instance, part, formula, cq and why (D115)')
+                        continue
+                    if any(marker(o.get(x), 'unresolved') for x in ('instance', 'part', 'formula')):
+                        bad(f'target.accepted[{k}]', 'is unresolved: an accepted reading names its target (D115)')
+                        continue
+                    out += [f'R16 target.accepted[{k}]{e}' for e in target_shape(o)]
+                    if not (o['cq'] is None or text(o['cq'])):
+                        bad(f'target.accepted[{k}].cq', "is not a question's label, or null when the reading answers none")
+                    if not text(o['why']):
+                        bad(f'target.accepted[{k}].why', 'does not say the reading in words')
     ev = it.get('evidence')
     if not (isinstance(ev, dict) and ev.get('status') in EVIDENCE and isinstance(ev.get('urls'), list)
             and all(isinstance(u, str) for u in ev['urls'])):
@@ -879,6 +900,29 @@ for it in gold['items']:
                     if cq not in want: err(f'{cid}: R2 cq {cq} not in {want}')
             elif part not in ('conclusion', 'inference') and not marker(part, 'unresolved'):
                 if not F2: err(f'{cid}: bad target part {part}')
+    # D115: each accepted reading names an instance and a formula of it (R13), is not the gold's own
+    # target, and names the question that a claim at its formula answers (R2), or none where none is
+    # asked there.
+    for k, o in enumerate((t.get('accepted') or []) if F2 and a else []):
+        if not isinstance(o, dict) or set(o) != {'claim', 'instance', 'part', 'formula', 'cq', 'why'}:
+            continue  # its shape error is said
+        if o['claim'] not in G:
+            err(f'{cid}: R13 its accepted reading {k + 1} names {o["claim"]}, which is not a claim of the gold'); continue
+        otp = check_target_entry(cid, f'its accepted reading {k + 1}', o['claim'], o['instance'], o['part'], o['formula'])
+        same = (o['claim'], o['instance'], o['part'], nows(o['formula'] or '')) == (a.get('claim'), a.get('instance'), a.get('part'), nows(a.get('formula') or '') if isinstance(a.get('formula'), str) else '')
+        if same:
+            err(f'{cid}: R16 its accepted reading {k + 1} is its own target (D115)')
+        if otp is None or o['part'] not in ('premise', 'exception') or nows(o['formula'] or '') not in formulas(otp, o['part']):
+            continue
+        owid = otp['scheme']['walton_id']
+        owid = MIGRATED.get(owid, owid) if isinstance(owid, str) else owid
+        avail = cq_pred.get(owid, {}).get(cq_key(o['formula']), set()) if isinstance(owid, str) else set()
+        game = sorted(x[1] for x in avail if x[0] == 'game')
+        want = game if game else sorted(x[1] for x in avail if x[0] == 'comp')
+        if want and o['cq'] not in want:
+            err(f'{cid}: R2 its accepted reading {k + 1} at {o["formula"]} of {owid} answers {want}, not {o["cq"]} (D115)')
+        elif not want and o['cq'] is not None:
+            err(f'{cid}: R2 its accepted reading {k + 1} names {o["cq"]}, but {owid}.{cq_key(o["formula"])} has no question (D115)')
     # R8 (D075): a claim at an exception (an answer, R2) is an argument that
     # the exception holds, so its primary instance concludes the exception;
     # with polarity for, a defence of the argument, it concludes the

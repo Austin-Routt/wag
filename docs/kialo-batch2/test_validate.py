@@ -167,14 +167,15 @@ def renumber(g, old, new):
 
 
 def as_annotator(g, name='model-x'):
-    """The gold as an annotator's record: no adjudication, and each claim's
-    primary instance first, as <claim>#1, as an annotator numbers it (R12); a
+    """The gold as an annotator's record: no adjudication, no accepted
+    readings (a gold's field, D115), and each claim's primary instance first, as <claim>#1, as an annotator numbers it (R12); a
     gold keeps the ids its history gave them (a recoded claim's bridge is #2
     or #4), so the primary and #1 swap ids, and every record that names them
     follows."""
     g['annotator'] = name
     for it in g['items']:
         it.pop('adjudication', None)
+        it['target'].pop('accepted', None)  # a gold's field (D115)
         first = it['kialo_claim_id'] + '#1'
         pid = next(x['id'] for x in it['instances'] if x['primary'])
         if pid != first:
@@ -308,6 +309,59 @@ class Rules(unittest.TestCase):
         # The gold's one unresolved value: 13292.8's relation to 13292.115's premise (D102).
         self.assertIn('UNRESOLVED (1)', out)
         self.assertIn('13292.8: its target formula', out)
+
+    # D115 (2026-11-29): the readings a gold accepts beside its target (target.accepted).
+    def accepted(self, g):
+        return item(g, '13292.141')['target']['accepted']
+
+    def test_d115_the_golds_accepted_reading(self):
+        g = copy.deepcopy(GOLD)
+        self.assertEqual([r['cq'] for r in self.accepted(g)], ['14 CQ1'])
+        self.passes(g)
+
+    def test_d115_an_annotators_record_has_no_accepted_reading(self):
+        g = copy.deepcopy(GOLD)
+        g['annotator'] = 'model-x'
+        self.fails(g, '13292.141', ['R16'], "is a gold's field")
+
+    def test_d115_an_accepted_reading_is_not_the_target_itself(self):
+        g = copy.deepcopy(GOLD)
+        a = item(g, '13292.141')['target']['actual']
+        self.accepted(g)[0].update(claim=a['claim'], instance=a['instance'], part=a['part'], formula=a['formula'], cq='28 CQ1')
+        self.fails(g, '13292.141', ['R16'], 'is its own target')
+
+    def test_d115_an_accepted_reading_names_the_question_asked_there(self):
+        g = copy.deepcopy(GOLD)
+        self.accepted(g)[0]['cq'] = '28 CQ1'
+        self.fails(g, '13292.141', ['R2'], "answers ['14 CQ1'], not 28 CQ1")
+        g = copy.deepcopy(GOLD)
+        self.accepted(g)[0]['cq'] = None
+        self.fails(g, '13292.141', ['R2'], "answers ['14 CQ1'], not None")
+
+    def test_d115_an_accepted_reading_names_an_instance_and_its_formula(self):
+        g = copy.deepcopy(GOLD)
+        self.accepted(g)[0]['instance'] = '13292.2#9'
+        self.fails(g, '13292.141', ['R13'], 'names the instance 13292.2#9')
+        g = copy.deepcopy(GOLD)
+        self.accepted(g)[0]['formula'] = 'instance(meat_production,significant_ghg_emissions)'
+        self.fails(g, '13292.141', ['R13'], 'which is not a premise of 13292.2#1')
+        g = copy.deepcopy(GOLD)
+        self.accepted(g)[0]['claim'] = '13292.999'
+        self.fails(g, '13292.141', ['R13'], 'which is not a claim of the gold')
+
+    def test_d115_an_accepted_reading_has_its_fields_and_says_why(self):
+        g = copy.deepcopy(GOLD)
+        del self.accepted(g)[0]['why']
+        self.fails(g, '13292.141', ['R16'], 'needs exactly claim, instance, part, formula, cq and why')
+        g = copy.deepcopy(GOLD)
+        self.accepted(g)[0]['why'] = ' '
+        self.fails(g, '13292.141', ['R16'], 'does not say the reading in words')
+        g = copy.deepcopy(GOLD)
+        self.accepted(g)[0]['instance'] = {'unresolved': 'which?'}
+        self.fails(g, '13292.141', ['R16'], 'is unresolved: an accepted reading names its target')
+        g = copy.deepcopy(GOLD)
+        item(g, '13292.141')['target']['accepted'] = []
+        self.fails(g, '13292.141', ['R16'], 'is not a list of the readings the gold accepts')
 
     def test_the_format1_copy_is_the_walton_it_was_made_with(self):
         self.assertEqual(WALTON_FORMAT1_COPY, WALTON_OF_FORMAT1,
@@ -1659,6 +1713,7 @@ class English(unittest.TestCase):
         g.pop('inputs', None)
         for it in g['items']:
             it.pop('verification', None)
+            it['target'].pop('accepted', None)  # a gold's field (D115)
         ex = next(p for p in primary(item(g, '13292.9'))['premises'] + item(g, '13292.9')['instances'][1]['premises']
                   if p['formula'].startswith('interference('))
         ex['en'] = 'Something else could stop it.'

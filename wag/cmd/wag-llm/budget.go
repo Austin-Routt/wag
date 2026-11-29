@@ -39,7 +39,7 @@ func addBudgetFlags(fs *flag.FlagSet) budgetFlags {
 		calls:        fs.Int("max-calls", 0, "stop this invocation before its N+1th client attempt, counting retries (D046; default: no limit)"),
 		tokens:       fs.Int("max-tokens", 0, "refuse a call whose estimated reservation exceeds N accounted tokens; not a provider billing ceiling (D046; default: no limit)"),
 		cost:         fs.Float64("max-cost", 0, "refuse a call whose estimated price-table cost exceeds this invocation allowance; not a billing ceiling (D046; default: no limit)"),
-		prices:       fs.String("prices", "", `JSON rates per million tokens, with explicit input/output rates, by profile or model ("*" fallback): {"m":{"input":0.3,"output":2.5}}; with or without --max-cost, the spending is priced`),
+		prices:       fs.String("prices", "", `JSON rates per million tokens, with explicit input/output rates and optional cache_read/cache_write rates for tokens read from or written to the provider's prompt cache, by profile or model ("*" fallback): {"m":{"input":0.3,"output":2.5}}; with or without --max-cost, the spending is priced`),
 		unlimited:    fs.Bool("unlimited", false, "no limit, said explicitly: no limit is already the default, and this drops its note; not with --max-calls, --max-tokens or --max-cost (D046)"),
 		pricesSHA256: new(string),
 	}
@@ -78,7 +78,7 @@ func decodePrices(raw []byte) (map[string]llm.Price, error) {
 				return nil, err
 			}
 			field, ok := token.(string)
-			if !ok || (field != "input" && field != "output") {
+			if !ok || (field != "input" && field != "output" && field != "cache_read" && field != "cache_write") {
 				return nil, fmt.Errorf("price %q has an unknown rate field %q", name, field)
 			}
 			if _, exists := rates[field]; exists {
@@ -101,10 +101,21 @@ func decodePrices(raw []byte) (map[string]llm.Price, error) {
 		if _, err := d.Token(); err != nil {
 			return nil, err
 		}
-		if len(rates) != 2 {
+		_, hasIn := rates["input"]
+		_, hasOut := rates["output"]
+		if !hasIn || !hasOut {
 			return nil, fmt.Errorf("price %q needs explicit input and output rates", name)
 		}
-		prices[name] = llm.Price{Input: rates["input"], Output: rates["output"]}
+		pr := llm.Price{Input: rates["input"], Output: rates["output"]}
+		// The cache rates are optional (D120): without them, cached tokens
+		// are priced at the input rate.
+		if r, ok := rates["cache_read"]; ok {
+			pr.CacheRead = &r
+		}
+		if r, ok := rates["cache_write"]; ok {
+			pr.CacheWrite = &r
+		}
+		prices[name] = pr
 	}
 	if _, err := d.Token(); err != nil {
 		return nil, err

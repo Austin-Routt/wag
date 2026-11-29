@@ -437,9 +437,12 @@ func TestAgreementFieldsAcrossFormats(t *testing.T) {
 	// left out (unresolved, over 49); 13292.104#2 is positive consequences
 	// (instances). target_instance_v2 (F6 of the external review of exchange
 	// 3) as target_instance: a format-1 file names no secondary instance, so
-	// the two versions disagree on the same claims.
-	want := map[string]float64{"scheme": 0.88, "instances": 0.68, "target_formula": 0.796, "role": 0.959,
-		"target_part": 0.898, "cq": 0.837, "target_instance": 0.653, "target_instance_v2": 0.653, "bindings": 0.9, "target_claim": 0.86, "re_parented": 0.96}
+	// the two versions disagree on the same claims. D115 (2026-11-29):
+	// 13292.141 accepts its second reading, 13292.2's classification premise
+	// with 14 CQ1, which format 1 coded, so the two agree on it
+	// (target_instance, target_instance_v2, target_formula, cq).
+	want := map[string]float64{"scheme": 0.88, "instances": 0.68, "target_formula": 0.816, "role": 0.959,
+		"target_part": 0.898, "cq": 0.857, "target_instance": 0.673, "target_instance_v2": 0.673, "bindings": 0.9, "target_claim": 0.86, "re_parented": 0.96}
 	unsettled := map[string]bool{"role": true, "cq": true, "target_part": true, "target_instance": true, "target_instance_v2": true, "target_formula": true}
 	for _, f := range Fields {
 		fa := p.Fields[f]

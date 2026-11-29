@@ -49,9 +49,34 @@ func (c *copier) provider() *llm.Mock {
 				return nil, err
 			}
 		}
-		b, _ := json.Marshal(c.d.Gold[id])
+		b, _ := json.Marshal(annotatorShaped(c.d.Gold[id]))
 		return &llm.Response{Text: string(b), Model: "m1"}, nil
 	}}
+}
+
+// annotatorShaped is a gold item as an annotator would give it: without the
+// readings a gold accepts beside its target (target.accepted, D115), which an
+// annotator's file does not have.
+func annotatorShaped(a Annotation) Annotation {
+	t, ok := a["target"].(map[string]any)
+	if !ok {
+		return a
+	}
+	if _, has := t["accepted"]; !has {
+		return a
+	}
+	out := Annotation{}
+	for k, v := range a {
+		out[k] = v
+	}
+	nt := map[string]any{}
+	for k, v := range t {
+		if k != "accepted" {
+			nt[k] = v
+		}
+	}
+	out["target"] = nt
+	return out
 }
 
 func (c *copier) total() int {

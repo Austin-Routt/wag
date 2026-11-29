@@ -33,10 +33,27 @@ type Budget struct {
 }
 
 // Price is the caller's declared rate per million tokens. It is not verified
-// against a provider's invoice. Explicit zero rates are allowed.
+// against a provider's invoice. Explicit zero rates are allowed. CacheRead and
+// CacheWrite, when given, price the input tokens a provider reports read from
+// or written to its prompt cache (Usage.CachedTokens, Usage.CacheWriteTokens);
+// without them those tokens are priced at Input, an upper bound when reading
+// is cheaper (D120, since 2026-11-29: the pilot's receipts said $44.49 for a
+// bill of $12.73).
 type Price struct {
-	Input  float64 `json:"input"`
-	Output float64 `json:"output"`
+	Input      float64  `json:"input"`
+	Output     float64  `json:"output"`
+	CacheRead  *float64 `json:"cache_read,omitempty"`
+	CacheWrite *float64 `json:"cache_write,omitempty"`
+}
+
+// inputCeiling is the dearest rate an input token can be charged at: the
+// input rate, or the cache-write rate where it is dearer (Claude's is 1.25
+// times its input rate). An estimate priced at it is an upper bound.
+func (p Price) inputCeiling() float64 {
+	if p.CacheWrite != nil && *p.CacheWrite > p.Input {
+		return *p.CacheWrite
+	}
+	return p.Input
 }
 
 // Spent is what an invocation's attempts used. Calls counts every attempt.
@@ -83,6 +100,11 @@ func (b *Budget) Check() error {
 	for key, p := range b.Prices {
 		if strings.TrimSpace(key) == "" || !finiteNonnegative(p.Input) || !finiteNonnegative(p.Output) {
 			return fmt.Errorf("price %q needs finite nonnegative input and output rates", key)
+		}
+		for name, r := range map[string]*float64{"cache_read": p.CacheRead, "cache_write": p.CacheWrite} {
+			if r != nil && !finiteNonnegative(*r) {
+				return fmt.Errorf("price %q needs a finite nonnegative %s rate, when it gives one", key, name)
+			}
 		}
 	}
 	return nil
@@ -206,6 +228,34 @@ func priced(in, out int, p Price) float64 {
 	return float64(in)/1e6*p.Input + float64(out)/1e6*p.Output
 }
 
+// pricedUsage prices a call's reported tokens with the cache rates where the
+// table gives them (D120): of the input, the tokens read from the provider's
+// cache at CacheRead, those written to it at CacheWrite, the rest at Input;
+// the output at Output. Cache counts that are not a part of the input (read
+// and written together more than it) are not the provider's split: the input
+// is then priced at its dearest rate, an upper bound. Without the cache rates
+// it is priced.
+func pricedUsage(in, out int, u Usage, p Price) float64 {
+	read, write := 0, 0
+	if usable(u.CachedTokens) {
+		read = *u.CachedTokens
+	}
+	if usable(u.CacheWriteTokens) {
+		write = *u.CacheWriteTokens
+	}
+	if read > in || write > in-read {
+		return float64(in)/1e6*p.inputCeiling() + float64(out)/1e6*p.Output
+	}
+	rr, wr := p.Input, p.Input
+	if p.CacheRead != nil {
+		rr = *p.CacheRead
+	}
+	if p.CacheWrite != nil {
+		wr = *p.CacheWrite
+	}
+	return float64(in-read-write)/1e6*p.Input + float64(read)/1e6*rr + float64(write)/1e6*wr + float64(out)/1e6*p.Output
+}
+
 // Reserve is called before each attempt. It holds the attempt (and, under a
 // token or cost limit, its estimate) until Charge, and refuses the attempt
 // before it is sent if that would pass a limit. Without limits it refuses
@@ -235,7 +285,9 @@ func (b *Budget) Reserve(p Profile, req Request) (Spent, error) {
 			return refuse("no price for this profile/model, so estimated cost is unknown")
 		}
 		if ok {
-			w.Cost = priced(in, out, pr)
+			// At the dearest input rate, so that the estimate stays an upper
+			// bound when cache writes cost more than plain input (D120).
+			w.Cost = float64(in)/1e6*pr.inputCeiling() + float64(out)/1e6*pr.Output
 			if !finiteNonnegative(w.Cost) {
 				return refuse("estimated cost overflows accounting")
 			}
@@ -405,11 +457,15 @@ func (b *Budget) Charge(p Profile, req Request, w Spent, resp *Response) error {
 				unpriced = true
 			}
 			if ok {
-				used.Cost = priced(gotIn, gotOut, pr)
+				if usageErr == nil && inKnown {
+					used.Cost = pricedUsage(gotIn, gotOut, u, pr) // the cache's tokens at its rates (D120)
+				} else {
+					used.Cost = priced(gotIn, gotOut, pr)
+				}
 				// Without the provider's split, the total is priced at the
 				// dearer rate: an upper bound.
 				if u.TotalTokens != nil && *u.TotalTokens > 0 && (usageErr != nil || !inKnown) {
-					used.Cost = math.Max(used.Cost, float64(*u.TotalTokens)/1e6*math.Max(pr.Input, pr.Output))
+					used.Cost = math.Max(used.Cost, float64(*u.TotalTokens)/1e6*math.Max(pr.inputCeiling(), pr.Output))
 				}
 				if !finiteNonnegative(used.Cost) {
 					used.Cost = math.MaxFloat64
@@ -499,9 +555,9 @@ func (b *Budget) count(p Profile, w Spent, resp *Response) {
 		tokens = max(tokens, total)
 		if pr, ok := b.price(p); ok {
 			if inKnown {
-				cost = priced(in, tokens-in, pr) // a total's excess over the parts is output
+				cost = pricedUsage(in, tokens-in, u, pr) // a total's excess over the parts is output; the cache's tokens at its rates (D120)
 			} else {
-				cost = float64(tokens) / 1e6 * math.Max(pr.Input, pr.Output)
+				cost = float64(tokens) / 1e6 * math.Max(pr.inputCeiling(), pr.Output)
 			}
 		} else if len(b.Prices) > 0 {
 			unpriced = true

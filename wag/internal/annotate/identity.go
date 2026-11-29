@@ -216,12 +216,31 @@ func (c *Collection) checkIdentity(a Annotation, d *Dataset, set map[string]Anno
 		own, _ = insts[0].(map[string]any)
 	}
 	out = append(out, checkDiscussion(insts, own)...)
+	// R14 (D111, since 2026-11-29): the thesis's primary instance concludes
+	// that the case's thesis action be done, as validate.py checks the gold:
+	// it is the conclusion the thesis's replies target (R16) and the
+	// discussion's argument concludes (R20).
+	if cs != nil && claim != "" && claim == cs.Thesis.Claim && own != nil {
+		conc, _ := own["conclusion"].(map[string]any)
+		f, _ := conc["formula"].(string)
+		if want := "should_be_performed(" + cs.Thesis.Action + ")"; compact(f) != want {
+			add("R14 the thesis concludes %s, not %s, the case's thesis action", jsonText(conc["formula"]), want)
+		}
+	}
 	// R16: the target and the polarity, null only for the thesis; no stored
 	// re-parenting.
 	tg, _ := a["target"].(map[string]any)
 	role, _ := a["role"].(map[string]any)
 	if _, ok := tg["re_parented"]; ok {
 		add("R16 it records re_parented, which is derived from the target, not recorded")
+	}
+	// D115 (since 2026-11-29): the readings a gold accepts beside its target
+	// are a gold's (one with an adjudication); an annotator gives one target,
+	// or marks it unresolved.
+	if _, ok := tg["accepted"]; ok {
+		if _, adj := a["adjudication"]; !adj {
+			add("R16 it records target.accepted, a gold's field: an annotator gives one target, or marks it unresolved (D115)")
+		}
 	}
 	actual, isMap := tg["actual"].(map[string]any)
 	if d != nil && d.thesisID() != "" {

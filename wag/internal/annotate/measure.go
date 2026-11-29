@@ -321,7 +321,9 @@ func Agree(nameA, nameB string, a, b map[string]Annotation) Pair {
 	return agree(nameA, nameB, a, b, a, b)
 }
 
-// agree compares a and b, reading their targets in setA and setB.
+// agree compares a and b, reading their targets in setA and setB. A gold's
+// accepted reading is compared in place of its target where the other side's
+// target matches it (D115; readingFor).
 func agree(nameA, nameB string, a, b, setA, setB map[string]Annotation) Pair {
 	p := Pair{A: nameA, B: nameB, Fields: map[string]FieldAgreement{}}
 	var ids []string
@@ -332,14 +334,89 @@ func agree(nameA, nameB string, a, b, setA, setB map[string]Annotation) Pair {
 	}
 	sort.Strings(ids)
 	p.Items = len(ids)
+	ea, eb := map[string]Annotation{}, map[string]Annotation{}
+	for _, id := range ids {
+		ea[id], eb[id] = readingFor(a[id], setA, b[id], setB), readingFor(b[id], setB, a[id], setA)
+	}
 	for _, f := range Fields {
 		var xs, ys []string
 		for _, id := range ids {
-			xs, ys = append(xs, FieldIn(a[id], f, setA)), append(ys, FieldIn(b[id], f, setB))
+			xs, ys = append(xs, FieldIn(ea[id], f, setA)), append(ys, FieldIn(eb[id], f, setB))
 		}
 		p.Fields[f] = kappa(xs, ys)
 	}
 	return p
+}
+
+// readingFields are the fields on which a target must match a gold's
+// accepted reading for the reading to be compared in place of the gold's own
+// target (D115).
+var readingFields = []string{"target_claim", "target_part", "target_instance", "target_formula"}
+
+// acceptedReadings returns an annotation's accepted readings (a gold's
+// target.accepted, docs/annotation-records.md §6; since 2026-11-29, D115),
+// each as the annotation with that reading for its target and the reading's
+// question for its own; none for an annotation without them, and none for
+// an annotator's (one with no adjudication, as R12 and R16 tell them apart):
+// an annotator gives one target, and cannot earn agreement by listing more.
+func acceptedReadings(x Annotation) []Annotation {
+	if _, gold := x["adjudication"]; !gold {
+		return nil
+	}
+	t, _ := x["target"].(map[string]any)
+	acc, _ := t["accepted"].([]any)
+	var out []Annotation
+	for _, r := range acc {
+		rm, ok := r.(map[string]any)
+		if !ok {
+			continue
+		}
+		v := Annotation{}
+		for k, val := range x {
+			v[k] = val
+		}
+		nt := map[string]any{}
+		for k, val := range t {
+			if k != "accepted" {
+				nt[k] = val
+			}
+		}
+		nt["actual"] = map[string]any{"claim": rm["claim"], "instance": rm["instance"], "part": rm["part"], "formula": rm["formula"]}
+		v["target"] = nt
+		if role, ok := x["role"].(map[string]any); ok {
+			nr := map[string]any{}
+			for k, val := range role {
+				nr[k] = val
+			}
+			nr["cq"] = rm["cq"]
+			v["role"] = nr
+		}
+		out = append(out, v)
+	}
+	return out
+}
+
+// readingFor returns x as it is compared with other: the first of x's
+// accepted readings that other's target matches on every readingFields
+// field (each read in its own set), else x itself (agreement.py's
+// reading_for).
+func readingFor(x Annotation, set map[string]Annotation, other Annotation, otherSet map[string]Annotation) Annotation {
+	if other == nil {
+		return x
+	}
+	for _, v := range acceptedReadings(x) {
+		match := true
+		for _, f := range readingFields {
+			if vf := FieldIn(v, f, set); vf == Unresolved || vf != FieldIn(other, f, otherSet) {
+				match = false
+				break
+			}
+		}
+		if match {
+			return v
+		}
+	}
+	return x
 }
 
 // kappa is raw agreement and Cohen's kappa of two label lists, over the
@@ -775,7 +852,8 @@ func AgreeAssigned(nameA, nameB string, a, b map[string]Annotation, assigned []s
 				if bb[id] == nil {
 					continue
 				}
-				if x := FieldIn(aa[id], f, a); x != Unresolved && x == FieldIn(bb[id], f, b) {
+				ra, rb := readingFor(aa[id], a, bb[id], b), readingFor(bb[id], b, aa[id], a)
+				if x := FieldIn(ra, f, a); x != Unresolved && x == FieldIn(rb, f, b) {
 					same++
 				}
 			}

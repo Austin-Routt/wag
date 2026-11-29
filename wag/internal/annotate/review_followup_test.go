@@ -296,6 +296,9 @@ func TestLineEndingsDoNotDriftARun(t *testing.T) {
 	r := newRun(dir)
 	inputs := map[string][]byte{"walton.yml": nil, "schemes.json": data.SchemesJSON, "critical_questions.json": data.CQsJSON, "edges.json": data.EdgesJSON}
 	inputs["walton.yml"], _ = data.Annotation.ReadFile("annotation/walton.yml")
+	// The questions' map and the scheme families, given since D112 (2026-11-29).
+	inputs["questions.json"], _ = data.Annotation.ReadFile("annotation/questions.json")
+	inputs["families.json"] = data.FamiliesJSON
 	for name, body := range files {
 		inputs[name] = []byte(body)
 	}

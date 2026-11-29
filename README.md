@@ -167,6 +167,7 @@ go run ./cmd/wag-cli --kialo-check DIR   # import every captured Kialo discussio
 go run ./cmd/wag-cli --catalogue-gen     # (re)generate the scheme catalogue's skeleton, keeping what was written, and the game's files from it
 go run ./cmd/wag-cli --catalogue-check   # check the catalogue (--book FILE for the copy check against the book)
 go run ./cmd/wag-cli --catalogue-show ID # a walton.yml scheme's formulas with their English readings
+go run ./cmd/wag-cli --questions        # the annotator's map of each scheme's questions to formulas (wag/data/annotation/questions.json, D112)
 go test ./...                      # all tests
 GOOS=windows GOARCH=amd64 go build ./cmd/wag-server   # the Windows executable
 ```

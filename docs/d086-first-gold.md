@@ -1337,3 +1337,26 @@ both annotators gave 13292.208 is gone: 13292.104#2's circumstances,
 `current_circumstances(farming_industry_not_meat_is_problem)`, which §10 left to round 2; round 2 finds
 where 13292.208 answers (13292.104#1's better-means premise, where it is now, or another).
 
+
+## 16. After the pilot's phase 1: the owner's choices of 2026-11-29 (D115, D123)
+
+The pilot's phase 1 (wag-workspace `verify/ethix-2026-11-27/pilot/results-phase1-2026-11-29/REPORT.md`) found
+eight places where WAG's rules were silent, contradictory or promised what the prompt lacked (G1-G8). The owner
+asked for the developer's recommendations, supported by the literature, and they are decided as D111-D123 (the
+register; the reasons and the quotes in wag-workspace `verify/gaps-2026-11-29/DECISIONS.md`). Most change no
+item: six state in the guidelines what the gold already did (D111, D113, D114, D116-D118), one gives the
+annotator the question map the guidelines promised (D112), one completes the case record (D119), and three
+concern the runs (D120-D122). Two items change, by `recode_gaps_1129.py`, and no formula, scheme, role or target
+of any item:
+
+- **13292.1** (D123). The thesis was with the owner (§4): exchange 3 objected that 13292.1#2's efficacy premise,
+  cited to 13292.14, says more than 13292.14 does (less meat produced, not only consumed). The reviewer's own
+  correction is adopted as given: the premise is supplied, with that step disclosed in its note.
+- **13292.141** (D115). Its note named a second reading of its target, which both runs of phase 1 weighed and one
+  chose. The gold now lists it as an accepted reading (`target.accepted`, `annotation-records.md` §6, §11):
+  agreement counts it as the gold's target; the replay plays the gold's own.
+
+Both are agreed by the owner's choice at their new revisions (`d086-rounds.json`, an exchange marked `owner`),
+as §4 provides for an item with the owner, and are verified like any other item: the owner's verification in
+the dashboard is still to come. 13292.1 is agreed, so it joins the pilot's frozen list (version 2, 24 claims;
+D121).

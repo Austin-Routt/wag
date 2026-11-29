@@ -125,11 +125,11 @@
    "round": 1,
    "why": "a control: the three codings agree on every core field",
    "fields": [],
-   "draft": 3,
-   "review": "to the owner",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "draft": 4,
+   "review": "agreed",
+   "agreed_rev": "999f4dbe7894a5910e8c7ad35f126645911520cf6c17d79a0698eb5e48cf4dfa",
+   "agreed_by": "the owner's choice",
+   "agreed_date": "2026-11-29",
    "objections": [],
    "exchanges": [
     {
@@ -147,6 +147,14 @@
      "reviewer": "objection",
      "developer": "both readings to the owner (D086 §4): DECISIONS.md §2",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
+    },
+    {
+     "exchange": "owner",
+     "date": "2026-11-29",
+     "draft": 4,
+     "reviewer": "not asked again: the owner chose",
+     "developer": "D123: the reviewer's correction of exchange 3 adopted as given ('Kind 4')",
+     "record": "wag-workspace verify/gaps-2026-11-29/DECISIONS.md; the owner, 2026-11-29: \"Based on your analysis, proced the close the remainig gaps. For the decisions, gi with your recommendations which should be supported by the literature.\""
     }
    ]
   },
@@ -992,11 +1000,11 @@
     "role",
     "target_formula"
    ],
-   "draft": 3,
+   "draft": 4,
    "review": "agreed",
-   "agreed_rev": "ff16bc517e29bf65b0f5808126eb28d216519332ab5e369fabbed8da046f2bfb",
-   "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-11-28",
+   "agreed_rev": "8dc621dd4355d149c843eea5491063f60b82d5ceb1eb188234eaa6cd35f97687",
+   "agreed_by": "the owner's choice",
+   "agreed_date": "2026-11-29",
    "objections": [],
    "exchanges": [
     {
@@ -1014,6 +1022,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
+    },
+    {
+     "exchange": "owner",
+     "date": "2026-11-29",
+     "draft": 4,
+     "reviewer": "not asked again: the owner chose",
+     "developer": "D115: the second reading its note named is accepted",
+     "record": "wag-workspace verify/gaps-2026-11-29/DECISIONS.md; the owner, 2026-11-29: \"Based on your analysis, proced the close the remainig gaps. For the decisions, gi with your recommendations which should be supported by the literature.\""
     }
    ]
   },

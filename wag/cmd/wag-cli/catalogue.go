@@ -226,6 +226,30 @@ func runCatalogueCheck(repo, dir, books string) int {
 
 // runCatalogueShow prints a walton.yml scheme's formulas by role with their
 // English readings, for whoever drafts or verifies its entry.
+// runQuestions prints questions.json (D112): the map of each walton.yml
+// scheme's critical questions to the formulas they are about, which the
+// annotator is given. wag/data/annotation/questions.json is its output, and
+// a test keeps the two equal.
+func runQuestions(repo string) int {
+	repo, _, err := catalogueDirs(repo, "")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	src, err := catalogue.Load(repo)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	b, err := src.QuestionMap()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	os.Stdout.Write(b)
+	return 0
+}
+
 func runCatalogueShow(repo, id string) int {
 	repo, _, err := catalogueDirs(repo, "")
 	if err != nil {

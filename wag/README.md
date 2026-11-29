@@ -82,6 +82,7 @@ go run ./cmd/wag-cli --kialo-check <visualizer>/data   # import every captured K
 go run ./cmd/wag-cli --catalogue-gen                   # (re)generate the scheme catalogue's skeleton, keeping what was written, and the game's files from it
 go run ./cmd/wag-cli --catalogue-check [--book FILE]   # check the catalogue; exit 1 on an error
 go run ./cmd/wag-cli --catalogue-show ID               # a walton.yml scheme's formulas with their English readings
+go run ./cmd/wag-cli --questions > data/annotation/questions.json  # remake the annotator's map of questions to formulas (D112)
 go run ./cmd/wag-cli --modes                           # list the game modes
 go run ./cmd/wag-cli --mode debate --p2 human          # debate a claim against a friend
 go run ./cmd/wag-cli --mode cq --p1 greedy --p2 random # critical-question duel

@@ -339,6 +339,15 @@ func load(fsys fs.FS, dir, source string) (*Dataset, error) {
 	add("schemes.json", data.SchemesJSON)
 	add("critical_questions.json", data.CQsJSON)
 	add("edges.json", data.EdgesJSON)
+	// The map of each scheme's critical questions to the formulas they are
+	// about, and the scheme families, which the guidelines' §1 lists (D112,
+	// since 2026-11-29: they promised a compendium the prompt did not hold).
+	qm, err := fs.ReadFile(data.Annotation, "annotation/questions.json")
+	if err != nil {
+		return nil, err
+	}
+	add("questions.json", qm)
+	add("families.json", data.FamiliesJSON)
 	if err := d.checkCase(); err != nil {
 		return nil, fmt.Errorf("the case record: %v", err)
 	}

@@ -26,6 +26,12 @@ var CQsJSON []byte
 //go:embed nascq/edges.json
 var EdgesJSON []byte
 
+// FamiliesJSON holds the scheme families (schemes/families.json), which the
+// annotator is given beside the questions' map (D112).
+//
+//go:embed schemes/families.json
+var FamiliesJSON []byte
+
 // ContextsJSON holds the context presets (contexts.json): proof standard,
 // evidence and scheme weights for kinds of discussion.
 //

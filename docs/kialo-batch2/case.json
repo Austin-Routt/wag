@@ -15,6 +15,7 @@
   {"id": "tax_meat", "actor": "governments", "aliases": []},
   {"id": "tax_meat_and_fund_synthetic_meat_research", "actor": "governments", "aliases": []},
   {"id": "tax_only_highest_emitting_meats", "actor": "governments", "aliases": []},
+  {"id": "tax_meat_by_environmental_impact", "actor": "governments", "aliases": []},
   {"id": "tax_meat_with_import_safeguards", "actor": "governments", "aliases": []},
   {"id": "tax_meat_outside_poor_countries", "actor": "governments", "aliases": []},
   {"id": "tax_meat_with_accompanying_measures", "actor": "governments", "aliases": []},
@@ -23,5 +24,5 @@
   {"id": "abolish_meat_subsidies", "actor": "governments", "aliases": []},
   {"id": "raise_import_standards", "actor": "governments", "aliases": []}
  ],
- "status": "Drafted by Claude Code on 2026-11-24 from the thesis, the lexicon and the gold: the actions the discussion deliberates or proposes, each the governments'. What people would do in response (switching to other protein, buying iron supplements) is a consequence, a state, not a declared action. Not verified by a person (D045)."
+ "status": "Drafted by Claude Code on 2026-11-24 from the thesis, the lexicon and the gold: the actions the discussion deliberates or proposes, each the governments'. What people would do in response (switching to other protein, buying iron supplements) is a consequence, a state, not a declared action. Not verified by a person (D045). Completed on 2026-11-29 (D119): the tax graded by environmental impact that 13292.46 proposes, which the record lacked."
 }

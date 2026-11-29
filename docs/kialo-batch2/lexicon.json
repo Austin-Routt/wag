@@ -2,6 +2,7 @@
  "tax_meat": "governments put a tax on meat",
  "tax_meat_and_fund_synthetic_meat_research": "governments tax meat and use some of the revenue to encourage research into synthetic meats",
  "tax_only_highest_emitting_meats": "governments tax only the highest-emitting meats, such as beef, rather than all meat",
+ "tax_meat_by_environmental_impact": "governments tax meat at rates set by its environmental impact, so that beef is taxed above wild game",
  "tax_meat_with_import_safeguards": "governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier",
  "tax_meat_outside_poor_countries": "governments tax meat only outside third-world countries, or with exceptions",
  "tax_meat_with_accompanying_measures": "governments tax meat together with targeted accompanying measures against unhealthy underconsumption",

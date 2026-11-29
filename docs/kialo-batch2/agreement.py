@@ -577,6 +577,44 @@ def field_value(name, item, S):
     return fn(item, S) if name in ("target_instance", "target_instance_v2", "target_formula") else fn(item)
 
 
+# D115 (since 2026-11-29): a gold may list readings it accepts beside its own target
+# (target.accepted; docs/annotation-records.md §6, §11). A target that matches a reading on its claim,
+# part, instance and formula counts as matching the gold's own target, and its question is compared
+# with that reading's.
+READING_FIELDS = ("target_claim", "target_part", "target_instance", "target_formula")
+
+
+def accepted_readings(item):
+    """An item's accepted readings, each as the item with that reading for its target and the reading's
+    question for its own: a gold's (D115); an item without them has none, and so has an annotator's (an item
+    with no adjudication, as the Go measure tells them apart): an annotator gives one target, and cannot earn
+    agreement by listing more."""
+    if "adjudication" not in item:
+        return []
+    t = item.get("target")
+    acc = t.get("accepted") if isinstance(t, dict) else None
+    out = []
+    for r in acc if isinstance(acc, list) else []:
+        if not isinstance(r, dict):
+            continue
+        v = dict(item)
+        v["target"] = {k: x for k, x in t.items() if k != "accepted"}
+        v["target"]["actual"] = {k: r.get(k) for k in ("claim", "instance", "part", "formula")}
+        if isinstance(item.get("role"), dict):
+            v["role"] = dict(item["role"], cq=r.get("cq"))
+        out.append(v)
+    return out
+
+
+def reading_for(item, S, other, T):
+    """The item as compared with other: the first accepted reading that other's target matches on every
+    target field (read in each one's own file), else the item itself."""
+    for v in accepted_readings(item):
+        if all(field_value(f, v, S) == field_value(f, other, T) != UNRESOLVED for f in READING_FIELDS):
+            return v
+    return item
+
+
 def read(path):
     """A JSON file read as Go reads it (case AN2): refused with one line, no traceback, where Go refuses it."""
     try:
@@ -627,8 +665,11 @@ def main():
     value = field_value
     report = {"items": len(ids), "fields": {}, "disagreements": collections.defaultdict(list)}
     report["coverage"] = {"assigned":len(assigned), "basis":"provided_assignment" if args.assigned else "observed_union", "annotated_A":sum(k in A for k in assigned), "annotated_B":sum(k in B for k in assigned), "both":len(ids), "neither":sum(k not in A and k not in B for k in assigned)}
+    # An accepted reading of a gold (D115) is compared in its place where the other side matches it.
+    EA = {k: reading_for(A[k], A, B[k], B) for k in ids}
+    EB = {k: reading_for(B[k], B, A[k], A) for k in ids}
     for name in fields:
-        every = [(value(name, A[k], A), value(name, B[k], B)) for k in ids]
+        every = [(value(name, EA[k], A), value(name, EB[k], B)) for k in ids]
         # An unresolved value is neither agreement nor disagreement: left out,
         # and counted (docs/annotation-records.md §11).
         keep = [(k, a, b) for k, (a, b) in zip(ids, every) if UNRESOLVED not in (a, b)]

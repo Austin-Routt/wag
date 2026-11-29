@@ -4,8 +4,8 @@
  "case": "kialo-13292",
  "inputs": {
   "items.json": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
-  "lexicon.json": "e4e563a89277c02b1ba49169ccf829d73c94914e948d076e5931f50d382ff688",
-  "case.json": "5857394dbd7d4f058dfa059567888fa950d51c4be9cdcd3294f8a08e8f35df80",
+  "lexicon.json": "6fb4f03112e9553b9bf60b169fd98e30b178ad2b7008956435611da455c6ee7c",
+  "case.json": "bfbc34fdf352e75366ed3650f9169fec3b726edd0e061f2e31c4ffb205e552e0",
   "walton.yml": "6960f9b80957ccc38b04d3a392fd46b5afaa533af1f1d64abfd8b7d1fdbb9367",
   "id-migrations.json": "a0c5bb7afa7cace779ed58fdcccc5a3e416987627f73bc270d40aa0ce3314995",
   "links.json": "bd7476bc9347caacacb48368b328c04c04612bb44cc804825418ef40817c04f7",
@@ -84,6 +84,11 @@
      "item_rev": "590cc968dfd8b899f85ea00d758b2f250ee41befe4e5b1a979af7966ec5d3daf"
     }
    ]
+  },
+  {
+   "date": "2026-11-29",
+   "by": "the owner's decisions of 29 November, D115 and D123 (recode_gaps_1129.py)",
+   "what": "13292.1#2's efficacy premise supplied, its added step disclosed (exchange 3, 'Kind 4'; D123); 13292.141 accepts the second reading its note named (target.accepted; D115). No formula, scheme, role or target changes. The case record and the lexicon list the graded tax 13292.46 proposes (D119); validate.py pins them."
   }
  ],
  "items": [
@@ -159,9 +164,8 @@
        "role": "premise",
        "formula": "would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption)",
        "en": "Performing 'governments put a tax on meat' in 'meat production and consumption are bad for the environment' would bring about 'less meat is demanded and consumed (and so less is produced)'.",
-       "status": "inferred",
-       "note": "stated by 13292.14 (the tax raises the price of meat, and a higher price lowers consumption) against 13292.13's denial; 13292.61 backs it from the tobacco tax",
-       "cite": "13292.14"
+       "status": "supplied",
+       "note": "supplied, its step disclosed (exchange 3's objection 'Kind 4'; D123): 13292.14 states that the tax raises the price of meat and that a higher price lowers consumption, against 13292.13's denial; the lexicon's reduced_meat_consumption also says that less meat is then produced, which no claim of the discussion states. 13292.61 backs the premise from the tobacco tax."
       },
       {
        "role": "premise",
@@ -278,7 +282,7 @@
     }
    ],
    "notes": {
-    "text": "Thesis. A is bound to tax_meat in every instance below, so that pros and cons meet on one issue (guidelines §3). should_be_performed/1 has no agent argument, so the agent (governments) is part of the action. 13292.1#2 is the environmental argument for the tax as the discussion gives it (D096, since 2026-11-27; docs/annotation-records.md §13): no claim states it as a whole, so it is recorded here, marked by the discussion, not as the thesis's own argument. 13292.108 states its circumstances (a fragment that backs them), 13292.14 its efficacy premise; 13292.5, .147 and .174 answer it at its conclusion, 13292.13 and .6 at its premises, 13292.104 and .127 at its exceptions. Its challenge records are here.",
+    "text": "Thesis. A is bound to tax_meat in every instance below, so that pros and cons meet on one issue (guidelines §3). should_be_performed/1 has no agent argument, so the agent (governments) is part of the action. 13292.1#2 is the environmental argument for the tax as the discussion gives it (D096, since 2026-11-27; docs/annotation-records.md §13): no claim states it as a whole, so it is recorded here, marked by the discussion, not as the thesis's own argument. 13292.108 states its circumstances (a fragment that backs them); its efficacy premise is supplied, with the step from less consumption to less production disclosed (exchange 3, 'Kind 4'; D123), 13292.14 stating the tax's effect on consumption; 13292.5, .147 and .174 answer it at its conclusion, 13292.13 and .6 at its premises, 13292.104 and .127 at its exceptions. Its challenge records are here.",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -308,6 +312,15 @@
        "instances.scheme"
       ],
       "what": "13292.1#2's alternatives are written for the discussion's argument; they were copied from 13292.108's record (the independent review of D096's application, W5)"
+     },
+     {
+      "date": "2026-11-29",
+      "by": "the owner's decisions of 29 November, D115 and D123 (recode_gaps_1129.py)",
+      "fields": [
+       "instances",
+       "notes"
+      ],
+      "what": "13292.1#2's efficacy premise is supplied, not inferred from 13292.14, with the added step (less production) disclosed in its note: the reviewer's correction of exchange 3 ('Kind 4'), adopted as given (D123)"
      }
     ]
    }
@@ -6295,7 +6308,17 @@
      "instance": "13292.2#2",
      "part": "premise",
      "formula": "causes(meat_production,significant_ghg_emissions)"
-    }
+    },
+    "accepted": [
+     {
+      "claim": "13292.2",
+      "instance": "13292.2#1",
+      "part": "premise",
+      "formula": "instance(meat_production,significant_ghg_source)",
+      "cq": "14 CQ1",
+      "why": "evidence that meat production is a significant source of greenhouse gases (13292.2's classification premise), through its energy use: a reading the claim supports as well as the mechanism of the causal step (D115)"
+     }
+    ]
    },
    "evidence": {
     "status": "assertion",
@@ -6328,7 +6351,7 @@
     }
    ],
    "notes": {
-    "text": "Backs 13292.2's claim that meat production releases significant greenhouse gas emissions, through its energy use: producing meat takes far more energy than growing the same nutrients from plants. Its argument is a causal step whose cause is an actual state (cause_to_effect: the energy-intensive production causes significant emissions); the link from energy use to emissions is supplied, and the comparison cites nothing. It offers a mechanism for the causal premise of 13292.2's own step, causes(meat_production,significant_ghg_emissions) (13292.2#2), which the book's 28 CQ1 asks about (how strong the causal generalization is; the game asks no question there): cq_answer with polarity for (§5 item 3), as 13292.2's own record of the question has it. It could also be read as evidence for 13292.2's classification premise instance(meat_production,significant_ghg_source) (14 CQ1). The comparison with plant sources also implies that they are more efficient (not coded).",
+    "text": "Backs 13292.2's claim that meat production releases significant greenhouse gas emissions, through its energy use: producing meat takes far more energy than growing the same nutrients from plants. Its argument is a causal step whose cause is an actual state (cause_to_effect: the energy-intensive production causes significant emissions); the link from energy use to emissions is supplied, and the comparison cites nothing. It offers a mechanism for the causal premise of 13292.2's own step, causes(meat_production,significant_ghg_emissions) (13292.2#2), which the book's 28 CQ1 asks about (how strong the causal generalization is; the game asks no question there): cq_answer with polarity for (§5 item 3), as 13292.2's own record of the question has it. It can also be read as evidence for 13292.2's classification premise instance(meat_production,significant_ghg_source) (14 CQ1), a reading as reasonable as this one, which the gold accepts (target.accepted; D115, since 2026-11-29): the pilot's two runs of phase 1 each weighed both readings, and one chose this one. The comparison with plant sources also implies that they are more efficient (not coded).",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -6357,6 +6380,15 @@
        "instances.premises"
       ],
       "what": "13292.141#1's exception names its effect: interference(meat_production_energy_intensive,significant_ghg_emissions) (D071, D097); the challenge at 28 CQ3 of 13292.141#1 names interference(meat_production_energy_intensive,significant_ghg_emissions)"
+     },
+     {
+      "date": "2026-11-29",
+      "by": "the owner's decisions of 29 November, D115 and D123 (recode_gaps_1129.py)",
+      "fields": [
+       "target",
+       "notes"
+      ],
+      "what": "its target lists the second reading its note named, 13292.2#1's classification premise (14 CQ1), as accepted (D115)"
      }
     ]
    }
