@@ -14,7 +14,7 @@
   "nascq/critical_questions.json": "29168977843f2efcb2ff8c243b72547feda814eb68e359a6073a44bb3386d160",
   "nascq/edges.json": "96117e79baf130f53eb24b97d253a40665d28ca3038ed1bbe89ec020dd7f6b47"
  },
- "status": "Development material (D086): made by language models (the batch's adjudication, and the developer's drafts of the first gold, round by round: docs/d086-first-gold.md); no item is verified by a person yet.",
+ "status": "The first gold, in part (D086): 1 of its 50 items are verified by the owner (each such item's `verified`), and each is gold while it is the revision verified (R17). The others are development material, made by language models.",
  "history": [
   {
    "date": "2026-11-24",
@@ -65,6 +65,25 @@
    "date": "2026-11-28",
    "by": "the independent reviews of 28 November (D098 and R21; the D096 fixes and draft 3, part 4) (recode_reviews_1128.py)",
    "what": "Text only, from the independent reviews of 28 November: 13292.104's likelihood note and its possible_bring_about record's type; 13292.45's note leaves its action's coding to its round (OC6-f) and 13292.194's says it is at the same place; 13292.61#1's two nested premises in walton.yml's English; 13292.204's and 13292.202's notes cite D098; the candidate pattern of 13292.25, .33, .182 and .198 is substitution by those affected."
+  },
+  {
+   "date": "2026-11-29",
+   "by": "the owner's verification (verify_gold.py; D086)",
+   "what": "Verified by the owner: 13292.218 (the verdict of 2026-11-29). The owner's verdicts recorded, on items not verified: 13292.29 (Unsure).",
+   "verification_verdicts": [
+    {
+     "item": "13292.218",
+     "choice": "gold",
+     "at": "2026-11-29T15:19:26.9799935Z",
+     "item_rev": "487c1581121132c66ff77ae1361d6d7e83afe14da75876b821f30cd7494588ef"
+    },
+    {
+     "item": "13292.29",
+     "choice": "unsure",
+     "at": "2026-11-29T15:39:01.9267392Z",
+     "item_rev": "590cc968dfd8b899f85ea00d758b2f250ee41befe4e5b1a979af7966ec5d3daf"
+    }
+   ]
   }
  ],
  "items": [
@@ -3744,6 +3763,12 @@
       "what": "D086 exchange 1, the reviewer's objection partly accepted, with its reconciliation's scope: A's reason says that the action is named ('it') but not represented in the fragment, which is not the same as unstated; the circumstances current_circumstances(meat_price_below_real_costs) are inferred from 13292.11, which states them (R19), this claim elaborating them; the stated link would_be_realized(meat_price_reflects_real_costs,higher_meat_price) stays explicit, its note saying how this claim's price with the externalities in it is projected to 13292.118's higher_meat_price and that the link holds of the price rise that internalizes those externalities, not of any higher price. Role and target unchanged. Notes rewritten."
      }
     ]
+   },
+   "verified": {
+    "by": "owner",
+    "date": "2026-11-29",
+    "item_rev": "487c1581121132c66ff77ae1361d6d7e83afe14da75876b821f30cd7494588ef",
+    "text_sha256": "d570fe69cc4ec95d86378af55d6dd758b44276d3ff9c638509c80ce3c4cde8d9"
    }
   },
   {

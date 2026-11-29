@@ -1,0 +1,38 @@
+[
+ {
+  "item": "13292.218",
+  "choice": "gold",
+  "note": "Accepted as a contextual fragment supporting the parent’s goal-realization premise. The claim asserts that the proposed tax would price in the named externalities. Its mapping to the parent’s higher-price state is restricted to that claimed price adjustment. The action is mentioned but not represented in this fragment’s formulas.",
+  "at": "2026-11-29T15:19:26.9799935Z",
+  "inputs_sha256": {
+   "case.json": "5857394dbd7d4f058dfa059567888fa950d51c4be9cdcd3294f8a08e8f35df80",
+   "critical_questions.json": "29168977843f2efcb2ff8c243b72547feda814eb68e359a6073a44bb3386d160",
+   "edges.json": "96117e79baf130f53eb24b97d253a40665d28ca3038ed1bbe89ec020dd7f6b47",
+   "gold.json": "aeef6b407ce33139998100fa4d913610f8ac58cd9f8584c1554cb409e9ee2f24",
+   "guidelines.md": "e466faecf33041a1553d918789b65415a5db6e68a9a267fbff43a8a18378ae53",
+   "items.json": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
+   "lexicon.json": "e4e563a89277c02b1ba49169ccf829d73c94914e948d076e5931f50d382ff688",
+   "schemes.json": "7e4dd0b560fbbf8cc416dbe0644e64cee8d48fd271577a3fb14405bc6979c4f8",
+   "walton.yml": "6960f9b80957ccc38b04d3a392fd46b5afaa533af1f1d64abfd8b7d1fdbb9367"
+  },
+  "assessment_build": "unknown go1.25.5"
+ },
+ {
+  "item": "13292.29",
+  "choice": "unsure",
+  "note": "The liberty-rule interpretation and re-parenting to the health argument are reasonable. Please qualify the claim that externality arguments are left untouched: the source does not state that limitation. Distinguish personal choice from purely self-regarding conduct, explain the conditional paraphrase behind explicit fit, and make clear that the step from state noninterference to rejecting the meat tax is an additional implicit bridge.",
+  "at": "2026-11-29T15:39:01.9267392Z",
+  "inputs_sha256": {
+   "case.json": "5857394dbd7d4f058dfa059567888fa950d51c4be9cdcd3294f8a08e8f35df80",
+   "critical_questions.json": "29168977843f2efcb2ff8c243b72547feda814eb68e359a6073a44bb3386d160",
+   "edges.json": "96117e79baf130f53eb24b97d253a40665d28ca3038ed1bbe89ec020dd7f6b47",
+   "gold.json": "aeef6b407ce33139998100fa4d913610f8ac58cd9f8584c1554cb409e9ee2f24",
+   "guidelines.md": "e466faecf33041a1553d918789b65415a5db6e68a9a267fbff43a8a18378ae53",
+   "items.json": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
+   "lexicon.json": "e4e563a89277c02b1ba49169ccf829d73c94914e948d076e5931f50d382ff688",
+   "schemes.json": "7e4dd0b560fbbf8cc416dbe0644e64cee8d48fd271577a3fb14405bc6979c4f8",
+   "walton.yml": "6960f9b80957ccc38b04d3a392fd46b5afaa533af1f1d64abfd8b7d1fdbb9367"
+  },
+  "assessment_build": "unknown go1.25.5"
+ }
+]
