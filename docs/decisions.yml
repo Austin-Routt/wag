@@ -3332,10 +3332,15 @@ decisions:
     decision: >-
       Two runs of the fixed prompt (D111-D119; no examples) on the 50 claims, at
       about $13, measure the noise floor: per field, the number of frozen claims
-      on which they differ. The frozen list becomes phase 1's 23 claims and the
-      thesis, 24. A later change, run once, is refused if, in any field, its
-      losses on the claims both calibration runs have right, counted by root
-      cause, exceed the larger of 1 and that field's floor; no run is repeated
+      on which they differ. The frozen list is made by the freeze's registered
+      rule (claims agreed by the reviewer and the developer): 22 claims, phase
+      1's 23 less 13292.141, which changed after its review (D115); 13292.141
+      and 13292.1, agreed by the owner's choice, are scored apart and join the
+      list only by a later registration, once the owner has verified them. A
+      later change, run once, is refused if, in any field, its losses on the
+      claims both calibration runs have right, counted by root cause (target
+      losses on replies to one claim whose own reconstruction changed count
+      once), exceed the larger of 1 and that field's floor; no run is repeated
       to pass. The rule is registered before the runs. Runs spread
       (Bezou-Vrakatseli et al. 2024, p. 3633; Ruiz-Dolz et al. 2025, p. 7429),
       and the papers' fixed temperature (Bezou-Vrakatseli et al. 2025, p.

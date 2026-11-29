@@ -162,7 +162,8 @@ func TestProfileFromCase(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p, err := ProfileFromCase(b); err != nil || p.Agent != "governments" || len(p.Actions) != 10 {
+	// Eleven actions since D119 (2026-11-29) added the graded tax 13292.46 proposes.
+	if p, err := ProfileFromCase(b); err != nil || p.Agent != "governments" || len(p.Actions) != 11 {
 		t.Errorf("the batch-2 case record: %v %+v", err, p)
 	}
 }

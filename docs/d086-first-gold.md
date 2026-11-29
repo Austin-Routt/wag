@@ -1358,5 +1358,6 @@ of any item:
 
 Both are agreed by the owner's choice at their new revisions (`d086-rounds.json`, an exchange marked `owner`),
 as §4 provides for an item with the owner, and are verified like any other item: the owner's verification in
-the dashboard is still to come. 13292.1 is agreed, so it joins the pilot's frozen list (version 2, 24 claims;
-D121).
+the dashboard is still to come. Neither is in the pilot's frozen list (version 2, D121): its rule takes claims
+agreed by the reviewer and the developer, so it holds 22 claims, phase 1's 23 less 13292.141. Both are scored apart,
+and join the list only by a later registration, once the owner has verified them.
