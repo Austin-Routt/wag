@@ -126,7 +126,7 @@
    "why": "a control: the three codings agree on every core field",
    "fields": [],
    "draft": 3,
-   "review": "not reviewed",
+   "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
    "agreed_date": null,
@@ -139,6 +139,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "objection",
+     "developer": "both readings to the owner (D086 §4): DECISIONS.md §2",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -173,10 +181,10 @@
     "scheme"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "ecd7b3170095f07145b877356b210d719d6577c8d908950fa088bce979434cfd",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "joined": 1,
    "joined_why": "its challenge record at the modal premise named 13292.12, which backs its causal step 13292.9#2 now",
@@ -188,6 +196,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -196,10 +212,10 @@
    "why": "a fragment the identity contract left open for the draft",
    "fields": [],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "8863f8631aac6417d98a435f97cc4442cdf56e65f5c93c6db64be6f446abcb38",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -209,6 +225,14 @@
      "reviewer": "objection",
      "developer": "agreed in direction; a rule for the owner first (question 1)",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -244,10 +268,10 @@
     "target_part"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "06f6d3f089c18b5d11f013c5831ffa617348abeca906c632f50cf51a9457661d",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -265,6 +289,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-x2-2026-11-27/REVIEW.md; verify/chatgpt-rule-2026-11-27/REVIEW.md (the second review)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -277,7 +309,7 @@
     "target_formula"
    ],
    "draft": 3,
-   "review": "not reviewed",
+   "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
    "agreed_date": null,
@@ -290,6 +322,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "objection",
+     "developer": "both readings to the owner (D086 §4): DECISIONS.md §2",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -298,10 +338,10 @@
    "why": "the three codings agree on every core field",
    "fields": [],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "6af202557ef3bc25541b4a158dc860ce2c5616ddfa4d13a257b19e1c90b26f30",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "joined": 1,
    "joined_why": "its challenge record at the consequence premise named 13292.182 and .198, which answer its causal step 13292.180#2 now",
@@ -313,6 +353,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -321,10 +369,10 @@
    "why": "a control: the three codings agree on every core field",
    "fields": [],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "f70929befbcae454130bc485ebce880c8c8a64e99dcdffb99d93b4dff17134b6",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -334,6 +382,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -351,10 +407,10 @@
     "target_part"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "bb61977b13698cfd919e6fa49a920a6cbd6934f5e5c8b4cfccfae7cfbc0afce6",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -372,6 +428,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-x2-2026-11-27/REVIEW.md; verify/chatgpt-rule-2026-11-27/REVIEW.md (the second review)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -426,10 +490,10 @@
     "target_part"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "604682e6818bab7d38033c38f503ea32e7d9603b0e7fa696dcaf5b1df0b4b239",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -439,6 +503,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -453,10 +525,10 @@
     "target_formula"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "2d5fed04fadfddc453dc993e27c6f38d212b1ebeaa4ee3086275296d5174c285",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -474,6 +546,14 @@
      "reviewer": "objection",
      "developer": "accepted: 13292.104#2 is positive_consequences (draft 3)",
      "record": "wag-workspace verify/chatgpt-d086-x2-2026-11-27/REVIEW.md; verify/chatgpt-rule-2026-11-27/REVIEW.md (the second review)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -528,10 +608,10 @@
     "target_formula"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "df55fc2ebd388d621d5cf47028ff39abdb52ca686a44b7486de6cc6821c82a2a",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -549,6 +629,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-x2-2026-11-27/REVIEW.md; verify/chatgpt-rule-2026-11-27/REVIEW.md (the second review)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -633,10 +721,10 @@
     "scheme"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "63756823e4ab70227b8174a1b3ec37d450e30a54d34202c5668398f273f0ee2a",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "joined": 1,
    "joined_why": "its challenge record at the classification premise named 13292.141, which backs its causal step 13292.2#2 now",
@@ -648,6 +736,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -658,10 +754,10 @@
     "target_formula"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "11e809c2817afdaaba705870ca8466e99419ba3b70d45e706851ead527da471b",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -679,6 +775,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-x2-2026-11-27/REVIEW.md; verify/chatgpt-rule-2026-11-27/REVIEW.md (the second review)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -694,10 +798,10 @@
     "target_instance"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "01e859911e11752babd950e4d43088f5caa37dc5121b1de686d7643da81f0e8b",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -715,6 +819,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-x2-2026-11-27/REVIEW.md; verify/chatgpt-rule-2026-11-27/REVIEW.md (the second review)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -741,10 +853,10 @@
     "scheme"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "a5b214887846b0197491c569fbf23f04f4b14efc023bea560544f4eb14cde70d",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -762,6 +874,14 @@
      "reviewer": "objection",
      "developer": "accepted: its relation is unresolved, by the owner's rule D102 (draft 3)",
      "record": "wag-workspace verify/chatgpt-d086-x2-2026-11-27/REVIEW.md; verify/chatgpt-rule-2026-11-27/REVIEW.md (the second review)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -800,7 +920,7 @@
     "target_part"
    ],
    "draft": 3,
-   "review": "not reviewed",
+   "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
    "agreed_date": null,
@@ -821,6 +941,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-x2-2026-11-27/REVIEW.md; verify/chatgpt-rule-2026-11-27/REVIEW.md (the second review)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "objection",
+     "developer": "both readings to the owner (D086 §4): DECISIONS.md §2",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -865,10 +993,10 @@
     "target_formula"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "ff16bc517e29bf65b0f5808126eb28d216519332ab5e369fabbed8da046f2bfb",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -878,6 +1006,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -891,10 +1027,10 @@
     "target_part"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "856e38a33cfa529bd9f03bc5d01124ddd647b71ab86d711ef30242c198850c2a",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -904,6 +1040,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -917,7 +1061,7 @@
     "target_part"
    ],
    "draft": 3,
-   "review": "not reviewed",
+   "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
    "agreed_date": null,
@@ -930,6 +1074,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "objection",
+     "developer": "both readings to the owner (D086 §4): DECISIONS.md §2",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -955,10 +1107,10 @@
     "target_formula"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "4f72fe0c2b747a029fc7bee5925386a53afd360bd157afafc744c70e4fdcf042",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -976,6 +1128,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-x2-2026-11-27/REVIEW.md; verify/chatgpt-rule-2026-11-27/REVIEW.md (the second review)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -989,7 +1149,7 @@
     "target_part"
    ],
    "draft": 3,
-   "review": "not reviewed",
+   "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
    "agreed_date": null,
@@ -1002,6 +1162,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "objection",
+     "developer": "both readings to the owner (D086 §4): DECISIONS.md §2",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -1015,10 +1183,10 @@
     "target_part"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "e3e86d96d59568684028a4bd3d233040e9db045957bf36a43ff6963a953f7078",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -1028,6 +1196,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -1040,10 +1216,10 @@
     "target_formula"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "7d8147a1ccb58ace523cdd70c4323ae1c21659c9e0591406e6e355dd237ea916",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -1061,6 +1237,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-x2-2026-11-27/REVIEW.md; verify/chatgpt-rule-2026-11-27/REVIEW.md (the second review)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -1102,10 +1286,10 @@
     "target_instance"
    ],
    "draft": 1,
-   "review": "agreed",
-   "agreed_rev": "ab902ea30a0ea1ce627643fbc0b86a5d21abb5f6bfdfa314019695e8c9d415dc",
-   "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-11-27",
+   "review": "to the owner",
+   "agreed_rev": null,
+   "agreed_by": null,
+   "agreed_date": null,
    "objections": [],
    "exchanges": [
     {
@@ -1115,6 +1299,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 1,
+     "reviewer": "objection (reopened)",
+     "developer": "to the owner: Q0 (a), adopted 2026-11-29 under the owner's standing instruction",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md; verify/preflight-review-2026-11-29/CHECK.md (the decisions)"
     }
    ]
   },
@@ -1179,10 +1371,10 @@
     "target_part"
    ],
    "draft": 3,
-   "review": "not reviewed",
-   "agreed_rev": null,
-   "agreed_by": null,
-   "agreed_date": null,
+   "review": "agreed",
+   "agreed_rev": "7f51b814330a2a546ed3d597cc884f1d87801f4b9f729b90657ccd44768f3db8",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -1192,6 +1384,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "agreed",
+     "developer": "agreed",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   },
@@ -1216,7 +1416,7 @@
     "target_formula"
    ],
    "draft": 3,
-   "review": "not reviewed",
+   "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
    "agreed_date": null,
@@ -1237,6 +1437,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-x2-2026-11-27/REVIEW.md; verify/chatgpt-rule-2026-11-27/REVIEW.md (the second review)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-11-28",
+     "draft": 3,
+     "reviewer": "objection",
+     "developer": "both readings to the owner (D086 §4): DECISIONS.md §2",
+     "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
    ]
   }
