@@ -376,7 +376,7 @@ function annCard(name, a, problems, diff, cmp) {
     </table>
     ${prem ? `<div class="small">Premises<ul class="small">${prem}</ul></div>` : ''}
     ${p.conclusion ? `<div class="small">Conclusion <span class="mono">${esc(p.conclusion.formula)}</span></div>` : ''}
-    ${(problems || []).length ? `<div class="small warn">${problems.map(esc).join('<br>')}</div>` : '<div class="small muted">The check finds nothing wrong.</div>'}
+    ${problems === undefined ? '<div class="small muted">No automated validation result is shown for this annotation.</div>' : (problems || []).length ? `<div class="small warn">${problems.map(esc).join('<br>')}</div>` : '<div class="small muted">No record-check problems found. Source interpretation still needs human review.</div>'}
     ${a.notes && a.notes.text ? `<div class="small muted">Note: ${esc(a.notes.text)}</div>` : ''}
   </div>`;
 }
@@ -411,7 +411,7 @@ function itemPane() {
     <div class="anncards">${cards || '<p class="small muted">Not annotated yet.</p>'}</div>${fails}
     <label class="inline small"><input type="checkbox" id="reveal" ${WB.reveal ? 'checked' : ''}> Show the reviewer${v.gold ? ' and the gold' : ''} (leave it off to judge first)</label>
     ${review}
-    ${v.gold && WB.reveal ? `<div class="anncards">${annCard('Gold (adjudicated)', v.gold, [], v.disagree || [], v.gold_compared)}</div>
+    ${v.gold && WB.reveal ? `<div class="anncards">${annCard('Gold (adjudicated)', v.gold, undefined, v.disagree || [], v.gold_compared)}</div>
     <details class="wholeitem small" open><summary>The whole item: what <i>The gold is right</i> verifies</summary>${wholeItem(v.gold)}</details>` : ''}
     <div class="verdict"><h4>Your verdict</h4>
       <div class="seg">${opts.map(([k, l]) => `<button data-choice="${esc(k)}" class="${choice === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
