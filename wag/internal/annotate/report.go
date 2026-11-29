@@ -6,23 +6,25 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 )
 
 // AnnotatorReport is one annotator's results.
 type AnnotatorReport struct {
-	Name                   string         `json:"name"`
-	Model                  string         `json:"model"`         // requested model, retained for compatibility
-	ServedModels           map[string]int `json:"served_models"` // response counts by provider-reported model, including format retries
-	UnknownServedResponses int            `json:"unknown_served_responses"`
-	Provider               string         `json:"provider"`
-	Annotated              int            `json:"annotated"`
-	Failed                 int            `json:"failed"`
-	Valid                  int            `json:"valid"`    // annotations the check finds nothing wrong with
-	Problems               int            `json:"problems"` // problems found, in all
-	Schemes                map[string]int `json:"schemes"`  // primary schemes chosen
-	VsGold                 *Pair          `json:"vs_gold,omitempty"`
+	Name                   string              `json:"name"`
+	Model                  string              `json:"model"`         // requested model, retained for compatibility
+	ServedModels           map[string]int      `json:"served_models"` // response counts by provider-reported model, including format retries
+	UnknownServedResponses int                 `json:"unknown_served_responses"`
+	Provider               string              `json:"provider"`
+	Annotated              int                 `json:"annotated"`
+	Failed                 int                 `json:"failed"`
+	Valid                  int                 `json:"valid"`                     // annotations the check finds nothing wrong with
+	Problems               int                 `json:"problems"`                  // problems found, in all
+	ProblemDetails         map[string][]string `json:"problem_details,omitempty"` // claim ID -> checker diagnostics; these are not semantic verdicts
+	Schemes                map[string]int      `json:"schemes"`                   // primary schemes chosen
+	VsGold                 *Pair               `json:"vs_gold,omitempty"`
 }
 
 // ReviewerReport is the reviewer's results.
@@ -97,13 +99,19 @@ func (r *Run) Report() (*Report, error) {
 		ar := AnnotatorReport{Name: p.Name, Model: p.Model, Provider: p.Provider, ServedModels: served[p.Name], UnknownServedResponses: unknown[p.Name], Schemes: map[string]int{}}
 		anns := only(r.anns[p.Name])
 		ar.Annotated, ar.Failed = len(anns), len(r.failures[p.Name])
-		for _, a := range anns {
+		for id, a := range anns {
 			ar.Schemes[FieldOf(a, "scheme")]++
 			if r.coll != nil {
-				if n := len(r.check(p.Name, a)); n == 0 {
+				problems := r.check(p.Name, a)
+				if n := len(problems); n == 0 {
 					ar.Valid++
 				} else {
 					ar.Problems += n
+					if ar.ProblemDetails == nil {
+						ar.ProblemDetails = map[string][]string{}
+					}
+					sort.Strings(problems)
+					ar.ProblemDetails[id] = problems
 				}
 			}
 		}

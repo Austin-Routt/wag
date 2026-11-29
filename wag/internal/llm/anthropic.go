@@ -16,8 +16,8 @@ import (
 // refusal's category (server-side fallback), instead of failing; the
 // response's model says which served it. The system prompt is marked for
 // Anthropic's prompt cache, so that a call within five minutes of the last
-// one reads it at a twentieth of the input rate instead of paying for it
-// again (an annotation run sends the same guidelines and scheme collection
+// one reads it at the model-specific cache-read rate instead of the full
+// input rate (an annotation run sends the same guidelines and scheme collection
 // with every claim).
 type Anthropic struct {
 	client anthropic.Client
