@@ -3,8 +3,9 @@ written before the tests ran (V17-V32 at 8c64ee9; V33 added with the code, V34 w
 3cabca9, after the independent review of draft 2; V43-V46 at a3b9141, after the planted defects; V47-V49
 at cdfd2de, after ChatGPT's review of exchange 2; V50-V51 at 8e900ec, after the independent review of
 step 1), and three more (V3 through the history, the rounds file it reads, and the repository's own).
-Each case works on temporary copies of the gold and of the rounds file; the claims' texts and the
-other inputs are the repository's.
+Each case works on temporary copies of the gold (the owner's verifications taken out: the cases were
+written for a gold no one had verified) and of the rounds file; the claims' texts and the other inputs
+are the repository's.
 
 usage: python3 -I test_verify_gold.py
 """
@@ -32,6 +33,11 @@ INPUTS = {
     'critical_questions.json': os.path.join(ROOT, 'wag', 'data', 'nascq', 'critical_questions.json'),
     'edges.json': os.path.join(ROOT, 'wag', 'data', 'nascq', 'edges.json'),
 }
+# The gold's status while no item is verified (written out here, not taken from the script, so that V6b
+# checks the script's words).
+UNVERIFIED = ('Development material (D086): made by language models (the batch\'s adjudication, and the '
+              'developer\'s drafts of the first gold, round by round: docs/d086-first-gold.md); no item is '
+              'verified by a person yet.')
 
 
 def read(path):
@@ -75,8 +81,16 @@ class VerifyGold(unittest.TestCase):
         self.gold = os.path.join(self.dir, 'gold.json')
         self.builtin = os.path.join(self.dir, 'builtin.json')
         self.rounds = os.path.join(self.dir, 'rounds.json')
-        shutil.copy(os.path.join(HERE, 'gold.json'), self.gold)
-        shutil.copy(os.path.join(HERE, 'gold.json'), self.builtin)
+        # The cases were written for a gold no one had verified. The temporary gold is the repository's
+        # with the owner's verifications taken out: each item's `verified`, the history entries that hold
+        # verdicts' receipts, and the status those wrote. So a verdict imported into the repository
+        # changes no case, and the repository's gold before its first import is copied unchanged.
+        g = load_json(os.path.join(HERE, 'gold.json'))
+        for it in g['items']:
+            it.pop('verified', None)
+        g['history'] = [h for h in g['history'] if 'verification_verdicts' not in h]
+        g['status'] = UNVERIFIED
+        self.write_gold(g)
         shutil.copy(os.path.join(HERE, 'd086-rounds.json'), self.rounds)
         self.bytes = read(self.gold)
         self.original = os.path.join(self.dir, 'original.json')
@@ -398,7 +412,8 @@ class VerifyGold(unittest.TestCase):
 
     def test_a_rounds_file_it_cannot_read(self):
         doc = load_json(self.rounds)
-        doc['claims']['13292.6'].update(draft=1, review='agreed')  # agreed, but no revision agreed on
+        # agreed, but no revision agreed on
+        doc['claims']['13292.6'].update(draft=1, review='agreed', agreed_rev=None, agreed_by=None, agreed_date=None)
         with open(self.rounds, 'wb') as fh:
             fh.write(dump(doc))
         r = self.run_script([verdict('13292.6', 'gold', self.bytes)])
