@@ -52,15 +52,20 @@ type PlayerView struct {
 	Resigned bool    `json:"resigned,omitempty"`
 }
 
-// QuestionView is an open question: Owner must answer it with a defence
-// (type "support", the same target and answers_cq_id).
+// QuestionView is an open question: Owner must answer it, with a defence that
+// names it (type "support", the same target_arg_id and answers_cq_id, and for
+// a question about a premise the same target_premise_id) or, for a question
+// about a premise, with any argument for that premise (target_stmt_id).
 type QuestionView struct {
 	Asker       string `json:"asker"`
 	Owner       string `json:"owner"`
 	TargetArgID string `json:"target_arg_id"`
 	CQID        string `json:"answers_cq_id"`
-	Question    string `json:"question"`
-	TurnsLeft   int    `json:"turns_left,omitempty"` // with answer_within: the owner's turns left to answer
+	// PremiseID is the premise asked about, "" for the inference: two
+	// questions about different premises of one argument are two questions.
+	PremiseID string `json:"target_premise_id,omitempty"`
+	Question  string `json:"question"`
+	TurnsLeft int    `json:"turns_left,omitempty"` // with answer_within: the owner's turns left to answer
 }
 
 // StatementView is a statement of an argument on the board.
@@ -147,7 +152,7 @@ func (gs *GameState) BuildView() *View {
 	for _, q := range gs.Questions {
 		if q.Open() {
 			qv := QuestionView{Asker: q.Asker, Owner: q.Owner, TargetArgID: q.TargetArgID, CQID: q.CQID,
-				Question: gs.QuestionText(q.CQID, q.TargetArgID)}
+				PremiseID: q.LocusStmtID, Question: gs.QuestionAbout(q.CQID, q.TargetArgID, q.LocusStmtID)}
 			if gs.Config.AnswerWithin > 0 {
 				qv.TurnsLeft = q.TurnsLeft
 			}

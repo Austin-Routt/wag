@@ -195,7 +195,9 @@ a rule of the dialogue, not a change of who proves an exception:
   argument's other premises, its exceptions and the other arguments stand.
 - **Who answers, and how.** The proponent of the argument asked about (its
   owner) must answer, and any player's answer closes the question: a defence
-  that names the question, or any argument for the premise asked about. The
+  that names the question (its argument, its question and, for a question
+  about a premise, that premise: two challenges of one argument's premises
+  are two questions), or any argument for the premise asked about. The
   answer outweighs the question's presumption, so the premise or the
   inference holds again until it is attacked; the answer can itself be
   questioned and attacked.

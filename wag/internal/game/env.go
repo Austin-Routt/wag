@@ -185,7 +185,7 @@ func RenderState(gs *GameState) string {
 			due = fmt.Sprintf("  (%s must answer within %d turn(s))", q.Owner, q.TurnsLeft)
 		}
 		fmt.Fprintf(&b, "    ? %s asks %s about %s: %s%s\n", q.Asker, q.Owner, q.TargetArgID,
-			gs.QuestionText(q.CQID, q.TargetArgID), due)
+			gs.QuestionAbout(q.CQID, q.TargetArgID, q.LocusStmtID), due)
 	}
 
 	// Arguments in the graph: every argument a player put forward (attacks
