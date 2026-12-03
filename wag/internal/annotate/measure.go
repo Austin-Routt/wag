@@ -709,13 +709,23 @@ func (c *Collection) CheckIn(a Annotation, d *Dataset, set map[string]Annotation
 				}
 			}
 		}
+		// A format-2 fragment that leaves variables unstated states some of
+		// its scheme's formulas, read as a set (validate.py: a formula it
+		// states twice is no error); every other instance states each once.
+		asSet := format == 2 && fit == "fragment" && len(unstated) > 0
+		inScheme := map[string]bool{}
+		for k := range expected {
+			inScheme[k] = true
+		}
 		ps, _ := in["premises"].([]any)
 		for _, y := range ps {
 			pm, _ := y.(map[string]any)
 			k := fmt.Sprintf("%v %v", pm["role"], compact(fmt.Sprint(pm["formula"])))
-			if expected[k] > 0 {
+			switch {
+			case asSet && inScheme[k]:
+			case expected[k] > 0:
 				expected[k]--
-			} else {
+			default:
 				add("%s: %s is not a formula of the scheme with these bindings", wid, k)
 			}
 		}

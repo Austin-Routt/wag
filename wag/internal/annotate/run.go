@@ -921,10 +921,11 @@ func (r *Run) Annotate(ctx context.Context, items []string) (err error) {
 }
 
 // badRepliesStop is how many claims in a row may have replies that cannot
-// be used (an annotation that fails the check after it was sent back once,
-// a review that cannot be read) before the annotator or the reviewer is
-// stopped: more calls would most likely fail the same way, at a cost. A
-// reply that can be used, or a call that fails otherwise, ends the row.
+// be used (a reply that is still not an annotation of the claim after it was
+// sent back once, parseAnnotation; a review that cannot be read) before the
+// annotator or the reviewer is stopped: more calls would most likely fail
+// the same way, at a cost. A reply that can be used, or a call that fails
+// otherwise, ends the row.
 const badRepliesStop = 3
 
 // badRepliesStopped says why an annotator or the reviewer was stopped.

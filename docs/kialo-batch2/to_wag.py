@@ -88,7 +88,11 @@ Each played primary argument also has an `annotation_preservation` receipt:
 the source claim, annotated bindings and premise provenance beside the actual
 bindings, premise and exception formulas and conclusion. This reports structural
 changes even when the conclusion survives (for example, replacing several Other
-premises by the literal claim). Missing comparison data is unknown. The receipt
+premises by the literal claim). Missing comparison data is unknown, but an
+argument with no exceptions is sent without the field, so that is none; and one
+known difference makes the whole receipt unequal. The bindings of an argument
+played with the game's Other (the claim's text as C and P1) are not compared,
+and are counted apart. The receipt
 does not certify source entailment, change the old integration labels, or assess
 whether a recorded transformation is justified. Secondary and discussion
 instances remain in their existing sections and are outside these new counts.
@@ -234,7 +238,9 @@ def annotation_preservation(instance, source, annotation, argument, action):
                 if p.get("role") in ("premise", "assumption")]
     exceptions = [p for p in instance.get("premises") or [] if p.get("role") == "exception"]
     actual_premises = argument.get("premises")
-    actual_exceptions = argument.get("exceptions")
+    # The server leaves `exceptions` out when an argument has none (ArgState's omitempty), so a missing field is an
+    # empty list, not an unknown; `premises` is always sent (the review of 3 December 2026, finding 1).
+    actual_exceptions = argument.get("exceptions", [])
 
     def compare(records, actual):
         formulas = [p.get("formula") for p in records]
@@ -247,10 +253,14 @@ def annotation_preservation(instance, source, annotation, argument, action):
 
     expected_bindings = instance.get("bindings") or {}
     actual_bindings = action.get("variable_bindings") if isinstance(action, dict) else None
+    # The game's Other plays the claim's text as its conclusion and premise (C, P1), whatever the annotated
+    # instance binds (an Other instance binds nothing), so its bindings are not compared (finding 2): counted
+    # apart, not as changed.
+    bindings_compared = argument.get("scheme") != "AS:other"
     # The converter sends atoms with underscores displayed as spaces (words).
     # Keep both raw maps. Ignore only that presentation difference when flagging.
     binding_changes = None
-    if isinstance(actual_bindings, dict):
+    if bindings_compared and isinstance(actual_bindings, dict):
         def binding_key(v):
             return norm(v.replace(" ", "_")) if isinstance(v, str) else v
         binding_changes = {k: {"annotated": expected_bindings.get(k), "executed": actual_bindings.get(k)}
@@ -271,13 +281,21 @@ def annotation_preservation(instance, source, annotation, argument, action):
         "executed": {"argument": argument.get("id"), "scheme": argument.get("scheme"),
                      "bindings": actual_bindings, "conclusion": new_c,
                      "premises": actual_premises, "exceptions": actual_exceptions},
+        "bindings_compared": bindings_compared,
         "binding_changes": binding_changes,
         "conclusion_equal": conclusion_equal,
         "premises": premises,
         "exceptions": exceptions_check,
-        "all_recorded_formulas_equal": (conclusion_equal and premises["equal"] and exceptions_check["equal"])
-        if None not in (conclusion_equal, premises["equal"], exceptions_check["equal"]) else None,
+        "all_recorded_formulas_equal": all_equal(conclusion_equal, premises["equal"], exceptions_check["equal"]),
     }
+
+
+def all_equal(*checks):
+    """Whether every check holds, in three values: False when one is False, however many are unknown; None when
+    none is False and one is unknown; True when all hold (finding 2: one known difference is a difference)."""
+    if any(c is False for c in checks):
+        return False
+    return None if any(c is None for c in checks) else True
 
 
 def main():
@@ -800,6 +818,8 @@ def main():
                    "receipts": sum("annotation_preservation" in e for e in report),
                    "all_recorded_formulas_equal": sum(e.get("annotation_preservation", {}).get("all_recorded_formulas_equal") is True for e in report),
                    "changed_bindings": sum(bool(e.get("annotation_preservation", {}).get("binding_changes")) for e in report),
+                   "bindings_not_compared": sum(e.get("annotation_preservation", {}).get("bindings_compared") is False
+                                                for e in report),
                    "changed_premises": sum(e.get("annotation_preservation", {}).get("premises", {}).get("equal") is False for e in report)},
                "discussion": discussion,
                "moves": report}

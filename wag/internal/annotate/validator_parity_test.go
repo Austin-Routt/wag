@@ -372,8 +372,8 @@ func aimedDefects() []plantedDefect {
 		return true
 	})
 	add("R2: a claim at a premise with questions, not a cq_answer", func(items map[string]map[string]any) bool {
-		for _, it := range items {
-			r := it["role"].(map[string]any)
+		for _, id := range sortedKeys(anyMap(items)) { // in order: the same claim each run
+			r := items[id]["role"].(map[string]any)
 			if r["kind"] == "cq_answer" {
 				r["kind"], r["cq"] = "premise_attack", nil
 				return true
@@ -420,6 +420,52 @@ func aimedDefects() []plantedDefect {
 		}
 		return hit
 	})
+	// The four rules the independent review of 3 December found unguarded
+	// (finding 4): each planting gives validate.py exactly that rule's
+	// message, so disabling the rule in Go fails this test.
+	add("R20: the discussion's instance cites no claim", func(items map[string]map[string]any) bool {
+		hit := false
+		for _, y := range in(items, "13292.1", "13292.1#2")["premises"].([]any) {
+			if pm := y.(map[string]any); pm["status"] == "inferred" {
+				pm["status"], hit = "supplied", true
+				delete(pm, "cite")
+			}
+		}
+		return hit
+	})
+	add("R20: a premise cites the thesis for a formula only the discussion's instance has", func(items map[string]map[string]any) bool {
+		for _, y := range in(items, "13292.104", "13292.104#1")["premises"].([]any) {
+			if pm := y.(map[string]any); pm["formula"] == "goal_of_agent(governments,environmental_harm_from_meat_reduced)" {
+				pm["status"], pm["cite"] = "inferred", "13292.1"
+				return true
+			}
+		}
+		return false
+	})
+	add("R4: a cause that a modal step of the claim says only may occur", func(items map[string]map[string]any) bool {
+		in(items, "13292.2", "13292.2#2")["scheme"].(map[string]any)["walton_id"] = "cause_to_effect_modal"
+		return true
+	})
+	add("R2: a challenge names the game's question where the game does not ask it", func(items map[string]map[string]any) bool {
+		ch, _ := items["13292.12"]["challenges"].([]any)
+		if len(ch) < 3 {
+			return false
+		}
+		ch[2].(map[string]any)["formula"] = "bad(domestic_meat_industry_pushed_out)"
+		return true
+	})
+	// Finding 5: a fragment that states one of its formulas twice, which
+	// validate.py accepts (it reads a fragment's formulas as a set).
+	add("a fragment states one of its formulas twice", func(items map[string]map[string]any) bool {
+		i := in(items, "13292.108", "13292.108#1")
+		ps := i["premises"].([]any)
+		cp := map[string]any{}
+		for k, v := range ps[0].(map[string]any) {
+			cp[k] = v
+		}
+		i["premises"] = append(ps, cp)
+		return true
+	})
 	return out
 }
 
@@ -429,4 +475,87 @@ func anyMap(m map[string]map[string]any) map[string]any {
 		out[k] = v
 	}
 	return out
+}
+
+// A dataset without a lexicon loses only the check that reads it, the atoms:
+// R10 reads no file, and R2 reads the game's schemes, edges and question map
+// (the independent review of 3 December 2026, finding 7: all three were
+// skipped in silence when any one of the six files was missing).
+func TestRulesWithoutTheLexicon(t *testing.T) {
+	d, c := builtin(t)
+	dd := *d
+	dd.Resources = nil
+	for _, r := range d.Resources {
+		if r.Name != "lexicon.json" {
+			dd.Resources = append(dd.Resources, r)
+		}
+	}
+	if len(dd.Resources) != len(d.Resources)-1 {
+		t.Fatal("the builtin dataset has no lexicon.json to leave out")
+	}
+	set := clone(t, d.Gold)
+	for _, a := range set {
+		delete(a, "verified")
+		if tg, ok := a["target"].(map[string]any); ok {
+			delete(tg, "accepted")
+		}
+	}
+	has := func(got []string, prefix string) bool {
+		for _, p := range got {
+			if strings.HasPrefix(p, prefix) {
+				return true
+			}
+		}
+		return false
+	}
+	// R10: a challenge names a formula that is not of its instance.
+	a := set["13292.12"]
+	ch := a["challenges"].([]any)[0].(map[string]any)
+	ch["formula"] = "zz(a)"
+	if got := c.CheckIn(a, &dd, set, 2); !has(got, "R10 ") {
+		t.Errorf("R10 without a lexicon: %v", got)
+	}
+	// R2: a cq_answer that names another question.
+	var cqa Annotation
+	for _, id := range dd.IDs() {
+		if r := set[id]["role"].(map[string]any); r["kind"] == "cq_answer" {
+			cqa = set[id]
+			r["cq"] = "CQ:zz"
+			break
+		}
+	}
+	if got := c.CheckIn(cqa, &dd, set, 2); !has(got, "R2 ") {
+		t.Errorf("R2 without a lexicon: %v", got)
+	}
+	// The atoms are not checked without a lexicon, and are with one.
+	b := set["13292.7"]
+	renameIn(inst(b, 0), "tax_meat", "zz_unknown_atom")
+	if got := c.CheckIn(b, &dd, set, 2); has(got, "atom ") {
+		t.Errorf("atoms checked without a lexicon: %v", got)
+	}
+	if got := c.CheckIn(b, d, set, 2); !has(got, "atom zz_unknown_atom not in lexicon") {
+		t.Errorf("atoms not checked with the lexicon: %v", got)
+	}
+}
+
+// pyQuote writes a string as Python's repr does, a character that is not
+// printable escaped (finding 6). The wants are Python 3.13's own reprs.
+func TestPyQuoteIsPythonsRepr(t *testing.T) {
+	for _, tc := range []struct{ in, want string }{
+		{"rebuttal\u00a0", `'rebuttal\xa0'`},
+		{"a\u2028b", `'a\u2028b'`},
+		{"x\u200by", `'x\u200by'`},
+		{"\u00e9", "'\u00e9'"},
+		{"\u0085", `'\x85'`},
+		{"\U0001f600", "'\U0001f600'"},
+		{"\U000e0001", `'\U000e0001'`},
+		{"it's", `"it's"`},
+		{"tab\there", `'tab\there'`},
+		{"\u3000", `'\u3000'`},
+		{"\ufeff", `'\ufeff'`},
+	} {
+		if got := pyQuote(tc.in); got != tc.want {
+			t.Errorf("pyQuote(%q) = %s, want %s", tc.in, got, tc.want)
+		}
+	}
 }

@@ -268,6 +268,12 @@ func (c *Collection) checkIdentity(a Annotation, d *Dataset, set map[string]Anno
 			}
 		}
 	}
+	// In format 2 the field contract (shape.go) runs first and refuses a
+	// record that breaks it, so the thesis's target, the presence of
+	// other_kialo_parents and the first Kialo parent below repeat checks it
+	// has made: they report nothing on a record it passed (the independent
+	// review of 3 December 2026, finding 10). They are kept so that the
+	// identity rules read whole here.
 	// R7: the Kialo parents, each with its relation, as items.json has them,
 	// each as often as it has it: the source's pro or con, not the interpreted
 	// polarity (role.polarity), which may differ. other_kialo_parents is

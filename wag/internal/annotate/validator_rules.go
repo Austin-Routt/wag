@@ -62,11 +62,13 @@ import (
 
 // validatorData is what the rules read of a dataset, parsed once.
 type validatorData struct {
-	ok      bool
-	lexicon map[string]bool
-	nullary map[string]bool // walton.yml's predicates of no argument: formulas, not atoms
-	gameCQ  map[string]bool // the game's critical questions
-	gameOf  map[string]string
+	// What the dataset's files allow (loadValidatorData): the atoms, an
+	// unknown game question, the game's schemes (wag_id), and R2.
+	lexOK, cqOK, schemesOK, askOK bool
+	lexicon                       map[string]bool
+	nullary                       map[string]bool // walton.yml's predicates of no argument: formulas, not atoms
+	gameCQ                        map[string]bool // the game's critical questions
+	gameOf                        map[string]string
 	// The questions the game asks of the scheme that plays each walton.yml
 	// scheme, those it asks at its conclusion, and where it asks each: its
 	// locus and its pattern's predicate ("" for none).
@@ -91,46 +93,51 @@ func loadValidatorData(d *Dataset) *validatorData {
 	v := &validatorData{lexicon: map[string]bool{}, nullary: map[string]bool{}, gameCQ: map[string]bool{}, gameOf: map[string]string{},
 		gameCQs: map[string]map[string]bool{}, conclCQs: map[string]map[string]bool{}, placeOf: map[[2]string][2]string{},
 		cqPred: map[string]map[string][]cqAt{}}
-	for _, name := range []string{"lexicon.json", "walton.yml", "schemes.json", "critical_questions.json", "edges.json", "questions.json"} {
-		if _, ok := res[name]; !ok {
-			return v
+	// Each rule reads its own files, so a dataset that lacks one loses only
+	// the rules that read it (the independent review of 3 December 2026,
+	// finding 7): the atoms read the lexicon and walton.yml, an unknown
+	// question the game's questions, R2 and wag_id the game's schemes, edges
+	// and question map; R10 reads none.
+	if lx, ok := res["lexicon.json"]; ok {
+		var lex map[string]json.RawMessage
+		var w struct {
+			Language map[string]any `yaml:"language"`
+		}
+		if wy, ok := res["walton.yml"]; ok && json.Unmarshal([]byte(lx), &lex) == nil && yaml.Unmarshal([]byte(wy), &w) == nil {
+			for k := range lex {
+				v.lexicon[k] = true
+			}
+			for k := range w.Language {
+				if p, ok := strings.CutSuffix(k, "/0"); ok {
+					v.nullary[p] = true
+				}
+			}
+			v.lexOK = true
 		}
 	}
-	var lex map[string]json.RawMessage
-	if json.Unmarshal([]byte(res["lexicon.json"]), &lex) != nil {
-		return v
-	}
-	for k := range lex {
-		v.lexicon[k] = true
-	}
-	var w struct {
-		Language map[string]any `yaml:"language"`
-	}
-	if yaml.Unmarshal([]byte(res["walton.yml"]), &w) != nil {
-		return v
-	}
-	for k := range w.Language {
-		if p, ok := strings.CutSuffix(k, "/0"); ok {
-			v.nullary[p] = true
+	if cq, ok := res["critical_questions.json"]; ok {
+		var cqs map[string]json.RawMessage
+		if json.Unmarshal([]byte(cq), &cqs) == nil {
+			for k := range cqs {
+				v.gameCQ[k] = true
+			}
+			v.cqOK = true
 		}
-	}
-	var cqs map[string]json.RawMessage
-	if json.Unmarshal([]byte(res["critical_questions.json"]), &cqs) != nil {
-		return v
-	}
-	for k := range cqs {
-		v.gameCQ[k] = true
 	}
 	// schemes.json in its order: GAME_OF keeps the last game scheme that
 	// plays a walton id, as a Python dict built in that order does.
-	ids, err := objectKeys([]byte(res["schemes.json"]))
+	sj, ok := res["schemes.json"]
+	if !ok {
+		return v
+	}
+	ids, err := objectKeys([]byte(sj))
 	if err != nil {
 		return v
 	}
 	var schemes map[string]struct {
 		CarneadesID string `json:"carneades_id"`
 	}
-	if json.Unmarshal([]byte(res["schemes.json"]), &schemes) != nil {
+	if json.Unmarshal([]byte(sj), &schemes) != nil {
 		return v
 	}
 	w2 := map[string]string{}
@@ -138,6 +145,7 @@ func loadValidatorData(d *Dataset) *validatorData {
 		w2[k] = schemes[k].CarneadesID
 		v.gameOf[schemes[k].CarneadesID] = k
 	}
+	v.schemesOK = true
 	var edges struct {
 		Ask []struct {
 			Scheme  string  `json:"scheme"`
@@ -146,7 +154,17 @@ func loadValidatorData(d *Dataset) *validatorData {
 			Pattern *string `json:"pattern"`
 		} `json:"ask_edges"`
 	}
-	if json.Unmarshal([]byte(res["edges.json"]), &edges) != nil {
+	var qm struct {
+		Schemes map[string]struct {
+			Questions []struct {
+				Q  string     `json:"q"`
+				At [][]string `json:"at"`
+			} `json:"questions"`
+		} `json:"schemes"`
+	}
+	ej, ok1 := res["edges.json"]
+	qj, ok2 := res["questions.json"]
+	if !ok1 || !ok2 || json.Unmarshal([]byte(ej), &edges) != nil || json.Unmarshal([]byte(qj), &qm) != nil {
 		return v
 	}
 	add := func(m map[string]map[string]bool, k, x string) {
@@ -168,17 +186,6 @@ func loadValidatorData(d *Dataset) *validatorData {
 		}
 		v.placeOf[[2]string{wid, e.CQ}] = [2]string{e.Locus, pred}
 	}
-	var qm struct {
-		Schemes map[string]struct {
-			Questions []struct {
-				Q  string     `json:"q"`
-				At [][]string `json:"at"`
-			} `json:"questions"`
-		} `json:"schemes"`
-	}
-	if json.Unmarshal([]byte(res["questions.json"]), &qm) != nil {
-		return v
-	}
 	for wid, s := range qm.Schemes {
 		for _, q := range s.Questions {
 			for _, at := range q.At {
@@ -188,7 +195,7 @@ func loadValidatorData(d *Dataset) *validatorData {
 			}
 		}
 	}
-	v.ok = true
+	v.askOK = true
 	return v
 }
 
@@ -427,7 +434,7 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 			iid = id
 		}
 		// R16: the game's scheme that plays the instance's, or null.
-		if got, has := sc["wag_id"]; has && v.ok {
+		if got, has := sc["wag_id"]; has && v.schemesOK {
 			want, plays := v.gameOf[wid]
 			if plays && got != want || !plays && got != nil {
 				how := "with none (null)"
@@ -508,11 +515,9 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 		}
 	}
 	out = append(out, checkDiscussionBatch(a, d, set)...)
-	if !v.ok {
-		return out
-	}
 
-	// The atoms of its formulas and bindings (validate.py's step 4).
+	// The atoms of its formulas and bindings (validate.py's step 4), with a
+	// lexicon.
 	var fs []string
 	for _, x := range insts {
 		in, _ := x.(map[string]any)
@@ -559,14 +564,14 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 	}
 	for _, f := range fs {
 		for _, x := range v.atomsOf(f) {
-			if !v.lexicon[x] {
+			if v.lexOK && !v.lexicon[x] {
 				add("atom %s not in lexicon", x)
 			}
 		}
 	}
 	for _, x := range challenges {
 		ch, _ := x.(map[string]any)
-		if q := ch["wag_cq"]; pyTruthy(q) {
+		if q := ch["wag_cq"]; v.cqOK && pyTruthy(q) {
 			if s, ok := q.(string); !ok || !v.gameCQ[s] {
 				add("unknown game CQ %s", pyText(q))
 			}
@@ -588,7 +593,7 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 	}
 	for _, t := range targets {
 		part, _ := t.part.(string)
-		if part != "premise" && part != "exception" {
+		if !v.askOK || part != "premise" && part != "exception" {
 			continue
 		}
 		claim, _ := t.claim.(string)
@@ -677,6 +682,9 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 		}
 		wq := ch["wag_cq"]
 		wqs, _ := wq.(string)
+		if !v.askOK {
+			continue // R2 reads the game's schemes, edges and question map
+		}
 		switch {
 		case pyTruthy(wq) && v.gameCQs[cw] == nil:
 			why := fmt.Sprintf("the game plays %s with no scheme, so it asks none of %s", pyText(sc["walton_id"]), pyText(ref))

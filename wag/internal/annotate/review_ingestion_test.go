@@ -141,20 +141,31 @@ func TestReviewFragmentCannotHideUnrelatedFormula(t *testing.T) {
 	if problems := c.CheckIn(a, d, nil, 1); len(problems) != 0 {
 		t.Fatalf("partial fragment rejected in format 1: %v", problems)
 	}
-	if problems := c.Check(a, d); len(problems) == 0 {
-		t.Fatal("a format-2 fragment that states nothing passed with every variable bound")
-	}
-	for k := range in["bindings"].(map[string]any) {
-		in["bindings"].(map[string]any)[k] = map[string]any{"unstated": "the claim states none of it"}
-	}
 	// In format 2 the conclusion is an object whose formula is null (the
 	// field contract, R16), and a challenge cannot name a formula the
-	// fragment does not state (R10): it is about the whole instance.
+	// fragment does not state (R10): it is about the whole instance. The
+	// record is then well formed, so the fragment rule alone refuses it
+	// (the independent review of 3 December 2026, finding 3: a null
+	// conclusion met this test by the field contract alone).
 	in["conclusion"] = map[string]any{"formula": nil, "en": ""}
 	for _, x := range a["challenges"].([]any) {
 		if ch := x.(map[string]any); ch["instance"] == in["id"] {
 			ch["formula"] = nil
 		}
+	}
+	problems := c.Check(a, d)
+	missing := false
+	for _, p := range problems {
+		if strings.HasPrefix(p, "R16 ") {
+			t.Fatalf("the fragment is not well formed: %v", problems)
+		}
+		missing = missing || strings.Contains(p, ": missing ")
+	}
+	if !missing {
+		t.Fatalf("a format-2 fragment that states nothing passed with every variable bound: %v", problems)
+	}
+	for k := range in["bindings"].(map[string]any) {
+		in["bindings"].(map[string]any)[k] = map[string]any{"unstated": "the claim states none of it"}
 	}
 	if problems := c.Check(a, d); len(problems) != 0 {
 		t.Fatalf("partial fragment rejected: %v", problems)

@@ -59,8 +59,18 @@ func TestGoldChecks(t *testing.T) {
 	bad := Annotation{"instances": []any{map[string]any{"primary": true, "scheme": map[string]any{"walton_id": "sign", "fit": "explicit"},
 		"bindings": map[string]any{"A": "x"}, "premises": []any{map[string]any{"role": "premise", "formula": "finding_true(y)"}},
 		"conclusion": map[string]any{"formula": "true_in_situation(B)"}}}, "role": map[string]any{"kind": "guess"}}
-	if p := c.Check(bad, d); len(p) < 4 {
-		t.Fatalf("a bad annotation: %v", p)
+	// In format 2 the field contract refuses it first; the scheme's rules are
+	// read in format 1, which has no field contract (the independent review
+	// of 3 December 2026, finding 3: the count of four was met by the
+	// contract's messages alone).
+	if p := strings.Join(c.Check(bad, d), "|"); !strings.Contains(p, "R16 ") {
+		t.Fatalf("a bad annotation, format 2: %v, want the field contract's refusal", p)
+	}
+	p1 := strings.Join(c.CheckIn(bad, d, nil, 1), "|")
+	for _, want := range []string{"sign binds", "is not a formula of the scheme", "sign: missing premise", `role "guess" is not one of the guidelines'`} {
+		if !strings.Contains(p1, want) {
+			t.Errorf("a bad annotation, format 1: %s, want %q", p1, want)
+		}
 	}
 	// Spaces in a formula do not make it another formula (a model wrote
 	// "brings_about(tax_meat, x)").

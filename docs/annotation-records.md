@@ -323,7 +323,12 @@ claims, with the same messages for the field contract and the rules ported that 
 R17 and R21); an old `walton.yml` id read as its new one (`id-migrations.json`; the Go check says it
 is not a scheme of `walton.yml`); and R20's rules that read the whole file, which the Go check reads
 once the annotator has annotated every claim of the dataset (a run's report), not while the run is
-under way.
+under way. Each rule reads only its own files: on a dataset without a lexicon the atoms are not
+checked, and R10 and R2 still are (the independent review of the same day, finding 7). A fragment that
+leaves variables unstated states some of its scheme's formulas, read as a set, as `validate.py`
+reads them: one stated twice is no error (finding 5). Two of `validate.py`'s messages cannot be
+matched word for word, since Go reads a record's JSON into maps of numbers: it writes a number `1.0`
+as `1`, and an object's keys in sorted order, not in the file's (finding 6).
 
 | Rule | It checks | Go |
 |---|---|---|

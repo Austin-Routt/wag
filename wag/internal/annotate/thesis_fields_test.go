@@ -322,9 +322,14 @@ func TestCK1TheCheckReadsTheTargetClaimAsWritten(t *testing.T) {
 		a["target"].(map[string]any)["actual"] = actual
 		return a
 	}
-	reported := func(a Annotation) []string {
+	// The rule itself is read in format 1, where no field contract comes
+	// first: in format 2 the contract refuses an empty, null or missing
+	// claim before the rule is reached, so a format-2 check alone could not
+	// tell whether the rule reads such a claim (the independent review of 3
+	// December 2026, finding 3).
+	reported := func(a Annotation, format int) []string {
 		var out []string
-		for _, p := range c.Check(a, d) {
+		for _, p := range c.CheckIn(a, d, nil, format) {
 			if strings.Contains(p, "is not a claim of the dataset") {
 				out = append(out, p)
 			}
@@ -332,30 +337,36 @@ func TestCK1TheCheckReadsTheTargetClaimAsWritten(t *testing.T) {
 		return out
 	}
 	for _, tc := range []struct {
-		target any
-		set    bool
-		want   string
+		target       any
+		set          bool
+		want1, want2 string
 	}{
 		// A number breaks the field contract (R16: target.actual.claim is not
-		// a claim), which is said first, as validate.py says it.
-		{float64(3), true, ""},
-		{"none", true, "its target none is not a claim of the dataset"},
-		{"", true, ""},
-		{nil, true, ""},
-		{nil, false, ""},
-		{"13292.115", true, ""},
+		// a claim), which is said first, as validate.py says it; in format 1
+		// the rule reads it as written.
+		{float64(3), true, "its target 3 is not a claim of the dataset", ""},
+		{"none", true, "its target none is not a claim of the dataset", "its target none is not a claim of the dataset"},
+		{"", true, "", ""},
+		{nil, true, "", ""},
+		{nil, false, "", ""},
+		{"13292.115", true, "", ""},
 	} {
 		if n, ok := tc.target.(float64); ok && tc.set {
 			if p := strings.Join(c.Check(item(n, true), d), "|"); !strings.Contains(p, "R16 target.actual.claim is not a claim") {
 				t.Errorf("target %v: %s, want the field contract's refusal", n, p)
 			}
 		}
-		got := reported(item(tc.target, tc.set))
-		switch {
-		case tc.want == "" && len(got) > 0:
-			t.Errorf("target %#v (set %v): reported %v, want nothing", tc.target, tc.set, got)
-		case tc.want != "" && (len(got) != 1 || got[0] != tc.want):
-			t.Errorf("target %#v: reported %v, want %q", tc.target, got, tc.want)
+		for _, f := range []struct {
+			format int
+			want   string
+		}{{1, tc.want1}, {2, tc.want2}} {
+			got := reported(item(tc.target, tc.set), f.format)
+			switch {
+			case f.want == "" && len(got) > 0:
+				t.Errorf("format %d, target %#v (set %v): reported %v, want nothing", f.format, tc.target, tc.set, got)
+			case f.want != "" && (len(got) != 1 || got[0] != f.want):
+				t.Errorf("format %d, target %#v: reported %v, want %q", f.format, tc.target, got, f.want)
+			}
 		}
 	}
 }

@@ -340,6 +340,11 @@ func (s *Server) resume(dir string) (*Session, error) {
 	// The game clock: a game whose time was up is over (and a move held for
 	// the moderator is not played: its time is up too).
 	held := gs.Pending != nil
+	// How the replay ends otherwise than the export records, read before the
+	// clock check: a game whose time is up at the resume ends then, and the
+	// clock's own note says so (the independent review of 3 December 2026,
+	// finding 8: that ending was told as the replay's).
+	ending := endingChange(&RecordedState{Over: g.State.Over, Outcome: g.State.Outcome}, gs)
 	clock := gs.CheckClock()
 	s.sessions[id] = ss
 	if n, err := strconv.Atoi(id); err == nil && n > s.next {
@@ -368,8 +373,8 @@ func (s *Server) resume(dir string) (*Session, error) {
 	case held:
 		detail += "; " + gs.Pending.PlayerID + "'s move awaits the moderator"
 	}
-	if d := endingChange(&RecordedState{Over: g.State.Over, Outcome: g.State.Outcome}, gs); d != "" {
-		detail += "; " + d
+	if ending != "" {
+		detail += "; " + ending
 	}
 	ss.event("resume", "", detail, nil, nil)
 	s.autosave(ss) // a failure is shown in the state, and the model seats wait

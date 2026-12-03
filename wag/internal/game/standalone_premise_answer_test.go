@@ -109,15 +109,19 @@ func TestStandaloneSupportDoesNotAnswerADifferentPremise(t *testing.T) {
 		{"another goal", "AS:consequences_modal", "public_health"},
 		{"a negative consequence, another predicate", "AS:negative_consequences_modal", "clean_air"},
 	} {
-		t.Run(c.name, func(t *testing.T) {
-			gs, target := standaloneAnswerGame(t, "inquiry")
-			askPremise(t, gs, target)
-			standaloneAnswerPlay(t, gs, nascq.ProposedAction{Type: "support", SchemeID: c.scheme,
-				VariableBindings: map[string]string{"A": "tax", "G": c.goal}})
-			if !gs.Questions[0].Open() {
-				t.Fatal("a different conclusion closed the question")
-			}
-		})
+		// In both modes, as the positive tests run (the independent review of
+		// 3 December 2026, finding 9: the controls ran in inquiry only).
+		for _, mode := range []string{"inquiry", "cq"} {
+			t.Run(c.name+"/"+mode, func(t *testing.T) {
+				gs, target := standaloneAnswerGame(t, mode)
+				askPremise(t, gs, target)
+				standaloneAnswerPlay(t, gs, nascq.ProposedAction{Type: "support", SchemeID: c.scheme,
+					VariableBindings: map[string]string{"A": "tax", "G": c.goal}})
+				if !gs.Questions[0].Open() {
+					t.Fatal("a different conclusion closed the question")
+				}
+			})
+		}
 	}
 }
 
@@ -126,14 +130,25 @@ func TestStandaloneSupportDoesNotAnswerADifferentPremise(t *testing.T) {
 // premise is the claim, a premise of an argument of Other, and negative
 // consequences conclude its negation.
 func TestAnArgumentForTheNegationDoesNotAnswer(t *testing.T) {
-	gs, _ := standaloneAnswerGame(t, "inquiry")
+	for _, mode := range []string{"inquiry", "cq"} {
+		t.Run(mode, func(t *testing.T) { negationDoesNotAnswer(t, mode) })
+	}
+}
+
+func negationDoesNotAnswer(t *testing.T, mode string) {
+	gs, _ := standaloneAnswerGame(t, mode)
 	standaloneAnswerPlay(t, gs, nascq.ProposedAction{Type: "abstain"})
 	r := standaloneAnswerPlay(t, gs, nascq.ProposedAction{Type: "support", SchemeID: nascq.OtherSchemeID,
 		VariableBindings: map[string]string{"P1": "should_be_performed(tax)", "C": "good(clean_air)"}})
 	other := r.ArgIDs[0]
 	standaloneAnswerPlay(t, gs, nascq.ProposedAction{Type: "question", TargetArgID: other,
 		AnswersCQID: nascq.CQPremiseAcceptable, TargetPremiseID: "should_be_performed(tax)"})
-	standaloneAnswerPlay(t, gs, nascq.ProposedAction{Type: "abstain"})
+	// In inquiry the questioner argues for the negation after a pass; in CQ
+	// mode a pass would forfeit the question, so the player who must answer
+	// argues for it at once.
+	if mode != "cq" {
+		standaloneAnswerPlay(t, gs, nascq.ProposedAction{Type: "abstain"})
+	}
 	r = standaloneAnswerPlay(t, gs, nascq.ProposedAction{Type: "support", SchemeID: "AS:negative_consequences",
 		VariableBindings: map[string]string{"A": "tax", "G": "food_costlier"}})
 	q := gs.Questions[len(gs.Questions)-1]
@@ -146,7 +161,13 @@ func TestAnArgumentForTheNegationDoesNotAnswer(t *testing.T) {
 }
 
 func TestStandaloneSupportDoesNotAnswerAnInferenceQuestion(t *testing.T) {
-	gs, _ := standaloneAnswerGame(t, "inquiry")
+	for _, mode := range []string{"inquiry", "cq"} {
+		t.Run(mode, func(t *testing.T) { inferenceQuestionNotAnswered(t, mode) })
+	}
+}
+
+func inferenceQuestionNotAnswered(t *testing.T, mode string) {
+	gs, _ := standaloneAnswerGame(t, mode)
 	r := standaloneAnswerPlay(t, gs, nascq.ProposedAction{Type: "support", SchemeID: "AS:sign",
 		VariableBindings: map[string]string{"A": "clouds", "B": "rain"}})
 	standaloneAnswerPlay(t, gs, nascq.ProposedAction{Type: "question", TargetArgID: r.ArgIDs[0], AnswersCQID: "CQ:other_event"})

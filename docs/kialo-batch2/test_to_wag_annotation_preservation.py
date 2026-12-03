@@ -78,6 +78,38 @@ class PreservationReceipt(unittest.TestCase):
         got = self.receipt()
         self.assertIsNone(got['premises']['equal'])
 
+    def test_an_argument_with_no_exceptions_as_the_server_sends_it(self):
+        # The server leaves exceptions out when there are none (ArgState, omitempty): that is none, not unknown.
+        self.instance['premises'] = self.instance['premises'][:1]
+        del self.argument['exceptions']
+        got = self.receipt()
+        self.assertTrue(got['exceptions']['equal'])
+        self.assertTrue(got['all_recorded_formulas_equal'])
+        # ...while an annotated exception the game does not have is still a difference.
+        self.instance['premises'].append({'role': 'exception', 'formula': 'untrustworthy(reviewed_study)', 'status': 'supplied'})
+        got = self.receipt()
+        self.assertFalse(got['exceptions']['equal'])
+        self.assertEqual(got['exceptions']['missing'], ['untrustworthy(reviewed_study)'])
+
+    def test_one_known_difference_makes_the_receipt_unequal(self):
+        self.argument['conclusion'] = 'target_claim'
+        del self.argument['premises']
+        got = self.receipt()
+        self.assertFalse(got['conclusion_equal'])
+        self.assertIsNone(got['premises']['equal'])
+        self.assertIs(got['all_recorded_formulas_equal'], False)
+
+    def test_the_games_other_is_not_a_change_of_bindings(self):
+        self.argument.update(scheme='AS:other', premises=['the study reports the source claim'], exceptions=[])
+        self.action['variable_bindings'] = {'C': 'source_claim', 'P1': self.source['text']}
+        got = self.receipt()
+        self.assertFalse(got['bindings_compared'])
+        self.assertIsNone(got['binding_changes'])
+        self.argument['scheme'] = 'AS:expert_opinion'
+        got = self.receipt()
+        self.assertTrue(got['bindings_compared'])
+        self.assertIn('P1', got['binding_changes'])
+
     def test_duplicate_premises_are_not_silently_discarded(self):
         self.instance['premises'].append(copy.deepcopy(self.instance['premises'][0]))
         got = self.receipt()

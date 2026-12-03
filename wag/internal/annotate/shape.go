@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 // shapeErrors is R16's field contract (docs/annotation-records.md §4-§8) on a
@@ -418,6 +419,19 @@ func pyQuote(s string) string {
 			b.WriteString(`\t`)
 		case r < 0x20 || r == 0x7f:
 			b.WriteString(`\x` + strconv.FormatInt(int64(r)+0x100, 16)[1:])
+		case r >= 0x80 && !unicode.IsPrint(r):
+			// Python escapes every character that is not printable: the
+			// Unicode "Other" and "Separator" categories but the ASCII space,
+			// as Go's IsPrint reads them (the review of 3 December 2026,
+			// finding 6: a no-break space was written as itself).
+			switch {
+			case r < 0x100:
+				fmt.Fprintf(&b, `\x%02x`, r)
+			case r < 0x10000:
+				fmt.Fprintf(&b, `\u%04x`, r)
+			default:
+				fmt.Fprintf(&b, `\U%08x`, r)
+			}
 		default:
 			b.WriteRune(r)
 		}

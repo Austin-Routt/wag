@@ -3,6 +3,7 @@ package server
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -78,5 +79,39 @@ func TestEndingChange(t *testing.T) {
 		if got := endingChange(c.rec, c.gs); got != c.want {
 			t.Errorf("%s: %q, want %q", c.name, got, c.want)
 		}
+	}
+}
+
+// A game saved not over whose time is up when it is resumed ends then, by
+// its clock, and its resume says so; it does not say that the replay ended
+// it (the independent review of 3 December 2026, finding 8).
+func TestResumeOfAGameOverByItsClockBlamesTheClock(t *testing.T) {
+	store := t.TempDir()
+	_, ts, _ := journalServer(t, store, "m-1", script(replyClaim))
+	req := debate(Seat{Name: "Ann", Kind: "human"})
+	limit := 600
+	req.TimeLimitSec = &limit
+	id := newGame(t, ts, req)
+	ai(t, ts, id)
+	stopped := copyStore(t, store)
+	editExport(t, filepath.Join(stopped, folder(t, stopped)), func(m map[string]any) { m["played_ns"] = json.Number("601000000000") })
+	srv, _, _, id3 := resumed(t, stopped, "m-1", script(replyPass))
+	srv.mu.Lock()
+	defer srv.mu.Unlock()
+	found := false
+	for _, e := range srv.sessions[id3].Events {
+		if e.What != "resume" {
+			continue
+		}
+		found = true
+		if !strings.Contains(e.Action, "the game's time was up: it is over") {
+			t.Errorf("resume event %q: want the clock's note", e.Action)
+		}
+		if strings.Contains(e.Action, "replays as over") {
+			t.Errorf("resume event %q: the clock's ending told as the replay's", e.Action)
+		}
+	}
+	if !found {
+		t.Fatal("no resume event")
 	}
 }
