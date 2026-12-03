@@ -3712,38 +3712,47 @@ decisions:
   decider: owner
   priority: 1
   status: decided
-  docs: ["docs/kialo-batch2/guidelines.md (§2 items 2 and 4, §3 D096, D111 and D135, §5 item 6)", "docs/annotation-records.md §10 (R18), §13", "docs/kialo-batch2/rule-cases.yml (retired; case OC2-b)", "wag-workspace verify/calibration-1b-p2-2026-12-03/REPORT.md §4.4, §4.7, §14 step 1 items 4-7, §15 item 2", "wag-workspace verify/change1-2026-12-03/CASES.md, READING.md, REVIEW-reader.md"]
+  docs: ["docs/kialo-batch2/guidelines.md (§2 items 2 and 4, §3 D096, D111 and D135, §3.1 OC2, §5 items 3 and 6)", "docs/annotation-records.md §10 (R18), §13", "docs/kialo-batch2/rule-cases.yml (retired; case OC2-b)", "wag-workspace verify/calibration-1b-p2-2026-12-03/REPORT.md §4.4, §4.7, §14 step 1 items 4-7, §15 item 2", "wag-workspace verify/change1-2026-12-03/CASES.md, READING.md, REVIEW-reader.md, RECHECK-reader.md"]
   decided:
     date: "2026-12-03"
     by: owner ("Fix all bugs, then proceed to close all remaining gaps to meet our goals.", 2026-12-03, on the developer's recommendation in the review of 3 December, §15 item 2, which drafts it, checks it at no cost and registers it before its run)
     decision: >-
-      Yes, in four corrections, settling cases written before the text (one,
-      A1, corrected when the text was written: its first example answered a
-      premise) and naming no frozen claim in the guidelines (the records doc,
-      which no run reads, names some); revised before any run on an
-      independent reader's check. (1) A claim that answers a part of an
-      argument above it (a premise, an exception, the inference) keeps that
-      rule, and an amendment its own; otherwise a claim that argues for or
-      against an action on a ground of its own replies to the nearest claim
-      above it in its Kialo filing with an instance of its own that concludes
-      a verdict on an action, at that instance's conclusion, as an
-      independent_pro or a rebuttal; a fragment of another claim's argument
-      concludes nothing of its own; only where no such claim lies between it
-      and the thesis does D111 send it to the thesis's instances, and D111's
-      "another ground" sentence says so. (2) D096's example is the
-      circumstances the argument starts from, cited to the claim that states
-      them; a claim filed under a bare denial that argues for what the denial
-      denies rebuts the denial at its conclusion. (3) An instance is explicit
-      when the text states its premises and its conclusion (§2 item 2 and §5
-      item 6 alike); a supplied conclusion makes it reconstructed. (4) §2 item
-      4 lists neither side_effect nor alternative_means as a kind (§5 item 3
-      makes both moves). Read against the 50 gold items, no attachment or fit
-      of the gold changes, and no role kind but 13292.121's retired one, which
-      goes to the gold's review loop. The validators are unchanged (R18 cannot
-      read whether the text states a conclusion). The change is kept only if
+      Yes, in four corrections, settling cases written before the text
+      (one, A1, corrected when the text was written: its first example
+      answered a premise) and naming no frozen claim in the guidelines
+      (the records doc, which no run reads, names some); revised twice
+      before any run, on an independent reader's check and re-check. (1) A
+      claim is coded by its main point: a clause that also backs or
+      contests something above it does not decide its role. Then the first
+      rule that fits decides. A claim filed under a bare denial that
+      argues for what the denial denies rebuts the denial at its
+      conclusion, even where it also backs a premise of another argument.
+      A claim whose main point answers a part of an argument above it (a
+      premise, an assumption, an exception, the inference) keeps that
+      rule, and an amendment its own. A claim whose main point is a ground
+      of its own for or against an action replies to the nearest claim
+      between it and the thesis (not the thesis) with an instance of its
+      own that concludes a verdict on an action, at that instance's
+      conclusion, as an independent_pro for it or a rebuttal against it;
+      OC2's title, §2 item 4 and §5 item 3, which called every such reply
+      a rebuttal, now say so too; a fragment concludes nothing of its own.
+      Where no such claim lies between it and the thesis, D111 places it,
+      with its kinds: a rebuttal at the discussion's argument for a
+      consequence set against it for the same goal, an independent_pro or
+      independent_con at the thesis's own instance for another ground. (2)
+      D096's example is the circumstances the argument starts from, cited
+      to the claim that states them. (3) An instance is explicit when the
+      text states its premises (its premise-role formulas) and its
+      conclusion (§2 item 2 and §5 item 6 alike); a supplied conclusion
+      makes it reconstructed. (4) §2 item 4 lists neither side_effect nor
+      alternative_means as a kind (§5 item 3 makes both moves). Read
+      against the 50 gold items, no attachment or fit of the gold changes,
+      and no role kind but 13292.121's retired one, which goes to the
+      gold's review loop. The validators are unchanged (R18 cannot read
+      whether the text states a conclusion). The change is kept only if
       its one run passes the gate's rule version 3 against the 1b
-      calibration, registered before the run; the run is the owner's to start
-      (D046).
+      calibration, registered before the run; the run is the owner's to
+      start (D046).
     recorded: "docs/kialo-batch2/guidelines.md and its copy in wag/data/annotation/kialo-13292-batch2/; rule-cases.yml's retired wordings and its case OC2-b; docs/annotation-records.md §10 (R18) and §13"
 
 # --- Decided ------------------------------------------------------------------

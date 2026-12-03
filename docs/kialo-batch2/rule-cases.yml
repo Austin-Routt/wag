@@ -131,7 +131,7 @@ retired:
     now: D096's example is the circumstances the argument starts from, cited to the claim that states them; a claim that argues for what a bare denial denies rebuts the denial at its conclusion (guidelines §3, D135)
     why: "D135, 2026-12-03: since D123 (2026-11-29) the gold supplies 13292.1#2's efficacy premise, and 13292.14 rebuts 13292.13#1"
   - phrase: a further bad consequence of the action, offered as a reply
-    now: side_effect is a value of role.move beside the kind (guidelines §5 item 3); a further consequence that ranks nothing is a rebuttal (OC2)
+    now: side_effect is a value of role.move beside the kind (guidelines §5 item 3); a further consequence that ranks nothing is a rebuttal when it argues against the conclusion it answers, an independent_pro when it argues for it (OC2)
     why: "D135, 2026-12-03: guidelines §2 item 4 still listed side_effect as a kind after version 3 made it a move"
   - phrase: "`explicit` when every premise-role formula is explicit."
     now: explicit when every premise-role formula is explicit and the text states the conclusion; a conclusion the annotator supplies makes the instance reconstructed (guidelines §5 item 6, §2 item 2)
@@ -146,6 +146,21 @@ retired:
     now: a claim filed under a bare denial that argues for what the denial denies rebuts the denial at its conclusion (guidelines §3, D135)
     why: "D135's first wording, 2026-12-03 (the reader's check, E2): with no condition on where the claim is filed it took in a sibling of a denial that states what the denial denies"
 
+  - phrase: "A further consequence that ranks nothing is a rebuttal."
+    now: a further consequence that ranks nothing argues at the conclusion of the argument it answers, a rebuttal against it and an independent_pro for it (guidelines §3.1 OC2, §5 item 3)
+    why: "D135, 2026-12-03 (the reader's re-check of change 1): OC2's title made every further consequence a rebuttal, against the gold's independent_pro for one filed under an objection"
+  - phrase: "A claim at the target's conclusion is a `rebuttal`"
+    now: a claim against the target's conclusion is a rebuttal, even where a question is listed there (guidelines §2 item 4)
+    why: "D135, 2026-12-03: a claim for the target's conclusion is an independent_pro"
+  - phrase: First ask whether the claim answers a part of an argument above it
+    now: a claim is coded by its main point; a clause that also backs or contests something above it does not decide its role (guidelines §3, D135)
+    why: "D135's second wording, 2026-12-03 (the reader's re-check, RE1): answering parts first pulled claims the gold codes by their main point, a further consequence, to a part one of their clauses touches"
+  - phrase: bears on a premise of another argument
+    now: the rule for a reply to a bare denial is tried first and holds even where what the claim argues also backs a premise of another argument (guidelines §3, D135)
+    why: "D135's second wording (the reader's re-check, RW1): placed last and weakened, it did not reliably decide before the rule for answers to a part"
+  - phrase: the text states the premises and the conclusion, which follows from them by the scheme
+    now: "explicit: the text states its premises (its premise-role formulas) and its conclusion (guidelines §2 item 2, §5 item 6)"
+    why: "D135's second wording (the reader's re-check): the premises could be read as wider than §5 item 6's premise-role formulas"
 cases:
   - id: OC1-a
     rules: [OC1]
