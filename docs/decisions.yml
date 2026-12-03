@@ -3753,8 +3753,14 @@ decisions:
       validators are unchanged (R18 cannot read whether the text states a
       conclusion). The change is kept only if its one run passes the
       gate's rule version 3 against the 1b calibration, registered before
-      the run; the run is the owner's to start (D046).
-    recorded: "docs/kialo-batch2/guidelines.md and its copy in wag/data/annotation/kialo-13292-batch2/; rule-cases.yml's retired wordings and its case OC2-b; docs/annotation-records.md §10 (R18) and §13"
+      the run; the run is the owner's to start (D046). Run once on
+      2026-12-03 by the owner, from the kit built at 31d4cbe ($6.96 by the
+      receipts): the gate kept it, with one loss on the 22 frozen claims
+      (13292.174's role, at its threshold of 1) and none in scheme, fit,
+      target, polarity or question; the five claims it was written for
+      moved as expected (13292.36, .180, .29, .56 and .14), and the seven at
+      risk did not. Adopted.
+    recorded: "docs/kialo-batch2/guidelines.md and its copy in wag/data/annotation/kialo-13292-batch2/; rule-cases.yml's retired wordings and its case OC2-b; docs/annotation-records.md §10 (R18) and §13; the run and its reading: wag-workspace verify/ethix-2026-11-27/PROTOCOL.md, \"Change 1: its result\", and pilot/results-change1-2026-12-03/"
 
 # --- Decided ------------------------------------------------------------------
 
