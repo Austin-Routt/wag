@@ -136,6 +136,15 @@ retired:
   - phrase: "`explicit` when every premise-role formula is explicit."
     now: explicit when every premise-role formula is explicit and the text states the conclusion; a conclusion the annotator supplies makes the instance reconstructed (guidelines §5 item 6, §2 item 2)
     why: "D135, 2026-12-03: §5 item 6 contradicted §2 item 2 on a conclusion the annotator supplies"
+  - phrase: the text states the premises and the conclusion follows by the scheme
+    now: explicit when the text states the premises and the conclusion, which follows from them by the scheme (guidelines §2 item 2, §5 item 6)
+    why: "D135, 2026-12-03 (the independent reader's check of change 1, N5): §2 item 2 could be read as not asking that the text state the conclusion"
+  - phrase: "`alternative_means`: another action is put forward for the same goal"
+    now: another action put forward for the same goal is not a kind of its own; alternative_means is a move (guidelines §2 item 4, §5 item 3)
+    why: "D135, 2026-12-03 (the reader's check, W7): §2 item 4 listed as a kind what version 3 had made a move"
+  - phrase: So does a claim that argues for what a bare denial denies
+    now: a claim filed under a bare denial that argues for what the denial denies rebuts the denial at its conclusion (guidelines §3, D135)
+    why: "D135's first wording, 2026-12-03 (the reader's check, E2): with no condition on where the claim is filed it took in a sibling of a denial that states what the denial denies"
 
 cases:
   - id: OC1-a

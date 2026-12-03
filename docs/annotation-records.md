@@ -520,9 +520,11 @@ premises is a fragment of it (guidelines §5 item 6: a fragment of its parent's 
 premise (`premise_backing`), as 13292.11 backs 13292.118's circumstances; so is a fragment of such a
 fragment (13292.6, filed for 13292.108, backs 13292.1#2's goal link). A premise that a claim states
 is cited to it wherever the claim is filed, and that claim keeps its own place: 13292.1#2's
-circumstances cite 13292.108, which backs them. A claim that argues for what a bare denial denies
-replies to the denial, not to the premise the denial denies: 13292.14 and 13292.61 rebut 13292.13#1 at
-its conclusion (guidelines §3, D135; since D123, 13292.1#2's efficacy premise is supplied). A claim
+circumstances cite 13292.108, which backs them. A claim filed under a bare denial that argues for
+what the denial denies replies to the denial, not to the premise the denial denies: 13292.14 and
+13292.61 rebut 13292.13#1 at its conclusion (guidelines §3, D135; since D123, 13292.1#2's efficacy
+premise is supplied). A claim filed elsewhere that states what a denial denies is not such a reply:
+13292.218, a sibling of the denial 13292.169, backs 13292.118#1's premise. A claim
 that answers another part targets it as any instance (§6). The challenge records that list the questions it is open to are in the record of the
 claim it is recorded at (R10). A premise elsewhere may cite the claim that states a part, never the
 argument: a reconstruction is not a claim (R20).

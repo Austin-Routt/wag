@@ -3698,48 +3698,51 @@ decisions:
     recorded: "wag/internal/game/turn.go and standalone_premise_answer_test.go; wag/internal/server/load.go (endingChange), d134_ending_test.go, testdata/d134-forfeit-before; the B6 line of testdata/reference-routes-shipped.txt"
 
 - id: D135
-  title: Change 1 of the batch-2 guidelines (where a reply attaches, a reply to a bare denial, explicit, the retired kind)
+  title: Change 1 of the batch-2 guidelines (where a reply attaches, a reply to a bare denial, explicit, the retired kinds)
   question: >-
-    The calibration's runs and two readings of them found four places where
-    the batch-2 guidelines are silent or contradict themselves or the decided
+    The calibration's runs and two readings of them found places where the
+    batch-2 guidelines are silent or contradict themselves or the decided
     gold: where a further consequence or objection filed below another claim
     attaches; D096's example, stale since D123, beside no rule for a claim
     that argues for what a bare denial denies; "explicit" in §5 item 6 against
     §2 item 2; and side_effect still listed as a role kind. Should the
     guidelines be corrected, as one change gated by the calibration?
   category: annotation
-  blocks: [pilot]
+  blocks: [annotation]
   decider: owner
   priority: 1
   status: decided
-  docs: ["docs/kialo-batch2/guidelines.md (§2 item 4, §3 D096 and D135, §5 item 6)", "docs/annotation-records.md §10 (R18), §13", "docs/kialo-batch2/rule-cases.yml (retired)", "wag-workspace verify/calibration-1b-p2-2026-12-03/REPORT.md §4.4, §4.7, §14 step 1 items 4-7, §15 item 2", "wag-workspace verify/change1-2026-12-03/CASES.md"]
+  docs: ["docs/kialo-batch2/guidelines.md (§2 items 2 and 4, §3 D096, D111 and D135, §5 item 6)", "docs/annotation-records.md §10 (R18), §13", "docs/kialo-batch2/rule-cases.yml (retired)", "wag-workspace verify/calibration-1b-p2-2026-12-03/REPORT.md §4.4, §4.7, §14 step 1 items 4-7, §15 item 2", "wag-workspace verify/change1-2026-12-03/CASES.md, READING.md, REVIEW-reader.md"]
   decided:
     date: "2026-12-03"
     by: owner ("Fix all bugs, then proceed to close all remaining gaps to meet our goals.", 2026-12-03, on the developer's recommendation in the review of 3 December, §15 item 2, which drafts it, checks it at no cost and registers it before its run)
     decision: >-
-      Yes, in four corrections, each settling cases written before the text
-      and none naming a frozen claim. (1) A claim that argues for or against
-      an action, by a further consequence or another objection, replies to
-      the nearest claim above it in its Kialo filing whose argument concludes
-      that an action should, or should not, be performed, at that claim's
-      primary instance's conclusion; only where no such claim lies between it
-      and the thesis does D111 send it to the thesis's instances; answers at
-      a premise, an exception or an inference, and amendments, keep their own
-      rules. (2) D096's example is the circumstances the argument starts
-      from, cited to the claim that states them; a claim that argues for what
-      a bare denial denies replies to the denial and rebuts it at its
-      conclusion, even where what it argues is also a premise of the
-      discussion's argument. (3) An instance is explicit when every
-      premise-role formula is explicit and the text states the conclusion; a
-      supplied conclusion makes it reconstructed (§2 item 2). (4) §2 item 4
-      no longer lists side_effect as a kind (§5 item 3 makes it a move).
-      Read against the 50 gold items, no attachment, fit or role of the gold
-      changes; the one gold item that keeps the retired kind (13292.121) goes
-      to the gold's review loop. The validators are unchanged (R18 cannot
+      Yes, in four corrections, settling cases written before the text (one,
+      A1, corrected when the text was written: its first example answered a
+      premise) and naming no frozen claim; revised before any run on an
+      independent reader's check. (1) A claim that answers a part of an
+      argument above it (a premise, an exception, the inference) keeps that
+      rule, and an amendment its own; otherwise a claim that argues for or
+      against an action on a ground of its own replies to the nearest claim
+      above it in its Kialo filing with an instance of its own that concludes
+      a verdict on an action, at that instance's conclusion, as an
+      independent_pro or a rebuttal; a fragment of another claim's argument
+      concludes nothing of its own; only where no such claim lies between it
+      and the thesis does D111 send it to the thesis's instances, and D111's
+      "another ground" sentence says so. (2) D096's example is the
+      circumstances the argument starts from, cited to the claim that states
+      them; a claim filed under a bare denial that argues for what the denial
+      denies rebuts the denial at its conclusion. (3) An instance is explicit
+      when the text states its premises and its conclusion (§2 item 2 and §5
+      item 6 alike); a supplied conclusion makes it reconstructed. (4) §2 item
+      4 lists neither side_effect nor alternative_means as a kind (§5 item 3
+      makes both moves). Read against the 50 gold items, no attachment or fit
+      of the gold changes, and no role kind but 13292.121's retired one, which
+      goes to the gold's review loop. The validators are unchanged (R18 cannot
       read whether the text states a conclusion). The change is kept only if
       its one run passes the gate's rule version 3 against the 1b
-      calibration, registered before the run; the run is the owner's to
-      start (D046).
+      calibration, registered before the run; the run is the owner's to start
+      (D046).
     recorded: "docs/kialo-batch2/guidelines.md and its copy in wag/data/annotation/kialo-13292-batch2/; rule-cases.yml's retired wordings; docs/annotation-records.md §10 (R18) and §13"
 
 # --- Decided ------------------------------------------------------------------
