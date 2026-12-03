@@ -3407,6 +3407,267 @@ decisions:
       revision; the owner's own verification is still to come.
     recorded: "Applied: recode_gaps_1129.py; d086-rounds.json"
 
+- id: D124
+  title: Narrative work waits until after the pilot (N-1)
+  question: >-
+    The native story package and the CHR papers show that story schemes and
+    linear logic could extend WAG. Does any of it enter the pilot?
+  category: project
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §5 (N-1)", "wag-workspace verify/narrative-2026-11-29/REVIEW.md §10.4"]
+  decided:
+    date: "2026-11-30"
+    by: owner ("I accept your recommendations.", 2026-11-30, on the developer's recommendations in the CHR review §5)
+    decision: >-
+      No. Narrative is a research track after the pilot, and nothing of it
+      enters the pilot while D121's gate holds. The native story package stays
+      outside WAG's repository until the pilot is done.
+    recorded: "wag-workspace reviews/2026-11-30/ (the package) and verify/native-story-chr-2026-11-30/; nothing in WAG changes now"
+
+- id: D125
+  title: Story schemes by the engine's own inference; the package stays research until its review's changes (N-2)
+  question: >-
+    How would story schemes enter WAG: by the engine's own inference on a
+    private story graph, as a wrapper of questions in the game, or by the
+    received archives' code?
+  category: game
+  blocks: [game]
+  decider: owner
+  priority: 3
+  status: decided
+  docs: ["wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §5.3 (N-2)", "wag-workspace verify/native-story-chr-2026-11-30/checks/ARCH.md §9"]
+  decided:
+    date: "2026-11-30"
+    by: owner ("I accept your recommendations.", 2026-11-30, on the developer's recommendations in the CHR review §5)
+    decision: >-
+      Adopt the design: story schemes inferred by the engine (InferContext) on
+      a private story graph, their conclusions carrying provenance; the
+      abduction family and story questions as the game's wrapper; the received
+      archives' code as a test oracle. It covers the supported finite profile,
+      not a full Bex game or the whole abduction family. The package stays
+      research. (1) Before any merge, the code review's seven changes: one
+      exception per witness or per declared defeater, as D097 did for causal
+      exceptions; fields a mode does not read refused, story targets checked
+      and the profile's lists bounded; pins fixed at build time, not hashes of
+      a folder at run time; strict JSON decoding; a structural check of
+      reserved names; input limits matched to the engine, with validation
+      before inference; gofmt and nascq.Lint with the review's tests. Its
+      scripts run with a cleared environment and write nothing into retained
+      evidence by default. (2) It enters after the pilot by the normal path (a
+      proposal, an independent review, both toolchains, CI) as an optional
+      package outside the game's default build, with the reviewer's reference
+      matcher as its regression oracle and its release gate as the least gate
+      for changes. (3) Before any of it reaches a game: a recorded decision
+      that WAG runs native inference at run time; a system identity for derived
+      arguments, with WAG's ownership invariant amended as for the moderator;
+      only conclusions and the premises a critic may contest reach a board; the
+      NASCQ extension through the catalogue process, with a profile (D094); its
+      source records joined to E1's record sets or kept apart for a stated
+      reason (D076). (4) Stories become playable only through the catalogue,
+      as a family taken through the whole slice (plan §0).
+    recorded: "wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §5.3; applied after the pilot (D124)"
+
+- id: D126
+  title: Explanation moves come after commitment stores (N-3)
+  question: >-
+    When does the game get explanation moves, which ask a player to explain
+    rather than to argue?
+  category: game
+  blocks: [play]
+  decider: owner
+  priority: 2
+  status: decided
+  docs: ["wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §5.3 (N-3)"]
+  decided:
+    date: "2026-11-30"
+    by: owner ("I accept your recommendations.", 2026-11-30, on the developer's recommendations in the CHR review §5)
+    decision: >-
+      After commitment stores, within the persuasion protocol's work (D087),
+      with the commitment stores specified as state that changes (D131). The
+      premise challenges the game has now are no substitute for commitment
+      stores or explanation moves.
+    recorded: "The plan's protocol work (D087); nothing in WAG changes now"
+
+- id: D127
+  title: Competing stories share an issue only when they are incompatible (N-4)
+  question: >-
+    How are competing accounts of the same events represented: as positions of
+    one issue, or as separate claims?
+  category: game
+  blocks: [game]
+  decider: owner
+  priority: 3
+  status: decided
+  docs: ["wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §5.3 (N-4)", "wag-workspace verify/native-story-chr-2026-11-30/checks/CHRLIT.md §4"]
+  decided:
+    date: "2026-11-30"
+    by: owner ("I accept your recommendations.", 2026-11-30, on the developer's recommendations in the CHR review §5)
+    decision: >-
+      Accounts become positions of one issue only when they are declared or
+      shown incompatible, since Carneades makes the positions of one issue
+      contraries of each other (caes.go, line 238); compatible accounts, or
+      accounts of different parts, stay separate claims. Accounts are
+      exclusive when their conditions are pairwise inconsistent (Betz &
+      Frühwirth 2013, Lemma 5.28), found by branching over copies of the
+      private story graph and dropping the branches that end inconsistent.
+      The rule for weighing story strength is decided before competing stories
+      are played (Bex & Verheij 2012, p. 330); "no story wins" stays a
+      legitimate outcome.
+    recorded: "wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §5.3; applied with the story family (D125)"
+
+- id: D128
+  title: Proof certificates for mathematical claims first; for other obligations only stated and bound (N-5)
+  question: >-
+    Where may proof certificates (MM0, Lean) be used: only for mathematical
+    claims, or also for other formal obligations such as story models?
+  category: project
+  blocks: [verification]
+  decider: owner
+  priority: 3
+  status: decided
+  docs: ["wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §5.3 (N-5)"]
+  decided:
+    date: "2026-11-30"
+    by: owner ("I accept your recommendations.", 2026-11-30, on the developer's recommendations in the CHR review §5)
+    decision: >-
+      Proof certificates are for mathematical claims first. For another formal
+      obligation (narrative safety, strategy coverage, resources, compiler
+      preservation), a certificate is used only when the obligation is stated
+      in advance, the claim is not trivially recomputable, and the certificate
+      carries its binding: the claim, the whole model or theory, the source
+      reading, the input revision, and the compiler and checker identities. A
+      failed, limited or cancelled check is recorded as such, never as a
+      negative result.
+    recorded: "wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §5.3"
+
+- id: D129
+  title: How an engine-assisted annotation pass is judged before adoption (N-6)
+  question: >-
+    The two narrative studies reached a ceiling built into their cases. How
+    is an annotation pass that sees the engine's output judged against one
+    that does not?
+  category: annotation
+  blocks: [annotation]
+  decider: owner
+  priority: 3
+  status: decided
+  docs: ["wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §5.3 (N-6)", "wag-workspace verify/native-story-chr-2026-11-30/checks/STUDY.md §7"]
+  decided:
+    date: "2026-11-30"
+    by: owner ("I accept your recommendations.", 2026-11-30, on the developer's recommendations in the CHR review §5)
+    decision: >-
+      (1) A headroom gate first: 60 to 100 items from development discussions
+      only, the production annotator, and two people coding each item
+      independently; go on only if the baseline error rate on bindings,
+      instances and critical questions is at least 15% and at least a third
+      of the errors are of a kind the engine can see. (2) WAG's own task and
+      data: Kialo annotation items with the discussion as the cluster;
+      discussion 13292 is development material, never test data; at least 20
+      new discussions held out; a stratum of narrative forms reported apart.
+      (3) Matched cost: a control arm with an equal extra budget (another
+      source-only pass), tokens and dollars from the provider's usage records.
+      (4) The production model, its id and settings recorded, at least three
+      samples per item. (5) People make the gold (D045), their agreement
+      measured, with accepted readings (D115); no model writes cases or gold.
+      (6) About 210 items across 20 or more discussions, enough to detect a
+      10-point help against a 2-point harm with 80% power allowing for
+      clustering. (7) Rules fixed in advance, committed and pushed before any
+      test data are read; the pass is adopted only if it cuts material errors
+      by at least 5 points, harms at most 2 points more, and stays under an
+      agreed cost per item. (8) WAG's four measures reported beside the error
+      rates. Paid runs are the owner's to start (D046).
+    recorded: "wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §5.3; applied when such a study is registered"
+
+- id: D130
+  title: No literature text from the received research archives in the public repository (N-7)
+  question: >-
+    The native story archives and their reports carry quotations and page
+    images of papers. Does any of that enter WAG's repository?
+  category: project
+  blocks: [release]
+  decider: owner
+  priority: 2
+  status: decided
+  docs: ["wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §5.3 (N-7)"]
+  decided:
+    date: "2026-11-30"
+    by: owner ("I accept your recommendations.", 2026-11-30, on the developer's recommendations in the CHR review §5)
+    decision: >-
+      No, as D043 already requires: the reports, page images and quotations
+      stay in the private workspace, and WAG's repository cites author, year
+      and page without copying text.
+    recorded: "wag-workspace reviews/2026-11-30/ and sources/chr/; nothing of them in WAG"
+
+- id: D131
+  title: Linear logic for the state that changes, the protocol first (N-8)
+  question: >-
+    Where does linear logic help WAG first: in story worlds, or in the state
+    a dialogue protocol changes?
+  category: game
+  blocks: [game, play]
+  decider: owner
+  priority: 2
+  status: decided
+  docs: ["wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §3.2, §5.4 (N-8)", "wag-workspace verify/native-story-chr-2026-11-30/protocol-demo/"]
+  decided:
+    date: "2026-11-30"
+    by: owner ("I accept your recommendations.", 2026-11-30, on the developer's recommendations in the CHR review §5)
+    decision: >-
+      The first persuasion protocol's state (commitment stores, assertion,
+      concession, retraction, turns, open questions, stages) is specified as
+      linear rules: what each move consumes and what it produces. It is
+      implemented in Go and tested against a small reference model on bounded
+      games; the model is confluent or declares its rule order. Arguments,
+      evidence and labels stay persistent, and the argument profile does not
+      change. Story worlds are later research.
+    recorded: "The plan's protocol work (D087); wag-workspace verify/native-story-chr-2026-11-30/protocol-demo/"
+
+- id: D132
+  title: "GoCHR: keep the argument profile, and harden it (N-9)"
+  question: >-
+    Should the schemes library's use of GoCHR grow into further profiles
+    (multisets, guards, simplification), or stay as it is?
+  category: project
+  blocks: [game]
+  decider: owner
+  priority: 3
+  status: decided
+  docs: ["wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §3.4, §5.4 (N-9)", "wag-workspace verify/native-story-chr-2026-11-30/gochr-difftest/"]
+  decided:
+    date: "2026-11-30"
+    by: owner ("I accept your recommendations.", 2026-11-30, on the developer's recommendations in the CHR review §5)
+    decision: >-
+      Keep the argument profile and harden it. The schemes library's contract
+      states the profile's semantics (Horn closure, independent of order,
+      complete after a completed run); a static termination check, an
+      equivalence test for scheme changes, a differential test of the solver,
+      and a lint for raw use (atom inequality, clock built-ins, set semantics
+      with consuming rules) are added. A second GoCHR profile (multisets,
+      guards, simplification) comes only after its contract and checks are
+      written.
+    recorded: "wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §3.4; gochr-difftest/"
+
+- id: D133
+  title: WAG's own data set the story family's priority (N-10)
+  question: >-
+    Among the families still to come (plan, stage 4), how high does the story
+    family rank?
+  category: project
+  decider: owner
+  priority: 3
+  status: decided
+  docs: ["wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §4.4, §5.4 (N-10)"]
+  decided:
+    date: "2026-11-30"
+    by: owner ("I accept your recommendations.", 2026-11-30, on the developer's recommendations in the CHR review §5)
+    decision: >-
+      By WAG's own data: after the pilot, count the narrative forms in its
+      records and the moves players could not make, and rank the story family
+      among the other families by that count.
+    recorded: "Applied after the pilot (plan, stage 4)"
+
 # --- Decided ------------------------------------------------------------------
 
 - id: D052
