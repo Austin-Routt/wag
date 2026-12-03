@@ -333,7 +333,7 @@ under way.
 | R15 | An instance's context is one of the case's, and a claim's primary instance is in its target instance's context | yes (with a case record) |
 | R16 | Every field of §4–§8, each of its type; nulls only where §8 allows them, markers only where it allows them; no `re_parented`; `kialo_parent` and `kialo_relation` as `items.json` has them; a gold names its case and pins every input it is checked against | yes, since 2026-12-03, but a gold's case and pins (before, in part); an instance's `wag_id` is the game's scheme that plays its scheme, or null |
 | R17 | A `verified` item's revision and its claim's text are the ones verified, `by` is the owner, and it has no unresolved value | no |
-| R18 | An instance whose fit is `explicit` has every premise-role formula (`role: premise`) explicit; an assumption or exception may be supplied (guidelines §5 item 6; since D086 round 1's draft 2, 2026-11-27) | yes |
+| R18 | An instance whose fit is `explicit` has every premise-role formula (`role: premise`) explicit; an assumption or exception may be supplied (guidelines §5 item 6; since D086 round 1's draft 2, 2026-11-27). The guidelines also ask that the text state the conclusion (since 2026-12-03, D135): that is the annotator's reading, which no check reads | yes |
 | R19 | An inferred premise cites (`cite`) another claim of the discussion, the one that says it: a claim `items.json` lists, of the batch or of a claim's context (its parents, ancestors, siblings and children) (guidelines §2 item 3; since the same draft; the context's claims since the independent review of that draft) | yes, since 2026-11-28 (the output format, guidelines §4, has `cite`; ChatGPT's patch 02 of exchange 2): the citation's type, that it names another claim, and that the dataset lists it; with no dataset, the first two |
 | R20 | An instance by the discussion (§13, D096) is not primary; its fit is `reconstructed`; no premise of it is `explicit`, and at least one is `inferred` (cited, R19); it concludes the statement of the claim it is recorded at (that claim's primary conclusion) or its negation; another item of the batch targets it (its own claim's target does not count). A premise of another instance that cites the claim it is recorded at may not take a formula that only the discussion's instance has: the reconstruction is not a claim, and cannot be cited (since D086 round 1's draft 3, 2026-11-27) | yes, since 2026-12-03 (before: not primary, fit, no explicit premise, the conclusion); the rules that read the whole file once every claim is annotated |
 | R21 | In a gold, the English (`en`) of a formula that is one positive predicate over atoms of the lexicon, with a template in `walton.yml`, is that template filled with the atoms' lexicon texts, each in single quotes (guidelines §4: the English uses the `language` templates). A negation, a nested formula and a bare proposition are not checked, nor a file that is not a gold (since 2026-11-28: a template changed after a proposal's application, with the gold's English left as it was, passed every check once re-pinned) | no: the Go check reads no English |
@@ -518,17 +518,20 @@ where claims state them.
 **The claims around it.** A claim filed for the claim it is recorded at that states one of its
 premises is a fragment of it (guidelines §5 item 6: a fragment of its parent's argument), backing that
 premise (`premise_backing`), as 13292.11 backs 13292.118's circumstances; so is a fragment of such a
-fragment (13292.6, filed for 13292.108, backs 13292.1#2's goal link). A premise that a claim filed
-elsewhere states is cited to it (13292.14, filed against 13292.13, for 13292.1#2's efficacy premise),
-and that claim keeps its own place. A claim that answers another part targets it as any instance (§6). The challenge records that list the questions it is open to are in the record of the
+fragment (13292.6, filed for 13292.108, backs 13292.1#2's goal link). A premise that a claim states
+is cited to it wherever the claim is filed, and that claim keeps its own place: 13292.1#2's
+circumstances cite 13292.108, which backs them. A claim that argues for what a bare denial denies
+replies to the denial, not to the premise the denial denies: 13292.14 and 13292.61 rebut 13292.13#1 at
+its conclusion (guidelines §3, D135; since D123, 13292.1#2's efficacy premise is supplied). A claim
+that answers another part targets it as any instance (§6). The challenge records that list the questions it is open to are in the record of the
 claim it is recorded at (R10). A premise elsewhere may cite the claim that states a part, never the
 argument: a reconstruction is not a claim (R20).
 
 **Its checks (R20).** `validate.py`: not primary; fit `reconstructed`; no explicit premise; at
 least one inferred; it concludes the statement of the claim it is recorded at, or its negation; another
 item of the batch targets it (not its own claim's); and no premise of another instance cites that claim for a formula only
-the reconstruction has. The Go check (§10): the field's value, not primary, the fit, no explicit
-premise and the conclusion.
+the reconstruction has. The Go check (§10), on an annotator's record, makes the same checks; the last
+two read the whole file, and it makes them once every claim of the dataset is annotated.
 
 **Agreement and verification.** The `instances` field leaves it out (§11): it is not how the claim
 itself was divided. Targets at it are compared as targets at any secondary instance (by its scheme

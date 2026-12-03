@@ -127,6 +127,15 @@ retired:
   - phrase: Coded with Other (docs/kialo-batch2/guidelines.md §3.1, OC15)
     now: a reply that makes the conditions out is coded with finding_out_first, a bare one with Other (OC15; D095)
     why: proposal D095, 2026-11-26
+  - phrase: "filed against 13292.13, states the tax's effect"
+    now: D096's example is the circumstances the argument starts from, cited to the claim that states them; a claim that argues for what a bare denial denies rebuts the denial at its conclusion (guidelines §3, D135)
+    why: "D135, 2026-12-03: since D123 (2026-11-29) the gold supplies 13292.1#2's efficacy premise, and 13292.14 rebuts 13292.13#1"
+  - phrase: a further bad consequence of the action, offered as a reply
+    now: side_effect is a value of role.move beside the kind (guidelines §5 item 3); a further consequence that ranks nothing is a rebuttal (OC2)
+    why: "D135, 2026-12-03: guidelines §2 item 4 still listed side_effect as a kind after version 3 made it a move"
+  - phrase: "`explicit` when every premise-role formula is explicit."
+    now: explicit when every premise-role formula is explicit and the text states the conclusion; a conclusion the annotator supplies makes the instance reconstructed (guidelines §5 item 6, §2 item 2)
+    why: "D135, 2026-12-03: §5 item 6 contradicted §2 item 2 on a conclusion the annotator supplies"
 
 cases:
   - id: OC1-a
