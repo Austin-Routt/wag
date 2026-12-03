@@ -1,0 +1,939 @@
+{
+ "build": {
+  "go": "go1.24.13",
+  "goarch": "amd64",
+  "goos": "linux"
+ },
+ "config": {
+  "allow_other": true,
+  "answer_within": 1,
+  "any_premise": true,
+  "claim_standard": "PE",
+  "max_rounds": 30,
+  "mode": "cq",
+  "objective": "claim",
+  "scoring": "live"
+ },
+ "data_sha256": "a0352a9944190d8b",
+ "events": [
+  {
+   "action": "support AS:bridge_possible_good",
+   "at": "2026-12-03T18:31:50.117450967Z",
+   "ok": true,
+   "player": "Ann",
+   "what": "move"
+  },
+  {
+   "action": "question a1 CQ:premise_acceptable",
+   "at": "2026-12-03T18:31:50.118183542Z",
+   "ok": true,
+   "player": "Ben",
+   "what": "move"
+  },
+  {
+   "action": "support AS:consequences_modal",
+   "at": "2026-12-03T18:31:50.119153354Z",
+   "ok": true,
+   "player": "Ann",
+   "what": "move"
+  }
+ ],
+ "exported_at": "2026-12-03T18:31:50.122030409Z",
+ "format": "wag-export/2",
+ "history": [
+  {
+   "Abstained": false,
+   "Action": {
+    "answers_cq_id": "",
+    "attack_type": "",
+    "scheme_id": "AS:bridge_possible_good",
+    "target_arg_id": "",
+    "target_premise_id": "",
+    "type": "support",
+    "variable_bindings": {
+     "A": "tax",
+     "G": "clean_air"
+    }
+   },
+   "ArgIDs": [
+    "a1",
+    "a2"
+   ],
+   "Decision": "",
+   "DecisionStmt": "",
+   "LabelsAfter": {
+    "matters_to_decision(tax,clean_air)": 1,
+    "may_be_worth_performing(tax,clean_air)": 2,
+    "should_be_performed(tax)": 2,
+    "undercut(a1)": 2,
+    "undercut(a2)": 2,
+    "worth_finding_out_first(tax,clean_air)": 2,
+    "¬should_be_performed(tax)": 2
+   },
+   "LabelsBefore": {
+    "should_be_performed(tax)": 2,
+    "¬should_be_performed(tax)": 2
+   },
+   "Moderation": "",
+   "PlayerID": "Ann",
+   "Presumptions": [
+    "a3"
+   ],
+   "Resigned": false,
+   "Scorable": true,
+   "ScoreDelta": 0,
+   "ScoreDeltas": {},
+   "TimedOut": false,
+   "TurnNumber": 1,
+   "Weight": 0.65
+  },
+  {
+   "Abstained": false,
+   "Action": {
+    "answers_cq_id": "CQ:premise_acceptable",
+    "attack_type": "",
+    "scheme_id": "",
+    "target_arg_id": "a1",
+    "target_premise_id": "may_be_worth_performing(tax,clean_air)",
+    "type": "question",
+    "variable_bindings": null
+   },
+   "ArgIDs": [
+    "a4"
+   ],
+   "Decision": "",
+   "DecisionStmt": "",
+   "LabelsAfter": {
+    "matters_to_decision(tax,clean_air)": 1,
+    "may_be_worth_performing(tax,clean_air)": 2,
+    "should_be_performed(tax)": 2,
+    "undercut(a1)": 2,
+    "undercut(a2)": 2,
+    "worth_finding_out_first(tax,clean_air)": 2,
+    "¬may_be_worth_performing(tax,clean_air)": 1,
+    "¬should_be_performed(tax)": 2
+   },
+   "LabelsBefore": {
+    "matters_to_decision(tax,clean_air)": 1,
+    "may_be_worth_performing(tax,clean_air)": 2,
+    "should_be_performed(tax)": 2,
+    "undercut(a1)": 2,
+    "undercut(a2)": 2,
+    "worth_finding_out_first(tax,clean_air)": 2,
+    "¬should_be_performed(tax)": 2
+   },
+   "Moderation": "",
+   "PlayerID": "Ben",
+   "Presumptions": null,
+   "Resigned": false,
+   "Scorable": false,
+   "ScoreDelta": 0,
+   "ScoreDeltas": {},
+   "TimedOut": false,
+   "TurnNumber": 1,
+   "Weight": 0
+  },
+  {
+   "Abstained": false,
+   "Action": {
+    "answers_cq_id": "",
+    "attack_type": "",
+    "scheme_id": "AS:consequences_modal",
+    "target_arg_id": "",
+    "target_premise_id": "",
+    "type": "support",
+    "variable_bindings": {
+     "A": "tax",
+     "G": "clean_air"
+    }
+   },
+   "ArgIDs": [
+    "a5",
+    "a6",
+    "a7",
+    "a8"
+   ],
+   "Decision": "",
+   "DecisionStmt": "",
+   "LabelsAfter": {
+    "bad_outweighs(tax,clean_air)": 2,
+    "gain_discounted_by_bearer(tax,clean_air)": 2,
+    "good(clean_air)": 1,
+    "matters_to_decision(tax,clean_air)": 1,
+    "may_be_worth_performing(tax,clean_air)": 1,
+    "may_bring_about(tax,clean_air)": 1,
+    "should_be_performed(tax)": 1,
+    "too_slight(tax,clean_air)": 2,
+    "undercut(a1)": 2,
+    "undercut(a2)": 2,
+    "undercut(a5)": 2,
+    "undercut(a6)": 2,
+    "undercut(a7)": 2,
+    "undercut(a8)": 2,
+    "worth_finding_out_first(tax,clean_air)": 2,
+    "¬may_be_worth_performing(tax,clean_air)": 2,
+    "¬should_be_performed(tax)": 2
+   },
+   "LabelsBefore": {
+    "matters_to_decision(tax,clean_air)": 1,
+    "may_be_worth_performing(tax,clean_air)": 2,
+    "should_be_performed(tax)": 2,
+    "undercut(a1)": 2,
+    "undercut(a2)": 2,
+    "worth_finding_out_first(tax,clean_air)": 2,
+    "¬may_be_worth_performing(tax,clean_air)": 1,
+    "¬should_be_performed(tax)": 2
+   },
+   "Moderation": "",
+   "PlayerID": "Ann",
+   "Presumptions": [
+    "a9",
+    "a10"
+   ],
+   "Resigned": false,
+   "Scorable": true,
+   "ScoreDelta": 13,
+   "ScoreDeltas": {
+    "Ann": 13
+   },
+   "TimedOut": false,
+   "TurnNumber": 2,
+   "Weight": 0.65
+  }
+ ],
+ "import": null,
+ "llm": null,
+ "notes": null,
+ "other_arguments": null,
+ "pins": {
+  "catalogue_sha256": "7f0c02e54c8f01e83f20544a257ead9f2fcc18af9e6d7cca32eba7df022eb676",
+  "engine_sha256": "58dfedc7a231ba2a136b692944e2281f4448008a5906df0990ccc6d96082afba",
+  "nascq_sha256": "36f0ad7d25342c53daedd453e583a9afeb2e1eb7c88798083a2cd0ebb6b37087"
+ },
+ "played_ns": 7112692,
+ "request": {
+  "allow_other": true,
+  "claim": "should_be_performed(tax)",
+  "mode": "cq",
+  "moderated": false,
+  "profile": {
+   "actors": [
+    {
+     "id": "decider",
+     "text": "the one who decides whether to take the actions argued about"
+    }
+   ],
+   "agent": "decider",
+   "situation": "the present one"
+  },
+  "require_evidence": false,
+  "seats": [
+   {
+    "kind": "human",
+    "name": "Ann"
+   },
+   {
+    "kind": "human",
+    "name": "Ben"
+   }
+  ],
+  "seed": 1796322710115284000,
+  "title": "D134: a standalone answer"
+ },
+ "seats": [
+  {
+   "kind": "human",
+   "name": "Ann"
+  },
+  {
+   "kind": "human",
+   "name": "Ben"
+  }
+ ],
+ "source": "new",
+ "state": {
+  "active": "Ann",
+  "active_ai": "",
+  "arguments": {
+   "a1": {
+    "base_weight": 0.65,
+    "conclusion": "should_be_performed(tax)",
+    "cqs": [
+     {
+      "cq": "CQ:worth_finding_out_first",
+      "locus": "exception",
+      "name": "Finding Out First Question",
+      "question": "Should the possibility that doing ‘tax’ brings about ‘clean air’ be left out of the decision on ‘tax’ until it is found out: can it be found out in time, reliably enough to settle the question, at a cost and risk worth bearing? If so, how?",
+      "stmts": [
+       "worth_finding_out_first(tax,clean_air)"
+      ]
+     },
+     {
+      "asked_by": "Ben",
+      "cq": "CQ:premise_acceptable",
+      "locus": "premise",
+      "name": "Challenge",
+      "open": true,
+      "question": "Why should we accept this premise?",
+      "stmts": [
+       "may_be_worth_performing(tax,clean_air)",
+       "matters_to_decision(tax,clean_air)"
+      ]
+     }
+    ],
+    "exception_texts": [
+     "It is worth finding out first whether action ‘tax’ would bring about ‘clean air’, and until then that possibility should not count in deciding on the action: it can be found out in time, reliably enough to settle the question, at a cost and risk worth bearing."
+    ],
+    "exceptions": [
+     "worth_finding_out_first(tax,clean_air)"
+    ],
+    "id": "a1",
+    "in_force": true,
+    "move": 0,
+    "owner": "Ann",
+    "premise_texts": [
+     "Action ‘tax’ may be worth performing for the sake of ‘clean air’.",
+     "The chance that action ‘tax’ brings about ‘clean air’ is large enough, given what that consequence would be, to bear on whether the action should be performed."
+    ],
+    "premises": [
+     "may_be_worth_performing(tax,clean_air)",
+     "matters_to_decision(tax,clean_air)"
+    ],
+    "role": "main",
+    "scheme": "AS:bridge_possible_good",
+    "scheme_name": "From a Possible Good Consequence to the Action (bridge)",
+    "undercutter": "undercut(a1)",
+    "weight": 0.65
+   },
+   "a4": {
+    "base_weight": 0,
+    "conclusion": "¬may_be_worth_performing(tax,clean_air)",
+    "cqs": [],
+    "id": "a4",
+    "in_force": true,
+    "move": 1,
+    "owner": "Ben",
+    "premises": [],
+    "role": "question",
+    "scheme": "question",
+    "scheme_name": "Question",
+    "weight": 0.01
+   },
+   "a5": {
+    "base_weight": 0.65,
+    "conclusion": "may_be_worth_performing(tax,clean_air)",
+    "cqs": [
+     {
+      "cq": "CQ:modal_likelihood",
+      "locus": "premise",
+      "name": "Real Chance Question",
+      "question": "Is there a real chance that doing ‘tax’ leads to ‘clean air’, or is it no more than conceivable?",
+      "stmts": [
+       "may_bring_about(tax,clean_air)"
+      ]
+     },
+     {
+      "cq": "CQ:modal_evidence",
+      "locus": "premise",
+      "name": "Possibility Evidence Question",
+      "question": "What evidence shows that doing ‘tax’ could lead to ‘clean air’, and is it enough for a real possibility?",
+      "stmts": [
+       "may_bring_about(tax,clean_air)"
+      ]
+     },
+     {
+      "cq": "CQ:bad_outweighs",
+      "locus": "exception",
+      "name": "Outweighing Harm Question",
+      "question": "Would doing ‘tax’ have bad consequences that matter more than ‘clean air’?",
+      "stmts": [
+       "bad_outweighs(tax,clean_air)"
+      ]
+     },
+     {
+      "cq": "CQ:too_slight",
+      "locus": "exception",
+      "name": "Slight Consequence Question",
+      "question": "Granted that doing ‘tax’ would or could bring about ‘clean air’, is ‘clean air’ too slight a consequence to count in deciding on ‘tax’? (Reaching few does not make a consequence slight: one weighty gain or harm can decide.).",
+      "stmts": [
+       "too_slight(tax,clean_air)"
+      ]
+     },
+     {
+      "cq": "CQ:gain_discounted",
+      "locus": "exception",
+      "name": "Discounted Gain Question",
+      "question": "Who would gain ‘clean air’, and does that make it count for less in deciding on ‘tax’?",
+      "stmts": [
+       "gain_discounted_by_bearer(tax,clean_air)"
+      ]
+     },
+     {
+      "cq": "CQ:premise_acceptable",
+      "locus": "premise",
+      "name": "Challenge",
+      "question": "Why should we accept this premise?",
+      "stmts": [
+       "good(clean_air)"
+      ]
+     }
+    ],
+    "exception_texts": [
+     "The action ‘tax’ has bad consequences that outweigh ‘clean air’.",
+     "In deciding on action ‘tax’, ‘clean air’ is too slight a consequence to count.",
+     "In deciding on action ‘tax’, the gain ‘clean air’ counts for less because of whom it would go to."
+    ],
+    "exceptions": [
+     "bad_outweighs(tax,clean_air)",
+     "too_slight(tax,clean_air)",
+     "gain_discounted_by_bearer(tax,clean_air)"
+    ],
+    "id": "a5",
+    "in_force": true,
+    "move": 2,
+    "owner": "Ann",
+    "premise_texts": [
+     "The action ‘tax’ may bring about ‘clean air’.",
+     "‘Clean air’ is good."
+    ],
+    "premises": [
+     "may_bring_about(tax,clean_air)",
+     "good(clean_air)"
+    ],
+    "role": "main",
+    "scheme": "AS:consequences_modal",
+    "scheme_name": "Argument from Possible Positive Consequences",
+    "undercutter": "undercut(a5)",
+    "weight": 0.65
+   }
+  },
+  "board_statements": [
+   "good(clean_air)",
+   "matters_to_decision(tax,clean_air)",
+   "may_be_worth_performing(tax,clean_air)",
+   "may_bring_about(tax,clean_air)",
+   "should_be_performed(tax)"
+  ],
+  "can_move": false,
+  "claim": "should_be_performed(tax)",
+  "config": {
+   "allow_other": true,
+   "answer_within": 1,
+   "any_premise": true,
+   "claim_standard": "PE",
+   "max_rounds": 30,
+   "mode": "cq",
+   "objective": "claim",
+   "scoring": "live"
+  },
+  "id": "1",
+  "log": [
+   {
+    "accepted": true,
+    "answer": "‘Tax’ should be done.",
+    "args": [
+     "a1",
+     "a2"
+    ],
+    "index": 0,
+    "kind": "argue",
+    "player": "Ann",
+    "round": 1,
+    "scheme": "From a Possible Good Consequence to the Action (bridge)",
+    "text": "Ann argues: ‘Tax’ should be done. [From a Possible Good Consequence to the Action (bridge), a1]"
+   },
+   {
+    "about": "a premise",
+    "accepted": true,
+    "args": [
+     "a4"
+    ],
+    "cq": "CQ:premise_acceptable",
+    "cq_name": "Challenge",
+    "index": 1,
+    "kind": "question",
+    "player": "Ben",
+    "question": "Why should we accept that “Action ‘tax’ may be worth performing for the sake of ‘clean air’”?",
+    "round": 1,
+    "target": "a1",
+    "text": "Ben asks Ann about a1: Why should we accept that “Action ‘tax’ may be worth performing for the sake of ‘clean air’”?"
+   },
+   {
+    "accepted": true,
+    "answer": "Action ‘tax’ may be worth performing for the sake of ‘clean air’.",
+    "args": [
+     "a5",
+     "a6",
+     "a7",
+     "a8"
+    ],
+    "deltas": {
+     "Ann": 13
+    },
+    "effects": [
+     "The claim is now IN (it was out).",
+     "a1 (Ann's) holds again."
+    ],
+    "index": 2,
+    "kind": "argue",
+    "player": "Ann",
+    "round": 2,
+    "scheme": "Argument from Possible Positive Consequences",
+    "text": "Ann argues: Action ‘tax’ may be worth performing for the sake of ‘clean air’. [Argument from Possible Positive Consequences, a5]"
+   }
+  ],
+  "notes": [],
+  "outcome": {
+   "claim": "should_be_performed(tax)",
+   "loser": "Ann",
+   "over": true,
+   "reason": "Ann left CQ:premise_acceptable about a1 unanswered",
+   "scores": {
+    "Ann": 13,
+    "Ben": 0
+   },
+   "verdict": "In",
+   "winner": "Ben",
+   "winning_side": "con"
+  },
+  "over": true,
+  "players": [
+   {
+    "id": "Ann",
+    "kind": "human",
+    "score": 13,
+    "side": "pro"
+   },
+   {
+    "id": "Ben",
+    "kind": "human",
+    "score": 0,
+    "side": "con"
+   }
+  ],
+  "profile": {
+   "actions": [
+    {
+     "actor": "decider",
+     "id": "tax"
+    }
+   ],
+   "actors": [
+    {
+     "id": "decider",
+     "text": "the one who decides whether to take the actions argued about"
+    }
+   ],
+   "agent": "decider",
+   "situation": "the present one"
+  },
+  "questions": [
+   {
+    "asker": "Ben",
+    "cq": "CQ:premise_acceptable",
+    "owner": "Ann",
+    "question": "Why should we accept this premise?",
+    "stmt": "may_be_worth_performing(tax,clean_air)",
+    "target": "a1"
+   }
+  ],
+  "roots": [
+   "should_be_performed(tax)"
+  ],
+  "round": 2,
+  "seat_kind": "human",
+  "source": "new",
+  "statements": {
+   "bad_outweighs(tax,clean_air)": {
+    "con": [],
+    "exception_of": [
+     "a5"
+    ],
+    "explain": "An exception: it holds only if someone argues for it.",
+    "id": "bad_outweighs(tax,clean_air)",
+    "label": "out",
+    "premise_of": [],
+    "presumed_by": [],
+    "pro": [],
+    "questions": [],
+    "text": "The action ‘tax’ has bad consequences that outweigh ‘clean air’."
+   },
+   "gain_discounted_by_bearer(tax,clean_air)": {
+    "con": [],
+    "exception_of": [
+     "a5"
+    ],
+    "explain": "An exception: it holds only if someone argues for it.",
+    "id": "gain_discounted_by_bearer(tax,clean_air)",
+    "label": "out",
+    "premise_of": [],
+    "presumed_by": [],
+    "pro": [],
+    "questions": [],
+    "text": "In deciding on action ‘tax’, the gain ‘clean air’ counts for less because of whom it would go to."
+   },
+   "good(clean_air)": {
+    "con": [],
+    "exception_of": [],
+    "explain": "Presumed: it holds until someone attacks or questions it.",
+    "id": "good(clean_air)",
+    "label": "in",
+    "premise_of": [
+     "a5"
+    ],
+    "presumed_by": [
+     "Ann"
+    ],
+    "pro": [],
+    "questions": [],
+    "text": "‘Clean air’ is good."
+   },
+   "matters_to_decision(tax,clean_air)": {
+    "con": [],
+    "exception_of": [],
+    "explain": "Presumed: it holds until someone attacks or questions it.",
+    "id": "matters_to_decision(tax,clean_air)",
+    "label": "in",
+    "premise_of": [
+     "a1"
+    ],
+    "presumed_by": [
+     "Ann"
+    ],
+    "pro": [],
+    "questions": [],
+    "text": "The chance that action ‘tax’ brings about ‘clean air’ is large enough, given what that consequence would be, to bear on whether the action should be performed."
+   },
+   "may_be_worth_performing(tax,clean_air)": {
+    "con": [],
+    "exception_of": [],
+    "explain": "At issue under PE: for it a5 (0.65), against it nothing in force; it wins.",
+    "id": "may_be_worth_performing(tax,clean_air)",
+    "issue": "issue:may_be_worth_performing(tax,clean_air)",
+    "label": "in",
+    "opposite": "¬may_be_worth_performing(tax,clean_air)",
+    "premise_of": [
+     "a1"
+    ],
+    "presumed_by": [],
+    "pro": [
+     "a5"
+    ],
+    "questions": [
+     "a4"
+    ],
+    "standard": "PE",
+    "text": "Action ‘tax’ may be worth performing for the sake of ‘clean air’."
+   },
+   "may_bring_about(tax,clean_air)": {
+    "con": [],
+    "exception_of": [],
+    "explain": "Presumed: it holds until someone attacks or questions it.",
+    "id": "may_bring_about(tax,clean_air)",
+    "label": "in",
+    "premise_of": [
+     "a5"
+    ],
+    "presumed_by": [
+     "Ann"
+    ],
+    "pro": [],
+    "questions": [],
+    "text": "The action ‘tax’ may bring about ‘clean air’."
+   },
+   "should_be_performed(tax)": {
+    "con": [],
+    "exception_of": [],
+    "explain": "At issue under PE: for it a1 (0.65), against it nothing in force; it wins.",
+    "id": "should_be_performed(tax)",
+    "issue": "issue:should_be_performed(tax)",
+    "label": "in",
+    "opposite": "¬should_be_performed(tax)",
+    "premise_of": [],
+    "presumed_by": [],
+    "pro": [
+     "a1"
+    ],
+    "questions": [],
+    "standard": "PE",
+    "text": "‘Tax’ should be done."
+   },
+   "too_slight(tax,clean_air)": {
+    "con": [],
+    "exception_of": [
+     "a5"
+    ],
+    "explain": "An exception: it holds only if someone argues for it.",
+    "id": "too_slight(tax,clean_air)",
+    "label": "out",
+    "premise_of": [],
+    "presumed_by": [],
+    "pro": [],
+    "questions": [],
+    "text": "In deciding on action ‘tax’, ‘clean air’ is too slight a consequence to count."
+   },
+   "undercut(a1)": {
+    "con": [],
+    "exception_of": [],
+    "explain": "Nobody has argued for it.",
+    "id": "undercut(a1)",
+    "label": "out",
+    "premise_of": [],
+    "presumed_by": [],
+    "pro": [],
+    "questions": [],
+    "text": "Argument a1 does not apply.",
+    "undercuts": [
+     "a1"
+    ]
+   },
+   "undercut(a5)": {
+    "con": [],
+    "exception_of": [],
+    "explain": "Nobody has argued for it.",
+    "id": "undercut(a5)",
+    "label": "out",
+    "premise_of": [],
+    "presumed_by": [],
+    "pro": [],
+    "questions": [],
+    "text": "Argument a5 does not apply.",
+    "undercuts": [
+     "a5"
+    ]
+   },
+   "worth_finding_out_first(tax,clean_air)": {
+    "con": [],
+    "exception_of": [
+     "a1"
+    ],
+    "explain": "An exception: it holds only if someone argues for it.",
+    "id": "worth_finding_out_first(tax,clean_air)",
+    "label": "out",
+    "premise_of": [],
+    "presumed_by": [],
+    "pro": [],
+    "questions": [],
+    "text": "It is worth finding out first whether action ‘tax’ would bring about ‘clean air’, and until then that possibility should not count in deciding on the action: it can be found out in time, reliably enough to settle the question, at a cost and risk worth bearing."
+   },
+   "¬may_be_worth_performing(tax,clean_air)": {
+    "con": [
+     "a5"
+    ],
+    "exception_of": [],
+    "explain": "At issue under PE: for it nothing in force, against it a5 (0.65); it does not win.",
+    "id": "¬may_be_worth_performing(tax,clean_air)",
+    "issue": "issue:may_be_worth_performing(tax,clean_air)",
+    "label": "out",
+    "opposite": "may_be_worth_performing(tax,clean_air)",
+    "premise_of": [],
+    "presumed_by": [],
+    "pro": [],
+    "questions": [],
+    "standard": "PE",
+    "text": "It is not the case that action ‘tax’ may be worth performing for the sake of ‘clean air’."
+   },
+   "¬should_be_performed(tax)": {
+    "con": [
+     "a1"
+    ],
+    "exception_of": [],
+    "explain": "At issue under PE: for it nothing in force, against it a1 (0.65); it does not win.",
+    "id": "¬should_be_performed(tax)",
+    "issue": "issue:should_be_performed(tax)",
+    "label": "out",
+    "opposite": "should_be_performed(tax)",
+    "premise_of": [],
+    "presumed_by": [],
+    "pro": [],
+    "questions": [],
+    "standard": "PE",
+    "text": "‘Tax’ should not be done."
+   }
+  },
+  "title": "D134: a standalone answer",
+  "verdict": "In",
+  "verdicts": [
+   {
+    "claim": "in",
+    "context": "this game",
+    "name": "The weights of this game"
+   },
+   {
+    "claim": "in",
+    "context": "everyday",
+    "name": "Everyday discussion"
+   },
+   {
+    "claim": "in",
+    "context": "policy",
+    "name": "Policy question"
+   },
+   {
+    "claim": "in",
+    "context": "scientific",
+    "name": "Scientific question"
+   },
+   {
+    "claim": "in",
+    "context": "legal",
+    "name": "Legal case (criminal)"
+   },
+   {
+    "claim": "in",
+    "context": "equal",
+    "name": "Equal weights"
+   }
+  ],
+  "version": 4
+ },
+ "title": "D134: a standalone answer",
+ "traces": [
+  {
+   "action": {
+    "answers_cq_id": "",
+    "attack_type": "",
+    "scheme_id": "AS:bridge_possible_good",
+    "target_arg_id": "",
+    "target_premise_id": "",
+    "type": "support",
+    "variable_bindings": {
+     "A": "tax",
+     "G": "clean_air"
+    }
+   },
+   "attempt": 1,
+   "claim_after": "out",
+   "claim_before": "out",
+   "format": "wag-trace/2",
+   "game": "1",
+   "id": "d0",
+   "move": 0,
+   "order": 1,
+   "player": "Ann",
+   "result": {
+    "accepted": true,
+    "arg_ids": [
+     "a1",
+     "a2"
+    ]
+   },
+   "round": 1,
+   "seat": "human",
+   "seq": 0,
+   "side": "pro",
+   "time": "2026-12-03T18:31:50.117269807Z",
+   "turn": 0,
+   "type": "decision"
+  },
+  {
+   "action": {
+    "answers_cq_id": "CQ:premise_acceptable",
+    "attack_type": "",
+    "scheme_id": "",
+    "target_arg_id": "a1",
+    "target_premise_id": "may_be_worth_performing(tax,clean_air)",
+    "type": "question",
+    "variable_bindings": null
+   },
+   "attempt": 1,
+   "claim_after": "out",
+   "claim_before": "out",
+   "format": "wag-trace/2",
+   "game": "1",
+   "id": "d1",
+   "move": 1,
+   "order": 2,
+   "player": "Ben",
+   "result": {
+    "accepted": true,
+    "arg_ids": [
+     "a4"
+    ]
+   },
+   "round": 1,
+   "seat": "human",
+   "seq": 1,
+   "side": "con",
+   "time": "2026-12-03T18:31:50.118060308Z",
+   "turn": 1,
+   "type": "decision"
+  },
+  {
+   "action": {
+    "answers_cq_id": "",
+    "attack_type": "",
+    "scheme_id": "AS:consequences_modal",
+    "target_arg_id": "",
+    "target_premise_id": "",
+    "type": "support",
+    "variable_bindings": {
+     "A": "tax",
+     "G": "clean_air"
+    }
+   },
+   "attempt": 1,
+   "claim_after": "in",
+   "claim_before": "out",
+   "effects": [
+    "The claim is now IN (it was out).",
+    "a1 (Ann's) holds again."
+   ],
+   "format": "wag-trace/2",
+   "game": "1",
+   "id": "d2",
+   "move": 2,
+   "order": 3,
+   "player": "Ann",
+   "result": {
+    "accepted": true,
+    "arg_ids": [
+     "a5",
+     "a6",
+     "a7",
+     "a8"
+    ],
+    "score_delta": 13
+   },
+   "round": 2,
+   "seat": "human",
+   "seq": 2,
+   "side": "pro",
+   "time": "2026-12-03T18:31:50.118934014Z",
+   "turn": 2,
+   "type": "decision"
+  }
+ ],
+ "verdicts": [
+  {
+   "claim": "in",
+   "context": "this game",
+   "name": "The weights of this game"
+  },
+  {
+   "claim": "in",
+   "context": "everyday",
+   "name": "Everyday discussion"
+  },
+  {
+   "claim": "in",
+   "context": "policy",
+   "name": "Policy question"
+  },
+  {
+   "claim": "in",
+   "context": "scientific",
+   "name": "Scientific question"
+  },
+  {
+   "claim": "in",
+   "context": "legal",
+   "name": "Legal case (criminal)"
+  },
+  {
+   "claim": "in",
+   "context": "equal",
+   "name": "Equal weights"
+  }
+ ]
+}

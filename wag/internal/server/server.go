@@ -457,7 +457,7 @@ type NewGameRequest struct {
 	// compared. Case is a case record (format wag-case/1) to make it from.
 	// A new game with neither has the default profile; the request recorded
 	// with the game holds the profile itself. An export whose request was
-	// recorded before step C5.2 has none: it loads (/api/games/load) and
+	// recorded before step C5.2 has none: it loads (/api/load) and
 	// replays without the profile's rules. A trace a model player recorded
 	// before then is replayed through a new game, which has a profile, so it
 	// replays with the build it was recorded with (docs/llm.md).
@@ -1423,6 +1423,9 @@ func (s *Server) handleLoad(w http.ResponseWriter, r *http.Request) {
 	}
 	if ss.legacyReplayedWith != "" {
 		detail += fmt.Sprintf("; a legacy record: the export names no scheme data; replayed with %s", ss.legacyReplayedWith)
+	}
+	if d := endingChange(e.State, ss.GS); d != "" {
+		detail += "; " + d
 	}
 	ss.event("load", "", detail, nil, nil)
 	writeJSON(w, ss.buildState())

@@ -36,6 +36,10 @@ type savedGame struct {
 	State    struct {
 		ID      string        `json:"id"`
 		Pending *PendingState `json:"pending"` // the move held for the moderator, if one was
+		// How the game ended, if it did: a resume says so when its replay
+		// ends otherwise (endingChange).
+		Over    bool          `json:"over"`
+		Outcome *game.Outcome `json:"outcome,omitempty"`
 	} `json:"state"`
 	Traces []Trace     `json:"traces"`
 	Events []Event     `json:"events"`
@@ -363,6 +367,9 @@ func (s *Server) resume(dir string) (*Session, error) {
 		detail += "; the game's time was up: it is over"
 	case held:
 		detail += "; " + gs.Pending.PlayerID + "'s move awaits the moderator"
+	}
+	if d := endingChange(&RecordedState{Over: g.State.Over, Outcome: g.State.Outcome}, gs); d != "" {
+		detail += "; " + d
 	}
 	ss.event("resume", "", detail, nil, nil)
 	s.autosave(ss) // a failure is shown in the state, and the model seats wait

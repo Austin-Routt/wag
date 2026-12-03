@@ -345,16 +345,20 @@ func (gs *GameState) executeTurn(action nascq.ProposedAction) (*TurnResult, erro
 			AskedAt:     len(gs.MoveHistory) - 1,
 			TurnsLeft:   gs.Config.AnswerWithin,
 		})
-	case validated.Type == "support" && validated.TargetArgID+validated.TargetStmtID != "":
+	case validated.Type == "support" || validated.Type == "attack":
 		// A defence answers the question it names: the same argument, the
 		// same question and, for a question about a premise, the same premise
 		// (two challenges of one argument's premises are two questions). Any
 		// argument for a premise answers a challenge of that premise, as the
-		// claim's proponent answers "why?" with an argument for it.
+		// claim's proponent answers "why?" with an argument for it (D134):
+		// whether the move names the question, names nothing (a standalone
+		// argument), or is made as an attack (one on the premise's negation
+		// concludes the premise). An argument for something else answers
+		// nothing, nor does one for the premise's negation, which attacks it.
 		concl := gs.Adapter.Graph.Arguments[argIDs[0]].Conclusion.Id
 		for i := range gs.Questions {
 			q := &gs.Questions[i]
-			if q.Open() && (validated.AnswersCQID != "" && q.TargetArgID == validated.TargetArgID && q.CQID == validated.AnswersCQID && q.LocusStmtID == validated.LocusStmtID ||
+			if q.Open() && (validated.Type == "support" && validated.AnswersCQID != "" && q.TargetArgID == validated.TargetArgID && q.CQID == validated.AnswersCQID && q.LocusStmtID == validated.LocusStmtID ||
 				q.LocusStmtID != "" && q.LocusStmtID == concl) {
 				q.AnsweredBy = argIDs[0]
 			}

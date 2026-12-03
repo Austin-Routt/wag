@@ -3668,6 +3668,35 @@ decisions:
       among the other families by that count.
     recorded: "Applied after the pilot (plan, stage 4)"
 
+- id: D134
+  title: Any argument for a questioned premise answers the question (engine fix)
+  question: >-
+    In question mode, a player who answered a question about a premise with
+    an argument for that premise, made as a move that names nothing or as an
+    attack on the premise's negation, left the question open and lost the
+    game by forfeit. Only a support that named a target could answer. Should
+    such a move answer the question?
+  category: game
+  blocks: [play]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["docs/game-rules.md (Who answers, and how)", "wag-workspace verify/calibration-1b-p2-2026-12-03/REPORT.md §7.3, §15 item 5", "wag-workspace reviews/2026-12-03/WAG_Audit_2026-11-30.zip (finding A, patch 0002)"]
+  decided:
+    date: "2026-12-03"
+    by: owner ("Fix all bugs, then proceed to close all remaining gaps to meet our goals.", 2026-12-03, on the developer's recommendation in the review of 3 December, §15 item 5)
+    decision: >-
+      Yes, as game-rules.md already said. A question about a premise is
+      answered by any argument whose conclusion is that premise, whether the
+      move names the question, names nothing, or is made as an attack (an
+      attack on the premise's negation concludes the premise). An argument for
+      something else answers nothing, nor does one for the premise's negation.
+      A support that names a question answers it as before. Golden route B6
+      changes state: its question is answered by the support made right after
+      it. A game recorded before this that ended by such a forfeit replays as
+      not over, and its load says so.
+    recorded: "wag/internal/game/turn.go and standalone_premise_answer_test.go; wag/internal/server/load.go (endingChange), d134_ending_test.go, testdata/d134-forfeit-before; the B6 line of testdata/reference-routes-shipped.txt"
+
 # --- Decided ------------------------------------------------------------------
 
 - id: D052

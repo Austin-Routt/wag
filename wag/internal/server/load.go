@@ -15,7 +15,7 @@ import (
 	"github.com/yourorg/wag/internal/nascq"
 )
 
-// Export is a game as /export writes it and /api/games/load reads it back.
+// Export is a game as /export writes it and /api/load reads it back.
 // Only the fields needed to replay the game are read; the rest of the export
 // (the state, the events, the notes) is for people.
 type Export struct {
@@ -43,6 +43,43 @@ type Export struct {
 	// and its record set read again (loadEvidence).
 	Pins      *manifest.Pins `json:"pins,omitempty"`
 	RecordSet *RecordSet     `json:"record_set,omitempty"`
+	// State is the export's state: of it a load reads only how the game
+	// ended, to say so when the replay ends otherwise (endingChange).
+	State *RecordedState `json:"state,omitempty"`
+}
+
+// RecordedState is what a load reads of an export's state: whether the game
+// was over, and its outcome.
+type RecordedState struct {
+	Over    bool          `json:"over"`
+	Outcome *game.Outcome `json:"outcome,omitempty"`
+}
+
+// endingChange tells how the replay of a game ends otherwise than its export
+// records, or "" if it ends the same way (or the export records no state).
+// A rule changed since can end it otherwise: since D134 (2026-12-03) any
+// argument for a questioned premise answers the question, so a game that a
+// player forfeited by leaving the question "unanswered", though they had
+// argued for the premise without naming it, replays as not over. A load
+// also drops the clocks: a game that ended when its time was up replays as
+// not over.
+func endingChange(rec *RecordedState, gs *game.GameState) string {
+	if rec == nil {
+		return ""
+	}
+	why := ""
+	if rec.Outcome != nil {
+		why = rec.Outcome.Reason
+	}
+	switch {
+	case rec.Over && !gs.Terminated:
+		return fmt.Sprintf("it was recorded as over (%s) and replays as not over", why)
+	case !rec.Over && gs.Terminated:
+		return fmt.Sprintf("it was recorded as not over and replays as over (%s)", gs.TerminationReason)
+	case rec.Over && why != "" && why != gs.TerminationReason:
+		return fmt.Sprintf("it was recorded as over (%s) and replays as over for another reason (%s)", why, gs.TerminationReason)
+	}
+	return ""
 }
 
 // requestOf is the request that starts the exported game: the one recorded

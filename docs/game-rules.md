@@ -200,10 +200,13 @@ a rule of the dialogue, not a change of who proves an exception:
   owner) must answer, and any player's answer closes the question: a defence
   that names the question (its argument, its question and, for a question
   about a premise, that premise: two challenges of one argument's premises
-  are two questions), or any argument for the premise asked about. The
-  answer outweighs the question's presumption, so the premise or the
-  inference holds again until it is attacked; the answer can itself be
-  questioned and attacked.
+  are two questions), or any argument for the premise asked about, whatever
+  the move names: one that names nothing, or an attack on the premise's
+  negation, which concludes the premise (D134). An argument for something
+  else answers nothing, nor does one for the premise's negation, which
+  attacks it. The answer outweighs the question's presumption, so the
+  premise or the inference holds again until it is attacked; the answer can
+  itself be questioned and attacked.
 - **When it is closed.** A question is closed when it is answered. With
   `AnswerWithin` set (the `cq` mode sets 1), an owner who lets that many of
   their own turns pass without answering loses the game; otherwise open
