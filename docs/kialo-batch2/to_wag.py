@@ -83,9 +83,19 @@ argument; a move at an inference, an undercutter or an answer through a
 question whose locus is the argument, which concludes undercut(<its target>)
 (T19); and a new Other argument, which concludes the statement the game makes
 from the claim's English (null, T20).
+
+Each played primary argument also has an `annotation_preservation` receipt:
+the source claim, annotated bindings and premise provenance beside the actual
+bindings, premise and exception formulas and conclusion. This reports structural
+changes even when the conclusion survives (for example, replacing several Other
+premises by the literal claim). Missing comparison data is unknown. The receipt
+does not certify source entailment, change the old integration labels, or assess
+whether a recorded transformation is justified. Secondary and discussion
+instances remain in their existing sections and are outside these new counts.
 """
 
 import argparse
+from collections import Counter
 import json
 import os
 import re
@@ -209,6 +219,65 @@ def norm(formula):
     if f.startswith("not(") and f.endswith(")"):
         f = "¬" + f[4:-1]
     return f
+
+
+def annotation_preservation(instance, source, annotation, argument, action):
+    """A receipt of what the adapter kept, separate from legality/integration.
+
+    This compares recorded formulas and bindings, not their truth or semantic
+    equivalence. In particular, an answer-variable scheme can change asserts(S)
+    when its answer is fixed by the target. Other can preserve the conclusion
+    while replacing several annotated premises by the claim's literal text.
+    Neither change is visible from conclusion_preserved alone.
+    """
+    expected = [p for p in instance.get("premises") or []
+                if p.get("role") in ("premise", "assumption")]
+    exceptions = [p for p in instance.get("premises") or [] if p.get("role") == "exception"]
+    actual_premises = argument.get("premises")
+    actual_exceptions = argument.get("exceptions")
+
+    def compare(records, actual):
+        formulas = [p.get("formula") for p in records]
+        # Missing server fields or unresolved formulas are unknown, never equality.
+        if not isinstance(actual, list) or any(not isinstance(f, str) for f in formulas + actual):
+            return {"equal": None, "missing": None, "added": None}
+        old, new = Counter(norm(f) for f in formulas), Counter(norm(f) for f in actual)
+        return {"equal": old == new, "missing": sorted((old - new).elements()),
+                "added": sorted((new - old).elements())}
+
+    expected_bindings = instance.get("bindings") or {}
+    actual_bindings = action.get("variable_bindings") if isinstance(action, dict) else None
+    # The converter sends atoms with underscores displayed as spaces (words).
+    # Keep both raw maps. Ignore only that presentation difference when flagging.
+    binding_changes = None
+    if isinstance(actual_bindings, dict):
+        def binding_key(v):
+            return norm(v.replace(" ", "_")) if isinstance(v, str) else v
+        binding_changes = {k: {"annotated": expected_bindings.get(k), "executed": actual_bindings.get(k)}
+                           for k in sorted(set(expected_bindings) | set(actual_bindings))
+                           if binding_key(expected_bindings.get(k)) != binding_key(actual_bindings.get(k))}
+    old_c = (instance.get("conclusion") or {}).get("formula")
+    new_c = argument.get("conclusion")
+    conclusion_equal = (norm(old_c) == norm(new_c)) if isinstance(old_c, str) and isinstance(new_c, str) else None
+    premises = compare(expected, actual_premises)
+    exceptions_check = compare(exceptions, actual_exceptions)
+    return {
+        "scope": "recorded binding and formula identity; not source entailment or truth",
+        "instance": instance.get("id"),
+        "source_claim": {"id": annotation.get("kialo_claim_id"), "text": source.get("text"),
+                         "literal": annotation.get("literal"), "evidence": annotation.get("evidence")},
+        "annotated": {"bindings": expected_bindings, "conclusion": instance.get("conclusion"),
+                      "premises": expected, "exceptions": exceptions},
+        "executed": {"argument": argument.get("id"), "scheme": argument.get("scheme"),
+                     "bindings": actual_bindings, "conclusion": new_c,
+                     "premises": actual_premises, "exceptions": actual_exceptions},
+        "binding_changes": binding_changes,
+        "conclusion_equal": conclusion_equal,
+        "premises": premises,
+        "exceptions": exceptions_check,
+        "all_recorded_formulas_equal": (conclusion_equal and premises["equal"] and exceptions_check["equal"])
+        if None not in (conclusion_equal, premises["equal"], exceptions_check["equal"]) else None,
+    }
 
 
 def main():
@@ -702,6 +771,20 @@ def main():
                                    "scheme": (ins.get("scheme") or {}).get("walton_id"), "played": False,
                                    "error": f"its claim {cid} is not on the board"})
     s = state()
+    # The exported history retains the bindings actually used, after AnswerVariable
+    # and fixed conclusion variables have been applied. Keep the annotation beside
+    # them. This receipt does not change moves, old integration labels or scoring.
+    exp = call(base, f"/api/games/{gid}/export")
+    actual_actions = {arg: m.get("Action") for m in exp.get("history") or []
+                      for arg in m.get("ArgIDs") or []}
+    source_items = {it["kialo_claim_id"]: it for it in items["items"]}
+    for entry in report:
+        arg = s.get("arguments", {}).get(entry.get("arg"))
+        if arg is not None:
+            annotation = ann[entry["claim"]]
+            entry["annotation_preservation"] = annotation_preservation(
+                primary(annotation), source_items[entry["claim"]], annotation,
+                arg, actual_actions.get(entry["arg"]))
     summary = {"game": gid, "claim": claim, "claim_label": s["statements"].get(claim, {}).get("label"),
                "played": sum(1 for e in report if not str(e.get("played", "")).startswith("no")),
                "with_their_scheme": sum(1 for e in report if e.get("played") in ("cq", "statement", "new", "inference")),
@@ -711,13 +794,18 @@ def main():
                "not_played": sum(1 for e in report if str(e.get("played", "")).startswith("no")),
                "integration": {k: sum(1 for e in report if e.get("integration") == k)
                                for k in ("as_intended", "conclusion_changed", "fragment", "coverage_gap", "failed", "duplicate", "cascade", "not_played")},
-               "data_sha256": call(base, f"/api/games/{gid}/export").get("data_sha256"),
+               "data_sha256": exp.get("data_sha256"),
+               "annotation_preservation": {
+                   "scope": "primary played arguments only; identity is not source truth",
+                   "receipts": sum("annotation_preservation" in e for e in report),
+                   "all_recorded_formulas_equal": sum(e.get("annotation_preservation", {}).get("all_recorded_formulas_equal") is True for e in report),
+                   "changed_bindings": sum(bool(e.get("annotation_preservation", {}).get("binding_changes")) for e in report),
+                   "changed_premises": sum(e.get("annotation_preservation", {}).get("premises", {}).get("equal") is False for e in report)},
                "discussion": discussion,
                "moves": report}
     if args.report:
         json.dump(summary, open(args.report, "w"), indent=1, ensure_ascii=False)
     if args.export:
-        exp = call(base, f"/api/games/{gid}/export")
         json.dump(exp, open(args.export, "w"), ensure_ascii=False)
     print(json.dumps({k: v for k, v in summary.items() if k != "moves"}, indent=1))
 

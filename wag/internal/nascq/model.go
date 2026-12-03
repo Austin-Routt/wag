@@ -2,8 +2,12 @@
 // Questions (NASCQ), a directed bipartite graph that governs the structural
 // validity of moves in the Waltonian Argumentation Game.
 //
-// The NASCQ answers: "Is this move structurally valid in argumentation theory?"
-// It does NOT evaluate argument content — that's the Carneades engine's job.
+// The NASCQ is the network of schemes and their questions: which questions a
+// scheme raises and which schemes may answer them. With the game's own checks
+// (G1, Q2 and the profile's P1-P6; docs/game-rules.md §2) it decides whether a
+// move is structurally legal. Carneades evaluates formal acceptability from the
+// graph, assumptions, weights and proof standards; neither layer establishes
+// source fidelity or factual truth.
 //
 // Architecture (from the WAG plan, Part I §2):
 //
@@ -20,7 +24,9 @@
 // Design decision D2: NASCQ data lives in separate JSON files. Carneades YAML
 // is the scheme store for the evaluation engine. NASCQ JSON is the scheme
 // network for the game layer. They reference each other by ID (via
-// ASNode.CarneadesID) but are maintained independently.
+// ASNode.CarneadesID). The live game files are generated together from the
+// catalogue (docs/c5-game.md); separate runtime formats do not imply separate
+// authorities for their shared definitions.
 package nascq
 
 // SemanticType classifies the kind of claim a scheme's conclusion makes
@@ -144,10 +150,21 @@ const (
 // (which CQ is being answered) and Carneades mechanics (what graph mutation
 // to perform).
 //
-// Examples:
-//   - Side effects CQ: negative answer → undercutter (defeats the argument's inference)
-//   - Other means CQ: positive answer → rebuttal (argues for alternative conclusion)
-//   - Possibility CQ: negative answer → undermining (attacks the "possible(A)" premise)
+// What an answer does depends on the locus it is about (carneades.AnswerQuestion):
+//   - Premise: a positive answer backs the premise; a negative one undermines it.
+//   - Exception: a negative answer supports the exception and undercuts its
+//     target; a positive answer opposes the exception, which becomes an issue.
+//   - Conclusion: a positive answer supports the conclusion; a negative one
+//     rebuts it.
+//   - Inference (the argument): a negative answer argues the undercutter; a
+//     positive one opposes it, which becomes an issue.
+//
+// Positive and negative mean favourable and adverse to the target argument;
+// they do not mean a grammatical yes and no. The question's ask edge names its
+// locus and formula; without them the locus is the one this mapping implies
+// (NASCQ.LocusOf): an undermining is about the premise TargetPremisePattern
+// names, an undercutter about the inference, a rebuttal about the conclusion.
+// See carneades/answers.go and docs/game-rules.md.
 type CaesMapping struct {
 	PositiveAnswerType   string `json:"positive_answer_type"`             // "support" or attack type
 	NegativeAnswerType   string `json:"negative_answer_type"`             // "undercutter", "rebuttal", or "undermining"

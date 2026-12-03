@@ -1,6 +1,10 @@
 package carneades
 
-import "testing"
+import (
+	"io"
+	"os"
+	"testing"
+)
 
 // TestStatementPatternMatchesTheForm: a statement matches a question's
 // exception pattern by its form (F1 of the external review of exchange 3,
@@ -63,5 +67,27 @@ func TestStatementPatternMatchesTheForm(t *testing.T) {
 				t.Errorf("match %q %q = %v, want %v", c.stmt, c.pattern, got, c.want)
 			}
 		})
+	}
+}
+
+// An unset claim (a game whose first argument supplies it) names no
+// undercutter, and is not sent to the term reader, which prints a parse error
+// for it on stderr (ChatGPT's audit of 2026-11-30, finding B; its patch 0001).
+func TestUndercutterStatementOfAnUnsetClaim(t *testing.T) {
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stderr := os.Stderr
+	os.Stderr = w
+	got := []bool{UndercutterStatement(""), UndercutterStatement(" \t\n")}
+	os.Stderr = stderr
+	w.Close()
+	out, _ := io.ReadAll(r)
+	if got[0] || got[1] {
+		t.Errorf("an unset claim was taken for an undercutter's name: %v", got)
+	}
+	if len(out) > 0 {
+		t.Errorf("the term reader was asked to read an unset claim: %q", out)
 	}
 }

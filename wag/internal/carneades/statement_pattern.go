@@ -105,6 +105,11 @@ func variablesAsConstants(t terms.Term) terms.Term {
 // over), so a claim so named would be about an argument not yet made (F2 of
 // the external review of exchange 3).
 func UndercutterStatement(formula string) bool {
+	// An unset claim is permitted: the first argument can supply it. Avoid
+	// sending that sentinel to the term reader, which emits a parse error.
+	if strings.TrimSpace(formula) == "" {
+		return false
+	}
 	t, ok := terms.ReadString(formula)
 	if !ok {
 		return false
