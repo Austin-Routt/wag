@@ -214,11 +214,11 @@ func TestFieldsThatApplyOnlySomewhere(t *testing.T) {
 		name, claim, want string
 		plant             func(a Annotation)
 	}{
-		{"a null move", "13292.7", "role.move is null", func(a Annotation) { a["role"].(map[string]any)["move"] = nil }},
-		{"another move", "13292.7", "role.move is \"mitigation\"", func(a Annotation) { a["role"].(map[string]any)["move"] = "mitigation" }},
-		{"a null label", "13292.7", "13292.7#1's label is null", func(a Annotation) { inst(a, 0)["label"] = nil }},
-		{"a null note", "13292.7", "13292.7#1's note is null", func(a Annotation) { inst(a, 0)["note"] = nil }},
-		{"a null comparison", "13292.7", "13292.7#1's comparison is null", func(a Annotation) { inst(a, 0)["comparison"] = nil }},
+		{"a null move", "13292.7", "R16 role.move is None: side_effect or alternative_means", func(a Annotation) { a["role"].(map[string]any)["move"] = nil }},
+		{"another move", "13292.7", "R16 role.move is 'mitigation': side_effect or alternative_means", func(a Annotation) { a["role"].(map[string]any)["move"] = "mitigation" }},
+		{"a null label", "13292.7", "R16 13292.7#1.label is not text", func(a Annotation) { inst(a, 0)["label"] = nil }},
+		{"a null note", "13292.7", "R16 13292.7#1.note is not text", func(a Annotation) { inst(a, 0)["note"] = nil }},
+		{"a null comparison", "13292.7", "R16 13292.7#1.comparison is not text", func(a Annotation) { inst(a, 0)["comparison"] = nil }},
 		{"a none instance's binding", "13292.202", "is none, which binds no variable", func(a Annotation) {
 			inst(a, 0)["bindings"] = map[string]any{"A": "tax_meat"}
 		}},

@@ -569,11 +569,15 @@ func (c *Collection) Check(a Annotation, d *Dataset) []string { return c.CheckIn
 // format 2 (docs/annotation-records.md) also its instances' ids (R12), its
 // exact target (R13: the instance, read in set, the annotator's own
 // annotations, and the formula), its actors and actions (R14) and contexts
-// (R15) by the dataset's case record, and the field contract's nulls and
-// markers (R16, in part). It is the core of docs/kialo-batch2/validate.py
-// (which also checks the lexicon and the adjudication rules). format is 1
-// or 2; 0 means the dataset's, or with no dataset the annotation's own
-// (format 2 when its instances have ids).
+// (R15) by the dataset's case record, the field contract (R16, shape.go:
+// a record that breaks it is reported with its breaches alone), and the
+// rules of checkValidatorRules: R4, R9, R11, the game's scheme an instance
+// names, the lexicon's atoms, the game's questions a challenge names, R2 for
+// a role's question and a challenge's, and R10 (validator_rules.go). It is
+// docs/kialo-batch2/validate.py's check of an annotator's record, but for
+// what validator_rules.go names as validate.py's alone. format is 1 or 2; 0
+// means the dataset's, or with no dataset the annotation's own (format 2
+// when its instances have ids).
 func (c *Collection) CheckIn(a Annotation, d *Dataset, set map[string]Annotation, format int) []string {
 	if format == 0 {
 		format = 1
@@ -581,6 +585,13 @@ func (c *Collection) CheckIn(a Annotation, d *Dataset, set map[string]Annotation
 			format = d.Format
 		} else if hasInstanceIDs(a) {
 			format = 2
+		}
+	}
+	// A format-2 record that breaks the field contract (R16) is reported
+	// with its breaches alone, as validate.py reports it (shape.go).
+	if format == 2 {
+		if bad := shapeErrors(a, d); len(bad) > 0 {
+			return bad
 		}
 	}
 	var out []string
@@ -783,6 +794,7 @@ func (c *Collection) CheckIn(a Annotation, d *Dataset, set map[string]Annotation
 	if format == 2 {
 		out = append(out, checkCitations(a, d)...)
 		out = append(out, c.checkIdentity(a, d, set)...)
+		out = append(out, c.checkValidatorRules(a, d, set)...)
 	}
 	return out
 }

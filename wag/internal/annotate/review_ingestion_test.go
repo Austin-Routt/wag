@@ -147,6 +147,15 @@ func TestReviewFragmentCannotHideUnrelatedFormula(t *testing.T) {
 	for k := range in["bindings"].(map[string]any) {
 		in["bindings"].(map[string]any)[k] = map[string]any{"unstated": "the claim states none of it"}
 	}
+	// In format 2 the conclusion is an object whose formula is null (the
+	// field contract, R16), and a challenge cannot name a formula the
+	// fragment does not state (R10): it is about the whole instance.
+	in["conclusion"] = map[string]any{"formula": nil, "en": ""}
+	for _, x := range a["challenges"].([]any) {
+		if ch := x.(map[string]any); ch["instance"] == in["id"] {
+			ch["formula"] = nil
+		}
+	}
 	if problems := c.Check(a, d); len(problems) != 0 {
 		t.Fatalf("partial fragment rejected: %v", problems)
 	}

@@ -307,8 +307,23 @@ never as a traceback, and no other item's rule reads it as a target. The Go chec
 (`annotate.Collection.CheckIn`, given the annotator's own annotations) reports the problems of the
 rules marked Go on each annotator's annotations, in the claim's view and the report's counts (a
 reviewer's adjudications are not checked); it refuses nothing (a reply that cannot be read is what a
-run refuses). A target whose claim the
-annotator has not annotated cannot be looked up, and is not reported.
+run refuses). A target whose claim the annotator has not annotated cannot be looked up, and is not
+reported, nor is one whose record breaks the field contract (as `validate.py` does not read it).
+
+Since 2026-12-03 the Go check is `validate.py`'s check of an annotator's record: it checks the field
+contract first, with `validate.py`'s messages, and reports a malformed record with them alone; and
+besides the rules below it checks R2 (a role's question and a challenge's), R4, R7, R8, R9, R10 and
+R11, that every atom is the lexicon's, and that a challenge names a question of the game. On a record
+that keeps the contract, some of its messages are worded otherwise. Before, a run's report counted as
+valid answers that `validate.py` refuses (the review of 3 December 2026, §5: an atom the lexicon
+lacks, a question R2 refuses, a note without its candidate pattern). `TestCheckInAgreesWithValidatePy`
+plants defects in the gold, read as an annotator's file, and runs both on each: they refuse the same
+claims, with the same messages for the field contract and the rules ported that day. What is
+`validate.py`'s alone: a gold's own rules (its pins, adjudications and accepted readings' targets,
+R17 and R21); an old `walton.yml` id read as its new one (`id-migrations.json`; the Go check says it
+is not a scheme of `walton.yml`); and R20's rules that read the whole file, which the Go check reads
+once the annotator has annotated every claim of the dataset (a run's report), not while the run is
+under way.
 
 | Rule | It checks | Go |
 |---|---|---|
@@ -316,11 +331,11 @@ annotator has not annotated cannot be looked up, and is not reported.
 | R13 | A target, and each `other_kialo_parents` entry that names a part (any part, the inference included), names an instance of its claim, and a formula of that instance in that part; a format-1 target names the primary instance's | yes |
 | R14 | An agent position is bound to an actor of the case, an action position to an action or an alias of one, and every action of an instance with an agent is its agent's; and the thesis's primary instance concludes `should_be_performed` of the case's thesis action (the guidelines §4; the Go check since 2026-11-29, D111) | yes (with a case record) |
 | R15 | An instance's context is one of the case's, and a claim's primary instance is in its target instance's context | yes (with a case record) |
-| R16 | Every field of §4–§8, each of its type; nulls only where §8 allows them, markers only where it allows them; no `re_parented`; `kialo_parent` and `kialo_relation` as `items.json` has them; a gold names its case and pins every input it is checked against | in part: bindings (every variable, a fragment's unstated ones marked, and only formulas it binds), the target and polarity nulls, an empty target, `re_parented`, one primary instance, a fragment's conclusion |
+| R16 | Every field of §4–§8, each of its type; nulls only where §8 allows them, markers only where it allows them; no `re_parented`; `kialo_parent` and `kialo_relation` as `items.json` has them; a gold names its case and pins every input it is checked against | yes, since 2026-12-03, but a gold's case and pins (before, in part); an instance's `wag_id` is the game's scheme that plays its scheme, or null |
 | R17 | A `verified` item's revision and its claim's text are the ones verified, `by` is the owner, and it has no unresolved value | no |
 | R18 | An instance whose fit is `explicit` has every premise-role formula (`role: premise`) explicit; an assumption or exception may be supplied (guidelines §5 item 6; since D086 round 1's draft 2, 2026-11-27) | yes |
 | R19 | An inferred premise cites (`cite`) another claim of the discussion, the one that says it: a claim `items.json` lists, of the batch or of a claim's context (its parents, ancestors, siblings and children) (guidelines §2 item 3; since the same draft; the context's claims since the independent review of that draft) | yes, since 2026-11-28 (the output format, guidelines §4, has `cite`; ChatGPT's patch 02 of exchange 2): the citation's type, that it names another claim, and that the dataset lists it; with no dataset, the first two |
-| R20 | An instance by the discussion (§13, D096) is not primary; its fit is `reconstructed`; no premise of it is `explicit`, and at least one is `inferred` (cited, R19); it concludes the statement of the claim it is recorded at (that claim's primary conclusion) or its negation; another item of the batch targets it (its own claim's target does not count). A premise of another instance that cites the claim it is recorded at may not take a formula that only the discussion's instance has: the reconstruction is not a claim, and cannot be cited (since D086 round 1's draft 3, 2026-11-27) | in part: not primary, fit, no explicit premise, the conclusion |
+| R20 | An instance by the discussion (§13, D096) is not primary; its fit is `reconstructed`; no premise of it is `explicit`, and at least one is `inferred` (cited, R19); it concludes the statement of the claim it is recorded at (that claim's primary conclusion) or its negation; another item of the batch targets it (its own claim's target does not count). A premise of another instance that cites the claim it is recorded at may not take a formula that only the discussion's instance has: the reconstruction is not a claim, and cannot be cited (since D086 round 1's draft 3, 2026-11-27) | yes, since 2026-12-03 (before: not primary, fit, no explicit premise, the conclusion); the rules that read the whole file once every claim is annotated |
 | R21 | In a gold, the English (`en`) of a formula that is one positive predicate over atoms of the lexicon, with a template in `walton.yml`, is that template filled with the atoms' lexicon texts, each in single quotes (guidelines §4: the English uses the `language` templates). A negation, a nested formula and a bare proposition are not checked, nor a file that is not a gold (since 2026-11-28: a template changed after a proposal's application, with the gold's English left as it was, passed every check once re-pinned) | no: the Go check reads no English |
 
 Rules that change in format 2:

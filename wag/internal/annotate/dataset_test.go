@@ -101,8 +101,11 @@ func TestAnswerAtAnExceptionConcludesIt(t *testing.T) {
 			"evidence": map[string]any{"status": "assertion"},
 		}
 	}
+	// These minimal records are not format 2's, whose field contract would
+	// refuse them first; R8 is the same rule in format 1's check.
+	check := func(a Annotation) []string { return c.CheckIn(a, d, nil, 1) }
 	r8 := func(a Annotation) bool {
-		for _, p := range c.Check(a, d) {
+		for _, p := range check(a) {
 			if strings.Contains(p, "an answer at the exception") {
 				return true
 			}
@@ -145,13 +148,13 @@ func TestAnswerAtAnExceptionConcludesIt(t *testing.T) {
 		{"at a premise", answer("cq_answer", "premise", "should_be_performed(abolish_meat_subsidies)", true), false},
 	} {
 		if got := r8(tc.a); got != tc.want {
-			t.Errorf("%s: R8 reported %v, want %v: %v", tc.name, got, tc.want, c.Check(tc.a, d))
+			t.Errorf("%s: R8 reported %v, want %v: %v", tc.name, got, tc.want, check(tc.a))
 		}
 	}
 	// An instance with no conclusion formula concludes nothing.
 	none := answer("cq_answer", "exception", "", true)
 	none["instances"].([]any)[0].(map[string]any)["conclusion"] = map[string]any{}
-	if p := c.Check(none, d); !strings.Contains(strings.Join(p, "; "), "concludes nothing, not realize_more_effectively(") {
+	if p := check(none); !strings.Contains(strings.Join(p, "; "), "concludes nothing, not realize_more_effectively(") {
 		t.Errorf("no conclusion: %v", p)
 	}
 }

@@ -135,10 +135,23 @@ func TestCitationCheckBranches(t *testing.T) {
 		}
 		return &dd
 	}
+	// The claim as the emptied items.json gives it, with no Kialo parent
+	// (else the field contract, R16, would refuse its record first, and R19
+	// would not be read: a check that passes for that reason checks nothing).
+	orphan := func(t *testing.T, a Annotation, dd *Dataset) {
+		t.Helper()
+		tg := a["target"].(map[string]any)
+		tg["kialo_parent"], tg["kialo_relation"] = nil, nil
+		delete(tg, "other_kialo_parents")
+		if bad := shapeErrors(a, dd); len(bad) > 0 {
+			t.Fatalf("the fixture breaks the field contract: %v", bad)
+		}
+	}
 	accepted := func(t *testing.T, dd *Dataset, cite string) {
 		t.Helper()
 		set, a, pm := fixture()
 		pm["cite"] = cite
+		orphan(t, a, dd)
 		if got := r19(c.CheckIn(a, dd, set, 2)); len(got) != 0 {
 			t.Fatalf("refused: %v", got)
 		}
@@ -149,7 +162,9 @@ func TestCitationCheckBranches(t *testing.T) {
 		// the fixture is what decides.
 		set, a, pm := fixture()
 		pm["cite"] = "13292.777777"
-		if got := r19(c.CheckIn(a, contexts(nil), set, 2)); len(got) != 1 {
+		dd := contexts(nil)
+		orphan(t, a, dd)
+		if got := r19(c.CheckIn(a, dd, set, 2)); len(got) != 1 {
 			t.Fatalf("an unknown claim: %v", got)
 		}
 	})

@@ -140,13 +140,17 @@ func TestSC14R7AClaimItemsJSONGivesNoParent(t *testing.T) {
 		dd.Items[5].Raw = b
 		claim := dd.Items[5].ID
 		a := d.Gold[claim]
+		// The record names a Kialo parent that items.json does not give: the
+		// field contract (R16) says so first, as validate.py would (it
+		// refuses such an items.json outright: only the thesis has no Kialo
+		// parent, SC19).
 		var r7 []string
 		for _, p := range c.CheckIn(a, &dd, d.Gold, 2) {
-			if strings.HasPrefix(p, "R7 ") {
+			if strings.HasPrefix(p, "R7 ") || strings.HasPrefix(p, "R16 target.kialo_parent ") {
 				r7 = append(r7, p)
 			}
 		}
-		if len(r7) != 1 || !strings.Contains(r7[0], "items.json gives none") {
+		if len(r7) != 1 || !strings.HasSuffix(r7[0], ", not None") {
 			t.Errorf("%s with kialo_parents %#v: %v", claim, parents, r7)
 		}
 	}
@@ -181,11 +185,31 @@ func TestSC13AParentEntryWithTwoSpellings(t *testing.T) {
 		parents[0] = entry(parents[0].(map[string]any))
 		b, _ := json.Marshal(raw)
 		dd.Items[k].Raw = b
+		// R7, and the field contract's reading of the Kialo parent (R16),
+		// which validate.py says first.
 		for _, p := range c.CheckIn(a, &dd, set, 2) {
 			switch {
-			case strings.HasPrefix(p, "R7 "):
+			case strings.HasPrefix(p, "R7 ") || strings.HasPrefix(p, "R16 target.kialo_parent "):
 				r7 = append(r7, p)
 			case strings.HasPrefix(p, "R19 "):
+				r19 = append(r19, p)
+			}
+		}
+		// R19 with the record's parent as items.json now gives it, so that
+		// the field contract has nothing to say and R19 is read.
+		tg := a["target"].(map[string]any)
+		var first map[string]any
+		_ = json.Unmarshal(dd.Items[k].Raw, &raw)
+		first, _ = raw["kialo_parents"].([]any)[0].(map[string]any)
+		tg["kialo_parent"] = first["claim_id"]
+		for _, p := range c.CheckIn(a, &dd, set, 2) {
+			if strings.HasPrefix(p, "R16 ") {
+				t.Fatalf("the record still breaks the field contract: %s", p)
+			}
+		}
+		r19 = nil
+		for _, p := range c.CheckIn(a, &dd, set, 2) {
+			if strings.HasPrefix(p, "R19 ") {
 				r19 = append(r19, p)
 			}
 		}

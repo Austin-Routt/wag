@@ -143,6 +143,26 @@ func renameIn(in map[string]any, old, new string) {
 	}
 }
 
+// renameInRecord renames an atom in a record's instance, and in the formulas
+// of the challenges that name that instance, so that only the rule the
+// renaming plants a defect for has anything to say.
+func renameInRecord(a Annotation, k int, old, new string) {
+	in := inst(a, k)
+	renameIn(in, old, new)
+	ch, _ := a["challenges"].([]any)
+	for _, x := range ch {
+		c := x.(map[string]any)
+		if f, ok := c["formula"].(string); ok && c["instance"] == in["id"] {
+			c["formula"] = atomArg.ReplaceAllStringFunc(f, func(x string) string {
+				if x == old {
+					return new
+				}
+				return x
+			})
+		}
+	}
+}
+
 func TestTheBuiltinDatasetIsFormat2WithACase(t *testing.T) {
 	d, c := builtin(t)
 	if d.Format != 2 || d.FormatName() != Format2 || d.Case == nil || d.Case.ID != "kialo-13292" || d.thesisID() != "13292.1" {
@@ -186,8 +206,10 @@ func TestFormat2Refusals(t *testing.T) {
 		plant       func(set map[string]Annotation) *Dataset
 		want        string // "" : no problem
 	}{
+		// An instance without an id breaks the field contract (R16), which is
+		// said alone, as validate.py says it.
 		{"no id", "13292.12", func(s map[string]Annotation) *Dataset { delete(inst(s["13292.12"], 2), "id"); return nil },
-			"R12 an instance has the id null, not 13292.12#<n>"},
+			"R16 instances[2].id is not an instance id"},
 		{"another claim's id", "13292.12", func(s map[string]Annotation) *Dataset { inst(s["13292.12"], 2)["id"] = "13292.9#9"; return nil },
 			"R12 an instance has the id \"13292.9#9\""},
 		{"a leading zero", "13292.12", func(s map[string]Annotation) *Dataset { inst(s["13292.12"], 2)["id"] = "13292.12#03"; return nil },
@@ -214,13 +236,13 @@ func TestFormat2Refusals(t *testing.T) {
 			return nil
 		}, ""},
 		{"no instance named", "13292.12", func(s map[string]Annotation) *Dataset { delete(actualOf(s["13292.12"]), "instance"); return nil },
-			"R16 its target names no instance"},
+			`R16 target.actual.instance is not an instance id, or {"unresolved": why}`},
 		{"unresolved", "13292.12", func(s map[string]Annotation) *Dataset {
 			actualOf(s["13292.12"])["instance"] = map[string]any{"unresolved": "the step or the consequence argument"}
 			return nil
 		}, ""},
 		{"an inference with a formula", "13292.12", func(s map[string]Annotation) *Dataset { actualOf(s["13292.12"])["part"] = "inference"; return nil },
-			"R16 its target is the inference, which has no formula"},
+			"R16 target.actual.formula is not null: an inference target has no formula"},
 		{"another Kialo parent", "13292.180", func(s map[string]Annotation) *Dataset {
 			s["13292.180"]["target"].(map[string]any)["other_kialo_parents"].([]any)[0].(map[string]any)["instance"] = "13292.121#3"
 			return nil
@@ -232,59 +254,59 @@ func TestFormat2Refusals(t *testing.T) {
 		{"the Kialo parent's relation", "13292.180", func(s map[string]Annotation) *Dataset {
 			s["13292.180"]["target"].(map[string]any)["kialo_relation"] = "con"
 			return nil
-		}, "R7 its Kialo parent is 13292.7 con; items.json has 13292.7 pro"},
+		}, "R16 target.kialo_relation is 'con', not 'pro'"},
 		{"re_parented recorded", "13292.7", func(s map[string]Annotation) *Dataset {
 			s["13292.7"]["target"].(map[string]any)["re_parented"] = false
 			return nil
-		}, "R16 it records re_parented"},
+		}, "R16 target.re_parented is recorded: it is derived from the target, not recorded"},
 		{"no polarity", "13292.7", func(s map[string]Annotation) *Dataset {
 			s["13292.7"]["role"].(map[string]any)["polarity"] = nil
 			return nil
 		},
-			"R16 its polarity is null"},
+			"R16 role.polarity is None: for or against, null only for the thesis"},
 		{"no actual target", "13292.7", func(s map[string]Annotation) *Dataset {
 			s["13292.7"]["target"].(map[string]any)["actual"] = nil
 			return nil
 		},
-			"R16 its actual target is null"},
+			"R16 target.actual is None: only the thesis has no actual target"},
 		{"an empty actual target", "13292.7", func(s map[string]Annotation) *Dataset {
 			s["13292.7"]["target"].(map[string]any)["actual"] = map[string]any{}
 			return nil
 		},
-			"R16 its actual target is {}"},
+			"R16 target.actual is {}: only the thesis has no actual target"},
 		{"a target for the thesis", "13292.1", func(s map[string]Annotation) *Dataset {
 			s["13292.1"]["target"].(map[string]any)["actual"] = actualOf(s["13292.7"])
 			return nil
-		}, "R16 the thesis has no target"},
+		}, "R16 target is not null: the thesis has no target"},
 		{"no primary flag", "13292.7", func(s map[string]Annotation) *Dataset { delete(inst(s["13292.7"], 0), "primary"); return nil },
-			"R16 the instance 13292.7#1 says nothing of primary"},
+			"R16 13292.7#1.primary is not true or false"},
 		{"a binding left null", "13292.7", func(s map[string]Annotation) *Dataset {
 			inst(s["13292.7"], 0)["bindings"].(map[string]any)["G"] = nil
 			return nil
-		}, "R16 13292.7#1 binds G to null"},
+		}, `R16 13292.7#1.bindings.G is None: an atom, or in a fragment {"unstated": why}`},
 		{"unstated outside a fragment", "13292.7", func(s map[string]Annotation) *Dataset {
 			inst(s["13292.7"], 0)["bindings"].(map[string]any)["G"] = map[string]any{"unstated": "not said"}
 			return nil
-		}, `R16 13292.7#1 binds G to {"unstated":"not said"}`},
+		}, `R16 13292.7#1.bindings.G is {'unstated': 'not said'}: an atom, or in a fragment {"unstated": why}`},
 		// 13292.45 binds the agent and no other item points into it (13292.6,
 		// a fragment since D086 round 1, leaves the agent unstated).
 		{"an agent who is not an actor", "13292.45", func(s map[string]Annotation) *Dataset {
-			renameIn(inst(s["13292.45"], 0), "governments", "meat_tax_proponents")
+			renameInRecord(s["13292.45"], 0, "governments", "meat_tax_proponents")
 			return nil
 		}, "R14 13292.45#1 binds the agent P to meat_tax_proponents, which is not an actor of the case"},
 		{"an action the case lacks", "13292.123", func(s map[string]Annotation) *Dataset {
-			renameIn(inst(s["13292.123"], 0), "abolish_meat_subsidies", "switch_to_other_protein")
+			renameInRecord(s["13292.123"], 0, "abolish_meat_subsidies", "switch_to_other_protein")
 			return nil
 		}, "R14 13292.123#1 binds the action A2 to switch_to_other_protein, which is not an action of the case"},
 		{"another actor's action", "13292.123", func(s map[string]Annotation) *Dataset {
-			renameIn(inst(s["13292.123"], 0), "abolish_meat_subsidies", "switch_to_other_protein")
+			renameInRecord(s["13292.123"], 0, "abolish_meat_subsidies", "switch_to_other_protein")
 			return withCase(func(cs *Case) {
 				cs.actors["people"] = true
 				cs.canon["switch_to_other_protein"], cs.actorOf["switch_to_other_protein"] = "switch_to_other_protein", "people"
 			})
 		}, "R14 13292.123#1 binds A2 to switch_to_other_protein, which is people's action, not governments's"},
 		{"an alias is its action", "13292.123", func(s map[string]Annotation) *Dataset {
-			renameIn(inst(s["13292.123"], 1), "abolish_meat_subsidies", "meat_subsidies")
+			renameInRecord(s["13292.123"], 1, "abolish_meat_subsidies", "meat_subsidies")
 			return withCase(func(cs *Case) { cs.canon["meat_subsidies"] = "abolish_meat_subsidies" })
 		}, ""},
 		{"a context the case lacks", "13292.7", func(s map[string]Annotation) *Dataset {
@@ -317,8 +339,10 @@ func TestFormat2Refusals(t *testing.T) {
 			for _, p := range got {
 				// A lone instance without its primary flag also has no
 				// primary instance (format 2 needs exactly one).
-				if !strings.HasPrefix(p, rule+" ") && !(rule == "R12" && strings.HasPrefix(p, "R16 the instance")) &&
-					!(tc.name == "no primary flag" && p == "0 primary instances, not 1") {
+				// An instance given another id leaves the challenges that
+				// name its old one naming none of its instances (R10), as
+				// validate.py says too.
+				if !strings.HasPrefix(p, rule+" ") && !(rule == "R12" && strings.HasPrefix(p, "R10 ")) {
 					t.Errorf("another problem than %s: %s", rule, p)
 				}
 			}
@@ -370,7 +394,7 @@ func TestFormat1IsCheckedAsMade(t *testing.T) {
 			t.Errorf("%s as format 1: %v", id, p)
 		}
 	}
-	if p := c.CheckIn(old["13292.12"], d, old, 2); !strings.Contains(strings.Join(p, "\n"), "R12 an instance has the id null") {
+	if p := c.CheckIn(old["13292.12"], d, old, 2); !strings.Contains(strings.Join(p, "\n"), "R16 instances[0].id is not an instance id") {
 		t.Errorf("as format 2: %v", p)
 	}
 	// A run that records no format is format 1, and its file says none.
@@ -707,7 +731,9 @@ func TestR7KialoParents(t *testing.T) {
 	r7 := func(c *Collection, d *Dataset, set map[string]Annotation, id string) string {
 		var out []string
 		for _, p := range c.CheckIn(set[id], d, set, 0) {
-			if strings.HasPrefix(p, "R7 ") {
+			// R7, and the field contract's reading of the Kialo parents
+			// (R16), which validate.py says first.
+			if strings.HasPrefix(p, "R7 ") || strings.HasPrefix(p, "R16 target.kialo_parent") || strings.HasPrefix(p, "R16 target.other_kialo_parents") {
 				out = append(out, p)
 			}
 		}
@@ -730,19 +756,19 @@ func TestR7KialoParents(t *testing.T) {
 		"a parent twice": {"13292.180", "R7 its other Kialo parents are [13292.121 pro, 13292.121 pro]; items.json has [13292.121 pro]", func(set map[string]Annotation) {
 			target(set, "13292.180")["other_kialo_parents"] = append(others(set, "13292.180"), others(set, "13292.180")[0])
 		}},
-		"a number for the parent": {"13292.180", "R7 its Kialo parent is 13292.7 (not a string) pro", func(set map[string]Annotation) {
+		"a number for the parent": {"13292.180", "R16 target.kialo_parent is 13292.7, not '13292.7'", func(set map[string]Annotation) {
 			target(set, "13292.180")["kialo_parent"] = 13292.7
 		}},
-		"a number for another parent": {"13292.180", "[13292.121 (not a string) pro]", func(set map[string]Annotation) {
+		"a number for another parent": {"13292.180", "R16 target.other_kialo_parents[0] needs claim_id and relation (pro or con)", func(set map[string]Annotation) {
 			others(set, "13292.180")[0].(map[string]any)["claim_id"] = 13292.121
 		}},
-		"no list for two parents": {"13292.180", "R7 it has 2 Kialo parents, and records no list of other_kialo_parents", func(set map[string]Annotation) {
+		"no list for two parents": {"13292.180", "R16 target.other_kialo_parents is missing: the claim has more than one Kialo parent (R7)", func(set map[string]Annotation) {
 			delete(target(set, "13292.180"), "other_kialo_parents")
 		}},
-		"a list for one parent": {"13292.7", "R7 it records other_kialo_parents, but has 1 Kialo parent(s)", func(set map[string]Annotation) {
+		"a list for one parent": {"13292.7", "R16 target.other_kialo_parents is recorded, but the claim has one Kialo parent or none (R7)", func(set map[string]Annotation) {
 			target(set, "13292.7")["other_kialo_parents"] = []any{}
 		}},
-		"a list for the thesis": {"13292.1", "R7 it records other_kialo_parents, but has 0 Kialo parent(s)", func(set map[string]Annotation) {
+		"a list for the thesis": {"13292.1", "R16 target.other_kialo_parents is recorded, but the claim has one Kialo parent or none (R7)", func(set map[string]Annotation) {
 			target(set, "13292.1")["other_kialo_parents"] = nil
 		}},
 	} {
@@ -1604,7 +1630,7 @@ func TestThesisPolarityAndCaseRecordGaps(t *testing.T) {
 	d, c := builtin(t)
 	set := clone(t, d.Gold)
 	set["13292.1"]["role"].(map[string]any)["polarity"] = "for"
-	if p := c.CheckIn(set["13292.1"], d, set, 0); strings.Join(p, "|") != "R16 the thesis has no polarity (null)" {
+	if p := c.CheckIn(set["13292.1"], d, set, 0); strings.Join(p, "|") != "R16 role.polarity is not null: the thesis has no polarity" {
 		t.Errorf("%v", p)
 	}
 	b, err := data.Annotation.ReadFile("annotation/kialo-13292-batch2/case.json")
@@ -1752,7 +1778,7 @@ func TestCheckInMatchesValidatePy(t *testing.T) {
 		want        string // "" for no problem at all
 	}{
 		{"a retired id of another claim", "13292.7", func(s map[string]Annotation) { s["13292.7"]["retired"] = []any{"13292.9#7"} },
-			"R12 its retired ids are not a list of instance ids of its own"},
+			"R16 retired is not a list of ids of 13292.7's instances"},
 		// A fully bound fragment: 13292.108 as draft 2 coded it (fullyBound;
 		// since D096 the gold has none).
 		{"a fully bound fragment without its conclusion", "13292.108", func(s map[string]Annotation) {

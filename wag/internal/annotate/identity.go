@@ -12,7 +12,9 @@ import (
 // format-2 annotation, the part the Go check shares with validate.py: R12
 // (ids), R13 (exact targets), R14 (actors and actions), R15 (contexts),
 // R16's nulls and markers, and R20's part a record shows (checkDiscussion).
-// R4, R9, R10, R11, R17 and R20's batch-wide part are validate.py's.
+// R4, R9, R11, R17 and R20's batch-wide part are validate.py's; R10 and R2,
+// with R16's notes and the lexicon's atoms, are checkValidatorRules'
+// (validator_rules.go).
 
 // instanceID is an instance's id, <claim>#<n>: a positive number, no
 // leading zero.
@@ -61,38 +63,7 @@ func (d *Dataset) thesisID() string {
 func checkCitations(a Annotation, d *Dataset) []string {
 	var known map[string]bool
 	if d != nil {
-		known = map[string]bool{}
-		for _, it := range d.Items {
-			known[it.ID] = true
-			var raw map[string]json.RawMessage
-			if json.Unmarshal(it.Raw, &raw) != nil {
-				continue
-			}
-			// Each entry of a context list that is an object with a text
-			// claim_id names a known claim. An entry that is not is skipped
-			// and the rest of its list kept, as validate.py skips it (CT16).
-			// An absent or null field names none; one that is not a list is
-			// refused when the dataset is read (checkContext, case SC7).
-			for _, f := range []string{"kialo_parents", "ancestors", "siblings", "children"} {
-				var entries []json.RawMessage
-				if json.Unmarshal(raw[f], &entries) != nil {
-					continue
-				}
-				for _, e := range entries {
-					// The name as written, as R7 (readParents) and
-					// validate.py read it (case SC13): a struct matched any
-					// case of claim_id, the last of two spellings winning.
-					var ref map[string]json.RawMessage
-					if json.Unmarshal(e, &ref) != nil {
-						continue
-					}
-					var id string
-					if isText(ref["claim_id"], &id) {
-						known[id] = true
-					}
-				}
-			}
-		}
+		known = d.discussionClaims()
 	}
 	claim, _ := a["kialo_claim_id"].(string)
 	var out []string
@@ -229,10 +200,12 @@ func (c *Collection) checkIdentity(a Annotation, d *Dataset, set map[string]Anno
 			out = append(out, c.checkActors(in, id, cs)...)
 		}
 	}
-	if own == nil && len(insts) == 1 {
+	// validate.py's primary instance: the first marked primary, else the
+	// first (R12 and the count of primary instances say what is wrong).
+	if own == nil && len(insts) > 0 {
 		own, _ = insts[0].(map[string]any)
 	}
-	out = append(out, checkDiscussion(insts, own)...)
+	out = append(out, checkDiscussion(claim, insts, own)...)
 	// R14 (D111, since 2026-11-29): the thesis's primary instance concludes
 	// that the case's thesis action be done, as validate.py checks the gold:
 	// it is the conclusion the thesis's replies target (R16) and the
@@ -283,7 +256,7 @@ func (c *Collection) checkIdentity(a Annotation, d *Dataset, set map[string]Anno
 	// R13: the target names an instance of its claim and a formula of it.
 	var tp map[string]any
 	if isMap && len(actual) > 0 {
-		tp = c.checkTarget(&out, "its target", actual["claim"], actual["instance"], actual["part"], actual["formula"], set)
+		tp = c.checkTarget(&out, "its target", actual["claim"], actual["instance"], actual["part"], actual["formula"], set, d)
 	}
 	if others, ok := tg["other_kialo_parents"].([]any); ok {
 		for _, x := range others {
@@ -291,7 +264,7 @@ func (c *Collection) checkIdentity(a Annotation, d *Dataset, set map[string]Anno
 			// included.
 			o, _ := x.(map[string]any)
 			if _, has := o["part"]; has {
-				c.checkTarget(&out, fmt.Sprintf("its target in %v", o["claim_id"]), o["claim_id"], o["instance"], o["part"], o["formula"], set)
+				c.checkTarget(&out, fmt.Sprintf("its target in %v", o["claim_id"]), o["claim_id"], o["instance"], o["part"], o["formula"], set, d)
 			}
 		}
 	}
@@ -354,8 +327,9 @@ func contextOf(in map[string]any, cs *Case) string {
 // checkTarget checks one exact target (R13, and R16's shape of it): the
 // instance it names, its part and its formula. It returns the instance,
 // looked up in the annotator's own annotations (set), or nil when it cannot
-// be read: unresolved, not well named, or not in set.
-func (c *Collection) checkTarget(out *[]string, where string, claimV, ref, part, formula any, set map[string]Annotation) map[string]any {
+// be read: unresolved, not well named, not in set, or in a record that
+// breaks the field contract (malformed), which validate.py does not read.
+func (c *Collection) checkTarget(out *[]string, where string, claimV, ref, part, formula any, set map[string]Annotation, d *Dataset) map[string]any {
 	add := func(f string, x ...any) { *out = append(*out, fmt.Sprintf(f, x...)) }
 	claim, _ := claimV.(string)
 	if isMarker(ref, "unresolved") {
@@ -365,6 +339,9 @@ func (c *Collection) checkTarget(out *[]string, where string, claimV, ref, part,
 	if !ok || id == "" {
 		add("R16 %s names no instance (an instance id, or {\"unresolved\": why})", where)
 		return nil
+	}
+	if malformed(set, claim, d) {
+		return nil // its record breaks the field contract: said there, and not read as a target
 	}
 	if m := instanceID.FindStringSubmatch(id); m == nil || m[1] != claim {
 		add("R13 %s names the instance %s, which is not an instance of %s", where, id, claim)
@@ -495,13 +472,15 @@ func sortedSet(m map[string]bool) []string {
 }
 
 // checkDiscussion is R16's by and R20's part the record shows (D096,
-// docs/annotation-records.md §13): an instance by the discussion is the
-// argument the discussion needs for the claim, which no claim states as a
-// whole, so it is not primary, its fit is reconstructed, none of its premises
-// is explicit, and it concludes the claim's statement (its primary
-// instance's conclusion) or its negation. That some premise is cited and an
-// item targets it are validate.py's (they need the batch).
-func checkDiscussion(insts []any, own map[string]any) []string {
+// docs/annotation-records.md §13), with validate.py's messages: an instance
+// by the discussion is the argument the discussion needs for the claim,
+// which no claim states as a whole, so it is not primary, its fit is
+// reconstructed, none of its premises is explicit, some premise is inferred
+// (it rests on what claims of the discussion state), and it concludes the
+// claim's statement (its primary instance's conclusion) or its negation.
+// That an item targets it, and what a premise may cite it for, read the
+// whole file (checkDiscussionBatch).
+func checkDiscussion(claim string, insts []any, own map[string]any) []string {
 	var out []string
 	add := func(f string, x ...any) { out = append(out, fmt.Sprintf(f, x...)) }
 	conclusion := func(in map[string]any) string {
@@ -525,7 +504,7 @@ func checkDiscussion(insts []any, own map[string]any) []string {
 		}
 		sc, _ := in["scheme"].(map[string]any)
 		if fit, _ := sc["fit"].(string); fit != "reconstructed" {
-			add("R20 %s is by the discussion, with fit %s: fit reconstructed (no claim states it as a whole)", id, jsonText(sc["fit"]))
+			add("R20 %s is by the discussion, with fit %s: fit reconstructed (no claim states it as a whole)", id, pyRepr(sc["fit"]))
 		}
 		pms, _ := in["premises"].([]any)
 		for _, y := range pms {
@@ -534,12 +513,27 @@ func checkDiscussion(insts []any, own map[string]any) []string {
 				break
 			}
 		}
+		cites := false
+		for _, y := range pms {
+			pm, _ := y.(map[string]any)
+			cites = cites || pm["status"] == "inferred"
+		}
+		if !cites {
+			add("R20 %s is by the discussion, but it cites no claim (no premise inferred): it rests on what claims of the discussion state", id)
+		}
 		stmt, concl := "", conclusion(in)
 		if own != nil {
 			stmt = conclusion(own)
 		}
 		if stmt == "" || concl != stmt && concl != "¬"+stmt && stmt != "¬"+concl {
-			add("R20 %s is by the discussion and concludes %s, neither the claim's statement (%s) nor its negation: record it at the claim whose statement it argues", id, concl, stmt)
+			what, of := concl, stmt
+			if what == "" {
+				what = "nothing"
+			}
+			if of == "" {
+				of = "none"
+			}
+			add("R20 %s is by the discussion and concludes %s, neither %s's statement (%s) nor its negation: record it at the claim whose statement it argues", id, what, claim, of)
 		}
 	}
 	return out

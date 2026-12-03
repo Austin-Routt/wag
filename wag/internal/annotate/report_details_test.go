@@ -36,7 +36,7 @@ func TestReportIncludesAssignedProblemDetails(t *testing.T) {
 	if len(details) != 1 {
 		t.Fatalf("expected diagnostics for one assigned claim, got %v", details)
 	}
-	if got := details[ids[0]]; len(got) != 1 || !strings.Contains(got[0], `role "not_a_role"`) {
+	if got := details[ids[0]]; len(got) != 1 || !strings.Contains(got[0], `role.kind is 'not_a_role'`) {
 		t.Fatalf("missing actionable diagnostic for %s: %v", ids[0], got)
 	}
 	if _, ok := details[ids[2]]; ok {

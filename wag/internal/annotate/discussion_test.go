@@ -149,10 +149,10 @@ func TestDiscussionInstanceNegation(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			own := inst("c.0#1", true, "", tc.own)
-			out := checkDiscussion([]any{own, inst("c.0#2", false, "the discussion", tc.disc)}, own)
+			out := checkDiscussion("c.0", []any{own, inst("c.0#2", false, "the discussion", tc.disc)}, own)
 			got := false
 			for _, p := range out {
-				if strings.Contains(p, "neither the claim's statement") {
+				if strings.Contains(p, "neither c.0's statement") {
 					got = true
 				}
 			}

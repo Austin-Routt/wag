@@ -319,7 +319,7 @@ func TestCK1TheCheckReadsTheTargetClaimAsWritten(t *testing.T) {
 		} else {
 			delete(actual, "claim")
 		}
-		a["target"] = map[string]any{"actual": actual}
+		a["target"].(map[string]any)["actual"] = actual
 		return a
 	}
 	reported := func(a Annotation) []string {
@@ -336,13 +336,20 @@ func TestCK1TheCheckReadsTheTargetClaimAsWritten(t *testing.T) {
 		set    bool
 		want   string
 	}{
-		{float64(3), true, "its target 3 is not a claim of the dataset"},
+		// A number breaks the field contract (R16: target.actual.claim is not
+		// a claim), which is said first, as validate.py says it.
+		{float64(3), true, ""},
 		{"none", true, "its target none is not a claim of the dataset"},
 		{"", true, ""},
 		{nil, true, ""},
 		{nil, false, ""},
 		{"13292.115", true, ""},
 	} {
+		if n, ok := tc.target.(float64); ok && tc.set {
+			if p := strings.Join(c.Check(item(n, true), d), "|"); !strings.Contains(p, "R16 target.actual.claim is not a claim") {
+				t.Errorf("target %v: %s, want the field contract's refusal", n, p)
+			}
+		}
 		got := reported(item(tc.target, tc.set))
 		switch {
 		case tc.want == "" && len(got) > 0:

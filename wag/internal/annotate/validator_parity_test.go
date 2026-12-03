@@ -1,0 +1,432 @@
+package annotate
+
+import (
+	"encoding/json"
+	"fmt"
+	"math/rand"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"strings"
+	"sync"
+	"testing"
+)
+
+// The Go check against docs/kialo-batch2/validate.py on planted defects (the
+// review of 3 December 2026, §5: a run counted as valid answers that the full
+// validator refuses). The gold, read as an annotator's file (no pins,
+// verifications or accepted readings, which are a gold's), is clean to both;
+// each planted defect is one change to one claim's record, seeded or aimed at
+// a rule, written as its own file. On every file both refuse the same claims,
+// and say the same of each: a record that breaks the field contract with the
+// same breaches, and the rules validator_rules.go ports with the same
+// messages. (Other rules of a well-formed record are worded otherwise by each
+// and are compared by what they refuse.)
+func TestCheckInAgreesWithValidatePy(t *testing.T) {
+	py, err := exec.LookPath("python3")
+	if err != nil {
+		t.Skip("no python3")
+	}
+	d, c := builtin(t)
+	dir, err := filepath.Abs("../../../docs/kialo-batch2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "gold.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var base map[string]any
+	if err := json.Unmarshal(raw, &base); err != nil {
+		t.Fatal(err)
+	}
+	base["annotator"] = "x"
+	delete(base, "inputs")
+	for _, x := range base["items"].([]any) {
+		it := x.(map[string]any)
+		delete(it, "verified")
+		if tg, ok := it["target"].(map[string]any); ok {
+			delete(tg, "accepted")
+		}
+	}
+	defects := []plantedDefect{{"none (the gold as an annotator's file)", func(map[string]map[string]any) bool { return true }}}
+	defects = append(defects, aimedDefects()...)
+	rng := rand.New(rand.NewSource(20261203))
+	ids := d.IDs()
+	for i := 0; i < 160; i++ {
+		claim := ids[rng.Intn(len(ids))]
+		pick, op := rng.Int63(), rng.Intn(len(genericOps))
+		defects = append(defects, plantedDefect{fmt.Sprintf("seeded %d", i), func(items map[string]map[string]any) bool {
+			return plantGeneric(items[claim], pick, op)
+		}})
+	}
+
+	// Each defect's file, and validate.py's errors on it, run in parallel.
+	tmp := t.TempDir()
+	type outcome struct {
+		file   string
+		raw    []byte
+		errors map[string][]string
+		out    string
+	}
+	outcomes := make([]*outcome, len(defects))
+	for i, df := range defects {
+		var doc map[string]any
+		b, _ := json.Marshal(base)
+		_ = json.Unmarshal(b, &doc)
+		items := map[string]map[string]any{}
+		for _, x := range doc["items"].([]any) {
+			it := x.(map[string]any)
+			items[it["kialo_claim_id"].(string)] = it
+		}
+		if !df.plant(items) {
+			continue
+		}
+		b, err := json.Marshal(doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f := filepath.Join(tmp, fmt.Sprintf("defect-%03d.json", i))
+		if err := os.WriteFile(f, b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		outcomes[i] = &outcome{file: f, raw: b}
+	}
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, runtime.NumCPU())
+	for _, o := range outcomes {
+		if o == nil {
+			continue
+		}
+		wg.Add(1)
+		go func(o *outcome) {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			cmd := exec.Command(py, "-I", "-B", "validate.py", o.file)
+			cmd.Dir = dir
+			b, _ := cmd.Output() // it exits 1 when it finds errors
+			o.out = string(b)
+			o.errors = validatePyErrors(o.out)
+		}(o)
+	}
+	wg.Wait()
+
+	compared := 0
+	for i, o := range outcomes {
+		if o == nil {
+			continue
+		}
+		if o.errors == nil {
+			t.Errorf("%s: validate.py printed no result: %s", defects[i].name, o.out)
+			continue
+		}
+		format, anns, err := parseAnnotationFile(o.raw)
+		if err != nil {
+			t.Errorf("%s: %v", defects[i].name, err)
+			continue
+		}
+		for _, id := range ids {
+			got := c.CheckIn(anns[id], d, anns, format)
+			want := o.errors[id]
+			switch {
+			case len(got) > 0 != (len(want) > 0):
+				t.Errorf("%s: %s: the Go check says %q, validate.py %q", defects[i].name, id, got, want)
+			case len(got) > 0 && equalStrings(got, shapeErrors(anns[id], d)):
+				if !sameMessages(got, want) {
+					t.Errorf("%s: %s breaks the field contract: the Go check says %q, validate.py %q", defects[i].name, id, got, want)
+				}
+			case !sameMessages(ported(got), ported(want)):
+				t.Errorf("%s: %s: the Go check's ported rules say %q, validate.py's %q", defects[i].name, id, ported(got), ported(want))
+			}
+			compared++
+		}
+		if len(o.errors[""]) > 0 {
+			t.Errorf("%s: validate.py's errors of no claim: %q", defects[i].name, o.errors[""])
+		}
+	}
+	if compared == 0 {
+		t.Fatal("nothing compared")
+	}
+}
+
+// validatePyErrors is validate.py's errors by claim ("" for a line that names
+// none); nil if it printed no result.
+func validatePyErrors(out string) map[string][]string {
+	errs := map[string][]string{}
+	in, result := false, false
+	for _, line := range strings.Split(out, "\n") {
+		switch {
+		case strings.HasPrefix(line, "ERRORS"):
+			in, result = true, true
+		case strings.HasPrefix(line, "UNRESOLVED") || strings.HasPrefix(line, "items "):
+			in, result = false, true
+		case strings.HasPrefix(line, "OK"):
+			result = true
+		case in && line != "":
+			if claim, msg, ok := strings.Cut(line, ": "); ok && strings.HasPrefix(claim, "13292.") {
+				errs[claim] = append(errs[claim], msg)
+			} else {
+				errs[""] = append(errs[""], line)
+			}
+		}
+	}
+	if !result {
+		return nil
+	}
+	return errs
+}
+
+// ported is the messages of the rules validator_rules.go ports with
+// validate.py's wording.
+func ported(msgs []string) []string {
+	var out []string
+	for _, m := range msgs {
+		for _, p := range []string{"atom ", "unknown game CQ ", "R2 ", "R10 ", "R4 ", "R9 ", "R11 ", "R16 the scheme of ", "none scheme with fit ", "cause_to_effect lacks ", "R20 "} {
+			if strings.HasPrefix(m, p) {
+				out = append(out, m)
+				break
+			}
+		}
+	}
+	return out
+}
+
+func sameMessages(a, b []string) bool {
+	x, y := append([]string(nil), a...), append([]string(nil), b...)
+	sort.Strings(x)
+	sort.Strings(y)
+	return equalStrings(x, y)
+}
+
+// genericOps are the seeded changes: a field removed, or given another value.
+var genericOps = []string{"delete", "null", "empty", "number", "word", "empty list", "empty object", "blank"}
+
+func genericValue(op string) any {
+	switch op {
+	case "null":
+		return nil
+	case "empty":
+		return ""
+	case "number":
+		return float64(5)
+	case "word":
+		return "zz_bad"
+	case "empty list":
+		return []any{}
+	case "empty object":
+		return map[string]any{}
+	}
+	return "  "
+}
+
+// plantGeneric makes one seeded change to a claim's record: at the place
+// pick chooses among its places (in a fixed order), the change op names.
+func plantGeneric(it map[string]any, pick int64, op int) bool {
+	type place struct {
+		parent any
+		key    any
+	}
+	var places []place
+	var walk func(x any, top bool)
+	walk = func(x any, top bool) {
+		switch v := x.(type) {
+		case map[string]any:
+			for _, k := range sortedKeys(v) {
+				if top && (k == "kialo_claim_id" || k == "adjudication") {
+					continue
+				}
+				places = append(places, place{v, k})
+				walk(v[k], false)
+			}
+		case []any:
+			for i := range v {
+				places = append(places, place{v, i})
+				walk(v[i], false)
+			}
+		}
+	}
+	walk(it, true)
+	if len(places) == 0 {
+		return false
+	}
+	p := places[pick%int64(len(places))]
+	switch parent := p.parent.(type) {
+	case map[string]any:
+		if genericOps[op] == "delete" {
+			delete(parent, p.key.(string))
+		} else {
+			parent[p.key.(string)] = genericValue(genericOps[op])
+		}
+	case []any:
+		if genericOps[op] == "delete" {
+			parent[p.key.(int)] = nil // a list keeps its length: null in its place
+		} else {
+			parent[p.key.(int)] = genericValue(genericOps[op])
+		}
+	}
+	return true
+}
+
+// plantedDefect is one change to the records of a file, by claim; plant
+// returns false when the change does not apply.
+type plantedDefect struct {
+	name  string
+	plant func(items map[string]map[string]any) bool
+}
+
+// aimedDefects are changes aimed at the rules ported on 2026-12-03, on the
+// gold's records that have them.
+func aimedDefects() []plantedDefect {
+	in := func(items map[string]map[string]any, claim, id string) map[string]any {
+		for _, x := range items[claim]["instances"].([]any) {
+			if i := x.(map[string]any); i["id"] == id {
+				return i
+			}
+		}
+		return nil
+	}
+	var out []plantedDefect
+	add := func(name string, f func(items map[string]map[string]any) bool) {
+		out = append(out, plantedDefect{name, f})
+	}
+	for _, bm := range [][2]string{{"13292.104", "13292.104#1"}, {"13292.123", "13292.123#1"}} {
+		claim, id := bm[0], bm[1]
+		add("R9 "+id+" compares an action with itself", func(items map[string]map[string]any) bool {
+			b := in(items, claim, id)["bindings"].(map[string]any)
+			renameIn(in(items, claim, id), b["A2"].(string), b["A"].(string))
+			return true
+		})
+		add("R9 "+id+" records no comparison", func(items map[string]map[string]any) bool {
+			delete(in(items, claim, id), "comparison")
+			return true
+		})
+		add("R9 "+id+" has another goal", func(items map[string]map[string]any) bool {
+			b := in(items, claim, id)["bindings"].(map[string]any)
+			g, ok := b["G"].(string)
+			if ok {
+				renameIn(in(items, claim, id), g, "tax_revenue_raised")
+			}
+			return ok
+		})
+		add("R11 "+claim+" at the conclusion", func(items map[string]map[string]any) bool {
+			items[claim]["target"].(map[string]any)["actual"].(map[string]any)["part"] = "conclusion"
+			return true
+		})
+	}
+	for _, ce := range [][2]string{{"13292.11", "13292.11#2"}, {"13292.141", "13292.141#1"}} {
+		claim, id := ce[0], ce[1]
+		add("R4 "+id+"'s cause is an action of the case", func(items map[string]map[string]any) bool {
+			i := in(items, claim, id)
+			renameIn(i, i["bindings"].(map[string]any)["E1"].(string), "tax_meat")
+			return true
+		})
+		add("R4 "+id+" without its has_occurred premise", func(items map[string]map[string]any) bool {
+			i := in(items, claim, id)
+			var keep []any
+			for _, y := range i["premises"].([]any) {
+				if f, _ := y.(map[string]any)["formula"].(string); !strings.HasPrefix(f, "has_occurred(") {
+					keep = append(keep, y)
+				}
+			}
+			i["premises"] = keep
+			return true
+		})
+	}
+	add("R11 13292.127 at the conclusion", func(items map[string]map[string]any) bool {
+		items["13292.127"]["target"].(map[string]any)["actual"].(map[string]any)["part"] = "conclusion"
+		return true
+	})
+	add("wag_id: another game scheme", func(items map[string]map[string]any) bool {
+		in(items, "13292.7", "13292.7#1")["scheme"].(map[string]any)["wag_id"] = "AS:sign"
+		return true
+	})
+	add("wag_id: null for a scheme the game plays", func(items map[string]map[string]any) bool {
+		in(items, "13292.7", "13292.7#1")["scheme"].(map[string]any)["wag_id"] = nil
+		return true
+	})
+	add("none with fit reconstructed", func(items map[string]map[string]any) bool {
+		i := items["13292.7"]["instances"].([]any)[0].(map[string]any)
+		sc := i["scheme"].(map[string]any)
+		sc["walton_id"], sc["fit"], sc["wag_id"] = "none", "reconstructed", nil
+		i["bindings"] = map[string]any{}
+		return true
+	})
+	add("an atom the lexicon lacks", func(items map[string]map[string]any) bool {
+		renameIn(in(items, "13292.7", "13292.7#1"), "tax_meat", "zz_unknown_atom")
+		return true
+	})
+	add("R16 notes with a blank candidate pattern", func(items map[string]map[string]any) bool {
+		items["13292.9"]["notes"].(map[string]any)["candidate_pattern"] = " "
+		return true
+	})
+	add("R16 notes without its text", func(items map[string]map[string]any) bool {
+		delete(items["13292.11"]["notes"].(map[string]any), "text")
+		return true
+	})
+	add("a malformed target claim is not read", func(items map[string]map[string]any) bool {
+		delete(items["13292.9"], "notes")
+		items["13292.12"]["target"].(map[string]any)["actual"].(map[string]any)["formula"] = "zz(a)"
+		return true
+	})
+	add("R2: a claim at a premise with questions, not a cq_answer", func(items map[string]map[string]any) bool {
+		for _, it := range items {
+			r := it["role"].(map[string]any)
+			if r["kind"] == "cq_answer" {
+				r["kind"], r["cq"] = "premise_attack", nil
+				return true
+			}
+		}
+		return false
+	})
+	add("R2: another question", func(items map[string]map[string]any) bool {
+		for _, id := range sortedKeys(anyMap(items)) {
+			r := items[id]["role"].(map[string]any)
+			if r["kind"] == "cq_answer" {
+				r["cq"] = "CQ:zz"
+				return true
+			}
+		}
+		return false
+	})
+	add("R10 and R2: a challenge's question and place", func(items map[string]map[string]any) bool {
+		for _, id := range sortedKeys(anyMap(items)) {
+			if ch, _ := items[id]["challenges"].([]any); len(ch) > 0 {
+				c := ch[0].(map[string]any)
+				c["wag_cq"] = "CQ:position"
+				if len(ch) > 1 {
+					ch[1].(map[string]any)["formula"] = "zz(a)"
+				}
+				return true
+			}
+		}
+		return false
+	})
+	add("R20: no item targets the discussion's instance", func(items map[string]map[string]any) bool {
+		hit := false
+		for _, it := range items {
+			tg, _ := it["target"].(map[string]any)
+			entries := []any{tg["actual"]}
+			if o, ok := tg["other_kialo_parents"].([]any); ok {
+				entries = append(entries, o...)
+			}
+			for _, e := range entries {
+				if o, ok := e.(map[string]any); ok && o["instance"] == "13292.1#2" {
+					o["instance"], hit = "13292.1#1", true
+				}
+			}
+		}
+		return hit
+	})
+	return out
+}
+
+func anyMap(m map[string]map[string]any) map[string]any {
+	out := map[string]any{}
+	for k, v := range m {
+		out[k] = v
+	}
+	return out
+}
