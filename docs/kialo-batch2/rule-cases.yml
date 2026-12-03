@@ -312,6 +312,46 @@ cases:
       modal variant and its bridge, the bridge primary: the bridge concludes
       ¬should_be_performed(tax_meat), at 13292.115's conclusion (OC15, D008).
 
+  - id: OC2-b
+    rules: [OC2]
+    kialo: "13292.56"
+    claim: Such a tax would cut the protein intake of millions and open the market to a push for insect protein.
+    target: 13292.7, that the tax would make food less affordable for the poor (against the tax); Kialo files the claim under 13292.33
+    coding:
+      instances:
+      - primary: true
+        scheme: {walton_id: negative_consequences, fit: reconstructed}
+        bindings: {A: tax_meat, G: protein_intake_of_millions_reduced}
+        premises:
+        - {role: premise, formula: 'brings_about(tax_meat,protein_intake_of_millions_reduced)'}
+        - {role: premise, formula: 'bad(protein_intake_of_millions_reduced)'}
+        - {role: exception, formula: 'good_outweighs(tax_meat,protein_intake_of_millions_reduced)'}
+        - {role: exception, formula: 'too_slight(tax_meat,protein_intake_of_millions_reduced)'}
+        - {role: exception, formula: 'harm_discounted_by_bearer(tax_meat,protein_intake_of_millions_reduced)'}
+        conclusion: {formula: '¬should_be_performed(tax_meat)'}
+      - primary: false
+        scheme: {walton_id: negative_consequences, fit: reconstructed}
+        bindings: {A: tax_meat, G: government_push_for_insect_protein}
+        premises:
+        - {role: premise, formula: 'brings_about(tax_meat,government_push_for_insect_protein)'}
+        - {role: premise, formula: 'bad(government_push_for_insect_protein)'}
+        - {role: exception, formula: 'good_outweighs(tax_meat,government_push_for_insect_protein)'}
+        - {role: exception, formula: 'too_slight(tax_meat,government_push_for_insect_protein)'}
+        - {role: exception, formula: 'harm_discounted_by_bearer(tax_meat,government_push_for_insect_protein)'}
+        conclusion: {formula: '¬should_be_performed(tax_meat)'}
+      role: {kind: independent_pro, cq: null, polarity: for}
+      target: {actual: {claim: '13292.7', instance: '13292.7#1', part: conclusion}}
+    why: >-
+      Two further bad consequences of the tax, ranked against nothing: a
+      consequence argument of its own sign at the conclusion of the argument
+      it answers (OC2). Which argument that is, guidelines §3 (D135) says:
+      13292.33, its Kialo parent, answers a premise of 13292.7 and concludes
+      no verdict of its own, so the nearest claim above it with an instance
+      of its own that concludes a verdict is 13292.7, against the tax. The
+      claim argues for that conclusion, so it is an independent_pro at
+      13292.7#1's conclusion, not a rebuttal and not a new argument against
+      the thesis at 13292.1#1.
+
   - id: OC3-a
     rules: [OC3, OC6]
     kialo: "5637.188"
