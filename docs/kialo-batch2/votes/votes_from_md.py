@@ -18,7 +18,7 @@ import check_votes  # noqa: E402
 FIELDS = ('scheme', 'fit', 'role', 'polarity', 'cq', 'target')
 HEAD = re.compile(r'^\s*(voter|model|provider|package)\s*:\s*(.*?)\s*$', re.I)
 BLOCK = re.compile(r'^\s*#{2,4}\s*`?(\d+\.\d+)`?\b')
-LINE = re.compile(r'^\s*(?:[-*]\s*)?`?(scheme|fit|role|polarity|cq|target)`?\s*:\s*(.*?)\s*$', re.I)
+LINE = re.compile(r'^\s*(?:[-*]\s*)?`?(scheme|fit|role|polarity|cq|target|note)`?\s*:\s*(.*?)\s*$', re.I)
 NONE_TARGET = {'claim': None, 'instance': None, 'part': None, 'formula': None}
 
 
@@ -51,11 +51,18 @@ def parse(text):
     return head, blocks, errors
 
 
-def value(field, parts):
-    """A field's value from its parts (a target has four); the parts it used."""
+def value(field, parts, first_pass=False):
+    """A field's value from its parts (a target has four: claim | instance | part | formula; in the first pass, which
+    shows no instance, three: claim | part | the formula or the words of what it targets); the parts it used."""
     if field == 'target':
         if len(parts) >= 1 and clean(parts[0]).lower() in ('-', 'none', ''):
-            return dict(NONE_TARGET), 1
+            return ('-' if first_pass else dict(NONE_TARGET)), 1
+        if first_pass:
+            if len(parts) == 3:
+                c, p, f = (clean(x) for x in parts)
+                return {'claim': c, 'part': p, 'formula': f}, 3
+            if len(parts) != 4:
+                raise ValueError('a first-pass target is claim | part | formula or words')
         if len(parts) < 4:
             raise ValueError('a target needs claim | instance | part | formula')
         c, i, p, f = (clean(x) for x in parts[:4])
@@ -71,8 +78,10 @@ def own_values(blocks, ballots):
     for cid, fields in blocks.items():
         out[cid] = {}
         for f, raw in fields.items():
+            if f == 'note':
+                continue
             try:
-                out[cid][f], _ = value(f, raw.split('|'))
+                out[cid][f], _ = value(f, raw.split('|'), first_pass=True)
             except ValueError as e:
                 errors.append(f'{cid} {f}: {e}')
     return out, errors
@@ -85,13 +94,13 @@ def vote(field, raw):
         return {'vote': 'accept'}
     if v == 'abstain':
         return {'vote': 'abstain', 'why': '|'.join(parts[1:]).strip()}
-    if v == 'reject':
+    if v in ('reject', 'reservation'):
         x, used = value(field, parts[1:])
-        return {'vote': 'reject', 'value': x, 'why': '|'.join(parts[1 + used:]).strip()}
-    raise ValueError(f'"{v}" is not accept, reject or abstain')
+        return {'vote': v, 'value': x, 'why': '|'.join(parts[1 + used:]).strip()}
+    raise ValueError(f'"{v}" is not accept, reservation, reject or abstain')
 
 
-def build(ballots, reply1, reply2):
+def build(ballots, reply1, reply2, folder=None):
     h1, b1, e1 = parse(reply1)
     h2, b2, e2 = parse(reply2)
     errors = [f'reply 1: {e}' for e in e1] + [f'reply 2: {e}' for e in e2]
@@ -110,19 +119,25 @@ def build(ballots, reply1, reply2):
     for b in ballots['ballots']:
         cid = b['kialo_claim_id']
         fields = {}
+        note = (b2.get(cid) or {}).get('note') or (b1.get(cid) or {}).get('note')
         for f, raw in (b2.get(cid) or {}).items():
+            if f == 'note':
+                continue
             try:
                 fields[f] = vote(f, raw)
             except ValueError as e:
                 errors.append(f'reply 2: {cid} {f}: {e}')
-        items.append({'kialo_claim_id': cid, 'own': own.get(cid) or {f: None for f in b['fields']}, 'fields': fields})
+        item = {'kialo_claim_id': cid, 'own': own.get(cid) or {f: None for f in b['fields']}, 'fields': fields}
+        if note:
+            item['note'] = note
+        items.append(item)
     for cid in sorted((set(b1) | set(b2)) - {b['kialo_claim_id'] for b in ballots['ballots']}):
         errors.append(f'{cid} is not a ballot')
     votes = {'format': 'wag-votes/1',
              'voter': {'name': h2.get('voter'), 'model': h2.get('model'), 'provider': h2.get('provider'),
                        'drafted': False, 'via': 'markdown'},
              'pins': ballots['pins'], 'items': items}
-    ce, counts = check_votes.check(ballots, votes)
+    ce, counts = check_votes.check(ballots, votes, folder)
     return votes, errors + ce, counts
 
 
@@ -131,14 +146,17 @@ def to_replies(votes, package_id):
     v = votes['voter']
     head = f"voter: {v['name']}\nmodel: {v['model']}\nprovider: {v['provider']}\npackage: {package_id}\n"
 
-    def show(f, x):
+    def show(f, x, first_pass=False):
         if f == 'target':
-            return '-' if not x or not x.get('claim') else ' | '.join(x.get(k) or '' for k in ('claim', 'instance', 'part', 'formula'))
+            if not isinstance(x, dict) or not x.get('claim'):
+                return '-'
+            keys = ('claim', 'part', 'formula') if first_pass and 'instance' not in x else ('claim', 'instance', 'part', 'formula')
+            return ' | '.join(x.get(k) or '' for k in keys)
         return '-' if f == 'cq' and x in ('', None) else str(x)
     one, two = [head], [head]
     for it in votes['items']:
         one.append(f"### {it['kialo_claim_id']}")
-        one += [f'{f}: {show(f, x)}' for f, x in (it.get('own') or {}).items() if x is not None]
+        one += [f'{f}: {show(f, x, True)}' for f, x in (it.get('own') or {}).items() if x is not None]
         two.append(f"### {it['kialo_claim_id']}")
         for f, x in it['fields'].items():
             if x['vote'] == 'accept':
@@ -146,13 +164,16 @@ def to_replies(votes, package_id):
             elif x['vote'] == 'abstain':
                 two.append(f"{f}: abstain | {x.get('why', '')}")
             else:
-                two.append(f"{f}: reject | {show(f, x.get('value'))} | {x.get('why', '')}")
+                two.append(f"{f}: {x['vote']} | {show(f, x.get('value'))} | {x.get('why', '')}")
+        if it.get('note'):
+            two.append(f"note: {it['note']}")
     return '\n'.join(one) + '\n', '\n'.join(two) + '\n'
 
 
 def main(bpath, r1, r2, out):
     ballots = json.load(open(bpath, encoding='utf-8'))
-    votes, errors, counts = build(ballots, open(r1, encoding='utf-8').read(), open(r2, encoding='utf-8').read())
+    votes, errors, counts = build(ballots, open(r1, encoding='utf-8').read(), open(r2, encoding='utf-8').read(),
+                                  os.path.dirname(os.path.abspath(bpath)))
     if errors:
         print('\n'.join(errors[:200]))
         raise SystemExit(f'{len(errors)} error(s); nothing written')

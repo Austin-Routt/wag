@@ -1,13 +1,17 @@
 """Show a voter what one ballot is about, in two passes (VOTERS.md).
 
-    python3 show.py PACKAGE_DIR CLAIM_ID --blind     the first pass: the claim, its context and the codings of the
-                                                    claims it may target, without the gold's values for this claim
-    python3 show.py PACKAGE_DIR CLAIM_ID             the second pass: all of the above, then the gold's values on the
-                                                    ballot, the gold's record of the claim and the schemes it names
+    python3 show.py PACKAGE_DIR CLAIM_ID --blind     the first pass: the claim and its context (its parent, ancestors,
+                                                    siblings and replies), and nothing of the gold
+    python3 show.py PACKAGE_DIR CLAIM_ID             the second pass: the gold's codings of the claims it may target,
+                                                    the gold's values on the ballot, its record and the schemes it names
     python3 show.py PACKAGE_DIR --list [BATCH]       the ballots (of one batch file, ballots-BATCH.json, if given)
-    python3 show.py PACKAGE_DIR --claim CLAIM_ID     the gold's coding of another claim (a sibling, say), to find a target
+    python3 show.py PACKAGE_DIR --claim CLAIM_ID --second-pass
+                                                    the gold's coding of another claim (a sibling, say); second pass
+                                                    only, since it shows the gold
     python3 show.py PACKAGE_DIR --scheme SCHEME_ID   a scheme of walton.yml, in English, with its critical questions
     python3 show.py PACKAGE_DIR --schemes            every scheme of walton.yml, by id and title
+    python3 show.py PACKAGE_DIR --decision D096      a decision the guidelines or the gold's records cite
+    python3 show.py PACKAGE_DIR --rule-cases         the constructed worked cases of guidelines §3.1
 
 It reads only the package's files and needs nothing beyond Python 3's standard library.
 """
@@ -31,6 +35,9 @@ class Package:
         self.walton = load(folder, 'walton-schemes.json')
         self.questions = load(folder, 'questions.json')['schemes']
         self.by_id = {b['kialo_claim_id']: b for b in self.ballots['ballots']}
+        opt = lambda n, k: load(folder, n)[k] if os.path.exists(os.path.join(folder, n)) else {}
+        self.decisions = opt('decisions-cited.json', 'decisions')
+        self.rule_cases = opt('rule-cases-constructed.json', 'cases')
 
     def text(self, cid):
         it = self.items.get(cid)
@@ -123,22 +130,11 @@ def context(p, cid):
             sid = s.get('claim_id') if isinstance(s, dict) else s
             rel = s.get('relation') if isinstance(s, dict) else ''
             out.append(f"  {sid} {rel}: {s.get('text') if isinstance(s, dict) and s.get('text') else p.text(sid)}")
-    seen = set()
-    targets = [par.get('claim_id') for par in b.get('kialo_parents') or []] + [a.get('claim_id') for a in anc]
-    if targets:
-        out.append('')
-        out.append('The gold\'s coding of the claims it may target (its Kialo parent and ancestors; use --claim for a '
-                   'sibling or another claim):')
-        for t in targets:
-            if t in seen or t is None:
-                continue
-            seen.add(t)
-            out.append(f'-- {t}: {p.text(t)}')
-            out += coding(p, t, '  ')
     out.append('')
     out.append('Fields on this ballot: ' + ', '.join(b['fields']))
-    if b.get('left_out'):
-        out.append('Left out (the gold leaves the relation unresolved, D102): ' + ', '.join(b['left_out']))
+    for f, why in (b.get('left_out_why') or {f: 'the gold leaves the relation unresolved (D102)'
+                                            for f in b.get('left_out') or []}).items():
+        out.append(f'Not on the ballot: {f} ({why})')
     if b.get('verified_by_a_person'):
         out.append('A person has verified this item: vote on it all the same.')
     return out
@@ -168,19 +164,37 @@ def scheme_text(p, sid):
     return out
 
 
+def target_codings(p, cid):
+    """The gold's codings of the claims a claim may target: its Kialo parents and ancestors, and its actual target."""
+    b = p.by_id[cid]
+    t = ((p.draft[cid].get('target') or {}).get('actual') or {}).get('claim')
+    ids = [par.get('claim_id') for par in b.get('kialo_parents') or []] + [a.get('claim_id') for a in b.get('ancestors') or []]
+    out = []
+    for x in dict.fromkeys(i for i in ids + [t] if i):
+        out.append(f'-- {x}: {p.text(x)}')
+        out += coding(p, x, '  ')
+    return out
+
+
+def show_value(f, v):
+    """A ballot value as the replies write it: - for none; a target as claim | instance | part | formula."""
+    if f == 'target':
+        return '-' if not v or not v.get('claim') else ' | '.join(v.get(k) or '' for k in ('claim', 'instance', 'part', 'formula'))
+    return '-' if f == 'cq' and v in ('', None) else str(v)
+
+
 def gold(p, cid):
     b = p.by_id[cid]
     it = p.draft[cid]
-    out = ['', '== The gold\'s values on this ballot (vote on each):']
+    out = ['', '== The gold\'s codings of the claims it may target (its Kialo parents, ancestors and actual target):']
+    out += target_codings(p, cid)
+    out += ['', '== The gold\'s values on this ballot (vote on each; - is "none"):']
     for f, x in b['fields'].items():
-        v = x['value']
-        if f == 'target':
-            v = json.dumps(v, ensure_ascii=False)
-        elif v == '':
-            v = '"" (no question)'
-        out.append(f'  {f}: {v}')
-        for r in x.get('accepted_readings') or []:
-            out.append(f'      also accepted by the gold (D115): {json.dumps(r, ensure_ascii=False)}')
+        out.append(f'  {f}: {show_value(f, x["value"])}')
+    t = b['fields'].get('target') or {}
+    for i, r in enumerate(t.get('accepted_readings') or [], 1):
+        out.append(f"  also right (D115), reading {i}: target {show_value('target', r)}"
+                   + (f"; cq {show_value('cq', r.get('cq'))} (a reading's target and cq go together)" if 'cq' in r else ''))
     out.append('')
     out.append('== The gold\'s record of this claim (its drafter\'s reasons included):')
     out += coding(p, cid, '  ')
@@ -231,10 +245,20 @@ def main(argv):
         for sid, s in sorted(p.walton['schemes'].items()):
             print(f"{sid}\t{s.get('title')}")
         return 0
+    if a == '--decision':
+        d = p.decisions.get(argv[2])
+        print(f"{argv[2]} {d['title']} ({d['decided']}): {d['decision']}" if d else f'{argv[2]} is not cited')
+        return 0
+    if a == '--rule-cases':
+        print(json.dumps(p.rule_cases, indent=1, ensure_ascii=False))
+        return 0
     if a == '--scheme':
         print('\n'.join(scheme_text(p, argv[2])))
         return 0
     if a == '--claim':
+        if '--second-pass' not in argv[3:]:
+            print('--claim shows the gold: it is for the second pass only (add --second-pass)')
+            return 1
         print(f'{argv[2]}: {p.text(argv[2])}')
         print('\n'.join(coding(p, argv[2])))
         return 0

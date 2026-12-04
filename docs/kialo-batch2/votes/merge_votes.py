@@ -24,7 +24,7 @@ def main(bpath, out, *halves):
     merged = {'format': 'wag-votes/1', 'voter': first['voter'], 'pins': first['pins'],
               'items': [it for d in docs for it in d.get('items') or []]}
     ballots = json.load(open(bpath, encoding='utf-8'))
-    errors, counts = check_votes.check(ballots, merged)
+    errors, counts = check_votes.check(ballots, merged, os.path.dirname(os.path.abspath(bpath)))
     if errors:
         print('\n'.join(errors[:200]))
         raise SystemExit(f'{len(errors)} error(s); nothing written')

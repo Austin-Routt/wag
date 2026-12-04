@@ -54,8 +54,11 @@ def elog(a, b):
     return digamma(a) - d, digamma(b) - d
 
 
-def combine(units, votes, clamp=None, pool=False, iters=500, tol=1e-10):
-    """units: [(claim, field)]; votes: {voter: {unit: 1 accept or 0 reject}}; clamp: {unit: 0 or 1}.
+def combine(units, votes, clamp=None, pool=False, iters=500, tol=1e-10, train=None):
+    """units: [(claim, field)]; votes: {voter: {unit: 1 accept or 0 reject}}; clamp: {unit: 0 or 1}; train: the units
+    the voters' error rates are learnt from (all, if None): a unit whose answer the voters may have read (a claim the
+    guidelines code by name) tells nothing of how well they judge, so it is left out of the learning, and only
+    receives the rates learnt elsewhere.
     Returns (q: {unit: P(right)}, params: {(voter, field or '*'): [sa, sb, ca, cb]}, rho: (a, b), iterations)."""
     clamp = clamp or {}
     key = (lambda k, f: (k, '*')) if pool else (lambda k, f: (k, f))
@@ -71,6 +74,8 @@ def combine(units, votes, clamp=None, pool=False, iters=500, tol=1e-10):
         par = collections.defaultdict(lambda: [PRIOR_VOTER[0], PRIOR_VOTER[1], PRIOR_VOTER[0], PRIOR_VOTER[1]])
         for k in sorted(votes):
             for u, v in votes[k].items():
+                if train is not None and u not in train:
+                    continue
                 p, a = q[u], par[key(k, u[1])]
                 if v == 1:
                     a[0] += p          # accepted a right value
@@ -131,6 +136,7 @@ def families(votes, voters):
 def read_votes(ballots, folder, exclude=(), separate=False):
     units = [(b['kialo_claim_id'], f) for b in ballots['ballots'] for f in b['fields']]
     votes, voters, reasons = {}, {}, collections.defaultdict(dict)
+    held = collections.defaultdict(dict)       # unit -> {voter: (reservation or abstain, value, why)}
     for name in sorted(os.listdir(folder)):
         if not name.endswith('.json'):
             continue
@@ -153,20 +159,22 @@ def read_votes(ballots, folder, exclude=(), separate=False):
         for it in doc['items']:
             for f, x in (it.get('fields') or {}).items():
                 u = (it['kialo_claim_id'], f)
-                if x.get('vote') in ('accept', 'reject'):
-                    votes[k][u] = 1 if x['vote'] == 'accept' else 0
+                if x.get('vote') in ('accept', 'reject', 'reservation'):
+                    votes[k][u] = 0 if x['vote'] == 'reject' else 1
                     if x['vote'] == 'reject':
                         reasons[u][k] = {'value': x.get('value'), 'why': x.get('why')}
+                if x.get('vote') in ('reservation', 'abstain'):
+                    held[u][k] = {'vote': x['vote'], 'value': x.get('value'), 'why': x.get('why')}
     if not separate:
         votes, voters = families(votes, voters)
-    return units, votes, voters, reasons
+    return units, votes, voters, reasons, held
 
 
 def main(argv):
     args, opts = [], {}
     it = iter(argv)
     for a in it:
-        if a in ('--pool', '--separate'):
+        if a in ('--pool', '--separate', '--train-all'):
             opts[a[2:]] = True
         elif a.startswith('--'):
             opts[a[2:]] = next(it)
@@ -175,8 +183,11 @@ def main(argv):
     bpath, folder, out = args
     t_acc, t_red = float(opts.get('accept', 0.99)), float(opts.get('redraft', 0.05))
     ballots = json.load(open(bpath, encoding='utf-8'))
-    units, votes, voters, reasons = read_votes(ballots, folder, tuple(filter(None, opts.get('exclude', '').split(','))),
-                                               separate=bool(opts.get('separate')))
+    units, votes, voters, reasons, held = read_votes(ballots, folder,
+                                                     tuple(filter(None, opts.get('exclude', '').split(','))),
+                                                     separate=bool(opts.get('separate')))
+    disclosed = {b['kialo_claim_id'] for b in ballots['ballots'] if b.get('disclosed')}
+    train = None if opts.get('train-all') else {u for u in units if u[0] not in disclosed}
     clamp = {}
     for b in ballots['ballots']:
         if b.get('verified_by_a_person'):
@@ -185,11 +196,13 @@ def main(argv):
     if 'audits' in opts:
         for a in json.load(open(opts['audits'], encoding='utf-8'))['audits']:
             clamp[(a['kialo_claim_id'], a['field'])] = 1 if a['right'] else 0
-    q, par, rho, n = combine(units, votes, clamp, pool=bool(opts.get('pool')))
+    q, par, rho, n = combine(units, votes, clamp, pool=bool(opts.get('pool')), train=train)
     other = opts.get('drafter-provider')
     decided = {}
     for u in units:
         d = 'person' if u in clamp else 'accept' if q[u] >= t_acc else 'redraft' if q[u] <= t_red else 'to a person'
+        if d == 'accept' and held.get(u):
+            d = 'to a person'                  # a reservation or an abstention goes to the person (D137, version 2)
         if d == 'accept' and other and not any(u in votes[k] and voters[k].get('provider') != other for k in votes):
             d = 'awaits another provider'
         decided[u] = d
@@ -197,7 +210,7 @@ def main(argv):
     for (cid, f) in units:
         items.setdefault(cid, {})[f] = {'p_right': round(q[(cid, f)], 6), 'decision': decided[(cid, f)],
                                         'votes': {k: votes[k].get((cid, f)) for k in sorted(votes)},
-                                        'rejections': reasons.get((cid, f), {})}
+                                        'rejections': reasons.get((cid, f), {}), 'held': held.get((cid, f), {})}
     status = {cid: ('verified by a person' if all(v['decision'] == 'person' for v in fs.values()) else
                     'verified by consensus' if all(v['decision'] in ('accept', 'person') for v in fs.values()) else
                     'to redraft' if any(v['decision'] == 'redraft' for v in fs.values()) else
@@ -219,7 +232,10 @@ def main(argv):
            'pooled': bool(opts.get('pool')), 'iterations': n, 'share_right': round(rho[0] / sum(rho), 4),
            'clamped': len(clamp), 'voter_rates': rates, 'status': status, 'items': items,
            'counts': dict(collections.Counter(decided.values())), 'item_counts': dict(collections.Counter(status.values())),
-           'drafter_provider': other, 'audit_sample': sample}
+           'drafter_provider': other, 'audit_sample': sample,
+           'learnt_from': ('every unit' if train is None else
+                           f'{len(train)} of {len(units)} units: the claims the guidelines do not name'),
+           'disclosed': sorted(disclosed)}
     with open(out, 'w', encoding='utf-8') as fh:
         json.dump(doc, fh, indent=1, ensure_ascii=False)
     print(f"{len(units)} fields, {len(votes)} voters, {n} iterations; fields: {doc['counts']}; items: {doc['item_counts']}")

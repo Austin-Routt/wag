@@ -27,11 +27,37 @@ D137 amends D045 for the gold: independent models vote on each field of the draf
    The model is a binary Bayesian Dawid–Skene model: Simpson and Gurevych 2019, the IBCC of their framework, inferred by variational Bayes. Fields a person has verified or audited are clamped. The model assumes voters err independently, which models that share training do not. So D137 asks for a voter from another provider, and the person's audits check the cut-offs.
 5. **Audit.** The person decides every field the model leaves to a person, plus all the fields of a random sample of accepted items. The audits go back in with `--audits`.
 
+## Version 2 (4 December 2026)
+
+Three independent reviews of version 1's package found:
+- the reply examples coded claims of the batch;
+- the blind pass printed the gold's codings of the claims a claim may target (19 of the 50 ballot claims, one before its own ballot);
+- the thesis's polarity `none` contradicted §5 item 8;
+- 13292.141's accepted reading paired a target with a question that the `cq` field could not accept;
+- the checker passed a changed package file, a drafter, a missing first pass and an integer scheme.
+
+Version 2 fixes each of these:
+- The blind pass shows nothing of the gold, and the examples are made up.
+- The thesis votes on its scheme and fit only.
+- A reading's target and cq go together.
+- The checker hashes the package against its pins, refuses a drafter, requires the first pass, and checks every value's form.
+
+It also adds:
+- the reservation vote;
+- the decisions the guidelines and the gold cite (`decisions-cited.json`);
+- the constructed worked cases of §3.1 (`rule-cases-constructed.json`);
+- the combiner itself, in the package.
+
+The 22 claims the guidelines name are marked disclosed, and the combiner learns the voters' rates without them.
+
 ## Voters who can read only Markdown
 
-`python3 -I markdown.py PACKAGE OUT` writes the package as two files, made from the same files and with the same texts as `show.py`:
-- **Part 1**, `WAG-gold-vote-part-1.md`: how the vote works, the reply's form, the guidelines verbatim, every claim in order with its context and the codings of the claims it may target (as `show.py --blind` shows them), and the reference files.
-- **Part 2**, `WAG-gold-vote-part-2.md`: what a vote means, the reply's form, and each claim's gold values and drafter's record.
+`python3 -I markdown.py PACKAGE OUT [--max-kb N]` writes the package as three files, made from the same files and with the same texts as `show.py`:
+- **Part 1** (`WAG-gold-vote-part-1.md`): how the vote works, the reply's form, the guidelines verbatim, and every claim in order with its context. Nothing of the gold is in it.
+- **The reference** (`WAG-gold-vote-reference.md`): the predicates and the schemes, the families, the case, the lexicon, the game's questions, the cited decisions and the constructed worked cases.
+- **Part 2** (`WAG-gold-vote-part-2.md`): what a vote means, the reply's form, and for each claim the gold's codings of the claims it may target, its values and the drafter's record.
+
+With `--max-kb`, each part is cut at its headings into numbered files of at most N KB, for a reader that cannot hold a whole part.
 
 The owner sends Part 2 only after the voter's reply to Part 1. The first pass is then blind by construction; with the zip, it rests on the voter's word.
 

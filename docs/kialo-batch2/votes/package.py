@@ -11,6 +11,7 @@ of the adjudication or of any other voter is in it.
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,7 +33,7 @@ DATA = (  # (path in the WAG repository, name in the package)
     ('wag/data/nascq/critical_questions.json', 'critical_questions.json'),
     ('wag/data/nascq/edges.json', 'edges.json'),
 )
-TOOLS = ('show.py', 'check_votes.py', 'merge_votes.py', 'VOTERS.md', 'README-REVIEWER.md')
+TOOLS = ('show.py', 'check_votes.py', 'merge_votes.py', 'consensus.py', 'VOTERS.md', 'README-REVIEWER.md')
 
 
 def sha(path):
@@ -60,13 +61,36 @@ def main(repo, tools, out):
                       for s in w['argument_schemes']}}
     with open(os.path.join(out, 'walton-schemes.json'), 'w', encoding='utf-8') as fh:
         json.dump(ws, fh, indent=1, ensure_ascii=False)
+    # The decisions the guidelines and the gold's records cite, so that a voter can read what each says (the reviews
+    # of 4 December); and the worked cases of guidelines §3.1 that are constructed, not claims of this batch (the
+    # others stay out: §3.1 keeps them from annotators).
+    draft_text = open(os.path.join(out, 'draft.json'), encoding='utf-8').read()
+    cited = set(re.findall(r'\bD\d{3}\b', open(os.path.join(out, 'guidelines.md'), encoding='utf-8').read() + draft_text))
+    reg = yaml.safe_load(open(os.path.join(repo, 'docs', 'decisions.yml'), encoding='utf-8'))
+    reg = reg if isinstance(reg, list) else reg.get('decisions') or []
+    register = {d['id']: d for d in reg if isinstance(d, dict) and 'id' in d}
+    decisions = {k: {'title': register[k].get('title'), 'question': register[k].get('question'),
+                     'decided': (register[k].get('decided') or {}).get('date'),
+                     'decision': (register[k].get('decided') or {}).get('decision')}
+                 for k in sorted(cited) if k in register}
+    with open(os.path.join(out, 'decisions-cited.json'), 'w', encoding='utf-8') as fh:
+        json.dump({'note': 'the decisions of WAG\'s register (docs/decisions.yml) that guidelines.md or the gold\'s '
+                           'records cite, as decided', 'decisions': decisions}, fh, indent=1, ensure_ascii=False)
+    cases = yaml.safe_load(open(os.path.join(repo, 'docs', 'kialo-batch2', 'rule-cases.yml'), encoding='utf-8'))['cases']
+    ids = re.compile(r'\b13292\.\d+\b')
+    constructed = [c for c in cases if not c.get('kialo') and not ids.search(json.dumps(c, ensure_ascii=False))]
+    with open(os.path.join(out, 'rule-cases-constructed.json'), 'w', encoding='utf-8') as fh:
+        json.dump({'note': 'the worked cases of guidelines §3.1 (rule-cases.yml) that are constructed and name no claim '
+                           'of this batch; the others are kept from annotators (§3.1)', 'cases': constructed},
+                  fh, indent=1, ensure_ascii=False)
     for name in TOOLS:
         shutil.copyfile(os.path.join(tools, name), os.path.join(out, name))
     bpath = os.path.join(out, 'ballots.json')
     ballots = json.load(open(bpath, encoding='utf-8'))
     for _, name in DATA:
         ballots['pins'][name] = sha(os.path.join(out, name))
-    ballots['pins']['walton-schemes.json'] = sha(os.path.join(out, 'walton-schemes.json'))
+    for name in ('walton-schemes.json', 'decisions-cited.json', 'rule-cases-constructed.json'):
+        ballots['pins'][name] = sha(os.path.join(out, name))
     # What two votes files must share to be combined: the gold, the ballots and every file a voter reads.
     ballots['core'] = sorted(ballots['pins'])
     ballots['package_id'] = package_id(ballots)

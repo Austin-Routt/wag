@@ -3799,19 +3799,28 @@ decisions:
   docs: ["docs/kialo-batch2/votes/README.md"]
   decided:
     date: "2026-12-04"
-    by: "owner (\"I think we should change the rule to voting and Bayesian Inference: 'D045 rules out models as verifiers'\", and \"Can we use three of your models to complete the task (Fable, Opus, and Sonnet)? Could you provide a package for the indepedent reviewer to provide multiple sub agents to vote?\", 2026-12-04), as the developer specified it"
+    by: "owner (\"I think we should change the rule to voting and Bayesian Inference: 'D045 rules out models as verifiers'\", and \"Can we use three of your models to complete the task (Fable, Opus, and Sonnet)? Could you provide a package for the indepedent reviewer to provide multiple sub agents to vote?\", 2026-12-04), as the developer specified it; version 2 the same day, after three independent reviews of the package (in the workspace, verify/votes-2026-12-04/reviews)"
     decision: >-
       Yes; it amends D045, for the gold first. Each field of a gold item is a unit whose hidden truth is whether the
       gold's value is right. Voters judge the gold's values by docs/kialo-batch2/votes/VOTERS.md (a blind first
       pass on every claim, then accept, reject with a value and a reason, or abstain), and a binary Bayesian
       Dawid-Skene model (Simpson and Gurevych 2019, by variational Bayes) combines their votes. A model does not vote
       on what it drafted, and sub-agents of one model are one voter, their votes joined by majority. A field is
-      verified by consensus when its posterior of being right is at least 0.99 and a voter from a provider other
-      than the drafter's voted on it; at 0.05 or below it is redrafted; otherwise a person decides it. A person
-      audits every field left to a person and every field of a random sample of accepted items (ten in a batch,
-      drawn by a recorded seed); the audits are clamped into the model, and one wrong accepted field in the sample
-      stops verification by consensus in that batch until the cut-offs are recalibrated on the audits. What a
-      person has verified stays verified (D045). The cut-offs are provisional until the first audit.
+      verified by consensus when its posterior of being right is at least 0.99, a voter from a provider other than
+      the drafter's voted on it, and no voter made a reservation or abstained on it; at 0.05 or below it is
+      redrafted; otherwise a person decides it. A vote is accept (the gold's value is right), reservation (the
+      guidelines allow it but the voter holds another value better supported, or is unsure), reject or abstain.
+      A voter's first pass is blind: it shows nothing of the gold, and its values are recorded before the second
+      pass shows the gold's (the Markdown route sends the second part only after the reply to the first). The
+      voters' error rates are learnt only from claims the guidelines do not name, since a voter has read the
+      coding of those. A person audits every field left to a person and every field of a random sample of
+      accepted items (ten in a batch, drawn by a recorded seed); the audits are clamped into the model, and one
+      wrong accepted field in the sample stops verification by consensus in that batch until the cut-offs are
+      recalibrated on the audits. The posteriors rest on the model's assumptions (voters err independently, among
+      others) and are not by themselves a measure of correctness. The vote verifies the six fields it puts to the
+      voters, no more: the premises, bindings, secondary instances and the rest of a record are verified by the
+      validator, the replay tests and the person. What a person has verified stays verified (D045). The cut-offs
+      are provisional until the first audit.
     recorded: "docs/kialo-batch2/votes/ (the tools, their test in CI, the voters' instructions); the first batch's votes in the workspace, verify/votes-2026-12-04"
 
 - id: D052

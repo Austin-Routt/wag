@@ -1,35 +1,43 @@
-"""The voters' package as two Markdown files, for voters who can read only Markdown (D137).
+"""The voters' package as three Markdown files, for voters who can read only Markdown (D137, version 2).
 
-    python3 -I markdown.py PACKAGE_DIR OUT_DIR
+    python3 -I markdown.py PACKAGE_DIR OUT_DIR [--max-kb N]
 
-Writes OUT_DIR/WAG-gold-vote-part-1.md and OUT_DIR/WAG-gold-vote-part-2.md from the package's own files, with the
-same texts show.py prints:
-- Part 1: how the vote works, the reply's format, the guidelines verbatim, every claim in order with its context and
-  the codings of the claims it may target (show.py --blind), and the reference files (the case, the lexicon, the
-  scheme families, every walton.yml scheme in English with its critical questions, the game's files).
-- Part 2: what a vote means, the reply's format, and for every claim the gold's values and the drafter's record
-  (show.py's second pass).
+Writes, from the package's own files and with the texts show.py prints:
+- WAG-gold-vote-part-1.md: how the vote works, the first reply's form, the guidelines verbatim, and every claim in
+  order with its context and nothing of the gold (show.py --blind);
+- WAG-gold-vote-reference.md: walton.yml's predicates and schemes with their critical questions, the families, the
+  case, the lexicon, the game's questions, the decisions the guidelines and the gold cite, the constructed worked
+  cases of §3.1, and the package's pins;
+- WAG-gold-vote-part-2.md: what a vote means, the second reply's form, and for every claim the gold's codings of the
+  claims it may target, the gold's values and the drafter's record (show.py's second pass).
+The owner sends Part 1 and the reference together, and Part 2 only after the voter's reply to Part 1: the first pass
+is then blind by construction. votes_from_md.py turns the two replies into a votes file that check_votes.py checks.
+The examples of the replies' forms are made up (claim 0.1): no claim of the batch is coded in them.
 
-The owner sends Part 2 only after the voter's reply to Part 1: the first pass is then blind by construction.
-votes_from_md.py turns the two replies into a votes file that check_votes.py checks.
+With --max-kb, each part is cut at its headings into numbered files of at most N KB (a reader that cannot hold a whole
+part, as one reviewer's could not, reads them in order): WAG-gold-vote-part-1.1.md, .2, ...
 """
+import re
 import json
 import os
 import sys
-sys.dont_write_bytecode = True  # no __pycache__ beside show.py: the tree stays clean
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True  # no __pycache__ beside show.py: the tree stays clean
 import show  # noqa: E402
 
 FIELD_FORMS = {
-    'scheme': 'a walton.yml id (Part 1, C.4), or none, or other',
+    'scheme': 'a walton.yml id (reference, R2), or none, or other',
     'fit': 'explicit, reconstructed, fragment or none',
-    'role': 'a role kind of guidelines §2 item 4 (as its later sections refine them), or none',
-    'polarity': 'for, against or none',
-    'cq': 'a question as C.4 names it (a book label such as 28 CQ1, a game id such as CQ:likelihood), or - for none',
-    'target': 'claim | instance | part | formula, or - for none',
+    'role': 'independent_pro, independent_con, rebuttal, undercutter, premise_attack, premise_backing, cq_answer, '
+            'action_amendment or clarification (guidelines §2 item 4)',
+    'polarity': 'for or against its actual target (§5 item 8)',
+    'cq': 'a question as R2 names it (a book label such as 28 CQ1, a game id such as CQ:likelihood), or - for none',
+    'target': 'in Part 1: claim | part | the formula, or the words of what it targets; in Part 2: claim | instance | '
+              'part | formula; - for none',
 }
+EXAMPLE_HEAD = 'voter: YOUR-NAME\nmodel: THE EXACT MODEL NAME (or "person")\nprovider: THE PROVIDER (a person writes person)\n'
 
 
 def read(folder, name):
@@ -44,235 +52,252 @@ def fence(text, lang=''):
     return f"{'`' * n}{lang}\n{text.rstrip()}\n{'`' * n}"
 
 
-def header(p, part):
+def header(p, title):
     b = p.ballots
-    return [f'# WAG gold vote, part {part} of 2',
-            '',
-            f"Package `{b.get('package_id')}`, {len(b['ballots'])} claims of the Kialo discussion "
-            '"Should Governments Put A Tax On Meat?" (kialo-13292). Made from the same files as the voters\' zip '
-            '(the pins are at the end of Part 1); a vote made from these two files counts as one made with the zip.',
-            '']
+    return [f'# WAG gold vote: {title}', '',
+            f"Package `{b.get('package_id')}`: {len(b['ballots'])} claims of the Kialo discussion \"Should Governments "
+            'Put A Tax On Meat?" (kialo-13292). Three files: Part 1, the reference, and Part 2, which is sent only after '
+            'your reply to Part 1. They are made from the same files as the voters\' zip.', '']
 
 
-def reply_one(p):
-    return ['## Your reply to Part 1',
-            '',
-            'Reply with plain text in this form: a head, then one block per claim, in the order of section A, with a '
-            'line for each field its ballot lists. Write your own values, decided from Part 1 alone.',
-            '',
-            fence('voter: YOUR-NAME (unique to you, say gpt-A)\nmodel: THE EXACT MODEL NAME (or "person")\n'
-                  f"provider: THE PROVIDER (say openai; a person writes person)\npackage: {p.ballots.get('package_id')}\n\n"
-                  '### 13292.13\nscheme: none\nfit: none\nrole: premise_attack\npolarity: against\ncq: -\n'
-                  'target: 13292.1 | 13292.1#2 | premise | would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption)'),
-            '',
-            'The forms of the values:',
-            ''] + [f'- `{f}`: {form}' for f, form in FIELD_FORMS.items()] + [
-            '',
-            'The example only shows the form; it is not a hint. A target names the claim, the id of one of its '
-            'instances as section A prints them (13292.1#2), the part (conclusion, premise, exception or inference) '
-            'and the formula as the instance writes it.',
-            '']
-
-
-def how_it_works():
-    return ['## How this vote works',
-            '',
-            '- The gold is a drafted coding of each claim as an instance of a Walton argumentation scheme. You check '
-            'it in two steps. **Step 1 (this file):** read the guidelines (section B), then code every claim of section '
-            'A yourself, in order, and send your reply (below). **Step 2:** you then receive Part 2, which shows the '
-            'gold\'s values, and you vote on each.',
-            '- Your votes are combined with other voters\' by a Bayesian model (Dawid and Skene\'s) that learns how '
-            'often each voter is right; a person audits a sample and every field the model is unsure of. The gold '
-            'becomes the reference the WAG game is measured against, so a wrong value accepted is the costliest error.',
-            '- **Keep your vote independent.** Use only these two files. Do not search the web or elsewhere for this '
-            'discussion\'s annotation, its gold or the WAG project, and do not discuss the claims with another voter '
-            'before every vote is sent. Sub-agents of one model vote alone and never see each other\'s work.',
-            '',
-            '| Field | What it is |',
-            '|---|---|',
+def how_it_works(p):
+    named = [b['kialo_claim_id'] for b in p.ballots['ballots'] if b.get('disclosed')]
+    return ['## 1. How this vote works', '',
+            '- **What you check.** The gold codes each claim as an instance of a Walton argumentation scheme. It was '
+            'drafted by a Claude model. You check six fields of each claim\'s coding (the table below), in two steps:',
+            '  1. **Part 1** (this file, with the reference file): read the guidelines (section 3), then code every '
+            'claim of section 4 yourself, from the claim, its context and the guidelines, and send your reply. Part 1 '
+            'shows nothing of the gold.',
+            '  2. **Part 2**, sent after that reply: the gold\'s values, the gold\'s codings of the claims each claim '
+            'may target, and the drafter\'s record. You vote on each field.',
+            '- **What happens to your votes.**',
+            '  - A Bayesian model (Dawid and Skene\'s, binary: is the gold\'s value right?) combines them with other '
+            'voters\'. It learns how often each voter is right, and gives each field a probability that the gold is '
+            'right.',
+            '  - A field is verified when that probability is at least 0.99, a voter from a provider other than '
+            'Anthropic voted on it, and no voter made a reservation or abstained on it.',
+            '  - At 0.05 or below the field is sent back to be redrafted. Every other field, and every field with a '
+            'reservation or an abstention, goes to a person.',
+            '  - A person also checks a random sample of the verified fields. These probabilities rest on the model\'s '
+            'assumptions, among them that voters err independently: they are checked against the person\'s audit, '
+            'and are not by themselves a measure of correctness.',
+            '- **What the vote does not check.** The six fields only. The premises, bindings, secondary instances and '
+            'the rest of each record are checked otherwise (WAG\'s validator and replay tests, and the person).',
+            '- **Keep your vote independent.**',
+            '  - Use only these three files. Do not search the web or elsewhere for this discussion\'s annotation, its '
+            'gold or the WAG project.',
+            '  - Do not discuss the claims with another voter before every vote is sent. Several sessions of one '
+            'model are one voter, joined by majority, and never see each other\'s work.',
+            f'- **Claims the guidelines name.** The guidelines name {len(named)} claims of this batch, some with their '
+            'coding, since they were revised from it: ' + ', '.join(named) + '. That is known and allowed for: '
+            'the model does not learn how well voters judge from these claims.',
+            '', '| Field | What it is |', '|---|---|',
             '| `scheme` | The `walton.yml` id of the claim\'s primary instance; `none` if no scheme applies; `other` for a real inference that fits no scheme. |',
             '| `fit` | `explicit`, `reconstructed`, `fragment` or `none` (§2 item 2). |',
             '| `role` | What the move does in the discussion (§2 item 4, §3, §5). |',
-            '| `polarity` | `for` or `against` its actual target, or `none`. |',
-            '| `cq` | The critical question the claim answers when its role is `cq_answer`; none for every other role. |',
-            '| `target` | What the claim actually attacks or supports (§2 item 5): the claim, which of its instances, the part and the formula. |',
+            '| `polarity` | `for` or `against` its actual target (§5 item 8). |',
+            '| `cq` | The critical question the claim answers when its role is `cq_answer`; `-` for every other role. |',
+            '| `target` | What the claim actually attacks or supports (§2 item 5): the claim, which of its instances, the part and the formula. An assumption is targeted as part `premise`. |',
             '',
-            'A field the gold leaves unresolved (decision D102) is not on the ballot.',
-            '']
+            'The thesis has no relation (§4), so only its scheme and fit are on its ballot. A field the gold leaves '
+            'unresolved (D102) is not on the ballot.', '']
+
+
+def reply_one(p):
+    return ['## 2. Your reply to Part 1', '',
+            'Plain text: a head, then one block per claim of section 4, in order, with a line for each field its ballot '
+            'lists, your own values decided from Part 1 alone. A `note:` line in a block is welcome: what you were '
+            'unsure of, or another reading you hold possible. The example is made up (claim 0.1 is not in the batch):',
+            '',
+            fence(EXAMPLE_HEAD + f"package: {p.ballots.get('package_id')}\n\n"
+                  '### 0.1\nscheme: positive_consequences\nfit: reconstructed\nrole: independent_pro\npolarity: for\n'
+                  'cq: -\ntarget: 0.0 | conclusion | should_be_performed(build_bike_lanes)\n'
+                  'note: it could also be read as practical reasoning, if "safer streets" is the goal'),
+            '', 'The forms of the values:', ''] + [f'- `{f}`: {form}' for f, form in FIELD_FORMS.items()] + ['']
 
 
 def claims_blind(p):
-    out = ['## A. The claims, in order',
-           '',
-           'Code each claim before you read on: decide your own value for every field its ballot lists, from the '
-           'claim, its context and the guidelines. A claim\'s possible targets are shown with the gold\'s coding of '
-           'them (the claims above it, which you have coded by then): a target names one of their instances.',
-           '']
-    shown = {}
+    out = ['## 4. The claims, in order', '',
+           'Code each claim from its text, its context and the guidelines. Nothing of the gold is shown here. For the '
+           'target, name the claim and the part, and give the formula as you would write it, or say in words what the '
+           'claim attacks or supports ("the premise that the tax reduces consumption"): Part 2 shows the instances.', '']
     for b in p.ballots['ballots']:
-        cid = b['kialo_claim_id']
-        out.append(f'### {cid}')
-        out.append('')
-        out.append(f'**Claim:** {b["claim"]}')
-        out.append('')
+        out += [f"### {b['kialo_claim_id']}", '', f'**Claim:** {b["claim"]}', '']
         for par in b.get('kialo_parents') or []:
-            out.append(f"- Kialo files it as a **{par.get('relation')}** of {par.get('claim_id')}: "
-                       f"{p.text(par.get('claim_id'))}")
+            out.append(f"- Kialo files it as a **{par.get('relation')}** of {par.get('claim_id')}: {p.text(par.get('claim_id'))}")
         if not b.get('kialo_parents'):
             out.append('- It is the thesis of the discussion (no Kialo parent).')
         anc = b.get('ancestors') or []
         if anc:
             out.append('- Its ancestors, nearest first: ' + '; '.join(
                 f"{a.get('claim_id')} ({a.get('relation_of_child')} below it) \"{a.get('text')}\"" for a in anc))
-        k = p.items.get(cid) or {}
+        k = p.items.get(b['kialo_claim_id']) or {}
         for label, key in (('Its siblings (same Kialo parent)', 'siblings'), ('Its replies', 'children')):
-            xs = k.get(key) or []
-            if xs:
-                out.append(f'- {label}:')
-                for s in xs:
-                    out.append(f"  - {s.get('claim_id')} ({s.get('relation')}): {s.get('text') or p.text(s.get('claim_id'))}")
-        targets = [par.get('claim_id') for par in b.get('kialo_parents') or []] + [a.get('claim_id') for a in anc]
-        for t in dict.fromkeys(x for x in targets if x):
-            if t in shown:
-                out.append(f'- The gold\'s coding of {t}, a possible target: under claim {shown[t]} above.')
-                continue
-            shown[t] = cid
-            out.append('')
-            out.append(f'The gold\'s coding of **{t}**, a possible target ("{p.text(t)}"):')
-            out.append('')
-            out.append(fence('\n'.join(show.coding(p, t, ''))))
-        out.append('')
-        out.append('**Code:** ' + ', '.join(f'`{f}`' for f in b['fields'])
-                   + (f" (left out, D102: {', '.join(b['left_out'])})" if b.get('left_out') else ''))
-        out.append('')
-    out.append('For a target that is a sibling or another claim not shown with it, code the target as best you can '
-               'from the claim\'s words; Part 2 prints the coding of every claim the gold targets.')
-    out.append('')
+            for i, s in enumerate(k.get(key) or []):
+                if i == 0:
+                    out.append(f'- {label}:')
+                out.append(f"  - {s.get('claim_id')} ({s.get('relation')}): {s.get('text') or p.text(s.get('claim_id'))}")
+        out += ['', '**Code:** ' + ', '.join(f'`{f}`' for f in b['fields'])
+                + ''.join(f' (not on the ballot: `{f}`, {why})' for f, why in (b.get('left_out_why') or {}).items()), '']
     return out
 
 
 def reference(p, folder):
-    out = ['## C. Reference', '']
-    out += ['### C.1 The case (`case.json`)', '', fence(read(folder, 'case.json'), 'json'), '']
-    out += ['### C.2 The shared vocabulary (`lexicon.json`)', '', fence(read(folder, 'lexicon.json'), 'json'), '']
+    out = ['# WAG gold vote: the reference', '',
+           f"Package `{p.ballots.get('package_id')}`. Keep it open through both parts.", '',
+           '## R1. The predicates of `walton.yml`, with their English', '',
+           'Every predicate (name/arity) the schemes and the gold may use, with its English template.', '',
+           fence('\n'.join(f'{k}: {v}' for k, v in sorted(p.walton['language'].items())))]
+    out += ['', '## R2. The schemes of `walton.yml`, with their critical questions', '',
+            'A question "at" a formula is about that premise, assumption or exception (§5 item 3).', '']
+    for sid in sorted(p.walton['schemes']):
+        out += [f'### {sid}', '', fence('\n'.join(show.scheme_text(p, sid))), '']
     fam = json.loads(read(folder, 'families.json'))
-    out += ['### C.3 Scheme families (`families.json`)', '', fam.get('_note', ''), '']
+    out += ['## R3. Scheme families (`families.json`)', '', fam.get('_note', ''), '']
     for f in fam['families']:
         out.append(f"- **{f['id']} {f['name']}** (generic: `{f.get('generic')}`): " + '; '.join(
             f"`{m['scheme']}` {m.get('relation')}" + (f" ({m['compendium']})" if m.get('compendium') else '')
             + (f": {m['note']}" if m.get('note') else '') for m in f.get('members') or []))
-    out.append('')
-    out += ['### C.4 The schemes of `walton.yml`, in English, with their critical questions', '',
-            'Each scheme with its premises, assumptions, exceptions and conclusions (formulas and English), the book\'s '
-            'entries it formalizes, and its critical questions as `questions.json` gives them: a question "at" a '
-            'formula is about that premise, assumption or exception (§5 item 3).', '']
-    for sid in sorted(p.walton['schemes']):
-        out.append(f'#### {sid}')
-        out.append('')
-        out.append(fence('\n'.join(show.scheme_text(p, sid))))
-        out.append('')
-    out += ['### C.5 What the game can play (verbatim)', '']
-    for name in ('core.yml', 'schemes.json', 'critical_questions.json', 'edges.json'):
-        out += [f'#### `{name}`', '', fence(read(folder, name), 'yaml' if name.endswith('.yml') else 'json'), '']
-    out += ['### C.6 The package\'s pins', '', 'The sha256 of each file the package was made from:', '']
+    out += ['', '## R4. The case (`case.json`)', '', fence(read(folder, 'case.json'), 'json'), '',
+            '## R5. The shared vocabulary (`lexicon.json`)', '', fence(read(folder, 'lexicon.json'), 'json'), '',
+            '## R6. The game\'s critical questions', '', 'Each game question\'s id, name and wording (`critical_questions.json`).', '']
+    for qid, q in sorted(json.loads(read(folder, 'critical_questions.json')).items()):
+        if isinstance(q, dict):
+            out.append(f"- `{qid}` {q.get('name', '')}: {q.get('question_template_en', '')}")
+    out += ['', '## R7. The decisions the guidelines and the gold cite', '',
+            'As WAG\'s register records them; a reason in the gold that cites a decision can be checked here.', '']
+    for k, d in sorted(p.decisions.items()):
+        out.append(f"- **{k} {d.get('title')}** ({d.get('decided')}): {d.get('decision')}")
+    out += ['', '## R8. Worked cases of §3.1, constructed', '',
+            'The cases of `rule-cases.yml` that are constructed and name no claim of this batch (the others are kept '
+            'from annotators, §3.1).', '', fence(json.dumps(p.rule_cases, indent=1, ensure_ascii=False), 'json'), '',
+            '## R9. The package\'s pins', '', 'The sha256 of each file the package was made from:', '']
     out += [f'- `{k}`: `{v}`' for k, v in sorted(p.ballots['pins'].items())]
-    out.append('')
-    return out
-
-
-def reply_two(p):
-    return ['## Your reply to Part 2',
-            '',
-            'Reply with plain text in this form: the same head as Part 1\'s, then one block per claim, in order, with a '
-            'vote for each field its ballot lists:',
-            '',
-            fence('voter: YOUR-NAME\nmodel: THE EXACT MODEL NAME\nprovider: THE PROVIDER\n'
-                  f"package: {p.ballots.get('package_id')}\n\n"
-                  '### 13292.13\nscheme: accept\nfit: accept\nrole: reject | rebuttal | the claim argues against the '
-                  'conclusion, not a premise (§2 item 4)\npolarity: accept\ncq: abstain | the question depends on the '
-                  'role I rejected\ntarget: reject | 13292.1 | 13292.1#1 | conclusion | should_be_performed(tax_meat) | '
-                  'it denies the thesis itself'),
-            '',
-            '- `accept`, or `reject | YOUR VALUE | WHY`, or `abstain | WHY`.',
-            '- A rejected target gives its four parts: `reject | claim | instance | part | formula | WHY`.',
-            '- For `cq`, `-` is the value "no question".',
-            '- The example shows only the form; it is not a hint.',
-            '']
+    return out + ['']
 
 
 def meaning():
-    return ['## What a vote means',
+    return ['## 1. What a vote means', '',
+            '- **accept**: the gold\'s value is right: the guidelines support it at least as well as any other value.',
+            '- **reservation**: the guidelines allow the gold\'s value, but you hold another value better supported, or '
+            'you are unsure. Give the value you would give and why. A field with a reservation goes to a person, '
+            'whatever the model says.',
+            '- **reject**: the gold\'s value breaks a rule of the guidelines or misreads the claim or its context. Give '
+            'the value you would give and why (the section or decision, or the claim\'s words).',
+            '- **abstain**: you cannot judge the field; say why. It goes to a person.',
+            '- **Judge each field taking the others as the gold codes them**: `fit` is the fit of the gold\'s scheme; '
+            '`cq` and `target` are judged with the gold\'s role; the target\'s instance and formula are the gold\'s '
+            'coding of the target claim, shown above each claim\'s values.',
+            '- **Readings the gold also accepts (D115)** come as pairs of a target and its question: a target and a '
+            'cq are right if they are the gold\'s, or the same accepted reading\'s.',
+            '- **The drafter\'s record is not a reason.** Its appeals to what earlier annotators did, or to a decision, '
+            'count only as far as the guidelines (and the decisions in reference R7) support them.',
+            '- You may change your mind from your Part 1 values; your Part 1 reply stays as you sent it.', '']
+
+
+def reply_two(p):
+    return ['## 2. Your reply to Part 2', '',
+            'Plain text: the same head as your reply to Part 1, then one block per claim, in order, with a vote for each '
+            'field its ballot lists, and a `note:` line if you wish. The example is made up (claim 0.1 is not in the '
+            'batch):', '',
+            fence(EXAMPLE_HEAD + f"package: {p.ballots.get('package_id')}\n\n"
+                  '### 0.1\nscheme: accept\nfit: reservation | explicit | the text states both premises\n'
+                  'role: accept\npolarity: accept\ncq: abstain | the question depends on a reading I cannot settle\n'
+                  'target: reject | 0.0 | 0.0#2 | premise | brings_about(build_bike_lanes,safer_streets) | it backs the '
+                  'premise, not the conclusion\nnote: the bike-lane example only shows the form'),
             '',
-            '- **accept**: the gold\'s value is one the guidelines allow for this claim in its context: a careful '
-            'annotator who follows them could give it, and no rule of the guidelines rules it out. It need not be the '
-            'value you chose in Part 1: where the guidelines leave two readings open, accept either.',
-            '- **reject**: the gold\'s value breaks a rule of the guidelines, misreads the claim or its context, or the '
-            'guidelines clearly call for another value (such as the most specific scheme the text supports, §2 '
-            'item 2). Give the value you would give and why, in a sentence or two naming the rule (section or '
-            'decision) or the claim\'s words.',
-            '- **abstain**: you cannot judge the field; say why. Use it rarely: an abstention teaches the model nothing.',
-            '- Judge each field on its own, taking the others as the gold codes them: `fit` is the fit of the gold\'s '
-            'scheme; `cq` and `target` are judged with the gold\'s role; the target\'s instance and formula are the '
-            'gold\'s coding of the target claim. A target with further readings the gold also accepts (D115) is right '
-            'if the gold\'s value or one of them is.',
-            '- Keep Part 1 open: its guidelines (B) and reference (C) apply here.',
-            '']
+            '- `accept`; `reservation | YOUR VALUE | WHY`; `reject | YOUR VALUE | WHY`; `abstain | WHY`.',
+            '- A target is written `claim | instance | part | formula`, so a rejected target is '
+            '`reject | claim | instance | part | formula | WHY`.',
+            '- For `cq`, `-` is the value "no question".', '']
 
 
 def claims_gold(p):
-    out = ['## The claims, with the gold\'s values', '']
+    out = ['## 3. The claims, with the gold\'s values', '']
+    shown = {}
     for b in p.ballots['ballots']:
         cid = b['kialo_claim_id']
-        out.append(f'### {cid}')
-        out.append('')
-        out.append(f'**Claim:** {b["claim"]}')
-        out.append('')
+        out += [f'### {cid}', '', f'**Claim:** {b["claim"]}', '']
+        t = ((p.draft[cid].get('target') or {}).get('actual') or {}).get('claim')
+        ids = [x.get('claim_id') for x in b.get('kialo_parents') or []] + [a.get('claim_id') for a in b.get('ancestors') or []]
+        for x in dict.fromkeys(i for i in ids + [t] if i):
+            if x in shown:
+                out.append(f"- The gold's coding of {x}, a claim it may target: under claim {shown[x]} above.")
+                continue
+            shown[x] = cid
+            out += [f'The gold\'s coding of **{x}**, a claim it may target ("{p.text(x)}"):', '',
+                    fence('\n'.join(show.coding(p, x, ''))), '']
         lines = show.gold(p, cid)
-        cut = next((i for i, x in enumerate(lines) if x.startswith('== The schemes it names')), len(lines))
-        body = [x for x in lines[:cut] if x.strip()]
-        out.append(fence('\n'.join(body)))
-        t = ((p.draft[cid].get('target') or {}).get('actual') or {})
-        anc = {par.get('claim_id') for par in b.get('kialo_parents') or []} | {a.get('claim_id') for a in b.get('ancestors') or []}
-        if t.get('claim') and t['claim'] not in anc:
-            out.append('')
-            out.append(f"Its target, {t['claim']} (\"{p.text(t['claim'])}\"), is not among its parent and ancestors; its coding:")
-            out.append('')
-            out.append(fence('\n'.join(show.coding(p, t['claim'], ''))))
+        start = next(i for i, x in enumerate(lines) if x.startswith("== The gold's values"))
+        stop = next((i for i, x in enumerate(lines) if x.startswith('== The schemes it names')), len(lines))
+        out.append(fence('\n'.join(x for x in lines[start:stop] if x.strip())))
         named = []
         for inst in p.draft[cid].get('instances') or []:
             s = inst.get('scheme') or {}
-            named.append(s.get('walton_id'))
-            named += [a.get('walton_id') for a in s.get('alternatives') or []]
+            named += [s.get('walton_id')] + [a.get('walton_id') for a in s.get('alternatives') or []]
         named = [x for x in dict.fromkeys(named) if x and x not in ('none', 'other')]
         if named:
-            out.append('')
-            out.append('The schemes it names are in Part 1, C.4: ' + ', '.join(f'`{x}`' for x in named) + '.')
-        out.append('')
-        out.append('**Vote on:** ' + ', '.join(f'`{f}`' for f in b['fields']))
-        out.append('')
+            out += ['', 'The schemes it names are in the reference, R2: ' + ', '.join(f'`{x}`' for x in named) + '.']
+        out += ['', '**Vote on:** ' + ', '.join(f'`{f}`' for f in b['fields']), '']
     return out
 
 
-def main(folder, out):
+def main(folder, out, *opts):
+    max_kb = int(opts[opts.index('--max-kb') + 1]) if '--max-kb' in opts else None
     p = show.Package(folder)
     os.makedirs(out, exist_ok=True)
-    one = header(p, 1) + how_it_works() + reply_one(p) + [
-        '## B. The guidelines (`guidelines.md`, verbatim)', '',
-        'Read them in full before the first claim: sections 2 to 5 decide most codings. Their headings are as '
-        'written; section A and C follow after them.', '', '---', '', read(folder, 'guidelines.md').rstrip(), '', '---',
-        ''] + claims_blind(p) + reference(p, folder)
-    two = header(p, 2) + ['**Read this only after you have sent your reply to Part 1.**', ''] + meaning() + \
+    one = header(p, 'part 1 of 2 (your own coding, blind)') + how_it_works(p) + reply_one(p) + [
+        '## 3. The guidelines (`guidelines.md`, verbatim)', '',
+        'Read them in full before the first claim: sections 2 to 5 decide most codings. Their own headings follow as '
+        'written; section 4 of this file comes after them.', '', '---', '', read(folder, 'guidelines.md').rstrip(), '',
+        '---', ''] + claims_blind(p)
+    two = header(p, 'part 2 of 2 (the gold, and your votes)') + [
+        '**Read this only after you have sent your reply to Part 1.** Keep the reference file open.', ''] + meaning() + \
         reply_two(p) + claims_gold(p)
-    paths = []
-    for n, lines in ((1, one), (2, two)):
-        path = os.path.join(out, f'WAG-gold-vote-part-{n}.md')
-        with open(path, 'w', encoding='utf-8') as fh:
-            fh.write('\n'.join(lines) + '\n')
-        paths.append(path)
-    for path in paths:
-        size = os.path.getsize(path)
-        print(f'{path}: {size // 1024} KB, about {size // 4000}k tokens')
+    files = (('WAG-gold-vote-part-1', one), ('WAG-gold-vote-reference', reference(p, folder)),
+             ('WAG-gold-vote-part-2', two))
+    for stem, lines in files:
+        text = '\n'.join(lines) + '\n'
+        parts = [text] if not max_kb else cut(text, max_kb * 1024)
+        for k, chunk in enumerate(parts, 1):
+            name = f'{stem}.md' if len(parts) == 1 else f'{stem}.{k}.md'
+            if len(parts) > 1:
+                chunk = (f'<!-- {stem}, file {k} of {len(parts)}: read the files in order -->\n'
+                         f'**{stem}, file {k} of {len(parts)}** (package `{p.ballots.get("package_id")}`): read the '
+                         'files of this part in order.\n\n' + chunk)
+            path = os.path.join(out, name)
+            with open(path, 'w', encoding='utf-8') as fh:
+                fh.write(chunk)
+            size = os.path.getsize(path)
+            print(f'{path}: {size // 1024} KB, about {size // 4000}k tokens')
+
+
+def cut(text, limit):
+    """The text cut before its ## and ### headings into pieces of at most limit bytes (a piece with one block
+    longer than the limit is cut at its blank lines)."""
+    blocks = re.split(r'(?m)^(?=#{2,3} )', text)
+    pieces, cur = [], ''
+    for b in blocks:
+        while len(b.encode()) > limit:                       # a long block: cut at blank lines
+            head, size = '', 0
+            for para in re.split(r'(?<=\n\n)', b):
+                if head and size + len(para.encode()) > limit:
+                    break
+                head += para
+                size += len(para.encode())
+            if cur:
+                pieces.append(cur)
+                cur = ''
+            pieces.append(head)
+            b = b[len(head):]
+        if cur and len((cur + b).encode()) > limit:
+            pieces.append(cur)
+            cur = ''
+        cur += b
+    if cur:
+        pieces.append(cur)
+    return pieces
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:])
