@@ -289,9 +289,9 @@
    "round": 3,
    "why": "the three codings agree on every core field",
    "fields": [],
-   "draft": 1,
+   "draft": 2,
    "review": "agreed",
-   "agreed_rev": "74464576732a2d03325a786ac9f8c8bc2aab62dd2c3deb659e7f9f42edd757da",
+   "agreed_rev": "d178a4dc0e6bd4d27c9e4331e3e016ef44dba01e988e1e28871c571dc3f2950c",
    "agreed_by": "the reviewer and the developer",
    "agreed_date": "2026-12-04",
    "objections": [],
@@ -303,6 +303,14 @@
      "reviewer": "agreed: every field accepted, no objection (the second vote, D137; D086 §4: \"An item the reviewer agrees on is agreed\")",
      "developer": "agreed",
      "record": "wag-workspace verify/votes-2026-12-04/SECOND-VOTE.md and combined-all/ (D137): every field accepted by the voters of five providers, GPT-5.6 Sol, GPT-6 and GPT-6.2 among them, and none objected to"
+    },
+    {
+     "exchange": "check",
+     "date": "2026-12-04",
+     "draft": 2,
+     "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
+     "developer": "the corrections adopted as the check gave them",
+     "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
     }
    ]
   },
@@ -518,10 +526,10 @@
     "scheme",
     "target_formula"
    ],
-   "draft": 1,
+   "draft": 2,
    "review": "agreed",
-   "agreed_rev": "a21850f13933768b93b9eca9e0a20510ae8043b3b2f7e65ff824a8fde5b1bc8f",
-   "agreed_by": "the owner's choice",
+   "agreed_rev": "b602553e5cd81a0ea45fcbb9297f0f45c7c8b704c58f7bb5f30d8d11ed8501f1",
+   "agreed_by": "the reviewer and the developer",
    "agreed_date": "2026-12-04",
    "objections": [],
    "exchanges": [
@@ -532,6 +540,14 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
+    },
+    {
+     "exchange": "check",
+     "date": "2026-12-04",
+     "draft": 2,
+     "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
+     "developer": "the corrections adopted as the check gave them",
+     "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
     }
    ]
   },
@@ -565,9 +581,9 @@
     "scheme",
     "target_formula"
    ],
-   "draft": 1,
+   "draft": 2,
    "review": "agreed",
-   "agreed_rev": "ff3bac9c6248d9c52cbfdc0b6005f898289197a9e8426707f429ae8378faa9d0",
+   "agreed_rev": "d614ac34935ed5685467841a49c7df34d34c55f04d88899290feef0fee999f29",
    "agreed_by": "the reviewer and the developer",
    "agreed_date": "2026-12-04",
    "objections": [],
@@ -579,6 +595,14 @@
      "reviewer": "agreed: every field accepted, no objection (the second vote, D137; D086 §4: \"An item the reviewer agrees on is agreed\")",
      "developer": "agreed",
      "record": "wag-workspace verify/votes-2026-12-04/SECOND-VOTE.md and combined-all/ (D137): every field accepted by the voters of five providers, GPT-5.6 Sol, GPT-6 and GPT-6.2 among them, and none objected to"
+    },
+    {
+     "exchange": "check",
+     "date": "2026-12-04",
+     "draft": 2,
+     "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
+     "developer": "the corrections adopted as the check gave them",
+     "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
     }
    ]
   },
@@ -1172,10 +1196,10 @@
    "round": 3,
    "why": "the three codings agree on every core field",
    "fields": [],
-   "draft": 1,
+   "draft": 2,
    "review": "agreed",
-   "agreed_rev": "f82312f24c3defba76862114f0deaf5f0fedc90804b796fb5159be1cd0ae9d64",
-   "agreed_by": "the owner's choice",
+   "agreed_rev": "ce01bc1febd94df06f12e20f04c59df8ed49f7d23e7567f5e28d9886d2f6fab6",
+   "agreed_by": "the reviewer and the developer",
    "agreed_date": "2026-12-04",
    "objections": [],
    "exchanges": [
@@ -1194,6 +1218,14 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
+    },
+    {
+     "exchange": "check",
+     "date": "2026-12-04",
+     "draft": 2,
+     "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
+     "developer": "the corrections adopted as the check gave them",
+     "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
     }
    ]
   },
@@ -1357,10 +1389,10 @@
    "fields": [
     "polarity"
    ],
-   "draft": 1,
+   "draft": 2,
    "review": "agreed",
-   "agreed_rev": "c7e8ddeecb5b073b2dd3ebeed651f11cdde09b9b0e3375cf48e1ab379fb26104",
-   "agreed_by": "the owner's choice",
+   "agreed_rev": "c3562eef59b5553729a0f395d86fe480cf4be3a89cd2b01340925f4e158b8f64",
+   "agreed_by": "the reviewer and the developer",
    "agreed_date": "2026-12-04",
    "objections": [],
    "exchanges": [
@@ -1379,6 +1411,14 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
+    },
+    {
+     "exchange": "check",
+     "date": "2026-12-04",
+     "draft": 2,
+     "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
+     "developer": "the corrections adopted as the check gave them",
+     "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
     }
    ]
   },
@@ -1578,9 +1618,9 @@
     "fit",
     "target_formula"
    ],
-   "draft": 1,
+   "draft": 2,
    "review": "agreed",
-   "agreed_rev": "9e0ed1619b6119cbac46a20b2c6c87aea68b193661d3385e6f294879ff72f6e9",
+   "agreed_rev": "b6fc3b2e11cbc0ba044dd63effe1cea20e542f42d8cbb2450d10d3ed92a219b2",
    "agreed_by": "the reviewer and the developer",
    "agreed_date": "2026-12-04",
    "objections": [],
@@ -1592,6 +1632,14 @@
      "reviewer": "agreed: every field accepted, no objection (the second vote, D137; D086 §4: \"An item the reviewer agrees on is agreed\")",
      "developer": "agreed",
      "record": "wag-workspace verify/votes-2026-12-04/SECOND-VOTE.md and combined-all/ (D137): every field accepted by the voters of five providers, GPT-5.6 Sol, GPT-6 and GPT-6.2 among them, and none objected to"
+    },
+    {
+     "exchange": "check",
+     "date": "2026-12-04",
+     "draft": 2,
+     "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
+     "developer": "the corrections adopted as the check gave them",
+     "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
     }
    ]
   },
@@ -1660,9 +1708,9 @@
    "fields": [
     "scheme"
    ],
-   "draft": 1,
+   "draft": 2,
    "review": "agreed",
-   "agreed_rev": "5310538318b26e03c53def13e0e919746267572c0943a744f7e83794c1bd6260",
+   "agreed_rev": "d1c2ec6793780f770e5a03b153cf9ca89dff5be340f02f75939b15cb71c2aca8",
    "agreed_by": "the reviewer and the developer",
    "agreed_date": "2026-12-04",
    "objections": [],
@@ -1674,6 +1722,14 @@
      "reviewer": "agreed: every field accepted, no objection (the second vote, D137; D086 §4: \"An item the reviewer agrees on is agreed\")",
      "developer": "agreed",
      "record": "wag-workspace verify/votes-2026-12-04/SECOND-VOTE.md and combined-all/ (D137): every field accepted by the voters of five providers, GPT-5.6 Sol, GPT-6 and GPT-6.2 among them, and none objected to"
+    },
+    {
+     "exchange": "check",
+     "date": "2026-12-04",
+     "draft": 2,
+     "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
+     "developer": "the corrections adopted as the check gave them",
+     "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
     }
    ]
   },
@@ -1725,9 +1781,9 @@
    "fields": [
     "target_formula"
    ],
-   "draft": 1,
+   "draft": 2,
    "review": "agreed",
-   "agreed_rev": "263d64401dd52fcc503162035f55996e73df0f1d874dd236ba331afa847aa13d",
+   "agreed_rev": "3b8ea122c563177450acab8e5ccc0269359af556b6273eb7e50df2979a4a2ade",
    "agreed_by": "the reviewer and the developer",
    "agreed_date": "2026-12-04",
    "objections": [],
@@ -1739,6 +1795,14 @@
      "reviewer": "agreed: every field accepted, no objection (the second vote, D137; D086 §4: \"An item the reviewer agrees on is agreed\")",
      "developer": "agreed",
      "record": "wag-workspace verify/votes-2026-12-04/SECOND-VOTE.md and combined-all/ (D137): every field accepted by the voters of five providers, GPT-5.6 Sol, GPT-6 and GPT-6.2 among them, and none objected to"
+    },
+    {
+     "exchange": "check",
+     "date": "2026-12-04",
+     "draft": 2,
+     "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
+     "developer": "the corrections adopted as the check gave them",
+     "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
     }
    ]
   },
@@ -1805,10 +1869,10 @@
     "scheme",
     "target_formula"
    ],
-   "draft": 4,
+   "draft": 5,
    "review": "agreed",
-   "agreed_rev": "c14f8b46b1ffa08536249540f06bfa2ef2f94091aed918c59882a93206900926",
-   "agreed_by": "the owner's choice",
+   "agreed_rev": "e3f8d4756d7d067bfaef78151ff6536d70e76d89320728e1044d44ead3929a7a",
+   "agreed_by": "the reviewer and the developer",
    "agreed_date": "2026-12-04",
    "objections": [],
    "exchanges": [
@@ -1851,6 +1915,14 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
+    },
+    {
+     "exchange": "check",
+     "date": "2026-12-04",
+     "draft": 5,
+     "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
+     "developer": "the corrections adopted as the check gave them; this item by the same rule as 13292.45 and .118, confirmed",
+     "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
     }
    ]
   }

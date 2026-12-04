@@ -422,7 +422,24 @@ decisions:
       make it: the developer first, then back and forth until they converge.
       The owner verifies it, which is D045's verification by a person. Until
       the owner has verified an item, it is development material, not gold.
-    recorded: "docs/plan.md §0 and §4"
+      Amended by the owner on 2026-12-04 for gold v1 ("However, I'm not sure
+      if I should spend time on Gold v1's verification; isn't already settled
+      for now, as I give you authority to handle it given the research"): the
+      owner's item-by-item verification is not required for gold v1, and the
+      developer carries it out under that authority without verifying what it
+      drafted. Gold v1 is the items agreed in d086-rounds.json at the
+      revisions they have, on this basis. The vote verified six fields of
+      every item (D137), audited by the owner. Every item has been read whole
+      by a reviewer other than its drafter: the other independent reviewer in
+      the review loop (31 items), and, for the 19 items no reviewer had read
+      whole, two models that did not draft them (Claude Sonnet and Claude
+      Fable, 2026-12-04), each alone with the guidelines, the catalogue, the
+      case and the claims; the corrections both confirmed are the gold's
+      draft 7. The validator and the replay tests pass. 13292.8 stays
+      unresolved and is not gold (D102, R17). An item's verified, a person's
+      verdict in the dashboard, stays the record of a person's check and
+      outranks this; the owner can still give one.
+    recorded: "docs/plan.md §0 and §4; the amendment: docs/kialo-batch2/recode_draft7.py and verify_gold.py's status, and in the workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmations)"
 
 # --- Priority 2: the other tier-1 schemes, shared readings, annotation ------
 
@@ -3831,7 +3848,8 @@ decisions:
       recalibrated on the audits. The posteriors rest on the model's assumptions (voters err independently, among
       others) and are not by themselves a measure of correctness. The vote verifies the six fields it puts to the
       voters, no more: the premises, bindings, secondary instances and the rest of a record are verified by the
-      validator, the replay tests and the person. What a person has verified stays verified (D045). The cut-offs
+      validator, the replay tests and the person (for gold v1, by the owner's delegation of 2026-12-04, a reading by
+      reviewers other than the drafter: D086, amended). What a person has verified stays verified (D045). The cut-offs
       are provisional until the first audit. Version 3: once the gold is shown, voters accept nearly everything (in
       the second vote, 90 to 100% of the fields where their own blind value had differed), so the model can hold
       a field right against rejects; a field with a reject therefore goes to a person too, and so does a field
@@ -3880,6 +3898,35 @@ decisions:
       "implicit:" where the claim implies it (13292.192, draft 5; 13292.33, .182 and .198, draft 6, the
       owner's choice of the reading of exchange 3); a relation the claim does not imply stays unresolved (D102).
     recorded: "The gold's drafts 5 and 6 (docs/kialo-batch2/recode_draft5.py, recode_draft6.py); the guidelines say it when their next gated change is made (§5 item 5)"
+
+- id: D139
+  title: A thing judged by what it brings about
+  question: >-
+    The guidelines code a claim that concludes something about an action
+    from its consequences with a consequence scheme (§3.1, OC1), and say
+    nothing of a claim that a thing people make, adopt, use or keep (a
+    technology, a practice, an institution, a system) is or has been good or
+    bad because of what it brings about. In the EthiX slice's blind readings
+    of development records (the workspace's STUDY-slice2-2026-12-04.md), the
+    readers coded such a claim's bad effects as negative consequences once
+    nothing barred it, but split three to three on its good effects between
+    ends and means and positive consequences. How should such a claim be
+    coded, and where does ends and means stop? The developer recommends
+    proposal D139 (docs/proposals/D139.yml), which changes no formula: such a
+    claim is a consequence claim about having the thing, A the having or
+    using of it, whatever its words, as the guidelines already code an
+    action's purpose (§3; §5 item 4); ends and means keeps the place the gold
+    gives it, backing a value premise (13292.3); its sources are Walton,
+    Reed and Macagno 2008 (pp. 325, 332), Walton 2013 (p. 102), Walton 2006
+    (pp. 104-105) and Perelman and Olbrechts-Tyteca 1969 (p. 266). Before it
+    is applied, an independent review, and a blind reading of a Kialo
+    discussion whose thesis evaluates a thing, its expectations written first.
+  category: annotation
+  blocks: [annotation]
+  decider: owner
+  priority: 2
+  status: open
+  docs: ["docs/proposals/D139.yml", "wag-workspace verify/catalogue-D139-2026-12-04 (the sources, quoted)", "wag-workspace verify/ethix-2026-11-27/STUDY-slice2-2026-12-04.md (the evidence)"]
 
 - id: D052
   title: CI on the public repository

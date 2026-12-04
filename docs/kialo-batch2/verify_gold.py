@@ -278,14 +278,19 @@ def history_versions(wanted):
     return found
 
 
+# The owner's decision of 2026-12-04 (D086, amended): gold v1 without the owner's item-by-item check.
+DELEGATED = (' By the owner\'s decision of 2026-12-04 (D086, amended), the items agreed in d086-rounds.json at '
+             'the revisions they have are gold v1 without the owner\'s item-by-item check, on the basis D086 '
+             'records; an item\'s `verified` stays the record of a person\'s check.')
+
+
 def status_text(n, total):
     if n == 0:
-        return ('Development material (D086): made by language models (the batch\'s adjudication, and the '
-                'developer\'s drafts of the first gold, round by round: docs/d086-first-gold.md); no item is '
-                'verified by a person yet.')
+        return ('Made by language models (the batch\'s adjudication, and the developer\'s drafts of the first '
+                'gold, round by round: docs/d086-first-gold.md); no item is verified by a person yet.' + DELEGATED)
     return (f'The first gold, in part (D086): {n} of its {total} items are verified by the owner (each '
             'such item\'s `verified`), and each is gold while it is the revision verified (R17). The '
-            'others are development material, made by language models.')
+            'others are made by language models.' + DELEGATED)
 
 
 def main(argv):

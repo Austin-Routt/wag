@@ -14,7 +14,7 @@
   "nascq/critical_questions.json": "29168977843f2efcb2ff8c243b72547feda814eb68e359a6073a44bb3386d160",
   "nascq/edges.json": "96117e79baf130f53eb24b97d253a40665d28ca3038ed1bbe89ec020dd7f6b47"
  },
- "status": "The first gold, in part (D086): 1 of its 50 items are verified by the owner (each such item's `verified`), and each is gold while it is the revision verified (R17). The others are development material, made by language models.",
+ "status": "The first gold, in part (D086): 1 of its 50 items are verified by the owner (each such item's `verified`), and each is gold while it is the revision verified (R17). The others are made by language models. By the owner's decision of 2026-12-04 (D086, amended), the items agreed in d086-rounds.json at the revisions they have are gold v1 without the owner's item-by-item check, on the basis D086 records; an item's `verified` stays the record of a person's check.",
  "history": [
   {
    "date": "2026-11-24",
@@ -109,6 +109,11 @@
    "date": "2026-12-04",
    "by": "draft 6 (the owner's sign-off on draft 5, D137; the owner's choice on exchange 3's three readings; recode_draft6.py)",
    "what": "Draft 6. The owner signed off draft 5 (D137), adopting every recommendation, M8's scope as draft 5 reads it (an attack's primary concludes against its target; a backing reaches its premise in content), and found the ten sampled claims right. 13292.33, .182 and .198: the step each implies, that those affected would take the remedy, supplied ('implicit:'), the owner's choice of exchange 3's recommended reading. The lexicon gains burdened_would_switch_to_other_protein, meat_reducers_would_buy_iron_supplements and meat_reducers_would_eat_iron_rich_plant_foods. d086-rounds.json: every claim agreed at the revision it has."
+  },
+  {
+   "date": "2026-12-04",
+   "by": "draft 7 (the independent check of 2026-12-04 under the owner's delegation of gold v1's verification, D086; recode_draft7.py)",
+   "what": "Draft 7. The owner delegated gold v1's verification to the developer (D086, amended 2026-12-04). The 19 items no reviewer had read whole were checked field by field by two models that did not draft them (Claude Sonnet and Claude Fable); their confirmed corrections are this draft: notes for supplied premises (13292.3, .45, .224, .235), premises cited to claims that do not state them made supplied, 'implicit:' (13292.3, .45) or explicit ones not stated (13292.190), an averted harm inferred as at 13292.45 (13292.235), challenge types by §2 item 7 and §5 item 10 (13292.45, .118, .123, .145), and two misplaced citations (13292.149 at 13292.45, .123 and .190; 13292.171 at 13292.118); two notes made plain on confirming (13292.14, .123). Each changed item agreed by the reviewer and the developer at its new revision, the checkers being the reviewer."
   }
  ],
  "items": [
@@ -1428,15 +1433,15 @@
      "type": "other means",
      "instance": "13292.118#1",
      "formula": "realize_more_effectively(governments,meat_price_reflects_real_costs,tax_meat)",
-     "note": "13292.123: abolish the subsidies instead"
+     "note": "13292.123: abolish the subsidies instead; 13292.171 (under 13292.169): removing subsidies is politically easier than taxing"
     },
     {
      "cq": "22.1 CQ4",
      "wag_cq": "CQ:possibility",
-     "type": "efficacy",
+     "type": "possibility",
      "instance": "13292.118#1",
      "formula": "possible_bring_about(governments,tax_meat)",
-     "note": "13292.171: removing subsidies is politically easier than taxing"
+     "note": "no claim of the batch argues it"
     },
     {
      "cq": "22.1 CQ5",
@@ -1472,6 +1477,15 @@
        "challenges"
       ],
       "what": "the challenge at the bad_outweighs of 13292.118#1 names CQ:bad_outweighs, the game's question there (R2)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 7 (the independent check of 2026-12-04 under the owner's delegation of gold v1's verification, D086; recode_draft7.py)",
+      "fields": [
+       "instances",
+       "challenges"
+      ],
+      "what": "22.1 CQ4: type possibility (was efficacy); 13292.171 moved to the other-means question; 22.1 CQ2: names 13292.171"
      }
     ]
    }
@@ -2683,7 +2697,7 @@
        "formula": "causes(tax_meat,higher_meat_price)",
        "en": "Event 'governments put a tax on meat' causes event 'the consumer price of meat is higher'.",
        "status": "explicit",
-       "note": "\"due to their higher price\""
+       "note": "\"due to their higher price\", read with the tariff the claim offers for the tax: it answers 13292.13, on taxes on meat, with what tariffs do"
       },
       {
        "role": "exception",
@@ -2727,7 +2741,7 @@
        "formula": "causes(tax_meat,higher_meat_price)",
        "en": "Event 'governments put a tax on meat' causes event 'the consumer price of meat is higher'.",
        "status": "explicit",
-       "note": "\"(due to their higher price)\""
+       "note": "\"(due to their higher price)\", read with the tariff the claim offers for the tax: it answers 13292.13, on taxes on meat, with what tariffs do"
       },
       {
        "role": "premise",
@@ -2825,6 +2839,15 @@
        "notes"
       ],
       "what": "M8: a primary that concludes what the denial denies (other, reconstructed)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 7 (the independent check of 2026-12-04 under the owner's delegation of gold v1's verification, D086; recode_draft7.py)",
+      "fields": [
+       "instances",
+       "challenges"
+      ],
+      "what": "causes(tax_meat,higher_meat_price) in #2 and #3: the note says the tariff is read as the tax (checker S)"
      }
     ]
    }
@@ -3102,7 +3125,7 @@
     {
      "cq": null,
      "wag_cq": null,
-     "type": "efficacy",
+     "type": "severity or value",
      "instance": "13292.145#1",
      "formula": "good(synthetic_meat_development_advanced)",
      "note": "no printed CQ; that synthetic meat would resolve the problems of meat production is supplied"
@@ -3125,6 +3148,15 @@
        "instances"
       ],
       "what": "the new exceptions of its consequence scheme (D065), supplied"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 7 (the independent check of 2026-12-04 under the owner's delegation of gold v1's verification, D086; recode_draft7.py)",
+      "fields": [
+       "instances",
+       "challenges"
+      ],
+      "what": "challenge at good(G): type severity or value (was efficacy)"
      }
     ]
    }
@@ -6141,15 +6173,15 @@
        "role": "premise",
        "formula": "means_to_end(reduced_unhealthy_meat_consumption,reduced_health_care_costs)",
        "en": "'unhealthy meat consumption is reduced' is means to the end 'health care costs are reduced'.",
-       "status": "inferred",
-       "cite": "13292.8",
-       "note": "'Curbing meat consumption would reduce health care costs', read with its Kialo parent 13292.8 (more meat is eaten than the dietary guidelines advise): curbing the unhealthy excess"
+       "status": "supplied",
+       "note": "implicit: 'Curbing meat consumption would reduce health care costs' states the link for meat consumption; read with its Kialo parent 13292.8 (more meat is eaten than the dietary guidelines advise), the consumption curbed is the unhealthy excess. 13292.8 states the excess, not the link"
       },
       {
        "role": "premise",
        "formula": "good(reduced_health_care_costs)",
        "en": "'health care costs are reduced' is good.",
-       "status": "supplied"
+       "status": "supplied",
+       "note": "the claim offers lower health care costs as a gain; that they are good is not stated (the scheme's premise that the end is good)"
       },
       {
        "role": "exception",
@@ -6208,7 +6240,7 @@
      "wag_cq": null,
      "type": "opposite consequences",
      "instance": "13292.3#1",
-     "formula": null,
+     "formula": "means_bad_outweighs(reduced_unhealthy_meat_consumption,reduced_health_care_costs)",
      "note": "13292.121: unhealthy underconsumption"
     }
    ],
@@ -6237,6 +6269,15 @@
        "notes"
       ],
       "what": "X is reduced_unhealthy_meat_consumption: the primary concludes its target"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 7 (the independent check of 2026-12-04 under the owner's delegation of gold v1's verification, D086; recode_draft7.py)",
+      "fields": [
+       "instances",
+       "challenges"
+      ],
+      "what": "means_to_end: supplied, implicit (was inferred, cite 13292.8); good(reduced_health_care_costs): its note; the opposite-consequences challenge: its formula, the exception it presses"
      }
     ]
    }
@@ -6931,8 +6972,8 @@
        "role": "premise",
        "formula": "brings_about(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
        "en": "The action 'governments tax only the highest-emitting meats, such as beef, rather than all meat' brings about 'greenhouse gas emissions from meat are reduced'.",
-       "status": "explicit",
-       "note": "\"merely tax the largest culprits\": the largest sources of the emissions, beef above all"
+       "status": "supplied",
+       "note": "implicit: 'merely tax the largest culprits' names the narrower tax, and the claim's grounds give its benefit: most of these gasses come from beef, and pork, poultry and mutton produce significantly less, so taxing the largest sources reaches most of the emissions; no claim states the link"
       },
       {
        "role": "premise",
@@ -7023,7 +7064,7 @@
      "type": "opposite consequences",
      "instance": "13292.190#1",
      "formula": "should_be_performed(tax_only_highest_emitting_meats)",
-     "note": "13292.149 (a child outside the batch): harder and costlier to implement than a plain meat tax; the game asks it at the conclusion, the rebuttal route of 33.1 CQ3 (D055), beside the exception's question"
+     "note": "no claim of the batch argues it; the game asks it at the conclusion, the rebuttal route of 33.1 CQ3 (D055), beside the exception's question"
     }
    ],
    "notes": {
@@ -7072,6 +7113,15 @@
        "notes"
       ],
       "what": "polarity against: the amendment narrows the thesis's action ('rather than all sources')"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 7 (the independent check of 2026-12-04 under the owner's delegation of gold v1's verification, D086; recode_draft7.py)",
+      "fields": [
+       "instances",
+       "challenges"
+      ],
+      "what": "brings_about: supplied, implicit, with the grounds (was explicit); CQ:side_effect: 13292.149 no longer cited (it answers 13292.147)"
      }
     ]
    }
@@ -7854,7 +7904,8 @@
        "role": "premise",
        "formula": "in_domain(external_ghg_costs_highest_for_animal_products,external_costs_of_food)",
        "en": "'external greenhouse gas costs are typically highest for animal-based products' is in the domain of 'the external costs of food (life-cycle assessment)'.",
-       "status": "supplied"
+       "status": "supplied",
+       "note": "not stated: that the finding on external greenhouse gas costs lies within the analysis's field, the external costs of foods (the scheme's premise)"
       },
       {
        "role": "premise",
@@ -8017,7 +8068,18 @@
      "instances.scheme.fit",
      "re_parented"
     ],
-    "reason": "fit: A (reconstructed). Both annotators supplied in_domain(S,D), and a supplied premise makes the instance an enthymeme by the guidelines' definition; B's 'explicit' contradicts its own premise statuses. expert(W,D) is marked explicit, with B ('a scientific analysis'). re_parented: B (false), R1. Scheme, role and target agreed."
+    "reason": "fit: A (reconstructed). Both annotators supplied in_domain(S,D), and a supplied premise makes the instance an enthymeme by the guidelines' definition; B's 'explicit' contradicts its own premise statuses. expert(W,D) is marked explicit, with B ('a scientific analysis'). re_parented: B (false), R1. Scheme, role and target agreed.",
+    "recoded": [
+     {
+      "date": "2026-12-04",
+      "by": "draft 7 (the independent check of 2026-12-04 under the owner's delegation of gold v1's verification, D086; recode_draft7.py)",
+      "fields": [
+       "instances",
+       "challenges"
+      ],
+      "what": "in_domain: its note"
+     }
+    ]
    }
   },
   {
@@ -8292,7 +8354,9 @@
        "role": "premise",
        "formula": "good(unhealthy_underconsumption_prevented)",
        "en": "'unhealthy underconsumption of meat is prevented' is good.",
-       "status": "supplied"
+       "status": "inferred",
+       "cite": "13292.121",
+       "note": "the harm 13292.121 cites, averted (OC13), as at 13292.45#2"
       },
       {
        "role": "exception",
@@ -8394,6 +8458,15 @@
        "notes"
       ],
       "what": "its target is the conclusion of 13292.121's bridge, which meets 13292.115 (D008)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 7 (the independent check of 2026-12-04 under the owner's delegation of gold v1's verification, D086; recode_draft7.py)",
+      "fields": [
+       "instances",
+       "challenges"
+      ],
+      "what": "good(G): inferred, cite 13292.121 (was supplied, without a note)"
      }
     ]
    }
@@ -8610,9 +8683,8 @@
        "role": "premise",
        "formula": "goal_of_agent(governments,domestic_producers_protected_from_imports)",
        "en": "One of the goals of 'governments' is 'domestic meat producers are not pushed out of the market by cheaper imported meat'.",
-       "status": "inferred",
-       "cite": "13292.12",
-       "note": "the goal of avoiding 13292.12's outcome ('In which case')"
+       "status": "supplied",
+       "note": "implicit: 'In which case' makes avoiding the outcome 13292.12 predicts (cheaper imports pushing domestic producers out) the goal; 13292.12 states the outcome, not a goal"
       },
       {
        "role": "premise",
@@ -8639,7 +8711,8 @@
        "role": "premise",
        "formula": "more_acceptable_bringing(governments,domestic_producers_protected_from_imports,raise_import_standards)",
        "en": "'governments' would rather bring about 'domestic meat producers are not pushed out of the market by cheaper imported meat' than leave 'governments maintain import standards for meat at a higher level' undone.",
-       "status": "supplied"
+       "status": "supplied",
+       "note": "not stated: the scheme's premise that reaching the goal by this means is more acceptable than leaving it unreached; 'this is manageable' bears on it"
       },
       {
        "role": "assumption",
@@ -8721,9 +8794,8 @@
        "role": "premise",
        "formula": "brings_about(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
        "en": "The action 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier' brings about 'domestic meat producers are not pushed out of the market by cheaper imported meat'.",
-       "status": "inferred",
-       "cite": "13292.12",
-       "note": "\"importation standards have to be maintained at a higher level\": the safeguard against the cheaper imports 13292.12 predicts"
+       "status": "supplied",
+       "note": "implicit: 'importation standards have to be maintained at a higher level' presents the higher standards as what keeps the cheaper imports 13292.12 predicts from pushing domestic producers out; no claim states that the amended tax would"
       },
       {
        "role": "premise",
@@ -8793,7 +8865,7 @@
     {
      "cq": null,
      "wag_cq": null,
-     "type": "better means",
+     "type": "other means",
      "instance": "13292.45#1",
      "formula": "realize_more_effectively(governments,domestic_producers_protected_from_imports,raise_import_standards)",
      "note": "walton/realize_more_effectively (D090): another barrier, such as 13292.194's eco-tariffs, claimed to do better"
@@ -8801,7 +8873,7 @@
     {
      "cq": "22.2 CQ3",
      "wag_cq": null,
-     "type": "efficacy",
+     "type": "possibility",
      "instance": "13292.45#1",
      "formula": "possible_bring_about(governments,raise_import_standards)",
      "note": "'manageable' is asserted, not shown"
@@ -8817,7 +8889,7 @@
     {
      "cq": "22.2 CQ5",
      "wag_cq": null,
-     "type": "severity or value",
+     "type": "conflicting goals",
      "instance": "13292.45#1",
      "formula": "incompatible_goal(governments,domestic_producers_protected_from_imports)",
      "note": "cheap and open trade in meat"
@@ -8852,7 +8924,7 @@
      "type": "opposite consequences",
      "instance": "13292.45#2",
      "formula": "should_be_performed(tax_meat_with_import_safeguards)",
-     "note": "13292.149 (a child outside the batch): harder and costlier to implement than a plain meat tax; the game asks it at the conclusion, the rebuttal route of 33.1 CQ3 (D055), beside the exception's question"
+     "note": "no claim of the batch argues it; the game asks it at the conclusion, the rebuttal route of 33.1 CQ3 (D055), beside the exception's question"
     }
    ],
    "notes": {
@@ -8909,6 +8981,15 @@
        "notes"
       ],
       "what": "coded for the amended action (OC6): a primary positive_consequences for the tax with import safeguards"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 7 (the independent check of 2026-12-04 under the owner's delegation of gold v1's verification, D086; recode_draft7.py)",
+      "fields": [
+       "instances",
+       "challenges"
+      ],
+      "what": "goal_of_agent: supplied, implicit (was inferred, cite 13292.12); more_acceptable_bringing: its note; brings_about of the amended tax: supplied, implicit (was inferred, cite 13292.12); challenge at realize_more_effectively: type other means (was better means); 22.2 CQ3: type possibility (was efficacy); 22.2 CQ5: type conflicting goals (was severity or value); CQ:side_effect: 13292.149 no longer cited (it answers 13292.147)"
      }
     ]
    }
@@ -9526,10 +9607,10 @@
     {
      "cq": "22.1 CQ4",
      "wag_cq": "CQ:possibility",
-     "type": "efficacy",
+     "type": "possibility",
      "instance": "13292.123#2",
      "formula": "possible_bring_about(governments,abolish_meat_subsidies)",
-     "note": "13292.171: removing subsidies is politically easier than taxing; also a premise of the primary better_means instance, possible_bring_about(P,A2) (D089)"
+     "note": "13292.171: removing subsidies is politically easier than taxing"
     },
     {
      "cq": null,
@@ -9577,7 +9658,7 @@
      "type": "opposite consequences",
      "instance": "13292.123#1",
      "formula": "should_be_performed(abolish_meat_subsidies)",
-     "note": "13292.149 (a child outside the batch): harder and costlier to implement than a plain meat tax; the game asks it at the conclusion, the rebuttal route of 33.1 CQ3 (D055), beside the exception's question"
+     "note": "no claim of the batch argues it; the game asks it at the conclusion, the rebuttal route of 33.1 CQ3 (D055), beside the exception's question"
     }
    ],
    "notes": {
@@ -9660,6 +9741,15 @@
        "notes"
       ],
       "what": "a proposal of another course, not said to do better: positive_consequences, action_amendment (move alternative_means) at 13292.118#1's conclusion (D006, OC6)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 7 (the independent check of 2026-12-04 under the owner's delegation of gold v1's verification, D086; recode_draft7.py)",
+      "fields": [
+       "instances",
+       "challenges"
+      ],
+      "what": "22.1 CQ4: type possibility (was efficacy), as at 13292.45 and .118; its note no longer names a better_means instance the record has not had since draft 5 (checker F); CQ:side_effect: 13292.149 no longer cited (it answers 13292.147)"
      }
     ]
    }

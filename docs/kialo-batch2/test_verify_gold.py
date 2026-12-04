@@ -35,9 +35,11 @@ INPUTS = {
 }
 # The gold's status while no item is verified (written out here, not taken from the script, so that V6b
 # checks the script's words).
-UNVERIFIED = ('Development material (D086): made by language models (the batch\'s adjudication, and the '
+UNVERIFIED = ('Made by language models (the batch\'s adjudication, and the '
               'developer\'s drafts of the first gold, round by round: docs/d086-first-gold.md); no item is '
-              'verified by a person yet.')
+              'verified by a person yet. By the owner\'s decision of 2026-12-04 (D086, amended), the items agreed '
+              'in d086-rounds.json at the revisions they have are gold v1 without the owner\'s item-by-item check, '
+              'on the basis D086 records; an item\'s `verified` stays the record of a person\'s check.')
 
 
 def read(path):
