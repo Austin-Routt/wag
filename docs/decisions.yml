@@ -2881,7 +2881,11 @@ decisions:
       if, on the first gold's agreed items, the run with the examples gets at
       most one item newly wrong in each of scheme, fit, role, target (claim,
       instance, part and formula together) and polarity, a gain never offsetting
-      a loss. Each run is made once and not repeated to pass.
+      a loss. Each run is made once and not repeated to pass. Measured once on 2026-12-04, as registered (the workspace's verify/ethix-2026-11-27/PROTOCOL.md, "The held-out
+      measurement", and pilot/results-heldout-2026-12-04/RESULT.md): macro-F1 0.316 (95% interval 0.272 to 0.352) on
+      the 494 held-out records not seen before, strict view, better than each of the three baselines, the 2.5th
+      percentile of every paired difference above zero (the commonest class +0.279, naive Bayes +0.175, WAG's suggestion
+      helper +0.186); the held-out records are spent.
     recorded: "wag-workspace verify/ethix-2026-11-27 (PROTOCOL.md, version 2 since 2026-11-27; CROSSWALK.md, results/split.json)"
 
 - id: D102
