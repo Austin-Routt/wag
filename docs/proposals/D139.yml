@@ -1,0 +1,336 @@
+# Proposal for decision D139 (docs/decisions.md): how WAG codes a claim that a
+# thing, an act or an event is good or bad because of what it brings about.
+# It changes no formula and keeps WAG's rules: it states in one place the codings
+# they already give, says whose end counts for ends and means, and sketches the one
+# pattern they leave without a scheme, an effect that is no one's aim, as candidate
+# schemes that `wag-cli --proposal` checks and renders but never applies. How
+# proposals work: process.md §5.
+#
+# Version 2, 2026-12-04, from the independent review of version 1 (in the
+# workspace, verify/catalogue-D139-2026-12-04: REVIEW-v1.md, with version 1
+# beside it). Version 1 proposed coding such a claim as a consequence argument
+# about having the thing, whatever its words. The review found that WAG already
+# answers most of the question and that the rule would have reversed it (§5 item
+# 5 and the gold, E1; the catalogue, E2; OC1, E3), and that the action, actor and
+# thesis were not fixed (E4), the evidence was misstated (E5), a citation
+# overreached (E6), no precedence was given (E7) and the overlay effect
+# contradicted itself (E8). Version 2 withdrew the rule.
+#
+# Version 2a, 2026-12-04, from the review's verification round (REVIEW-v2.md):
+# what a thesis that evaluates a thing concludes, which R14 and D138 need before
+# any test, is decision D140 of its own, and the test waits for it (E1); the
+# catalogue's change is stated as one (E2); reader E is quoted from the reading
+# file, version 6's split is said, and intake is process.md §8 (E3); whose end
+# counts is settled, as the review suggested: an aim of those who make or use the
+# thing, so that an effect that is no one's aim, good or bad, is the candidate's
+# (W1); the name annotators write is fixed (W3); a possible effect is coded the
+# same way (W4); the test's arms, readers and stopping rule are stated (W4); the
+# counts, the tipping note and the rule cases' coding are corrected (N1, N2, N4).
+#
+# Version 2b, 2026-12-04, from the developer's check of 2a against its sources
+# before the commit (DISPOSITIONS-v2.md): the sentence the catalogue change
+# narrows is in end_and_means_1's contrast with practical_inference, not with
+# positive_consequences; 2a coded every backing of good(G) or bad(G) with ends
+# and means, against its own rule of whose end counts, and now leaves it to that
+# rule; the catalogue's sentences are given word for word (E2); the guidelines
+# sentence is a third case of OC1's "What the claim concludes decides", so that
+# the rule has an id the catalogue cites (process.md §3); why
+# verbal_classification does not conclude a thing's value is said (W2); and the
+# test's checks follow D140's answer.
+# The sources, quoted with their pages, are in the workspace (QUOTES.md beside the
+# reviews); this file cites author, year and page.
+
+decisions: [D139]
+title: "A thing judged by what it brings about: the codings WAG has, and a candidate for an effect that is no one's aim"
+summary: |-
+  **The question.** In a discussion that evaluates a thing (a technology, a
+  practice, an institution), how is a claim coded that the thing is good or
+  bad because of what it brings about? The EthiX slice of 4 December found
+  readers coding such claims in four ways. Version 1 of this proposal tried to
+  settle it with a new rule: a consequence argument about having the thing.
+  Its independent review showed that WAG's rules already answer most of the
+  question, and that the new rule would have reversed them. This version keeps
+  them, states them in one place, settles whose end counts, and proposes only
+  what they lack.
+
+  **What WAG's rules already give** (unchanged):
+  - *What the claim concludes decides* (§3.1, OC1). A claim that concludes an
+    evaluation of a thing ("X is good", "X has been bad for us") is not a
+    consequence claim, which concludes something about an action. The EthiX
+    overlay's version 4 says the same of things: such a claim "is not turned
+    into an action recommendation to fit a consequence scheme".
+  - *Ends and means* (the book's 22.6.1, p. 325; the catalogue's
+    end_and_means_1 and end_and_means_bad). A thing valued as the means to a
+    good end ("Use it when a thing or measure X is valued because it is the
+    means to an end Y that is good ... It concludes an evaluation of the
+    means, not an action"), or condemned by a bad end it serves ("Use it when
+    a means is judged bad because the end it serves is bad").
+  - *The role first, in a discussion.* A claim whose target is an evaluative
+    premise that classifies the thing is a classification with its causal steps
+    (§5 item 5: "Causal facts that back an evaluative premise make the
+    classification primary and the causal chain secondary"; the gold's 13292.2
+    and 13292.4, which back 13292.108's premise that meat production harms the
+    environment). A claim whose target is the value of a consequence, good(G)
+    or bad(G), concludes that value (the gold's 13292.3, ends and means).
+  - *An action on the thing.* A claim that concludes something about an action
+    on the thing (keeping, continuing, banning, abolishing it) is a consequence
+    claim, A bound to the action the thesis states (OC1, OC13). Walton's own
+    example is of this kind: whether tipping is a good custom "that ought to be
+    continued", argued from what discontinuing it would bring about (Walton
+    2006, Fundamentals of Critical Argumentation, pp. 104-105).
+
+  **What this proposes.**
+  - **No change** to OC1, §5 item 5, the consequence schemes or the gold.
+  - **Whose end counts** (the review's suggestion, adopted). For ends and
+    means, an end is an aim of those who make or use the thing: its makers,
+    its users, its misusers. Getting news is an aim of social media's users;
+    radicalising people is an aim of those who misuse it. It holds wherever
+    the evaluation stands, at a thesis or at good(G) or bad(G): the gold's
+    13292.3 stays ends and means, since lower health care costs, which the
+    claim offers as a gain of curbing meat consumption, are an aim of those
+    who would curb it.
+  - **An effect that is no one's aim, good or bad** (a side effect) is not an
+    end, and no scheme of the catalogue concludes the thing's value from it:
+    - ends and means needs an end;
+    - the consequence schemes need an action;
+    - verbal_classification needs a classification premise, subclass(F,G),
+      that is a strict inclusion (the catalogue's note on its second
+      question). It holds for a label that carries a verdict, as the entry's
+      summary has it ("harmful, unhealthy, unfair"): whatever harms its users
+      is harmful. It fails for a thing's value: a thing that harms its users
+      is not bad when the good it does matters more, which is why the
+      candidate has an outweighing exception. A claim that concludes such a
+      label stays a classification (13292.2).
+
+    The guidelines' rule for a pattern no scheme covers applies (§3, "New
+    patterns": "If you see a recurring inference no scheme covers, name it in
+    notes.candidate_pattern"). Code it `other`, concluding the evaluation, and
+    write `pragmatic argument (D139)` in notes.candidate_pattern. A possible
+    effect is coded the same way, its mood recorded in the notes. In the
+    slice's blind readings, the two readers under version 4 coded the harms so,
+    one in words: "health harms are no end social media serves, so not
+    end_and_means_bad: other, conclusion supplied" (reader E, record 513).
+  - **One sentence for the guidelines**, a third case under OC1's "What the
+    claim concludes decides", beside its cases for a claim that concludes
+    something about an action and for one that concludes what is the case.
+    It states the codings above and the name to write. The rule so has OC1's
+    id, which the catalogue's sentences cite (process.md §3: a rule lives in
+    one place, with an id).
+  - **One sentence each for two catalogue entries**, given in the effects:
+    end_and_means_1's contrast with practical_inference narrows "praises X
+    for what it leads to" to an end it serves; end_and_means_bad's summary
+    gains a sentence: a bad effect that is no one's aim is not an end X
+    serves.
+  - **Candidate schemes, sketched and never applied:** the pragmatic argument
+    in its evaluative form.
+    - Perelman and Olbrechts-Tyteca's pragmatic argument "permits the
+      evaluation of an act or an event in terms of its favorable or
+      unfavorable consequences" (1969, p. 266, as Walton 1992, The Place of
+      Emotion in Argument, p. 167, quotes it).
+    - The form: X leads to G; G is bad (good); so X is bad (good).
+    - The pattern is registered in the candidates registry once it has
+      sightings a second reader has verified (process.md §8, intake). The
+      slice's sightings are EthiX texts, which stay private, so its public
+      sightings wait for a Kialo discussion that evaluates a thing.
+    - Its own proposal must settle what this sketch leaves open: how it differs
+      from end_and_means_bad, one premise apart (the registry may call it a
+      variant); the mood of the link; and the scope its conclusion loses ("good
+      for the island's farmers", "in this respect").
+
+  **Not decided here: D140.** What a thesis that evaluates a thing concludes,
+  how its cons meet it, and whether the game plays such a discussion are
+  decision D140, the owner's:
+  - R14 requires a thesis to conclude should_be_performed of an action of the
+    case;
+  - D138 requires an attack to conclude the exact opposite of its target, and
+    a con coded here concludes bad(X), not the negation of good(X);
+  - the game's seventeen schemes conclude actions or propositions, and none
+    concludes good(X) or bad(X).
+
+  The test below waits for D140, which decides its checks.
+
+  **The evidence, as counted** (the workspace's STUDY-slice2-2026-12-04.md,
+  §7 and §8: EthiX development records, the social-media debate, two readers
+  under each of three versions of section 6):
+  - *The thing's harms* (511, 513, 522, 530, 536). With version 4's bar,
+    `other` for both readers (one reader coded 530 as negative consequences).
+    Without it, negative consequences for all four readers (versions 5 and 6),
+    as those versions told them.
+  - *Its good effects* (508, 509, 526, 528, 533). Under versions 4 and 5,
+    each pair followed the instruction it had: the catalogue's ends and means
+    under version 4, a consequence reading under version 5. Under version 6,
+    one instruction, the two readers split: ends and means for one, a
+    consequence reading for the other.
+  - *"A tool for", "a great way"* (527, 540, 541). Ends and means for all six
+    readers.
+
+  These counts are from five, five and three records, chosen after the
+  readings, in one debate, with no targets (the overlay had none), by agents
+  standing in for the annotator. They show what readers do under each
+  instruction, not which instruction is right; the review's grounds (OC1, the
+  catalogue, §5 item 5) decide that. EthiX's own negative-consequences sample
+  evaluates a system by what it leads to (Bezou-Vrakatseli et al. 2024, Table
+  2). The Argument Scheme Key it was labelled with sends a conclusion "not
+  specifically action-oriented" away from the consequence schemes (Visser et
+  al. 2021, step 17, p. 131). So that label is the annotators' reading of the
+  thesis as a course of action, not the key's rule.
+
+  **The test, after D140 and before anything is applied.**
+  - The discussion: a Kialo discussion whose thesis evaluates a thing, not
+    among EthiX's debates, chosen before its claims are read, its case record
+    written first if D140 gives it one.
+  - The arms: two readers under today's guidelines and catalogue (the
+    baseline), two under the proposed sentences, each a separate agent that
+    sees no label and no other reading.
+  - The strata: effects that are no one's aim (good and bad); aims the thing
+    serves; "tool, way, aid" wordings; possible effects; backings of good(G)
+    or bad(G); backings of a classification; analogies; verdict labels;
+    intrinsic values; events no one made.
+  - The thresholds, written before the reading, per stratum. A control debate
+    about an action checks for leakage.
+  - The checks, as D140 decides: with a case record, targets (D138),
+    validate.py and a replay read for sense; as development material, each
+    claim read with its Kialo parent, and the readings compared with each
+    other and with the baseline, as in the slice.
+  - The stopping rule: one redraft at most; if the redraft fails, the
+    sentences are dropped and the pattern stays `other` as today.
+effects:
+  - "No change to walton.yml, links.json, families.json, the game's data, OC1, §5 item 5, the consequence schemes, or the batch-2 gold."
+  - "The guidelines (docs/kialo-batch2/guidelines.md, and the annotation engine's copy): a third case under OC1's \"What the claim concludes decides\", after the case of a claim that concludes what is the case: a claim that concludes that a thing, an act or an event is good or bad, overall or for someone, from what it brings about is not coded with a consequence scheme either. It is coded with ends and means when what it brings about is an end the thing serves, an aim of those who make, use or misuse it; with `other`, concluding the evaluation, writing `pragmatic argument (D139)` in notes.candidate_pattern, when it is no one's aim, a possible effect coded the same way with its mood in the notes; both at a thesis and at good(G) or bad(G) (13292.3). A claim that concludes a label that carries a verdict (harmful, unhealthy, unfair) is verbal_classification, and one that backs an evaluative premise that classifies the thing is coded by §5 item 5 (13292.2). A claim that concludes something about an action on the thing (keeping, banning it) is a consequence claim, by OC1's first case (OC13)."
+  - "The catalogue, two sentences, each a change of the annotator's prompt, given word for word: in end_and_means_1's contrast with practical_inference, \"Choose end_and_means_1 when the text praises X for what it leads to without recommending that anyone do it\" becomes \"Choose end_and_means_1 when the text praises X for an end it serves, someone's aim (OC1), without recommending that anyone do it\"; end_and_means_bad's summary gains a last sentence, \"A bad effect that is no one's aim is not an end X serves (OC1).\" The old wording goes on rule-cases.yml's retired list (process.md §3)."
+  - "Both changes of the prompt go through the guidelines' gated change (milestone DECISIONS.md, M5) as a change of their own, after D140 and the test; the batch-2 gate can show only that nothing moved (13292.3 included)."
+  - "rule-cases.yml: cases from this proposal's examples, each with its discussion context in its target and why, each naming OC1 as its rule: an aim it serves, an aim of its misusers, an effect that is no one's aim and an event, coded `other` with the name written (not with the candidate ids, which TestRuleCases would refuse); a classification backing an evaluative premise (13292.2), and a verdict label; a value premise (13292.3), and one inside a discussion that evaluates a thing, a bad effect backing the good of having less of it; an action on the thing."
+  - "docs/candidates.yml: the pragmatic argument registered as a candidate pattern once it has sightings verified by a second reader (process.md §8, intake)."
+  - "The EthiX overlay: no change. Its version 4 bar states OC1 for things; versions 5 and 6, read in the slice, are superseded and not adopted."
+  - "The register: D101's record of the slice points to D139; D140 holds the question of the evaluative thesis and the game."
+schemes: []
+language: {}
+candidates:
+  note: >-
+    The pragmatic argument in its evaluative form (Perelman and Olbrechts-Tyteca 1969, p. 266, as Walton 1992,
+    p. 167, quotes it): an act, an event or a thing is judged by what it leads to. Sketched to test the
+    vocabulary; never applied. It is for an effect that is no one's aim, good or bad: an aim of those who make or
+    use the thing is ends and means (end_and_means_1, end_and_means_bad). Its own proposal must settle how it
+    differs from end_and_means_bad (one premise apart), the mood of the link, and the scope its conclusion loses.
+  schemes:
+    - id: pragmatic_evaluation_bad
+      meta:
+        title: The Pragmatic Argument (negative, evaluative)
+        source: >-
+          Chaim Perelman and Lucie Olbrechts-Tyteca, The New Rhetoric: A Treatise on Argumentation. Notre Dame,
+          Ind.: University of Notre Dame Press, 1969, p. 266, as quoted in Douglas Walton, The Place of Emotion in
+          Argument, 1992, p. 167.
+      variables: [X, G]
+      premises:
+        - leads_to(X,G)
+        - bad(G)
+      exceptions:
+        - good_outweighs_for(X,G)
+      conclusions:
+        - bad(X)
+    - id: pragmatic_evaluation_good
+      meta:
+        title: The Pragmatic Argument (positive, evaluative)
+        source: >-
+          Chaim Perelman and Lucie Olbrechts-Tyteca, The New Rhetoric: A Treatise on Argumentation. Notre Dame,
+          Ind.: University of Notre Dame Press, 1969, p. 266, as quoted in Douglas Walton, The Place of Emotion in
+          Argument, 1992, p. 167.
+      variables: [X, G]
+      premises:
+        - leads_to(X,G)
+        - good(G)
+      exceptions:
+        - bad_outweighs_for(X,G)
+      conclusions:
+        - good(X)
+  language:
+    leads_to/2: "%s leads to %s."
+    good_outweighs_for/2: "What %s leads to that is good matters more than %s."
+    bad_outweighs_for/2: "What %s leads to that is bad matters more than %s."
+examples:
+  - scheme: end_and_means_1
+    title: Social media and access to news
+    invented: true
+    use: argument
+    text: Social media has made it far easier for people to get news and information, so it has been good for humanity.
+    bindings:
+      X: social media
+      Y: easy access to news and information
+    note: "Getting news is an aim of social media's users, so it is an end the thing serves: ends and means, concluding an evaluation of a thing (OC1). The catalogue's own example is a made thing too (the water-treatment plant)."
+  - scheme: end_and_means_bad
+    title: A tool for radicalisation
+    invented: true
+    use: argument
+    text: Social media is a tool for radicalisation, so it has been bad for humanity.
+    bindings:
+      X: social media
+      Y: more people being radicalised
+    note: "A bad end the thing serves, an aim of those who misuse it: ends and means, the negative reading of 22.6.1 (D022). All six readers of the slice coded 541 so."
+  - scheme: pragmatic_evaluation_bad
+    title: Social media and its users' health
+    invented: true
+    use: argument
+    text: Social media harms the health of many of its users, so it has not been good for humanity.
+    bindings:
+      X: social media
+      G: harm to the health of many of its users
+    note: "An effect that is no one's aim, and the claim concludes an evaluation, not an action. Today it is coded `other`, concluding the evaluation, `pragmatic argument (D139)` written in notes.candidate_pattern; this candidate would code it."
+  - scheme: pragmatic_evaluation_bad
+    title: The flood and the harvest
+    invented: true
+    use: argument
+    text: The spring flood was a disaster for the region, because it ruined the harvest.
+    bindings:
+      X: the spring flood
+      G: the region's harvest being ruined
+    note: "An event no one made, judged by what it brought about. Perelman's definition covers 'an act or an event'. No action is recommended, so no consequence scheme applies. Today `other`, the name written."
+  - scheme: pragmatic_evaluation_good
+    title: The eruption and the island's soil
+    invented: true
+    use: argument
+    text: The eruption was good for the island's farmers in the end, because its ash enriched their soil.
+    bindings:
+      X: the eruption
+      G: the island's soil being enriched by the ash
+    note: "An event judged good by an effect that was no one's aim, so not an end it served. Today `other`, the name written; the candidate would code it. The conclusion loses 'for the island's farmers', which the candidate's own proposal must weigh."
+  - scheme: verbal_classification
+    title: Meat production and greenhouse gases (near miss)
+    kialo: "13292.2"
+    use: near-miss
+    near_miss_of: pragmatic_evaluation_bad
+    text: Meat production creates significant greenhouse gas emissions which contribute to climate change.
+    bindings:
+      O: meat production
+      F: a significant source of greenhouse gases
+      G: an environmentally harmful activity
+    note: "It looks like a practice judged by a bad effect, but in its discussion it backs 13292.108's evaluative premise, which classifies meat production as harmful to the environment. §5 item 5 makes the classification primary and the causal steps secondary, as the gold codes it (D138). The role decides first."
+  - scheme: end_and_means_1
+    title: Curbing meat consumption would reduce health care costs (near miss)
+    kialo: "13292.3"
+    use: near-miss
+    near_miss_of: pragmatic_evaluation_good
+    text: Curbing meat consumption would reduce health care costs.
+    bindings:
+      X: unhealthy meat consumption being reduced
+      Y: lower health care costs
+    note: "It backs the value of a consequence: 13292.115 argues that the tax reduces unhealthy meat consumption, and this claim supports that the reduction is good, good(G). Lower health care costs, which it offers as a gain, are an aim of those who would curb meat consumption, so an end the reduction serves: ends and means, as the gold codes it."
+  - scheme: positive_consequences
+    title: Keeping the custom of tipping (near miss)
+    invented: true
+    use: near-miss
+    near_miss_of: pragmatic_evaluation_good
+    text: Tipping is a good custom that ought to be continued; without it, many people who work for tips would lose their jobs.
+    bindings:
+      A: continuing the custom of tipping
+      G: people who work for tips keeping their jobs
+    note: "It concludes something about an action on the custom: that it ought to be continued. So it is a consequence claim (OC1), A the action the claim states (OC13), the averted harm counted as the good of continuing (OC13); it falls on others, those who work for tips, so 33.1, not 33.4. After Walton 2006, pp. 104-105, who labels his version, from what discontinuing would bring about, an argument from negative consequences of discontinuing; WAG binds A to the action the thesis states."
+  - scheme: negative_consequences
+    title: Pursuing AGI is folly (near miss)
+    kialo: "27150.9"
+    use: near-miss
+    near_miss_of: pragmatic_evaluation_bad
+    text: Pursuing AGI is folly, a waste of resources given risks no one can see beyond.
+    bindings:
+      A: pursuing artificial general intelligence
+      G: resources wasted on risks no one can foresee
+    note: "The claim names an action, pursuing AGI, and concludes a verdict on it: a consequence claim (OC1-a, WAG's own case; it is also the appeal C011 names, since its thesis is that AGI is possible). Not an evaluation of a thing."
