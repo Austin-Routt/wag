@@ -103,6 +103,8 @@ jobs:
         run: python3 -I docs/kialo-batch2/test_to_wag_annotation_preservation.py
       - name: The report of an annotator's own flagged doubts (D122)
         run: python3 -I docs/kialo-batch2/test_flags.py
+      - name: The gold's verification by vote, its combiner and its vote checker (D137)
+        run: python3 -I docs/kialo-batch2/votes/test_consensus.py
       - name: Fetch the upstream walton.yml the cleaning was written for
         run: |
           curl -fsSL -o "$RUNNER_TEMP/walton.yml" \

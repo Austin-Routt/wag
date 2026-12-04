@@ -1,0 +1,303 @@
+"""Tests of consensus.py and check_votes.py, on synthetic votes whose truth is known.
+
+    python3 -I test_consensus.py
+"""
+import json
+import os
+import random
+import sys
+sys.dont_write_bytecode = True  # no __pycache__ beside the tools: the tree stays clean
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_votes as CV  # noqa: E402
+import consensus as C  # noqa: E402
+
+
+def synthetic(seed, n=300, rates=((0.95, 0.9), (0.9, 0.85), (0.92, 0.8), (0.85, 0.75), (0.9, 0.7)), share=0.85,
+              fields=('scheme', 'fit', 'role', 'polarity', 'cq', 'target')):
+    rng = random.Random(seed)
+    units = [(f'c{i // len(fields)}', fields[i % len(fields)]) for i in range(n)]
+    truth = {u: 1 if rng.random() < share else 0 for u in units}
+    votes = {}
+    for k, (s, c) in enumerate(rates):
+        votes[f'v{k}'] = {u: (1 if rng.random() < s else 0) if truth[u] else (0 if rng.random() < c else 1) for u in units}
+    return units, truth, votes
+
+
+class Digamma(unittest.TestCase):
+    def test_known_values(self):
+        for x, want in ((1.0, -0.5772156649015329), (0.5, -1.9635100260214235), (10.0, 2.251752589066721),
+                        (2.5, 0.7031566406452432)):
+            self.assertAlmostEqual(C.digamma(x), want, places=10)
+
+
+class Combine(unittest.TestCase):
+    def test_it_recovers_the_truth_and_the_rates(self):
+        units, truth, votes = synthetic(1)
+        q, par, rho, n = C.combine(units, votes, pool=True)
+        right = sum(1 for u in units if (q[u] >= 0.5) == bool(truth[u]))
+        self.assertGreaterEqual(right / len(units), 0.97)
+        a = par[('v0', '*')]
+        self.assertAlmostEqual(a[0] / (a[0] + a[1]), 0.95, delta=0.05)
+        self.assertLess(n, 500)
+
+    def test_it_beats_the_majority_vote_when_voters_differ(self):
+        # Dawid and Skene weigh each voter by its learnt error rates: over 20 samples of voters of unequal quality it
+        # is right more often than the majority vote (on one sample of equal voters it need not be).
+        ds = mj = 0
+        for seed in range(20):
+            units, truth, votes = synthetic(seed, rates=((0.97, 0.95), (0.9, 0.6), (0.85, 0.55), (0.8, 0.5), (0.95, 0.9)))
+            q, _, _, _ = C.combine(units, votes, pool=True)
+            ds += sum(1 for u in units if (q[u] >= 0.5) == bool(truth[u]))
+            mj += sum(1 for u in units if (sum(votes[k][u] for k in votes) >= 3) == bool(truth[u]))
+        self.assertGreater(ds, mj)
+
+    def test_one_models_sub_agents_are_one_voter(self):
+        u = [('a', 'scheme'), ('b', 'scheme'), ('c', 'scheme')]
+        votes = {'gpt-A': {u[0]: 1, u[1]: 0, u[2]: 1}, 'gpt-B': {u[0]: 1, u[1]: 1, u[2]: 0}, 'gpt-C': {u[0]: 0, u[1]: 1},
+                 'fable': {u[0]: 1, u[1]: 1, u[2]: 1}}
+        voters = {k: {'provider': 'openai', 'model': 'gpt-x', 'drafted': False} for k in ('gpt-A', 'gpt-B', 'gpt-C')}
+        voters['fable'] = {'provider': 'anthropic', 'model': 'fable', 'drafted': False}
+        jv, jm = C.families(votes, voters)
+        self.assertEqual(sorted(jv), ['fable', 'openai/gpt-x (3 sub-agents)'])
+        g = jv['openai/gpt-x (3 sub-agents)']
+        self.assertEqual(g, {u[0]: 1, u[1]: 1})          # 2 of 3 accept a and b; c is 1 to 1, no vote
+        self.assertEqual(jm['openai/gpt-x (3 sub-agents)']['members'], ['gpt-A', 'gpt-B', 'gpt-C'])
+
+    def test_unanimity_and_a_split(self):
+        units = [('c1', 'scheme'), ('c2', 'scheme'), ('c3', 'scheme')]
+        base, truth, more = synthetic(2, n=240)
+        votes = {k: dict(v) for k, v in more.items()}
+        for k in votes:
+            votes[k][units[0]] = 1                                   # all five accept
+            votes[k][units[1]] = 0                                   # all five reject
+        for i, k in enumerate(sorted(votes)):
+            votes[k][units[2]] = 1 if i < 3 else 0                   # three accept, two reject
+        q, _, _, _ = C.combine(base + units, votes, pool=True)
+        self.assertGreaterEqual(q[units[0]], 0.99)
+        self.assertLessEqual(q[units[1]], 0.01)
+        self.assertTrue(0.05 < q[units[2]] < 0.99 or q[units[2]] >= 0.99)
+
+    def test_a_voter_that_accepts_everything_carries_little(self):
+        units, truth, votes = synthetic(3, rates=((0.95, 0.9), (0.93, 0.88), (0.94, 0.85)))
+        votes['yes'] = {u: 1 for u in units}                        # a voter that never rejects
+        q, par, _, _ = C.combine(units, votes, pool=True)
+        a = par[('yes', '*')]
+        self.assertLess(a[2] / (a[2] + a[3]), 0.3)                   # its specificity is learnt to be low
+        right = sum(1 for u in units if (q[u] >= 0.5) == bool(truth[u]))
+        self.assertGreaterEqual(right / len(units), 0.95)
+
+    def test_clamped_units_keep_their_value_and_teach_the_rates(self):
+        units, truth, votes = synthetic(4)
+        clamp = {u: truth[u] for u in units[:60]}
+        q, par, _, _ = C.combine(units, votes, clamp, pool=True)
+        for u in units[:60]:
+            self.assertEqual(q[u], float(truth[u]))
+        right = sum(1 for u in units[60:] if (q[u] >= 0.5) == bool(truth[u]))
+        self.assertGreaterEqual(right / len(units[60:]), 0.97)
+
+    def test_it_is_deterministic(self):
+        units, truth, votes = synthetic(5)
+        self.assertEqual(C.combine(units, votes), C.combine(units, votes))
+
+    def test_correlated_voters_make_it_overconfident(self):
+        # The model's stated assumption: voters err independently. Three copies of one voter count as three: the
+        # posterior is more confident than one voter warrants. This is why the cut-off is checked against audits.
+        units, truth, votes = synthetic(6, rates=((0.85, 0.7),))
+        copies = {f'copy{i}': dict(votes['v0']) for i in range(3)}
+        q1, _, _, _ = C.combine(units, votes, pool=True)
+        q3, _, _, _ = C.combine(units, copies, pool=True)
+        wrong_accept_1 = sum(1 for u in units if q1[u] >= 0.99 and not truth[u])
+        wrong_accept_3 = sum(1 for u in units if q3[u] >= 0.99 and not truth[u])
+        self.assertGreater(wrong_accept_3, wrong_accept_1)
+
+
+class CheckVotes(unittest.TestCase):
+    def setUp(self):
+        self.ballots = {'pins': {'gold.json': 'g'}, 'ballots': [
+            {'kialo_claim_id': 'c1', 'fields': {'scheme': {'value': 'analogy'}, 'cq': {'value': ''}}}]}
+
+    def votes(self, **fields):
+        return {'format': 'wag-votes/1', 'voter': {'name': 'v', 'model': 'm', 'provider': 'p'}, 'pins': {'gold.json': 'g'},
+                'items': [{'kialo_claim_id': 'c1', 'fields': fields}]}
+
+    def test_a_good_file(self):
+        e, counts = CV.check(self.ballots, self.votes(scheme={'vote': 'accept'}, cq={'vote': 'reject', 'value': None,
+                                                                                    'why': 'no question'}))
+        self.assertEqual(e, [])
+        self.assertEqual(counts, {'accept': 1, 'reject': 1, 'abstain': 0})
+
+    def test_what_it_refuses(self):
+        for fields, msg in (({'scheme': {'vote': 'accept'}}, 'cq: no vote'),
+                            ({'scheme': {'vote': 'reject', 'why': 'x'}, 'cq': {'vote': 'accept'}}, 'without the value'),
+                            ({'scheme': {'vote': 'reject', 'value': 'rule'}, 'cq': {'vote': 'accept'}}, 'without a reason'),
+                            ({'scheme': {'vote': 'maybe'}, 'cq': {'vote': 'accept'}}, 'no vote of accept'),
+                            ({'scheme': {'vote': 'accept'}, 'cq': {'vote': 'accept'}, 'fit': {'vote': 'accept'}}, 'not on the ballot')):
+            e, _ = CV.check(self.ballots, self.votes(**fields))
+            self.assertTrue(any(msg in x for x in e), (fields, e))
+        v = self.votes(scheme={'vote': 'accept'}, cq={'vote': 'accept'})
+        v['pins'] = {'gold.json': 'other'}
+        self.assertTrue(any('pins' in x for x in CV.check(self.ballots, v)[0]))
+
+
+class MarkdownReplies(unittest.TestCase):
+    BALLOTS = {'format': 'wag-ballots/1', 'pins': {'gold.json': 'g'}, 'core': ['gold.json'], 'package_id': 'abc123',
+               'ballots': [
+                   {'kialo_claim_id': '1.1', 'claim': 'thesis', 'fields': {
+                       'scheme': {'value': 'none'}, 'cq': {'value': ''},
+                       'target': {'value': {'claim': None, 'instance': None, 'part': None, 'formula': None},
+                                  'accepted_readings': []}}},
+                   {'kialo_claim_id': '1.2', 'claim': 'a reply', 'fields': {
+                       'scheme': {'value': 'negative_consequences'}, 'cq': {'value': 'CQ:likelihood'},
+                       'target': {'value': {'claim': '1.1', 'instance': '1.1#2', 'part': 'premise',
+                                            'formula': 'brings_about(a,b)'}, 'accepted_readings': []}}}]}
+
+    def votes(self):
+        return {'format': 'wag-votes/1', 'voter': {'name': 'gpt-A', 'model': 'm', 'provider': 'openai',
+                                                   'drafted': False, 'via': 'markdown'},
+                'pins': self.BALLOTS['pins'], 'items': [
+                    {'kialo_claim_id': '1.1', 'own': {'scheme': 'none', 'cq': '',
+                                                      'target': {'claim': None, 'instance': None, 'part': None, 'formula': None}},
+                     'fields': {'scheme': {'vote': 'accept'}, 'cq': {'vote': 'accept'}, 'target': {'vote': 'accept'}}},
+                    {'kialo_claim_id': '1.2', 'own': {'scheme': 'other', 'cq': '',
+                                                      'target': {'claim': '1.1', 'instance': '1.1#1', 'part': 'conclusion',
+                                                                 'formula': 'should_be_performed(a)'}},
+                     'fields': {'scheme': {'vote': 'reject', 'value': 'positive_consequences', 'why': 'a good outcome | as said'},
+                                'cq': {'vote': 'reject', 'value': '', 'why': 'not a cq_answer'},
+                                'target': {'vote': 'reject', 'value': {'claim': '1.1', 'instance': '1.1#1', 'part': 'conclusion',
+                                                                       'formula': 'should_be_performed(a)'}, 'why': 'the thesis'}}}]}
+
+    def test_the_replies_give_back_the_votes(self):
+        import votes_from_md as M
+        v = self.votes()
+        r1, r2 = M.to_replies(v, 'abc123')
+        got, errors, counts = M.build(self.BALLOTS, r1, r2)
+        self.assertEqual(errors, [])
+        self.assertEqual(got['items'], v['items'])
+        self.assertEqual(counts, {'accept': 3, 'reject': 3, 'abstain': 0})
+
+    def test_a_reply_in_markdown_dress_is_read(self):
+        import votes_from_md as M
+        r1 = 'voter: gpt-A\nmodel: m\nprovider: openai\npackage: abc123\n\n## `1.1`\n- scheme: `none`\n- cq: -\n- target: -\n'
+        r2 = ('voter: gpt-A\nmodel: m\nprovider: openai\npackage: abc123\n\n### 1.1\n* scheme: accept\n* cq: accept\n'
+              '* target: accept\n### 1.2 (a reply)\nscheme: abstain | cannot tell\ncq: accept\ntarget: accept\n')
+        got, errors, _ = M.build(self.BALLOTS, r1, r2)
+        self.assertEqual(errors, [])
+        self.assertEqual(got['items'][0]['own']['target'], {'claim': None, 'instance': None, 'part': None, 'formula': None})
+        self.assertEqual(got['items'][1]['fields']['scheme'], {'vote': 'abstain', 'why': 'cannot tell'})
+
+    def test_what_is_refused(self):
+        import votes_from_md as M
+        r1, r2 = M.to_replies(self.votes(), 'abc123')
+        _, errors, _ = M.build(self.BALLOTS, r1.replace('abc123', 'zzz'), r2)
+        self.assertTrue(any('package' in e for e in errors))                      # another package
+        _, errors, _ = M.build(self.BALLOTS, r1, r2.replace('cq: accept', 'cq: maybe'))
+        self.assertTrue(any('not accept, reject or abstain' in e for e in errors))
+        _, errors, _ = M.build(self.BALLOTS, r1, r2.replace('target: reject | 1.1 | 1.1#1 | conclusion | should_be_performed(a) | the thesis',
+                                                             'target: reject | 1.1 | 1.1#1'))
+        self.assertTrue(errors)                                                    # a target needs its four parts
+        _, errors, _ = M.build(self.BALLOTS, r1, r2.replace('### 1.2', '### 9.9'))
+        self.assertTrue(any('9.9 is not a ballot' in e for e in errors) and any('1.2' in e for e in errors))
+        _, errors, _ = M.build(self.BALLOTS, r1, r2.replace('voter: gpt-A', 'voter: gpt-B'))
+        self.assertTrue(any('different voters' in e for e in errors))
+
+
+class RealPackage(unittest.TestCase):
+    HERE = os.path.dirname(os.path.abspath(__file__))
+    ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+
+    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, 'docs', 'kialo-batch2', 'gold.json')), 'not in the WAG repository')
+    def test_the_package_and_its_two_markdown_parts(self):
+        import subprocess
+        out = tempfile.mkdtemp()
+        pkg, md = os.path.join(out, 'pkg'), os.path.join(out, 'md')
+        subprocess.run([sys.executable, '-I', os.path.join(self.HERE, 'package.py'), self.ROOT, self.HERE, pkg],
+                       check=True, capture_output=True)
+        self.assertNotIn('rule-cases.yml', os.listdir(pkg))       # guidelines §3.1: not given to annotators
+        ballots = json.load(open(os.path.join(pkg, 'ballots.json'), encoding='utf-8'))
+        self.assertEqual(sorted(ballots['core']), sorted(ballots['pins']))
+        subprocess.run([sys.executable, '-I', os.path.join(self.HERE, 'markdown.py'), pkg, md], check=True, capture_output=True)
+        one = open(os.path.join(md, 'WAG-gold-vote-part-1.md'), encoding='utf-8').read()
+        two = open(os.path.join(md, 'WAG-gold-vote-part-2.md'), encoding='utf-8').read()
+        self.assertIn(ballots['package_id'], one)
+        self.assertIn(ballots['package_id'], two)
+        self.assertIn(open(os.path.join(pkg, 'guidelines.md'), encoding='utf-8').read().strip()[:2000], one)
+        draft = json.load(open(os.path.join(pkg, 'draft.json'), encoding='utf-8'))
+        for b in ballots['ballots']:
+            self.assertIn(f"### {b['kialo_claim_id']}\n", one)
+            self.assertIn(f"### {b['kialo_claim_id']}\n", two)
+        for it in draft['items']:                                   # Part 1 shows no drafter's reasons
+            n = (it.get('notes') or {}).get('text')
+            if n:
+                self.assertNotIn(n[:80], one, it['kialo_claim_id'])
+            for inst in it.get('instances') or []:
+                d = (inst.get('scheme') or {}).get('description')
+                if d:
+                    self.assertNotIn(d[:60], one, it['kialo_claim_id'])
+            if n:
+                self.assertIn(n[:80], two, it['kialo_claim_id'])     # and Part 2 shows them
+
+
+class EndToEnd(unittest.TestCase):
+    def test_the_command_line(self):
+        d = tempfile.mkdtemp()
+        ballots = {'format': 'wag-ballots/1', 'pins': {'gold.json': 'g'}, 'ballots': [
+            {'kialo_claim_id': f'c{i}', 'verified_by_a_person': i == 0, 'fields': {'scheme': {'value': 'x'}, 'fit': {'value': 'y'}}}
+            for i in range(30)]}
+        bp = os.path.join(d, 'ballots.json')
+        json.dump(ballots, open(bp, 'w'))
+        os.makedirs(os.path.join(d, 'votes'))
+        rng = random.Random(7)
+        for k in range(4):
+            items = [{'kialo_claim_id': f'c{i}', 'fields': {f: {'vote': 'accept' if (i % 7 or rng.random() < 0.1) else 'reject',
+                                                                'value': 'z', 'why': 'w'} for f in ('scheme', 'fit')}}
+                     for i in range(30)]
+            json.dump({'format': 'wag-votes/1', 'voter': {'name': f'v{k}', 'model': f'm{k}', 'provider': 'p'}, 'pins': ballots['pins'],
+                       'items': items}, open(os.path.join(d, 'votes', f'v{k}.json'), 'w'))
+        out = os.path.join(d, 'consensus.json')
+        C.main([bp, os.path.join(d, 'votes'), out])
+        doc = json.load(open(out))
+        self.assertEqual(doc['status']['c0'], 'verified by a person')
+        self.assertEqual(doc['items']['c7']['scheme']['decision'], 'redraft')
+        self.assertEqual(doc['status']['c1'], 'verified by consensus')
+        self.assertEqual(doc['clamped'], 2)
+        self.assertEqual(len(doc['voters']), 4)
+        # The same four files as sub-agents of one model are one voter, and the one voter cannot redraft c7 alone.
+        for k in range(4):
+            f = os.path.join(d, 'votes', f'v{k}.json')
+            v = json.load(open(f))
+            v['voter']['model'] = 'm'
+            json.dump(v, open(f, 'w'))
+        C.main([bp, os.path.join(d, 'votes'), out])
+        doc = json.load(open(out))
+        self.assertEqual(list(doc['voters']), ['p/m (4 sub-agents)'])
+        self.assertEqual(doc['items']['c7']['scheme']['decision'], 'to a person')
+        C.main([bp, os.path.join(d, 'votes'), out, '--separate'])
+        self.assertEqual(len(json.load(open(out))['voters']), 4)
+        # D137: with the drafter's provider named, a field no other provider voted on is not accepted.
+        for k in range(4):
+            f = os.path.join(d, 'votes', f'v{k}.json')
+            v = json.load(open(f))
+            v['voter']['model'] = f'm{k}'
+            json.dump(v, open(f, 'w'))
+        C.main([bp, os.path.join(d, 'votes'), out, '--drafter-provider', 'p'])
+        doc = json.load(open(out))
+        self.assertEqual(doc['items']['c1']['scheme']['decision'], 'awaits another provider')
+        self.assertEqual(doc['status']['c1'], 'awaits another provider')
+        self.assertEqual(doc['items']['c7']['scheme']['decision'], 'redraft')
+        C.main([bp, os.path.join(d, 'votes'), out, '--drafter-provider', 'q', '--audit-sample', '5', '--seed', '2026-12-04'])
+        doc = json.load(open(out))
+        self.assertEqual(doc['status']['c1'], 'verified by consensus')
+        a = doc['audit_sample']
+        self.assertEqual((a['seed'], len(a['items'])), ('2026-12-04', 5))
+        self.assertTrue(all(doc['status'][c] == 'verified by consensus' for c in a['items']))
+        C.main([bp, os.path.join(d, 'votes'), out, '--drafter-provider', 'q', '--audit-sample', '5', '--seed', '2026-12-04'])
+        self.assertEqual(json.load(open(out))['audit_sample'], a)          # the same seed draws the same sample
+        with self.assertRaises(SystemExit):
+            C.main([bp, os.path.join(d, 'votes'), out, '--audit-sample', '5'])
+
+
+if __name__ == '__main__':
+    unittest.main()

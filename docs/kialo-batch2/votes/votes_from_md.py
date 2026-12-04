@@ -1,0 +1,167 @@
+"""Turn a voter's two plain-text replies to the Markdown package (markdown.py) into a votes file, and check it.
+
+    python3 -I votes_from_md.py BALLOTS_JSON REPLY_1 REPLY_2 OUT_JSON
+
+REPLY_1 holds the voter's own values (its first pass), REPLY_2 its votes, each in the form the parts give: a head
+(voter, model, provider, package), then a block per claim ("### 13292.13") with a line per field. The package named
+in the replies must be the ballots'. The votes file is written only if check_votes.py finds nothing wrong.
+"""
+import json
+import os
+import re
+import sys
+sys.dont_write_bytecode = True  # no __pycache__ beside check_votes.py: the tree stays clean
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_votes  # noqa: E402
+
+FIELDS = ('scheme', 'fit', 'role', 'polarity', 'cq', 'target')
+HEAD = re.compile(r'^\s*(voter|model|provider|package)\s*:\s*(.*?)\s*$', re.I)
+BLOCK = re.compile(r'^\s*#{2,4}\s*`?(\d+\.\d+)`?\b')
+LINE = re.compile(r'^\s*(?:[-*]\s*)?`?(scheme|fit|role|polarity|cq|target)`?\s*:\s*(.*?)\s*$', re.I)
+NONE_TARGET = {'claim': None, 'instance': None, 'part': None, 'formula': None}
+
+
+def clean(x):
+    return x.strip().strip('`').strip()
+
+
+def parse(text):
+    """The head and the blocks of a reply: ({key: value}, {claim: {field: raw value}}, [errors])."""
+    head, blocks, errors, cur = {}, {}, [], None
+    for n, line in enumerate(text.splitlines(), 1):
+        m = BLOCK.match(line)
+        if m:
+            cur = m.group(1)
+            if cur in blocks:
+                errors.append(f'line {n}: {cur} twice')
+            blocks[cur] = {}
+            continue
+        if cur is None:
+            h = HEAD.match(line)
+            if h:
+                head[h.group(1).lower()] = clean(h.group(2))
+            continue
+        f = LINE.match(line)
+        if f:
+            k = f.group(1).lower()
+            if k in blocks[cur]:
+                errors.append(f'line {n}: {cur} {k} twice')
+            blocks[cur][k] = f.group(2)
+    return head, blocks, errors
+
+
+def value(field, parts):
+    """A field's value from its parts (a target has four); the parts it used."""
+    if field == 'target':
+        if len(parts) >= 1 and clean(parts[0]).lower() in ('-', 'none', ''):
+            return dict(NONE_TARGET), 1
+        if len(parts) < 4:
+            raise ValueError('a target needs claim | instance | part | formula')
+        c, i, p, f = (clean(x) for x in parts[:4])
+        return {'claim': c, 'instance': i, 'part': p, 'formula': f}, 4
+    v = clean(parts[0]) if parts else ''
+    if field == 'cq' and v.lower() in ('-', 'none', ''):
+        v = ''
+    return v, 1
+
+
+def own_values(blocks, ballots):
+    out, errors = {}, []
+    for cid, fields in blocks.items():
+        out[cid] = {}
+        for f, raw in fields.items():
+            try:
+                out[cid][f], _ = value(f, raw.split('|'))
+            except ValueError as e:
+                errors.append(f'{cid} {f}: {e}')
+    return out, errors
+
+
+def vote(field, raw):
+    parts = raw.split('|')
+    v = clean(parts[0]).lower()
+    if v == 'accept':
+        return {'vote': 'accept'}
+    if v == 'abstain':
+        return {'vote': 'abstain', 'why': '|'.join(parts[1:]).strip()}
+    if v == 'reject':
+        x, used = value(field, parts[1:])
+        return {'vote': 'reject', 'value': x, 'why': '|'.join(parts[1 + used:]).strip()}
+    raise ValueError(f'"{v}" is not accept, reject or abstain')
+
+
+def build(ballots, reply1, reply2):
+    h1, b1, e1 = parse(reply1)
+    h2, b2, e2 = parse(reply2)
+    errors = [f'reply 1: {e}' for e in e1] + [f'reply 2: {e}' for e in e2]
+    pid = ballots.get('package_id')
+    for name, h in (('reply 1', h1), ('reply 2', h2)):
+        if h.get('package') != pid:
+            errors.append(f'{name}: package {h.get("package")!r}, not these ballots\' {pid!r}')
+        for k in ('voter', 'model', 'provider'):
+            if not h.get(k):
+                errors.append(f'{name}: no {k}')
+    if any(h1.get(k) != h2.get(k) for k in ('voter', 'model', 'provider')):
+        errors.append('the two replies name different voters')
+    own, oe = own_values(b1, ballots)
+    errors += [f'reply 1: {e}' for e in oe]
+    items = []
+    for b in ballots['ballots']:
+        cid = b['kialo_claim_id']
+        fields = {}
+        for f, raw in (b2.get(cid) or {}).items():
+            try:
+                fields[f] = vote(f, raw)
+            except ValueError as e:
+                errors.append(f'reply 2: {cid} {f}: {e}')
+        items.append({'kialo_claim_id': cid, 'own': own.get(cid) or {f: None for f in b['fields']}, 'fields': fields})
+    for cid in sorted((set(b1) | set(b2)) - {b['kialo_claim_id'] for b in ballots['ballots']}):
+        errors.append(f'{cid} is not a ballot')
+    votes = {'format': 'wag-votes/1',
+             'voter': {'name': h2.get('voter'), 'model': h2.get('model'), 'provider': h2.get('provider'),
+                       'drafted': False, 'via': 'markdown'},
+             'pins': ballots['pins'], 'items': items}
+    ce, counts = check_votes.check(ballots, votes)
+    return votes, errors + ce, counts
+
+
+def to_replies(votes, package_id):
+    """A votes file written back as the two replies (for tests, and to show a voter the form)."""
+    v = votes['voter']
+    head = f"voter: {v['name']}\nmodel: {v['model']}\nprovider: {v['provider']}\npackage: {package_id}\n"
+
+    def show(f, x):
+        if f == 'target':
+            return '-' if not x or not x.get('claim') else ' | '.join(x.get(k) or '' for k in ('claim', 'instance', 'part', 'formula'))
+        return '-' if f == 'cq' and x in ('', None) else str(x)
+    one, two = [head], [head]
+    for it in votes['items']:
+        one.append(f"### {it['kialo_claim_id']}")
+        one += [f'{f}: {show(f, x)}' for f, x in (it.get('own') or {}).items() if x is not None]
+        two.append(f"### {it['kialo_claim_id']}")
+        for f, x in it['fields'].items():
+            if x['vote'] == 'accept':
+                two.append(f'{f}: accept')
+            elif x['vote'] == 'abstain':
+                two.append(f"{f}: abstain | {x.get('why', '')}")
+            else:
+                two.append(f"{f}: reject | {show(f, x.get('value'))} | {x.get('why', '')}")
+    return '\n'.join(one) + '\n', '\n'.join(two) + '\n'
+
+
+def main(bpath, r1, r2, out):
+    ballots = json.load(open(bpath, encoding='utf-8'))
+    votes, errors, counts = build(ballots, open(r1, encoding='utf-8').read(), open(r2, encoding='utf-8').read())
+    if errors:
+        print('\n'.join(errors[:200]))
+        raise SystemExit(f'{len(errors)} error(s); nothing written')
+    with open(out, 'w', encoding='utf-8') as fh:
+        json.dump(votes, fh, indent=1, ensure_ascii=False)
+    missing = len(check_votes.without_first_pass(votes))
+    print(f"{out}: {votes['voter']['name']} ({votes['voter']['model']}), {sum(counts.values())} votes: "
+          + ', '.join(f'{k} {n}' for k, n in counts.items()) + (f'; {missing} without a first pass' if missing else ''))
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:5])

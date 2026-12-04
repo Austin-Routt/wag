@@ -3785,6 +3785,35 @@ decisions:
       A Pragmatic Theory of Fallacy (1995), p. 135, as D040 did for cause_to_effect.
     recorded: "docs/proposals/D014-D054.yml (version 2), applied 2026-12-04 with D014: from_example's meta through edits.py (EXAMPLE_FALSIFICATION_D014_D054); the catalogue entry's discrepancy on its source"
 
+- id: D137
+  title: Verification by vote
+  question: >-
+    D045 has a person verify and models only check. Should the votes of independent models, combined by a Bayesian
+    model of how often each is right and audited by a person, verify a field of the gold (and later of the
+    catalogue), a person deciding what the votes leave uncertain?
+  category: project
+  blocks: [verification]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["docs/kialo-batch2/votes/README.md"]
+  decided:
+    date: "2026-12-04"
+    by: "owner (\"I think we should change the rule to voting and Bayesian Inference: 'D045 rules out models as verifiers'\", and \"Can we use three of your models to complete the task (Fable, Opus, and Sonnet)? Could you provide a package for the indepedent reviewer to provide multiple sub agents to vote?\", 2026-12-04), as the developer specified it"
+    decision: >-
+      Yes; it amends D045, for the gold first. Each field of a gold item is a unit whose hidden truth is whether the
+      gold's value is right. Voters judge the gold's values by docs/kialo-batch2/votes/VOTERS.md (a blind first
+      pass on every claim, then accept, reject with a value and a reason, or abstain), and a binary Bayesian
+      Dawid-Skene model (Simpson and Gurevych 2019, by variational Bayes) combines their votes. A model does not vote
+      on what it drafted, and sub-agents of one model are one voter, their votes joined by majority. A field is
+      verified by consensus when its posterior of being right is at least 0.99 and a voter from a provider other
+      than the drafter's voted on it; at 0.05 or below it is redrafted; otherwise a person decides it. A person
+      audits every field left to a person and every field of a random sample of accepted items (ten in a batch,
+      drawn by a recorded seed); the audits are clamped into the model, and one wrong accepted field in the sample
+      stops verification by consensus in that batch until the cut-offs are recalibrated on the audits. What a
+      person has verified stays verified (D045). The cut-offs are provisional until the first audit.
+    recorded: "docs/kialo-batch2/votes/ (the tools, their test in CI, the voters' instructions); the first batch's votes in the workspace, verify/votes-2026-12-04"
+
 - id: D052
   title: CI on the public repository
   question: Should every push to the public repository be checked automatically?

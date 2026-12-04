@@ -1,0 +1,42 @@
+# Verifying the gold by vote (D137)
+
+D137 amends D045 for the gold: independent models vote on each field of the drafted gold, and a Bayesian model of how often each voter is right combines their votes. A person decides what the votes leave uncertain, and audits a sample of what they accept.
+
+## The steps
+
+1. **Ballots.** `python3 -I ballots.py WAG_REPO OUT` writes `ballots.json` and `draft.json`.
+   - A ballot holds, for each gold item, the values of six fields, as `agreement.py` reads them: scheme, fit, role, polarity, cq and target.
+   - `draft.json` is the gold without its adjudication history.
+2. **Package.** `python3 -I package.py WAG_REPO votes OUT` copies, into OUT and `OUT.zip`, everything a voter reads and nothing more:
+   - the ballots, with halves for voters who work in two sessions;
+   - the gold's records;
+   - the files the annotators had (`guidelines.md` §1);
+   - the viewer (`show.py`), the checker (`check_votes.py`, `merge_votes.py`) and the instructions (`VOTERS.md`; `README-REVIEWER.md` for the reviewer from another provider).
+
+   Its pins name each data file by sha256.
+3. **Votes.** Each voter follows `VOTERS.md`:
+   - a blind first pass on every claim, before any second pass;
+   - then a vote on each field: accept, reject (with the value it would give and why) or abstain.
+
+   A model does not vote on what it drafted. Sub-agents of one model are one voter.
+4. **Combining.** `python3 -I consensus.py BALLOTS VOTES_DIR OUT [--audits AUDITS]` gives each field its posterior of being right, and decides it:
+   - verified by consensus at 0.99 or above;
+   - redrafted at 0.05 or below;
+   - otherwise a person decides.
+
+   The model is a binary Bayesian Dawid–Skene model: Simpson and Gurevych 2019, the IBCC of their framework, inferred by variational Bayes. Fields a person has verified or audited are clamped. The model assumes voters err independently, which models that share training do not. So D137 asks for a voter from another provider, and the person's audits check the cut-offs.
+5. **Audit.** The person decides every field the model leaves to a person, plus all the fields of a random sample of accepted items. The audits go back in with `--audits`.
+
+## Voters who can read only Markdown
+
+`python3 -I markdown.py PACKAGE OUT` writes the package as two files, made from the same files and with the same texts as `show.py`:
+- **Part 1**, `WAG-gold-vote-part-1.md`: how the vote works, the reply's form, the guidelines verbatim, every claim in order with its context and the codings of the claims it may target (as `show.py --blind` shows them), and the reference files.
+- **Part 2**, `WAG-gold-vote-part-2.md`: what a vote means, the reply's form, and each claim's gold values and drafter's record.
+
+The owner sends Part 2 only after the voter's reply to Part 1. The first pass is then blind by construction; with the zip, it rests on the voter's word.
+
+`python3 -I votes_from_md.py BALLOTS REPLY_1 REPLY_2 OUT` turns the two plain-text replies into a votes file. It writes the file only if it passes `check_votes.py`. A vote made this way counts as one made with the zip: same ballots, same texts, same package id.
+
+## Tests
+
+`test_consensus.py` runs in CI. Among its tests, it builds the real package and its two Markdown parts from this repository, and checks that Part 1 shows none of the drafter's reasons.

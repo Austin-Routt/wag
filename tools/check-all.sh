@@ -53,6 +53,7 @@ step test-to-wag-unresolved python3 -I docs/kialo-batch2/test_to_wag_unresolved.
 step test-to-wag-discussion python3 -I docs/kialo-batch2/test_to_wag_discussion.py
 step test-to-wag-preservation python3 -I docs/kialo-batch2/test_to_wag_annotation_preservation.py
 step test-flags python3 -I docs/kialo-batch2/test_flags.py
+step test-votes python3 -I docs/kialo-batch2/votes/test_consensus.py
 step rebuild bash -c 'sh docs/scheme-registry/walton-clean/check/run.sh "$1" && python3 -B tools/check_d084_migration.py && python3 -B tools/check_d081_migration.py && { test -z "$(git status --porcelain)" || { echo "the tree changed:"; git status --porcelain; exit 1; }; }' rebuild "$upstream"
 
 echo "ALL $([ $fail = 0 ] && echo PASS || echo FAIL) (logs in $logs)"
