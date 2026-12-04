@@ -547,19 +547,30 @@ cases:
     target: 13292.115, positive consequences of the tax (less unhealthy meat consumption)
     coding:
       instances:
-      - primary: true
+      - primary: false
         scheme: {walton_id: rule, fit: explicit}
         bindings: {E: individual_liberty_over_meat_eating, A: meat_eating_is_personal_choice, C: state_stays_out_of_meat_eating}
         premises:
         - {role: premise, formula: 'evaluation(meat_eating_is_personal_choice,individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)'}
         - {role: premise, formula: 'case(meat_eating_is_personal_choice)'}
         conclusion: {formula: 'evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)'}
+      - primary: true
+        scheme: {walton_id: other, fit: reconstructed}
+        bindings: {}
+        premises:
+        - {role: premise, formula: 'evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)'}
+        - {role: premise, formula: 'tax_meat_involves_state_in_meat_eating'}
+        conclusion: {formula: '¬should_be_performed(tax_meat)'}
       role: {kind: rebuttal, cq: null, polarity: against}
       target: {actual: {claim: '13292.115', part: conclusion}}
     why: >-
       A liberty that rules the tax out whatever the health facts: not the
       exception, which weighs one consequence against another. The argument
-      from rules (55.2) fits it, as the gold codes it, naming C007.
+      from rules (55.2) fits its own argument, as the gold codes it, naming
+      C007; since the gold's draft 5 (M8, §5 item 5) the primary is the step
+      that reaches the target, from the rule's conclusion (the state stays out
+      of meat eating) to the verdict against the tax, an other instance, with
+      the rule as a secondary one.
 
   - id: OC6-a
     rules: [OC6, OC2]

@@ -1,0 +1,422 @@
+{
+ "note": "13292.104 and 13292.208 as the gold's draft 4 coded them (WAG 28a0195): 13292.104 a better means, a cq_answer to CQ:other_means at 13292.1#2's exception, and 13292.208 at its brings_about premise. Draft 5 recoded both (recode_draft5.py), leaving the gold no better_means answer; the validator's tests of better_means (R8, R9, R11, R14, R15) plant these two back in a copy of the gold (test_validate.py, GOLD_BM).",
+ "items": [
+  {
+   "kialo_claim_id": "13292.104",
+   "literal": [
+    "Meat is not inherently problematic.",
+    "What is problematic is the animal farming industry.",
+    "So the appropriate solution is to regulate this industry rather than penalize those who wish to consume meat."
+   ],
+   "instances": [
+    {
+     "id": "13292.104#1",
+     "primary": true,
+     "scheme": {
+      "walton_id": "better_means",
+      "compendium": null,
+      "wag_id": "AS:better_means",
+      "fit": "reconstructed",
+      "confidence": 0.65,
+      "alternatives": [
+       {
+        "walton_id": "practical_reasoning2",
+        "why_not": "it argues for the other course on its own; the claim is that the other course does better than the tax, the exception it answers (D075)"
+       }
+      ]
+     },
+     "bindings": {
+      "A": "tax_meat",
+      "A2": "regulate_animal_farming_industry",
+      "G": "environmental_harm_from_meat_reduced",
+      "P": "governments"
+     },
+     "comparison": "more surely",
+     "premises": [
+      {
+       "role": "premise",
+       "formula": "goal_of_agent(governments,environmental_harm_from_meat_reduced)",
+       "en": "One of the goals of 'governments' is 'the environmental harm from meat production and consumption is reduced'.",
+       "status": "supplied",
+       "note": "the goal of the argument it answers, the discussion's environmental argument (13292.1#2; D075, D089): no claim states it, so supplied; it was cited to 13292.108, which states only the circumstances (D096, R20)"
+      },
+      {
+       "role": "premise",
+       "formula": "possible_bring_about(governments,regulate_animal_farming_industry)",
+       "en": "It is possible for 'governments' to bring about 'governments regulate the animal farming industry'.",
+       "status": "supplied",
+       "note": "a premise of the answer (D089): that governments can take the other course; the claim does not argue it"
+      },
+      {
+       "role": "premise",
+       "formula": "brings_about(regulate_animal_farming_industry,environmental_harm_from_meat_reduced)",
+       "en": "The action 'governments regulate the animal farming industry' brings about 'the environmental harm from meat production and consumption is reduced'.",
+       "status": "explicit",
+       "note": "the claim calls regulating the industry 'the appropriate solution' to the problems its Kialo parent 13292.13 names ('the problems associated with its production and consumption', meat's), the environmental harm among them: the formula's S2 is that harm, the goal of the environmental argument (13292.1#2), to which this claim's solution is projected (13292.104#2 states it of the problems in general)"
+      },
+      {
+       "role": "premise",
+       "formula": "more_effective_means(governments,regulate_animal_farming_industry,environmental_harm_from_meat_reduced,tax_meat)",
+       "en": "For 'governments', 'governments regulate the animal farming industry' would realize 'the environmental harm from meat production and consumption is reduced' more effectively than 'governments put a tax on meat': more surely, sooner or at lower cost.",
+       "status": "supplied",
+       "note": "supplied: the claim says the industry, not meat, is the problem, and that regulating it is 'the appropriate solution'; that regulation reaches the goal more surely than the tax, the comparison better_means needs, is reconstructed from that diagnosis, not stated. 'Rather than penalize those who wish to consume meat' adds a reason of fairness to consumers, which is not this comparison (D089)"
+      }
+     ],
+     "conclusion": {
+      "formula": "realize_more_effectively(governments,environmental_harm_from_meat_reduced,tax_meat)",
+      "en": "There is a way for 'governments' to realize the goal 'the environmental harm from meat production and consumption is reduced' more effectively than 'governments put a tax on meat'."
+     }
+    },
+    {
+     "id": "13292.104#2",
+     "primary": false,
+     "scheme": {
+      "walton_id": "positive_consequences",
+      "compendium": "33.1",
+      "wag_id": "AS:consequences",
+      "fit": "reconstructed",
+      "confidence": 0.6,
+      "alternatives": [
+       {
+        "walton_id": "practical_reasoning2",
+        "why_not": "the only state S2 it could name, a regulated industry, restates the action (guidelines §5 item 4)"
+       }
+      ]
+     },
+     "bindings": {
+      "A": "regulate_animal_farming_industry",
+      "G": "meat_problems_resolved"
+     },
+     "premises": [
+      {
+       "role": "premise",
+       "formula": "brings_about(regulate_animal_farming_industry,meat_problems_resolved)",
+       "en": "The action 'governments regulate the animal farming industry' brings about 'the problems associated with meat production and consumption are resolved'.",
+       "status": "explicit",
+       "note": "'the appropriate solution': regulating the industry resolves the problems 13292.13 names"
+      },
+      {
+       "role": "premise",
+       "formula": "good(meat_problems_resolved)",
+       "en": "'the problems associated with meat production and consumption are resolved' is good.",
+       "status": "supplied",
+       "note": "the claim presupposes that resolving the problems is good"
+      },
+      {
+       "role": "exception",
+       "formula": "bad_outweighs(regulate_animal_farming_industry,meat_problems_resolved)",
+       "en": "The action 'governments regulate the animal farming industry' has bad consequences that outweigh 'the problems associated with meat production and consumption are resolved'.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-10-23 the sided exception of decision D055 (walton-clean/CHANGELOG.md), naming the consequence this argument cites."
+      },
+      {
+       "role": "exception",
+       "formula": "too_slight(regulate_animal_farming_industry,meat_problems_resolved)",
+       "en": "In deciding on action 'governments regulate the animal farming industry', 'the problems associated with meat production and consumption are resolved' is too slight a consequence to count.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "gain_discounted_by_bearer(regulate_animal_farming_industry,meat_problems_resolved)",
+       "en": "In deciding on action 'governments regulate the animal farming industry', the gain 'the problems associated with meat production and consumption are resolved' counts for less because of whom it would go to.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      }
+     ],
+     "conclusion": {
+      "formula": "should_be_performed(regulate_animal_farming_industry)",
+      "en": "Action 'governments regulate the animal farming industry' should be performed."
+     }
+    },
+    {
+     "id": "13292.104#3",
+     "primary": false,
+     "scheme": {
+      "walton_id": "alternative_normative",
+      "compendium": null,
+      "wag_id": null,
+      "fit": "reconstructed",
+      "confidence": 0.45,
+      "alternatives": []
+     },
+     "bindings": {
+      "A": "regulate_animal_farming_industry",
+      "B": "tax_meat"
+     },
+     "premises": [
+      {
+       "role": "premise",
+       "formula": "can_be_required(regulate_animal_farming_industry,tax_meat)",
+       "en": "Either 'governments regulate the animal farming industry' or 'governments put a tax on meat' can be required.",
+       "status": "explicit",
+       "note": "\"rather than\""
+      },
+      {
+       "role": "premise",
+       "formula": "is_required(regulate_animal_farming_industry)",
+       "en": "'governments regulate the animal farming industry' is required.",
+       "status": "explicit",
+       "note": "\"the appropriate solution is to regulate this industry\""
+      }
+     ],
+     "conclusion": {
+      "formula": "not_required(tax_meat)",
+      "en": "'governments put a tax on meat' is not required."
+     },
+     "note": "The 'rather than' contrast: of the two measures, regulation is the one required, so the tax is not required; not_required(tax_meat) links the alternative to the thesis."
+    }
+   ],
+   "role": {
+    "kind": "cq_answer",
+    "confidence": 0.65,
+    "cq": "CQ:other_means",
+    "polarity": "against",
+    "move": "alternative_means"
+   },
+   "target": {
+    "kialo_parent": "13292.13",
+    "kialo_relation": "pro",
+    "actual": {
+     "claim": "13292.1",
+     "instance": "13292.1#2",
+     "part": "exception",
+     "formula": "realize_more_effectively(governments,environmental_harm_from_meat_reduced,tax_meat)"
+    }
+   },
+   "evidence": {
+    "status": "source",
+    "urls": [
+     "https://www.theguardian.com/commentisfree/2018/aug/25/veganism-intensively-farmed-meat-dairy-soya-maize"
+    ]
+   },
+   "challenges": [
+    {
+     "cq": null,
+     "wag_cq": null,
+     "type": "efficacy",
+     "instance": "13292.104#1",
+     "formula": "brings_about(regulate_animal_farming_industry,environmental_harm_from_meat_reduced)",
+     "note": "attacked by 13292.208 (non-cultured meat production is inherently problematic: regulation changes the harm only in degree); can regulation remove harms that scale with consumption?"
+    },
+    {
+     "cq": null,
+     "wag_cq": null,
+     "type": "better means",
+     "instance": "13292.104#1",
+     "formula": "more_effective_means(governments,regulate_animal_farming_industry,environmental_harm_from_meat_reduced,tax_meat)",
+     "note": "the comparison: more surely"
+    },
+    {
+     "cq": "33.1 CQ1",
+     "wag_cq": "CQ:likelihood",
+     "type": "likelihood",
+     "instance": "13292.104#2",
+     "formula": "brings_about(regulate_animal_farming_industry,meat_problems_resolved)",
+     "note": "can regulation remove harms that scale with consumption?"
+    },
+    {
+     "cq": "33.1 CQ3",
+     "wag_cq": "CQ:bad_outweighs",
+     "type": "opposite consequences",
+     "instance": "13292.104#2",
+     "formula": "bad_outweighs(regulate_animal_farming_industry,meat_problems_resolved)",
+     "note": "no claim of the batch argues that the other course's bad consequences outweigh its goal (D070); a plain side effect would be a rebuttal at the conclusion"
+    },
+    {
+     "cq": null,
+     "wag_cq": null,
+     "type": "efficacy",
+     "instance": "13292.104#1",
+     "formula": "possible_bring_about(governments,regulate_animal_farming_industry)",
+     "note": "that governments can regulate the industry, a premise of the better means (D089); 22.1 CQ4 asked it of the practical reasoning this claim's second instance was until draft 3"
+    }
+   ],
+   "notes": {
+    "text": "Proposes another action, regulating the animal farming industry, for the goal the thesis's environmental argument pursues: the problem is the industry, not meat, so act on the industry 'rather than penalize those who wish to consume meat'. Read as a better means, it answers the exception of the discussion's environmental argument (13292.1#2; D096) realize_more_effectively(governments,environmental_harm_from_meat_reduced,tax_meat) (OC6; D075, D089): its primary instance is better_means, a cq_answer to the game's CQ:other_means (22.1 CQ2), with role.move alternative_means, against; re-parented from 13292.13. The comparison better_means needs, that regulation reaches the goal more surely than the tax, is supplied: the claim diagnoses the source of the problem and calls regulating it the appropriate solution, from which the comparison is reconstructed, not stated; 'rather than penalize those who wish to consume meat' adds a reason of fairness to consumers, which is not that comparison (D089). The argument for the other course is a secondary instance: positive consequences of regulating the industry, a proposal with a purpose (guidelines §5 item 4: the only state S2 practical reasoning could name, a regulated industry, restates the action), its link explicit ('the appropriate solution'), its evaluation supplied; 'rather than' ties it to the thesis in a third (an argument from alternatives). Its own goal is the broader 'problems' of 13292.13, not only environmental harm. It also supports 13292.13 by implying that taxing consumers misses the source of the problems; 13292.208 replies that meat production is itself the problem.",
+    "candidate_pattern": null
+   },
+   "adjudication": {
+    "changed_fields": [
+     "role",
+     "instances.scheme.fit",
+     "instances (secondary)"
+    ],
+    "reason": "role: both alternative_means against 13292.108's exception; R2 makes it cq_answer CQ:other_means (label kept in role.move). fit: B (explicit): the circumstances, the analytic transition and 'the appropriate solution' are all in the text; A had supplied the trivial transition. Secondary instance: A's argument from alternatives (13.2) is kept because 'rather than' is explicit and ties the proposal to the thesis; B did not code it.",
+    "recoded": [
+     {
+      "date": "2026-11-24",
+      "by": "proposal D004-D075, version 3 (recode_c2.py)",
+      "fields": [
+       "instances.bindings",
+       "instances.premises",
+       "challenges"
+      ],
+      "what": "practical_reasoning2 binds P to governments, with goal_of_agent(P,G), possible_bring_about(P,A), possible_goal(G), the exceptions scoped to the agent and bad_outweighs(A,G) (D004, D005, D070, D088, D089, D091)"
+     },
+     {
+      "date": "2026-11-24",
+      "by": "proposal D004-D075, version 3 (recode_c2.py)",
+      "fields": [
+       "instances",
+       "target.actual.formula",
+       "challenges",
+       "notes"
+      ],
+      "what": "a primary better_means instance at the exception it answers, realize_more_effectively(P,G,tax_meat), with its comparison (D075, D089); the argument for the other course is secondary"
+     },
+     {
+      "date": "2026-11-27",
+      "by": "step C5.2's switch (docs/c5-game.md; recode_c52.py)",
+      "fields": [
+       "challenges",
+       "instances"
+      ],
+      "what": "the challenge at the bad_outweighs of 13292.104#2 names CQ:bad_outweighs, the game's question there (R2); the game plays better_means as AS:better_means: 13292.104#1 names it (R16)"
+     },
+     {
+      "date": "2026-11-27",
+      "by": "developer (D086 draft 1)",
+      "fields": [
+       "challenges",
+       "notes"
+      ],
+      "what": "Drafted: the reference's coding kept: a better means at 13292.108's exception (OC6; D075, D089): the developer's reading matched; notes rewritten; challenge notes rewritten as current (the one at 13292.104#2's circumstances says where format 1 moved 13292.208, which round 2 takes up)."
+     },
+     {
+      "date": "2026-11-27",
+      "by": "developer (D086 draft 2)",
+      "fields": [
+       "instances.premises",
+       "instances.scheme.fit",
+       "notes"
+      ],
+      "what": "D086 exchange 1, the reviewer's objections accepted: 13292.104#2's fit is reconstructed, since its goal premise is supplied (guidelines §5 item 6; R18 checks it since this draft); #1's comparison more_effective_means(...) is supplied, not explicit, its note saying how it is reconstructed from the claim's diagnosis and that the fairness reason is not it; #1's link brings_about(regulate_animal_farming_industry,...) is explicit, the claim's own 'the appropriate solution' projected to 13292.108's goal (13292.13, which it first cited, names the problems but does not say that regulating solves them: the independent check of draft 2, W7). #2's S2, close to the action restated (§5 item 4), is noted as a question for the guidelines. Better_means kept (the reviewer: a defensible choice, which the record now exposes). Notes rewritten."
+     },
+     {
+      "date": "2026-11-27",
+      "by": "decision D096 (docs/annotation-records.md §13; recode_d096.py)",
+      "fields": [
+       "instances.premises",
+       "notes",
+       "target"
+      ],
+      "what": "its target is the discussion's argument 13292.1#2 (D096), at the same exception; its goal premise is supplied: 13292.108 does not state the goal, and the discussion's argument is not a claim to cite (R20)"
+     },
+     {
+      "date": "2026-11-28",
+      "by": "round 1's draft 3, part 4: exchange 2's objections, and D102 (recode_d086_r1_d3.py)",
+      "fields": [
+       "challenges",
+       "instances",
+       "notes"
+      ],
+      "what": "13292.104#2 is positive_consequences (§5 item 4: its S2 restated the action), where it was practical reasoning; its challenge records follow (the feasibility record at the better means, the circumstances' dropped); exchange 2's objection, accepted"
+     },
+     {
+      "date": "2026-11-28",
+      "by": "the independent reviews of 28 November (D098 and R21; the D096 fixes and draft 3, part 4) (recode_reviews_1128.py)",
+      "fields": [
+       "challenges"
+      ],
+      "what": "its likelihood record's note no longer says no CQ is printed (it names 33.1 CQ1); its record at possible_bring_about is typed efficacy, as the gold's others on that premise"
+     }
+    ]
+   }
+  },
+  {
+   "kialo_claim_id": "13292.208",
+   "literal": [
+    "Non-cultured meat production is inherently problematic at the current size of the human population.",
+    "Even leaving animal welfare aside, the production method changes only the magnitude of the problem, slightly to moderately."
+   ],
+   "instances": [
+    {
+     "id": "13292.208#1",
+     "primary": true,
+     "scheme": {
+      "walton_id": "none",
+      "compendium": null,
+      "wag_id": null,
+      "fit": "none",
+      "confidence": 0.6,
+      "alternatives": [
+       {
+        "walton_id": "other",
+        "why_not": "the second sentence generalises over production methods, but it is asserted, not argued from cases"
+       }
+      ],
+      "description": "A counter-assertion, with a link, denying the first premise of the parent; the second sentence explains it."
+     },
+     "bindings": {},
+     "premises": [],
+     "conclusion": {
+      "formula": "noncultured_meat_inherently_problematic",
+      "en": "Non-cultured meat production is inherently problematic at the current human population size, whatever the production method."
+     }
+    }
+   ],
+   "role": {
+    "kind": "premise_attack",
+    "confidence": 0.7,
+    "cq": null,
+    "polarity": "against"
+   },
+   "target": {
+    "kialo_parent": "13292.104",
+    "kialo_relation": "con",
+    "actual": {
+     "claim": "13292.104",
+     "instance": "13292.104#1",
+     "part": "premise",
+     "formula": "brings_about(regulate_animal_farming_industry,environmental_harm_from_meat_reduced)"
+    }
+   },
+   "evidence": {
+    "status": "source",
+    "urls": [
+     "https://en.wikipedia.org/wiki/Environmental_impacts_of_animal_agriculture"
+    ]
+   },
+   "challenges": [
+    {
+     "cq": null,
+     "wag_cq": null,
+     "type": "evidence",
+     "instance": "13292.208#1",
+     "formula": "noncultured_meat_inherently_problematic",
+     "note": "the link is a general article on the environmental impacts of animal agriculture"
+    },
+    {
+     "cq": null,
+     "wag_cq": null,
+     "type": "circumstances",
+     "instance": "13292.208#1",
+     "formula": null,
+     "note": "'with the contemporary human population size' concedes that the problem is one of scale"
+    }
+   ],
+   "notes": {
+    "text": "Directly contradicts 13292.104's 'meat is not inherently problematic', the circumstances premise of 104's alternative-means argument (no critical question there, so premise_attack, R2). The qualifier (the method changes only the magnitude) also implies that regulating the industry would not remove the problem, an attack on 104's would_be_realized. 'Non-cultured' exempts cultured meat. Since 2026-11-24 13292.104's primary instance is better_means (D075): the claim disputes that regulating the industry would reduce the harm, the premise brings_about(A2,G) of that instance, as its note above already read it.",
+    "candidate_pattern": null
+   },
+   "adjudication": {
+    "changed_fields": [
+     "re_parented"
+    ],
+    "reason": "re_parented: false (R1; both had true): the target is the Kialo parent's own premise. Scheme, role and target agreed; the conclusion is the claim's own proposition (B), since it asserts more than the bare negation of 104's premise (A).",
+    "recoded": [
+     {
+      "date": "2026-11-24",
+      "by": "proposal D004-D075, version 3 (recode_c2.py)",
+      "fields": [
+       "target",
+       "notes"
+      ],
+      "what": "13292.104's primary instance is better_means: the target is its premise that regulating the industry brings about the goal"
+     }
+    ]
+   }
+  }
+ ]
+}

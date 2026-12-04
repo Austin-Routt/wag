@@ -96,6 +96,41 @@ func asAnnotator(s map[string]Annotation, claim string) {
 }
 
 // clone is a deep copy of a set of annotations (by JSON, as they are read).
+// betterMeansDraft4 is 13292.104 and 13292.208 as the gold's draft 4 coded them: 13292.104 a better means, a
+// cq_answer at 13292.1#2's exception, and 13292.208 at its brings_about premise. Draft 5 recoded 13292.104 as a
+// proposal of another course, which left the gold no better_means answer, so the tests of better_means plant these
+// back (docs/kialo-batch2/testdata/better-means-draft4.json; test_validate.py's GOLD_BM). Each call reads them anew.
+func betterMeansDraft4() map[string]map[string]any {
+	raw, err := os.ReadFile("../../../docs/kialo-batch2/testdata/better-means-draft4.json")
+	if err != nil {
+		panic(err)
+	}
+	var doc struct {
+		Items []map[string]any `json:"items"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		panic(err)
+	}
+	out := map[string]map[string]any{}
+	for _, it := range doc.Items {
+		out[it["kialo_claim_id"].(string)] = it
+	}
+	return out
+}
+
+// plantBetterMeans puts draft 4's 13292.104 and 13292.208 in a set of records, each in place of the record there.
+func plantBetterMeans[M ~map[string]any](set map[string]M) {
+	for claim, it := range betterMeansDraft4() {
+		dst := set[claim]
+		for k := range dst {
+			delete(dst, k)
+		}
+		for k, v := range it {
+			dst[k] = v
+		}
+	}
+}
+
 func clone(t *testing.T, set map[string]Annotation) map[string]Annotation {
 	t.Helper()
 	b, err := json.Marshal(set)
@@ -294,12 +329,15 @@ func TestFormat2Refusals(t *testing.T) {
 			renameInRecord(s["13292.45"], 0, "governments", "meat_tax_proponents")
 			return nil
 		}, "R14 13292.45#1 binds the agent P to meat_tax_proponents, which is not an actor of the case"},
-		// 13292.104#1 is the better means whose A2 these rename (13292.123's until the gold's draft 4).
+		// 13292.104#1 is the better means whose A2 these rename: draft 4's, planted back (draft 5 recoded
+		// 13292.104 as a proposal of another course; 13292.123's better means until draft 4).
 		{"an action the case lacks", "13292.104", func(s map[string]Annotation) *Dataset {
+			plantBetterMeans(s)
 			renameInRecord(s["13292.104"], 0, "regulate_animal_farming_industry", "switch_to_other_protein")
 			return nil
 		}, "R14 13292.104#1 binds the action A2 to switch_to_other_protein, which is not an action of the case"},
 		{"another actor's action", "13292.104", func(s map[string]Annotation) *Dataset {
+			plantBetterMeans(s)
 			renameInRecord(s["13292.104"], 0, "regulate_animal_farming_industry", "switch_to_other_protein")
 			return withCase(func(cs *Case) {
 				cs.actors["people"] = true
@@ -470,8 +508,13 @@ func TestAgreementFieldsAcrossFormats(t *testing.T) {
 	// 13292.118#1's conclusion (scheme, role, cq, target_part, target_formula, bindings, instances);
 	// 13292.190 and 13292.45 positive_consequences (scheme, bindings, instances); M8 for 13292.14, .192
 	// and .233, a primary other that reaches the target (scheme, bindings, instances).
-	want := map[string]float64{"scheme": 0.8, "instances": 0.6, "target_formula": 0.796, "role": 0.918,
-		"target_part": 0.878, "cq": 0.837, "target_instance": 0.673, "target_instance_v2": 0.673, "bindings": 0.8, "target_claim": 0.86, "re_parented": 0.96}
+	// Draft 5 (2026-12-04, recode_draft5.py, on the audits of the second vote): 13292.104 a proposal of
+	// another course at 13292.1#2's conclusion (scheme, role, cq, target_part, target_formula, bindings,
+	// instances); 13292.208 a cq_answer at 13292.104#2's link (role, cq, target_formula); 13292.190 against
+	// (polarity); M8 for 13292.29, a primary other (scheme, fit, bindings, instances); 13292.3's X (bindings).
+	want := map[string]float64{"scheme": 0.76, "fit": 0.98, "polarity": 0.98, "instances": 0.56, "target_formula": 0.755,
+		"role": 0.878, "target_part": 0.857, "cq": 0.796, "target_instance": 0.673, "target_instance_v2": 0.673,
+		"bindings": 0.74, "target_claim": 0.86, "re_parented": 0.96}
 	unsettled := map[string]bool{"role": true, "cq": true, "target_part": true, "target_instance": true, "target_instance_v2": true, "target_formula": true}
 	for _, f := range Fields {
 		fa := p.Fields[f]

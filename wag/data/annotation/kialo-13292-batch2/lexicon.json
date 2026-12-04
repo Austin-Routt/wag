@@ -104,5 +104,7 @@
  "meat_tax_proponents": "the proponents of a meat tax",
  "meat_tax_case": "the case of a tax on meat",
  "tobacco_tax_reduced_tobacco_consumption": "a tax on tobacco significantly reduced tobacco consumption",
- "barriers_to_cheaper_meat_imports": "the barriers to cheaper meat imports (higher import standards, quotas, tariffs)"
+ "barriers_to_cheaper_meat_imports": "the barriers to cheaper meat imports (higher import standards, quotas, tariffs)",
+ "cropland_clearing_offsets_spared_pasture": "the forest cleared for the added crops matches or exceeds the forest that less demand for meat spares",
+ "tax_meat_involves_state_in_meat_eating": "a tax on meat is the state's involvement in individuals' meat eating"
 }

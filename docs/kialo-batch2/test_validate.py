@@ -47,6 +47,14 @@ NASCQ_OF_FORMAT1 = {'schemes.json': '8616f56cde01fbb4372adb745410f7766cfda756889
                     'edges.json': '6f367c9e1efbc3ed16da385f206e4867af5ae4b4e51d1cd5de5c2f23a1c416c8'}
 
 
+with open(os.path.join(DOC, 'testdata', 'better-means-draft4.json'), encoding='utf-8') as fh:
+    _BM = {i['kialo_claim_id']: i for i in json.load(fh)['items']}
+# The gold with 13292.104 and 13292.208 as draft 4 coded them: draft 5 recoded 13292.104 as a proposal of another
+# course, which left the gold no better_means answer, so the tests of better_means (R8, R9, R11, R14, R15) plant
+# draft 4's back (testdata/better-means-draft4.json).
+GOLD_BM = copy.deepcopy(GOLD)
+GOLD_BM['items'] = [copy.deepcopy(_BM.get(i['kialo_claim_id'], i)) for i in GOLD_BM['items']]
+
 with open(os.path.join(DOC, 'lexicon.json'), encoding='utf-8') as fh:
     LEX = json.load(fh)
 with open(os.path.join(REPO, 'docs', 'scheme-registry', 'walton-clean', 'walton.yml'), encoding='utf-8') as fh:
@@ -133,8 +141,8 @@ def inst(g, iid):
 
 
 def follow(g, old, new, cid='13292.208'):
-    """The claim that targets 13292.104#1's premise follows a rename in that instance (13292.123, which these tests
-    used until the gold's draft 4, had no claim targeting it)."""
+    """The claim that targets 13292.104#1's premise follows a rename in that instance (in GOLD_BM: draft 4's
+    13292.104 and 13292.208; 13292.123, which these tests used until draft 4, had no claim targeting it)."""
     t = item(g, cid)['target']['actual']
     t['formula'] = re.sub(r'\b' + re.escape(old) + r'\b', new, t['formula'])
 
@@ -175,7 +183,8 @@ def renumber(g, old, new):
 
 def as_annotator(g, name='model-x'):
     """The gold as an annotator's record: no adjudication, no accepted
-    readings (a gold's field, D115), and each claim's primary instance first, as <claim>#1, as an annotator numbers it (R12); a
+    readings (a gold's field, D115), no retired ids (the gold's history: draft 5 retired 13292.104#1, and an
+    annotator's first pass numbers its own primary #1), and each claim's primary instance first, as <claim>#1, as an annotator numbers it (R12); a
     gold keeps the ids its history gave them (a recoded claim's bridge is #2
     or #4), so the primary and #1 swap ids, and every record that names them
     follows."""
@@ -183,6 +192,7 @@ def as_annotator(g, name='model-x'):
     for it in g['items']:
         it.pop('adjudication', None)
         it['target'].pop('accepted', None)  # a gold's field (D115)
+        it.pop('retired', None)  # the gold's history, not an annotator's
         first = it['kialo_claim_id'] + '#1'
         pid = next(x['id'] for x in it['instances'] if x['primary'])
         if pid != first:
@@ -358,9 +368,13 @@ class Rules(unittest.TestCase):
         self.passes(g)
 
     def test_d115_an_annotators_record_has_no_accepted_reading(self):
-        g = copy.deepcopy(GOLD)
-        g['annotator'] = 'model-x'
-        self.fails(g, '13292.141', ['R16'], "is a gold's field")
+        # Two claims have one since draft 5 (13292.141 and 13292.127): each fails alone.
+        for cid, other in (('13292.141', '13292.127'), ('13292.127', '13292.141')):
+            with self.subTest(claim=cid):
+                g = copy.deepcopy(GOLD)
+                g['annotator'] = 'model-x'
+                item(g, other)['target'].pop('accepted')
+                self.fails(g, cid, ['R16'], "is a gold's field")
 
     def test_d115_an_accepted_reading_is_not_the_target_itself(self):
         g = copy.deepcopy(GOLD)
@@ -546,8 +560,8 @@ class Rules(unittest.TestCase):
 
     # R8: a claim at an exception concludes it.
     def test_r8_an_argument_for_another_course(self):
-        g = copy.deepcopy(GOLD)
-        it = item(g, '13292.104')                 # a better means at an exception (13292.123's until draft 4)
+        g = copy.deepcopy(GOLD_BM)
+        it = item(g, '13292.104')                 # a better means at an exception (draft 4's; GOLD_BM)
         for x in it['instances']:
             x['primary'] = x['scheme']['walton_id'] == 'positive_consequences'
         self.fails(g, '13292.104', ['R8'], 'concludes should_be_performed(regulate_animal_farming_industry)')
@@ -590,7 +604,7 @@ class Rules(unittest.TestCase):
     # R9: a better means is another action, records its comparison and, as
     # the answer, has the answered argument's goal premise.
     def test_r9_the_same_action(self):
-        g = copy.deepcopy(GOLD)
+        g = copy.deepcopy(GOLD_BM)
         it = item(g, '13292.104')
         ins = primary(it)
         follow(g, ins['bindings']['A2'], ins['bindings']['A'])
@@ -601,7 +615,7 @@ class Rules(unittest.TestCase):
         # Two names for one action do not make another course (D063, D091).
         case = copy.deepcopy(CASE)
         next(a for a in case['actions'] if a['id'] == 'tax_meat')['aliases'] = ['tax_damaging_activity']
-        g = copy.deepcopy(GOLD)
+        g = copy.deepcopy(GOLD_BM)
         it = item(g, '13292.104')
         ins = primary(it)
         follow(g, ins['bindings']['A2'], 'tax_damaging_activity')
@@ -611,7 +625,7 @@ class Rules(unittest.TestCase):
     def test_r9_no_comparison(self):
         for value in (None, 'better', 'more_surely'):
             with self.subTest(value=value):
-                g = copy.deepcopy(GOLD)
+                g = copy.deepcopy(GOLD_BM)
                 ins = primary(item(g, '13292.104'))
                 if value is None:
                     del ins['comparison']
@@ -622,7 +636,7 @@ class Rules(unittest.TestCase):
     def test_r9_each_comparison(self):
         for value in ('more surely', 'sooner', 'at lower cost'):
             with self.subTest(value=value):
-                g = copy.deepcopy(GOLD)
+                g = copy.deepcopy(GOLD_BM)
                 primary(item(g, '13292.104'))['comparison'] = value
                 self.passes(g)
 
@@ -631,7 +645,7 @@ class Rules(unittest.TestCase):
         # too), and whatever the role.
         for kind, cq in (('cq_answer', '22.1 CQ2'), ('rebuttal', None)):
             with self.subTest(kind=kind):
-                g = copy.deepcopy(GOLD)
+                g = copy.deepcopy(GOLD_BM)
                 it = item(g, '13292.104')
                 it['target']['actual'] = conclusion_target(g, '13292.1', '13292.1#2')
                 it['role'].update(kind=kind, cq=cq)
@@ -642,7 +656,7 @@ class Rules(unittest.TestCase):
 
     def test_r9_a_secondary_better_means(self):
         # Only the answer itself must share the answered argument's goal.
-        g = copy.deepcopy(GOLD)
+        g = copy.deepcopy(GOLD_BM)
         it = item(g, '13292.104')
         dup = copy.deepcopy(primary(it))
         dup['primary'], dup['id'] = False, next_id(it)
@@ -653,30 +667,30 @@ class Rules(unittest.TestCase):
     def test_r9_the_continuing_bridge_states_its_goal_in_ought_to_continue(self):
         # A better means for the bridge's goal, at its borrowed exception
         # (D093(f)): ought_to_continue(P,G) is its goal premise.
-        g = plant_bridge(copy.deepcopy(GOLD), 'environmental_harm_from_meat_reduced')
+        g = plant_bridge(copy.deepcopy(GOLD_BM), 'environmental_harm_from_meat_reduced')
         self.passes(g)
 
     def test_r9_the_continuing_bridge_another_goal(self):
-        g = plant_bridge(copy.deepcopy(GOLD), 'meat_problems_resolved')
+        g = plant_bridge(copy.deepcopy(GOLD_BM), 'meat_problems_resolved')
         self.fails(g, '13292.104', ['R8', 'R9'], "is not the answered argument's ['goal_of_agent(governments,meat_problems_resolved)']")
 
     def test_r9_two_person_practical_states_its_goal_in_tells_intend(self):
         # A better means for two-person practical reasoning's goal (23/CQ2):
         # tells_intend(A,X,B) is its goal premise, goal_of_agent(A,X) (D093(b)).
-        g = plant_two_person(copy.deepcopy(GOLD), 'environmental_harm_from_meat_reduced')
+        g = plant_two_person(copy.deepcopy(GOLD_BM), 'environmental_harm_from_meat_reduced')
         self.passes(g)
 
     def test_r9_two_person_practical_another_goal(self):
         # The same answer to an argument whose agent intends another goal: R8
         # (the answer concludes another exception) and R9 (another goal).
-        g = plant_two_person(copy.deepcopy(GOLD), 'meat_problems_resolved')
+        g = plant_two_person(copy.deepcopy(GOLD_BM), 'meat_problems_resolved')
         self.fails(g, '13292.104', ['R8', 'R9'], "is not the answered argument's ['goal_of_agent(governments,meat_problems_resolved)']")
 
     # R11: an answer scheme's primary instance is at an exception.
     def test_r11_an_answer_scheme_away_from_the_exception(self):
         for cid in ('13292.127', '13292.43', '13292.104'):
             with self.subTest(claim=cid):
-                g = copy.deepcopy(GOLD)
+                g = copy.deepcopy(GOLD_BM)
                 it = item(g, cid)
                 a = it['target']['actual']
                 it['target']['actual'] = conclusion_target(g, a['claim'], a['instance'])
@@ -702,7 +716,7 @@ class Rules(unittest.TestCase):
         # parent's scheme as a fragment (§2, §3), at that premise: no R9 or
         # R11 for it. The same instance elsewhere, or not a fragment, is.
         def plant(fit, part):
-            g = copy.deepcopy(GOLD)
+            g = copy.deepcopy(GOLD_BM)
             parent = primary(item(g, '13292.104'))
             it = item(g, '13292.208')
             frag = copy.deepcopy(parent)
@@ -918,14 +932,16 @@ class Rules(unittest.TestCase):
         self.passes(g)
 
     def test_r12_a_retired_number_is_not_used_again(self):
+        # Draft 5 retired 13292.104#1 (its better means): the number is not given again.
         g = copy.deepcopy(GOLD)
         it = item(g, '13292.104')
-        it['retired'] = ['13292.104#4']
+        self.assertEqual(it['retired'], ['13292.104#1'])
         self.passes(g)
-        dup = copy.deepcopy(it['instances'][2])
-        dup['id'] = '13292.104#4'
+        dup = copy.deepcopy(it['instances'][-1])
+        dup['id'] = '13292.104#1'
+        dup['primary'] = False
         it['instances'].append(dup)
-        self.fails(g, '13292.104', ['R12'], 'the instance 13292.104#4 has a retired id')
+        self.fails(g, '13292.104', ['R12'], 'the instance 13292.104#1 has a retired id')
 
     # R13: exact targets.
     def test_r13_an_instance_that_is_not_there(self):
@@ -1066,7 +1082,7 @@ class Rules(unittest.TestCase):
         self.fails(g, cid, ['R14'], 'binds the agent P to meat_tax_proponents, which is not an actor of the case')
 
     def test_r14_an_action_the_case_does_not_have(self):
-        g = copy.deepcopy(GOLD)
+        g = copy.deepcopy(GOLD_BM)
         it = item(g, '13292.104')
         ins = primary(it)
         follow(g, ins['bindings']['A2'], 'switch_to_other_protein')
@@ -1079,7 +1095,7 @@ class Rules(unittest.TestCase):
         case = copy.deepcopy(CASE)
         case['actors'].append({'id': 'meat_tax_proponents', 'text': 'the proponents'})
         case['actions'].append({'id': 'switch_to_other_protein', 'actor': 'meat_tax_proponents', 'aliases': []})
-        g = copy.deepcopy(GOLD)
+        g = copy.deepcopy(GOLD_BM)
         it = item(g, '13292.104')
         ins = primary(it)
         follow(g, ins['bindings']['A2'], 'switch_to_other_protein')
@@ -1184,7 +1200,7 @@ class Rules(unittest.TestCase):
         # does not answer this one's argument.
         case = copy.deepcopy(CASE)
         case['contexts'].append({'id': 'denmark_2005', 'text': 'Denmark in 2005'})
-        g = copy.deepcopy(GOLD)
+        g = copy.deepcopy(GOLD_BM)
         primary(item(g, '13292.104'))['context'] = 'denmark_2005'
         code, errors, out = run(g, case)
         # 13292.208, which replies to 13292.104's answer, is now in another
@@ -1567,7 +1583,7 @@ class Discussion(unittest.TestCase):
         self.fails(g, '13292.7', ['R20'], 'no item')
 
     def test_rc9_not_citable_through_its_claim(self):
-        g = copy.deepcopy(GOLD)
+        g = copy.deepcopy(GOLD_BM)
         ins = plant_discussion(g)
         goal = next(pm['formula'] for pm in ins['premises'] if pm['formula'].startswith('goal_of_agent('))
         citer = next(pm for x in item(g, '13292.104')['instances'] for pm in x['premises'] if pm['formula'] == goal)

@@ -292,18 +292,23 @@ func aimedDefects() []plantedDefect {
 	add := func(name string, f func(items map[string]map[string]any) bool) {
 		out = append(out, plantedDefect{name, f})
 	}
-	for _, bm := range [][2]string{{"13292.104", "13292.104#1"}} { // 13292.123's better means until the gold's draft 4
+	// 13292.104#1, draft 4's better means (13292.123's until draft 4), planted back: draft 5 recoded 13292.104 as a
+	// proposal of another course, which left the gold no better_means answer (betterMeansDraft4).
+	addBM := func(name string, f func(items map[string]map[string]any) bool) {
+		add(name, func(items map[string]map[string]any) bool { plantBetterMeans(items); return f(items) })
+	}
+	for _, bm := range [][2]string{{"13292.104", "13292.104#1"}} {
 		claim, id := bm[0], bm[1]
-		add("R9 "+id+" compares an action with itself", func(items map[string]map[string]any) bool {
+		addBM("R9 "+id+" compares an action with itself", func(items map[string]map[string]any) bool {
 			b := in(items, claim, id)["bindings"].(map[string]any)
 			renameIn(in(items, claim, id), b["A2"].(string), b["A"].(string))
 			return true
 		})
-		add("R9 "+id+" records no comparison", func(items map[string]map[string]any) bool {
+		addBM("R9 "+id+" records no comparison", func(items map[string]map[string]any) bool {
 			delete(in(items, claim, id), "comparison")
 			return true
 		})
-		add("R9 "+id+" has another goal", func(items map[string]map[string]any) bool {
+		addBM("R9 "+id+" has another goal", func(items map[string]map[string]any) bool {
 			b := in(items, claim, id)["bindings"].(map[string]any)
 			g, ok := b["G"].(string)
 			if ok {
@@ -311,7 +316,7 @@ func aimedDefects() []plantedDefect {
 			}
 			return ok
 		})
-		add("R11 "+claim+" at the conclusion", func(items map[string]map[string]any) bool {
+		addBM("R11 "+claim+" at the conclusion", func(items map[string]map[string]any) bool {
 			items[claim]["target"].(map[string]any)["actual"].(map[string]any)["part"] = "conclusion"
 			return true
 		})
@@ -433,7 +438,7 @@ func aimedDefects() []plantedDefect {
 		}
 		return hit
 	})
-	add("R20: a premise cites the thesis for a formula only the discussion's instance has", func(items map[string]map[string]any) bool {
+	addBM("R20: a premise cites the thesis for a formula only the discussion's instance has", func(items map[string]map[string]any) bool {
 		for _, y := range in(items, "13292.104", "13292.104#1")["premises"].([]any) {
 			if pm := y.(map[string]any); pm["formula"] == "goal_of_agent(governments,environmental_harm_from_meat_reduced)" {
 				pm["status"], pm["cite"] = "inferred", "13292.1"

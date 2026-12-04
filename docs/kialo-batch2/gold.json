@@ -4,7 +4,7 @@
  "case": "kialo-13292",
  "inputs": {
   "items.json": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
-  "lexicon.json": "6fb4f03112e9553b9bf60b169fd98e30b178ad2b7008956435611da455c6ee7c",
+  "lexicon.json": "11c2c91f9ffff4200005e6820107c66b1621b519ef2e70de7283bdcc22242036",
   "case.json": "bfbc34fdf352e75366ed3650f9169fec3b726edd0e061f2e31c4ffb205e552e0",
   "walton.yml": "5091471d14650725115b1e8d64366d009443d114c32ce4e1455ee89c63a2e5cd",
   "id-migrations.json": "a0c5bb7afa7cace779ed58fdcccc5a3e416987627f73bc270d40aa0ce3314995",
@@ -99,6 +99,11 @@
    "date": "2026-12-04",
    "by": "draft 4 (decision M8; GOLD-REVIEW.md; the reviews of the first vote, D137; recode_draft4.py)",
    "what": "Draft 4. 13292.121: rebuttal, move side_effect. 13292.123: a proposal of another course (positive_consequences, action_amendment at 13292.118#1's conclusion). 13292.190: positive_consequences. 13292.45: coded for the amended action. M8 for 13292.14, 13292.192 and 13292.233: a primary that reaches the target. Left to the review loop: 13292.29 and 13292.141 (agreed), 13292.46 and 13292.174 (frozen)."
+  },
+  {
+   "date": "2026-12-04",
+   "by": "draft 5 (the five audits of the second vote, D137; recode_draft5.py)",
+   "what": "Draft 5, on the five audits of the second vote (D137; the owner decides each field it left to a person, pending in d086-rounds.json). 13292.104: a proposal of another course (13292.104#2 primary, #1 retired, action_amendment at 13292.1#2's conclusion). 13292.208: a cq_answer to CQ:likelihood at 13292.104#2's link. 13292.190: polarity against. 13292.127: an accepted reading at 13292.115#1 (D115). M8 for 13292.29 (a rebuttal). 13292.3: X rebound so its primary concludes its target. 13292.192: the offset premise listed. 13292.233: its conclusion in words. The lexicon gains cropland_clearing_offsets_spared_pasture and tax_meat_involves_state_in_meat_eating."
   }
  ],
  "items": [
@@ -2406,7 +2411,17 @@
      "instance": "13292.1#2",
      "part": "exception",
      "formula": "bad_outweighs(tax_meat,environmental_harm_from_meat_reduced)"
-    }
+    },
+    "accepted": [
+     {
+      "claim": "13292.115",
+      "instance": "13292.115#1",
+      "part": "exception",
+      "formula": "bad_outweighs(tax_meat,reduced_unhealthy_meat_consumption)",
+      "cq": "CQ:bad_outweighs",
+      "why": "the claim ranks starvation above 'any consequence of high meat consumption', so it weighs against every consequence argument of that class (OC7), and the health argument for the tax is one of them; the gold records one target, the earliest of the class, as OC7 says it must until its format takes more (D115)"
+     }
+    ]
    },
    "evidence": {
     "status": "assertion",
@@ -2454,7 +2469,7 @@
     }
    ],
    "notes": {
-    "text": "The claim ranks two consequences: starvation from reduced access to meat is a more severe threat than any consequence of high meat consumption, the harms the pros cite. A ranking argues the exception of the argument it weighs against (OC3, OC4). It names a class, so it is coded against one argument of the class (OC7): its Kialo parent, 13292.7, argues against the tax and is not in it, so the earliest argument of the class on the board, the environmental argument for the tax (the discussion's, 13292.1#2; D096), at its exception bad_outweighs(tax_meat,environmental_harm_from_meat_reduced) (D070, D091); re-parented from 13292.7. That one argument stands for the class: the claim ranks starvation above any consequence of high meat consumption, more than this coding states. The weighing is primary because the words state the comparison (OC8): an instance of bad_outweighs_good, C003's answer scheme, a cq_answer to the game's CQ:bad_outweighs (22.1 CQ5), against. The starvation consequence is a secondary negative-consequences instance (13292.127#2). The link from the tax to starvation is presupposed, not stated, and supplied in both instances: 13292.7 grounds only its first step, the tax making food dearer ('would make food more expensive'), not the step from dearer food to starvation; the claim presupposes the link without a 'could', so the categorical scheme (the mood rule, D008). That starvation is bad is the claim's own evaluation ('a more severe threat'), explicit in both. Its children engage the starvation consequence: 13292.202 amends the action, at the conclusion of the starvation argument 13292.127#2 (OC6), and 13292.204 denies the link the weighing relies on (OC10).",
+    "text": "The claim ranks two consequences: starvation from reduced access to meat is a more severe threat than any consequence of high meat consumption, the harms the pros cite. A ranking argues the exception of the argument it weighs against (OC3, OC4). It names a class, so it is coded against one argument of the class (OC7): its Kialo parent, 13292.7, argues against the tax and is not in it, so the earliest argument of the class on the board, the environmental argument for the tax (the discussion's, 13292.1#2; D096), at its exception bad_outweighs(tax_meat,environmental_harm_from_meat_reduced) (D070, D091); re-parented from 13292.7. That one argument stands for the class: the claim ranks starvation above any consequence of high meat consumption, more than this coding states. The weighing is primary because the words state the comparison (OC8): an instance of bad_outweighs_good, C003's answer scheme, a cq_answer to the game's CQ:bad_outweighs (22.1 CQ5), against. The starvation consequence is a secondary negative-consequences instance (13292.127#2). The link from the tax to starvation is presupposed, not stated, and supplied in both instances: 13292.7 grounds only its first step, the tax making food dearer ('would make food more expensive'), not the step from dearer food to starvation; the claim presupposes the link without a 'could', so the categorical scheme (the mood rule, D008). That starvation is bad is the claim's own evaluation ('a more severe threat'), explicit in both. Its children engage the starvation consequence: 13292.202 amends the action, at the conclusion of the starvation argument 13292.127#2 (OC6), and 13292.204 denies the link the weighing relies on (OC10). Since draft 5 (2026-12-04) the gold also accepts the weighing at 13292.115#1's exception, bad_outweighs(tax_meat,reduced_unhealthy_meat_consumption), CQ:bad_outweighs (target.accepted, D115): the claim weighs against every argument of the class (OC7), the health argument among them; blind first passes of three of the second vote's five providers chose it, and two of its five audits proposed it.",
     "candidate_pattern": "weighing of consequences (C003); a comparison with a class (OC7)"
    },
    "adjudication": {
@@ -2536,6 +2551,14 @@
        "target"
       ],
       "what": "its target is the discussion's argument 13292.1#2 (D096), at the same exception"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 5 (the five audits of the second vote, D137; recode_draft5.py)",
+      "fields": [
+       "target"
+      ],
+      "what": "an accepted reading at 13292.115#1's exception, CQ:bad_outweighs (D115; OC7)"
      }
     ]
    }
@@ -3316,73 +3339,19 @@
    ],
    "instances": [
     {
-     "id": "13292.104#1",
-     "primary": true,
-     "scheme": {
-      "walton_id": "better_means",
-      "compendium": null,
-      "wag_id": "AS:better_means",
-      "fit": "reconstructed",
-      "confidence": 0.65,
-      "alternatives": [
-       {
-        "walton_id": "practical_reasoning2",
-        "why_not": "it argues for the other course on its own; the claim is that the other course does better than the tax, the exception it answers (D075)"
-       }
-      ]
-     },
-     "bindings": {
-      "A": "tax_meat",
-      "A2": "regulate_animal_farming_industry",
-      "G": "environmental_harm_from_meat_reduced",
-      "P": "governments"
-     },
-     "comparison": "more surely",
-     "premises": [
-      {
-       "role": "premise",
-       "formula": "goal_of_agent(governments,environmental_harm_from_meat_reduced)",
-       "en": "One of the goals of 'governments' is 'the environmental harm from meat production and consumption is reduced'.",
-       "status": "supplied",
-       "note": "the goal of the argument it answers, the discussion's environmental argument (13292.1#2; D075, D089): no claim states it, so supplied; it was cited to 13292.108, which states only the circumstances (D096, R20)"
-      },
-      {
-       "role": "premise",
-       "formula": "possible_bring_about(governments,regulate_animal_farming_industry)",
-       "en": "It is possible for 'governments' to bring about 'governments regulate the animal farming industry'.",
-       "status": "supplied",
-       "note": "a premise of the answer (D089): that governments can take the other course; the claim does not argue it"
-      },
-      {
-       "role": "premise",
-       "formula": "brings_about(regulate_animal_farming_industry,environmental_harm_from_meat_reduced)",
-       "en": "The action 'governments regulate the animal farming industry' brings about 'the environmental harm from meat production and consumption is reduced'.",
-       "status": "explicit",
-       "note": "the claim calls regulating the industry 'the appropriate solution' to the problems its Kialo parent 13292.13 names ('the problems associated with its production and consumption', meat's), the environmental harm among them: the formula's S2 is that harm, the goal of the environmental argument (13292.1#2), to which this claim's solution is projected (13292.104#2 states it of the problems in general)"
-      },
-      {
-       "role": "premise",
-       "formula": "more_effective_means(governments,regulate_animal_farming_industry,environmental_harm_from_meat_reduced,tax_meat)",
-       "en": "For 'governments', 'governments regulate the animal farming industry' would realize 'the environmental harm from meat production and consumption is reduced' more effectively than 'governments put a tax on meat': more surely, sooner or at lower cost.",
-       "status": "supplied",
-       "note": "supplied: the claim says the industry, not meat, is the problem, and that regulating it is 'the appropriate solution'; that regulation reaches the goal more surely than the tax, the comparison better_means needs, is reconstructed from that diagnosis, not stated. 'Rather than penalize those who wish to consume meat' adds a reason of fairness to consumers, which is not this comparison (D089)"
-      }
-     ],
-     "conclusion": {
-      "formula": "realize_more_effectively(governments,environmental_harm_from_meat_reduced,tax_meat)",
-      "en": "There is a way for 'governments' to realize the goal 'the environmental harm from meat production and consumption is reduced' more effectively than 'governments put a tax on meat'."
-     }
-    },
-    {
      "id": "13292.104#2",
-     "primary": false,
+     "primary": true,
      "scheme": {
       "walton_id": "positive_consequences",
       "compendium": "33.1",
       "wag_id": "AS:consequences",
       "fit": "reconstructed",
-      "confidence": 0.6,
+      "confidence": 0.65,
       "alternatives": [
+       {
+        "walton_id": "better_means",
+        "why_not": "it states no comparison (more surely, sooner or at lower cost), which better_means needs (D089): 'the appropriate solution ... rather than penalize those who wish to consume meat' ranks the courses by fairness to consumers, which ranks values, not means (§3; OC5); a course put forward for the same goal is a proposal of another course (D006, OC6), as 13292.147 and 13292.123 are coded (13292.104#1, the primary until draft 5, retired)"
+       },
        {
         "walton_id": "practical_reasoning2",
         "why_not": "the only state S2 it could name, a regulated industry, restates the action (guidelines §5 item 4)"
@@ -3474,9 +3443,9 @@
     }
    ],
    "role": {
-    "kind": "cq_answer",
+    "kind": "action_amendment",
     "confidence": 0.65,
-    "cq": "CQ:other_means",
+    "cq": null,
     "polarity": "against",
     "move": "alternative_means"
    },
@@ -3486,8 +3455,8 @@
     "actual": {
      "claim": "13292.1",
      "instance": "13292.1#2",
-     "part": "exception",
-     "formula": "realize_more_effectively(governments,environmental_harm_from_meat_reduced,tax_meat)"
+     "part": "conclusion",
+     "formula": "should_be_performed(tax_meat)"
     }
    },
    "evidence": {
@@ -3498,28 +3467,12 @@
    },
    "challenges": [
     {
-     "cq": null,
-     "wag_cq": null,
-     "type": "efficacy",
-     "instance": "13292.104#1",
-     "formula": "brings_about(regulate_animal_farming_industry,environmental_harm_from_meat_reduced)",
-     "note": "attacked by 13292.208 (non-cultured meat production is inherently problematic: regulation changes the harm only in degree); can regulation remove harms that scale with consumption?"
-    },
-    {
-     "cq": null,
-     "wag_cq": null,
-     "type": "better means",
-     "instance": "13292.104#1",
-     "formula": "more_effective_means(governments,regulate_animal_farming_industry,environmental_harm_from_meat_reduced,tax_meat)",
-     "note": "the comparison: more surely"
-    },
-    {
      "cq": "33.1 CQ1",
      "wag_cq": "CQ:likelihood",
      "type": "likelihood",
      "instance": "13292.104#2",
      "formula": "brings_about(regulate_animal_farming_industry,meat_problems_resolved)",
-     "note": "can regulation remove harms that scale with consumption?"
+     "note": "answered by 13292.208 (non-cultured meat production is itself the problem, and a change of method changes only its magnitude); can regulation remove harms that scale with consumption?"
     },
     {
      "cq": "33.1 CQ3",
@@ -3528,18 +3481,10 @@
      "instance": "13292.104#2",
      "formula": "bad_outweighs(regulate_animal_farming_industry,meat_problems_resolved)",
      "note": "no claim of the batch argues that the other course's bad consequences outweigh its goal (D070); a plain side effect would be a rebuttal at the conclusion"
-    },
-    {
-     "cq": null,
-     "wag_cq": null,
-     "type": "efficacy",
-     "instance": "13292.104#1",
-     "formula": "possible_bring_about(governments,regulate_animal_farming_industry)",
-     "note": "that governments can regulate the industry, a premise of the better means (D089); 22.1 CQ4 asked it of the practical reasoning this claim's second instance was until draft 3"
     }
    ],
    "notes": {
-    "text": "Proposes another action, regulating the animal farming industry, for the goal the thesis's environmental argument pursues: the problem is the industry, not meat, so act on the industry 'rather than penalize those who wish to consume meat'. Read as a better means, it answers the exception of the discussion's environmental argument (13292.1#2; D096) realize_more_effectively(governments,environmental_harm_from_meat_reduced,tax_meat) (OC6; D075, D089): its primary instance is better_means, a cq_answer to the game's CQ:other_means (22.1 CQ2), with role.move alternative_means, against; re-parented from 13292.13. The comparison better_means needs, that regulation reaches the goal more surely than the tax, is supplied: the claim diagnoses the source of the problem and calls regulating it the appropriate solution, from which the comparison is reconstructed, not stated; 'rather than penalize those who wish to consume meat' adds a reason of fairness to consumers, which is not that comparison (D089). The argument for the other course is a secondary instance: positive consequences of regulating the industry, a proposal with a purpose (guidelines §5 item 4: the only state S2 practical reasoning could name, a regulated industry, restates the action), its link explicit ('the appropriate solution'), its evaluation supplied; 'rather than' ties it to the thesis in a third (an argument from alternatives). Its own goal is the broader 'problems' of 13292.13, not only environmental harm. It also supports 13292.13 by implying that taxing consumers misses the source of the problems; 13292.208 replies that meat production is itself the problem.",
+    "text": "Proposes another action, regulating the animal farming industry, for the goal the thesis's environmental argument pursues: the problem is the industry, not meat, so act on the industry 'rather than penalize those who wish to consume meat'. It does not say that regulation reaches the goal more surely, sooner or at lower cost: 'the appropriate solution ... rather than penalize' ranks the two courses by fairness to consumers, which ranks values, not means (§3; D089, OC5). So it is a proposal of another course (action_amendment, move alternative_means) at the conclusion of the argument it replies to, the discussion's environmental argument (13292.1#2; D096, D111), should_be_performed(tax_meat), polarity against as the discussion places it (D006, OC6), as 13292.147 and 13292.123 are coded; re-parented from 13292.13. Its primary instance is positive consequences for the other course (13292.104#2: regulating the industry resolves the problems 13292.13 names, a proposal with a purpose, §5 item 4; its link explicit, 'the appropriate solution', its evaluation supplied), which the replay plays; 'rather than' ties it to the thesis in a second (13292.104#3, an argument from alternatives). Its own goal is the broader 'problems' of 13292.13, not only environmental harm. It also supports 13292.13 by implying that taxing consumers misses the source of the problems; 13292.208 replies that meat production is itself the problem. Draft 5 (2026-12-04) takes the reading all five audits of the gold's second vote chose, with three voters' reservations and most blind first passes: until then the primary was better_means (13292.104#1, retired), a cq_answer to CQ:other_means at 13292.1#2's exception, whose comparison the claim does not state and the gold supplied. 13292.1#2's CQ:other_means has no answer in the batch.",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -3626,9 +3571,25 @@
        "challenges"
       ],
       "what": "its likelihood record's note no longer says no CQ is printed (it names 33.1 CQ1); its record at possible_bring_about is typed efficacy, as the gold's others on that premise"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 5 (the five audits of the second vote, D137; recode_draft5.py)",
+      "fields": [
+       "instances",
+       "retired",
+       "challenges",
+       "role",
+       "target",
+       "notes"
+      ],
+      "what": "a proposal of another course, not said to do better: 13292.104#2 (positive_consequences) primary, 13292.104#1 (better_means) retired, action_amendment (move alternative_means) at 13292.1#2's conclusion (D006, D089, OC6)"
      }
     ]
-   }
+   },
+   "retired": [
+    "13292.104#1"
+   ]
   },
   {
    "kialo_claim_id": "13292.169",
@@ -5985,6 +5946,13 @@
        "en": "Event 'crop production increases' causes event 'forests are cleared for crop production'.",
        "status": "explicit",
        "note": "\"Deforestation may still occur for crop production\""
+      },
+      {
+       "role": "premise",
+       "formula": "cropland_clearing_offsets_spared_pasture",
+       "en": "The forest cleared for the added crops matches or exceeds the forest that less demand for meat spares.",
+       "status": "supplied",
+       "note": "needed for the conclusion, not stated: that some forest is cleared for crops does not by itself contradict that deforestation slows; 13292.200 replies at this premise"
       }
      ],
      "conclusion": {
@@ -6031,7 +5999,7 @@
     }
    ],
    "notes": {
-    "text": "Attacks the link 13292.6 states (less meat demand -> less deforestation) with an offsetting causal chain: less meat -> more crops -> deforestation for cropland. Each step's cause is only possible, so cause_to_effect_modal (§5 item 11; the source's 'may' is carried by may_occur, and causes(E1,E2) is a tendency, strong or weak, D036): 13292.192#1 (reduced meat consumption -> more crop production) and 13292.192#2 (more crop production -> deforestation for cropland), primary, since its conclusion reaches the target (§5 item 5). The target is 13292.6's stated would_be_realized(deforestation_slowed,reduced_meat_consumption); no critical question is about it, so premise_attack (§5 item 3), against. The chain shows only that some deforestation may still occur, which does not by itself contradict its slowing: the attack needs a further premise the claim does not state, that the land cleared for crops would match or exceed the pasture spared. Its child 13292.200 replies so: the claim was only that deforestation would slow or reverse. Since draft 4 (M8, §5 item 5), the primary 13292.192#3, other, concludes the negation of the link it attacks from the two causal links the claim states; the modal steps stay as secondary instances.",
+    "text": "Attacks the link 13292.6 states (less meat demand -> less deforestation) with an offsetting causal chain: less meat -> more crops -> deforestation for cropland. Each step's cause is only possible, so cause_to_effect_modal (§5 item 11; the source's 'may' is carried by may_occur, and causes(E1,E2) is a tendency, strong or weak, D036): 13292.192#1 (reduced meat consumption -> more crop production) and 13292.192#2 (more crop production -> deforestation for cropland), primary, since its conclusion reaches the target (§5 item 5). The target is 13292.6's stated would_be_realized(deforestation_slowed,reduced_meat_consumption); no critical question is about it, so premise_attack (§5 item 3), against. The chain shows only that some deforestation may still occur, which does not by itself contradict its slowing: the attack needs a further premise the claim does not state, that the land cleared for crops would match or exceed the pasture spared, which 13292.192#3 lists as supplied since draft 5 (§2 item 3). Its child 13292.200 replies so: the claim was only that deforestation would slow or reverse. Since draft 4 (M8, §5 item 5), the primary 13292.192#3, other, concludes the negation of the link it attacks from the two causal links the claim states; the modal steps stay as secondary instances.",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -6095,6 +6063,15 @@
        "notes"
       ],
       "what": "M8: a primary that concludes the negation of the target link (other, reconstructed)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 5 (the five audits of the second vote, D137; recode_draft5.py)",
+      "fields": [
+       "instances",
+       "notes"
+      ],
+      "what": "the offset premise the attack needs, supplied (§2 item 3)"
      }
     ]
    }
@@ -6126,15 +6103,17 @@
       ]
      },
      "bindings": {
-      "X": "reduced_meat_consumption",
+      "X": "reduced_unhealthy_meat_consumption",
       "Y": "reduced_health_care_costs"
      },
      "premises": [
       {
        "role": "premise",
-       "formula": "means_to_end(reduced_meat_consumption,reduced_health_care_costs)",
-       "en": "'less meat is demanded and consumed (and so less is produced)' is means to the end 'health care costs are reduced'.",
-       "status": "explicit"
+       "formula": "means_to_end(reduced_unhealthy_meat_consumption,reduced_health_care_costs)",
+       "en": "'unhealthy meat consumption is reduced' is means to the end 'health care costs are reduced'.",
+       "status": "inferred",
+       "cite": "13292.8",
+       "note": "'Curbing meat consumption would reduce health care costs', read with its Kialo parent 13292.8 (more meat is eaten than the dietary guidelines advise): curbing the unhealthy excess"
       },
       {
        "role": "premise",
@@ -6144,15 +6123,15 @@
       },
       {
        "role": "exception",
-       "formula": "means_bad_outweighs(reduced_meat_consumption,reduced_health_care_costs)",
-       "en": "As a means to the good end 'health care costs are reduced', 'less meat is demanded and consumed (and so less is produced)' would have bad consequences that matter more than that end.",
+       "formula": "means_bad_outweighs(reduced_unhealthy_meat_consumption,reduced_health_care_costs)",
+       "en": "As a means to the good end 'health care costs are reduced', 'unhealthy meat consumption is reduced' would have bad consequences that matter more than that end.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-26 (decision D023, proposal D022-D093): end_and_means_1 borrows the consequence schemes' question of the opposite value, the critic's to support."
       }
      ],
      "conclusion": {
-      "formula": "good(reduced_meat_consumption)",
-      "en": "'less meat is demanded and consumed (and so less is produced)' is good."
+      "formula": "good(reduced_unhealthy_meat_consumption)",
+      "en": "'unhealthy meat consumption is reduced' is good."
      }
     }
    ],
@@ -6184,7 +6163,7 @@
      "wag_cq": null,
      "type": "efficacy",
      "instance": "13292.3#1",
-     "formula": "means_to_end(reduced_meat_consumption,reduced_health_care_costs)",
+     "formula": "means_to_end(reduced_unhealthy_meat_consumption,reduced_health_care_costs)",
      "note": "one magazine article"
     },
     {
@@ -6204,7 +6183,7 @@
     }
    ],
    "notes": {
-    "text": "Gives a further reason why reducing meat consumption, the outcome 13292.115 claims for the tax, is good (lower health care costs). Kialo places it under 13292.8, a factual claim it does not support, so it is re-parented to 13292.115's good(G); good(G) has no critical question in 33.1 or the game, so premise_backing (R2). Argument from ends and means (22.6.1) concludes 'X is good' from 'X is a means to the good Y'; the book prints no CQs for it. 'Curbing meat consumption' is the shared atom reduced_meat_consumption (R5).",
+    "text": "Gives a further reason why reducing meat consumption, the outcome 13292.115 claims for the tax, is good (lower health care costs). Kialo places it under 13292.8, a factual claim it does not support, so it is re-parented to 13292.115's good(G); good(G) has no critical question in 33.1 or the game, so premise_backing (R2). Argument from ends and means (22.6.1) concludes 'X is good' from 'X is a means to the good Y'; the book prints no CQs for it. 'Curbing meat consumption', read with its Kialo parent 13292.8 (more meat is eaten than the dietary guidelines advise), is curbing the unhealthy excess, the outcome 13292.115 claims for the tax: X is reduced_unhealthy_meat_consumption, so the instance concludes the premise it backs (§5 item 5; a claim is coded by what it argues read with its parent, D117). Until draft 5 X was reduced_meat_consumption, and the instance concluded good(reduced_meat_consumption), an atom short of its target (two audits of the gold's second vote found it).",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -6218,6 +6197,16 @@
        "instances"
       ],
       "what": "end_and_means_1's new exception, means_bad_outweighs (D023), supplied"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 5 (the five audits of the second vote, D137; recode_draft5.py)",
+      "fields": [
+       "instances",
+       "challenges",
+       "notes"
+      ],
+      "what": "X is reduced_unhealthy_meat_consumption: the primary concludes its target"
      }
     ]
    }
@@ -6930,7 +6919,7 @@
     "kind": "action_amendment",
     "confidence": 0.7,
     "cq": null,
-    "polarity": "for"
+    "polarity": "against"
    },
    "target": {
     "kialo_parent": "13292.2",
@@ -6983,7 +6972,7 @@
     }
    ],
    "notes": {
-    "text": "'A only for X' amendment of the thesis action: tax only the highest emitters. It also qualifies the generality of 13292.2 (most emissions are from beef), which explains its Kialo con relation; the actual target is the thesis action (re-parented). A proposal with a purpose is positive_consequences (§5 item 4): practical reasoning would need a resulting state distinct from the action, and 'only the highest-emitting meats are taxed' restates it (draft 4; before it, practical_reasoning2). The hedge is on the evaluation, not on the causal link (D008). Hedged ('may be beneficial'). Polarity for: a beef-only tax is still a tax on meat.",
+    "text": "'A only for X' amendment of the thesis action: tax only the highest emitters. It also qualifies the generality of 13292.2 (most emissions are from beef), which explains its Kialo con relation; the actual target is the thesis action (re-parented). A proposal with a purpose is positive_consequences (§5 item 4): practical reasoning would need a resulting state distinct from the action, and 'only the highest-emitting meats are taxed' restates it (draft 4; before it, practical_reasoning2). The hedge is on the evaluation, not on the causal link (D008). Hedged ('may be beneficial'). Polarity against (draft 5): the claim would tax 'merely the largest culprits rather than all sources', and the lexicon gives its action as a tax on 'only the highest-emitting meats, such as beef, rather than all meat'; it argues against the thesis's tax as it reads it, and for a narrower one. That is the stance the discussion gives it (a Kialo con), as every other amendment of the gold has it (OC6): 13292.46, which grades the tax without narrowing it, is for. Until draft 5 it was for, on the reading that a beef-only tax is still a tax on meat; 7 of the 8 blind first passes of the gold's second vote, and three of its five audits, read it against.",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -7019,6 +7008,15 @@
        "notes"
       ],
       "what": "practical_reasoning2 whose resulting state restates the action (§5 item 4) is positive_consequences"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 5 (the five audits of the second vote, D137; recode_draft5.py)",
+      "fields": [
+       "role",
+       "notes"
+      ],
+      "what": "polarity against: the amendment narrows the thesis's action ('rather than all sources')"
      }
     ]
    }
@@ -7665,9 +7663,9 @@
     }
    ],
    "role": {
-    "kind": "premise_attack",
-    "confidence": 0.7,
-    "cq": null,
+    "kind": "cq_answer",
+    "confidence": 0.6,
+    "cq": "CQ:likelihood",
     "polarity": "against"
    },
    "target": {
@@ -7675,9 +7673,9 @@
     "kialo_relation": "con",
     "actual": {
      "claim": "13292.104",
-     "instance": "13292.104#1",
+     "instance": "13292.104#2",
      "part": "premise",
-     "formula": "brings_about(regulate_animal_farming_industry,environmental_harm_from_meat_reduced)"
+     "formula": "brings_about(regulate_animal_farming_industry,meat_problems_resolved)"
     }
    },
    "evidence": {
@@ -7705,7 +7703,7 @@
     }
    ],
    "notes": {
-    "text": "Directly contradicts 13292.104's 'meat is not inherently problematic', the circumstances premise of 104's alternative-means argument (no critical question there, so premise_attack, R2). The qualifier (the method changes only the magnitude) also implies that regulating the industry would not remove the problem, an attack on 104's would_be_realized. 'Non-cultured' exempts cultured meat. Since 2026-11-24 13292.104's primary instance is better_means (D075): the claim disputes that regulating the industry would reduce the harm, the premise brings_about(A2,G) of that instance, as its note above already read it.",
+    "text": "Denies that regulating the industry would resolve the problems, as 13292.104 says it would: non-cultured meat production is itself the problem at the current population size, and even leaving animal welfare aside a change of production method changes only the magnitude of the problem, slightly to moderately. It grants that the harm can be made smaller and denies that it can be resolved, so it answers the link of 13292.104's argument for regulation (13292.104#2, positive consequences), brings_about(regulate_animal_farming_industry,meat_problems_resolved), which 33.1 CQ1 asks about (the game's CQ:likelihood): a cq_answer, against (§5 item 3; a denial of a link answers its likelihood question, §2 item 4, OC6). Its first sentence also contradicts 13292.104's diagnosis ('meat is not inherently problematic'), which no instance of 13292.104 has as a premise: that reading is the alternative (D135). 'Non-cultured' exempts cultured meat. Draft 5 (2026-12-04) takes the target all five audits of the gold's second vote chose, after two rejects and a reservation: until then it targeted 13292.104#1's brings_about(regulate_animal_farming_industry,environmental_harm_from_meat_reduced), a reduction of the harm the claim grants (premise_attack); that instance is retired.",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -7722,6 +7720,16 @@
        "notes"
       ],
       "what": "13292.104's primary instance is better_means: the target is its premise that regulating the industry brings about the goal"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 5 (the five audits of the second vote, D137; recode_draft5.py)",
+      "fields": [
+       "role",
+       "target",
+       "notes"
+      ],
+      "what": "target 13292.104#2's brings_about(regulate_animal_farming_industry,meat_problems_resolved), a cq_answer to CQ:likelihood, against (§5 item 3)"
      }
     ]
    }
@@ -8048,7 +8056,7 @@
      ],
      "conclusion": {
       "formula": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)",
-      "en": "Doing 'governments put a tax on meat' could not bring about 'meat is underconsumed to an unhealthy degree'."
+      "en": "There is no real chance that the action 'governments put a tax on meat' brings about 'meat is underconsumed to an unhealthy degree'."
      }
     }
    ],
@@ -8083,7 +8091,7 @@
      "type": "evidence",
      "instance": "13292.233#1",
      "formula": "asserts(meat_reduction_studies,meat_reduction_improves_health)",
-     "note": "the studies concern reducing high intakes; 13292.121 concerns falling below healthy intake"
+     "note": "the claim reports meat reduction and vegetarianism generally, the gain clearest at high intakes; whether it holds for people who already eat little meat (13292.121's worry) is what to ask"
     },
     {
      "cq": "2 CQ5",
@@ -8102,7 +8110,7 @@
     }
    ],
    "notes": {
-    "text": "Denies that the reduction a tax would cause is unhealthy: meta-analyses and reviews find that less meat, and vegetarian diets, bring better health, lower mortality and longer lives, especially when high intakes of red or processed meat are reduced. 13292.121 claims that harm only possible (OC15): the reply denies that the possibility is real, so it answers the modal premise may_bring_about(tax_meat,unhealthy_meat_underconsumption) of 13292.121#1, the game's CQ:modal_likelihood (33.2 CQ1), against. Its own argument is from expert opinion (the cited studies). Its qualifier ('especially when high intakes ... are reduced') leaves open people who already eat little meat, which is 13292.121's worry. Since draft 4 (M8, §5 item 5), the primary 13292.233#2, other, concludes the negation of the modal premise it answers; the expert-opinion instance stays as a secondary one.",
+    "text": "Denies that the reduction a tax would cause is unhealthy: meta-analyses and reviews find that less meat, and vegetarian diets, bring better health, lower mortality and longer lives, especially when high intakes of red or processed meat are reduced. 13292.121 claims that harm only possible (OC15): the reply denies that the possibility is real, so it answers the modal premise may_bring_about(tax_meat,unhealthy_meat_underconsumption) of 13292.121#1, the game's CQ:modal_likelihood (33.2 CQ1), against. Its own argument is from expert opinion (the cited studies). The finding is reported of meat reduction and vegetarianism generally; 'especially when high intakes ... are reduced' says where the gain is clearest, and whether it holds for people who already eat little meat, 13292.121's worry, is a question for the studies (the expert-opinion instance's), not a limit the claim states. The primary concludes ¬may_bring_about: that there is no real chance of the harm, the denial OC15 reads at a modal premise (OC9: only a denial that the chance is real answers it), not that the harm is impossible (draft 5's wording; three audits of the second vote read the earlier 'could not' as impossibility). Since draft 4 (M8, §5 item 5), the primary 13292.233#2, other, concludes the negation of the modal premise it answers; the expert-opinion instance stays as a secondary one.",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -8148,6 +8156,16 @@
        "notes"
       ],
       "what": "M8: a primary that concludes the negation of the modal premise (other, reconstructed)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 5 (the five audits of the second vote, D137; recode_draft5.py)",
+      "fields": [
+       "instances",
+       "challenges",
+       "notes"
+      ],
+      "what": "its primary's conclusion in words (no real chance, OC9, OC15); the finding not narrowed to high intakes"
      }
     ]
    }
@@ -8309,7 +8327,7 @@
    "instances": [
     {
      "id": "13292.29#1",
-     "primary": true,
+     "primary": false,
      "scheme": {
       "walton_id": "rule",
       "compendium": "55.2",
@@ -8355,6 +8373,45 @@
       "formula": "evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)",
       "en": "Therefore, evaluation 'individuals are at liberty to decide whether and how much meat to eat' is justified/conduct 'the state stays out of individuals' meat eating' is required."
      }
+    },
+    {
+     "id": "13292.29#2",
+     "primary": true,
+     "scheme": {
+      "walton_id": "other",
+      "compendium": null,
+      "wag_id": null,
+      "fit": "reconstructed",
+      "confidence": 0.5,
+      "alternatives": [
+       {
+        "walton_id": "rule",
+        "why_not": "kept as the secondary instance 13292.29#1, the claim's own argument (55.2): it concludes that the state should stay out of meat eating, a step short of the verdict against the tax that the rebuttal argues (§5 item 5, M8)"
+       }
+      ],
+      "description": "From a rule that the state stay out of individuals' meat eating to the verdict that governments should not tax meat, a tax being such an involvement: the step that rebuts 13292.115's conclusion. No walton.yml scheme concludes a verdict on an action from evaluation_justified (M8: other, reconstructed)."
+     },
+     "bindings": {},
+     "premises": [
+      {
+       "role": "premise",
+       "formula": "evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)",
+       "en": "Therefore, evaluation 'individuals are at liberty to decide whether and how much meat to eat' is justified/conduct 'the state stays out of individuals' meat eating' is required.",
+       "status": "explicit",
+       "note": "\"the state should have nothing to do with it\": the conclusion of the claim's rule (13292.29#1)"
+      },
+      {
+       "role": "premise",
+       "formula": "tax_meat_involves_state_in_meat_eating",
+       "en": "A tax on meat is the state's involvement in individuals' meat eating.",
+       "status": "supplied",
+       "note": "needed for the conclusion: that a tax on meat is the state having to do with individuals' meat eating, which the claim rules out; not stated"
+      }
+     ],
+     "conclusion": {
+      "formula": "¬should_be_performed(tax_meat)",
+      "en": "'governments put a tax on meat' should not be done."
+     }
     }
    ],
    "role": {
@@ -8396,7 +8453,7 @@
     }
    ],
    "notes": {
-    "text": "Anti-paternalist rebuttal: whatever the health facts (13292.8), the state should not act on them. It sits in the health branch and argues against 13292.115's conclusion should_be_performed(tax_meat) through a rule from personal liberty (the argument from rules, 55.2); the step 'the state stays out' -> 'no meat tax' is left implicit. A right that rules the action out whatever its consequences is not the outweighing exception (OC5): it is coded with the scheme that fits it, and names candidate C007. It does not address the externality arguments (13292.218, 13292.108), which are not about self-regarding choices, so it is coded as a reply to 13292.115 rather than as a new con of the thesis.",
+    "text": "Anti-paternalist rebuttal: whatever the health facts (13292.8), the state should not act on them. It sits in the health branch and argues against 13292.115's conclusion should_be_performed(tax_meat) through a rule from personal liberty (the argument from rules, 55.2); the step 'the state stays out' -> 'no meat tax', which the claim leaves implicit, is its primary instance since draft 5 (13292.29#2, other, reconstructed: §5 item 5 and M8, a rebuttal's primary concludes against its target), with the rule as a secondary instance (13292.29#1, explicit). A right that rules the action out whatever its consequences is not the outweighing exception (OC5): it is coded with the scheme that fits it, and names candidate C007. It does not address the externality arguments (13292.218, 13292.108), which are not about self-regarding choices, so it is coded as a reply to 13292.115 rather than as a new con of the thesis.",
     "candidate_pattern": "a liberty set against a consequence, whatever its size (C007; guidelines §3.1, OC5)"
    },
    "adjudication": {
@@ -8422,6 +8479,15 @@
        "notes"
       ],
       "what": "Drafted: the reference's coding kept: the rule from personal liberty, a rebuttal at 13292.115's conclusion (OC5, C007); fit explicit, since both premise-role formulas are stated (§5 item 6); notes revised: the remark on a game question removed, since a right that rules the action out answers no question (OC5)."
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 5 (the five audits of the second vote, D137; recode_draft5.py)",
+      "fields": [
+       "instances",
+       "notes"
+      ],
+      "what": "M8: a primary that concludes against the target (other, reconstructed); the rule instance secondary"
      }
     ]
    }

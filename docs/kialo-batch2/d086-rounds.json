@@ -169,7 +169,10 @@
    "agreed_rev": null,
    "agreed_by": null,
    "agreed_date": null,
-   "objections": []
+   "objections": [],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: target (draft 5: keep)"
+   ]
   },
   "13292.7": {
    "round": 3,
@@ -414,11 +417,11 @@
     "target_instance",
     "target_part"
    ],
-   "draft": 3,
-   "review": "agreed",
-   "agreed_rev": "bb61977b13698cfd919e6fa49a920a6cbd6934f5e5c8b4cfccfae7cfbc0afce6",
-   "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-11-28",
+   "draft": 4,
+   "review": "to the owner",
+   "agreed_rev": null,
+   "agreed_by": null,
+   "agreed_date": null,
    "objections": [],
    "exchanges": [
     {
@@ -444,7 +447,18 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
+    },
+    {
+     "exchange": 4,
+     "date": "2026-12-04",
+     "draft": 4,
+     "reviewer": "the five audits of the second vote (gpt-5.6-sol, gpt-6, gpt-6.2, qwen4-max, meta-muse): all five keep the target; two record 13292.115#1's exception as also right (D115)",
+     "developer": "accepted: an accepted reading at 13292.115#1's exception (D115, OC7); to the owner (D137)",
+     "record": "wag-workspace verify/votes-2026-12-04/AUDITS.md; audits/TALLY.json"
     }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: target (draft 5: keep, with an accepted reading at 13292.115#1)"
    ]
   },
   "13292.14": {
@@ -459,7 +473,10 @@
    "agreed_rev": null,
    "agreed_by": null,
    "agreed_date": null,
-   "objections": []
+   "objections": [],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: scheme (draft 5: keep other)"
+   ]
   },
   "13292.61": {
    "round": 2,
@@ -520,6 +537,9 @@
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: target (draft 5: keep)"
    ]
   },
   "13292.104": {
@@ -532,11 +552,11 @@
     "scheme",
     "target_formula"
    ],
-   "draft": 3,
-   "review": "agreed",
-   "agreed_rev": "2d5fed04fadfddc453dc993e27c6f38d212b1ebeaa4ee3086275296d5174c285",
-   "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-11-28",
+   "draft": 4,
+   "review": "to the owner",
+   "agreed_rev": null,
+   "agreed_by": null,
+   "agreed_date": null,
    "objections": [],
    "exchanges": [
     {
@@ -562,7 +582,18 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
+    },
+    {
+     "exchange": 4,
+     "date": "2026-12-04",
+     "draft": 4,
+     "reviewer": "the five audits of the second vote (gpt-5.6-sol, gpt-6, gpt-6.2, qwen4-max, meta-muse): all five change scheme, role, cq and target to the proposal of another course; four of them target 13292.1#2's conclusion",
+     "developer": "accepted: positive_consequences (13292.104#2 primary, 13292.104#1 retired), action_amendment (move alternative_means) at 13292.1#2's conclusion (D006, D089, OC6); to the owner (D137)",
+     "record": "wag-workspace verify/votes-2026-12-04/AUDITS.md; audits/TALLY.json"
     }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: scheme, role, cq and target (draft 5: changed to a proposal of another course)"
    ]
   },
   "13292.169": {
@@ -753,6 +784,9 @@
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
     }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: scheme (draft 5: keep verbal_classification)"
    ]
   },
   "13292.6": {
@@ -850,7 +884,10 @@
    "agreed_rev": null,
    "agreed_by": null,
    "agreed_date": null,
-   "objections": []
+   "objections": [],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: scheme (draft 5: keep verbal_classification)"
+   ]
   },
   "13292.8": {
    "round": 1,
@@ -916,6 +953,9 @@
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
     }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: scheme and fit (draft 5: keep rule, explicit; frozen)"
    ]
   },
   "13292.192": {
@@ -927,7 +967,7 @@
     "target_formula",
     "target_part"
    ],
-   "draft": 4,
+   "draft": 5,
    "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
@@ -965,19 +1005,43 @@
      "reviewer": "objection: the runs' second readings find that the primary does not reach the target (§5 item 5)",
      "developer": "accepted (M8): a primary, other, concluding the negation of the target link; still to the owner",
      "record": "wag-workspace verify/change1-run-2026-12-03/GOLD-REVIEW.md; verify/votes-2026-12-04/reviews/ASSESSMENT.md"
+    },
+    {
+     "exchange": 5,
+     "date": "2026-12-04",
+     "draft": 5,
+     "reviewer": "the five audits of the second vote (gpt-5.6-sol, gpt-6, gpt-6.2, qwen4-max, meta-muse): all five keep role, question and target; three find that the primary concludes more than its two stated links give",
+     "developer": "accepted: the offset premise the note named is listed, supplied (§2 item 3); still to the owner",
+     "record": "wag-workspace verify/votes-2026-12-04/AUDITS.md; audits/TALLY.json"
     }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: role, cq and target (draft 5: keep; the offset premise listed)"
    ]
   },
   "13292.3": {
    "round": 3,
    "why": "the three codings agree on every core field",
    "fields": [],
-   "draft": 0,
-   "review": "not drafted",
+   "draft": 1,
+   "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
    "agreed_date": null,
-   "objections": []
+   "objections": [],
+   "exchanges": [
+    {
+     "exchange": 1,
+     "date": "2026-12-04",
+     "draft": 1,
+     "reviewer": "the five audits of the second vote (gpt-5.6-sol, gpt-6, gpt-6.2, qwen4-max, meta-muse): all five keep scheme, role and target; two find that the primary concludes good(reduced_meat_consumption), not its target good(reduced_unhealthy_meat_consumption)",
+     "developer": "accepted: X is the outcome 13292.115 claims, read with 13292.8 (inferred); to the owner (D137)",
+     "record": "wag-workspace verify/votes-2026-12-04/AUDITS.md; audits/TALLY.json"
+    }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: scheme, role and target (draft 5: keep; X rebound)"
+   ]
   },
   "13292.30": {
    "round": 1,
@@ -998,6 +1062,9 @@
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
     }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: scheme (draft 5: keep practical_analogy_positive)"
    ]
   },
   "13292.141": {
@@ -1039,6 +1106,9 @@
      "developer": "D115: the second reading its note named is accepted",
      "record": "wag-workspace verify/gaps-2026-11-29/DECISIONS.md; the owner, 2026-11-29: \"Based on your analysis, proced the close the remainig gaps. For the decisions, gi with your recommendations which should be supported by the literature.\""
     }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: scheme and cq (draft 5: keep; and M8's scope)"
    ]
   },
   "13292.147": {
@@ -1115,12 +1185,25 @@
    "fields": [
     "polarity"
    ],
-   "draft": 0,
-   "review": "not drafted",
+   "draft": 1,
+   "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
    "agreed_date": null,
-   "objections": []
+   "objections": [],
+   "exchanges": [
+    {
+     "exchange": 1,
+     "date": "2026-12-04",
+     "draft": 1,
+     "reviewer": "the five audits of the second vote (gpt-5.6-sol, gpt-6, gpt-6.2, qwen4-max, meta-muse): three change the polarity to against, two keep for",
+     "developer": "accepted: against, the stance the discussion gives it (OC6), with 7 of 8 blind first passes; to the owner (D137)",
+     "record": "wag-workspace verify/votes-2026-12-04/AUDITS.md; audits/TALLY.json"
+    }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: scheme and polarity (draft 5: keep positive_consequences; polarity against)"
+   ]
   },
   "13292.194": {
    "round": 1,
@@ -1278,12 +1361,25 @@
    "fields": [
     "target_formula"
    ],
-   "draft": 0,
-   "review": "not drafted",
+   "draft": 1,
+   "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
    "agreed_date": null,
-   "objections": []
+   "objections": [],
+   "exchanges": [
+    {
+     "exchange": 1,
+     "date": "2026-12-04",
+     "draft": 1,
+     "reviewer": "the five audits of the second vote (gpt-5.6-sol, gpt-6, gpt-6.2, qwen4-max, meta-muse): all five change the target to 13292.104#2's brings_about(regulate_animal_farming_industry,meat_problems_resolved); two name the role and question that follow (cq_answer, CQ:likelihood)",
+     "developer": "accepted, with the role and question §5 item 3 then requires; to the owner (D137)",
+     "record": "wag-workspace verify/votes-2026-12-04/AUDITS.md; audits/TALLY.json"
+    }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: target, and the role and cq that follow (draft 5: changed)"
+   ]
   },
   "13292.224": {
    "round": 2,
@@ -1309,7 +1405,7 @@
     "target_formula",
     "target_instance"
    ],
-   "draft": 2,
+   "draft": 3,
    "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
@@ -1339,7 +1435,18 @@
      "reviewer": "objection: the runs' second readings find that the primary does not reach the target (§5 item 5)",
      "developer": "accepted (M8): a primary, other, concluding the negation of the modal premise; still to the owner",
      "record": "wag-workspace verify/change1-run-2026-12-03/GOLD-REVIEW.md; verify/votes-2026-12-04/reviews/ASSESSMENT.md"
+    },
+    {
+     "exchange": 4,
+     "date": "2026-12-04",
+     "draft": 3,
+     "reviewer": "the five audits of the second vote (gpt-5.6-sol, gpt-6, gpt-6.2, qwen4-max, meta-muse): four change the scheme to expert_opinion and the question to CQ:modal_evidence, one keeps both: the primary's conclusion is stronger than the studies show",
+     "developer": "not accepted: §5 item 5 makes the step that reaches the target primary, and OC15 pairs \"the possibility is not real\" with CQ1 (CQ:modal_likelihood); the conclusion's words now say \"no real chance\", as OC9 and OC15 read it; still to the owner",
+     "record": "wag-workspace verify/votes-2026-12-04/AUDITS.md; audits/TALLY.json"
     }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: scheme, role, cq and target (draft 5: keep)"
    ]
   },
   "13292.235": {
@@ -1364,11 +1471,11 @@
     "target_claim",
     "target_instance"
    ],
-   "draft": 1,
-   "review": "agreed",
-   "agreed_rev": "590cc968dfd8b899f85ea00d758b2f250ee41befe4e5b1a979af7966ec5d3daf",
-   "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-11-27",
+   "draft": 2,
+   "review": "to the owner",
+   "agreed_rev": null,
+   "agreed_by": null,
+   "agreed_date": null,
    "objections": [],
    "exchanges": [
     {
@@ -1378,7 +1485,18 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-d086-2026-11-27/REVIEW.md §3; verify/ethix-2026-11-27/REVIEW.md §2 (the reconciliation)"
+    },
+    {
+     "exchange": 2,
+     "date": "2026-12-04",
+     "draft": 2,
+     "reviewer": "the five audits of the second vote (gpt-5.6-sol, gpt-6, gpt-6.2, qwen4-max, meta-muse): three keep fit explicit (the rule instance states its premises and conclusion), two change it to reconstructed (the bridge to the tax's verdict is not stated)",
+     "developer": "accepted in part (M8): the rule instance is explicit and stays, secondary; the primary is the step to ¬should_be_performed(tax_meat), other, reconstructed; to the owner (D137, and M8's scope)",
+     "record": "wag-workspace verify/votes-2026-12-04/AUDITS.md; audits/TALLY.json"
     }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: fit, and the scheme that follows (draft 5: changed by M8; and M8's scope)"
    ]
   },
   "13292.45": {
@@ -1486,6 +1604,9 @@
      "developer": "accepted: the other reading of exchange 3 (action_amendment, alternative_means, at 13292.118#1's conclusion); still to the owner",
      "record": "wag-workspace verify/change1-run-2026-12-03/GOLD-REVIEW.md; verify/votes-2026-12-04/reviews/ASSESSMENT.md"
     }
+   ],
+   "pending": [
+    "D137: the owner's decision on the field(s) the second vote left to a person: scheme (draft 5: keep positive_consequences)"
    ]
   }
  }
