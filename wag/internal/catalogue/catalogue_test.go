@@ -1881,3 +1881,28 @@ func TestAppliedProposalTemplatesLater(t *testing.T) {
 		t.Errorf("the applied templates of interference/2: %+v", at)
 	}
 }
+
+// TestEditedStopsAtTheSchemesOwnFormula: following the cleaning's edits of a formula links.json names stops at a
+// formula the scheme now has. D014 swapped from_example's premise and conclusion: the old conclusion
+// has_properties(A,P1,P2) is the new premise, and the old premise both_properties(A,P1,P2) maps to it. Without the
+// stop, the chain carried both to the new conclusion.
+func TestEditedStopsAtTheSchemesOwnFormula(t *testing.T) {
+	s := &Sources{
+		Walton: []Scheme{{ID: "ex", Variables: []string{"A", "P1", "P2"}, Premises: []string{"has_properties(A,P1,P2)"},
+			Conclusions: []string{"usually_properties(P1,P2)"}}},
+		Edits: map[string]map[string]string{"ex": {
+			"has_properties(A,P1,P2)":  "usually_properties(P1,P2)",
+			"both_properties(A,P1,P2)": "has_properties(A,P1,P2)",
+		}},
+	}
+	for in, want := range map[string]string{
+		"has_properties(A,P1,P2)":   "has_properties(A,P1,P2)",   // the current premise, as links.json now names it
+		"both_properties(A,P1,P2)":  "has_properties(A,P1,P2)",   // the old premise, to the new one, and no further
+		"usually_properties(P1,P2)": "usually_properties(P1,P2)", // the current conclusion
+		"other(A)":                  "other(A)",                  // a formula with no edit
+	} {
+		if got := s.edited("ex", in); got != want {
+			t.Errorf("edited(%s) = %s, want %s", in, got, want)
+		}
+	}
+}

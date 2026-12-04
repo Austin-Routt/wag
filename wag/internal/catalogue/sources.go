@@ -468,7 +468,14 @@ func listItem(line string) (string, bool) {
 
 // edited follows the cleaning's edits of a formula of a scheme, if any.
 func (s *Sources) edited(scheme, formula string) string {
+	// A formula the scheme now has is taken as it is, wherever the chain of edits reaches it: links.json names the
+	// current formula there, and following an edit from it is wrong where the cleaning swapped two formulas (D014:
+	// the old conclusion has_properties(A,P1,P2) is the new premise, and the old premise maps to it).
+	w, known := s.scheme(scheme)
 	for i := 0; i < 8; i++ {
+		if known && w.locusOf(formula) != "" {
+			return formula
+		}
 		n, ok := s.Edits[scheme][compact(formula)]
 		if !ok || compact(n) == compact(formula) {
 			break

@@ -515,7 +515,7 @@ decisions:
       conclusion usually_properties(P1,P2), with the typical-example
       assumption, as the schemes library has it after its check against the
       book (6.1).
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/proposals/D014-D054.yml (version 2, after an independent review), applied 2026-12-04: walton.yml through edits.py (EXAMPLE_FALSIFICATION_D014_D054), both_properties/3 retired and usually_properties/2 added; links.json's 6.1 exact; the catalogue entry's questions and discrepancies; the gold's 13292.61 note (recode_d014.py); the prompt's question map. Not changed: typical_example(A) and impair_general(A) still name only the individual, so one exception undercuts every argument from that case (the defect D097 repaired for the causal exception), for the slice that plays the example family"
 
 - id: D015
   title: A further alternative for the cognitive alternatives scheme
@@ -1273,7 +1273,7 @@ decisions:
     decision: >-
       Yes: falsification concludes the negation of H, and its assumption reads
       sufficient_correlation(H,A), as verification's does.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/proposals/D014-D054.yml (version 2), applied 2026-12-04: walton.yml through edits.py (EXAMPLE_FALSIFICATION_D014_D054); links.json's 32.2 exact. With it, verification and falsification (32.1, 32.2) become the pair D053 names; the declaration D053 asks for (their shared assumption sufficient_correlation(H,A) neutral as to polarity, tested on each side, and event_true and event_false declared contraries) waits for the slice that plays the evidence family, since neither scheme is played"
 
 - id: D055
   title: The consequence schemes share an exception whose meaning depends on the side
@@ -3763,6 +3763,27 @@ decisions:
     recorded: "docs/kialo-batch2/guidelines.md and its copy in wag/data/annotation/kialo-13292-batch2/; rule-cases.yml's retired wordings and its case OC2-b; docs/annotation-records.md §10 (R18) and §13; the run and its reading: wag-workspace verify/ethix-2026-11-27/PROTOCOL.md, \"Change 1: its result\", and pilot/results-change1-2026-12-03/"
 
 # --- Decided ------------------------------------------------------------------
+
+- id: D136
+  title: From example's source
+  question: >-
+    walton.yml's from_example cited Perelman and Olbrechts-Tyteca (1969, pp. 357-368), the reference the book
+    prints after 6.4 for 6.2-6.4; the book cites Walton (1995, p. 135) for 6.1. Should from_example cite the book's
+    entry 6.1 and the reference it prints for it?
+  category: metadata
+  decider: owner
+  priority: 3
+  status: decided
+  items:
+    - {entry: from_example, kind: other, about: "source"}
+  docs: ["docs/proposals/D014-D054.yml"]
+  decided:
+    date: "2026-12-04"
+    by: "the developer, on the owner's instruction of 2026-12-03 (\"Use logical inference, the calibration results, the last reviews, and direct verbatim quotes from multiple sources in the wag-workspace literature to make all decisions until the milestone is complete\")"
+    decision: >-
+      Yes: from_example cites the book's entry 6.1 (p. 314) and the reference it prints for it, Douglas Walton,
+      A Pragmatic Theory of Fallacy (1995), p. 135, as D040 did for cause_to_effect.
+    recorded: "docs/proposals/D014-D054.yml (version 2), applied 2026-12-04 with D014: from_example's meta through edits.py (EXAMPLE_FALSIFICATION_D014_D054); the catalogue entry's discrepancy on its source"
 
 - id: D052
   title: CI on the public repository

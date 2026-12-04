@@ -1,0 +1,248 @@
+# Proposal for decisions D014 and D054 (docs/decisions.md): argument from example
+# generalizes from its case, and falsification concludes against the hypothesis.
+# Both were decided on 2026-11-22 under the owner's standing rule and not applied.
+# `wag-cli --proposal` checks it and writes its view, D014-D054.md. How proposals
+# work: process.md §5.
+#
+# Version 1 (2026-12-04), made for the pilot's held-out measurement on EthiX (the
+# workspace's verify/milestone-2026-12-03/DECISIONS.md, M2, and its revision §0):
+# from_example is the strict id of EthiX's largest class, and walton.yml, which the
+# annotator's prompt carries, had its premise and conclusion swapped. The book's
+# pages and the other sources are quoted in the workspace; this file cites entry
+# and page.
+#
+# Version 2 (2026-12-04), from the independent review of version 1 (in the workspace,
+# verify/milestone-2026-12-03/REVIEW-proposal-D014-D054.md): the swap, made through
+# edits.py, made WAG's tools read the new 6.1 link wrongly, since they followed the
+# recorded edit from the old conclusion has_properties(A,P1,P2) on to the new one;
+# both readers (sources.go and validate.py, edited) now stop at a formula the scheme
+# has (E1), with tests. The effects name the prompt's question map (W1), the pair
+# D053 names and its deferred declaration (W2), the source as decision D136 (W3),
+# the exception and assumption that still name only the individual (W4), a later
+# change on a frozen claim naming either scheme (W6), the files that change and the
+# recode script (N1), the hand-kept counts (N2) and the typo "an typical" (N5). The
+# first example binds A to the company (W5); "word for word" is narrowed (N3); the
+# answer example undermines the premise (N4).
+
+decisions: [D014, D054, D136]
+title: "Argument from example generalizes from its case; falsification concludes against the hypothesis"
+applied: "2026-12-04, through walton-clean/tools/edits.py (EXAMPLE_FALSIFICATION_D014_D054; D014 and D054 under the owner's standing rule of 2026-11-22, D136 on the owner's instruction of 2026-12-03; version 2 after an independent review)"
+summary: |-
+  **What changes in from_example (D014).** The scheme reasons from a particular
+  case to a rule, as the book's entry 6.1 (p. 314) prints it: its premise is the
+  case, has_properties(A,P1,P2), that the individual A has P1 and also P2; its
+  conclusion is the rule, usually_properties(P1,P2), that whatever has P1
+  usually has P2. walton.yml had them the other way round: it concluded
+  has_properties(A,P1,P2) from both_properties(A,P1,P2), a formula whose own
+  template began "Therefore, generally, ...". The rule leaves the individual out:
+  the book's conclusion is about any x, and A appears only in the premise, the
+  assumption typical_example(A) and the exception impair_general(A). The new
+  template is usually_properties/2: "Usually, whatever has property P1 also has
+  property P2." both_properties/3, used by nothing else, goes. The scheme cites its
+  source as the book's entry 6.1 and the reference the book prints for it, Walton's
+  A Pragmatic Theory of Fallacy (1995), p. 135, where it cited Perelman and
+  Olbrechts-Tyteca, which the book prints for 6.2 to 6.4.
+
+  **What changes in evidence_hypothesis_falsification (D054).** It concludes ¬H,
+  that the hypothesis is false, as the book's entry 32.2 (pp. 331-332) concludes
+  ("A is false", the book's A being walton.yml's H). It concluded ¬A, the negated
+  event, which its own premise event_false(A) already says, so it concluded nothing
+  new and could attack no hypothesis. Its assumption reads sufficient_correlation(H,A),
+  as verification's does, where it had the arguments reversed.
+
+  **Why now.** The pilot's held-out measurement on EthiX is scored once, and
+  from_example is the strict id of EthiX's largest class (argument from example).
+  A prompt that shows the annotator a scheme running backwards would measure the
+  defect, not WAG. The repair is not a tuning: the owner decided it on 2026-11-22
+  from the book, before any EthiX reading. The book's statement of the scheme is
+  repeated word for word by its cited source (Walton 1995, p. 135), by EthiX's
+  authors for their class 0 (ECAI 2024) and by Feng and Hirst (ACL 2011), and in a
+  paraphrase by the ACL 2025 study of EthiX.
+
+  **What it does not change.** No other scheme changes. illustration keeps its
+  premise usually_properties(X,P1,P2), whose three places still name an individual
+  X; whether its rule should read usually_properties(P1,P2), so that an example's
+  conclusion could back an illustration, is illustration's own question, for its
+  review. typical_example(A) and impair_general(A) still name only the individual,
+  so an exception shown for one case undercuts every argument from it, to whatever
+  rule: the defect D097 repaired for the causal exception, left for the slice that
+  plays the example family. With D054, verification and falsification (32.1 and
+  32.2) become the pair D053 names: the declaration it asks for (their shared
+  assumption neutral as to polarity, tested on each side; event_true and event_false
+  contraries) waits for the slice that plays the evidence family.
+  evidence_hypothesis_verification is unchanged. The game plays neither
+  scheme, so its data do not change. The format-1 walton.yml
+  (docs/kialo-batch2/format1/walton.yml), which the format-1 gold and the two
+  annotators' files are checked against, stays frozen; their notes on the old
+  from_example stay as they were written.
+effects:
+  - "walton.yml, through walton-clean/tools/edits.py as owner decisions (D014 and D054, decided 2026-11-22; D136, decided 2026-12-04), in a block of its own, EXAMPLE_FALSIFICATION_D014_D054, with its CHANGELOG rows (tools/make_changelog.py): the template both_properties/3 (line 58) is deleted; usually_properties/2 is inserted before usually_properties/3 (after line 381); from_example's source (lines 588-589) cites the book's entry 6.1 and Walton 1995, p. 135; its conclusion (line 592) becomes usually_properties(P1,P2) and its premise (line 594) has_properties(A,P1,P2); falsification's conclusion (line 1273) becomes ¬H and its assumption (line 1278) sufficient_correlation(H,A); and a typo edit, typical_example/1's 'an typical' (line 378). check/run.sh regenerates changes.json, CHANGELOG.md, walton.diff, walton.proposals.yml and check/semantic-diff.txt; the gate's, the registry's and the linters' outputs do not change. make_changelog.py's open concerns no longer list the two schemes. The annotation engine's copy, wag/data/annotation/walton.yml, is copied."
+  - "The tools that read links.json through the cleaning's edits (sources.go and validate.py, edited) stop at a formula the scheme now has: following the recorded edit from has_properties(A,P1,P2), the old conclusion and the new premise, read the new link as the conclusion (the review's E1). Tests: TestEditedStopsAtTheSchemesOwnFormula (it fails without the change), TestQuestionMapHoldsTheChecksTable's rows for 6.1 and 32.2, and test_validate.py's EditChain."
+  - "The prompt's question map, wag/data/annotation/questions.json (wag-cli --questions; TestQuestionMapIsCurrent): 6.1 exact, its CQ1 at the premise; 32.2 exact, its CQ3 at sufficient_correlation(H,A)."
+  - "links.json: entry 6.1 links from_example exactly (the premise and the conclusion map as printed; CQ1 to has_properties(A,P1,P2), CQ3 to typical_example(A), CQ5 to impair_general(A); CQ2 and CQ4 are questions about the step, with no formula); entry 32.2 links falsification exactly (the conclusion ¬H; CQ3 to sufficient_correlation(H,A), approximate, as 32.1's). The file's _note logs the change."
+  - "Engine tests (wag/internal/carneades), on walton.yml as changed: from_example from an accepted case concludes the rule, and impair_general(A) undercuts it; falsification from an accepted failed prediction concludes ¬H, so that it conflicts with a verification argument for H; on the walton.yml of before (the frozen format-1 copy), the planted controls: from_example concludes the case, and falsification's conclusion does not touch H."
+  - "Catalogue (--catalogue-gen, then the drafted texts): from_example's formulas, premise map and question targets regenerate (6.1/CQ1 at the premise); 6.1/CQ4 becomes a question about the step, undercutting; its answers, examples and the near miss (Kialo 13292.61) are written in the scheme's own direction; its three discrepancies (the partial link, the generalization about A, the source) record D014 and D136 applied. Falsification's formulas regenerate and 32/CQ3 targets sufficient_correlation(H,A); its partial-link discrepancy, generated and undecided, is dropped. Its entry, of tier 2 and not drafted, takes this proposal's examples when its family is drafted. The index's counts and the plan's link counts (§2) follow."
+  - "Proposal views: the committed views are written again and checked to change nowhere else (TestCommittedProposals)."
+  - "The register: D014 and D054 applied (the date and this proposal), D054's entry naming the pair D053 names and its deferred declaration; D136, from_example's source, decided by the developer on the owner's instruction of 2026-12-03."
+  - "The batch-2 gold (both copies), by a recode script (recode_d014.py, from the frozen gold, pinned by its SHA-256): no instance uses either scheme. 13292.61's alternative from_example had a reason that named the old defect; it now gives the reason that stands, that the case is used to conclude about one other case, a meat tax, not a rule, and the item gains an adjudication.recoded entry. 13292.137's alternative falsification keeps its reason (no hypothesis-to-observation conditional is stated). Neither claim is frozen, and 13292.61 is a round-2 claim not yet drafted. walton.yml and links.json change, so the gold is re-pinned (validate.py --repin) once its checks pass."
+  - "No paid run (the workspace's DECISIONS.md, §0): the gate reads the 22 frozen claims, none of whose gold uses either scheme, and in the recorded batch-2 runs from_example appears only as an alternative of 13292.61, which is not frozen. Two frozen claims cite examples (13292.30 and .46), so the annotator may now answer from_example there: registered in the workspace's PROTOCOL.md before the next gated run, a change on a frozen claim whose answer names either scheme is attributed to this repair, not to that run's change."
+schemes:
+  - id: from_example
+    meta:
+      title: Argument From Example
+      source: |
+        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University Press, p. 314 (scheme 6.1), citing Douglas Walton, A Pragmatic Theory of Fallacy. Tuscaloosa and London: University of Alabama Press, 1995, p. 135.
+    variables: [A, P1, P2]
+    premises: ["has_properties(A,P1,P2)"]
+    assumptions: ["typical_example(A)"]
+    exceptions: ["impair_general(A)"]
+    conclusions: ["usually_properties(P1,P2)"]
+  - id: evidence_hypothesis_falsification
+    meta:
+      title: Argument From Evidence to Hypothesis - Argument From Falsification
+      source: |
+        Douglas Walton, Argumentation Schemes for Presumptive Reasoning. Mahwah, N.J.: Erlbaum, 1996, pp. 67-70.
+    variables: [H, A]
+    premises: ["hypothesis_event(H,A)", "event_false(A)"]
+    assumptions: ["sufficient_correlation(H,A)"]
+    exceptions: []
+    conclusions: ["¬H"]
+language:
+  usually_properties/2: "Usually, whatever has property %s also has property %s."
+questions:
+  from_example:
+    - {id: 6.1/CQ1, asks: "Does the individual A really have both P1 and P2?", target: "has_properties(A,P1,P2)"}
+    - {id: 6.1/CQ3, asks: "Is A a representative case of the things the rule is about?", target: "typical_example(A)"}
+    - {id: 6.1/CQ5, asks: "Is there something peculiar to A that keeps it from carrying over to other things with P1?", target: "impair_general(A)"}
+  evidence_hypothesis_falsification:
+    - {id: 32/CQ1, asks: "Would A really have been observed if H were true?", target: "hypothesis_event(H,A)"}
+    - {id: 32/CQ2, asks: "Was A really observed to be false in this instance?", target: "event_false(A)"}
+    - {id: 32/CQ3, asks: "Could A have failed to appear for some reason other than H's being false?", target: "sufficient_correlation(H,A)"}
+links:
+  - entry: "6.1"
+    id: from_example
+    match: exact
+    reason: "Same title; since D014 (applied 2026-12-04, proposal D014-D054) the premise is the particular case and the conclusion the rule, as the book prints them, and walton.yml cites the book's entry 6.1 and the reference it prints."
+    premise_map:
+      - {compendium_label: "Premise", walton: [{formula: "has_properties(A,P1,P2)", locus: premise}]}
+    conclusion_map: {note: "the rule over any x: the individual is not in it", walton: [{formula: "usually_properties(P1,P2)", locus: conclusion}]}
+    cq_map:
+      - {cq: CQ1, walton: [{formula: "has_properties(A,P1,P2)", locus: premise}]}
+      - {cq: CQ2, note: "a question about the step from the case to the rule; no formula", walton: []}
+      - {cq: CQ3, walton: [{formula: "typical_example(A)", locus: assumption}]}
+      - {cq: CQ4, note: "a question about how strong a rule one case supports; no formula", walton: []}
+      - {cq: CQ5, walton: [{formula: "impair_general(A)", locus: exception}]}
+  - entry: "32.2"
+    id: evidence_hypothesis_falsification
+    match: exact
+    reason: "Same title and source; since D054 (applied 2026-12-04, proposal D014-D054) it concludes the negation of the hypothesis, as the book's conclusion does, and its assumption reads as verification's."
+    premise_map:
+      - {compendium_label: "Major Premise", walton: [{formula: "hypothesis_event(H,A)", locus: premise}]}
+      - {compendium_label: "Minor Premise", walton: [{formula: "event_false(A)", locus: premise}]}
+    conclusion_map: {note: "the book's A is the hypothesis, walton.yml's H", walton: [{formula: "¬H", locus: conclusion}]}
+    cq_map:
+      - {cq: CQ1, walton: [{formula: "hypothesis_event(H,A)", locus: premise}]}
+      - {cq: CQ2, walton: [{formula: "event_false(A)", locus: premise}]}
+      - {cq: CQ3, note: "approximate, as for 32.1", walton: [{formula: "sufficient_correlation(H,A)", locus: assumption}]}
+examples:
+  # --- from_example: arguments ----------------------------------------------
+  - scheme: from_example
+    title: A four-day week that kept output steady
+    invented: true
+    use: argument
+    text: "Our company's four-day-week trial kept output steady for a whole year, so moving to a four-day week usually costs a firm no output."
+    bindings:
+      A: our company, which tried a four-day week for a year
+      P1: moving to a four-day week
+      P2: keeping output steady
+    attacks:
+      - question: "6.1/CQ1"
+        text: "Output did not stay steady: the firm's own accounts show it fell by a twelfth over the trial year."
+      - question: "6.1/CQ3"
+        text: "The firm volunteered for the trial and its staff were keen to make it work: it is not a typical firm."
+      - question: "6.1/CQ5"
+        text: "The trial ran in the company's quietest year; the slack, not the shorter week, kept output steady."
+    note: "The case is the evidence offered for a rule not yet granted. The questions press the case's typicality (an assumption, which holds until questioned) and a circumstance peculiar to it (an exception, which the critic must show)."
+  - scheme: from_example
+    title: A heat pump through two hard winters
+    invented: true
+    use: argument
+    text: "My neighbour's heat pump kept her house warm through two hard winters, so heat pumps usually keep a house warm in a cold climate."
+    bindings:
+      A: the neighbour's house, heated by a heat pump through two hard winters
+      P1: being heated by a heat pump in a cold climate
+      P2: staying warm through the winter
+    attacks:
+      - question: "6.1/CQ5"
+        text: "Her house is unusually well insulated, which most houses with heat pumps are not."
+    note: "A critic may also deny that one house can carry a rule as strong as 'usually' (the book's fourth question) or that the case counts for the rule at all (its second): both are questions about the step from the case to the rule, with no formula of their own (the link's notes), so they are made as attacks on the argument itself."
+  # --- falsification: arguments ----------------------------------------------
+  - scheme: evidence_hypothesis_falsification
+    title: A drug trial that showed no effect
+    invented: true
+    use: argument
+    text: "If the new drug lowered blood pressure, the treated group would have shown lower readings than the placebo group; it showed none, so the drug does not lower blood pressure."
+    bindings:
+      H: the new drug lowers blood pressure
+      A: the treated group showing lower readings than the placebo group
+    attacks:
+      - question: "32/CQ1"
+        text: "The trial gave a tenth of the dose at which any effect would show."
+      - question: "32/CQ3"
+        text: "Both groups changed their diet during the trial, which would hide a difference the drug made."
+    note: "The conclusion is that the hypothesis is false, the negation of H, which a verification argument for H, from a trial that did show lower readings, would oppose. Before D054 the scheme concluded the negation of A, the failed prediction its own premise reports."
+  - scheme: evidence_hypothesis_falsification
+    title: A counterexample to a general claim (adapted from Kialo 13292.137)
+    invented: true
+    use: argument
+    text: "If every way of producing meat harmed the environment, this upland farm's grazing would harm it too; surveys find the farm's grazing keeps the moorland's soil and wildlife healthier than leaving it ungrazed, so not every way of producing meat harms the environment."
+    bindings:
+      H: every way of producing meat harms the environment
+      A: this upland farm's grazing harming the environment
+    attacks:
+      - question: "32/CQ2"
+        text: "The surveys measured soil and birds, not the farm's emissions, so they do not show that its grazing does no harm."
+    note: "Adapted from 13292.137, which says that meat can be produced in an environmentally friendly manner. The claim as written states no conditional from the general claim to an observation, which is why the gold codes it as a bare assertion and lists falsification only as an alternative; with the conditional stated, as here, it is falsification."
+  - scheme: evidence_hypothesis_falsification
+    title: Falsification as an answer to a causal generalization
+    invented: true
+    use: answer
+    answers: 28/CQ1 of an argument from cause to effect that the town's new speed cameras will cut crashes; it concludes the negation of the causal premise, causes(E1,E2).
+    answer_to:
+      scheme: cause_to_effect
+      question: 28/CQ1
+      polarity: attack
+      bindings:
+        E1: speed cameras on the town's main roads
+        E2: fewer crashes on those roads
+    text: "If speed cameras cut crashes on a road, the crash count on the roads that have had them for a year would have fallen; on ours it rose, so the cameras do not cut crashes there."
+    bindings:
+      H: speed cameras on the town's main roads bring about fewer crashes on those roads
+      A: the crash count on the camera roads falling over the year
+    attacks:
+      - question: "32/CQ3"
+        text: "Traffic on those roads doubled when the bypass closed, which would raise the count whatever the cameras did."
+    note: "Bound to the causal premise, H's negation is the answer's conclusion, so the answer undermines the premise the cause-to-effect argument rests on. Before D054 the scheme concluded the negation of A, which no question of another scheme targets. (The checker does not check an answer whose conclusion is a negated variable.)"
+  # --- near misses -------------------------------------------------------------
+  - scheme: analogy
+    title: The tobacco tax (Kialo 13292.61; near miss)
+    kialo: "13292.61"
+    use: near-miss
+    near_miss_of: from_example
+    text: "A tax for tobacco significantly reduced its consumption."
+    bindings:
+      P1: the tobacco tax reduced tobacco consumption
+      P2: a meat tax would reduce meat consumption
+      C1: the tobacco tax
+      C2: a tax on meat
+    note: "One case is cited, but in the discussion it is used to conclude something about one other case, a meat tax, not a rule about taxes: analogy, as the gold codes it."
+  - scheme: evidence_hypothesis_verification
+    title: A drug trial that showed the effect (near miss)
+    invented: true
+    use: near-miss
+    near_miss_of: evidence_hypothesis_falsification
+    text: "If the new drug lowered blood pressure, the treated group would show lower readings than the placebo group; it did, so the drug lowers blood pressure."
+    bindings:
+      H: the new drug lowers blood pressure
+      A: the treated group showing lower readings than the placebo group
+    note: "The prediction succeeded, so the argument is for H: verification, 32.1. Falsification argues from a prediction that failed."

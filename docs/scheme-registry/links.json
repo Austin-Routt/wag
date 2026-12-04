@@ -1,5 +1,5 @@
 {
- "_note": "Links between the schemes of Walton, Reed & Macagno (2008), ch. 9 (the compendium, numbered as printed), and the schemes of walton.yml (walton-clean/walton.yml): for each compendium entry, which walton.yml scheme formalizes it, how closely (exact, partial, none), which walton.yml formula expresses each premise, the conclusion and each critical question. The book's text is not reproduced here: the labels (Major Premise, CQ1, ...) refer to it. Made from a transcription of the compendium pages, 2026-10-13. Changed 2026-10-22: 33.3 links to negative_consequences_reasoning, which the owner's decision added to walton.yml (walton-clean/CHANGELOG.md, \"Changes decided by the owner\"); it was linked partly to negative_consequences. Also changed 2026-10-22, after the owner's decisions on walton.yml (walton-clean/CHANGELOG.md, \"Changes decided by the owner\"): 33.1-33.3's CQ3 maps to the new exception other_consequences(A); 33.3's and 49's base-case conclusions map to ¬should_be_performed(A); 19.2 links exactly, with its corrected conclusion. Also changed 2026-10-22: 10.2 links to whole_into_parts and 53 to full_slippery_slope, which the owner's decision brought into walton.yml from the upstream category files. Also changed 2026-10-22: 50 links to precedent_slippery_slope, written for WAG by the owner's decision. Also changed 2026-10-22: 28 also links, partly, to cause_to_effect_modal (audit N8). Changed 2026-10-22: 7, 8.1 and 8.2 link to the two-case forms of analogy and the practical analogies (decisions D001, D028 and D029, 2026-10-22); 8.1 and 8.2 are partial, their conclusions restated as should (not) be performed. Changed 2026-10-23: 33.1-33.4's CQ3 maps to each scheme's own sided exception (bad_outweighs or good_outweighs, naming the consequence the argument cites), which replaced the shared other_consequences (decision D055); 33.4 concludes should_be_performed(X), so it is partial, its conclusion restated in the game's vocabulary (decision D059), and its CQ1 and CQ2 map to strongly_occur(X,C) and bad_consequence(X,C). Changed 2026-11-25: 33.1 and 33.2 also link, partly, to their modal variants positive_consequences_modal and negative_consequences_modal (decision D008, proposal D008-D074): the premise in the modal mood, the conclusion kept modal, CQ1 and CQ2 at may_bring_about(A,G), CQ3 at the sided exception. Changed 2026-11-26 (proposal D022-D093, version 2): the recommendations to the one addressed (4.8, 34, 35, 35.1, 36, 37) conclude should_be_performed or its negation (D063, D062), so their links are partial, the conclusion restated; 35 names the threatened consequence (D060); 22.5 and 23 take practical reasoning's formulas (D093), 23 concluding should_do(A,Y) and keeping CQ5 without a formula; 24 maps CQ1 to possible_goal(X) and CQ2 to the exception reassessment_against_continuing(A,X) (D033); 25 links sunk_costs_precommitment partly, the first person read as the agent P (D031); 22.6.1 links its three readings partly, end_and_means_1 the positive one, end_and_means_bad and end_and_means_less_bad the others (D022). Changed 2026-11-27 (proposal D040-D071-D097, version 2): 28's CQ3 maps to interference(E1,E2), the exception naming the effect, for cause_to_effect and cause_to_effect_modal (decisions D071, D097); cause_to_effect's reason names the source walton.yml now cites (decision D040).",
+ "_note": "Links between the schemes of Walton, Reed & Macagno (2008), ch. 9 (the compendium, numbered as printed), and the schemes of walton.yml (walton-clean/walton.yml): for each compendium entry, which walton.yml scheme formalizes it, how closely (exact, partial, none), which walton.yml formula expresses each premise, the conclusion and each critical question. The book's text is not reproduced here: the labels (Major Premise, CQ1, ...) refer to it. Made from a transcription of the compendium pages, 2026-10-13. Changed 2026-10-22: 33.3 links to negative_consequences_reasoning, which the owner's decision added to walton.yml (walton-clean/CHANGELOG.md, \"Changes decided by the owner\"); it was linked partly to negative_consequences. Also changed 2026-10-22, after the owner's decisions on walton.yml (walton-clean/CHANGELOG.md, \"Changes decided by the owner\"): 33.1-33.3's CQ3 maps to the new exception other_consequences(A); 33.3's and 49's base-case conclusions map to ¬should_be_performed(A); 19.2 links exactly, with its corrected conclusion. Also changed 2026-10-22: 10.2 links to whole_into_parts and 53 to full_slippery_slope, which the owner's decision brought into walton.yml from the upstream category files. Also changed 2026-10-22: 50 links to precedent_slippery_slope, written for WAG by the owner's decision. Also changed 2026-10-22: 28 also links, partly, to cause_to_effect_modal (audit N8). Changed 2026-10-22: 7, 8.1 and 8.2 link to the two-case forms of analogy and the practical analogies (decisions D001, D028 and D029, 2026-10-22); 8.1 and 8.2 are partial, their conclusions restated as should (not) be performed. Changed 2026-10-23: 33.1-33.4's CQ3 maps to each scheme's own sided exception (bad_outweighs or good_outweighs, naming the consequence the argument cites), which replaced the shared other_consequences (decision D055); 33.4 concludes should_be_performed(X), so it is partial, its conclusion restated in the game's vocabulary (decision D059), and its CQ1 and CQ2 map to strongly_occur(X,C) and bad_consequence(X,C). Changed 2026-11-25: 33.1 and 33.2 also link, partly, to their modal variants positive_consequences_modal and negative_consequences_modal (decision D008, proposal D008-D074): the premise in the modal mood, the conclusion kept modal, CQ1 and CQ2 at may_bring_about(A,G), CQ3 at the sided exception. Changed 2026-11-26 (proposal D022-D093, version 2): the recommendations to the one addressed (4.8, 34, 35, 35.1, 36, 37) conclude should_be_performed or its negation (D063, D062), so their links are partial, the conclusion restated; 35 names the threatened consequence (D060); 22.5 and 23 take practical reasoning's formulas (D093), 23 concluding should_do(A,Y) and keeping CQ5 without a formula; 24 maps CQ1 to possible_goal(X) and CQ2 to the exception reassessment_against_continuing(A,X) (D033); 25 links sunk_costs_precommitment partly, the first person read as the agent P (D031); 22.6.1 links its three readings partly, end_and_means_1 the positive one, end_and_means_bad and end_and_means_less_bad the others (D022). Changed 2026-11-27 (proposal D040-D071-D097, version 2): 28's CQ3 maps to interference(E1,E2), the exception naming the effect, for cause_to_effect and cause_to_effect_modal (decisions D071, D097); cause_to_effect's reason names the source walton.yml now cites (decision D040). Changed 2026-12-04 (proposal D014-D054): 6.1 links from_example exactly, its premise the case has_properties(A,P1,P2) and its conclusion the rule usually_properties(P1,P2) (decision D014); 32.2 links evidence_hypothesis_falsification exactly, its conclusion the negation of the hypothesis and its assumption sufficient_correlation(H,A) (decision D054).",
  "entries": [
   {
    "number": "1",
@@ -1182,43 +1182,41 @@
    "walton_links": [
     {
      "id": "from_example",
-     "match": "partial",
-     "reason": "Same title, but the premise and the conclusion are swapped: walton.yml concludes the particular case from the generalization.",
+     "match": "exact",
+     "reason": "Same title; since D014 (applied 2026-12-04, proposal D014-D054) the premise is the particular case and the conclusion the rule, as the book prints them, and walton.yml cites the book's entry 6.1 and the reference it prints.",
      "premise_map": [
       {
        "compendium_label": "Premise",
-       "note": "this formula is the CONCLUSION in walton.yml",
        "walton": [
         {
          "formula": "has_properties(A,P1,P2)",
-         "locus": "conclusion"
+         "locus": "premise"
         }
        ]
       }
      ],
      "conclusion_map": {
-      "note": "this formula is the PREMISE in walton.yml; its template is the book's conclusion (\"Therefore, generally, if ...\")",
+      "note": "the rule over any x: the individual is not in it",
       "walton": [
        {
-        "formula": "both_properties(A,P1,P2)",
-        "locus": "premise"
+        "formula": "usually_properties(P1,P2)",
+        "locus": "conclusion"
        }
       ]
      },
      "cq_map": [
       {
        "cq": "CQ1",
-       "note": "the book's premise, but the conclusion in walton.yml",
        "walton": [
         {
          "formula": "has_properties(A,P1,P2)",
-         "locus": "conclusion"
+         "locus": "premise"
         }
        ]
       },
       {
        "cq": "CQ2",
-       "note": "inference question; no formula",
+       "note": "a question about the step from the case to the rule; no formula",
        "walton": []
       },
       {
@@ -1232,7 +1230,7 @@
       },
       {
        "cq": "CQ4",
-       "note": "no formula",
+       "note": "a question about how strong a rule one case supports; no formula",
        "walton": []
       },
       {
@@ -5407,8 +5405,8 @@
    "walton_links": [
     {
      "id": "evidence_hypothesis_falsification",
-     "match": "partial",
-     "reason": "Same title and source, but it concludes ¬A (the event) instead of the negation of the hypothesis H.",
+     "match": "exact",
+     "reason": "Same title and source; since D054 (applied 2026-12-04, proposal D014-D054) it concludes the negation of the hypothesis, as the book's conclusion does, and its assumption reads as verification's.",
      "premise_map": [
       {
        "compendium_label": "Major Premise",
@@ -5430,10 +5428,10 @@
       }
      ],
      "conclusion_map": {
-      "note": "book: \"A is false\", where the book's A is the hypothesis, i.e. walton.yml's H",
+      "note": "the book's A is the hypothesis, walton.yml's H",
       "walton": [
        {
-        "formula": "¬A",
+        "formula": "¬H",
         "locus": "conclusion"
        }
       ]
@@ -5459,10 +5457,10 @@
       },
       {
        "cq": "CQ3",
-       "note": "arguments reversed relative to 32.1",
+       "note": "approximate, as for 32.1",
        "walton": [
         {
-         "formula": "sufficient_correlation(A,H)",
+         "formula": "sufficient_correlation(H,A)",
          "locus": "assumption"
         }
        ]

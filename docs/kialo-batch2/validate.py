@@ -433,9 +433,19 @@ for c in json.load(open(REPO + 'docs/scheme-registry/walton-clean/changes.json',
     if b is not None and a is not None and c.get('scheme_after') != 'language':
         EDITS.setdefault(c.get('scheme_after'), {})[nows(b)] = a
 
+def scheme_has(scheme, formula):
+    """The scheme, as walton.yml now stands, has the formula in some role."""
+    s = W.get(scheme) or {}
+    return any(nows(f) == nows(formula) for k in ('premises', 'assumptions', 'exceptions', 'conclusions')
+               for f in (s.get(k) or []) if isinstance(f, str))
+
 def edited(scheme, formula):
-    """A formula of a scheme as the cleaning's edits leave it (sources.go, edited)."""
+    """A formula of a scheme as the cleaning's edits leave it (sources.go, edited). A formula the scheme now has
+    is taken as it is, wherever the chain of edits reaches it: D014 swapped from_example's premise and conclusion,
+    so its old conclusion is its new premise, and the old premise maps to it."""
     for _ in range(8):
+        if scheme_has(scheme, formula):
+            return formula
         n = EDITS.get(scheme, {}).get(nows(formula))
         if n is None or nows(n) == nows(formula):
             break

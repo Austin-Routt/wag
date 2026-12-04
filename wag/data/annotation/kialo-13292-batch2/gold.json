@@ -6,9 +6,9 @@
   "items.json": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
   "lexicon.json": "6fb4f03112e9553b9bf60b169fd98e30b178ad2b7008956435611da455c6ee7c",
   "case.json": "bfbc34fdf352e75366ed3650f9169fec3b726edd0e061f2e31c4ffb205e552e0",
-  "walton.yml": "6960f9b80957ccc38b04d3a392fd46b5afaa533af1f1d64abfd8b7d1fdbb9367",
+  "walton.yml": "5091471d14650725115b1e8d64366d009443d114c32ce4e1455ee89c63a2e5cd",
   "id-migrations.json": "a0c5bb7afa7cace779ed58fdcccc5a3e416987627f73bc270d40aa0ce3314995",
-  "links.json": "bd7476bc9347caacacb48368b328c04c04612bb44cc804825418ef40817c04f7",
+  "links.json": "a199e556f18dbc11e3da14c7e043bcf9a18e3e4145ecd07f2393eda4b2f332e2",
   "positions.json": "d631e3b9633787b26dbd874caa0c4c8c84886f02ac74a6b9e6b4e3474b6858ee",
   "nascq/schemes.json": "7e4dd0b560fbbf8cc416dbe0644e64cee8d48fd271577a3fb14405bc6979c4f8",
   "nascq/critical_questions.json": "29168977843f2efcb2ff8c243b72547feda814eb68e359a6073a44bb3386d160",
@@ -89,6 +89,11 @@
    "date": "2026-11-29",
    "by": "the owner's decisions of 29 November, D115 and D123 (recode_gaps_1129.py)",
    "what": "13292.1#2's efficacy premise supplied, its added step disclosed (exchange 3, 'Kind 4'; D123); 13292.141 accepts the second reading its note named (target.accepted; D115). No formula, scheme, role or target changes. The case record and the lexicon list the graded tax 13292.46 proposes (D119); validate.py pins them."
+  },
+  {
+   "date": "2026-12-04",
+   "by": "proposal D014-D054 (decisions D014 and D054; recode_d014.py)",
+   "what": "Argument from example generalizes from its case and falsification concludes against the hypothesis (decisions D014 and D054; walton.yml through edits.py, EXAMPLE_FALSIFICATION_D014_D054). No instance uses either scheme; 13292.61's alternative from_example gives the reason that stands. The pins of walton.yml and links.json renewed."
   }
  ],
  "items": [
@@ -2732,7 +2737,7 @@
       "alternatives": [
        {
         "walton_id": "from_example",
-        "why_not": "walton.yml's from_example concludes the particular case from a generalization, so it cannot express that an example supports one"
+        "why_not": "the case is used to conclude about one other case, a meat tax, not a rule about such taxes: analogy (from_example concludes a rule from its case, since D014)"
        },
        {
         "walton_id": "cause_to_effect",
@@ -2862,6 +2867,14 @@
        "instances.premises"
       ],
       "what": "the two premises that embed 13292.61#1's conclusion render it as walton.yml's template does, as the conclusion itself"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "proposal D014-D054 (decisions D014 and D054; recode_d014.py)",
+      "fields": [
+       "instances.scheme.alternatives"
+      ],
+      "what": "the alternative from_example's reason no longer names the defect D014 repaired: the case is used to conclude about one other case, which is analogy"
      }
     ]
    }

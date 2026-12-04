@@ -21,18 +21,19 @@ formulas:
   - hypothesis_event(H,A)
   - event_false(A)
   assumptions:
-  - sufficient_correlation(A,H)
+  - sufficient_correlation(H,A)
   conclusions:
-  - ¬A
+  - ¬H
 book:
 - entry: "32.2"
   title: Argument from Falsification
   pages: 331-332
   parent: "32"
-  match: partial
+  match: exact
   cqs_printed_under: "32"
-  note: Same title and source, but it concludes ¬A (the event) instead of the negation
-    of the hypothesis H.
+  note: Same title and source; since D054 (applied 2026-12-04, proposal D014-D054)
+    it concludes the negation of the hypothesis, as the book's conclusion does, and
+    its assumption reads as verification's.
   status: generated
 families:
 - family: F14
@@ -51,9 +52,8 @@ premise_map:
   status: generated
 - entry: "32.2"
   label: Conclusion
-  formulas: [{formula: ¬A, locus: conclusion}]
-  note: 'book: "A is false", where the book''s A is the hypothesis, i.e. walton.yml''s
-    H'
+  formulas: [{formula: ¬H, locus: conclusion}]
+  note: the book's A is the hypothesis, walton.yml's H
   status: generated
 critical_questions:
 - id: 32/CQ1
@@ -76,8 +76,8 @@ critical_questions:
   book:
     entry: "32"
     label: CQ3
-  targets: [{formula: 'sufficient_correlation(A,H)', locus: assumption}]
-  note: arguments reversed relative to 32.1
+  targets: [{formula: 'sufficient_correlation(H,A)', locus: assumption}]
+  note: approximate, as for 32.1
   paraphrase: ""
   answer: ""
   status: generated
@@ -89,13 +89,7 @@ contrasts:
   text: ""
   status: todo
 examples: []
-discrepancies:
-- kind: partial-link
-  about: "32.2"
-  detail: 'walton.yml formalizes compendium 32.2 only in part: Same title and source,
-    but it concludes ¬A (the event) instead of the negation of the hypothesis H.'
-  decision: ""
-  status: generated
+discrepancies: []
 classification:
   source: ""
   reasoning: ""

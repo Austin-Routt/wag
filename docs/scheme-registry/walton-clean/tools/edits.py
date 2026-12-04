@@ -250,6 +250,7 @@ OPS = [
     sub(354, "a stron way", "a strong way", TYPO, "template word 'stron'"),
     sub(361, "availablle", "available", TYPO, "template word 'availablle'"),
     sub(378, "generalzation", "generalization", TYPO, "template word 'generalzation'"),
+    sub(378, "is an typical", "is a typical", TYPO, "template article 'an typical' (the review of proposal D014-D054, N5)"),
 
     # ------------------------------------------------------------------
     # 9. Typos: scheme ids and titles
@@ -1208,4 +1209,37 @@ CAUSAL_D097 += [insert(1740, text, OWN, _D040, scheme="cause_to_effect") for tex
     '              Fallacy. Tuscaloosa and London: University of Alabama Press, 1995, pp. 140-141.',
 ]]
 
-OPS += OWNER_REPAIRS + ADDITIONS + ANALOGY + CONSEQUENCES + D084 + PRACTICAL + CONSEQUENCES_C3 + PRACTICAL_C4 + FINDING_OUT_D095 + CAUSAL_D097
+# ----------------------------------------------------------------------
+# 2026-12-04: argument from example generalizes from its case (D014), and falsification concludes against the
+# hypothesis (D054), both decided under the owner's standing rule of 2026-11-22: proposal D014-D054, after its
+# check and an independent review.
+_D014 = ("D014: from_example reasons from a particular case to a rule, as the book's entry 6.1 (p. 314) and its cited "
+         "source (Walton 1995, p. 135) print it: the case has_properties(A,P1,P2) is the premise and the rule "
+         "usually_properties(P1,P2), without the individual, the conclusion, where walton.yml had them the other way "
+         "round. Decided under the owner's standing rule of 2026-11-22 (proposal D014-D054)")
+_D014S = ("D014: from_example cites the book's entry 6.1 (p. 314) and the reference it prints for it, where it cited "
+          "the reference the book prints for 6.2-6.4 (proposal D014-D054)")
+_D014T = "template for the rule over any individual (D014), in our own words; both_properties/3 goes with its only use"
+_D054 = ("D054: falsification concludes the negation of the hypothesis, as the book's entry 32.2 (pp. 331-332) "
+         "concludes, where it concluded the negated event its own premise reports; its assumption reads "
+         "sufficient_correlation(H,A), as verification's does. Decided under the owner's standing rule of "
+         "2026-11-22 (proposal D014-D054)")
+EXAMPLE_FALSIFICATION_D014_D054 = [
+    delete(58, '  both_properties/3: "Therefore, generally, if %s has property %s then it also has property %s."', OWN, _D014T),
+    insert(381, '  usually_properties/2: "Usually, whatever has property %s also has property %s."', OWN, _D014T),
+    dict(op="set", line=588,
+         before="              Ch. Perelman and L. Olbrechts-Tyteca, The New Rhetoric: A Treatise on Argumentation.",
+         after=("              Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes.\n"
+                "              Cambridge University Press, p. 314 (scheme 6.1), citing Douglas Walton, A Pragmatic Theory of"),
+         category=OWN, reason=_D014S, scheme="from_example"),
+    dict(op="set", line=589,
+         before="              Notre Dame, Ind.: University of Notre Dame Press, 1969, pp. 357-368.",
+         after="              Fallacy. Tuscaloosa and London: University of Alabama Press, 1995, p. 135.",
+         category=OWN, reason=_D014S, scheme="from_example"),
+    sub(592, "has_properties(A,P1,P2)", "usually_properties(P1,P2)", OWN, _D014, scheme="from_example"),
+    sub(594, "both_properties(A,P1,P2)", "has_properties(A,P1,P2)", OWN, _D014, scheme="from_example"),
+    sub(1273, "\u00acA", "\u00acH", OWN, _D054, scheme="evidence_hypothesis_falsification"),
+    sub(1278, "sufficient_correlation(A,H)", "sufficient_correlation(H,A)", OWN, _D054, scheme="evidence_hypothesis_falsification"),
+]
+
+OPS += OWNER_REPAIRS + ADDITIONS + ANALOGY + CONSEQUENCES + D084 + PRACTICAL + CONSEQUENCES_C3 + PRACTICAL_C4 + FINDING_OUT_D095 + CAUSAL_D097 + EXAMPLE_FALSIFICATION_D014_D054

@@ -200,7 +200,7 @@ def main(outdir):
     nadd = sum(1 for r in rows if r["category"] in OWNER)
     w(f"Unified diff against the original (`walton.diff`): {minus} lines removed, {plus} added. That is "
       f"{minus - ndel} lines changed in place, {ndel} deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, "
-      f"and the conclusion that was listed as a premise), {nins} inserted (the templates `cannot_present_sametime/3` "
+      f"`both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), {nins} inserted (the templates `cannot_present_sametime/3` "
       f"and `data_set/2`); {nadd} of the recorded edits are authorized decisions "
       "(including the D081 conclusion move, below).")
     w("")
@@ -628,8 +628,9 @@ CONCERNS = [
     "to take what I say as … more credible\" and the conclusion `background` reads \"The speaker is an ordinary person…\". "
     "The scheme has no variables, so every instance is the same argument.",
     "`common_folks_group_ad_populum`: the conclusion `accept_saying` is 0-ary, so every instance concludes the same statement.",
-    "`from_example` (`both_properties`), `fear` (`prevent(Y)`) and `bias_ad_hominem` (`morally_bad(A)`): a premise has a "
-    "\"Therefore, …\" template, so premise and conclusion may be swapped.",
+    "`fear` (`prevent(Y)`) and `bias_ad_hominem` (`morally_bad(A)`): a premise has a "
+    "\"Therefore, …\" template, so premise and conclusion may be swapped. (`from_example`'s, `both_properties`, was: D014 "
+    "repaired it on 2026-12-04, proposal D014-D054.)",
     "`division_generic` is a verbatim copy of `composition_generic` (parts → whole). Division should go from the whole to its "
     "parts; the category file A/2 has a `whole_into_parts` scheme.",
     "`opposition-normative`: the premise `receives_evaluation(A,X2)` and the conclusion `cannot_receive_evaluation(A,X2)` are "
@@ -640,8 +641,9 @@ CONCERNS = [
     "The other opposition schemes (`opposition-descriptive_1/2/3`, `rhetorical_oppositions_descriptive`; book p. 317–318) "
     "have the content errors the audit lists (REPORT.md 3.5). I renamed their primed variables and changed nothing else; "
     "they were not checked against the book.",
-    "`evidence_hypothesis_falsification` concludes `¬A`, which restates its premise `event_false(A)`; modus tollens gives `¬H`. "
-    "Its assumption is `sufficient_correlation(A,H)`, while verification has `sufficient_correlation(H,A)` (different statements).",
+    "`evidence_hypothesis_falsification` concluded `¬A`, which restated its premise `event_false(A)`, and assumed "
+    "`sufficient_correlation(A,H)`, where verification has `sufficient_correlation(H,A)`: D054 repaired both on 2026-12-04 "
+    "(proposal D014-D054).",
     "`witness_testimony`: `in_domain(D,S)` reverses the order every other scheme uses (`in_domain(S,D)`). It is inherited from "
     "upstream Carneades.",
     "`bias`: the conditional premise `not_taken_both(X,C)` is about X, not the biased arguer A, so X is otherwise unconstrained.",

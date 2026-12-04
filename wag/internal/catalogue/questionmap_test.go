@@ -84,6 +84,11 @@ func TestQuestionMapHoldsTheChecksTable(t *testing.T) {
 		{"cause_to_effect", "28 CQ2", "causes(E1,E2)", "premise", false},
 		{"cause_to_effect", "28 CQ3", "interference(E1,E2)", "exception", false},
 		{"verbal_classification", "14 CQ1", "instance(O,F)", "premise", false},
+		// D014 swapped from_example's premise and conclusion: the case is the premise its first question asks of,
+		// and the rule its conclusion (the review of proposal D014-D054, E1).
+		{"from_example", "6.1 CQ1", "has_properties(A,P1,P2)", "premise", false},
+		{"from_example", "6.1 CQ3", "typical_example(A)", "assumption", false},
+		{"evidence_hypothesis_falsification", "32.2 CQ3", "sufficient_correlation(H,A)", "assumption", false},
 		{"positive_consequences", "CQ:likelihood", "brings_about(A,G)", "premise", true},
 		{"positive_consequences", "CQ:side_effect", "should_be_performed(A)", "conclusion", true},
 	} {

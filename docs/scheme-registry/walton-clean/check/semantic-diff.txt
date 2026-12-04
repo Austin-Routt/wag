@@ -2,6 +2,8 @@ popular_opinion                          assumptions  [] -> ['generally_accepted
 moral_justification_ad_populum_excuse    premises     ['morally_acceptable_action(X,A)', 'group_does(G,X,A)', 'acceptable_norm(X,A,G)', 'group_member(G)'] -> ['group_does(G,X,A)', 'acceptable_norm(X,A,G)', 'group_member(G)']
 moral_justification_ad_populum_excuse    conclusions  [] -> ['morally_acceptable_action(X,A)']
 appeal_to_vanity_ad_populum              conclusions  ['carry_out_action(X)'] -> ['should_be_performed(X)']
+from_example                             premises     ['both_properties(A,P1,P2)'] -> ['has_properties(A,P1,P2)']
+from_example                             conclusions  ['has_properties(A,P1,P2)'] -> ['usually_properties(P1,P2)']
 practical_analogy_positive               variables    ['A1', 'A2', 'X'] -> ['A1', 'A2', 'X1', 'X2']
 practical_analogy_positive               premises     ['right_to_do(A1,X)', 'similar_to(A1,A2)'] -> ['right_to_do(A1,X1)', 'similar_to(A1,A2)', 'corresponds(X1,X2)']
 practical_analogy_positive               exceptions   [] -> ['difference_against(A1,A2,X2)']
@@ -39,6 +41,8 @@ two_person_practical                     exceptions   ['alternative_means(A,X)',
 two_person_practical                     conclusions  ['should_carry_out(A,Y)'] -> ['should_do(A,Y)']
 waste                                    assumptions  ['possible(X)'] -> ['possible_goal(X)']
 waste                                    exceptions   [] -> ['reassessment_against_continuing(A,X)']
+evidence_hypothesis_falsification        assumptions  ['sufficient_correlation(A,H)'] -> ['sufficient_correlation(H,A)']
+evidence_hypothesis_falsification        conclusions  ['¬A'] -> ['¬H']
 negative_consequences_prudential         assumptions  ['strongly_occur(X)'] -> ['strongly_occur(X,C)']
 negative_consequences_prudential         exceptions   ['other_consequences(X)'] -> ['bad_outweighs(X,C)', 'fails_to_avert(X,C)']
 negative_consequences_prudential         conclusions  ['prudential(X)'] -> ['should_be_performed(X)']
@@ -66,9 +70,9 @@ practical_reasoning2                     premises     ['current_circumstances(S1
 practical_reasoning2                     assumptions  ['possible(A)', 'possible(G)'] -> ['possible_bring_about(P,A)', 'possible_goal(G)']
 practical_reasoning2                     exceptions   ['bring_about_more_effectively(S2,A)', 'realize_more_effectively(G,A)', 'intervening_actions(A,G)', 'side_effects(A,S1)', 'incompatible_goal(G)'] -> ['bring_about_more_effectively(P,S2,A)', 'realize_more_effectively(P,G,A)', 'intervening_actions(A,G)', 'bad_outweighs(A,G)', 'incompatible_goal(P,G)']
 slippery_slope_base_case                 conclusions  ['negative_consequences(A)'] -> ['¬should_be_performed(A)']
-68 scheme-level difference(s) after renames
+72 scheme-level difference(s) after renames
 added by the owner's decision (not compared): whole_into_parts, end_and_means_bad, end_and_means_less_bad, bridge_from_agent, bridge_from_continuing, full_slippery_slope, precedent_slippery_slope, cause_to_effect_modal, negative_consequences_reasoning, bad_outweighs_good, good_outweighs_bad, positive_consequences_modal, negative_consequences_modal, bridge_from_possible_good, bridge_from_possible_harm, harm_reduction, finding_out_first, better_means, sunk_costs_precommitment
-language: 392 -> 458 keys; keys only in clean: 101, only in original: 34, same key with a changed template: 34
+language: 392 -> 458 keys; keys only in clean: 102, only in original: 35, same key with a changed template: 34
   +  accept_all_steps/2 'Opinion runs so that whoever comes to accept one case in the series from %s to %s will be carried on to accept the next.'
   +  accept_saying/0 'Therefore, you should accept what I say.'
   +  acceptable_action/2 'For %s, %s is an acceptable thing to do.'
@@ -165,6 +169,7 @@ language: 392 -> 458 keys; keys only in clean: 101, only in original: 34, same k
   +  sufficient_evidence/0 'search for the evidence progress is sufficient.'
   +  synonymous/0 'Whenever expressions are referentially coextensive, they are synonymous.'
   +  too_slight/2 'In deciding on action %s, %s is too slight a consequence to count.'
+  +  usually_properties/2 'Usually, whatever has property %s also has property %s.'
   +  waste_bad_thing/2 'If all the previous efforts of %s to realize %s were wasted, that would be a bad thing.'
   +  whole_is/2 'The whole %s has %s.'
   +  whole_of/4 '%s is made up of the parts %s, %s and %s.'
@@ -175,6 +180,7 @@ language: 392 -> 458 keys; keys only in clean: 101, only in original: 34, same k
   -  attack_well_supported 'Allegration made in character attack premise evidence are well supported.'
   -  background 'The speaker is an ordinary person, that is, share a common background with the audience.'
   -  being_credible 'Therefore, you ought to take what I say as being more credible or acceptable.'
+  -  both_properties/3 'Therefore, generally, if %s has property %s then it also has property %s.'
   -  character_revelant 'In the type of dialogue in which the arguement was used issue of character revelant.'
   -  conflict_goals/2 '%s has some other goals %s that conflict with %s.'
   -  correctly_report 'Oflicial rulelebooks correctly report the rules in force.'
@@ -236,5 +242,5 @@ language: 392 -> 458 keys; keys only in clean: 101, only in original: 34, same k
   ~  stop_realize_wasted/2 'If %s stops trying to realize %s now, all previous efforts will be wasted.' -> 'If %s stopped trying to realize %s now, all the previous efforts would be wasted.'
   ~  sufficient_account/2 '%s itself as an explanation of %s apart from other alternative explanations availablle so far, is sufficient.' -> '%s itself as an explanation of %s apart from other alternative explanations available so far, is sufficient.'
   ~  tells_intend/3 '%s intends to realize %s, and tells %s this.' -> '%s, intending to realize %s, told %s so.'
-  ~  typical_example/1 'Example %s is an typical example of the kinds of cases the generalzation covers.' -> 'Example %s is an typical example of the kinds of cases the generalization covers.'
+  ~  typical_example/1 'Example %s is an typical example of the kinds of cases the generalzation covers.' -> 'Example %s is a typical example of the kinds of cases the generalization covers.'
   ~  wrong_to_do/2 'The wrong thing to do in %s, was to carry out action %s.' -> 'In %s, %s was the wrong course.'

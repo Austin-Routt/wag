@@ -288,6 +288,37 @@ def conclusion_target(g, claim, iid=None):
     return {'claim': claim, 'instance': ins['id'], 'part': 'conclusion', 'formula': ins['conclusion']['formula']}
 
 
+class EditChain(unittest.TestCase):
+    """R2's question table reads links.json through the cleaning's edits of each scheme (edited). D014 swapped
+    from_example's premise and conclusion, so its old conclusion has_properties(A,P1,P2) is its new premise:
+    the chain of edits stops at a formula the scheme now has (the review of proposal D014-D054, E1)."""
+
+    def table(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        src = open(os.path.join(here, 'validate.py'), encoding='utf-8').read()
+        cut = src.index('# The questions the game asks of the scheme that plays each walton.yml scheme,')
+        argv = sys.argv
+        try:
+            sys.argv = [os.path.join(here, 'validate.py')]
+            g = {'__file__': os.path.join(here, 'validate.py'), '__name__': 'validate_tables'}
+            exec(compile(src[:cut], 'validate.py', 'exec'), g)
+        finally:
+            sys.argv = argv
+        return g
+
+    def test_from_example_s_questions_are_at_its_own_formulas(self):
+        g = self.table()
+        t = g['cq_pred']['from_example']
+        self.assertEqual(t['has_properties'], {('comp', '6.1 CQ1', 'premise')})
+        self.assertNotIn('usually_properties', t)
+        self.assertEqual(g['edited']('from_example', 'both_properties(A,P1,P2)'), 'has_properties(A,P1,P2)')
+        self.assertEqual(g['edited']('from_example', 'has_properties(A,P1,P2)'), 'has_properties(A,P1,P2)')
+
+    def test_falsification_s_assumption_reads_as_verification_s(self):
+        t = self.table()['cq_pred']['evidence_hypothesis_falsification']
+        self.assertEqual(t['sufficient_correlation'], {('comp', '32.2 CQ3', 'assumption')})
+
+
 class Rules(unittest.TestCase):
     def fails(self, g, cid, rules, text, case=None, pin=True, items=None):
         """validate.py fails, on cid only, by the rules given, one error

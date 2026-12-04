@@ -62,7 +62,6 @@ language:
   beyond_contention/2: "It is clearly beyond contention that %s , has %s."
   biased/1: "Arguer %s is biased."
   biased_not_take_part/3: "Person %s 's bias is a failure to honestly take part in a type of dialogue %s, that %s is part of."
-  both_properties/3: "Therefore, generally, if %s has property %s then it also has property %s."
   bribed/1: "%s was bribed."
   bring_about_more_effectively/2: "There exists an action that would bring about %s more effectively than %s."
   bring_about_more_effectively/3: "There is a way for %s to reach the state %s more effectively than %s."
@@ -436,10 +435,11 @@ language:
   true_in_situation/1: "%s is true in this situation."
   true_propositions_contained/2: "It has not been established that all the true propositions in %s are contained in %s."
   trustworthy/1: "%s is trustworthy."
-  typical_example/1: "Example %s is an typical example of the kinds of cases the generalization covers."
+  typical_example/1: "Example %s is a typical example of the kinds of cases the generalization covers."
   undesirable/1: "%s is bad or undesirable, from your point of view."
   uninvestigated/1: "The truth of %s has not been sufficiently investigated."
   untrustworthy/1: "%s is untrustworthy."
+  usually_properties/2: "Usually, whatever has property %s also has property %s."
   usually_properties/3: "Usually, if %s has property %s it also has property %s."
   vague_defined_property/2: "If an argument %s, occurs in a context of dialogue that requires a certain level of precision but some property %s that occurs in argument is defined in a way that is too vague to meet the requirement of that level of precision,then argument ought to be rejected as deficient." 
   vague_property/3: "Property %s is vague, and so generally, if %s, has it then you can't deny that the next closely neighboring individual %s, has it."
@@ -650,13 +650,14 @@ argument_schemes:
     meta:
       title: Argument From Example
       source: >
-              Ch. Perelman and L. Olbrechts-Tyteca, The New Rhetoric: A Treatise on Argumentation.
-              Notre Dame, Ind.: University of Notre Dame Press, 1969, pp. 357-368.
+              Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes.
+              Cambridge University Press, p. 314 (scheme 6.1), citing Douglas Walton, A Pragmatic Theory of
+              Fallacy. Tuscaloosa and London: University of Alabama Press, 1995, p. 135.
     variables: [A,P1,P2]
     conclusions:
-      - has_properties(A,P1,P2)
+      - usually_properties(P1,P2)
     premises:
-      - both_properties(A,P1,P2)
+      - has_properties(A,P1,P2)
     exceptions:
       - impair_general(A)
     assumptions: 
@@ -1436,12 +1437,12 @@ argument_schemes:
              Douglas Walton, Argumentation Schemes for Presumptive Reasoning. Mahwah, N.J.: Erlbaum, 1996, pp. 67-70.             
     variables: [H,A]
     conclusions:
-      - ¬A
+      - ¬H
     premises:
       - hypothesis_event(H,A)
       - event_false(A)
     assumptions: 
-     - sufficient_correlation(A,H)   
+     - sufficient_correlation(H,A)   
 
   - id: negative_consequences_prudential
     meta:

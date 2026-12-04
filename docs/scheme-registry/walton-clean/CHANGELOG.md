@@ -1,6 +1,6 @@
 # walton.yml cleanup: changelog
 
-Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (2480 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): the same 111 schemes in the same order, 31 of them changed by the owner's decisions (`ad_baculum`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `danger`, `end_and_means_1`, `fear`, `group_2`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `waste`), and 19 added by them (`bad_outweighs_good`, `better_means`, `bridge_from_agent`, `bridge_from_continuing`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `end_and_means_bad`, `end_and_means_less_bad`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `harm_reduction`, `negative_consequences_modal`, `negative_consequences_reasoning`, `positive_consequences_modal`, `precedent_slippery_slope`, `sunk_costs_precommitment`, `whole_into_parts`); 130 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
+Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (2481 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): the same 111 schemes in the same order, 33 of them changed by the owner's decisions (`ad_baculum`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `danger`, `end_and_means_1`, `evidence_hypothesis_falsification`, `fear`, `from_example`, `group_2`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `waste`), and 19 added by them (`bad_outweighs_good`, `better_means`, `bridge_from_agent`, `bridge_from_continuing`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `end_and_means_bad`, `end_and_means_less_bad`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `harm_reduction`, `negative_consequences_modal`, `negative_consequences_reasoning`, `positive_consequences_modal`, `precedent_slippery_slope`, `sunk_costs_precommitment`, `whole_into_parts`); 130 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
 
 ## Gate
 
@@ -30,17 +30,17 @@ WAG's own lint (`wag-cli --lint --data DIR`, with the cleaned file as `schemes/c
 | category | recorded edits | original lines touched |
 |---|---|---|
 | syntax | 12 | 12 |
-| typo | 107 | 99 |
+| typo | 108 | 99 |
 | variable | 24 | 22 |
 | template | 46 | 44 |
 | repair — needs approval | 0 | 0 |
-| repair — owner decision | 167 | 141 |
+| repair — owner decision | 175 | 149 |
 | addition — owner decision | 355 | 38 |
-| **total** | **711** | **318** distinct lines (a line can carry edits of several categories) |
+| **total** | **720** | **326** distinct lines (a line can carry edits of several categories) |
 
-Unified diff against the original (`walton.diff`): 263 lines removed, 674 added. That is 258 lines changed in place, 5 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, and the conclusion that was listed as a premise), 2 inserted (the templates `cannot_present_sametime/3` and `data_set/2`); 522 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
+Unified diff against the original (`walton.diff`): 270 lines removed, 682 added. That is 264 lines changed in place, 6 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), 2 inserted (the templates `cannot_present_sametime/3` and `data_set/2`); 530 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
 
-Typo edits by kind: predicate names (incl. 1 key deleted) 48, template words 26, sources 22, titles 7, scheme ids 4. The `popular_practise` rename also renames the scheme id (counted under predicate names).
+Typo edits by kind: predicate names (incl. 1 key deleted) 48, template words 26, sources 22, titles 7, scheme ids 4, other 1. The `popular_practise` rename also renames the scheme id (counted under predicate names).
 
 ## Changes decided by the owner
 
@@ -202,6 +202,9 @@ Format: **line** · category · reason, then the line before and after. An inser
   - after: `  beyond_contention/2: "It is clearly beyond contention that %s , has %s."`
 - **55** [delete] · syntax · duplicate key biased/1 (also line 56); YAML keeps only the later one, so this line was never used; deleting it leaves the loaded language unchanged (used by: bias, credible_source, witness_testimony)
   - before: `  biased/1: "%s is biased."`
+  - after: _(none)_
+- **58** [delete] · repair — owner decision · template for the rule over any individual (D014), in our own words; both_properties/3 goes with its only use (used by: no scheme)
+  - before: `  both_properties/3: "Therefore, generally, if %s has property %s then it also has property %s."`
   - after: _(none)_
 - **60** · template · malformed verb '% m' printed '%!m(string=...)ore' (used by: practical_reasoning1, practical_reasoning2)
   - before: `  bring_about_more_effectively/2: "There exists an action that would bring about % more effectively than %s."`
@@ -655,6 +658,12 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **378** · typo · template word 'generalzation' (used by: from_example)
   - before: `  typical_example/1: "Example %s is an typical example of the kinds of cases the generalzation covers."`
   - after: `  typical_example/1: "Example %s is an typical example of the kinds of cases the generalization covers."`
+- **378** · typo · template article 'an typical' (the review of proposal D014-D054, N5) (used by: from_example)
+  - before: `  typical_example/1: "Example %s is an typical example of the kinds of cases the generalization covers."`
+  - after: `  typical_example/1: "Example %s is a typical example of the kinds of cases the generalization covers."`
+- **381** [insert after] · repair — owner decision · template for the rule over any individual (D014), in our own words; both_properties/3 goes with its only use (used by: from_example, illustration)
+  - before: _(none)_
+  - after: `  usually_properties/2: "Usually, whatever has property %s also has property %s."`
 - **385** · typo · misspelled predicate (used by: verbal_classification_vagueness)
   - before: `  vaguness_recejted/1: " Therefore, %s ought to be rejected as deficient."`
   - after: `  vagueness_rejected/1: " Therefore, %s ought to be rejected as deficient."`
@@ -725,6 +734,22 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **579** · typo · misspelled predicate and scheme id ('practise' for the noun 'practice')
   - before: `      - popular_practise(A)`
   - after: `      - popular_practice(A)`
+
+### from_example
+
+- **588** · repair — owner decision · D014: from_example cites the book's entry 6.1 (p. 314) and the reference it prints for it, where it cited the reference the book prints for 6.2-6.4 (proposal D014-D054)
+  - before: `              Ch. Perelman and L. Olbrechts-Tyteca, The New Rhetoric: A Treatise on Argumentation.`
+  - after: `              Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes.
+              Cambridge University Press, p. 314 (scheme 6.1), citing Douglas Walton, A Pragmatic Theory of`
+- **589** · repair — owner decision · D014: from_example cites the book's entry 6.1 (p. 314) and the reference it prints for it, where it cited the reference the book prints for 6.2-6.4 (proposal D014-D054)
+  - before: `              Notre Dame, Ind.: University of Notre Dame Press, 1969, pp. 357-368.`
+  - after: `              Fallacy. Tuscaloosa and London: University of Alabama Press, 1995, p. 135.`
+- **592** · repair — owner decision · D014: from_example reasons from a particular case to a rule, as the book's entry 6.1 (p. 314) and its cited source (Walton 1995, p. 135) print it: the case has_properties(A,P1,P2) is the premise and the rule usually_properties(P1,P2), without the individual, the conclusion, where walton.yml had them the other way round. Decided under the owner's standing rule of 2026-11-22 (proposal D014-D054)
+  - before: `      - has_properties(A,P1,P2)`
+  - after: `      - usually_properties(P1,P2)`
+- **594** · repair — owner decision · D014: from_example reasons from a particular case to a rule, as the book's entry 6.1 (p. 314) and its cited source (Walton 1995, p. 135) print it: the case has_properties(A,P1,P2) is the premise and the rule usually_properties(P1,P2), without the individual, the conclusion, where walton.yml had them the other way round. Decided under the owner's standing rule of 2026-11-22 (proposal D014-D054)
+  - before: `      - both_properties(A,P1,P2)`
+  - after: `      - has_properties(A,P1,P2)`
 
 ### practical_analogy_positive
 
@@ -1475,6 +1500,15 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **1203** · typo · misspelled predicate
   - before: `      - succesful_diagram(C1)`
   - after: `      - successful_diagram(C1)`
+
+### evidence_hypothesis_falsification
+
+- **1273** · repair — owner decision · D054: falsification concludes the negation of the hypothesis, as the book's entry 32.2 (pp. 331-332) concludes, where it concluded the negated event its own premise reports; its assumption reads sufficient_correlation(H,A), as verification's does. Decided under the owner's standing rule of 2026-11-22 (proposal D014-D054)
+  - before: `      - ¬A`
+  - after: `      - ¬H`
+- **1278** · repair — owner decision · D054: falsification concludes the negation of the hypothesis, as the book's entry 32.2 (pp. 331-332) concludes, where it concluded the negated event its own premise reports; its assumption reads sufficient_correlation(H,A), as verification's does. Decided under the owner's standing rule of 2026-11-22 (proposal D014-D054)
+  - before: `     - sufficient_correlation(A,H)   `
+  - after: `     - sufficient_correlation(H,A)   `
 
 ### negative_consequences_prudential
 
@@ -2620,11 +2654,11 @@ With these 5 edits (`walton.proposals.yml`), the two schemes pass the validator 
 - `pop_scheme`: two conclusions, `is_true(A)` and `should_accept(A)`. Carneades builds two arguments that share the premises and the undercutter. The book's conclusion is a disjunction ("A is true, or you should accept A"). The owner should decide whether to split the scheme or keep one conclusion.
 - `common_folk_ad_populum`: premise and conclusion look swapped. The premise `being_credible` reads "Therefore, you ought to take what I say as … more credible" and the conclusion `background` reads "The speaker is an ordinary person…". The scheme has no variables, so every instance is the same argument.
 - `common_folks_group_ad_populum`: the conclusion `accept_saying` is 0-ary, so every instance concludes the same statement.
-- `from_example` (`both_properties`), `fear` (`prevent(Y)`) and `bias_ad_hominem` (`morally_bad(A)`): a premise has a "Therefore, …" template, so premise and conclusion may be swapped.
+- `fear` (`prevent(Y)`) and `bias_ad_hominem` (`morally_bad(A)`): a premise has a "Therefore, …" template, so premise and conclusion may be swapped. (`from_example`'s, `both_properties`, was: D014 repaired it on 2026-12-04, proposal D014-D054.)
 - `division_generic` is a verbatim copy of `composition_generic` (parts → whole). Division should go from the whole to its parts; the category file A/2 has a `whole_into_parts` scheme.
 - `opposition-normative`: the premise `receives_evaluation(A,X2)` and the conclusion `cannot_receive_evaluation(A,X2)` are about the same evaluation X2; the premise is presumably about X. The 3-place premise uses `cannot_present_sametime`, while the unused template `cannot_opposite_evaluation/3` ("If %s receives the evaluation %s. It cannot receive the opposite evaluation %s…") looks like the intended predicate. I added a `cannot_present_sametime/3` template worded like the /2 one, and did not change the formula.
 - The other opposition schemes (`opposition-descriptive_1/2/3`, `rhetorical_oppositions_descriptive`; book p. 317–318) have the content errors the audit lists (REPORT.md 3.5). I renamed their primed variables and changed nothing else; they were not checked against the book.
-- `evidence_hypothesis_falsification` concludes `¬A`, which restates its premise `event_false(A)`; modus tollens gives `¬H`. Its assumption is `sufficient_correlation(A,H)`, while verification has `sufficient_correlation(H,A)` (different statements).
+- `evidence_hypothesis_falsification` concluded `¬A`, which restated its premise `event_false(A)`, and assumed `sufficient_correlation(A,H)`, where verification has `sufficient_correlation(H,A)`: D054 repaired both on 2026-12-04 (proposal D014-D054).
 - `witness_testimony`: `in_domain(D,S)` reverses the order every other scheme uses (`in_domain(S,D)`). It is inherited from upstream Carneades.
 - `bias`: the conditional premise `not_taken_both(X,C)` is about X, not the biased arguer A, so X is otherwise unconstrained.
 - `two_person_practical`: the exceptions `alternative_means(A,X)` and `side_effect_other_act(B,A)` do not fit the order of their templates' arguments ("alternative means of realizing %s other than %s"; "Carrying out %s … %s other goals").
