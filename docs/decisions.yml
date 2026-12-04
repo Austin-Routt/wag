@@ -3799,7 +3799,7 @@ decisions:
   docs: ["docs/kialo-batch2/votes/README.md"]
   decided:
     date: "2026-12-04"
-    by: "owner (\"I think we should change the rule to voting and Bayesian Inference: 'D045 rules out models as verifiers'\", and \"Can we use three of your models to complete the task (Fable, Opus, and Sonnet)? Could you provide a package for the indepedent reviewer to provide multiple sub agents to vote?\", 2026-12-04), as the developer specified it; version 2 the same day, after three independent reviews of the package (in the workspace, verify/votes-2026-12-04/reviews)"
+    by: "owner (\"I think we should change the rule to voting and Bayesian Inference: 'D045 rules out models as verifiers'\", and \"Can we use three of your models to complete the task (Fable, Opus, and Sonnet)? Could you provide a package for the indepedent reviewer to provide multiple sub agents to vote?\", 2026-12-04), as the developer specified it; version 2 the same day, after three independent reviews of the package (in the workspace, verify/votes-2026-12-04/reviews); version 3 the same day, after the second vote's voters of five providers (verify/votes-2026-12-04/SECOND-VOTE.md)"
     decision: >-
       Yes; it amends D045, for the gold first. Each field of a gold item is a unit whose hidden truth is whether the
       gold's value is right. Voters judge the gold's values by docs/kialo-batch2/votes/VOTERS.md (a blind first
@@ -3820,7 +3820,15 @@ decisions:
       others) and are not by themselves a measure of correctness. The vote verifies the six fields it puts to the
       voters, no more: the premises, bindings, secondary instances and the rest of a record are verified by the
       validator, the replay tests and the person. What a person has verified stays verified (D045). The cut-offs
-      are provisional until the first audit.
+      are provisional until the first audit. Version 3: once the gold is shown, voters accept nearly everything (in
+      the second vote, 90 to 100% of the fields where their own blind value had differed), so the model can hold
+      a field right against rejects; a field with a reject therefore goes to a person too, and so does a field
+      whose blind first passes, read provider by provider, differ from the gold in most of the providers that
+      coded it (at least three): defensible, perhaps, but not what independent coders produce. A reservation is
+      held, not fitted. The main reading joins each provider's voters into one, since models of one lineage err
+      together. Only files that pass the checker are counted, a partial one on the ballots it covers. The
+      drafter's provider must be named. A voter is recorded under the model and provider the owner ran, not under
+      its report of itself, which three of the second vote's models gave wrongly.
     recorded: "docs/kialo-batch2/votes/ (the tools, their test in CI, the voters' instructions); the first batch's votes in the workspace, verify/votes-2026-12-04"
 
 - id: D052

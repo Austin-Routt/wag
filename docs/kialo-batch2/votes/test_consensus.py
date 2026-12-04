@@ -133,7 +133,8 @@ class CheckVotes(unittest.TestCase):
             {'kialo_claim_id': 'c1', 'fields': {'scheme': {'value': 'analogy'}, 'cq': {'value': ''}}}]}
 
     def votes(self, own=None, **fields):
-        return {'format': 'wag-votes/1', 'voter': {'name': 'v', 'model': 'm', 'provider': 'p'}, 'pins': {'gold.json': 'g'},
+        return {'format': 'wag-votes/1', 'voter': {'name': 'v', 'model': 'm', 'provider': 'p', 'drafted': False},
+                'pins': {'gold.json': 'g'},
                 'items': [{'kialo_claim_id': 'c1', 'own': own if own is not None else {'scheme': 'rule', 'cq': ''},
                            'fields': fields}]}
 
@@ -292,6 +293,20 @@ class RealPackage(unittest.TestCase):
                 self.assertIn(n[:80], two, it['kialo_claim_id'])     # and Part 2 shows them
 
 
+class BlindContest(unittest.TestCase):
+    def test_a_field_most_providers_code_otherwise_blind(self):
+        own = {('c1', 'scheme'): {'a': 'rule', 'b': 'rule', 'c': 'rule', 'd': 'other'},
+               ('c2', 'scheme'): {'a': 'other', 'b': 'rule', 'c': 'other', 'd': 'other'},
+               ('c3', 'target'): {'a': {'claim': '1.1', 'part': 'premise', 'formula': 'words'},
+                                  'b': {'claim': '1.1', 'part': 'premise', 'formula': 'other words'},
+                                  'c': {'claim': '1.1', 'part': 'premise', 'formula': 'x'}}}
+        providers = {'a': 'P1', 'b': 'P2', 'c': 'P3', 'd': 'P4'}
+        values = {'c1': {'scheme': {'value': 'other'}}, 'c2': {'scheme': {'value': 'other'}},
+                  'c3': {'target': {'value': {'claim': '1.1', 'instance': '1.1#2', 'part': 'premise', 'formula': 'f(a)'}}}}
+        got = C.contested_blind(values, own, providers)
+        self.assertEqual(got, {('c1', 'scheme'): (3, 4)})          # c2: 1 of 4 differ; c3: same claim and part
+
+
 class EndToEnd(unittest.TestCase):
     def test_the_command_line(self):
         d = tempfile.mkdtemp()
@@ -303,13 +318,15 @@ class EndToEnd(unittest.TestCase):
         os.makedirs(os.path.join(d, 'votes'))
         rng = random.Random(7)
         for k in range(4):
-            items = [{'kialo_claim_id': f'c{i}', 'fields': {f: {'vote': 'accept' if (i % 7 or rng.random() < 0.1) else 'reject',
-                                                                'value': 'z', 'why': 'w'} for f in ('scheme', 'fit')}}
+            items = [{'kialo_claim_id': f'c{i}', 'own': {'scheme': 'x', 'fit': 'reconstructed'},
+                      'fields': {f: {'vote': 'accept' if (i % 7 or rng.random() < 0.1) else 'reject',
+                                     'value': {'scheme': 'z', 'fit': 'explicit'}[f], 'why': 'w'} for f in ('scheme', 'fit')}}
                      for i in range(30)]
-            json.dump({'format': 'wag-votes/1', 'voter': {'name': f'v{k}', 'model': f'm{k}', 'provider': 'p'}, 'pins': ballots['pins'],
+            json.dump({'format': 'wag-votes/1', 'voter': {'name': f'v{k}', 'model': f'm{k}', 'provider': 'p', 'drafted': False},
+                       'pins': ballots['pins'],
                        'items': items}, open(os.path.join(d, 'votes', f'v{k}.json'), 'w'))
         out = os.path.join(d, 'consensus.json')
-        C.main([bp, os.path.join(d, 'votes'), out])
+        C.main([bp, os.path.join(d, 'votes'), out, '--drafter-provider', 'q'])
         doc = json.load(open(out))
         self.assertEqual(doc['status']['c0'], 'verified by a person')
         self.assertEqual(doc['items']['c7']['scheme']['decision'], 'redraft')
@@ -322,11 +339,11 @@ class EndToEnd(unittest.TestCase):
             v = json.load(open(f))
             v['voter']['model'] = 'm'
             json.dump(v, open(f, 'w'))
-        C.main([bp, os.path.join(d, 'votes'), out])
+        C.main([bp, os.path.join(d, 'votes'), out, '--drafter-provider', 'q'])
         doc = json.load(open(out))
         self.assertEqual(list(doc['voters']), ['p/m (4 sub-agents)'])
         self.assertEqual(doc['items']['c7']['scheme']['decision'], 'to a person')
-        C.main([bp, os.path.join(d, 'votes'), out, '--separate'])
+        C.main([bp, os.path.join(d, 'votes'), out, '--separate', '--drafter-provider', 'q'])
         self.assertEqual(len(json.load(open(out))['voters']), 4)
         # D137: with the drafter's provider named, a field no other provider voted on is not accepted.
         for k in range(4):
@@ -348,7 +365,7 @@ class EndToEnd(unittest.TestCase):
         C.main([bp, os.path.join(d, 'votes'), out, '--drafter-provider', 'q', '--audit-sample', '5', '--seed', '2026-12-04'])
         self.assertEqual(json.load(open(out))['audit_sample'], a)          # the same seed draws the same sample
         with self.assertRaises(SystemExit):
-            C.main([bp, os.path.join(d, 'votes'), out, '--audit-sample', '5'])
+            C.main([bp, os.path.join(d, 'votes'), out, '--audit-sample', '5', '--drafter-provider', 'q'])
         # Version 2: a reservation or an abstention sends a field the model would accept to a person.
         f = os.path.join(d, 'votes', 'v0.json')
         v = json.load(open(f))
@@ -361,6 +378,12 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(doc['items']['c2']['scheme']['decision'], 'to a person')
         self.assertEqual(doc['items']['c3']['scheme']['decision'], 'accept')
         self.assertEqual(doc['items']['c1']['scheme']['held']['v0']['vote'], 'reservation')
+        # A lone reject among accepts goes to the person too, whatever the posterior.
+        v = json.load(open(f))
+        v['items'][3]['fields']['scheme'] = {'vote': 'reject', 'value': 'z', 'why': 'w'}
+        json.dump(v, open(f, 'w'))
+        C.main([bp, os.path.join(d, 'votes'), out, '--drafter-provider', 'q'])
+        self.assertEqual(json.load(open(out))['items']['c3']['scheme']['decision'], 'to a person')
 
 
 if __name__ == '__main__':

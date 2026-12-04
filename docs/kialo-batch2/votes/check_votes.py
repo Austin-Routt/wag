@@ -82,7 +82,9 @@ def bad_value(field, v, vocab, first_pass=False):
     return None
 
 
-def check(ballots, votes, folder=None):
+def check(ballots, votes, folder=None, partial=False):
+    """With partial, a voter who voted on only some of the ballots (a reader that cut the parts short) is checked on
+    those: a ballot with no vote is not an error."""
     errors = []
     vocab = vocabulary(folder) if folder else (None, None)
     if votes.get('format') != 'wag-votes/1':
@@ -91,10 +93,13 @@ def check(ballots, votes, folder=None):
     for k in ('name', 'model', 'provider'):
         if not isinstance(v.get(k), str) or not v.get(k).strip():
             errors.append(f'voter.{k} missing')
-    if v.get('drafted'):
-        errors.append('the voter drafted the gold, and does not vote on it (D137)')
+    if v.get('drafted') is not False:
+        errors.append('voter.drafted must be false: a voter that drafted the gold does not vote on it (D137)')
     if not same_package(ballots, votes):
         errors.append('the pins are not the ballots\' (voted on other files)')
+    for k, x in sorted((votes.get('pins') or {}).items()):     # a pin outside the core may be missing, never wrong
+        if k in (ballots.get('pins') or {}) and x != ballots['pins'][k]:
+            errors.append(f'the pin of {k} is not the package\'s')
     if folder:
         errors += [f'{n}: the package\'s file is not the one pinned (changed?)' for n in changed_files(folder, ballots)]
     want = {b['kialo_claim_id']: b for b in ballots['ballots']}
@@ -104,8 +109,9 @@ def check(ballots, votes, folder=None):
         if cid in got:
             errors.append(f'{cid}: voted twice')
         got[cid] = it
-    for cid in sorted(set(want) - set(got)):
-        errors.append(f'{cid}: no vote')
+    if not partial:
+        for cid in sorted(set(want) - set(got)):
+            errors.append(f'{cid}: no vote')
     for cid in sorted(set(got) - set(want)):
         errors.append(f'{cid}: not a ballot')
     counts = {x: 0 for x in VOTES}

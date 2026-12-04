@@ -50,6 +50,29 @@ It also adds:
 
 The 22 claims the guidelines name are marked disclosed, and the combiner learns the voters' rates without them.
 
+## Version 3 (4 December 2026, after the second vote)
+
+Ten sessions of models from five providers voted on draft 4: Anthropic, OpenAI, DeepSeek, Meta and Alibaba.
+
+**What the vote showed:**
+- Once the gold was shown, every voter accepted it nearly everywhere: where its own blind value had differed, in 90 to 100% of those fields.
+- The model then held fields right even against rejects.
+- The blind first passes carried the independent signal. On 21 fields, most providers' blind codings differed from the gold.
+
+**What `consensus.py` does since:**
+- it sends to a person every field with a reject, a reservation or an abstention;
+- it sends to a person every field most providers' blind codings contest (`contested_blind`);
+- it holds reservations without fitting them;
+- it joins voters by provider with `--join provider`;
+- it counts only files that pass the checker, partial ones included;
+- it requires `--drafter-provider`.
+
+**What `check_votes.py` refuses since:** a missing `voter.drafted`, and a wrong pin outside the core.
+
+**What else is new:**
+- `votes_from_md.py` takes partial replies, and records a voter under the owner's label, keeping its own report beside.
+- `audit_sheet.py` writes the owner's audit sheet.
+
 ## Voters who can read only Markdown
 
 `python3 -I markdown.py PACKAGE OUT [--max-kb N]` writes the package as three files, made from the same files and with the same texts as `show.py`:

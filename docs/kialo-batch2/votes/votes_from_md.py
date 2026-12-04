@@ -100,24 +100,31 @@ def vote(field, raw):
     raise ValueError(f'"{v}" is not accept, reservation, reject or abstain')
 
 
-def build(ballots, reply1, reply2, folder=None):
+def build(ballots, reply1, reply2, folder=None, partial=False, voter=None):
+    """partial: the replies cover only some ballots (a reader that cut the parts short); voter: the voter as the owner
+    records it ({name, model, provider}), which replaces the replies' head (a model's report of itself is kept as
+    voter.self_reported, since models misreport who they are)."""
     h1, b1, e1 = parse(reply1)
     h2, b2, e2 = parse(reply2)
     errors = [f'reply 1: {e}' for e in e1] + [f'reply 2: {e}' for e in e2]
     pid = ballots.get('package_id')
     for name, h in (('reply 1', h1), ('reply 2', h2)):
+        if voter:
+            continue
         if h.get('package') != pid:
             errors.append(f'{name}: package {h.get("package")!r}, not these ballots\' {pid!r}')
         for k in ('voter', 'model', 'provider'):
             if not h.get(k):
                 errors.append(f'{name}: no {k}')
-    if any(h1.get(k) != h2.get(k) for k in ('voter', 'model', 'provider')):
+    if not voter and any(h1.get(k) != h2.get(k) for k in ('voter', 'model', 'provider')):
         errors.append('the two replies name different voters')
     own, oe = own_values(b1, ballots)
     errors += [f'reply 1: {e}' for e in oe]
     items = []
     for b in ballots['ballots']:
         cid = b['kialo_claim_id']
+        if partial and cid not in b2:
+            continue
         fields = {}
         note = (b2.get(cid) or {}).get('note') or (b1.get(cid) or {}).get('note')
         for f, raw in (b2.get(cid) or {}).items():
@@ -133,11 +140,14 @@ def build(ballots, reply1, reply2, folder=None):
         items.append(item)
     for cid in sorted((set(b1) | set(b2)) - {b['kialo_claim_id'] for b in ballots['ballots']}):
         errors.append(f'{cid} is not a ballot')
-    votes = {'format': 'wag-votes/1',
-             'voter': {'name': h2.get('voter'), 'model': h2.get('model'), 'provider': h2.get('provider'),
-                       'drafted': False, 'via': 'markdown'},
+    who = dict(voter, drafted=False, via='markdown',
+               self_reported={k: h2.get(k) for k in ('voter', 'model', 'provider', 'package')}) if voter else \
+        {'name': h2.get('voter'), 'model': h2.get('model'), 'provider': h2.get('provider'), 'drafted': False, 'via': 'markdown'}
+    if voter and h2.get('package') not in (None, pid):
+        errors.append(f"reply 2: package {h2.get('package')!r}, not these ballots' {pid!r}")
+    votes = {'format': 'wag-votes/1', 'voter': who,
              'pins': ballots['pins'], 'items': items}
-    ce, counts = check_votes.check(ballots, votes, folder)
+    ce, counts = check_votes.check(ballots, votes, folder, partial=partial)
     return votes, errors + ce, counts
 
 

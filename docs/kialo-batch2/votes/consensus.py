@@ -113,17 +113,19 @@ def combine(units, votes, clamp=None, pool=False, iters=500, tol=1e-10, train=No
     return q, dict(par), (r1, r0), it
 
 
-def families(votes, voters):
-    """Join the voters of one family (provider and model) by majority, unit by unit; a tie is no vote."""
+def families(votes, voters, by='model'):
+    """Join the voters of one family (provider and model; with by='provider', every model of one provider) by
+    majority, unit by unit; a tie is no vote. Models of one provider share training, so the main reading of a vote
+    with several of them joins them by provider."""
     groups = collections.defaultdict(list)
     for k in sorted(votes):
-        groups[(voters[k].get('provider'), voters[k].get('model'))].append(k)
+        groups[(voters[k].get('provider'), voters[k].get('model') if by == 'model' else '*')].append(k)
     jv, jm = {}, {}
     for (prov, model), ks in sorted(groups.items(), key=lambda g: g[1][0]):
         if len(ks) == 1:
             jv[ks[0]], jm[ks[0]] = votes[ks[0]], voters[ks[0]]
             continue
-        name = f'{prov}/{model} ({len(ks)} sub-agents)'
+        name = f'{prov}/{model} ({len(ks)} sub-agents)' if by == 'model' else f'{prov} ({len(ks)} voters)'
         jv[name] = {}
         for u in set().union(*(votes[k] for k in ks)):
             x = [votes[k][u] for k in ks if u in votes[k]]
@@ -133,18 +135,22 @@ def families(votes, voters):
     return jv, jm
 
 
-def read_votes(ballots, folder, exclude=(), separate=False):
+def read_votes(ballots, folder, exclude=(), separate=False, by='model', package=None):
     units = [(b['kialo_claim_id'], f) for b in ballots['ballots'] for f in b['fields']]
     votes, voters, reasons = {}, {}, collections.defaultdict(dict)
     held = collections.defaultdict(dict)       # unit -> {voter: (reservation or abstain, value, why)}
+    refused, own = {}, collections.defaultdict(dict)   # files not counted; unit -> {voter: first-pass value}
     for name in sorted(os.listdir(folder)):
         if not name.endswith('.json'):
             continue
         doc = json.load(open(os.path.join(folder, name), encoding='utf-8'))
         if doc.get('format') != 'wag-votes/1':
             continue
-        if not check_votes.same_package(ballots, doc):
-            raise SystemExit(f'{name}: voted on other files than these ballots (pins)')
+        errors, _ = check_votes.check(ballots, doc, package, partial=True)   # a file that fails is not counted
+        if errors:
+            print(f'{name}: not counted, it fails the check: ' + '; '.join(errors[:3]))
+            refused[name] = errors[:10]
+            continue
         v = doc['voter']
         k = v['name']
         if k in exclude:
@@ -157,17 +163,53 @@ def read_votes(ballots, folder, exclude=(), separate=False):
         voters[k] = {x: v.get(x) for x in ('model', 'provider', 'drafted')}
         votes[k] = {}
         for it in doc['items']:
+            for f, o in (it.get('own') or {}).items():
+                own[(it['kialo_claim_id'], f)][k] = o
             for f, x in (it.get('fields') or {}).items():
                 u = (it['kialo_claim_id'], f)
-                if x.get('vote') in ('accept', 'reject', 'reservation'):
+                if x.get('vote') in ('accept', 'reject'):      # a reservation is not fitted: it is held (below)
                     votes[k][u] = 0 if x['vote'] == 'reject' else 1
                     if x['vote'] == 'reject':
                         reasons[u][k] = {'value': x.get('value'), 'why': x.get('why')}
                 if x.get('vote') in ('reservation', 'abstain'):
                     held[u][k] = {'vote': x['vote'], 'value': x.get('value'), 'why': x.get('why')}
+    providers = {k: voters[k].get('provider') for k in voters}
     if not separate:
-        votes, voters = families(votes, voters)
-    return units, votes, voters, reasons, held
+        votes, voters = families(votes, voters, by)
+    return units, votes, voters, reasons, held, refused, own, providers
+
+
+def same_value(f, mine, gold, readings=()):
+    """Whether a first-pass value is the gold's (or an accepted reading's): a target by its claim and part, since the
+    blind pass shows no instance; "" and "-" are both "no question"."""
+    def norm(x):
+        if f == 'target':
+            return ('-',) if not isinstance(x, dict) or not x.get('claim') else \
+                (str(x['claim']).split('#')[0].strip(), str(x.get('part') or '').strip())
+        if f == 'cq':
+            return '' if x in (None, '', '-', 'none') else str(x).strip()
+        return None if x is None else str(x).strip()
+    return norm(mine) == norm(gold) or norm(mine) in [norm(r) for r in readings]
+
+
+def contested_blind(values, own, providers, least=3):
+    """The units whose blind first passes, read provider by provider, mostly differ from the gold's value in most of the
+    providers that coded them (at least `least` providers): defensible after the gold is shown, perhaps, but not what
+    independent coders produce (the second vote, 4 December 2026). {unit: (providers differing, providers)}."""
+    out = {}
+    for u, mine in own.items():
+        g = (values.get(u[0]) or {}).get(u[1])
+        if g is None:
+            continue
+        readings = g.get('accepted_readings') or []
+        by = collections.defaultdict(list)
+        for k, o in mine.items():
+            if o is not None:
+                by[providers.get(k)].append(same_value(u[1], o, g['value'], readings))
+        differ = [p for p, xs in by.items() if 2 * sum(xs) < len(xs)]
+        if len(by) >= least and 2 * len(differ) > len(by):
+            out[u] = (len(differ), len(by))
+    return out
 
 
 def main(argv):
@@ -183,9 +225,10 @@ def main(argv):
     bpath, folder, out = args
     t_acc, t_red = float(opts.get('accept', 0.99)), float(opts.get('redraft', 0.05))
     ballots = json.load(open(bpath, encoding='utf-8'))
-    units, votes, voters, reasons, held = read_votes(ballots, folder,
+    units, votes, voters, reasons, held, refused, own, providers = read_votes(ballots, folder,
                                                      tuple(filter(None, opts.get('exclude', '').split(','))),
-                                                     separate=bool(opts.get('separate')))
+                                                     separate=bool(opts.get('separate')), by=opts.get('join', 'model'),
+                                                     package=os.path.dirname(os.path.abspath(bpath)))
     disclosed = {b['kialo_claim_id'] for b in ballots['ballots'] if b.get('disclosed')}
     train = None if opts.get('train-all') else {u for u in units if u[0] not in disclosed}
     clamp = {}
@@ -198,11 +241,21 @@ def main(argv):
             clamp[(a['kialo_claim_id'], a['field'])] = 1 if a['right'] else 0
     q, par, rho, n = combine(units, votes, clamp, pool=bool(opts.get('pool')), train=train)
     other = opts.get('drafter-provider')
+    if not other:
+        raise SystemExit('--drafter-provider is required: D137 verifies no field without a voter of another provider')
+    vpath = os.path.join(os.path.dirname(os.path.abspath(bpath)), 'gold-values.json')
+    values = json.load(open(vpath, encoding='utf-8'))['values'] if os.path.exists(vpath) else \
+        {b['kialo_claim_id']: b['fields'] for b in ballots['ballots'] if all('value' in x for x in b['fields'].values())}
+    blind = contested_blind(values, own, providers)
+    for u, (d, n) in blind.items():
+        held[u]['first passes'] = {'vote': 'contested blind', 'why': f'{d} of {n} providers\' blind codings differ'}
     decided = {}
     for u in units:
         d = 'person' if u in clamp else 'accept' if q[u] >= t_acc else 'redraft' if q[u] <= t_red else 'to a person'
-        if d == 'accept' and held.get(u):
-            d = 'to a person'                  # a reservation or an abstention goes to the person (D137, version 2)
+        if d == 'accept' and (held.get(u) or reasons.get(u)):
+            d = 'to a person'                  # a reservation, an abstention or a reject goes to the person (D137 v2):
+            #                                    after the gold is shown, voters accept nearly everything, so the model
+            #                                    can hold a field right against a reject; a wrong accept costs most
         if d == 'accept' and other and not any(u in votes[k] and voters[k].get('provider') != other for k in votes):
             d = 'awaits another provider'
         decided[u] = d
@@ -235,7 +288,8 @@ def main(argv):
            'drafter_provider': other, 'audit_sample': sample,
            'learnt_from': ('every unit' if train is None else
                            f'{len(train)} of {len(units)} units: the claims the guidelines do not name'),
-           'disclosed': sorted(disclosed)}
+           'disclosed': sorted(disclosed), 'not_counted': refused,
+           'contested_blind': {f'{c} {f}': f'{d} of {n} providers' for (c, f), (d, n) in sorted(blind.items())}}
     with open(out, 'w', encoding='utf-8') as fh:
         json.dump(doc, fh, indent=1, ensure_ascii=False)
     print(f"{len(units)} fields, {len(votes)} voters, {n} iterations; fields: {doc['counts']}; items: {doc['item_counts']}")
