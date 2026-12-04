@@ -3908,13 +3908,16 @@ decisions:
     STUDY-slice2-2026-12-04.md) found readers coding such claims four ways.
     Version 1 of proposal D139, drafted on the owner's instruction of 4
     December 2026 ("Go with your recommendation and draft the catalogue
-    proposal"), proposed a consequence argument about having the thing; its
+    proposal"; the workspace's verify/owner-2026-12-04/OWNER.md), proposed a
+    consequence argument about having the thing; its
     independent review (the workspace's
     verify/catalogue-D139-2026-12-04/REVIEW-v1.md, 8 errors) showed that
     OC1, §5 item 5 and the catalogue's ends and means already answer most of
     the question, and that the rule would have reversed them. The developer
     recommends version 2c (docs/proposals/D139.yml), after the verification
-    rounds on versions 2 and 2b (REVIEW-v2.md, REVIEW-v2b.md): OC1's two
+    rounds on versions 2, 2b and 2c (REVIEW-v2.md, REVIEW-v2b.md,
+    REVIEW-v2c.md); the round on 2c found no errors, so the proposal is done
+    (process.md §3): OC1's two
     cases, §5 item 5 and the consequence schemes do not change; OC1 gains a
     third case, for a thing or an event judged by what it brings about (a
     verdict on an act stays the first case); for ends and means, an end is
@@ -3927,7 +3930,17 @@ decisions:
     three catalogue sentences in two entries cite the case. What a thesis
     that evaluates a thing concludes, and whether the game plays such a
     discussion, is D140; the test, a blind reading of a Kialo discussion
-    whose thesis evaluates a thing, waits for it.
+    whose thesis evaluates a thing, waits for it. The round on 2c left two
+    warnings for the owner. (W1) At good(G) or bad(G) the scheme follows the
+    sign: a gain the claim offers for the action counts as an aim, a harm
+    does not; the developer recommends stating it in the case. (W2) A
+    verdict label on an act: the catalogue's verbal_classification takes it,
+    OC1's first case takes a verdict on an action, a disagreement older than
+    D139; the developer recommends, at the application, that a verdict
+    drawn from what an act or a policy brings about is OC1's first case and
+    a label it earns by a property it has is verbal_classification, with a
+    catalogue sentence citing OC1. Both, and the round's notes, go with the
+    application (the workspace's DISPOSITIONS-v2c.md).
   category: annotation
   blocks: [annotation]
   decider: owner
@@ -3945,11 +3958,13 @@ decisions:
     discussion whose thesis evaluates a thing ("Has social media been good
     for humanity?") fits none of them: its pros and cons conclude good(X) or
     bad(X) (ends and means, the pragmatic argument of D139), a
-    classification (instance(O,G)) or an analogy's own claim. Should WAG
+    classification (instance(O,G)), rule's evaluation_justified(E,C) or an
+    analogy's own claim. Should WAG
     annotate and play such discussions, and if so, how does the thesis meet
     its arguments? (a) The thesis concludes good(X); good and bad are
-    declared contraries, as D053 declares pairs; classifications and
-    analogies are given a way to meet it; R14 admits a thesis with no
+    declared contraries, as D053 declares pairs; classifications, rule's
+    conclusions and analogies are given a way to meet it; R14 admits a
+    thesis with no
     action; the game gains a profile for evaluative theses. (b) A bridge
     from an evaluation to a verdict on keeping the thing, as D008's bridges
     carry a possible consequence to the verdict: the thesis becomes
@@ -4014,7 +4029,7 @@ decisions:
   decider: owner
   priority: 1
   status: open
-  docs: ["wag-workspace verify/kialo-intake-2026-12-04/REVIEW.md", "wag-workspace verify/kialo-intake-2026-12-04/INTAKE.json", "wag-workspace verify/kialo-request-2026-12-04/REQUEST.md", "docs/decisions.yml D129, D079, D124, D133"]
+  docs: ["wag-workspace verify/kialo-intake-2026-12-04/REVIEW.md", "wag-workspace verify/kialo-intake-2026-12-04/INTAKE.json", "wag-workspace verify/kialo-request-2026-12-04/REQUEST.md", "docs/decisions.yml D129, D079, D124, D133", "wag-workspace verify/owner-2026-12-04/OWNER.md (the owner's question)"]
 
 - id: D052
   title: CI on the public repository
