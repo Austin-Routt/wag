@@ -3977,6 +3977,45 @@ decisions:
   status: open
   docs: ["docs/proposals/D139.yml (Not decided here)", "wag-workspace verify/catalogue-D139-2026-12-04/REVIEW-v2.md (E1) and REVIEW-v2b.md (E4, W4)", "wag-workspace verify/milestone-2026-12-03/DECISIONS.md §4 (a held-out Kialo discussion after EthiX)"]
 
+- id: D141
+  title: How new Kialo discussions are taken in, designated and annotated
+  question: >-
+    The owner sent seven new Kialo discussions on 4 December 2026, raw
+    harvests by an automated browser harvester (the workspace's
+    verify/kialo-intake-2026-12-04: REVIEW.md, INTAKE.json). Their
+    discussion layer imports into WAG now: after a conversion that drops
+    personal data, wag-cli --kialo-check imports all seven. Their scheme
+    layer needs annotation. WAG's gold process (D086, D137) is proven on
+    one discussion; it has no intake for raw harvests, no designation or
+    sampling design for several discussions, and no verification tested at
+    scale. (1) Designation: (a) all seven are development material, and
+    the 20 held-out discussions D129 requires are drawn afresh by the
+    selection rule (the workspace's
+    verify/kialo-request-2026-12-04/REQUEST.md) and sealed on arrival; (b)
+    the five whose thesis states an
+    action are sealed as the first of the held-out set, and only 50879 and
+    58092, whose theses state none, are development material; (c) a seeded
+    random split of the five. (2) A protocol for many discussions: intake
+    as a tested tool (conversion, a check of polarity per capture, personal
+    data stripped, a scan for text aimed at models, provenance); the case
+    record first, a question thesis restated as an action; a sample per
+    discussion, stratified by depth, polarity, moderators' flags and links;
+    one frozen instrument per wave; an independent whole-record check
+    before agreement; a field for narrative forms (D133); comments and
+    flags kept for the meta layer. The developer recommends (1)(a): seven
+    cannot meet D129's floor of 20, two cannot be in a held-out set of
+    action theses, and development has one discussion today. And (2),
+    written as a protocol, reviewed independently and registered before
+    wave 1 (67251, 31115, 14258). No claim text is read until (1) is
+    decided. Training models on Kialo data, or releasing it, waits for
+    D079.
+  category: annotation
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: open
+  docs: ["wag-workspace verify/kialo-intake-2026-12-04/REVIEW.md", "wag-workspace verify/kialo-intake-2026-12-04/INTAKE.json", "wag-workspace verify/kialo-request-2026-12-04/REQUEST.md", "docs/decisions.yml D129, D079, D124, D133"]
+
 - id: D052
   title: CI on the public repository
   question: Should every push to the public repository be checked automatically?
