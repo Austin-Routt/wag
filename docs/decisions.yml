@@ -3828,8 +3828,46 @@ decisions:
       held, not fitted. The main reading joins each provider's voters into one, since models of one lineage err
       together. Only files that pass the checker are counted, a partial one on the ballots it covers. The
       drafter's provider must be named. A voter is recorded under the model and provider the owner ran, not under
-      its report of itself, which three of the second vote's models gave wrongly.
+      its report of itself, which three of the second vote's models gave wrongly. Audited once, on 2026-12-04, by
+      the owner (the sign-off of the gold's draft 5; verify/votes-2026-12-04/owner-audit.json): the ten sampled
+      items' 60 fields right, so verification by consensus stands for batch 2; of the 30 fields left to a
+      person, 7 were wrong in the gold voted on (draft 4) and were recoded in draft 5, and 23 right.
     recorded: "docs/kialo-batch2/votes/ (the tools, their test in CI, the voters' instructions); the first batch's votes in the workspace, verify/votes-2026-12-04"
+
+- id: D138
+  title: Where a primary instance reaches its target (M8's scope)
+  question: >-
+    §5 item 5 says the primary instance is the one whose conclusion reaches the target, and decision M8 of the
+    workspace made the gold follow it. Read literally, eight primaries of the gold's draft 4 concluded another
+    formula than their target's: six back a premise (13292.2, .4, .224, .12, .141, .3), one is an amendment
+    (13292.46) and one an attack (13292.29). Must every primary conclude its target's very formula, or only an
+    attack's?
+  category: annotation
+  blocks: [annotation, verification]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace verify/votes-2026-12-04/AUDITS.md §6", "wag-workspace verify/milestone-2026-12-03/DECISIONS.md (M8)"]
+  decided:
+    date: "2026-12-04"
+    by: "owner (the sign-off of the gold's draft 5, item B4, verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md: \"I've chosen the recommend options only\", 2026-12-04), on the developer's recommendation"
+    decision: >-
+      Only an attack's. An attack's primary instance concludes against its target exactly: a rebuttal the
+      opposite of the target's conclusion, an attack on a premise that premise's negation, a claim at an
+      exception the exception (R8). Where the claim's own argument stops a step short, that step is the
+      primary instance, other and reconstructed where no scheme concludes it, and the claim's own argument a
+      secondary one (M8). The engine needs it: an argument's direction is "true if the argument is pro its
+      conclusion and false if it is con its conclusion" (Walton and Gordon 2015, p. 513), so a reply bears on
+      its target only through an argument that concludes it. A backing's primary reaches its premise in
+      content, as §5 item 5 lets a classification back an evaluative premise ("Causal facts that back an
+      evaluative premise make the classification primary and the causal chain secondary"); one an atom short of
+      its target is rebound to it. So 13292.29's primary is the step from its rule to the verdict against the
+      tax (the gold's draft 5), 13292.3's X is the outcome 13292.115 claims (draft 5), and 13292.2, .4, .12,
+      .141, .224 and the amendment 13292.46 keep theirs. A premise the step needs and the claim leaves unstated
+      is listed, supplied (§2 item 3: "No premise may go unlisted because it is implicit"), its note beginning
+      "implicit:" where the claim implies it (13292.192, draft 5; 13292.33, .182 and .198, draft 6, the
+      owner's choice of the reading of exchange 3); a relation the claim does not imply stays unresolved (D102).
+    recorded: "The gold's drafts 5 and 6 (docs/kialo-batch2/recode_draft5.py, recode_draft6.py); the guidelines say it when their next gated change is made (§5 item 5)"
 
 - id: D052
   title: CI on the public repository

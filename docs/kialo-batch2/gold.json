@@ -4,7 +4,7 @@
  "case": "kialo-13292",
  "inputs": {
   "items.json": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
-  "lexicon.json": "11c2c91f9ffff4200005e6820107c66b1621b519ef2e70de7283bdcc22242036",
+  "lexicon.json": "3faab058f275808dc551a4743d8955198f9b7f7d78e90b291378ebe59740e1e5",
   "case.json": "bfbc34fdf352e75366ed3650f9169fec3b726edd0e061f2e31c4ffb205e552e0",
   "walton.yml": "5091471d14650725115b1e8d64366d009443d114c32ce4e1455ee89c63a2e5cd",
   "id-migrations.json": "a0c5bb7afa7cace779ed58fdcccc5a3e416987627f73bc270d40aa0ce3314995",
@@ -104,6 +104,11 @@
    "date": "2026-12-04",
    "by": "draft 5 (the five audits of the second vote, D137; recode_draft5.py)",
    "what": "Draft 5, on the five audits of the second vote (D137; the owner decides each field it left to a person, pending in d086-rounds.json). 13292.104: a proposal of another course (13292.104#2 primary, #1 retired, action_amendment at 13292.1#2's conclusion). 13292.208: a cq_answer to CQ:likelihood at 13292.104#2's link. 13292.190: polarity against. 13292.127: an accepted reading at 13292.115#1 (D115). M8 for 13292.29 (a rebuttal). 13292.3: X rebound so its primary concludes its target. 13292.192: the offset premise listed. 13292.233: its conclusion in words. The lexicon gains cropland_clearing_offsets_spared_pasture and tax_meat_involves_state_in_meat_eating."
+  },
+  {
+   "date": "2026-12-04",
+   "by": "draft 6 (the owner's sign-off on draft 5, D137; the owner's choice on exchange 3's three readings; recode_draft6.py)",
+   "what": "Draft 6. The owner signed off draft 5 (D137), adopting every recommendation, M8's scope as draft 5 reads it (an attack's primary concludes against its target; a backing reaches its premise in content), and found the ten sampled claims right. 13292.33, .182 and .198: the step each implies, that those affected would take the remedy, supplied ('implicit:'), the owner's choice of exchange 3's recommended reading. The lexicon gains burdened_would_switch_to_other_protein, meat_reducers_would_buy_iron_supplements and meat_reducers_would_eat_iron_rich_plant_foods. d086-rounds.json: every claim agreed at the revision it has."
   }
  ],
  "items": [
@@ -1666,6 +1671,13 @@
        "en": "'people switch to other, cheaper sources of protein' is means to the end 'avoiding the added cost that the meat tax puts on food'.",
        "status": "explicit",
        "note": "\"providing alternatives to this added burden\""
+      },
+      {
+       "role": "premise",
+       "formula": "burdened_would_switch_to_other_protein",
+       "en": "Those the meat tax would burden would switch to the cheaper protein.",
+       "status": "supplied",
+       "note": "implicit: 'providing alternatives to this added burden' offers switching as what those burdened would do; that they would, and so keep their food affordable, is not shown"
       }
      ],
      "conclusion": {
@@ -1710,10 +1722,18 @@
      "instance": "13292.33#1",
      "formula": "means_to_end(switch_to_other_protein,avoid_meat_tax_burden)",
      "note": "unsupported"
+    },
+    {
+     "cq": null,
+     "wag_cq": null,
+     "type": "likelihood",
+     "instance": "13292.33#1",
+     "formula": "burdened_would_switch_to_other_protein",
+     "note": "availability is not uptake: would those the tax burdens switch, and get enough protein? (13292.56 replies that protein intake would still suffer)"
     }
    ],
    "notes": {
-    "text": "With cheaper protein available, a meat tax need not make food unaffordable for those who cannot afford it: the claim offers a way to avoid the consequence 13292.7 cites, so it answers the likelihood question at 13292.7#1's premise brings_about(tax_meat,food_less_affordable_for_poor), the game's CQ:likelihood (33.2 CQ1), against. It does not say the burden is slight (its sibling 13292.25 does, at too_slight). 13292.7 has no causal step of its own in the gold, so the answer is at its consequence premise (compare 13292.182 and 13292.198, at the causal step of 13292.180).",
+    "text": "With cheaper protein available, a meat tax need not make food unaffordable for those who cannot afford it: the claim offers a way to avoid the consequence 13292.7 cites, so it answers the likelihood question at 13292.7#1's premise brings_about(tax_meat,food_less_affordable_for_poor), the game's CQ:likelihood (33.2 CQ1), against. It does not say the burden is slight (its sibling 13292.25 does, at too_slight). 13292.7 has no causal step of its own in the gold, so the answer is at its consequence premise (compare 13292.182 and 13292.198, at the causal step of 13292.180). Since draft 6 (2026-12-04, the owner's choice of the reading exchange 3 recommended): the step the claim implies, that those affected would take the remedy (burdened_would_switch_to_other_protein), is a supplied premise whose note begins 'implicit:' (§2 item 3; the convention of OC13), with its weakness as a challenge, so that the game can attack it.",
     "candidate_pattern": "substitution by those affected (also 13292.182, 13292.198; adaptation, 13292.25)"
    },
    "adjudication": {
@@ -1749,6 +1769,16 @@
        "notes"
       ],
       "what": "its candidate pattern says substitution by those affected: since D098 a mitigation is the agent's measure (OC6, C006)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 6 (the owner's sign-off on draft 5, D137; the owner's choice on exchange 3's three readings; recode_draft6.py)",
+      "fields": [
+       "instances",
+       "challenges",
+       "notes"
+      ],
+      "what": "the step the claim implies, supplied ('implicit:'): the owner's choice of exchange 3's recommended reading"
      }
     ]
    }
@@ -6742,6 +6772,13 @@
        "formula": "means_to_end(buy_iron_supplements,adequate_iron_intake)",
        "en": "'people buy iron supplements' is means to the end 'people get enough iron'.",
        "status": "supplied"
+      },
+      {
+       "role": "premise",
+       "formula": "meat_reducers_would_buy_iron_supplements",
+       "en": "Those who would eat less meat would buy iron supplements.",
+       "status": "supplied",
+       "note": "implicit: 'merely just purchase' offers buying them as the obvious response; that those who eat less meat would buy them is not shown"
       }
      ],
      "conclusion": {
@@ -6786,10 +6823,18 @@
      "instance": "13292.182#1",
      "formula": "possible(buy_iron_supplements)",
      "note": "those who cannot afford meat may not afford supplements either"
+    },
+    {
+     "cq": null,
+     "wag_cq": null,
+     "type": "likelihood",
+     "instance": "13292.182#1",
+     "formula": "meat_reducers_would_buy_iron_supplements",
+     "note": "capability is not uptake: would they buy them, and could those who cannot afford meat afford them?"
     }
    ],
    "notes": {
-    "text": "A substitute (iron supplements) lets people get enough iron without meat, so eating less meat need not bring more anemia: it counteracts the causal step 13292.180#2, from reduced meat consumption to more anemia, which is what the book's 28 CQ3 asks about: a factor in the case that keeps the cause from bringing about the effect (the game asks no question there). So it is a cq_answer at that step's exception interference(reduced_meat_consumption,more_anemia_cases), against, and its own argument (Other: no walton.yml scheme concludes it from a substitute) concludes the exception (R8). It does not deny that the tax reduces meat eating: since D071 and D097 the exception names the effect it blocks, so 13292.192#1's step from the same cause to more crop production is not touched. The substitute is what people would do, not an amended action of the agent's (OC6). Its sibling 13292.198 makes the same move with plant foods; 13292.184 replies that supplements are not always a good replacement.",
+    "text": "A substitute (iron supplements) lets people get enough iron without meat, so eating less meat need not bring more anemia: it counteracts the causal step 13292.180#2, from reduced meat consumption to more anemia, which is what the book's 28 CQ3 asks about: a factor in the case that keeps the cause from bringing about the effect (the game asks no question there). So it is a cq_answer at that step's exception interference(reduced_meat_consumption,more_anemia_cases), against, and its own argument (Other: no walton.yml scheme concludes it from a substitute) concludes the exception (R8). It does not deny that the tax reduces meat eating: since D071 and D097 the exception names the effect it blocks, so 13292.192#1's step from the same cause to more crop production is not touched. The substitute is what people would do, not an amended action of the agent's (OC6). Its sibling 13292.198 makes the same move with plant foods; 13292.184 replies that supplements are not always a good replacement. Since draft 6 (2026-12-04, the owner's choice of the reading exchange 3 recommended): the step the claim implies, that those affected would take the remedy (meat_reducers_would_buy_iron_supplements), is a supplied premise whose note begins 'implicit:' (§2 item 3; the convention of OC13), with its weakness as a challenge, so that the game can attack it.",
     "candidate_pattern": "substitution by those affected (also 13292.33, 13292.198; adaptation, 13292.25)"
    },
    "adjudication": {
@@ -6831,6 +6876,16 @@
        "notes"
       ],
       "what": "its candidate pattern says substitution by those affected: since D098 a mitigation is the agent's measure (OC6, C006)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 6 (the owner's sign-off on draft 5, D137; the owner's choice on exchange 3's three readings; recode_draft6.py)",
+      "fields": [
+       "instances",
+       "challenges",
+       "notes"
+      ],
+      "what": "the step the claim implies, supplied ('implicit:'): the owner's choice of exchange 3's recommended reading"
      }
     ]
    }
@@ -7273,6 +7328,13 @@
        "formula": "plant_foods_iron_rich_and_healthy",
        "en": "Various beans and lentils contain lots of iron and are healthy.",
        "status": "explicit"
+      },
+      {
+       "role": "premise",
+       "formula": "meat_reducers_would_eat_iron_rich_plant_foods",
+       "en": "Those who would eat less meat would eat iron-rich plant foods instead.",
+       "status": "supplied",
+       "note": "implicit: 'can be substituted' offers substitution as what people would do; that they would is not shown"
       }
      ],
      "conclusion": {
@@ -7319,10 +7381,18 @@
      "instance": "13292.198#1",
      "formula": "plant_foods_iron_rich_and_healthy",
      "note": "13292.206: in some low-income countries nutritious plant foods are not available or affordable year-round"
+    },
+    {
+     "cq": null,
+     "wag_cq": null,
+     "type": "likelihood",
+     "instance": "13292.198#1",
+     "formula": "meat_reducers_would_eat_iron_rich_plant_foods",
+     "note": "would they eat them, and enough? (13292.206: such foods are not available or affordable year-round in some low-income countries)"
     }
    ],
    "notes": {
-    "text": "Plant foods rich in iron (beans, lentils) can replace meat as a source of iron, so eating less meat need not bring more anemia: like its sibling 13292.182, it counteracts the causal step 13292.180#2 (reduced meat consumption -> more anemia), the book's 28 CQ3 (the game asks no question there): a cq_answer at that step's exception interference(reduced_meat_consumption,more_anemia_cases), against; its Other instance concludes the exception (R8), which names the effect it blocks since D071 and D097. The substitute is what people would do, not an amended action of the agent's (OC6). It also implicitly contests 13292.180's premise that meat is the easiest source of iron. 13292.210 backs the substitution.",
+    "text": "Plant foods rich in iron (beans, lentils) can replace meat as a source of iron, so eating less meat need not bring more anemia: like its sibling 13292.182, it counteracts the causal step 13292.180#2 (reduced meat consumption -> more anemia), the book's 28 CQ3 (the game asks no question there): a cq_answer at that step's exception interference(reduced_meat_consumption,more_anemia_cases), against; its Other instance concludes the exception (R8), which names the effect it blocks since D071 and D097. The substitute is what people would do, not an amended action of the agent's (OC6). It also implicitly contests 13292.180's premise that meat is the easiest source of iron. 13292.210 backs the substitution. Since draft 6 (2026-12-04, the owner's choice of the reading exchange 3 recommended): the step the claim implies, that those affected would take the remedy (meat_reducers_would_eat_iron_rich_plant_foods), is a supplied premise whose note begins 'implicit:' (§2 item 3; the convention of OC13), with its weakness as a challenge, so that the game can attack it.",
     "candidate_pattern": "substitution by those affected (also 13292.33, 13292.182; adaptation, 13292.25)"
    },
    "adjudication": {
@@ -7364,6 +7434,16 @@
        "notes"
       ],
       "what": "its candidate pattern says substitution by those affected: since D098 a mitigation is the agent's measure (OC6, C006)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 6 (the owner's sign-off on draft 5, D137; the owner's choice on exchange 3's three readings; recode_draft6.py)",
+      "fields": [
+       "instances",
+       "challenges",
+       "notes"
+      ],
+      "what": "the step the claim implies, supplied ('implicit:'): the owner's choice of exchange 3's recommended reading"
      }
     ]
    }

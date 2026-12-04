@@ -106,5 +106,8 @@
  "tobacco_tax_reduced_tobacco_consumption": "a tax on tobacco significantly reduced tobacco consumption",
  "barriers_to_cheaper_meat_imports": "the barriers to cheaper meat imports (higher import standards, quotas, tariffs)",
  "cropland_clearing_offsets_spared_pasture": "the forest cleared for the added crops matches or exceeds the forest that less demand for meat spares",
- "tax_meat_involves_state_in_meat_eating": "a tax on meat is the state's involvement in individuals' meat eating"
+ "tax_meat_involves_state_in_meat_eating": "a tax on meat is the state's involvement in individuals' meat eating",
+ "burdened_would_switch_to_other_protein": "those the meat tax would burden would switch to the cheaper protein",
+ "meat_reducers_would_buy_iron_supplements": "those who would eat less meat would buy iron supplements",
+ "meat_reducers_would_eat_iron_rich_plant_foods": "those who would eat less meat would eat iron-rich plant foods instead"
 }
