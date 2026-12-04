@@ -2885,7 +2885,13 @@ decisions:
       measurement", and pilot/results-heldout-2026-12-04/RESULT.md): macro-F1 0.316 (95% interval 0.272 to 0.352) on
       the 494 held-out records not seen before, strict view, better than each of the three baselines, the 2.5th
       percentile of every paired difference above zero (the commonest class +0.279, naive Bayes +0.175, WAG's suggestion
-      helper +0.186); the held-out records are spent.
+      helper +0.186); the held-out records are spent. The next slice, studied the same day on development records only
+      (the workspace's STUDY-slice2-2026-12-04.md, and PROTOCOL.md, "The next slice"): EthiX's labels follow the
+      Argument Scheme Key (Visser et al. 2021), so values, alternatives and example are differences of instrument and
+      change nothing in WAG; the causal step is not a pattern of the debates about an action (2 of 100 blind readings);
+      and a claim that evaluates a thing by its consequences is a gap in the guidelines, for which the rule tested blind
+      in two readings was dropped by its registered rule, a thing's good effects splitting the readers between ends and
+      means and positive consequences.
     recorded: "wag-workspace verify/ethix-2026-11-27 (PROTOCOL.md, version 2 since 2026-11-27; CROSSWALK.md, results/split.json)"
 
 - id: D102
