@@ -2911,7 +2911,9 @@ decisions:
       (agreement leaves out its role, its question and its target's instance,
       part and formula, counted as unresolved) and not verified (R17); it stays
       in every count of the batch. The guidelines say the same of any claim that
-      states only a background condition of a premise.
+      states only a background condition of a premise. Confirmed by the owner for gold v1 on 2026-12-04 ("Please
+      just go with the recommend for decision D102"): 13292.8 stays unresolved, so gold v1 verifies 49 of its 50
+      items, 13292.8's six voted fields verified by the second vote (D137) all the same.
     recorded: "Applied: the replay's guard and the agreement measures (step 1 after exchange 2, 2026-11-27); the guidelines (§3, a background condition) and 13292.8 in round 1's draft 3, part 4 (recode_d086_r1_d3.py, 2026-11-28): premise_backing, its target's formula unresolved, no question; not played, not scored as a relation, not verified"
 
 - id: D103
