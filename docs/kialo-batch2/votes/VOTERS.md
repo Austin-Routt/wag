@@ -37,7 +37,7 @@ The gold is 50 claims of one Kialo discussion, "Governments should put a tax on 
 2. **First passes, blind: every claim on your list before any second pass.**
    - For each claim, run `python3 show.py . CLAIM_ID --blind`. It shows the claim and its context, and nothing of the gold.
    - Decide your own value for every field on the ballot, and write it under `own`. For the target, give the claim, the part and the formula as you would write it, or say in words what the claim attacks or supports.
-   - Until every first pass is written, do not run `show.py` without `--blind`, and do not use `--claim`: both show the gold.
+   - Until every first pass is written, do not run `show.py` without `--blind`, do not use `--claim`, and do not open `gold-values.json` or `draft.json`: all of these show the gold. `ballots.json` and its halves list the claims and their fields, without the gold's values.
 3. **Second passes.** For each claim, run `python3 show.py . CLAIM_ID`. It shows:
    - the gold's codings of the claims it may target;
    - the gold's values;

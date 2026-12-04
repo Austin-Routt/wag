@@ -294,17 +294,18 @@ func TestFormat2Refusals(t *testing.T) {
 			renameInRecord(s["13292.45"], 0, "governments", "meat_tax_proponents")
 			return nil
 		}, "R14 13292.45#1 binds the agent P to meat_tax_proponents, which is not an actor of the case"},
-		{"an action the case lacks", "13292.123", func(s map[string]Annotation) *Dataset {
-			renameInRecord(s["13292.123"], 0, "abolish_meat_subsidies", "switch_to_other_protein")
+		// 13292.104#1 is the better means whose A2 these rename (13292.123's until the gold's draft 4).
+		{"an action the case lacks", "13292.104", func(s map[string]Annotation) *Dataset {
+			renameInRecord(s["13292.104"], 0, "regulate_animal_farming_industry", "switch_to_other_protein")
 			return nil
-		}, "R14 13292.123#1 binds the action A2 to switch_to_other_protein, which is not an action of the case"},
-		{"another actor's action", "13292.123", func(s map[string]Annotation) *Dataset {
-			renameInRecord(s["13292.123"], 0, "abolish_meat_subsidies", "switch_to_other_protein")
+		}, "R14 13292.104#1 binds the action A2 to switch_to_other_protein, which is not an action of the case"},
+		{"another actor's action", "13292.104", func(s map[string]Annotation) *Dataset {
+			renameInRecord(s["13292.104"], 0, "regulate_animal_farming_industry", "switch_to_other_protein")
 			return withCase(func(cs *Case) {
 				cs.actors["people"] = true
 				cs.canon["switch_to_other_protein"], cs.actorOf["switch_to_other_protein"] = "switch_to_other_protein", "people"
 			})
-		}, "R14 13292.123#1 binds A2 to switch_to_other_protein, which is people's action, not governments's"},
+		}, "R14 13292.104#1 binds A2 to switch_to_other_protein, which is people's action, not governments's"},
 		{"an alias is its action", "13292.123", func(s map[string]Annotation) *Dataset {
 			renameInRecord(s["13292.123"], 1, "abolish_meat_subsidies", "meat_subsidies")
 			return withCase(func(cs *Case) { cs.canon["meat_subsidies"] = "abolish_meat_subsidies" })
@@ -465,8 +466,12 @@ func TestAgreementFieldsAcrossFormats(t *testing.T) {
 	// 13292.141 accepts its second reading, 13292.2's classification premise
 	// with 14 CQ1, which format 1 coded, so the two agree on it
 	// (target_instance, target_instance_v2, target_formula, cq).
-	want := map[string]float64{"scheme": 0.88, "instances": 0.68, "target_formula": 0.816, "role": 0.959,
-		"target_part": 0.898, "cq": 0.857, "target_instance": 0.673, "target_instance_v2": 0.673, "bindings": 0.9, "target_claim": 0.86, "re_parented": 0.96}
+	// Draft 4 (2026-12-04, recode_draft4.py): 13292.121 a rebuttal (role); 13292.123 an amendment at
+	// 13292.118#1's conclusion (scheme, role, cq, target_part, target_formula, bindings, instances);
+	// 13292.190 and 13292.45 positive_consequences (scheme, bindings, instances); M8 for 13292.14, .192
+	// and .233, a primary other that reaches the target (scheme, bindings, instances).
+	want := map[string]float64{"scheme": 0.8, "instances": 0.6, "target_formula": 0.796, "role": 0.918,
+		"target_part": 0.878, "cq": 0.837, "target_instance": 0.673, "target_instance_v2": 0.673, "bindings": 0.8, "target_claim": 0.86, "re_parented": 0.96}
 	unsettled := map[string]bool{"role": true, "cq": true, "target_part": true, "target_instance": true, "target_instance_v2": true, "target_formula": true}
 	for _, f := range Fields {
 		fa := p.Fields[f]

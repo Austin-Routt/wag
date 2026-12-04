@@ -927,7 +927,7 @@
     "target_formula",
     "target_part"
    ],
-   "draft": 3,
+   "draft": 4,
    "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
@@ -957,6 +957,14 @@
      "reviewer": "objection",
      "developer": "both readings to the owner (D086 §4): DECISIONS.md §2",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
+    },
+    {
+     "exchange": 4,
+     "date": "2026-12-04",
+     "draft": 4,
+     "reviewer": "objection: the runs' second readings find that the primary does not reach the target (§5 item 5)",
+     "developer": "accepted (M8): a primary, other, concluding the negation of the target link; still to the owner",
+     "record": "wag-workspace verify/change1-run-2026-12-03/GOLD-REVIEW.md; verify/votes-2026-12-04/reviews/ASSESSMENT.md"
     }
    ]
   },
@@ -1301,7 +1309,7 @@
     "target_formula",
     "target_instance"
    ],
-   "draft": 1,
+   "draft": 2,
    "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
@@ -1323,6 +1331,14 @@
      "reviewer": "objection (reopened)",
      "developer": "to the owner: Q0 (a), adopted 2026-11-29 under the owner's standing instruction",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md; verify/preflight-review-2026-11-29/CHECK.md (the decisions)"
+    },
+    {
+     "exchange": 3,
+     "date": "2026-12-04",
+     "draft": 2,
+     "reviewer": "objection: the runs' second readings find that the primary does not reach the target (§5 item 5)",
+     "developer": "accepted (M8): a primary, other, concluding the negation of the modal premise; still to the owner",
+     "record": "wag-workspace verify/change1-run-2026-12-03/GOLD-REVIEW.md; verify/votes-2026-12-04/reviews/ASSESSMENT.md"
     }
    ]
   },
@@ -1431,7 +1447,7 @@
     "scheme",
     "target_formula"
    ],
-   "draft": 3,
+   "draft": 4,
    "review": "to the owner",
    "agreed_rev": null,
    "agreed_by": null,
@@ -1461,6 +1477,14 @@
      "reviewer": "objection",
      "developer": "both readings to the owner (D086 §4): DECISIONS.md §2",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
+    },
+    {
+     "exchange": 4,
+     "date": "2026-12-04",
+     "draft": 4,
+     "reviewer": "objection: both voters of the first vote, the runs and the reviews of the vote find the claim states no comparison",
+     "developer": "accepted: the other reading of exchange 3 (action_amendment, alternative_means, at 13292.118#1's conclusion); still to the owner",
+     "record": "wag-workspace verify/change1-run-2026-12-03/GOLD-REVIEW.md; verify/votes-2026-12-04/reviews/ASSESSMENT.md"
     }
    ]
   }

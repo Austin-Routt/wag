@@ -132,6 +132,13 @@ def inst(g, iid):
     return next(x for i in g['items'] for x in i['instances'] if x.get('id') == iid)
 
 
+def follow(g, old, new, cid='13292.208'):
+    """The claim that targets 13292.104#1's premise follows a rename in that instance (13292.123, which these tests
+    used until the gold's draft 4, had no claim targeting it)."""
+    t = item(g, cid)['target']['actual']
+    t['formula'] = re.sub(r'\b' + re.escape(old) + r'\b', new, t['formula'])
+
+
 def rename(it, ins, old, new, records=True):
     """Replace an atom in an instance's bindings and formulas (and in the
     claim's challenge records that name the instance's formulas), keeping
@@ -540,10 +547,10 @@ class Rules(unittest.TestCase):
     # R8: a claim at an exception concludes it.
     def test_r8_an_argument_for_another_course(self):
         g = copy.deepcopy(GOLD)
-        it = item(g, '13292.123')
+        it = item(g, '13292.104')                 # a better means at an exception (13292.123's until draft 4)
         for x in it['instances']:
-            x['primary'] = x['scheme']['walton_id'] == 'practical_reasoning2'
-        self.fails(g, '13292.123', ['R8'], 'concludes should_be_performed(abolish_meat_subsidies)')
+            x['primary'] = x['scheme']['walton_id'] == 'positive_consequences'
+        self.fails(g, '13292.104', ['R8'], 'concludes should_be_performed(regulate_animal_farming_industry)')
 
     def test_r8_whatever_the_role(self):
         g = copy.deepcopy(GOLD)
@@ -584,20 +591,22 @@ class Rules(unittest.TestCase):
     # the answer, has the answered argument's goal premise.
     def test_r9_the_same_action(self):
         g = copy.deepcopy(GOLD)
-        it = item(g, '13292.123')
+        it = item(g, '13292.104')
         ins = primary(it)
+        follow(g, ins['bindings']['A2'], ins['bindings']['A'])
         rename(it, ins, ins['bindings']['A2'], ins['bindings']['A'])
-        self.fails(g, '13292.123', ['R9'], 'compares tax_meat with itself')
+        self.fails(g, '13292.104', ['R9'], 'compares tax_meat with itself')
 
     def test_r9_an_alias_is_the_same_action(self):
         # Two names for one action do not make another course (D063, D091).
         case = copy.deepcopy(CASE)
         next(a for a in case['actions'] if a['id'] == 'tax_meat')['aliases'] = ['tax_damaging_activity']
         g = copy.deepcopy(GOLD)
-        it = item(g, '13292.123')
+        it = item(g, '13292.104')
         ins = primary(it)
+        follow(g, ins['bindings']['A2'], 'tax_damaging_activity')
         rename(it, ins, ins['bindings']['A2'], 'tax_damaging_activity')
-        self.fails(g, '13292.123', ['R9'], 'compares tax_meat with itself (tax_damaging_activity is its alias)', case=case)
+        self.fails(g, '13292.104', ['R9'], 'compares tax_meat with itself (tax_damaging_activity is its alias)', case=case)
 
     def test_r9_no_comparison(self):
         for value in (None, 'better', 'more_surely'):
@@ -623,12 +632,13 @@ class Rules(unittest.TestCase):
         for kind, cq in (('cq_answer', '22.1 CQ2'), ('rebuttal', None)):
             with self.subTest(kind=kind):
                 g = copy.deepcopy(GOLD)
-                it = item(g, '13292.123')
-                it['target']['actual'] = conclusion_target(g, '13292.118')
+                it = item(g, '13292.104')
+                it['target']['actual'] = conclusion_target(g, '13292.1', '13292.1#2')
                 it['role'].update(kind=kind, cq=cq)
                 ins = primary(it)
+                follow(g, ins['bindings']['G'], 'deforestation_slowed')
                 rename(it, ins, ins['bindings']['G'], 'deforestation_slowed')
-                self.fails(g, '13292.123', ['R9', 'R11'], "is not the answered argument's")
+                self.fails(g, '13292.104', ['R9', 'R11'], "is not the answered argument's")
 
     def test_r9_a_secondary_better_means(self):
         # Only the answer itself must share the answered argument's goal.
@@ -664,7 +674,7 @@ class Rules(unittest.TestCase):
 
     # R11: an answer scheme's primary instance is at an exception.
     def test_r11_an_answer_scheme_away_from_the_exception(self):
-        for cid in ('13292.127', '13292.43', '13292.123'):
+        for cid in ('13292.127', '13292.43', '13292.104'):
             with self.subTest(claim=cid):
                 g = copy.deepcopy(GOLD)
                 it = item(g, cid)
@@ -1057,10 +1067,11 @@ class Rules(unittest.TestCase):
 
     def test_r14_an_action_the_case_does_not_have(self):
         g = copy.deepcopy(GOLD)
-        it = item(g, '13292.123')
+        it = item(g, '13292.104')
         ins = primary(it)
+        follow(g, ins['bindings']['A2'], 'switch_to_other_protein')
         rename(it, ins, ins['bindings']['A2'], 'switch_to_other_protein')
-        self.fails(g, '13292.123', ['R14'], 'binds the action A2 to switch_to_other_protein, which is not an action of the case')
+        self.fails(g, '13292.104', ['R14'], 'binds the action A2 to switch_to_other_protein, which is not an action of the case')
 
     def test_r14_another_actors_action(self):
         # The wrong actor: people can switch to other protein; governments
@@ -1069,10 +1080,11 @@ class Rules(unittest.TestCase):
         case['actors'].append({'id': 'meat_tax_proponents', 'text': 'the proponents'})
         case['actions'].append({'id': 'switch_to_other_protein', 'actor': 'meat_tax_proponents', 'aliases': []})
         g = copy.deepcopy(GOLD)
-        it = item(g, '13292.123')
+        it = item(g, '13292.104')
         ins = primary(it)
+        follow(g, ins['bindings']['A2'], 'switch_to_other_protein')
         rename(it, ins, ins['bindings']['A2'], 'switch_to_other_protein')
-        self.fails(g, '13292.123', ['R14'], "which is meat_tax_proponents's action, not governments's", case=case)
+        self.fails(g, '13292.104', ['R14'], "which is meat_tax_proponents's action, not governments's", case=case)
 
     def test_r7_another_parents_relation(self):
         # The source's pro or con of each Kialo parent, as items.json has it

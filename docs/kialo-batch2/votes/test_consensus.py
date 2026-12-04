@@ -256,8 +256,11 @@ class RealPackage(unittest.TestCase):
         subprocess.run([sys.executable, '-I', os.path.join(self.HERE, 'package.py'), self.ROOT, self.HERE, pkg],
                        check=True, capture_output=True)
         self.assertNotIn('rule-cases.yml', os.listdir(pkg))       # guidelines §3.1: not given to annotators
+        for name in ('ballots.json', 'ballots-1.json', 'ballots-2.json'):   # the gold's values are apart
+            self.assertNotIn('"value"', open(os.path.join(pkg, name), encoding='utf-8').read(), name)
+        self.assertIn('gold-values.json', os.listdir(pkg))
         ballots = json.load(open(os.path.join(pkg, 'ballots.json'), encoding='utf-8'))
-        self.assertEqual(sorted(ballots['core']), sorted(ballots['pins']))
+        self.assertEqual(sorted(ballots['core']), sorted(k for k in ballots['pins'] if k != 'gold-values.json'))
         subprocess.run([sys.executable, '-I', os.path.join(self.HERE, 'markdown.py'), pkg, md], check=True, capture_output=True)
         one = open(os.path.join(md, 'WAG-gold-vote-part-1.md'), encoding='utf-8').read()
         two = open(os.path.join(md, 'WAG-gold-vote-part-2.md'), encoding='utf-8').read()

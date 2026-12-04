@@ -318,14 +318,15 @@ cases:
         - {role: premise, formula: 'matters_to_decision(tax_meat,unhealthy_meat_underconsumption)'}
         - {role: exception, formula: 'worth_finding_out_first(tax_meat,unhealthy_meat_underconsumption)'}
         conclusion: {formula: '¬should_be_performed(tax_meat)'}
-      role: {kind: side_effect, cq: null, polarity: against}
+      role: {kind: rebuttal, cq: null, polarity: against}
       target: {actual: {claim: '13292.115', part: conclusion}}
     why: >-
       A further bad consequence with no ranking against the health gain that
       13292.115 cites: a consequence argument at that argument's conclusion, not
       its exception. "Could also lead" makes it only possible, so it is the
       modal variant and its bridge, the bridge primary: the bridge concludes
-      ¬should_be_performed(tax_meat), at 13292.115's conclusion (OC15, D008).
+      ¬should_be_performed(tax_meat), at 13292.115's conclusion (OC15, D008). It
+      is a rebuttal, with role.move side_effect (§5 item 3; the gold's draft 4).
 
   - id: OC2-b
     rules: [OC2]
@@ -701,7 +702,7 @@ cases:
     target: 13292.12#3, the consequence argument that cites the harm (the domestic industry pushed out) against the tax
     coding:
       instances:
-      - primary: true
+      - primary: false
         scheme: {walton_id: practical_necessary_condition, fit: reconstructed}
         bindings: {X: raise_import_standards, G: domestic_producers_protected_from_imports, P: governments, S: barriers_to_cheaper_meat_imports}
         premises:
@@ -718,6 +719,16 @@ cases:
         - {role: exception, formula: 'bad_outweighs(raise_import_standards,domestic_producers_protected_from_imports)'}
         - {role: exception, formula: 'incompatible_goal(governments,domestic_producers_protected_from_imports)'}
         conclusion: {formula: 'should_be_performed(raise_import_standards)'}
+      - primary: true
+        scheme: {walton_id: positive_consequences, fit: reconstructed}
+        bindings: {A: tax_meat_with_import_safeguards, G: domestic_producers_protected_from_imports}
+        premises:
+        - {role: premise, formula: 'brings_about(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)'}
+        - {role: premise, formula: 'good(domestic_producers_protected_from_imports)'}
+        - {role: exception, formula: 'bad_outweighs(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)'}
+        - {role: exception, formula: 'too_slight(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)'}
+        - {role: exception, formula: 'gain_discounted_by_bearer(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)'}
+        conclusion: {formula: 'should_be_performed(tax_meat_with_import_safeguards)'}
       role: {kind: action_amendment, cq: null, polarity: against}
       target: {actual: {claim: '13292.12', instance: '13292.12#3', part: conclusion}}
     why: >-
@@ -727,10 +738,11 @@ cases:
       tax, 13292.12#3, at its conclusion (D098), as its sibling 13292.194 does,
       not the causal step 13292.12#1 that predicts the harm, whose conclusion
       is a prediction, not a verdict on the tax. The case is about that place
-      only. Its action is its round's to code (13292.45 is of round 2, not
-      drafted): OC6 codes the claim for the amended action, the tax with
-      higher import standards, where the coding above concludes the added
-      measure alone (the independent review of D098, W3).
+      only. Since the gold's draft 4 the claim is coded for the amended action, as
+      OC6 says: its primary instance is positive_consequences for the tax with
+      higher import standards, and the necessary-condition instance, which
+      concludes the added measure alone, is secondary (the independent review
+      of D098, W3).
 
   - id: OC8-a
     rules: [OC8]
@@ -965,7 +977,7 @@ cases:
     target: 13292.121, a possible bad consequence of the tax; the premise of its modal instance
     coding:
       instances:
-      - primary: true
+      - primary: false
         scheme: {walton_id: expert_opinion, fit: reconstructed}
         bindings: {W: meat_reduction_studies, D: nutritional_epidemiology, S: meat_reduction_improves_health}
         premises:
@@ -976,6 +988,13 @@ cases:
         - {role: exception, formula: 'untrustworthy(meat_reduction_studies)'}
         - {role: exception, formula: 'inconsistent_with_other_experts(meat_reduction_improves_health)'}
         conclusion: {formula: 'meat_reduction_improves_health'}
+      - primary: true
+        scheme: {walton_id: other, fit: reconstructed}
+        bindings: {}
+        premises:
+        - {role: premise, formula: 'brings_about(tax_meat,reduced_meat_consumption)'}
+        - {role: premise, formula: 'meat_reduction_improves_health'}
+        conclusion: {formula: '¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)'}
       role: {kind: cq_answer, cq: 'CQ:modal_likelihood', polarity: against}
       target: {actual: {claim: '13292.121', part: premise, formula: 'may_bring_about(tax_meat,unhealthy_meat_underconsumption)'}}
     why: >-
@@ -983,7 +1002,9 @@ cases:
       not worse), so it answers 33.2 CQ1 at the modal instance's
       may_bring_about(A,G): a cq_answer naming the book's question, since the
       game asks nothing of the modal variants yet. It argues from expert
-      opinion, so its own instance is that source scheme's.
+      opinion, so it has that source scheme's instance; since the gold's draft 4
+      (M8, §5 item 5) its primary is an other instance that concludes the
+      negation of the modal premise, the expert opinion secondary.
 
   - id: OC15-b
     rules: [OC15]

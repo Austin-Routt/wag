@@ -292,7 +292,7 @@ func aimedDefects() []plantedDefect {
 	add := func(name string, f func(items map[string]map[string]any) bool) {
 		out = append(out, plantedDefect{name, f})
 	}
-	for _, bm := range [][2]string{{"13292.104", "13292.104#1"}, {"13292.123", "13292.123#1"}} {
+	for _, bm := range [][2]string{{"13292.104", "13292.104#1"}} { // 13292.123's better means until the gold's draft 4
 		claim, id := bm[0], bm[1]
 		add("R9 "+id+" compares an action with itself", func(items map[string]map[string]any) bool {
 			b := in(items, claim, id)["bindings"].(map[string]any)

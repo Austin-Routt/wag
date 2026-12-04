@@ -94,6 +94,11 @@
    "date": "2026-12-04",
    "by": "proposal D014-D054 (decisions D014 and D054; recode_d014.py)",
    "what": "Argument from example generalizes from its case and falsification concludes against the hypothesis (decisions D014 and D054; walton.yml through edits.py, EXAMPLE_FALSIFICATION_D014_D054). No instance uses either scheme; 13292.61's alternative from_example gives the reason that stands. The pins of walton.yml and links.json renewed."
+  },
+  {
+   "date": "2026-12-04",
+   "by": "draft 4 (decision M8; GOLD-REVIEW.md; the reviews of the first vote, D137; recode_draft4.py)",
+   "what": "Draft 4. 13292.121: rebuttal, move side_effect. 13292.123: a proposal of another course (positive_consequences, action_amendment at 13292.118#1's conclusion). 13292.190: positive_consequences. 13292.45: coded for the amended action. M8 for 13292.14, 13292.192 and 13292.233: a primary that reaches the target. Left to the review loop: 13292.29 and 13292.141 (agreed), 13292.46 and 13292.174 (frozen)."
   }
  ],
  "items": [
@@ -2544,7 +2549,7 @@
    "instances": [
     {
      "id": "13292.14#1",
-     "primary": true,
+     "primary": false,
      "scheme": {
       "walton_id": "cause_to_effect_modal",
       "compendium": "28",
@@ -2640,6 +2645,49 @@
       "en": "An event 'the consumer price of meat is higher' has happened, or could happen."
      },
      "note": "Recoded with cause_to_effect_modal (D039, 2026-11-24): the cause is only proposed or possible. The confidence is the one the N8 note capped, until the first gold's draft (D086)."
+    },
+    {
+     "id": "13292.14#3",
+     "primary": true,
+     "scheme": {
+      "walton_id": "other",
+      "compendium": null,
+      "wag_id": null,
+      "fit": "reconstructed",
+      "confidence": 0.55,
+      "alternatives": [
+       {
+        "walton_id": "cause_to_effect_modal",
+        "why_not": "kept as the secondary steps 13292.14#2 and 13292.14#1: each concludes that an event may occur, not that the tax would bring about less consumption, which the reply to the denial argues (§5 item 5, M8)"
+       },
+       {
+        "walton_id": "analogy",
+        "why_not": "tariffs are named as the general case, but the claim argues from what taxes on goods do to prices and consumption, not from a similar case's verdict"
+       }
+      ],
+      "description": "A causal chain concluding a practical premise: the tax raises the price, and a higher price lowers consumption, so the tax would bring about less consumption, what 13292.13 denies. No walton.yml scheme concludes would_bring_about from causal links (M8: other, reconstructed)."
+     },
+     "bindings": {},
+     "premises": [
+      {
+       "role": "premise",
+       "formula": "causes(tax_meat,higher_meat_price)",
+       "en": "Event 'governments put a tax on meat' causes event 'the consumer price of meat is higher'.",
+       "status": "explicit",
+       "note": "\"(due to their higher price)\""
+      },
+      {
+       "role": "premise",
+       "formula": "causes(higher_meat_price,reduced_meat_consumption)",
+       "en": "Event 'the consumer price of meat is higher' causes event 'less meat is demanded and consumed (and so less is produced)'.",
+       "status": "explicit",
+       "note": "\"Tariffs decrease consumption of goods, which would help decrease consumption of meats\""
+      }
+     ],
+     "conclusion": {
+      "formula": "would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption)",
+      "en": "Performing 'governments put a tax on meat' in 'meat production and consumption are bad for the environment' would bring about 'less meat is demanded and consumed (and so less is produced)'."
+     }
     }
    ],
    "role": {
@@ -2691,7 +2739,7 @@
     }
    ],
    "notes": {
-    "text": "Rebuts 13292.13's denial with an argument for the opposite on the consumption link: the tax raises the price and so lowers consumption (the chain of guidelines §3, coded as two steps). Hypothetical cause (needs a modal causal scheme, audit N8): kept under R4 because no better walton.yml scheme expresses the causal claim the reply turns on; fit reconstructed, confidence lowered. It supports only less consumption, not that the problems are resolved, and the general premise is carried over from tariffs to a domestic tax. Note of 2026-11-24 (D039): the hypothetical causal steps are coded with cause_to_effect_modal now; what this note says of the N8 coding and of R4 is the earlier coding (gold-format1.json).",
+    "text": "Rebuts 13292.13's denial with an argument for the opposite on the consumption link: the tax raises the price and so lowers consumption (the chain of guidelines §3, coded as two steps). Since draft 4 (M8: the primary instance is the one whose conclusion reaches the target, §5 item 5): 13292.14#3, other, concludes what the denial denies, that the tax would bring about less consumption, from the two causal links the claim states; the two cause_to_effect_modal steps stay as secondary instances (each cause only possible, §5 item 11). It supports only less consumption, not that the problems are resolved, and the general premise is carried over from tariffs to a domestic tax. Note of 2026-11-24 (D039): the hypothetical causal steps are coded with cause_to_effect_modal now; what this note says of the N8 coding and of R4 is the earlier coding (gold-format1.json).",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -2715,6 +2763,15 @@
        "instances.premises"
       ],
       "what": "13292.14#1's exception names its effect: interference(higher_meat_price,reduced_meat_consumption) (D071, D097); 13292.14#2's exception names its effect: interference(tax_meat,higher_meat_price) (D071, D097); the challenge at 28 CQ3 of 13292.14#1 names interference(higher_meat_price,reduced_meat_consumption)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 4 (decision M8; GOLD-REVIEW.md; the reviews of the first vote, D137; recode_draft4.py)",
+      "fields": [
+       "instances",
+       "notes"
+      ],
+      "what": "M8: a primary that concludes what the denial denies (other, reconstructed)"
      }
     ]
    }
@@ -4259,10 +4316,11 @@
     }
    ],
    "role": {
-    "kind": "side_effect",
+    "kind": "rebuttal",
     "confidence": 0.75,
     "cq": null,
-    "polarity": "against"
+    "polarity": "against",
+    "move": "side_effect"
    },
    "target": {
     "kialo_parent": "13292.115",
@@ -4321,7 +4379,7 @@
     }
    ],
    "notes": {
-    "text": "'Also' marks a further consequence offered against the health pro 13292.115, its mirror image (under- vs over-consumption). It targets 115's conclusion; the game's CQ:side_effect for AS:consequences sits at the conclusion, which R2 (premises and exceptions) does not cover, so the agreed side_effect role is kept. Since 2026-11-25: 'could also result in' claims the consequence only possible (the mood rule, D008): 13292.121#1 is the modal variant, secondary, and the bridge 13292.121#2, primary, carries its conclusion to the target, so the role and the target stand.",
+    "text": "'Also' marks a further consequence offered against the health pro 13292.115, its mirror image (under- vs over-consumption). It targets 115's conclusion: a further consequence that ranks nothing, argued against that conclusion, is a rebuttal, with role.move side_effect (§5 item 3), as 13292.174 and 13292.5 are coded (draft 4; before it, the retired kind side_effect). Since 2026-11-25: 'could also result in' claims the consequence only possible (the mood rule, D008): 13292.121#1 is the modal variant, secondary, and the bridge 13292.121#2, primary, carries its conclusion to the target, so the role and the target stand.",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -4362,6 +4420,14 @@
        "instances"
       ],
       "what": "the challenge 33.2 CQ1 at the may_bring_about of 13292.121#1 names CQ:modal_likelihood, the game's question there (R2); the challenge 33.2 CQ2 at the may_bring_about of 13292.121#1 names CQ:modal_evidence, the game's question there (R2); the challenge 33.2 CQ3 at the good_outweighs of 13292.121#1 names CQ:good_outweighs, the game's question there (R2); the game plays negative_consequences_modal as AS:negative_consequences_modal: 13292.121#1 names it (R16); the game plays bridge_from_possible_harm as AS:bridge_possible_harm: 13292.121#2 names it (R16)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 4 (decision M8; GOLD-REVIEW.md; the reviews of the first vote, D137; recode_draft4.py)",
+      "fields": [
+       "role"
+      ],
+      "what": "role side_effect, a retired kind, is a rebuttal with role.move side_effect (§5 item 3)"
      }
     ]
    }
@@ -5844,7 +5910,7 @@
     },
     {
      "id": "13292.192#2",
-     "primary": true,
+     "primary": false,
      "scheme": {
       "walton_id": "cause_to_effect_modal",
       "compendium": "28",
@@ -5886,6 +5952,45 @@
       "en": "An event 'forests are cleared for crop production' has happened, or could happen."
      },
      "note": "A causal step whose cause is only possible, itself predicted to follow from the un-enacted tax (cause_to_effect_modal, §5 item 11). The link itself is stated only as a possibility ('may still occur'), which the scheme's firm link does not express."
+    },
+    {
+     "id": "13292.192#3",
+     "primary": true,
+     "scheme": {
+      "walton_id": "other",
+      "compendium": null,
+      "wag_id": null,
+      "fit": "reconstructed",
+      "confidence": 0.5,
+      "alternatives": [
+       {
+        "walton_id": "cause_to_effect_modal",
+        "why_not": "kept as the secondary steps 13292.192#1 and 13292.192#2: they conclude that more crops, and clearing for crops, may occur, which does not by itself contradict the link 13292.6 states (§5 item 5, M8)"
+       }
+      ],
+      "description": "An offsetting chain against a goal link: less meat demand raises crop production, which may clear forests, so less meat demand would not by itself slow deforestation. No walton.yml scheme concludes the negation of would_be_realized from causal links (M8: other, reconstructed)."
+     },
+     "bindings": {},
+     "premises": [
+      {
+       "role": "premise",
+       "formula": "causes(reduced_meat_consumption,crop_production_increased)",
+       "en": "Event 'less meat is demanded and consumed (and so less is produced)' causes event 'crop production increases'.",
+       "status": "explicit",
+       "note": "\"declining demand of meat would require increasing crop production\""
+      },
+      {
+       "role": "premise",
+       "formula": "causes(crop_production_increased,deforestation_for_cropland)",
+       "en": "Event 'crop production increases' causes event 'forests are cleared for crop production'.",
+       "status": "explicit",
+       "note": "\"Deforestation may still occur for crop production\""
+      }
+     ],
+     "conclusion": {
+      "formula": "¬would_be_realized(deforestation_slowed,reduced_meat_consumption)",
+      "en": "'deforestation is slowed or reversed' would not be realized in 'less meat is demanded and consumed (and so less is produced)'."
+     }
     }
    ],
    "role": {
@@ -5926,7 +6031,7 @@
     }
    ],
    "notes": {
-    "text": "Attacks the link 13292.6 states (less meat demand -> less deforestation) with an offsetting causal chain: less meat -> more crops -> deforestation for cropland. Each step's cause is only possible, so cause_to_effect_modal (§5 item 11; the source's 'may' is carried by may_occur, and causes(E1,E2) is a tendency, strong or weak, D036): 13292.192#1 (reduced meat consumption -> more crop production) and 13292.192#2 (more crop production -> deforestation for cropland), primary, since its conclusion reaches the target (§5 item 5). The target is 13292.6's stated would_be_realized(deforestation_slowed,reduced_meat_consumption); no critical question is about it, so premise_attack (§5 item 3), against. The chain shows only that some deforestation may still occur, which does not by itself contradict its slowing: the attack needs a further premise the claim does not state, that the land cleared for crops would match or exceed the pasture spared. Its child 13292.200 replies so: the claim was only that deforestation would slow or reverse.",
+    "text": "Attacks the link 13292.6 states (less meat demand -> less deforestation) with an offsetting causal chain: less meat -> more crops -> deforestation for cropland. Each step's cause is only possible, so cause_to_effect_modal (§5 item 11; the source's 'may' is carried by may_occur, and causes(E1,E2) is a tendency, strong or weak, D036): 13292.192#1 (reduced meat consumption -> more crop production) and 13292.192#2 (more crop production -> deforestation for cropland), primary, since its conclusion reaches the target (§5 item 5). The target is 13292.6's stated would_be_realized(deforestation_slowed,reduced_meat_consumption); no critical question is about it, so premise_attack (§5 item 3), against. The chain shows only that some deforestation may still occur, which does not by itself contradict its slowing: the attack needs a further premise the claim does not state, that the land cleared for crops would match or exceed the pasture spared. Its child 13292.200 replies so: the claim was only that deforestation would slow or reverse. Since draft 4 (M8, §5 item 5), the primary 13292.192#3, other, concludes the negation of the link it attacks from the two causal links the claim states; the modal steps stay as secondary instances.",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -5981,6 +6086,15 @@
        "notes"
       ],
       "what": "the source's 'may' is carried by the modal form, and causes(E1,E2) is a tendency of any strength (D036): 13292.192#2's premise note and the item's note say so exactly (exchange 2)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 4 (decision M8; GOLD-REVIEW.md; the reviews of the first vote, D137; recode_draft4.py)",
+      "fields": [
+       "instances",
+       "notes"
+      ],
+      "what": "M8: a primary that concludes the negation of the target link (other, reconstructed)"
      }
     ]
    }
@@ -6744,15 +6858,19 @@
      "id": "13292.190#1",
      "primary": true,
      "scheme": {
-      "walton_id": "practical_reasoning2",
-      "compendium": "22.1",
-      "wag_id": "AS:practical_reasoning_goal",
+      "walton_id": "positive_consequences",
+      "compendium": "33.1",
+      "wag_id": "AS:consequences",
       "fit": "reconstructed",
-      "confidence": 0.5,
+      "confidence": 0.6,
       "alternatives": [
        {
-        "walton_id": "positive_consequences",
-        "why_not": "'may be beneficial' suggests it, but the claim argues from the circumstances (where the emissions are) to the restricted action"
+        "walton_id": "practical_reasoning2",
+        "why_not": "its resulting state would restate the action (only the highest-emitting meats taxed), which §5 item 4 bars: a proposal with a purpose is positive_consequences (the primary until draft 4)"
+       },
+       {
+        "walton_id": "bridge_from_possible_good",
+        "why_not": "'it may be beneficial' hedges the evaluation; the causal fact the proposal rests on (most of the emissions come from beef) is stated outright, and the mood follows the causal link (D008)"
        },
        {
         "walton_id": "rule",
@@ -6762,88 +6880,44 @@
      },
      "bindings": {
       "A": "tax_only_highest_emitting_meats",
-      "S1": "beef_causes_most_meat_ghg",
-      "S2": "only_highest_emitting_meats_taxed",
-      "G": "meat_ghg_emissions_reduced",
-      "P": "governments"
+      "G": "meat_ghg_emissions_reduced"
      },
      "premises": [
       {
        "role": "premise",
-       "formula": "goal_of_agent(governments,meat_ghg_emissions_reduced)",
-       "en": "One of the goals of 'governments' is 'greenhouse gas emissions from meat are reduced'.",
-       "status": "supplied",
-       "note": "the agent's goal (D005, since 2026-11-24); the agent is the thesis's, governments, who would take the action"
-      },
-      {
-       "role": "premise",
-       "formula": "current_circumstances(beef_causes_most_meat_ghg)",
-       "en": "'most greenhouse gas emissions from meat come from beef, while pork, poultry and mutton produce significantly less' is the case in the current circumstances.",
-       "status": "explicit"
-      },
-      {
-       "role": "premise",
-       "formula": "would_bring_about(tax_only_highest_emitting_meats,beef_causes_most_meat_ghg,only_highest_emitting_meats_taxed)",
-       "en": "Performing 'governments tax only the highest-emitting meats, such as beef, rather than all meat' in 'most greenhouse gas emissions from meat come from beef, while pork, poultry and mutton produce significantly less' would bring about 'only the highest-emitting meats, such as beef, are taxed'.",
+       "formula": "brings_about(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
+       "en": "The action 'governments tax only the highest-emitting meats, such as beef, rather than all meat' brings about 'greenhouse gas emissions from meat are reduced'.",
        "status": "explicit",
-       "note": "analytic: the restricted tax taxes only the highest emitters"
+       "note": "\"merely tax the largest culprits\": the largest sources of the emissions, beef above all"
       },
       {
        "role": "premise",
-       "formula": "would_be_realized(meat_ghg_emissions_reduced,only_highest_emitting_meats_taxed)",
-       "en": "'greenhouse gas emissions from meat are reduced' would be realized in 'only the highest-emitting meats, such as beef, are taxed'.",
+       "formula": "good(meat_ghg_emissions_reduced)",
+       "en": "'greenhouse gas emissions from meat are reduced' is good.",
        "status": "inferred",
        "cite": "13292.2",
-       "note": "'it may be beneficial'; the goal (cutting meat's emissions) comes from the parent 13292.2"
-      },
-      {
-       "role": "assumption",
-       "formula": "possible_bring_about(governments,tax_only_highest_emitting_meats)",
-       "en": "It is possible for 'governments' to bring about 'governments tax only the highest-emitting meats, such as beef, rather than all meat'.",
-       "status": "supplied",
-       "note": "assumption: presumed to hold unless questioned. Since 2026-11-24: that governments can do it (D088)"
-      },
-      {
-       "role": "assumption",
-       "formula": "possible_goal(meat_ghg_emissions_reduced)",
-       "en": "'greenhouse gas emissions from meat are reduced' is possible.",
-       "status": "supplied",
-       "note": "assumption: presumed to hold unless questioned. Since 2026-11-24: that the goal can be reached (D088)"
-      },
-      {
-       "role": "exception",
-       "formula": "bring_about_more_effectively(governments,only_highest_emitting_meats_taxed,tax_only_highest_emitting_meats)",
-       "en": "There is a way for 'governments' to reach the state 'only the highest-emitting meats, such as beef, are taxed' more effectively than 'governments tax only the highest-emitting meats, such as beef, rather than all meat'.",
-       "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-11-24: scoped to the agent (D089)"
-      },
-      {
-       "role": "exception",
-       "formula": "realize_more_effectively(governments,meat_ghg_emissions_reduced,tax_only_highest_emitting_meats)",
-       "en": "There is a way for 'governments' to realize the goal 'greenhouse gas emissions from meat are reduced' more effectively than 'governments tax only the highest-emitting meats, such as beef, rather than all meat'.",
-       "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-11-24: scoped to the agent (D089)"
-      },
-      {
-       "role": "exception",
-       "formula": "intervening_actions(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
-       "en": "Intervening actions are needed after performing 'governments tax only the highest-emitting meats, such as beef, rather than all meat' to achieve 'greenhouse gas emissions from meat are reduced'.",
-       "status": "supplied",
-       "note": "exception: presumed not to hold unless shown"
+       "note": "the emissions 13292.2 names are the harm the tax is to reduce"
       },
       {
        "role": "exception",
        "formula": "bad_outweighs(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
        "en": "The action 'governments tax only the highest-emitting meats, such as beef, rather than all meat' has bad consequences that outweigh 'greenhouse gas emissions from meat are reduced'.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-11-24: the claim that the action's bad consequences outweigh the goal (D070, D091; D055's formula); a plain side effect is a rebuttal at the conclusion"
+       "note": "exception: presumed not to hold unless shown. Since 2026-10-23 the sided exception of decision D055 (walton-clean/CHANGELOG.md), naming the consequence this argument cites."
       },
       {
        "role": "exception",
-       "formula": "incompatible_goal(governments,meat_ghg_emissions_reduced)",
-       "en": "Another goal of 'governments' is incompatible with 'greenhouse gas emissions from meat are reduced'.",
+       "formula": "too_slight(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
+       "en": "In deciding on action 'governments tax only the highest-emitting meats, such as beef, rather than all meat', 'greenhouse gas emissions from meat are reduced' is too slight a consequence to count.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-11-24: scoped to the agent (D004)"
+       "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "gain_discounted_by_bearer(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
+       "en": "In deciding on action 'governments tax only the highest-emitting meats, such as beef, rather than all meat', the gain 'greenhouse gas emissions from meat are reduced' counts for less because of whom it would go to.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
       }
      ],
      "conclusion": {
@@ -6876,32 +6950,40 @@
    },
    "challenges": [
     {
-     "cq": null,
-     "wag_cq": null,
-     "type": "circumstances",
+     "cq": "33.1 CQ1",
+     "wag_cq": "CQ:likelihood",
+     "type": "likelihood",
      "instance": "13292.190#1",
-     "formula": "current_circumstances(beef_causes_most_meat_ghg)",
-     "note": "no printed CQ; 13292.216: mutton has the second-highest footprint"
+     "formula": "brings_about(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
+     "note": "stated or inferred, not shown"
     },
     {
-     "cq": null,
-     "wag_cq": null,
-     "type": "efficacy",
+     "cq": "33.1 CQ2",
+     "wag_cq": "CQ:evidence",
+     "type": "evidence",
      "instance": "13292.190#1",
-     "formula": "would_be_realized(meat_ghg_emissions_reduced,only_highest_emitting_meats_taxed)",
-     "note": "no printed CQ; 13292.196: the untaxed meats keep their welfare and pollution problems"
+     "formula": "brings_about(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
+     "note": "stated or inferred, not shown"
     },
     {
-     "cq": "22.1 CQ5",
+     "cq": "33.1 CQ3",
      "wag_cq": "CQ:bad_outweighs",
-     "type": "side effects that outweigh",
+     "type": "opposite consequences",
      "instance": "13292.190#1",
      "formula": "bad_outweighs(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
-     "note": "substitution towards untaxed meats. Since 2026-11-24: the exception is the claim that they outweigh the goal (D070); a plain side effect is a rebuttal at the conclusion. Since 2026-11-27 (step C5.2): the game asks the exception as CQ:bad_outweighs; CQ:side_effect is the plain side effect, at the conclusion"
+     "note": "no claim of the batch argues it"
+    },
+    {
+     "cq": null,
+     "wag_cq": "CQ:side_effect",
+     "type": "opposite consequences",
+     "instance": "13292.190#1",
+     "formula": "should_be_performed(tax_only_highest_emitting_meats)",
+     "note": "13292.149 (a child outside the batch): harder and costlier to implement than a plain meat tax; the game asks it at the conclusion, the rebuttal route of 33.1 CQ3 (D055), beside the exception's question"
     }
    ],
    "notes": {
-    "text": "'A only for X' amendment of the thesis action: tax only the highest emitters. It also qualifies the generality of 13292.2 (most emissions are from beef), which explains its Kialo con relation; the actual target is the thesis action (re-parented). Practical reasoning is kept, as both annotators coded it: the claim states the circumstances and the restricted action, and the goal is its parent's (R3, immediate context). Hedged ('may be beneficial'). Polarity for: a beef-only tax is still a tax on meat.",
+    "text": "'A only for X' amendment of the thesis action: tax only the highest emitters. It also qualifies the generality of 13292.2 (most emissions are from beef), which explains its Kialo con relation; the actual target is the thesis action (re-parented). A proposal with a purpose is positive_consequences (§5 item 4): practical reasoning would need a resulting state distinct from the action, and 'only the highest-emitting meats are taxed' restates it (draft 4; before it, practical_reasoning2). The hedge is on the evaluation, not on the causal link (D008). Hedged ('may be beneficial'). Polarity for: a beef-only tax is still a tax on meat.",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -6927,6 +7009,16 @@
        "challenges"
       ],
       "what": "the challenge at the bad_outweighs of 13292.190#1 names CQ:bad_outweighs, the game's question there (R2)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 4 (decision M8; GOLD-REVIEW.md; the reviews of the first vote, D137; recode_draft4.py)",
+      "fields": [
+       "instances",
+       "challenges",
+       "notes"
+      ],
+      "what": "practical_reasoning2 whose resulting state restates the action (§5 item 4) is positive_consequences"
      }
     ]
    }
@@ -7849,7 +7941,7 @@
    "instances": [
     {
      "id": "13292.233#1",
-     "primary": true,
+     "primary": false,
      "scheme": {
       "walton_id": "expert_opinion",
       "compendium": "2",
@@ -7919,6 +8011,45 @@
       "formula": "meat_reduction_improves_health",
       "en": "Meat reduction and vegetarianism result in better health, lower mortality and longer lifespans, not in worse health."
      }
+    },
+    {
+     "id": "13292.233#2",
+     "primary": true,
+     "scheme": {
+      "walton_id": "other",
+      "compendium": null,
+      "wag_id": null,
+      "fit": "reconstructed",
+      "confidence": 0.55,
+      "alternatives": [
+       {
+        "walton_id": "expert_opinion",
+        "why_not": "kept as the secondary instance 13292.233#1, which concludes on the studies' authority that meat reduction improves health; that alone does not deny the possibility 13292.121 cites (§5 item 5, M8)"
+       }
+      ],
+      "description": "A denial of a possible harm from what its cause brings about: the reduction the tax brings is healthy, so the tax does not risk unhealthy underconsumption. No walton.yml scheme concludes the negation of may_bring_about from it (M8: other, reconstructed)."
+     },
+     "bindings": {},
+     "premises": [
+      {
+       "role": "premise",
+       "formula": "brings_about(tax_meat,reduced_meat_consumption)",
+       "en": "The action 'governments put a tax on meat' brings about 'less meat is demanded and consumed (and so less is produced)'.",
+       "status": "supplied",
+       "note": "granted for the reply: the reduction 13292.121 says the tax could make unhealthy"
+      },
+      {
+       "role": "premise",
+       "formula": "meat_reduction_improves_health",
+       "en": "Meat reduction and vegetarianism result in better health, lower mortality and longer lifespans, not in worse health.",
+       "status": "explicit",
+       "note": "\"meat reduction and vegetarianism results not in a decrease of health, but in better health\""
+      }
+     ],
+     "conclusion": {
+      "formula": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)",
+      "en": "Doing 'governments put a tax on meat' could not bring about 'meat is underconsumed to an unhealthy degree'."
+     }
     }
    ],
    "role": {
@@ -7971,7 +8102,7 @@
     }
    ],
    "notes": {
-    "text": "Denies that the reduction a tax would cause is unhealthy: meta-analyses and reviews find that less meat, and vegetarian diets, bring better health, lower mortality and longer lives, especially when high intakes of red or processed meat are reduced. 13292.121 claims that harm only possible (OC15): the reply denies that the possibility is real, so it answers the modal premise may_bring_about(tax_meat,unhealthy_meat_underconsumption) of 13292.121#1, the game's CQ:modal_likelihood (33.2 CQ1), against. Its own argument is from expert opinion (the cited studies). Its qualifier ('especially when high intakes ... are reduced') leaves open people who already eat little meat, which is 13292.121's worry.",
+    "text": "Denies that the reduction a tax would cause is unhealthy: meta-analyses and reviews find that less meat, and vegetarian diets, bring better health, lower mortality and longer lives, especially when high intakes of red or processed meat are reduced. 13292.121 claims that harm only possible (OC15): the reply denies that the possibility is real, so it answers the modal premise may_bring_about(tax_meat,unhealthy_meat_underconsumption) of 13292.121#1, the game's CQ:modal_likelihood (33.2 CQ1), against. Its own argument is from expert opinion (the cited studies). Its qualifier ('especially when high intakes ... are reduced') leaves open people who already eat little meat, which is 13292.121's worry. Since draft 4 (M8, §5 item 5), the primary 13292.233#2, other, concludes the negation of the modal premise it answers; the expert-opinion instance stays as a secondary one.",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -8008,6 +8139,15 @@
        "notes"
       ],
       "what": "Drafted: the reference's coding kept: the modal premise of 13292.121#1, CQ:modal_likelihood (OC15); notes rewritten (the earlier text named CQ:likelihood, the question before the modal variant)."
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 4 (decision M8; GOLD-REVIEW.md; the reviews of the first vote, D137; recode_draft4.py)",
+      "fields": [
+       "instances",
+       "notes"
+      ],
+      "what": "M8: a primary that concludes the negation of the modal premise (other, reconstructed)"
      }
     ]
    }
@@ -8295,7 +8435,7 @@
    "instances": [
     {
      "id": "13292.45#1",
-     "primary": true,
+     "primary": false,
      "scheme": {
       "walton_id": "practical_necessary_condition",
       "compendium": "22.2",
@@ -8409,6 +8549,70 @@
       "formula": "should_be_performed(raise_import_standards)",
       "en": "Action 'governments maintain import standards for meat at a higher level' should be performed."
      }
+    },
+    {
+     "id": "13292.45#2",
+     "primary": true,
+     "scheme": {
+      "walton_id": "positive_consequences",
+      "compendium": "33.1",
+      "wag_id": "AS:consequences",
+      "fit": "reconstructed",
+      "confidence": 0.6,
+      "alternatives": [
+       {
+        "walton_id": "practical_necessary_condition",
+        "why_not": "kept as the secondary instance 13292.45#1: the claim names a necessary accompanying measure, and OC6 codes the claim for the amended action, the tax with higher import standards, as 13292.194 is coded"
+       }
+      ]
+     },
+     "bindings": {
+      "A": "tax_meat_with_import_safeguards",
+      "G": "domestic_producers_protected_from_imports"
+     },
+     "premises": [
+      {
+       "role": "premise",
+       "formula": "brings_about(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
+       "en": "The action 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier' brings about 'domestic meat producers are not pushed out of the market by cheaper imported meat'.",
+       "status": "inferred",
+       "cite": "13292.12",
+       "note": "\"importation standards have to be maintained at a higher level\": the safeguard against the cheaper imports 13292.12 predicts"
+      },
+      {
+       "role": "premise",
+       "formula": "good(domestic_producers_protected_from_imports)",
+       "en": "'domestic meat producers are not pushed out of the market by cheaper imported meat' is good.",
+       "status": "inferred",
+       "cite": "13292.12",
+       "note": "the harm 13292.12 predicts, averted"
+      },
+      {
+       "role": "exception",
+       "formula": "bad_outweighs(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
+       "en": "The action 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier' has bad consequences that outweigh 'domestic meat producers are not pushed out of the market by cheaper imported meat'.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-10-23 the sided exception of decision D055 (walton-clean/CHANGELOG.md), naming the consequence this argument cites."
+      },
+      {
+       "role": "exception",
+       "formula": "too_slight(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
+       "en": "In deciding on action 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier', 'domestic meat producers are not pushed out of the market by cheaper imported meat' is too slight a consequence to count.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "gain_discounted_by_bearer(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
+       "en": "In deciding on action 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier', the gain 'domestic meat producers are not pushed out of the market by cheaper imported meat' counts for less because of whom it would go to.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      }
+     ],
+     "conclusion": {
+      "formula": "should_be_performed(tax_meat_with_import_safeguards)",
+      "en": "Action 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier' should be performed."
+     }
     }
    ],
    "role": {
@@ -8471,10 +8675,42 @@
      "instance": "13292.45#1",
      "formula": "incompatible_goal(governments,domestic_producers_protected_from_imports)",
      "note": "cheap and open trade in meat"
+    },
+    {
+     "cq": "33.1 CQ1",
+     "wag_cq": "CQ:likelihood",
+     "type": "likelihood",
+     "instance": "13292.45#2",
+     "formula": "brings_about(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
+     "note": "stated or inferred, not shown"
+    },
+    {
+     "cq": "33.1 CQ2",
+     "wag_cq": "CQ:evidence",
+     "type": "evidence",
+     "instance": "13292.45#2",
+     "formula": "brings_about(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
+     "note": "stated or inferred, not shown"
+    },
+    {
+     "cq": "33.1 CQ3",
+     "wag_cq": "CQ:bad_outweighs",
+     "type": "opposite consequences",
+     "instance": "13292.45#2",
+     "formula": "bad_outweighs(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
+     "note": "no claim of the batch argues it"
+    },
+    {
+     "cq": null,
+     "wag_cq": "CQ:side_effect",
+     "type": "opposite consequences",
+     "instance": "13292.45#2",
+     "formula": "should_be_performed(tax_meat_with_import_safeguards)",
+     "note": "13292.149 (a child outside the batch): harder and costlier to implement than a plain meat tax; the game asks it at the conclusion, the rebuttal route of 33.1 CQ3 (D055), beside the exception's question"
     }
    ],
    "notes": {
-    "text": "'In which case' grants 13292.12's prediction for the sake of argument and names a necessary accompanying measure plus its practicality, which is the necessary-condition schema (22.2); the amended action is the tax plus higher import standards ('A plus B'), polarity against 12. walton.yml requires binding P (the agent) and A2 (a conflicting goal), although A2 occurs only in an exception and P only in assumptions and exceptions; both are supplied. The goal A is the same atom as 13292.194's good outcome (R5). Since 2026-11-24 (D030, D090): the scheme states P in each premise and has no A2; G is the goal (the atom bound to A before) and S the barriers to cheaper meat imports, of which higher standards are one. Since 2026-11-28 (D098; OC6) it is at the conclusion of the argument that cites the harm against the tax, 13292.12#3, as its sibling 13292.194 is: an amended policy answers the argument against the tax, not the causal step 13292.12#1 that predicts the harm. How its action is coded is its round's: OC6 codes the claim for the amended action, the tax with higher import standards, where this coding concludes the added measure alone (the independent review of D098, W3; rule case OC6-f).",
+    "text": "'In which case' grants 13292.12's prediction for the sake of argument and names a necessary accompanying measure plus its practicality, which is the necessary-condition schema (22.2); the amended action is the tax plus higher import standards ('A plus B'), polarity against 12. walton.yml requires binding P (the agent) and A2 (a conflicting goal), although A2 occurs only in an exception and P only in assumptions and exceptions; both are supplied. The goal A is the same atom as 13292.194's good outcome (R5). Since 2026-11-24 (D030, D090): the scheme states P in each premise and has no A2; G is the goal (the atom bound to A before) and S the barriers to cheaper meat imports, of which higher standards are one. Since 2026-11-28 (D098; OC6) it is at the conclusion of the argument that cites the harm against the tax, 13292.12#3, as its sibling 13292.194 is: an amended policy answers the argument against the tax, not the causal step 13292.12#1 that predicts the harm. OC6 codes the claim for the amended action: since draft 4 its primary instance 13292.45#2 is positive_consequences for the tax with higher import standards (tax_meat_with_import_safeguards, as 13292.194), and the necessary-condition instance 13292.45#1, which concludes the added measure alone, is secondary (the independent review of D098, W3; rule case OC6-f).",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -8517,6 +8753,16 @@
        "notes"
       ],
       "what": "its note leaves the coding of its action, the added measure or the amended action (OC6), to its round"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 4 (decision M8; GOLD-REVIEW.md; the reviews of the first vote, D137; recode_draft4.py)",
+      "fields": [
+       "instances",
+       "challenges",
+       "notes"
+      ],
+      "what": "coded for the amended action (OC6): a primary positive_consequences for the tax with import safeguards"
      }
     ]
    }
@@ -8897,59 +9143,68 @@
      "id": "13292.123#1",
      "primary": true,
      "scheme": {
-      "walton_id": "better_means",
-      "compendium": null,
-      "wag_id": "AS:better_means",
+      "walton_id": "positive_consequences",
+      "compendium": "33.1",
+      "wag_id": "AS:consequences",
       "fit": "reconstructed",
-      "confidence": 0.65,
+      "confidence": 0.6,
       "alternatives": [
        {
+        "walton_id": "better_means",
+        "why_not": "'instead' offers another course and states no comparison (more surely, sooner or at lower cost), which better_means needs: a course put forward for the same goal is a proposal of another course (D006, OC6), as 13292.147 is coded (the primary until draft 4)"
+       },
+       {
         "walton_id": "practical_reasoning2",
-        "why_not": "the other reading (the reviewer's, D086 exchange 1): a proposal of another course, not said to do better (C017; OC6), its primary the argument for abolishing the subsidies (13292.123#2) at 13292.118's conclusion. Kept as an alternative: the draft reads 'instead' as offering the other course for 13292.118's goal, as 13292.104 does for the environmental argument's (13292.1#2), its comparison supplied and scoped"
+        "why_not": "kept as the secondary instance 13292.123#2, which carries the circumstances (13292.11's price below the real costs); the claim's own point is another course and its purpose"
        }
       ]
      },
      "bindings": {
-      "A": "tax_meat",
-      "A2": "abolish_meat_subsidies",
-      "G": "meat_price_reflects_real_costs",
-      "P": "governments"
+      "A": "abolish_meat_subsidies",
+      "G": "meat_price_reflects_real_costs"
      },
-     "comparison": "more surely",
      "premises": [
-      {
-       "role": "premise",
-       "formula": "goal_of_agent(governments,meat_price_reflects_real_costs)",
-       "en": "One of the goals of 'governments' is 'the consumer price of meat reflects the real costs of meat consumption'.",
-       "status": "inferred",
-       "cite": "13292.118",
-       "note": "the answered argument's own goal premise (D075, D089)"
-      },
-      {
-       "role": "premise",
-       "formula": "possible_bring_about(governments,abolish_meat_subsidies)",
-       "en": "It is possible for 'governments' to bring about 'governments abolish meat subsidies (or at least exempt meat from them)'.",
-       "status": "supplied",
-       "note": "a premise of the answer (D089): that governments can take the other course; the claim does not argue it"
-      },
       {
        "role": "premise",
        "formula": "brings_about(abolish_meat_subsidies,meat_price_reflects_real_costs)",
        "en": "The action 'governments abolish meat subsidies (or at least exempt meat from them)' brings about 'the consumer price of meat reflects the real costs of meat consumption'.",
-       "status": "supplied",
-       "note": "supplied: 'distortions caused by subsidies should be removed by abolishing those subsidies' says that abolishing them removes the distortion; that the price then reflects the real costs, external costs included, is the reconstruction's, and holds of the subsidies' part only"
+       "status": "inferred",
+       "cite": "13292.11",
+       "note": "\"distortions caused by subsidies should be removed by abolishing those subsidies\": the distortion is the price below the real costs that 13292.11 names"
       },
       {
        "role": "premise",
-       "formula": "more_effective_means(governments,abolish_meat_subsidies,meat_price_reflects_real_costs,tax_meat)",
-       "en": "For 'governments', 'governments abolish meat subsidies (or at least exempt meat from them)' would realize 'the consumer price of meat reflects the real costs of meat consumption' more effectively than 'governments put a tax on meat': more surely, sooner or at lower cost.",
+       "formula": "good(meat_price_reflects_real_costs)",
+       "en": "'the consumer price of meat reflects the real costs of meat consumption' is good.",
+       "status": "inferred",
+       "cite": "13292.118",
+       "note": "13292.118's goal, which the claim answers through 13292.11"
+      },
+      {
+       "role": "exception",
+       "formula": "bad_outweighs(abolish_meat_subsidies,meat_price_reflects_real_costs)",
+       "en": "The action 'governments abolish meat subsidies (or at least exempt meat from them)' has bad consequences that outweigh 'the consumer price of meat reflects the real costs of meat consumption'.",
        "status": "supplied",
-       "note": "supplied: 'instead' offers the other course; that it reaches the goal more surely than the tax, the comparison better_means needs, is reconstructed, not stated. Its scope: abolishing the subsidies removes the distortion 13292.11 names (a price held below cost by subsidies); it does not put into the price the external costs 13292.218 names, which the tax would"
+       "note": "exception: presumed not to hold unless shown. Since 2026-10-23 the sided exception of decision D055 (walton-clean/CHANGELOG.md), naming the consequence this argument cites."
+      },
+      {
+       "role": "exception",
+       "formula": "too_slight(abolish_meat_subsidies,meat_price_reflects_real_costs)",
+       "en": "In deciding on action 'governments abolish meat subsidies (or at least exempt meat from them)', 'the consumer price of meat reflects the real costs of meat consumption' is too slight a consequence to count.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "gain_discounted_by_bearer(abolish_meat_subsidies,meat_price_reflects_real_costs)",
+       "en": "In deciding on action 'governments abolish meat subsidies (or at least exempt meat from them)', the gain 'the consumer price of meat reflects the real costs of meat consumption' counts for less because of whom it would go to.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
       }
      ],
      "conclusion": {
-      "formula": "realize_more_effectively(governments,meat_price_reflects_real_costs,tax_meat)",
-      "en": "There is a way for 'governments' to realize the goal 'the consumer price of meat reflects the real costs of meat consumption' more effectively than 'governments put a tax on meat'."
+      "formula": "should_be_performed(abolish_meat_subsidies)",
+      "en": "Action 'governments abolish meat subsidies (or at least exempt meat from them)' should be performed."
      }
     },
     {
@@ -9101,9 +9356,9 @@
     }
    ],
    "role": {
-    "kind": "cq_answer",
+    "kind": "action_amendment",
     "confidence": 0.65,
-    "cq": "CQ:other_means",
+    "cq": null,
     "polarity": "against",
     "move": "alternative_means"
    },
@@ -9113,8 +9368,8 @@
     "actual": {
      "claim": "13292.118",
      "instance": "13292.118#1",
-     "part": "exception",
-     "formula": "realize_more_effectively(governments,meat_price_reflects_real_costs,tax_meat)"
+     "part": "conclusion",
+     "formula": "should_be_performed(tax_meat)"
     }
    },
    "evidence": {
@@ -9122,22 +9377,6 @@
     "urls": []
    },
    "challenges": [
-    {
-     "cq": null,
-     "wag_cq": null,
-     "type": "efficacy",
-     "instance": "13292.123#1",
-     "formula": "brings_about(abolish_meat_subsidies,meat_price_reflects_real_costs)",
-     "note": "removing subsidies does not price in externalities (13292.218)"
-    },
-    {
-     "cq": null,
-     "wag_cq": null,
-     "type": "better means",
-     "instance": "13292.123#1",
-     "formula": "more_effective_means(governments,abolish_meat_subsidies,meat_price_reflects_real_costs,tax_meat)",
-     "note": "the comparison: more surely; a reply that the tax gets there sooner attacks it"
-    },
     {
      "cq": "22.1 CQ4",
      "wag_cq": "CQ:possibility",
@@ -9161,10 +9400,42 @@
      "instance": "13292.123#3",
      "formula": "cannot_present_sametime(meat,subsidised,taxed)",
      "note": "a tax and a subsidy can serve different ends or act at different stages"
+    },
+    {
+     "cq": "33.1 CQ1",
+     "wag_cq": "CQ:likelihood",
+     "type": "likelihood",
+     "instance": "13292.123#1",
+     "formula": "brings_about(abolish_meat_subsidies,meat_price_reflects_real_costs)",
+     "note": "stated or inferred, not shown"
+    },
+    {
+     "cq": "33.1 CQ2",
+     "wag_cq": "CQ:evidence",
+     "type": "evidence",
+     "instance": "13292.123#1",
+     "formula": "brings_about(abolish_meat_subsidies,meat_price_reflects_real_costs)",
+     "note": "stated or inferred, not shown"
+    },
+    {
+     "cq": "33.1 CQ3",
+     "wag_cq": "CQ:bad_outweighs",
+     "type": "opposite consequences",
+     "instance": "13292.123#1",
+     "formula": "bad_outweighs(abolish_meat_subsidies,meat_price_reflects_real_costs)",
+     "note": "no claim of the batch argues it"
+    },
+    {
+     "cq": null,
+     "wag_cq": "CQ:side_effect",
+     "type": "opposite consequences",
+     "instance": "13292.123#1",
+     "formula": "should_be_performed(abolish_meat_subsidies)",
+     "note": "13292.149 (a child outside the batch): harder and costlier to implement than a plain meat tax; the game asks it at the conclusion, the rebuttal route of 33.1 CQ3 (D055), beside the exception's question"
     }
    ],
    "notes": {
-    "text": "Accepts 13292.11's diagnosis (subsidies keep the price below the real costs) and proposes another means: abolish the subsidies (or exempt meat from them) instead of taxing. Read as a better means, it answers 13292.118's exception realize_more_effectively(governments,meat_price_reflects_real_costs,tax_meat) (OC6; D075, D089), as 13292.104 does the environmental argument's (13292.1#2): its primary instance is better_means, a cq_answer to the game's CQ:other_means (22.1 CQ2), with role.move alternative_means, against; re-parented from 13292.11 (13292.118 is an ancestor). The goal is 13292.118's, as D075 asks of a better means. The comparison and the link from abolishing the subsidies to that goal (in both instances) are supplied, not stated: 'instead' offers the other course and does not say that it reaches the goal more surely. Their scope is narrower than the goal: abolishing the subsidies removes the distortion 13292.11 names (a price held below cost by subsidies); it does not put into the price the external costs 13292.218 names, which the tax would. The other reading, a proposal of another course not said to do better (C017; OC6) at 13292.118's conclusion, is recorded as an alternative of the primary instance. The argument for the other course is a secondary instance; the incoherence sentence is a third, from opposition (11.2), coded as Other because walton.yml's 11.2 encoding is self-contradictory.",
+    "text": "Accepts 13292.11's diagnosis (subsidies keep the price below the real costs) and proposes another course: abolish the subsidies (or exempt meat from them) instead of taxing. 'Instead' puts the other course forward without saying that it reaches the goal more surely, sooner or at lower cost, so it is a proposal of another course (action_amendment, move alternative_means) at the conclusion of 13292.118's argument, polarity against (D006, OC6), as 13292.147 is coded: its primary instance is positive_consequences for the other course. Draft 4 (2026-12-04) takes the reading of the review loop's exchange 3, which both voters of the gold's first vote, the runs' second readings and the reviews of the vote found; until then the primary was better_means, a cq_answer to CQ:other_means at 13292.118#1's exception, whose comparison the claim does not state. 13292.123#2 keeps the circumstances reading (practical reasoning) and 13292.123#3 the incoherence of taxing and subsidising one good.",
     "candidate_pattern": null
    },
    "adjudication": {
@@ -9231,6 +9502,18 @@
        "notes"
       ],
       "what": "its notes name the discussion's environmental argument, 13292.1#2 (D096)"
+     },
+     {
+      "date": "2026-12-04",
+      "by": "draft 4 (decision M8; GOLD-REVIEW.md; the reviews of the first vote, D137; recode_draft4.py)",
+      "fields": [
+       "instances",
+       "challenges",
+       "role",
+       "target",
+       "notes"
+      ],
+      "what": "a proposal of another course, not said to do better: positive_consequences, action_amendment (move alternative_means) at 13292.118#1's conclusion (D006, OC6)"
      }
     ]
    }

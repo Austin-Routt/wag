@@ -94,6 +94,16 @@ def main(repo, tools, out):
     # What two votes files must share to be combined: the gold, the ballots and every file a voter reads.
     ballots['core'] = sorted(ballots['pins'])
     ballots['package_id'] = package_id(ballots)
+    # The gold's values on the ballots go to their own file, which the second pass reads (show.py): a voter who opens
+    # the ballots to list the claims does not see them (a voter of the second vote did, 4 December). The file comes
+    # from gold.json, which the core pins, so it is pinned but not in the core: the package id stays the same.
+    values = {b['kialo_claim_id']: b['fields'] for b in ballots['ballots']}
+    with open(os.path.join(out, 'gold-values.json'), 'w', encoding='utf-8') as fh:
+        json.dump({'note': "the gold's values on each ballot, for the second pass only (VOTERS.md)", 'values': values},
+                  fh, indent=1, ensure_ascii=False)
+    ballots['pins']['gold-values.json'] = sha(os.path.join(out, 'gold-values.json'))
+    for b in ballots['ballots']:
+        b['fields'] = {f: {} for f in b['fields']}
     with open(bpath, 'w', encoding='utf-8') as fh:
         json.dump(ballots, fh, indent=1, ensure_ascii=False)
     half = (len(ballots['ballots']) + 1) // 2

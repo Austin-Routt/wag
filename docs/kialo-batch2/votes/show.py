@@ -35,6 +35,10 @@ class Package:
         self.walton = load(folder, 'walton-schemes.json')
         self.questions = load(folder, 'questions.json')['schemes']
         self.by_id = {b['kialo_claim_id']: b for b in self.ballots['ballots']}
+        if os.path.exists(os.path.join(folder, 'gold-values.json')):     # the values, apart since version 2
+            for cid, fields in load(folder, 'gold-values.json')['values'].items():
+                if cid in self.by_id:
+                    self.by_id[cid]['fields'] = fields
         opt = lambda n, k: load(folder, n)[k] if os.path.exists(os.path.join(folder, n)) else {}
         self.decisions = opt('decisions-cited.json', 'decisions')
         self.rule_cases = opt('rule-cases-constructed.json', 'cases')
