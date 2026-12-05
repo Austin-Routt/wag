@@ -1400,6 +1400,8 @@ def main(argv):
             why.append('target: its exact part (instance and formula) is %s' % x['exact']['origin'])
         why += ['validate.py: %s' % e for e in s['formal']]
         why += ['%s: for review (D144)' % t['where'] for t in for_review if t['claim'] == cid]
+        if s['review'].get('needs_human'):                        # K27, though the review escalated no field
+            why.append('the reviewer asked for a person (K27; no person in the pilot, D143)')
         if file_findings:
             why.append('validate.py found errors in the file: ' + '; '.join(file_findings[:3]))
         if diagnostic:

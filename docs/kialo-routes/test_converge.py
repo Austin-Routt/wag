@@ -1115,6 +1115,20 @@ class ReviewKept(Case):
         j = st['scoring']['joint']['disclosed']
         self.assertEqual(j['right'], j['n'] - 1)
 
+    def test_a_review_that_asks_for_a_person_holds_its_record(self):
+        # K27: "a review that asked for a person" stays unresolved. A review that asks for a person but decides no
+        # field escalates no field (R3.1's convergence, Worker 1's noted limit). Before: 13292.7, every field
+        # consensus, was released, with only status.json's review.needs_human to say a person was asked for.
+        rv = [{'item': '13292.7', 'reviewer': 'r', 'needs_human': True, 'letters': self.LETTERS, 'fields': {},
+               'notes': 'I cannot tell which of the parent\'s instances this attacks.'}]
+        st, conv = self.converge(self.make(passes(), reviews=rv))
+        s = st['claims']['13292.7']
+        self.assertTrue(s['review']['needs_human'])
+        self.assertEqual(origin(s['fields']['target']), 'consensus')
+        self.assertIn('13292.7', self.release['held_back'])
+        self.assertIn('the reviewer asked for a person (K27; no person in the pilot, D143)', self.release['held_back']['13292.7'])
+        self.assertNotIn('13292.7', {r['kialo_claim_id'] for r in self.released['items']})
+
     def test_an_exact_target_the_reviewer_changed(self):
         # Review B's control (reviewer_changes_exact_target): the reviewer's complete record of 13292.7 targets 13292.1#2,
         # every pass #1. Before: "consensus" at 0.9999.
