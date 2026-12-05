@@ -1,27 +1,64 @@
-# WAG's scheme key: yes-or-no questions that lead from a claim to its scheme (docs/kialo-protocol.md, K26).
+# WAG's scheme key, version 2: yes-or-no questions that lead from an inference to its scheme (docs/kialo-protocol.md,
+# K26; D148).
 #
 # The check it serves: a model that neither drafted nor voted on a claim walks the key, and the scheme it reaches is
 # compared with the converged record's (ask_check.py). It is a check by another method, not the annotators'
 # instrument: the ASK's steps given to a model as its reasoning did not improve classification (Bezou-Vrakatseli,
-# Cocarascu and Modgil 2025, p. 13670).
+# Cocarascu and Modgil 2025, p. 13670). It is advisory (D148): it routes nothing and sets no bound; its agreement is
+# measured in wave 0, and it routes nothing until a registered check passes.
 #
 # The structure follows the Argument Scheme Key (ASK) of Visser et al. (2021), Argumentation 35, Appendix A,
 # pp. 131-133: first whether the argument rests on a source, then whether its conclusion is about an action, then
 # classification and rules, causes, properties, cases and signs. The questions are WAG's own wording, over WAG's
-# schemes (walton.yml), and follow WAG's guidelines where they draw the line (practical reasoning against a
-# proposal with a purpose, guidelines §5 item 4; the possible consequences and their bridges, §3.1). No text of the
-# ASK is copied (D130).
+# schemes (walton.yml). No text of the ASK is copied (D130).
 #
-# A leaf names a family: every scheme in it counts as reached. A scheme may sit in more than one leaf, where two
-# routes can lead to it. test_ask_check.py checks that every node is reached, that every reference resolves, and
-# that every scheme of walton.yml is in some leaf.
+# Version 1 said that it followed WAG's guidelines where they draw the line. It followed them at two places only
+# (practical reasoning against a proposal with a purpose, guidelines §5 item 4, at k25; the possible consequences and
+# their bridges, §3.1, at k24 and k31a), and it missed four of their lines. On the reference itself it flagged 35 of
+# 50 claims for each of three readers, and 27 of their 35 majority mismatches trace to three of these lines: the unit
+# 20, OC13 4 and D089 3 (the reviews of revision 3: A's key study, B E9, key E1 and E2; verifier V3). The fourth, an
+# evaluation of a thing by the end it serves, is among the rest: 13292.3's end-and-means backing concludes good(X),
+# which version 1 cannot reach once its conclusion is not about an action. Three are where it copies the ASK,
+# which asks none of those questions either. Version 2 adds the four; elsewhere the key's lines are its own, after
+# the ASK, and the guidelines decide:
+# - its unit (`unit`, below; k0, k0a, k0b): the inference walked is the record's primary one, the step that reaches
+#   the claim's target (§5 item 5, §6 item 3; D138), where version 1 asked for "the reason the claim itself gives";
+# - OC13's bearer question (k28a): a harm the action prevents for others is positive consequences (33.1), and only
+#   one that falls on the one who acts is the prudential form (33.4);
+# - D089's comparison question (k18c): another course is better_means only when it is said to reach the goal better,
+#   more surely, sooner or at lower cost; one only put forward is argued by its own outcome (D006);
+# - a consequence route for a conclusion that is not about an action (k17a, k17b; §6 item 2): a thing is good or bad
+#   by the end it serves, which walton.yml writes as the schemes from ends and means.
+#
+# A leaf names a family: every scheme in it counts as reached, so a wrong scheme within a family still agrees by
+# family, and ask_check.py reports exact agreement beside it. A scheme may sit in more than one leaf, where two routes
+# can lead to it. test_ask_check.py checks that every node is reached, that every reference resolves, that every
+# scheme of walton.yml is in some leaf, and that the regression items reach the reference's scheme by the path their
+# record implies.
 format: wag-scheme-key/1
+version: 2
+unit: >-
+  The inference you walk is the record's primary one: the step that reaches the claim's target, what the claim replies
+  to (another claim's conclusion, or a premise, an exception or the inference of its argument; the guidelines §5 item
+  5, §6 item 3; D138). Where the claim's own argument stops a step short of its target, the inference is that
+  step, from what the claim argues to the target, and the claim's own argument is a secondary one. Where the claim only
+  states a premise of a larger argument (a fragment, §5 item 6), the inference is that larger argument. A claim that
+  states its proposition with no argument for it (a bare assertion, a bare denial or a bare proposal, §4) has none.
+  Walk a secondary inference only when the task names it, by a walk of its own.
 start: k0
 nodes:
   k0:
-    ask: Does the claim give a reason for or against a conclusion (it argues), rather than only stating, asking, proposing or defining something?
-    if_yes: k1
+    ask: Has the claim an inference to walk (the unit above), that is, does it give a reason for or against a conclusion, or state a premise of an argument that does, rather than only stating, asking, proposing or defining something with no argument for it?
+    if_yes: k0a
     if_no: {schemes: [none]}
+  k0a:
+    ask: Does the claim attack its target, with its own reasoning one inference short of it, so that what it states or argues reaches the target's denial only through a further inference it leaves unsaid (not only through a premise it leaves unstated)?
+    if_yes: k0b
+    if_no: k1
+  k0b:
+    ask: Is that unsaid inference a bridge that walton.yml names, from a possible consequence to the verdict on the action (the possibility matters to the decision), from what an agent should do to the action itself, or from a course already begun to going on with it?
+    if_yes: {schemes: [bridge_from_possible_harm, bridge_from_possible_good, bridge_from_agent, bridge_from_continuing]}
+    if_no: {schemes: [other]}
   k1:
     ask: Does the reason rest on a source (what a person or a group says, believes, has done or has committed to, or what kind of person they are) rather than on the matter itself?
     if_yes: k2
@@ -81,7 +118,15 @@ nodes:
   k17:
     ask: Is the conclusion about an action (that it should or should not be done, that doing it is good or bad, or which of several actions to take)?
     if_yes: k18
+    if_no: k17a
+  k17a:
+    ask: Is the conclusion that a thing, an event or a state, not an action, is good or bad because of the end it serves or what it brings about?
+    if_yes: k17b
     if_no: k32
+  k17b:
+    ask: Is that end, or what it brings about, good, so that the thing is good (rather than bad, so that the thing is bad)?
+    if_yes: {schemes: [end_and_means_1, end_and_means_less_bad]}
+    if_no: {schemes: [end_and_means_bad]}
   k18:
     ask: Does the reason weigh a good consequence against a bad one (that the action's good outweighs its bad, or the reverse)?
     if_yes: {schemes: [good_outweighs_bad, bad_outweighs_good]}
@@ -89,9 +134,13 @@ nodes:
   k18a:
     ask: Does it argue that something is worth finding out before the decision is made?
     if_yes: {schemes: [finding_out_first]}
+    if_no: k18c
+  k18c:
+    ask: Does it compare another course with the action, saying that the other reaches the action's goal better, more surely, sooner or at lower cost (D089)? Another course or an amended action only put forward, or said to be better for another reason, is no comparison of means.
+    if_yes: {schemes: [better_means]}
     if_no: k18b
   k18b:
-    ask: Does the reason turn on what the action would bring about or prevent (an outcome), rather than on a rule, a practice, a comparison with another case, what was already spent, or another means?
+    ask: Does the reason turn on what the action would bring about or prevent (an outcome), rather than on a rule, a practice, a comparison with another case, what was already spent, or what the alternative to the action would be?
     if_yes: k22
     if_no: k19
   k19:
@@ -111,8 +160,8 @@ nodes:
     if_yes: {schemes: [practical_analogy_positive, practical_analogy_negative]}
     if_no: k21a
   k21a:
-    ask: Does it argue that another means reaches the goal better, or that the alternative to the action is worse or not required?
-    if_yes: {schemes: [better_means, pragmatic_alternative, alternative_normative]}
+    ask: Does it argue that the alternative to the action is undesirable, or that one course is required in place of another?
+    if_yes: {schemes: [pragmatic_alternative, alternative_normative]}
     if_no: k21b
   k21b:
     ask: Does the conclusion only pass from what an agent should do to the action itself, with no reason of its own?
@@ -145,7 +194,11 @@ nodes:
   k28:
     ask: Does it say that the harm happens anyway, and that the action makes each occurrence less harmful?
     if_yes: {schemes: [harm_reduction]}
-    if_no: {schemes: [negative_consequences_prudential, pragmatic_alternative]}
+    if_no: k28a
+  k28a:
+    ask: Does the bad thing the action prevents fall on the one who would act (as a government's own revenue, which falls without the tax), rather than on others, the people the action affects or the public (OC13)?
+    if_yes: {schemes: [negative_consequences_prudential, pragmatic_alternative]}
+    if_no: {schemes: [positive_consequences]}
   k29:
     ask: Does it argue that the action is a first step that leads, step by step, to a horrible outcome?
     if_yes: {schemes: [slippery_slope_base_case, slippery_slope_inductive_step, full_slippery_slope]}

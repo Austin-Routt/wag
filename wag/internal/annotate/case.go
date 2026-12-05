@@ -139,6 +139,16 @@ func parseCase(b []byte) (*Case, error) {
 // one the case's contraries declare) applied to atoms, a fact's any formula
 // but an evaluation. Whether their atoms are the lexicon's is checkCase's,
 // which reads the lexicon.
+//
+// By kind (R3.1; the reviews of revision 3: A E11, B change3 E2; verifier
+// V3), as validate.py's thesis_formula_errors: a value evaluates a thing, an
+// event or a state that is not an action, so it names no action of the case,
+// nor an alias of one (A's case 05); a fact is no verdict on an action, so it
+// is not should_be_performed, negated or not, whatever it is of (A's case 00,
+// B's policy-as-fact), since a verdict on an action is a thesis of policy,
+// which states its action; and a fact is written as a value is, but for its
+// predicate: an atom, or a predicate applied to atoms with no empty argument,
+// negated or not (A's cases 02 and 03). A negated evaluation is a fact (KD8).
 func (c *Case) readKind(b []byte) error {
 	var top, th map[string]json.RawMessage
 	if err := json.Unmarshal(b, &top); err != nil {
@@ -198,8 +208,33 @@ func (c *Case) readKind(b []byte) error {
 		if !ok {
 			return fmt.Errorf("its thesis is of value, but its formula %s is not an evaluative predicate (good, bad, or one its contraries declare) applied to atoms (D140)", c.formula)
 		}
-	} else if !neg && len(c.contrary[p]) > 0 {
+		for _, a := range args {
+			if act, isAction := c.canon[a]; isAction {
+				what := "an action of the case"
+				if act != a {
+					what = "an alias of the case's action " + act
+				}
+				return fmt.Errorf("its thesis is of value, but its formula %s evaluates %s, %s: a value evaluates a thing, an event or a state that is not an action, and a verdict on an action is a thesis of policy (D140, K2)", c.formula, a, what)
+			}
+		}
+		return nil
+	}
+	if !neg && len(c.contrary[p]) > 0 {
 		return fmt.Errorf("its thesis is of fact, but its formula %s is an evaluation (%s is an evaluative predicate): a thesis of value (D140, K2)", c.formula, p)
+	}
+	if p == "should_be_performed" {
+		return fmt.Errorf("its thesis is of fact, but its formula %s is a verdict on an action (should_be_performed): a thesis of policy, which states its action (D140, K2)", c.formula)
+	}
+	bare := strings.TrimPrefix(c.formula, "¬")
+	ok := proposedAtom.MatchString(bare)
+	if p != "" {
+		ok = proposedAtom.MatchString(p) && len(args) > 0 && bare == p+"("+strings.Join(args, ",")+")"
+		for _, a := range args {
+			ok = ok && proposedAtom.MatchString(a)
+		}
+	}
+	if !ok {
+		return fmt.Errorf("its thesis is of fact, but its formula %s is not a proposition over atoms: an atom, or a predicate applied to atoms, negated or not (D140)", c.formula)
 	}
 	return nil
 }

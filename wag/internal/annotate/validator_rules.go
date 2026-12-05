@@ -28,6 +28,10 @@ import (
 //     primary instance, has its target's goal premise;
 //   - R11 (D075): a claim whose primary instance is an answer scheme is at an
 //     exception, or is a fragment that backs a premise;
+//   - R22 (D138, D147; since R3.1): an attack's primary instance concludes
+//     against its target, a conclusion or premise of its target's instance:
+//     the formula's negation, or of an evaluation its contrary; a bare
+//     assertion (none) at a premise its own statement, never that premise;
 //   - every atom of its formulas and bindings is an atom of the lexicon, or
 //     one the record proposes with its English (D142, as amended; change 3),
 //     and no atom it proposes is the lexicon's;
@@ -513,6 +517,54 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 		case "bad_outweighs_good", "good_outweighs_bad", "better_means", "finding_out_first":
 			if !at("exception") && !(osc["fit"] == "fragment" && at("premise")) {
 				add("R11 its primary instance is the answer scheme %s, but it is not at an exception", w)
+			}
+		}
+	}
+	// R22 (D138, D147; R3.1, the reviews of revision 3: A E11, B change3 E1;
+	// verifier V3, whose prototype it follows): an attack's primary instance
+	// concludes against its target exactly, since a reply bears on its target
+	// only through an argument that concludes it (D138, after Walton and
+	// Gordon 2015, p. 513). A reply against its target (polarity against; not
+	// a proposal of another course, an amended action or a backing) at a
+	// conclusion or a premise of its target's instance, read as R2 reads it,
+	// concludes that formula's negation or, of an evaluation, its contrary, as
+	// R20 reads one (contrariesOf). A bare assertion (none) at a premise
+	// concludes its own statement, never the formula it attacks: it opposes
+	// the premise without an argument, and the replay plays it as a challenge
+	// (D147). A claim at an exception is R8's (CheckIn), and so is an answer
+	// scheme, which concludes an exception (D075): R11 places it there. A
+	// target that R13 refuses is said there. Each defect is said once.
+	if kind, _ := r["kind"].(string); len(act) > 0 && r["polarity"] == "against" && kind != "action_amendment" && kind != "alternative_means" && kind != "premise_backing" {
+		part, _ := act["part"].(string)
+		f, isText := act["formula"].(string)
+		claim, _ := act["claim"].(string)
+		own := primary(a)
+		osc, _ := own["scheme"].(map[string]any)
+		answer := false
+		switch osc["walton_id"] {
+		case "bad_outweighs_good", "good_outweighs_bad", "better_means", "finding_out_first":
+			answer = true
+		}
+		if ins := lookupTarget(set, claim, act["instance"], d); own != nil && !answer && ins != nil && isText && (part == "conclusion" || part == "premise") && contains(formulasOf(ins, part), compact(f)) {
+			tf := compact(f)
+			cm, _ := own["conclusion"].(map[string]any)
+			got, _ := cm["formula"].(string)
+			got = compact(got)
+			if osc["walton_id"] == "none" && part == "premise" {
+				if got == tf {
+					add("R22 a bare assertion (none) at the premise %s concludes that very premise: a bare assertion concludes its own statement, never the formula it attacks (D147)", tf)
+				}
+			} else {
+				negation := "¬" + tf
+				if x, ok := strings.CutPrefix(tf, "¬"); ok {
+					negation = x
+				}
+				if want := append([]string{negation}, cs.contrariesOf(tf)...); !contains(want, got) {
+					if got == "" {
+						got = "nothing"
+					}
+					add("R22 an attack at the %s %s concludes %s, not %s (D138)", part, tf, got, strings.Join(want, " or "))
+				}
 			}
 		}
 	}
