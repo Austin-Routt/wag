@@ -461,7 +461,9 @@ passes:
     reading, the claim is not reviewed, and the next review asks for its reading again. A reading lost from its file
     is recovered from the run's call log. By a package or a chat, the reading is the reviewer's own: `wag-llm prompts
     --review --own` takes only replies imported under the reviewer's name, and only readings the run would take, and
-    the reviewer's relay serves only its replies (`relay.py --reviewer`, K28). `converge.py` reads each reviewed
+    the reviewer's relay serves only its replies (`relay.py --reviewer`, K28). A claim whose reading it cannot take is
+    left out and listed, and is asked again in a kit of its own (`kits.py --claims`), its reply imported with the
+    first kit's (revision 3.1.1; the run-through of revision 3.1, F16 and F17). `converge.py` reads each reviewed
     claim's reading in `review/own-NAME.json` as Go does: `validate.py` runs on the file once, and a reading with a
     finding is read again alone. A review of a claim without such a reading is refused, outside `--diagnostic`: the
     run's `own_reading` flag is not enough.
@@ -573,7 +575,7 @@ passes:
 |---|---|---|---|
 | The lexicon: pass, check, adjudication (K12) | `wag-llm ask` on `tasks.py`'s prompts | `kits.py` on the same prompts; `import_replies.py` | the same |
 | The passes (K20, K21) | `wag-llm annotate` | `kits.py` on `wag-llm prompts`; `import_replies.py`; replayed through `wag-llm annotate` by `relay.py` | the same |
-| The review (K25): the reviewer's own reading, then its review | `wag-llm annotate --reviewer` | the reviewer's first-pass kit, its replies imported under its name (`import_replies.py --name R`); then `wag-llm prompts --review RUN --own OWN.json`; `kits.py`; `import_replies.py`; replayed as the run's reviewer by `relay.py --reviewer R` (`annotate --no-review` first) | the same |
+| The review (K25): the reviewer's own reading, then its review | `wag-llm annotate --reviewer` | the reviewer's first-pass kit, its replies imported under its name (`import_replies.py --name R`); then `wag-llm prompts --review RUN --own OWN.json`; `kits.py`; `import_replies.py`; replayed as the run's reviewer by `relay.py --reviewer R`, a profile that names its own reading and its review when the run is made (`annotate --no-review` first; F18) | the same |
 | The alignment of proposed atoms (K12), from the complete run | `wag-llm ask` on `tasks.py atoms-align`'s prompts; `align.py` | `kits.py`; `import_replies.py`; `align.py` | the same |
 | Convergence and calibration (K25, K26) | `converge.py` on the run | the same | the same |
 | The scheme check (K26) | `wag-llm ask` on `ask_check.py task`'s prompts; `ask_check.py score` | `kits.py`; `import_replies.py`; `ask_check.py score` | the same |
