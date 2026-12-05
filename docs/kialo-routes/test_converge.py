@@ -7,8 +7,15 @@ real run's breaks (review D's, replayed by its verifier) are rebuilt the same wa
 conclusion; 13292.104, .108 and .127 target its #2; 13292.208 names a premise of a record the reviewer replaced;
 13292.180 has a second placement; 13292.8 is D102-unresolved with polarity "for". A diagnostic run, a disclosed.json,
 a sample.json, an atom alignment and relay replies files are made in temporary folders.
+
+R3.1 (the reviews of revision 3, verify/r3-reviews-2026-12-05: A E1-E3, E7, E10, E12, E13, W5, W6; B E1-E3, W1, W2,
+its convergence report's E1-E4, W1, W2; the verifiers V1 and V2) adds a class for each row of the convergence worker's
+list, each case a review's or a verifier's own, ported, failing on ab82798. Since R3.1 each pass also has its own
+confidence in each role, so that no two passes are one without their free text (the identical-pass guard compares them
+so), and the reviewer writes its own reading of each claim it reviews (review/own-NAME.json), made from gold v1's
+records as a new record numbers them.
 """
-import collections, contextlib, copy, io, json, os, re, shutil, sys, tempfile, unittest
+import collections, contextlib, copy, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, unittest
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -47,15 +54,50 @@ def strip(it):
 BASE = collections.OrderedDict((it['kialo_claim_id'], strip(it)) for it in GOLD['items'])
 
 
+def fresh(recs):
+    """Records as a new record numbers its instances (R12, docs/annotation-records.md §5): its primary first, as
+    <claim>#1, the others after it in their order; every reference to an instance follows (targets, further
+    placements, challenges). Gold v1 keeps the ids its history gave nine of its records."""
+    new, ids = collections.OrderedDict(), {}
+    for c, r in recs.items():
+        r = copy.deepcopy(r)
+        r['instances'] = [i for i in r['instances'] if i.get('primary') is True] + [i for i in r['instances'] if i.get('primary') is not True]
+        for k, i in enumerate(r['instances'], 1):
+            ids[i['id']] = '%s#%d' % (c, k)
+        r.pop('retired', None)
+        new[c] = r
+    for r in new.values():
+        t = r.get('target') or {}
+        for i in r['instances']:
+            i['id'] = ids[i['id']]
+        for e in [t.get('actual') or {}] + list(t.get('other_kialo_parents') or []) + list(r.get('challenges') or []):
+            if isinstance(e.get('instance'), str):
+                e['instance'] = ids.get(e['instance'], e['instance'])
+    return new
+
+
+FRESH = fresh(BASE)                      # the reviewer's own readings: an independent first pass's records
+
+
 def passes(names=tuple(PROVIDERS)):
-    """Passes made from gold v1's records, each with its own reasons: no two are identical."""
+    """Passes made from gold v1's records, each with its own reasons and its own confidence in each role: no two are
+    identical, even without their free text (the identical-pass guard compares them so; B conv W1)."""
     out = {}
-    for n in names:
+    for k, n in enumerate(names):
         recs = copy.deepcopy(BASE)
         for r in recs.values():
             r['notes'] = dict(r.get('notes') or {}, text=((r.get('notes') or {}).get('text') or '') + ' [' + n + ']')
+            r['role']['confidence'] = round(r['role']['confidence'] - 0.01 * k, 2)
         out[n] = recs
     return out
+
+
+def proposals_of(ps):
+    """R3.1 §1.1: every atom the passes propose, as ALIGN.json lists the proposals it aligned: [{"pass", "claim",
+    "atom", "english"}], sorted."""
+    return sorted(({'pass': n, 'claim': c, 'atom': a, 'english': e} for n, recs in ps.items() for c, r in recs.items()
+                   if r is not None for a, e in (r.get('proposed_atoms') or {}).items()),
+                  key=lambda p: (p['pass'], p['claim'], p['atom']))
 
 
 def flip_role(r):
@@ -92,8 +134,11 @@ class Case(unittest.TestCase):
         self.n = 0
 
     def make(self, ps, providers=None, reviews=None, reviewer=('r', 'alibaba'), items=None, dataset_dir=None,
-             commands=None, own_reading=True):
-        """A run folder: the passes (name -> {claim: record or None}), run.json, and the reviewer's file."""
+             commands=None, own_reading=True, own=None):
+        """A run folder: the passes (name -> {claim: record or None}), run.json, and the reviewer's files. Where the
+        reviewer reads first (own_reading), review/own-NAME.json holds its own reading of each claim it reviewed (a
+        review that did not fail), as wag-llm writes it (R3.1 §1.2): own, {claim: record}, or by default each claim's
+        fresh reading; own=False writes none."""
         providers = dict(PROVIDERS, **(providers or {}))
         run = os.path.join(self.tmp, 'run')
         shutil.rmtree(run, ignore_errors=True)
@@ -117,6 +162,12 @@ class Case(unittest.TestCase):
         if reviews is not None and reviewer:
             with open(os.path.join(run, 'review', 'model-' + reviewer[0] + '.json'), 'w', encoding='utf-8') as fh:
                 json.dump(reviews, fh)
+        if reviewer and own_reading and own is not False and (own or reviews):
+            reads = own if own is not None else {r['item']: copy.deepcopy(FRESH[r['item']]) for r in reviews
+                                                 if not r.get('error') and r['item'] in FRESH}
+            dump({'reviewer': reviewer[0], 'format': HEAD['format'], 'case': HEAD['case'],
+                  'items': [reads[c] for c in BASE if reads.get(c) is not None]},
+                 os.path.join(run, 'review', 'own-' + reviewer[0] + '.json'))
         return run
 
     def converge(self, run, *extra, drafter='drafter'):
@@ -504,9 +555,13 @@ class Training(Case):
         self.assertGreaterEqual(x['posterior'], 0.99)
         self.assertEqual(len(x['votes']), 5)
         self.assertNotEqual(origin(x), 'consensus')
+        # With --min-train 0, revision 3 made it consensus. Since R3.1 a field with no training unit of its own is not
+        # (A W6; B W1): here no field has one.
         st, _ = self.converge(self.make(passes(names), providers={'b4': 'mistral', 'b5': 'xai'}, reviews=[], items=sorted(NAMED)),
                               '--min-train', '0')
-        self.assertEqual(origin(st['claims']['13292.6']['fields']['scheme']), 'consensus')
+        x = st['claims']['13292.6']['fields']['scheme']
+        self.assertEqual((origin(x), st['training_units']['scheme']), ('unresolved', 0))
+        self.assertIn('no training unit of its own', x['contested'])
 
 
 class Disclosed(Case):
@@ -656,12 +711,15 @@ class Narrative(Case):
 class Alignment(Case):
     """B10, §1.5: an atom alignment applied before any value is read, agreement raw and aligned."""
 
-    def align(self, run, **doc):
+    def align(self, run, ps=None, **doc):
+        """ALIGN.json as align.py writes it (R3.1 §1.1): its map, its decisions, and the proposals it aligned, by default
+        those of the passes ps."""
         p = os.path.join(self.tmp, 'align.json')
         dump(dict({'format': 'wag-atom-alignment/1', 'dataset': 'kialo-13292-batch2', 'run': run,
                         'map': {'meat_industry_hurt': 'meat_industry_harmed'}, 'new_atoms': {},
                         'decisions': [{'atoms': ['meat_industry_hurt', 'meat_industry_harmed'], 'to': 'meat_industry_harmed',
                                        'why': 'one meaning'}],
+                        'proposals': proposals_of(ps or {}), 'inputs': {},
                         'from': {'replies': 'r.json', 'reply_sha256': '0' * 64, 'prompt_sha256': '1' * 64}}, **doc), p)
         return p
 
@@ -676,9 +734,9 @@ class Alignment(Case):
         ps['b1']['13292.9'] = hurt(ps['b1']['13292.9'])
         rv = [{'item': '13292.9', 'reviewer': 'r', 'letters': {}, 'fields': {}, 'adjudicated': hurt(BASE['13292.9'])}]
         run = self.make(ps, reviews=rv)
-        st, conv = self.converge(run)
-        self.assertIsInstance(conv['13292.12']['target']['actual']['instance'], dict)           # raw: unresolved
-        st, conv = self.converge(run, '--align', self.align(run))
+        # Raw, 13292.12's target was left unresolved. Since R3.1 a run whose passes propose an atom is aligned first (§1.1).
+        self.assertIn('align them first', self.refused(run))
+        st, conv = self.converge(run, '--align', self.align(run, ps))
         self.assertEqual(conv['13292.12']['target']['actual']['instance'], '13292.9#2')
         self.assertNotIn('meat_industry_hurt', json.dumps(conv['13292.9']))
         self.assertNotIn('proposed_atoms', conv['13292.9'])                     # the aligned atom is the lexicon's
@@ -715,6 +773,607 @@ class Sources(Case):
         self.assertEqual(s['b3']['files'][0]['kit'], None)
         self.assertNotIn('drafter', s)                                           # no relay: nothing to read
         self.assertIn('kit-file 49', self.report)
+
+
+# --- R3.1: the convergence worker's rows (verify/r3.1-2026-12-05/SPEC.md §2). Each case is a review's or a verifier's
+# own (verify/r3-reviews-2026-12-05), ported; each failed on ab82798. ------------------------------------------------
+
+GOLD_PATH = os.path.join(B2, 'gold.json')
+SECONDARY = sorted(c for c, it in GOLDS.items() if 'secondary' in converge.ag.field_value('target_instance_v2', it, GOLDS))
+PARAPHRASE = 'Secondary instance not shown in this independent package prompt.'   # the archived revision-2 pass a's words
+
+
+def sha(path):
+    with open(path, 'rb') as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
+def named_by(rec):
+    """The claims a record names: its target, its further placements, its challenges' instances (V1's names)."""
+    tg = rec.get('target') or {}
+    out = {(tg.get('actual') or {}).get('claim')} | {o.get('claim_id') for o in tg.get('other_kialo_parents') or []}
+    out |= {c['instance'].rsplit('#', 1)[0] for c in rec.get('challenges') or [] if isinstance(c.get('instance'), str)}
+    return out - {None, rec['kialo_claim_id']}
+
+
+class UnresolvedTargets(Case):
+    """W1 (A E3; B E2, conv E2; V1's UnresolvedTargets): an unresolved instance is resolved by D144 or listed for
+    review, never kept."""
+
+    def test_not_shown_in_a_passs_own_words(self):
+        # The archived revision-2 pass a wrote all 18 of its markers so. Before: none of gold v1's 17 secondary targets
+        # was resolved, 13 were released unresolved under a target "consensus", and the joint measure fell to 20/28.
+        ps = passes()
+        for n in ps:
+            for c in SECONDARY:
+                ps[n][c]['target']['actual']['instance'] = {'unresolved': PARAPHRASE}
+        st, conv = self.converge(self.make(ps, reviews=[]), '--gold', GOLD_PATH)
+        for c in SECONDARY:
+            self.assertEqual(conv[c]['target']['actual']['instance'], BASE[c]['target']['actual']['instance'], c)
+        self.assertEqual(st['scoring']['joint']['not disclosed']['right'], 28)
+        self.assertEqual(st['targets_for_review'], [])
+
+    def test_any_other_unresolved_instance_is_listed_for_review(self):
+        # Review A's marker on 13292.13, Review B's on 13292.7. Before: target "consensus" at 0.9999, no entry in
+        # targets_for_review, and the record released with the unresolved instance. B's is not resolved by part and
+        # formula, which would take 13292.1#2 where gold v1 has #1.
+        for cid, why in (('13292.13', 'The secondary instance is not identifiable from the evidence.'),
+                         ('13292.7', 'two readings remain plausible')):
+            ps = passes()
+            for n in ps:
+                ps[n][cid]['target']['actual']['instance'] = {'unresolved': why}
+            st, conv = self.converge(self.make(ps, reviews=[]))
+            self.assertIn(cid, [x['claim'] for x in st['targets_for_review']], cid)
+            self.assertEqual(origin(st['claims'][cid]['fields']['target']), 'unresolved', cid)
+            self.assertNotIn(cid, {r['kialo_claim_id'] for r in self.release['items']}, cid)
+            self.assertIsInstance(conv[cid]['target']['actual']['instance'], dict, cid)
+
+
+class OmittedKeys(Case):
+    """W2 (A E12; V1's OmittedKeys): a required key a record omits is no value, never an explicit "none" or no
+    question, and so not covered and not right."""
+
+    def test_the_reviewers_record_without_scheme_and_question(self):
+        # Review A's case (checks/scoring.py, removed_required_keys): 13292.135's record without its scheme object and
+        # role.cq, taken whole. Before: scheme, fit and cq "adjudicated" as none and no question, covered and right.
+        ps = passes()
+        ps['drafter']['13292.135'] = None
+        adj = copy.deepcopy(BASE['13292.135'])
+        del adj['instances'][0]['scheme']
+        del adj['role']['cq']
+        st, _ = self.converge(self.make(ps, reviews=[{'item': '13292.135', 'reviewer': 'r', 'adjudicated': adj}]), '--gold', GOLD_PATH)
+        for f in ('scheme', 'fit', 'cq'):
+            self.assertNotIn(origin(st['claims']['13292.135']['fields'][f]), ('adjudicated', 'consensus'), f)
+            self.assertEqual(st['scoring']['fields'][f]['not disclosed']['covered'], 27, f)
+
+    def test_the_drafters_record_without_its_scheme(self):
+        # V1's v1_missing_keys.py: before, scheme "consensus" with the value none, covered and right 28 of 28.
+        ps = passes()
+        del next(i for i in ps['drafter']['13292.135']['instances'] if i['primary'])['scheme']
+        st, _ = self.converge(self.make(ps, reviews=[]), '--gold', GOLD_PATH)
+        self.assertEqual(origin(st['claims']['13292.135']['fields']['scheme']), 'not voted')
+        self.assertEqual(st['scoring']['fields']['scheme']['not disclosed']['covered'], 27)
+
+    def test_the_drafters_record_without_its_question(self):
+        # V1's v1_missing_keys.py, 13292.2 without role.cq: before, cq "consensus" as no question, 28 of 28.
+        ps = passes()
+        del ps['drafter']['13292.2']['role']['cq']
+        st, _ = self.converge(self.make(ps, reviews=[]), '--gold', GOLD_PATH)
+        self.assertEqual(origin(st['claims']['13292.2']['fields']['cq']), 'not voted')
+        self.assertEqual(st['scoring']['fields']['cq']['not disclosed']['covered'], 27)
+
+
+class OwnReading(Case):
+    """W6, convergence part (R3.1 §1.2; A E2, E4; B E3, native 1 and 2; V2): each claim reviewed has the reviewer's
+    own reading in review/own-NAME.json, a record with instances that passes the record checks; run.json's
+    own_reading flag is not enough."""
+
+    def reviewed_whole(self, names=('drafter', 'b1'), **kw):
+        # Review A's fixture (checks.py, two_coding_slots_reviewer_review_all_no_own_payloads): a drafter and one other
+        # provider, and a reviewer whose 50 complete records are the drafter's; run.json's own_reading is true.
+        ps = passes(names=names)
+        return self.make(ps, reviews=[dict(item=k, reviewer='r', adjudicated=copy.deepcopy(v)) for k, v in ps['drafter'].items()], **kw)
+
+    def test_the_flag_without_a_reading_is_refused(self):
+        # Before: 37 released. Review B's native control 2 is the same run: a reading file lost after every review.
+        run = self.reviewed_whole(own=False)
+        self.assertIn('reviewed 50 claims without its own reading of them', self.refused(run))
+        st, _ = self.converge(run, '--diagnostic')
+        self.assertEqual(self.release['items'], [])
+        self.assertTrue(any('without its own reading' in w for w in st['diagnostic']))
+        r = st['claims']['13292.2']['review']
+        self.assertEqual((r['outcome'], r['own_reading']), ('reviewed', False))
+        self.assertIn('there is no review/own-r.json', r['why_no_own_reading'])
+
+    def test_an_empty_reading_is_refused(self):
+        # Review B's native control 1 (TestAuditEmptyOwnReading): the reviewer replies {"instances": []} for its reading of
+        # 13292.13, and its review is taken as read first.
+        ps = passes()
+        for n in ('b2', 'b3'):
+            flip_role(ps[n]['13292.13'])
+        rv = [{'item': '13292.13', 'reviewer': 'r', 'letters': {}, 'fields': {}, 'adjudicated': BASE['13292.13']}]
+        run = self.make(ps, reviews=rv, own={'13292.13': {'kialo_claim_id': '13292.13', 'instances': []}})
+        self.assertIn('13292.13: its reading in review/own-r.json has no instances', self.refused(run))
+
+    def test_a_reading_the_record_checks_refuse_is_refused(self):
+        rv = [{'item': '13292.13', 'reviewer': 'r', 'letters': {}, 'fields': {}, 'adjudicated': BASE['13292.13']}]
+        bad = copy.deepcopy(FRESH['13292.13'])
+        del bad['role']['cq']
+        e = self.refused(self.make(passes(), reviews=rv, own={'13292.13': bad}))
+        self.assertIn('13292.13: its reading in review/own-r.json fails the record checks: R16 role.cq is missing', e)
+        # A file of another case's readings.
+        run = self.make(passes(), reviews=rv)
+        p = os.path.join(run, 'review', 'own-r.json')
+        dump(dict(read(p), case='kialo-67251'), p)
+        self.assertIn("13292.13: the record checks refuse review/own-r.json: case.json: R16 the file names the case "
+                      "'kialo-67251', not 'kialo-13292'", self.refused(run))
+
+    def test_a_reading_of_each_claim_reviewed(self):
+        # The control: every reading there. A reading's target in a claim the reviewer did not read is not looked up,
+        # as Go's record checks do not (13292.13 alone; 13292.1 alone, whose discussion's instance no read claim targets).
+        st, _ = self.converge(self.reviewed_whole())
+        self.assertFalse(st['diagnostic'])
+        self.assertEqual({(c['review']['outcome'], c['review']['own_reading']) for c in st['claims'].values()}, {('reviewed', True)})
+        for cid in ('13292.13', '13292.1'):
+            rv = [{'item': cid, 'reviewer': 'r', 'letters': {}, 'fields': {}, 'adjudicated': BASE[cid]}]
+            st, _ = self.converge(self.make(passes(), reviews=rv))
+            self.assertEqual(st['claims'][cid]['review'], {'outcome': 'reviewed', 'own_reading': True}, cid)
+
+
+class RunProfile(Case):
+    """Wave 0's run profile (K34, K19; A E2; B W1, conv W1): with --review-all, every claim is reviewed after the
+    reviewer's own reading, by a panel of three providers besides the drafter's."""
+
+    def every_claim(self, ps, but=()):
+        return [{'item': c, 'reviewer': 'r', 'letters': {'A': 'drafter'}, 'fields': whole(c, 'drafter', 'A')}
+                for c in ps['drafter'] if c not in but]
+
+    def test_the_profile(self):
+        ps = passes()
+        st, _ = self.converge(self.make(ps, reviews=self.every_claim(ps)), '--review-all')
+        self.assertEqual((st['diagnostic'], st['review_all']), ([], True))
+        self.assertEqual({c['review']['outcome'] for c in st['claims'].values()}, {'reviewed'})
+        self.assertTrue(self.release['items'])
+
+    def test_a_run_with_no_reviewer(self):
+        # Review A's fixture (checks.py, absent_reviewer): before, 41 released.
+        run = self.make(passes(), reviewer=None)
+        self.assertIn("50 of the run's 50 claims have no review with the reviewer's own reading", self.refused(run, '--review-all'))
+
+    def test_a_claim_not_reviewed(self):
+        ps = passes()
+        e = self.refused(self.make(ps, reviews=self.every_claim(ps, but=('13292.13',))), '--review-all')
+        self.assertIn("1 of the run's 50 claims have no review with the reviewer's own reading before it (K34, K25: wave 0 "
+                      "reviews every claim): 13292.13", e)
+
+    def test_an_undersized_panel(self):
+        # Review A's two-slot fixture: one provider besides the drafter's.
+        ps = passes(names=('drafter', 'b1'))
+        run = self.make(ps, reviews=self.every_claim(ps))
+        self.assertIn("1 providers besides the drafter's annotated (openai), fewer than the three", self.refused(run, '--review-all'))
+        st, _ = self.converge(run, '--review-all', '--diagnostic')
+        self.assertEqual(self.release['items'], [])
+
+
+class NearCopies(Case):
+    """Near-copies (B conv W1; V1's one-character copy, v1_eligibility.py): the identical-pass guard compares two
+    providers' passes without their free text."""
+
+    def test_a_copy_with_a_character_more_in_each_note(self):
+        # Before: b2, b1's pass with "." added to each note, voted as another provider; 41 released.
+        ps = passes()
+        ps['b2'] = copy.deepcopy(ps['b1'])
+        for r in ps['b2'].values():
+            r['notes']['text'] += '.'
+        run = self.make(ps, reviews=[])
+        self.assertIn('b1 (openai) and b2 (gemini) give identical records, but for their free text, on 50 of 50 claims',
+                      self.refused(run))
+        st, _ = self.converge(run, '--diagnostic')
+        self.assertEqual([p[:2] for p in st['identical_passes']], [['b1', 'b2']])
+        self.assertEqual(self.release['items'], [])
+
+    def test_a_copy_with_its_english_reworded(self):
+        ps = passes()
+        ps['b2'] = copy.deepcopy(ps['b1'])
+        for r in ps['b2'].values():
+            for i in r['instances']:
+                for p in i['premises']:
+                    p['en'] = 'In other words: ' + p['en']
+                for a in i['scheme']['alternatives']:
+                    a['why_not'] = a['why_not'].upper()
+        self.assertIn('identical records, but for their free text', self.refused(self.make(ps, reviews=[])))
+
+
+class FieldTraining(Case):
+    """A field's own training (A W6; B W1, conv W2): a field with no training unit of its own is never consensus; it goes
+    to the reviewer, and the report says why."""
+
+    def test_the_scheme_with_no_training_unit_of_its_own(self):
+        # Review A's masking case (checks/scoring.py, field_without_training_votes: 140 training units, none of the
+        # scheme's, and 22 schemes met the vote and posterior predicate): no other pass gives a scheme on a claim not
+        # disclosed. Before: the 22 disclosed schemes consensus.
+        ps = passes()
+        for n in ('b1', 'b2', 'b3'):
+            for c, r in ps[n].items():
+                if c not in NAMED:
+                    del next(i for i in r['instances'] if i['primary'])['scheme']['walton_id']
+        st, _ = self.converge(self.make(ps, reviews=[]))
+        self.assertEqual((st['training']['units_voted_on'], st['training_units']['scheme']), (140, 0))
+        xs = [st['claims'][c]['fields']['scheme'] for c in sorted(NAMED)]
+        self.assertEqual(sum(1 for x in xs if x['posterior'] >= 0.99 and list(x['votes'].values()) == ['accept'] * 3), 22)
+        self.assertEqual({origin(x) for x in xs}, {'unresolved'})
+        self.assertIn('no training unit of its own', xs[0]['contested'])
+        self.assertIn('scheme has no training unit of its own', self.report)
+
+    def test_the_narrative_form_with_none_of_its_own(self):
+        # Review B's control (probe_convergence.py, no_narrative_training_support): every pass gives the disclosed
+        # 13292.7 the form "story", and no other claim a form. Before: consensus at 0.9995.
+        ps = passes()
+        for r in ps.values():
+            r['13292.7']['narrative_form'] = 'story'
+        st, _ = self.converge(self.make(ps, reviews=[]))
+        x = st['claims']['13292.7']['fields']['narrative']
+        self.assertEqual((origin(x), st['training_units']['narrative']), ('unresolved', 0))
+        self.assertIn('no training unit of its own', x['contested'])
+        self.assertEqual(st['training_units']['scheme'], 28)
+
+
+class OneTargetMatcher(unittest.TestCase):
+    """One target matcher (A E13): the question's reading and the joint measure pair readings by one structural
+    identity (target_instance_v2)."""
+
+    def test_13292_141_with_its_secondarys_attribution_changed(self):
+        # Review A's case (checks/scoring.py, two_legitimate_readings_reordered): the reference lists 13292.141's accepted
+        # reading as its own, and its own as accepted; the record codes the latter, at 13292.2#2. Then 13292.2#2 is made
+        # by the discussion. Before: the question alone 1/1, the joint 0/1.
+        cid = '13292.141'
+        g = copy.deepcopy(GOLDS)
+        row = g[cid]
+        alt = row['target']['accepted'][0]
+        old = dict(row['target']['actual'], cq=row['role']['cq'], why=alt['why'])
+        row['target']['accepted'] = [old]
+        row['target']['actual'] = {k: alt[k] for k in ('claim', 'instance', 'part', 'formula')}
+        row['role']['cq'] = alt['cq']
+        records = copy.deepcopy(GOLDS)
+
+        def scored():
+            status = {cid: {'fields': {f: {'origin': 'adjudicated'} for f in converge.FIELDS}}}
+            out = converge.score(g, [cid], {cid: 1.0}, status, records, set(), {'13292.1'})[0]
+            return out['fields']['cq']['all']['right'], out['joint']['all']['right']
+        self.assertEqual(scored(), (1, 1))
+        records['13292.2']['instances'][1]['by'] = 'the discussion'
+        self.assertEqual(scored(), (0, 0))
+
+
+class SampleScoring(Case):
+    """Scoring for samples (A W6): counts by origin weighted beside the unweighted, and a checked sample.json."""
+
+    def test_a_sample_whose_chosen_claims_repeat(self):
+        # Review A's malformed sample (checks/scoring.py, malformed_sample_accepted): 13292.135 chosen twice. Before:
+        # read, and scored as n 3, weighted 6.
+        bad = {'discussion': 'another', 'chosen': ['13292.135', '13292.135', '13292.137'], 'context': ['13292.135'],
+               'stratum_of_chosen': {'13292.135': 's', '13292.137': 's'}, 'inclusion_probability': {'s': 0.5},
+               'population': {'s': 10}, 'allocation': {'s': 2}}
+        ds = copy_dataset(self.tmp, sample_json=bad)
+        self.assertIn('its chosen claims repeat (13292.135)', self.refused(self.make(passes(), reviews=[], dataset_dir=ds), '--gold', GOLD_PATH))
+
+    def test_a_sample_with_a_claim_not_in_the_items_or_without_its_stratum(self):
+        for bad, said in (({'chosen': ['13292.2', '13292.999'], 'stratum_of_chosen': {'13292.2': 's', '13292.999': 's'},
+                            'inclusion_probability': {'s': 0.5}}, 'its chosen claims 13292.999 are not in items.json'),
+                          ({'chosen': ['13292.2'], 'stratum_of_chosen': {}, 'inclusion_probability': {'s': 0.5}},
+                           'no stratum for the scored claim 13292.2'),
+                          ({'chosen': ['13292.2'], 'stratum_of_chosen': {'13292.2': 's'}, 'inclusion_probability': {}},
+                           'no inclusion probability for the scored claim 13292.2')):
+            tmp = tempfile.mkdtemp(dir=self.tmp)
+            ds = copy_dataset(tmp, sample_json=bad)
+            self.assertIn(said, self.refused(self.make(passes(), reviews=[], dataset_dir=ds), '--gold', GOLD_PATH))
+
+    def test_counts_by_origin_are_weighted(self):
+        # Review A's four-row hand computation (evidence/scoring.json, known_answer): weights 2, 4, 2 and 4; one scheme
+        # right, one wrong, one record missing, one field not voted: 4, 2 and 1, weighted 12, 6 and 2. By origin the
+        # adjudicated rows are 1 of 2, and 2 of 6 weighted; before, only the first was given.
+        ids = ['13292.13', '13292.7', '13292.135', '13292.137']
+        records = copy.deepcopy(GOLDS)
+        del records['13292.135']
+        records['13292.7']['instances'][0]['scheme']['walton_id'] = 'none'
+        status = {c: {'fields': {f: {'origin': 'not voted' if (c, f) == ('13292.137', 'scheme') else 'adjudicated'}
+                                 for f in converge.FIELDS}} for c in ids}
+        res = converge.score(GOLDS, ids, dict(zip(ids, [2.0, 4.0, 2.0, 4.0])), status, records, set(), {'13292.1'})
+        x = res[0]['fields']['scheme']['all']
+        self.assertEqual((x['n'], x['covered'], x['right'], x['weighted']['n'], x['weighted']['covered'], x['weighted']['right']),
+                         (4, 2, 1, 12, 6, 2))
+        self.assertEqual(x['by_origin'], {'adjudicated': {'n': 2, 'right': 1, 'weighted': {'n': 6.0, 'right': 2.0}},
+                                          'no record': {'n': 1, 'right': 0, 'weighted': {'n': 2.0, 'right': 0.0}},
+                                          'not voted': {'n': 1, 'right': 0, 'weighted': {'n': 4.0, 'right': 0.0}}})
+        self.assertEqual((res[1]['scheme|adjudicated|not named'], res[2]['scheme|adjudicated|not named']),
+                         ({'right': 1, 'n': 2}, {'right': 2.0, 'n': 6.0}))
+
+
+class ReviewKept(Case):
+    """What the review decided, kept (B E2; B conv E3; A W5): the reviewer's choice beside the field's origin, for
+    premises and evidence too, and the exact target's own status."""
+    LETTERS = {'A': 'drafter', 'B': 'b1', 'C': 'b2', 'D': 'b3'}
+
+    def test_an_escalated_exact_target(self):
+        # Review B's .7 case (probe_convergence.py, disputed_exact_target_referred_to_person): three voters on 13292.1#2,
+        # the drafter on #1, and the reviewer asks for a person, choosing "none" for the target. Before: the target
+        # "consensus" at 0.9999, released.
+        ps = passes()
+        for n in ('b1', 'b2', 'b3'):
+            ps[n]['13292.7']['target']['actual']['instance'] = '13292.1#2'
+        rv = [{'item': '13292.7', 'reviewer': 'r', 'needs_human': True, 'letters': self.LETTERS,
+               'fields': {'target': {'choice': 'none', 'why': 'Both instances have the conclusion.'}},
+               'notes': 'The parent has two distinct instances of the same conclusion.'}]
+        st, conv = self.converge(self.make(ps, reviews=rv), '--gold', GOLD_PATH)
+        s = st['claims']['13292.7']
+        x = s['fields']['target']
+        self.assertEqual((origin(x), x['posterior']), ('consensus', 0.9999))           # on its claim and part (K25)
+        self.assertEqual(x['exact']['origin'], 'escalated')
+        self.assertEqual(x['reviewer_choice'], {'annotator': 'none', 'value': None, 'escalated': True})
+        self.assertTrue(s['review']['needs_human'])
+        self.assertIn('target: its exact part (instance and formula) is escalated', self.release['held_back']['13292.7'])
+        j = st['scoring']['joint']['disclosed']
+        self.assertEqual(j['right'], j['n'] - 1)
+
+    def test_an_exact_target_the_reviewer_changed(self):
+        # Review B's control (reviewer_changes_exact_target): the reviewer's complete record of 13292.7 targets 13292.1#2,
+        # every pass #1. Before: "consensus" at 0.9999.
+        ps = passes()
+        adj = copy.deepcopy(ps['drafter']['13292.7'])
+        adj['target']['actual']['instance'] = '13292.1#2'
+        rv = [{'item': '13292.7', 'reviewer': 'r', 'letters': {'A': 'drafter'}, 'fields': {'target': {'choice': 'none'}}, 'adjudicated': adj}]
+        st, conv = self.converge(self.make(ps, reviews=rv))
+        x = st['claims']['13292.7']['fields']['target']
+        self.assertEqual(conv['13292.7']['target']['actual']['instance'], '13292.1#2')
+        self.assertEqual((origin(x), x['exact']['origin']), ('consensus', 'adjudicated'))
+
+    def test_a_mixed_reviews_premises_and_evidence(self):
+        # Review B's control (mixed_structured_field_review): the reviewer chooses b1's evidence and b2's premises for
+        # 13292.7; the drafter's record stays, unspliced. Before: neither choice in status.json.
+        ps = passes()
+        ps['b1']['13292.7']['evidence']['status'] = 'source'
+        ps['b2']['13292.7']['instances'][0]['premises'][1]['status'] = 'explicit'
+        rv = [{'item': '13292.7', 'reviewer': 'r', 'letters': self.LETTERS,
+               'fields': {'evidence': {'choice': 'B', 'annotator': 'b1'}, 'premises': {'choice': 'C', 'annotator': 'b2'}}}]
+        st, conv = self.converge(self.make(ps, reviews=rv))
+        s = st['claims']['13292.7']
+        self.assertEqual((s['record'], conv['13292.7']['evidence']), ('drafter', BASE['13292.7']['evidence']))
+        self.assertEqual(s['parts'], {'evidence': {'reviewer_choice': {'annotator': 'b1'}, 'record': 'drafter'},
+                                      'premises': {'reviewer_choice': {'annotator': 'b2'}, 'record': 'drafter'}})
+
+    def test_a_field_chosen_from_another_annotator_than_the_record_taken(self):
+        # The reviewer's complete record of 13292.13 is taken, and its role decision names b2.
+        ps = passes()
+        rv = [{'item': '13292.13', 'reviewer': 'r', 'letters': {'B': 'b2'}, 'fields': {'role': {'choice': 'B', 'annotator': 'b2'}},
+               'adjudicated': BASE['13292.13']}]
+        st, _ = self.converge(self.make(ps, reviews=rv))
+        s = st['claims']['13292.13']
+        self.assertEqual(s['record'], 'reviewer')
+        self.assertEqual(s['fields']['role']['reviewer_choice'], {'annotator': 'b2', 'value': BASE['13292.13']['role']['kind']})
+
+
+class AlignmentMadeFrom(Case):
+    """W3, convergence part (R3.1 §1.1; A E7; B routes E4; V2): converge.py refuses an alignment made from other
+    proposals than the passes', naming them; a run whose passes propose an atom is aligned first; an empty alignment is
+    a success."""
+
+    def alignment(self, run, ps, decisions, new_atoms=None, amap=None, **doc):
+        """ALIGN.json as align.py writes it since R3.1 (§1.1), made from the passes ps."""
+        p = os.path.join(self.tmp, 'align-%d.json' % len(os.listdir(self.tmp)))
+        dump(dict({'format': 'wag-atom-alignment/1', 'dataset': 'kialo-13292-batch2', 'run': run,
+                   'map': {a: d['to'] for d in decisions for a in d['atoms']} if amap is None else amap,
+                   'new_atoms': new_atoms or {}, 'decisions': decisions, 'proposals': proposals_of(ps),
+                   'inputs': {n: '0' * 64 for n in ps}, 'from': {'replies': 'r.json', 'reply_sha256': '0' * 64, 'prompt_sha256': '1' * 64}},
+                  **doc), p)
+        return p
+
+    def test_a_proposal_changed_after_the_alignment(self):
+        # Review A's alignment_resume.py: the drafter's 13292.13 proposes scenario_flag, aligned to tax_meat; then the
+        # claim is annotated again, and its English changes. Before: the alignment taken (exit 0).
+        ps = passes()
+        ps['drafter']['13292.13']['proposed_atoms'] = {'scenario_flag': 'Policy choice in an early draft.'}
+        run = self.make(ps, reviews=[])
+        al = self.alignment(run, ps, [{'atoms': ['scenario_flag'], 'to': 'tax_meat', 'why': 'Early-draft proposal.'}])
+        st, conv = self.converge(run, '--align', al)                                 # made from these passes: taken
+        self.assertNotIn('proposed_atoms', conv['13292.13'])
+        ps['drafter']['13292.13']['proposed_atoms']['scenario_flag'] = 'A dietary outcome newly described when the claim was re-annotated.'
+        e = self.refused(self.make(ps, reviews=[]), '--align', al)
+        self.assertIn("the alignment was made from other proposals: changed drafter's 13292.13 scenario_flag ('Policy choice "
+                      "in an early draft.', now 'A dietary outcome newly described when the claim was re-annotated.')", e)
+
+    def test_a_record_added_after_the_alignment(self):
+        # Verifier V2's added_record (align_stale_on_continue.py): the drafter's 13292.13 had no reply when the alignment
+        # was made; the continued run fills it, proposing tree_shade, and canopy_shade for another meaning.
+        ps = passes()
+        ps['b1']['13292.7']['proposed_atoms'] = {'canopy_shade': 'shade that trees give'}
+        late, ps['drafter']['13292.13'] = ps['drafter']['13292.13'], None
+        run = self.make(ps, reviews=[])
+        al = self.alignment(run, ps, [{'atoms': ['canopy_shade'], 'to': 'canopy_shade', 'why': 'its own'}],
+                            new_atoms={'canopy_shade': 'shade that trees give'})
+        self.converge(run, '--align', al)
+        ps['drafter']['13292.13'] = dict(late, proposed_atoms={'tree_shade': 'shade that trees give', 'canopy_shade': 'a cover-up by officials'})
+        e = self.refused(self.make(ps, reviews=[]), '--align', al)
+        self.assertIn("added drafter's 13292.13 canopy_shade ('a cover-up by officials'), drafter's 13292.13 tree_shade "
+                      "('shade that trees give')", e)
+
+    def test_a_pass_added_after_the_alignment(self):
+        # Verifier V2's added_pass: b3's replies were imported after the alignment; run.json lists b3 throughout.
+        ps = passes()
+        ps['b1']['13292.7']['proposed_atoms'] = {'canopy_shade': 'shade that trees give'}
+        b3 = ps.pop('b3')
+        run = self.make(ps, reviews=[])
+        rj = read(os.path.join(run, 'run.json'))
+        rj['settings']['annotators'].append({'name': 'b3', 'provider': 'deepseek'})
+        dump(rj, os.path.join(run, 'run.json'))
+        al = self.alignment(run, ps, [{'atoms': ['canopy_shade'], 'to': 'canopy_shade', 'why': 'its own'}],
+                            new_atoms={'canopy_shade': 'shade that trees give'})
+        self.converge(run, '--align', al)
+        b3['13292.13']['proposed_atoms'] = {'tree_shade': 'shade that trees give'}
+        dump(dict(HEAD, annotator='b3', items=list(b3.values())), os.path.join(run, 'annotations', 'b3.json'))
+        self.assertIn("added b3's 13292.13 tree_shade ('shade that trees give')", self.refused(run, '--align', al))
+
+    def test_passes_that_propose_an_atom_are_aligned_first(self):
+        ps = passes()
+        ps['b1']['13292.7']['proposed_atoms'] = {'canopy_shade': 'shade that trees give'}
+        self.assertIn('the passes propose 1 new atoms (canopy_shade): align them first', self.refused(self.make(ps, reviews=[])))
+
+    def test_an_empty_alignment(self):
+        # Review A's E7 (its third point): a run with no proposal has an empty alignment, and it is a success.
+        ps = passes()
+        run = self.make(ps, reviews=[])
+        empty = self.alignment(run, ps, [], amap={})
+        st, _ = self.converge(run, '--align', empty)
+        self.assertEqual((st['alignment']['atoms_mapped'], st['alignment']['proposals'], st['alignment']['merges']), (0, 0, []))
+        ps['b1']['13292.7']['proposed_atoms'] = {'canopy_shade': 'shade that trees give'}
+        self.assertIn("added b1's 13292.7 canopy_shade", self.refused(self.make(ps, reviews=[]), '--align', empty))
+
+    def test_an_alignment_that_lists_no_proposals(self):
+        ps = passes()
+        run = self.make(ps, reviews=[])
+        p = self.alignment(run, ps, [], amap={})
+        doc = read(p)
+        del doc['proposals']
+        dump(doc, p)
+        self.assertIn('lists no proposals it aligned', self.refused(run, '--align', p))
+
+
+class AlignmentMerges(Case):
+    """W5, convergence part (A E7; B routes E5): the report lists each decision that maps proposals with distinct
+    English to one atom, with its same_meaning reason (R3.1 §1.1)."""
+
+    def test_two_meanings_and_a_synonym(self):
+        # Review A's and B's "bank" fixtures: b1 and b2 propose bank on 13292.7, for a river's side and for a lender,
+        # and one decision merges them, giving no reason. A true synonym beside them: b3's riverside and the drafter's
+        # shore, merged with their reason. And b1's dock, alone, which is no merge.
+        ps = passes()
+        ps['b1']['13292.7']['proposed_atoms'] = {'bank': 'the side of a river', 'dock': 'a place to moor boats'}
+        ps['b2']['13292.7']['proposed_atoms'] = {'bank': 'a lender of money'}
+        ps['b3']['13292.13']['proposed_atoms'] = {'riverside': 'the land beside a river'}
+        ps['drafter']['13292.13']['proposed_atoms'] = {'shore': 'the land along a river'}
+        run = self.make(ps, reviews=[])
+        decisions = [{'atoms': ['bank'], 'to': 'bank', 'why': 'one spelling'},
+                     {'atoms': ['riverside', 'shore'], 'to': 'riverside', 'why': 'one place',
+                      'same_meaning': 'both name the land at the edge of a river'},
+                     {'atoms': ['dock'], 'to': 'dock', 'why': 'its own'}]
+        new = {'bank': 'a bank', 'riverside': 'the land beside a river', 'dock': 'a place to moor boats'}
+        al = AlignmentMadeFrom.alignment(self, run, ps, decisions, new_atoms=new)
+        st, _ = self.converge(run, '--align', al)
+        self.assertEqual(st['alignment']['merges'], [
+            {'atoms': ['bank'], 'to': 'bank', 'english': ['a lender of money', 'the side of a river'], 'same_meaning': None},
+            {'atoms': ['riverside', 'shore'], 'to': 'riverside', 'english': ['the land along a river', 'the land beside a river'],
+             'same_meaning': 'both name the land at the edge of a river'}])
+        self.assertIn("decisions that map proposals with distinct English to one atom (W5): 2", self.report)
+        self.assertIn("bank -> bank: 'a lender of money' | 'the side of a river'; same meaning: no reason given", self.report)
+        self.assertIn("riverside, shore -> riverside: 'the land along a river' | 'the land beside a river'; same meaning: both "
+                      "name the land at the edge of a river", self.report)
+
+
+class ReleaseIsClosed(Case):
+    """R1 (A E1; B E1, conv E1; V1's ReleaseIsClosed): the release holds every record that names a record held back,
+    released.json passes validate.py on its own, and the report lists each record held and why."""
+
+    def validate_released(self):
+        keep = {r['kialo_claim_id'] for r in self.released['items']}
+        items = read(os.path.join(B2, 'items.json'))
+        ip = os.path.join(self.tmp, 'released-items.json')
+        dump(dict(items, items=[i for i in items['items'] if i['kialo_claim_id'] in keep]), ip)
+        return subprocess.run([sys.executable, '-I', os.path.join(B2, 'validate.py'), os.path.join(self.out, 'released.json'),
+                               '--case', os.path.join(B2, 'case.json'), '--lexicon', os.path.join(B2, 'lexicon.json'),
+                               '--items', ip], capture_output=True, text=True)
+
+    def test_the_released_file_passes_the_validator_on_its_own(self):
+        # Review A's baseline: before, 41 released, and validate.py on released.json found 13 errors on 13292.12, .43,
+        # .208, .235 and .180.
+        self.converge(self.make(passes(), reviews=[]))
+        keep = {r['kialo_claim_id'] for r in self.released['items']}
+        self.assertEqual([c for r in self.released['items'] for c in named_by(r) if c not in keep], [])
+        p = self.validate_released()
+        self.assertEqual(p.returncode, 0, p.stdout[-600:])
+        self.assertEqual(self.release['held_back']['13292.43'], ['its target 13292.9 is held back: a release holds what its records name'])
+        self.assertIn('  held 13292.43: its target 13292.9 is held back', self.report)
+        self.assertIn('  held 13292.9: validate.py: R12', self.report)
+
+    def test_a_parent_held_for_its_role_holds_its_children(self):
+        # Review B's control: 13292.108 held for a contested role; before, .2, .4, .135 and .137 were released naming it.
+        ps = passes()
+        for n in ('b1', 'b2', 'b3'):
+            ps[n]['13292.108']['role']['kind'] = 'clarification'
+        self.converge(self.make(ps, reviews=[]))
+        keep = {r['kialo_claim_id'] for r in self.release['items']}
+        self.assertNotIn('13292.108', keep)
+        for c in ('13292.2', '13292.4', '13292.135', '13292.137'):
+            self.assertNotIn(c, keep, c)
+        self.assertEqual(self.validate_released().returncode, 0)
+
+
+class DiagnosticReleasesNothing(Case):
+    """W9 (A E2; B E3, conv E4; V1's DiagnosticReleasesNothing): K19, "a run marked diagnostic, whose records never
+    enter a release"."""
+
+    def test_a_run_marked_diagnostic_releases_nothing(self):
+        # Before: 41 released, and status.json's diagnostic was [].
+        st, _ = self.converge(self.make(passes(), reviews=[]), '--diagnostic')
+        self.assertEqual(self.release['items'], [])
+        self.assertTrue(st['diagnostic'])
+
+
+class StatusRecord(Case):
+    """status.json's additions (R3.1 §1.3): the inputs' digests, each claim's review, each field's training units, and
+    each record's reasons_complete (K22)."""
+
+    def test_the_inputs_each_claims_review_and_the_training_units(self):
+        ps = passes()
+        rv = [{'item': '13292.13', 'reviewer': 'r', 'letters': {}, 'fields': {}, 'adjudicated': BASE['13292.13']},
+              {'item': '13292.7', 'reviewer': 'r', 'letters': {}, 'error': 'the call failed'}]
+        run = self.make(ps, reviews=rv)
+        st, _ = self.converge(run, '--gold', GOLD_PATH)
+        ann = {n + '.json': sha(os.path.join(run, 'annotations', n + '.json')) for n in ps}
+        ann.update({f: sha(os.path.join(self.out, f)) for f in ('converged.json', 'released.json')})
+        self.assertEqual(st['inputs'], {
+            'items.json': sha(os.path.join(B2, 'items.json')), 'case.json': sha(os.path.join(B2, 'case.json')),
+            'lexicon.json': sha(os.path.join(B2, 'lexicon.json')), 'annotations': ann,
+            'review': {f: sha(os.path.join(run, 'review', f)) for f in ('model-r.json', 'own-r.json')},
+            'alignment': None, 'gold': sha(GOLD_PATH)})
+        c = st['claims']
+        self.assertEqual((c['13292.13']['review'], c['13292.7']['review'], c['13292.2']['review']),
+                         ({'outcome': 'reviewed', 'own_reading': True}, {'outcome': 'failed', 'own_reading': False},
+                          {'outcome': 'not reviewed', 'own_reading': False}))
+        self.assertEqual(st['training_units'], dict(dict.fromkeys(converge.FIELDS, 28), narrative=0))   # gold v1 has no form
+
+    def test_reasons_complete(self):
+        # Review A's K22 control (evidence/record-check/k22_test.go): a blank notes.text and an alternative without its
+        # why_not passed every check, and nothing said so. reasons_complete is false, and the record otherwise unchanged.
+        ps = passes()
+        st0, _ = self.converge(self.make(ps, reviews=[]))
+        released = {r['kialo_claim_id'] for r in self.release['items']}
+        d = ps['drafter']['13292.2']
+        d['notes']['text'] = ''
+        d['instances'][0]['scheme']['alternatives'] = [{'walton_id': 'sign'}]
+        st, conv = self.converge(self.make(ps, reviews=[]))
+        self.assertIs(st['claims']['13292.2']['reasons_complete'], False)
+        self.assertEqual(sum(1 for x in st['claims'].values() if x['reasons_complete']), 49)
+        for k in ('fields', 'formal', 'record'):
+            self.assertEqual(st['claims']['13292.2'][k], st0['claims']['13292.2'][k], k)
+        self.assertEqual({r['kialo_claim_id'] for r in self.release['items']}, released)
+        self.assertIs(next(r for r in self.release['items'] if r['kialo_claim_id'] == '13292.2')['status']['reasons_complete'], False)
+
+
+class NarrativeCoverage(Case):
+    """The narrative form's coverage for each pass, in the report (change 3; D133)."""
+
+    def test_each_passs_coverage(self):
+        ps = passes()
+        for r in ps['b1'].values():
+            r['narrative_form'] = 'none'
+        ps['b2']['13292.2']['narrative_form'] = 'story'
+        ps['b3']['13292.2'] = None
+        st, _ = self.converge(self.make(ps, reviews=[]))
+        self.assertEqual(st['narrative_coverage'], {'drafter': {'given': 0, 'records': 50, 'claims': 50},
+                                                     'b1': {'given': 50, 'records': 50, 'claims': 50},
+                                                     'b2': {'given': 1, 'records': 50, 'claims': 50},
+                                                     'b3': {'given': 0, 'records': 49, 'claims': 50}})
+        self.assertIn('narrative form given (change 3), by pass: drafter 0 of 50 records, b1 50 of 50 records, '
+                      'b2 1 of 50 records, b3 0 of 49 records', self.report)
 
 
 if __name__ == '__main__':
