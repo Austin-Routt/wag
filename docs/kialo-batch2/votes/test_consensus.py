@@ -81,6 +81,33 @@ class Combine(unittest.TestCase):
         spec = lambda par: par[('b', 'scheme')][2] / (par[('b', 'scheme')][2] + par[('b', 'scheme')][3])
         self.assertLess(spec(par_clean), spec(par_all))
 
+    def test_the_share_of_right_values_is_learnt_from_training_units_only(self):
+        # Review D's target-audit test E (the review of revision 2, D E3; A N3): with 28 training units' votes held
+        # fixed, flipping only the 22 excluded units' votes moved a training unit's posterior from 0.9996 to 0.2721,
+        # since the share of right values was summed over every unit and fed back into the voters' rates.
+        units = [(f'c{i}', 'scheme') for i in range(50)]
+        train = set(units[:28])
+
+        def panel(excluded):
+            votes = {k: {u: 1 if u in train else excluded for u in units} for k in 'abc'}
+            q, par, rho, _ = C.combine(units, votes, train=train)
+            return q[units[0]], par[('a', 'scheme')], rho
+        (q1, p1, r1), (q0, p0, r0) = panel(1), panel(0)
+        self.assertAlmostEqual(q1, q0, places=10)
+        self.assertEqual((p1, r1), (p0, r0))
+        self.assertAlmostEqual(q1, 0.9993094, places=6)
+
+    def test_an_empty_training_set_stays_empty(self):
+        # D E3: an empty training set leaves the priors (converge.py had made it None, "learn from everything").
+        # Verifier D: on the priors alone three accepting voters give 0.9526, and five pass 0.99.
+        units = [(f'c{i}', 'scheme') for i in range(22)]
+        for voters, want in (('abc', 0.9526), ('abcde', 0.9933)):
+            votes = {k: {u: 1 for u in units} for k in voters}
+            q, par, rho, _ = C.combine(units, votes, train=[])
+            self.assertEqual(rho, C.PRIOR_RIGHT)
+            self.assertEqual({k: par[(k, 'scheme')] for k in voters}, {k: list(C.PRIOR_VOTER * 2) for k in voters})
+            self.assertAlmostEqual(q[units[0]], want, places=4)
+
     def test_unanimity_and_a_split(self):
         units = [('c1', 'scheme'), ('c2', 'scheme'), ('c3', 'scheme')]
         base, truth, more = synthetic(2, n=240)

@@ -8,7 +8,9 @@ Bayes (Simpson and Gurevych 2019, the IBCC of their framework, for two classes; 
 Each unit is one field of one item. Its hidden truth is whether the gold's value there is right (1) or wrong (0).
 Each voter k has, for each field f (or for all fields, with --pool), a sensitivity s, the chance it accepts a right
 value, and a specificity c, the chance it rejects a wrong one, with Beta(2, 1) priors (better than random, as the
-paper's priors on the confusion matrix's diagonal); the share of right values has a Beta(2, 2) prior. An abstention
+paper's priors on the confusion matrix's diagonal); the share of right values has a Beta(2, 2) prior. The rates and
+the share are learnt only from the units of the claims the guidelines do not name (disclosed ones are left out;
+with --train-all, from every unit); none leaves the priors alone (the review of revision 2, D E3). An abstention
 is no vote. A unit a person has verified, or an audit has settled, is clamped to its value, which also teaches the
 model each voter's error rates (semi-supervised, as the paper's code allows). A unit is "accepted" when its
 posterior that the value is right is at least --accept, sent back to be redrafted when it is at most --redraft, and
@@ -75,11 +77,16 @@ def elog(a, b):
 
 def combine(units, votes, clamp=None, pool=False, iters=500, tol=1e-10, train=None):
     """units: [(claim, field)]; votes: {voter: {unit: 1 accept or 0 reject}}; clamp: {unit: 0 or 1}; train: the units
-    the voters' error rates are learnt from (all, if None): a unit whose answer the voters may have read (a claim the
-    guidelines code by name) tells nothing of how well they judge, so it is left out of the learning, and only
-    receives the rates learnt elsewhere.
+    the model is learnt from (all, if None): a unit whose answer the voters may have read (a claim the guidelines code
+    by name) tells nothing of how well they judge, so it is left out of the learning, and only receives what was
+    learnt elsewhere. Both the voters' error rates and the share of right values are learnt from the training units
+    only, since the share feeds back into the rates; an empty training set leaves the priors alone (the review of
+    revision 2, D E3, A N3: the share had been summed over every unit, and flipping only the excluded votes moved a
+    training unit's posterior from 0.9996 to 0.2721).
     Returns (q: {unit: P(right)}, params: {(voter, field or '*'): [sa, sb, ca, cb]}, rho: (a, b), iterations)."""
     clamp = clamp or {}
+    train = None if train is None else set(train)
+    fit_units = units if train is None else [u for u in units if u in train]
     key = (lambda k, f: (k, '*')) if pool else (lambda k, f: (k, f))
     q = {}
     for u in units:
@@ -102,8 +109,8 @@ def combine(units, votes, clamp=None, pool=False, iters=500, tol=1e-10, train=No
                 else:
                     a[1] += p          # rejected a right value
                     a[2] += 1.0 - p    # rejected a wrong one
-        r1 = PRIOR_RIGHT[0] + sum(q.values())
-        r0 = PRIOR_RIGHT[1] + sum(1.0 - x for x in q.values())
+        r1 = PRIOR_RIGHT[0] + sum(q[u] for u in fit_units)
+        r0 = PRIOR_RIGHT[1] + sum(1.0 - q[u] for u in fit_units)
         lr, l1r = elog(r1, r0)
         new = {}
         for u in units:
@@ -300,7 +307,8 @@ def main(argv):
            'counts': dict(collections.Counter(decided.values())), 'item_counts': dict(collections.Counter(status.values())),
            'drafter_provider': other, 'audit_sample': sample,
            'learnt_from': ('every unit' if train is None else
-                           f'{len(train)} of {len(units)} units: the claims the guidelines do not name'),
+                           f'{len(train)} of {len(units)} units: the claims the guidelines do not name (the voters\' '
+                           'rates and the share of right values)'),
            'disclosed': sorted(disclosed), 'not_counted': refused,
            'contested_blind': {f'{c} {f}': f'{d} of {n} providers' for (c, f), (d, n) in sorted(blind.items())}}
     with open(out, 'w', encoding='utf-8') as fh:
