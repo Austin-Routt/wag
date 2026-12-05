@@ -444,8 +444,10 @@ passes:
 |---|---|---|---|
 | The lexicon: pass, check, adjudication (K12) | `wag-llm ask` on `tasks.py`'s prompts | `kits.py` on the same prompts; `import_replies.py` | the same |
 | The passes (K20, K21) | `wag-llm annotate` | `kits.py` on `wag-llm prompts`; `import_replies.py`; replayed through `wag-llm annotate` by `relay.py` | the same |
-| The review (K25) | `wag-llm annotate --reviewer` | `wag-llm prompts --review RUN`; `kits.py`; `import_replies.py`; replayed as the run's reviewer by `relay.py` (`annotate --no-review` first) | the same |
+| The alignment of proposed atoms (K12) | `wag-llm ask` on `tasks.py atoms-align`'s prompts; `align.py` | `kits.py`; `import_replies.py`; `align.py` | the same |
+| The review (K25): the reviewer's own reading, then its review | `wag-llm annotate --reviewer` | the reviewer's first-pass kit, then `wag-llm prompts --review RUN --own OWN.json`; `kits.py`; `import_replies.py`; replayed as the run's reviewer by `relay.py` (`annotate --no-review` first) | the same |
 | Convergence and calibration (K25, K26) | `converge.py` on the run | the same | the same |
+| The scheme check (K26) | `wag-llm ask` on `ask_check.py task`'s prompts; `ask_check.py score` | `kits.py`; `import_replies.py`; `ask_check.py score` | the same |
 
 - **Bound to their prompts** (external E1, E2). Every kit, reply and run pins its system prompt and each item's
   prompt by sha256 (K42).
@@ -566,6 +568,9 @@ revision of the annotation package"; the workspace's `verify/owner-2026-12-05/OW
 - **The scale.** At the production annotator's rate in D121 (about $13 for two runs on 50 claims), one pass over
   wave 1's 200 items costs about $26. Four passes and a review cost roughly $120 to $150 for wave 1, with the
   calibration kit's rerun on top.
+- **Revision 3 adds:** the reviewer's own reading, about one pass's cost over the claims it reviews; in wave 0 every
+  claim is reviewed, so wave 0's calibration costs about six passes over its 50 claims (about $40) and 67251's about
+  six passes over its 64 items; the scheme check, one short call per claim; the alignment, one call per discussion.
 - **What each wave reports:** dollars, tokens and the cost per converged field (K30).
 - The package and Markdown routes cost the owner's time instead of money.
 
