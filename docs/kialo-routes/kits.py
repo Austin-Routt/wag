@@ -139,8 +139,11 @@ def markdown(P, out, max_kb, per_part):
         names.append(n)
     write(os.path.join(d, 'README.md'), """# Annotation in a chat service: dataset {ds}, {n} claims (the Markdown route, K28)
 
-**Use one new chat** with no memory or custom instructions. Paste or attach the files in order:
+**Use one new chat** with no memory or custom instructions. Paste the files in order, each as its own message:
 {files}
+
+Paste them; do not attach them. The import takes a reply from the chat's export only for a claim whose prompt the
+export's user turns hold, and an attached file may not be kept there.
 
 **How it goes.**
 - The `SYSTEM` parts are the system prompt the API route sends, unchanged, split at line ends. After each, the model
@@ -149,7 +152,9 @@ def markdown(P, out, max_kb, per_part):
 - {reply}
 
 **Save the replies,** in one of three ways:
-- **Best: the chat service's export** of the conversation (a JSON file). Only the assistant's turns are read.
+- **Best: the chat service's export** of the conversation (a JSON file). The replies are read from the assistant's
+  turns, and each must answer a prompt the user turns hold: a reply to a claim the export does not show was asked is
+  refused.
 - **One file per claim:** copy each reply into `replies/<kialo_claim_id>.json`.
 - **A saved page** of the whole conversation. It holds your own messages too, so any block that repeats this kit
   (a claim, the worked example) is refused.

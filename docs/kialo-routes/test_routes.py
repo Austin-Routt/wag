@@ -117,6 +117,15 @@ class Kits(unittest.TestCase):
         for it in self.P['items']:
             self.assertEqual(got[it['kialo_claim_id']], it['prompt'].rstrip('\n'))
 
+    def test_the_markdown_readme_asks_for_what_the_import_takes(self):
+        # R3.1's integration (Worker 2's note): import_replies.py now takes a chat export's reply only for a prompt the
+        # export's user turns hold, and an attached file may not be kept there. Before: "Paste or attach the files in order",
+        # and "Only the assistant's turns are read".
+        t = open(os.path.join(self.kit, 'markdown', 'README.md'), encoding='utf-8').read()
+        self.assertNotIn('attach the files', t)
+        self.assertIn('Paste the files in order, each as its own message', t)
+        self.assertIn("each must answer a prompt the user turns hold", t)
+
     def test_a_prompt_file_that_is_not_wag_llms_is_refused(self):
         bad = os.path.join(self.tmp, 'bad.json')
         json.dump(dict(self.P, system_sha256='0' * 64), open(bad, 'w'))
