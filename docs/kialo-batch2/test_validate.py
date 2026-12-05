@@ -3070,6 +3070,11 @@ class ThesisKinds(unittest.TestCase):
         own['premises'] = own['premises'][:1]
         own['conclusion'] = {'formula': 'reliable(public_libraries)', 'en': 'reliable(public_libraries)'}
         record_of(files, 'lv.3')['target']['actual']['formula'] = 'reliable(public_libraries)'
+        # Its rebuttal concludes against it (R22, R3.1), declared or not: bad is no contrary of reliable.
+        con = record_of(files, 'lv.3')['instances'][0]
+        con['scheme'] = dict(con['scheme'], walton_id='other', fit='reconstructed')
+        con['bindings'] = {}
+        con['conclusion'] = {'formula': '¬reliable(public_libraries)', 'en': '¬reliable(public_libraries)'}
         self.passes(files)
         # Undeclared, it is not.
         del files['case.json']['contraries']
@@ -3197,7 +3202,10 @@ def against_the_thesis(kind, formula, files=None):
     """kind_discussion(kind) (or files given) with a second argument by the discussion at its thesis (D096), coded
     with Other: its first premise the first argument's, it concludes formula, and the con claim (lv.3, fx.3) is a
     rebuttal of it at that conclusion, so that R20's reading of what the argument concludes is the only rule it
-    meets. The files, the thesis's claim and the argument's id."""
+    meets. The rebuttal's primary instance is Other and concludes formula's negation: since R3.1, an attack concludes
+    against its target (R22, D138), and before it the con claim kept its own conclusion, which rebutted some of the
+    formulas it was put against with that very formula or another subject's. The files, the thesis's claim and the
+    argument's id."""
     files = files or kind_discussion(kind)
     first = files['case.json']['thesis']['claim']
     thesis = record_of(files, first)
@@ -3210,6 +3218,12 @@ def against_the_thesis(kind, formula, files=None):
     con = record_of(files, first.split('.')[0] + '.3')
     con['role'] = {'kind': 'rebuttal', 'confidence': 0.8, 'cq': None, 'polarity': 'against'}
     con['target']['actual'] = {'claim': first, 'instance': ins['id'], 'part': 'conclusion', 'formula': formula}
+    against = formula[1:] if formula.startswith('¬') else '¬' + formula
+    own = con['instances'][0]
+    own['scheme'] = {'walton_id': 'other', 'compendium': None, 'wag_id': None, 'fit': 'reconstructed', 'confidence': 0.5,
+                     'alternatives': []}
+    own['bindings'] = {}
+    own['conclusion'] = {'formula': against, 'en': against}
     return files, first, ins['id']
 
 
@@ -3291,6 +3305,158 @@ class Contraries(unittest.TestCase):
         # which is no evaluation: its R20 reading is as before.
         code, errors, out = run(copy.deepcopy(GOLD))
         self.assertEqual((code, errors), (0, []), out)
+
+
+def a_rebuttal(formula):
+    """Review A's ordinary rebuttal (the reviews of revision 3, A E11: checks/change3.py's rebuttal, its cases 06-09): the
+    value discussion with lv.3's instance replaced by a copy of the thesis's bare (none) instance, concluding formula,
+    so that no scheme's template supplies the answer; lv.3 stays a rebuttal of good(public_libraries)."""
+    files = kind_discussion('value')
+    ins = copy.deepcopy(record_of(files, 'lv.1')['instances'][0])
+    ins.update(id='lv.3#1', conclusion={'formula': formula, 'en': formula})
+    record_of(files, 'lv.3')['instances'] = [ins]
+    return files
+
+
+def b_rebuttals():
+    """Review B's rebuttals (the reviews of revision 3, B change3 E1: audit/change3/probe.py), by B's names: lv.3's
+    complete instance with its two subjects swapped, so that it concludes bad(road_repairs_delayed), another subject's
+    evaluation (wrong_subject_rebuttal); lv.3's instance as Other, concluding the contrary bad(public_libraries)
+    (other_valid_rebuttal_control) or the very formula it rebuts (same_side_rebuttal); the value discussion as it is
+    (value_control)."""
+    value = kind_discussion('value')
+    wrong = copy.deepcopy(value)
+    text = json.dumps(record_of(wrong, 'lv.3')['instances'][0])
+    text = text.replace('public_libraries', '<swap>').replace('road_repairs_delayed', 'public_libraries').replace(
+        '<swap>', 'road_repairs_delayed')
+    record_of(wrong, 'lv.3')['instances'][0] = json.loads(text)
+    other = copy.deepcopy(value)
+    ins = record_of(other, 'lv.3')['instances'][0]
+    ins['scheme'].update(walton_id='other', fit='reconstructed')
+    ins['bindings'] = {}
+    same = copy.deepcopy(other)
+    record_of(same, 'lv.3')['instances'][0]['conclusion'] = {'formula': 'good(public_libraries)',
+                                                            'en': 'good(public_libraries)'}
+    return {'wrong_subject_rebuttal': wrong, 'other_valid_rebuttal_control': other, 'same_side_rebuttal': same,
+            'value_control': value}
+
+
+def read_by_r22(it):
+    """Whether R22 reads a record: a reply against its target (polarity against), not a proposal of another course, an
+    amended action or a backing, at a conclusion or a premise whose instance and formula its target names."""
+    r, a = it.get('role') or {}, (it.get('target') or {}).get('actual') or {}
+    return (r.get('polarity') == 'against' and r.get('kind') not in ('action_amendment', 'alternative_means', 'premise_backing')
+            and a.get('part') in ('conclusion', 'premise') and isinstance(a.get('formula'), str)
+            and isinstance(a.get('instance'), str))
+
+
+class OrdinaryAttacks(unittest.TestCase):
+    """R22 (R3.1; D138, D147; the reviews of revision 3: A E11, B change3 E1; verifier V3, whose prototype it follows):
+    an attack's primary instance concludes against its target exactly. A reply against its target (polarity against;
+    not a proposal of another course, an amended action or a backing) at a conclusion or a premise, whose formula is
+    one of its target instance's (R13), concludes that formula's negation or, of an evaluation, its contrary (good and
+    bad, and the case's contraries); a bare assertion (none) at a premise concludes its own statement, never the
+    formula it attacks (D147). A claim at an exception is R8's, and so is an answer scheme (R11 places it there).
+    Before R3.1 nothing read an ordinary attack's conclusion: a rebuttal that concluded its own target, or another
+    subject's evaluation, passed both validators. Cases OA1-OA7."""
+
+    fails = Rules.fails
+    passes = Rules.passes
+    REFUSED = ('lv.3: R22 an attack at the conclusion good(public_libraries) concludes {}, not ¬good(public_libraries) or '
+               'bad(public_libraries) (D138)')
+
+    def check(self, files):
+        code, errors, out = check_discussion(files)
+        self.assertNotIn('Traceback', out)
+        return code, errors, out
+
+    def test_oa1_review_a_rebuttals(self):
+        # A's cases 06 to 09: a bare rebuttal of good(public_libraries) concluding it (06) or another subject's
+        # evaluation (09) is refused; the contrary (07) and the negation (08) pass.
+        for n, f, ok in (('06', 'good(public_libraries)', False), ('07', 'bad(public_libraries)', True),
+                         ('08', '¬good(public_libraries)', True), ('09', 'bad(road_repairs_delayed)', False)):
+            with self.subTest(case=n, formula=f):
+                code, errors, out = self.check(a_rebuttal(f))
+                self.assertEqual((code, errors), (0, []) if ok else (1, [self.REFUSED.format(f)]), out)
+
+    def test_oa2_review_b_rebuttals(self):
+        # B's same-side and wrong-subject rebuttals are refused; its other-valid control and the value discussion pass.
+        want = {'wrong_subject_rebuttal': [self.REFUSED.format('bad(road_repairs_delayed)')],
+                'same_side_rebuttal': [self.REFUSED.format('good(public_libraries)')]}
+        for name, files in b_rebuttals().items():
+            with self.subTest(case=name):
+                code, errors, out = self.check(files)
+                self.assertEqual((code, errors), (1, want[name]) if name in want else (0, []), out)
+
+    def test_oa3_project_reference_v1_passes(self):
+        # Its 17 attacks at a conclusion or a premise are read, and none is refused (V3: 0 of 17).
+        attacks = [it['kialo_claim_id'] for it in GOLD['items'] if read_by_r22(it)]
+        self.assertEqual(len(attacks), 17, attacks)
+        code, errors, out = run(copy.deepcopy(GOLD))
+        self.assertEqual((code, errors), (0, []), out)
+        # Among them its three bare assertions at a premise (D147), each concluding its own statement.
+        for cid in ('13292.135', '13292.137', '13292.208'):
+            it = item(GOLD, cid)
+            self.assertIn(cid, attacks)
+            self.assertEqual((primary(it)['scheme']['walton_id'], it['target']['actual']['part']), ('none', 'premise'))
+            self.assertNotEqual(primary(it)['conclusion']['formula'], it['target']['actual']['formula'])
+
+    def test_oa4_a_bare_assertion_at_a_premise(self):
+        # D147: 13292.135 concludes its own statement; concluding the premise it attacks is refused, and its negation,
+        # a bare denial (§4), passes.
+        target = 'current_circumstances(meat_production_and_consumption_harm_environment)'
+        g = copy.deepcopy(GOLD)
+        it = item(g, '13292.135')
+        self.assertEqual(it['target']['actual']['formula'], target)
+
+        def conclude(f):
+            # Its challenge of its own statement (evidence: "unsupported") follows the statement (R10).
+            own = primary(it)
+            for ch in it['challenges']:
+                if ch['instance'] == own['id'] and ch['formula'] == own['conclusion']['formula']:
+                    ch['formula'] = f
+            own['conclusion']['formula'] = f
+        conclude(target)
+        self.fails(g, '13292.135', ['R22'], f'R22 a bare assertion (none) at the premise {target} concludes that very '
+                                            'premise: a bare assertion concludes its own statement, never the formula '
+                                            'it attacks (D147)')
+        conclude('¬' + target)
+        self.passes(g)
+
+    def test_oa5_an_attack_on_a_premise_with_a_scheme(self):
+        # 13292.192 (Other, an attack on a premise) concluding the premise it attacks, and 13292.33 (Other, an answer
+        # at a premise, against) concluding a premise of its own: refused.
+        for cid, concl in (('13292.192', 'would_be_realized(deforestation_slowed,reduced_meat_consumption)'),
+                           ('13292.33', 'other_protein_cheaper_than_meat')):
+            with self.subTest(claim=cid):
+                g = copy.deepcopy(GOLD)
+                it = item(g, cid)
+                tf = it['target']['actual']['formula']
+                primary(it)['conclusion']['formula'] = concl
+                self.fails(g, cid, ['R22'], f'R22 an attack at the premise {tf} concludes {concl}, not ¬{tf} (D138)')
+
+    def test_oa6_a_target_r13_refuses_is_not_read_again(self):
+        # One defect, one message: a target formula that is not its instance's is R13's alone, and an answer scheme
+        # away from the exception R11's (test_r11_an_answer_scheme_away_from_the_exception).
+        g = copy.deepcopy(GOLD)
+        it = item(g, '13292.192')
+        it['target']['actual']['formula'] = 'would_be_realized(deforestation_slowed,crop_production_increased)'
+        self.fails(g, '13292.192', ['R13'], 'R13 its target names would_be_realized(deforestation_slowed,'
+                                            'crop_production_increased), which is not a premise of')
+
+    def test_oa7_a_declared_contrary(self):
+        # Against an evaluation is its declared contrary too: with harmful declared good's contrary, B's Other rebuttal
+        # concluding harmful(public_libraries) passes; ¬bad(public_libraries), which may hold with
+        # good(public_libraries), is refused.
+        for f, ok in (('harmful(public_libraries)', True), ('¬bad(public_libraries)', False)):
+            with self.subTest(formula=f):
+                files = b_rebuttals()['other_valid_rebuttal_control']
+                files['case.json']['contraries'] = [['good', 'harmful']]
+                record_of(files, 'lv.3')['instances'][0]['conclusion'] = {'formula': f, 'en': f}
+                code, errors, out = self.check(files)
+                self.assertEqual((code, errors), (0, []) if ok else (1, [
+                    f'lv.3: R22 an attack at the conclusion good(public_libraries) concludes {f}, not ¬good(public_libraries) '
+                    'or bad(public_libraries) or harmful(public_libraries) (D138)']), out)
 
 
 if __name__ == '__main__':

@@ -466,6 +466,12 @@ func TestCaseKinds(t *testing.T) {
 	own["premises"] = own["premises"].([]any)[:1]
 	own["conclusion"] = map[string]any{"formula": "reliable(public_libraries)", "en": "reliable(public_libraries)"}
 	recordIn(files, "lv.3")["target"].(map[string]any)["actual"].(map[string]any)["formula"] = "reliable(public_libraries)"
+	// Its rebuttal concludes against it (R22, R3.1), declared or not: bad is
+	// no contrary of reliable.
+	con := recordIn(files, "lv.3")["instances"].([]any)[0].(map[string]any)
+	con["scheme"] = map[string]any{"walton_id": "other", "compendium": nil, "wag_id": nil, "fit": "reconstructed", "confidence": 0.8, "alternatives": []any{}}
+	con["bindings"] = map[string]any{}
+	con["conclusion"] = map[string]any{"formula": "¬reliable(public_libraries)", "en": "¬reliable(public_libraries)"}
 	if got, err := checkGo(t, files); err != nil || len(got) > 0 {
 		t.Errorf("KD6, reliable declared: %v %q", err, got)
 	}
@@ -763,6 +769,16 @@ func kindVariants() []kindVariant {
 		{"KD14 A's 05: a value of an action of the case", "value", "case.json", replacedBy(valueOfAnAction("public_libraries", nil))},
 		{"KD14 a value of an alias of an action", "value", "case.json", replacedBy(valueOfAnAction("fund_public_libraries", []any{"public_libraries"}))},
 		{"KD14 a declared action the value does not name", "value", "", replacedBy(valueOfAnAction("fund_public_libraries", nil))},
+		// R22 (R3.1; D138, D147; A E11, B change3 E1): OA1 and OA2.
+		{"OA1 A's 06: a bare rebuttal concludes its target", "value", "lv.3", replacedBy(aRebuttal("good(public_libraries)"))},
+		{"OA1 A's 07: its contrary", "value", "", replacedBy(aRebuttal("bad(public_libraries)"))},
+		{"OA1 A's 08: its negation", "value", "", replacedBy(aRebuttal("¬good(public_libraries)"))},
+		{"OA1 A's 09: another subject's evaluation", "value", "lv.3", replacedBy(aRebuttal("bad(road_repairs_delayed)"))},
+		{"OA2 B's wrong_subject_rebuttal", "value", "lv.3", replacedBy(bRebuttals()["wrong_subject_rebuttal"])},
+		{"OA2 B's other_valid_rebuttal_control", "value", "", replacedBy(bRebuttals()["other_valid_rebuttal_control"])},
+		{"OA2 B's same_side_rebuttal", "value", "lv.3", replacedBy(bRebuttals()["same_side_rebuttal"])},
+		{"OA7 a declared contrary", "value", "", replacedBy(declaredContrary("harmful(public_libraries)"))},
+		{"OA7 not a contrary", "value", "lv.3", replacedBy(declaredContrary("¬bad(public_libraries)"))},
 	}
 }
 
@@ -770,7 +786,11 @@ func kindVariants() []kindVariant {
 // argument by the discussion at the thesis of a made-up discussion's files
 // (kindFiles), coded with Other, its first premise the first argument's,
 // concluding formula; the con claim (lv.3, fx.3) a rebuttal of it at that
-// conclusion. The thesis's claim and the argument's id.
+// conclusion, whose primary instance is Other and concludes formula's
+// negation: since R3.1 an attack concludes against its target (R22, D138),
+// and before it the con claim kept its own conclusion, which rebutted some
+// of the formulas it was put against with that very formula or another
+// subject's. The thesis's claim and the argument's id.
 func againstTheThesis(files map[string]any, formula string) (string, string) {
 	first := files["case.json"].(map[string]any)["thesis"].(map[string]any)["claim"].(string)
 	rec := recordIn(files, first)
@@ -786,6 +806,14 @@ func againstTheThesis(files map[string]any, formula string) (string, string) {
 	con := recordIn(files, strings.Split(first, ".")[0]+".3")
 	con["role"] = map[string]any{"kind": "rebuttal", "confidence": 0.8, "cq": nil, "polarity": "against"}
 	con["target"].(map[string]any)["actual"] = map[string]any{"claim": first, "instance": id, "part": "conclusion", "formula": formula}
+	against := "¬" + formula
+	if f, ok := strings.CutPrefix(formula, "¬"); ok {
+		against = f
+	}
+	own := con["instances"].([]any)[0].(map[string]any)
+	own["scheme"] = map[string]any{"walton_id": "other", "compendium": nil, "wag_id": nil, "fit": "reconstructed", "confidence": 0.5, "alternatives": []any{}}
+	own["bindings"] = map[string]any{}
+	own["conclusion"] = map[string]any{"formula": against, "en": against}
 	return first, id
 }
 
@@ -936,6 +964,47 @@ func policyAsFact() map[string]any {
 	return files
 }
 
+// aRebuttal is test_validate.py's a_rebuttal: Review A's ordinary rebuttal
+// (A E11: checks/change3.py's rebuttal, its cases 06-09), the value
+// discussion with lv.3's instance replaced by a copy of the thesis's bare
+// (none) instance, concluding f; lv.3 stays a rebuttal of
+// good(public_libraries).
+func aRebuttal(f string) map[string]any {
+	files := kindFiles("value")
+	ins := map[string]any{}
+	for k, v := range recordIn(files, "lv.1")["instances"].([]any)[0].(map[string]any) {
+		ins[k] = v
+	}
+	ins["id"] = "lv.3#1"
+	ins["conclusion"] = map[string]any{"formula": f, "en": f}
+	recordIn(files, "lv.3")["instances"] = []any{ins}
+	return files
+}
+
+// bRebuttals is test_validate.py's b_rebuttals: Review B's rebuttals (B
+// change3 E1: audit/change3/probe.py), by B's names.
+func bRebuttals() map[string]map[string]any {
+	wrong := kindFiles("value")
+	rec := recordIn(wrong, "lv.3")
+	b, _ := json.Marshal(rec["instances"].([]any)[0])
+	var swapped map[string]any
+	_ = json.Unmarshal([]byte(strings.NewReplacer("public_libraries", "road_repairs_delayed", "road_repairs_delayed", "public_libraries").Replace(string(b))), &swapped)
+	rec["instances"] = []any{swapped}
+	asOther := func(concl string) map[string]any {
+		files := kindFiles("value")
+		ins := recordIn(files, "lv.3")["instances"].([]any)[0].(map[string]any)
+		sc := ins["scheme"].(map[string]any)
+		sc["walton_id"], sc["fit"] = "other", "reconstructed"
+		ins["bindings"] = map[string]any{}
+		if concl != "" {
+			ins["conclusion"] = map[string]any{"formula": concl, "en": concl}
+		}
+		return files
+	}
+	return map[string]map[string]any{"wrong_subject_rebuttal": wrong, "other_valid_rebuttal_control": asOther(""),
+		"same_side_rebuttal": asOther("good(public_libraries)"), "value_control": kindFiles("value")}
+}
+
 // Cases KD12-KD14 (test_validate.py): R14 by kind (R3.1; the reviews of
 // revision 3: A E11, B change3 E2; verifier V3). A thesis of fact is no
 // verdict on an action, should_be_performed negated or not, whatever its
@@ -989,4 +1058,158 @@ func TestThesisKindsByKind(t *testing.T) {
 			t.Errorf("%s: %v %q", name, err, got)
 		}
 	}
+}
+
+// readByR22 tells whether R22 reads a record: a reply against its target
+// (polarity against), not a proposal of another course, an amended action or
+// a backing, at a conclusion or a premise whose instance and formula its
+// target names (test_validate.py's read_by_r22).
+func readByR22(a Annotation) bool {
+	r, _ := a["role"].(map[string]any)
+	tg, _ := a["target"].(map[string]any)
+	act, _ := tg["actual"].(map[string]any)
+	kind, _ := r["kind"].(string)
+	_, formula := act["formula"].(string)
+	_, instance := act["instance"].(string)
+	return r["polarity"] == "against" && kind != "action_amendment" && kind != "alternative_means" && kind != "premise_backing" &&
+		(act["part"] == "conclusion" || act["part"] == "premise") && formula && instance
+}
+
+// Cases OA1-OA7 (test_validate.py): R22 (R3.1; D138, D147; the reviews of
+// revision 3: A E11, B change3 E1; verifier V3, whose prototype it follows).
+// An attack's primary instance concludes against its target exactly: its
+// formula's negation or, of an evaluation, its contrary; a bare assertion
+// (none) at a premise concludes its own statement, never the formula it
+// attacks (D147). Project reference v1's 17 attacks pass. A claim at an
+// exception is R8's, and so is an answer scheme (R11 places it there).
+func TestOrdinaryAttacks(t *testing.T) {
+	refused := func(f string) map[string][]string {
+		return map[string][]string{"lv.3": {"R22 an attack at the conclusion good(public_libraries) concludes " + f + ", not ¬good(public_libraries) or bad(public_libraries) (D138)"}}
+	}
+	same := func(got, want map[string][]string) bool {
+		if len(got) != len(want) {
+			return false
+		}
+		for k, v := range want {
+			if !equalStrings(got[k], v) {
+				return false
+			}
+		}
+		return true
+	}
+	// OA1: Review A's cases 06 to 09.
+	for _, tc := range []struct {
+		n, f string
+		ok   bool
+	}{{"06", "good(public_libraries)", false}, {"07", "bad(public_libraries)", true}, {"08", "¬good(public_libraries)", true}, {"09", "bad(road_repairs_delayed)", false}} {
+		want := map[string][]string{}
+		if !tc.ok {
+			want = refused(tc.f)
+		}
+		if got, err := checkGo(t, aRebuttal(tc.f)); err != nil || !same(got, want) {
+			t.Errorf("OA1, A's %s (%s): %v %q, want %q", tc.n, tc.f, err, got, want)
+		}
+	}
+	// OA2: Review B's rebuttals and its controls.
+	for name, files := range bRebuttals() {
+		want := map[string][]string{}
+		switch name {
+		case "wrong_subject_rebuttal":
+			want = refused("bad(road_repairs_delayed)")
+		case "same_side_rebuttal":
+			want = refused("good(public_libraries)")
+		}
+		if got, err := checkGo(t, files); err != nil || !same(got, want) {
+			t.Errorf("OA2, B's %s: %v %q, want %q", name, err, got, want)
+		}
+	}
+	// OA3: project reference v1, whose 17 attacks pass.
+	d, c := builtin(t)
+	set := annotatorGold(t, d)
+	n := 0
+	for _, id := range d.IDs() {
+		if readByR22(set[id]) {
+			n++
+		}
+		for _, f := range c.CheckIn(set[id], d, set, 2) {
+			if strings.HasPrefix(f, "R22 ") {
+				t.Errorf("OA3, %s: %s", id, f)
+			}
+		}
+	}
+	if n != 17 {
+		t.Errorf("OA3: R22 reads %d of the reference's records, not 17", n)
+	}
+	// OA4: D147 on 13292.135, a bare assertion at a premise.
+	target := "current_circumstances(meat_production_and_consumption_harm_environment)"
+	a := set["13292.135"]
+	if f := a["target"].(map[string]any)["actual"].(map[string]any)["formula"]; f != target {
+		t.Fatalf("OA4: 13292.135's target is %v", f)
+	}
+	concludeAs(a, target)
+	if got, want := c.CheckIn(a, d, set, 2), []string{"R22 a bare assertion (none) at the premise " + target + " concludes that very premise: a bare assertion concludes its own statement, never the formula it attacks (D147)"}; !equalStrings(got, want) {
+		t.Errorf("OA4: %q, want %q", got, want)
+	}
+	concludeAs(a, "¬"+target)
+	if got := c.CheckIn(a, d, set, 2); len(got) > 0 {
+		t.Errorf("OA4, a bare denial: %q", got)
+	}
+	// OA5: an attack on a premise whose primary is Other.
+	for _, tc := range []struct{ claim, concl string }{
+		{"13292.192", "would_be_realized(deforestation_slowed,reduced_meat_consumption)"}, {"13292.33", "other_protein_cheaper_than_meat"}} {
+		set := annotatorGold(t, d)
+		a := set[tc.claim]
+		tf := a["target"].(map[string]any)["actual"].(map[string]any)["formula"].(string)
+		concludeAs(a, tc.concl)
+		if got, want := c.CheckIn(a, d, set, 2), []string{"R22 an attack at the premise " + tf + " concludes " + tc.concl + ", not ¬" + tf + " (D138)"}; !equalStrings(got, want) {
+			t.Errorf("OA5, %s: %q, want %q", tc.claim, got, want)
+		}
+	}
+	// OA6: a target that R13 refuses is not read again.
+	set = annotatorGold(t, d)
+	a = set["13292.192"]
+	a["target"].(map[string]any)["actual"].(map[string]any)["formula"] = "would_be_realized(deforestation_slowed,crop_production_increased)"
+	if got := c.CheckIn(a, d, set, 2); len(got) != 1 || !strings.HasPrefix(got[0], "R13 its target names would_be_realized(deforestation_slowed,crop_production_increased), which is not a premise of ") {
+		t.Errorf("OA6: %q", got)
+	}
+	// OA7: a declared contrary is against an evaluation; ¬bad is not.
+	for _, tc := range []struct {
+		f  string
+		ok bool
+	}{{"harmful(public_libraries)", true}, {"¬bad(public_libraries)", false}} {
+		files := declaredContrary(tc.f)
+		want := map[string][]string{}
+		if !tc.ok {
+			want["lv.3"] = []string{"R22 an attack at the conclusion good(public_libraries) concludes " + tc.f + ", not ¬good(public_libraries) or bad(public_libraries) or harmful(public_libraries) (D138)"}
+		}
+		if got, err := checkGo(t, files); err != nil || !same(got, want) {
+			t.Errorf("OA7, %s: %v %q, want %q", tc.f, err, got, want)
+		}
+	}
+}
+
+// declaredContrary is OA7's discussion (test_validate.py): B's Other
+// rebuttal (bRebuttals) concluding f, in a case that declares harmful a
+// contrary of good.
+func declaredContrary(f string) map[string]any {
+	files := bRebuttals()["other_valid_rebuttal_control"]
+	files["case.json"].(map[string]any)["contraries"] = []any{[]any{"good", "harmful"}}
+	recordIn(files, "lv.3")["instances"].([]any)[0].(map[string]any)["conclusion"] = map[string]any{"formula": f, "en": f}
+	return files
+}
+
+// concludeAs makes a record's primary instance conclude f, and moves a
+// challenge of the claim's own statement (one that names the instance and
+// its conclusion) to f with it, so that R10 still holds.
+func concludeAs[M ~map[string]any](a M, f string) {
+	own := primary(Annotation(a))
+	cm := own["conclusion"].(map[string]any)
+	if chs, ok := a["challenges"].([]any); ok {
+		for _, x := range chs {
+			if ch, _ := x.(map[string]any); ch["instance"] == own["id"] && ch["formula"] == cm["formula"] {
+				ch["formula"] = f
+			}
+		}
+	}
+	cm["formula"] = f
 }

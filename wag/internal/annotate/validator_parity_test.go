@@ -184,7 +184,7 @@ func validatePyErrors(out string) map[string][]string {
 func ported(msgs []string) []string {
 	var out []string
 	for _, m := range msgs {
-		for _, p := range []string{"atom ", "unknown game CQ ", "R2 ", "R10 ", "R4 ", "R9 ", "R11 ", "R16 the scheme of ", "none scheme with fit ", "cause_to_effect lacks ", "R20 "} {
+		for _, p := range []string{"atom ", "unknown game CQ ", "R2 ", "R10 ", "R4 ", "R9 ", "R11 ", "R16 the scheme of ", "none scheme with fit ", "cause_to_effect lacks ", "R20 ", "R22 "} {
 			if strings.HasPrefix(m, p) {
 				out = append(out, m)
 				break
@@ -529,6 +529,20 @@ func aimedDefects() []plantedDefect {
 		items["13292.12"]["proposed_atoms"] = []any{newAtom}
 		return true
 	})
+	// R22 (R3.1; D138, D147; the reviews of revision 3: A E11, B change3 E1):
+	// an attack concludes against its target, and a bare assertion at a
+	// premise its own statement, never the formula it attacks.
+	concludes := func(claim, f string) func(items map[string]map[string]any) bool {
+		return func(items map[string]map[string]any) bool {
+			concludeAs(items[claim], f)
+			return true
+		}
+	}
+	const harm = "current_circumstances(meat_production_and_consumption_harm_environment)"
+	add("R22: an attack on a premise concludes that premise", concludes("13292.192", "would_be_realized(deforestation_slowed,reduced_meat_consumption)"))
+	add("R22: an answer at a premise, against, concludes a premise of its own", concludes("13292.33", "other_protein_cheaper_than_meat"))
+	add("R22: a bare assertion concludes the premise it attacks", concludes("13292.135", harm))
+	add("R22: a bare denial of a premise, which both accept", concludes("13292.135", "¬"+harm))
 	return out
 }
 

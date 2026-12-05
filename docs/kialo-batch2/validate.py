@@ -21,7 +21,7 @@ except for the adjudication records and the pinned inputs.
 
 A file is format 2 when it says so ("format": "wag-annotation/2";
 docs/annotation-records.md, decision D092), else format 1: format 1 is
-checked by the rules it was made under (R1-R11), format 2 by R2-R21."""
+checked by the rules it was made under (R1-R11), format 2 by R2-R22."""
 import hashlib, json, os, re, sys
 import yaml
 # The batch's JSON reader, gojson.py beside this file, loaded by its path (case GJ1): not through
@@ -1087,6 +1087,31 @@ for it in gold['items']:
         got = nows(((own or {}).get('conclusion') or {}).get('formula'))
         want = ('¬' if r.get('polarity') == 'for' else '') + nows(a.get('formula'))
         if got != want: err(f'{cid}: R8 an answer at the exception {a.get("formula")} concludes {got or "nothing"}, not {want} (D075)')
+    # R22 (format 2; D138, D147; R3.1, the reviews of revision 3: A E11, B change3 E1; verifier V3, whose prototype it
+    # follows): an attack's primary instance concludes against its target exactly, since a reply bears on its target
+    # only through an argument that concludes it (D138, after Walton and Gordon 2015, p. 513). A reply against its
+    # target (polarity against; not a proposal of another course, an amended action or a backing) at a conclusion or a
+    # premise of its target's instance concludes that formula's negation or, of an evaluation, its contrary, as R20
+    # reads one (contraries_of). A bare assertion (none) at a premise concludes its own statement (§4), never the
+    # formula it attacks: it opposes the premise without an argument, and the replay plays it as a challenge (D147). A
+    # claim at an exception is R8's, and so is an answer scheme, which concludes an exception (D075): R11 places it
+    # there. A target that R13 refuses is said there. Each defect is said once. Before R3.1 no rule read an ordinary
+    # attack's conclusion: a rebuttal concluding its own target, or another subject's evaluation, passed.
+    if (F2 and own is not None and tp is not None and r.get('polarity') == 'against'
+            and r.get('kind') not in ('action_amendment', 'alternative_means', 'premise_backing')
+            and own['scheme'].get('walton_id') not in ANSWER_SCHEMES
+            and a.get('part') in ('conclusion', 'premise') and isinstance(a.get('formula'), str)
+            and nows(a['formula']) in formulas(tp, a['part'])):
+        tf, got = nows(a['formula']), nows((own.get('conclusion') or {}).get('formula'))
+        if own['scheme'].get('walton_id') == 'none' and a['part'] == 'premise':
+            if got == tf:
+                err(f'{cid}: R22 a bare assertion (none) at the premise {tf} concludes that very premise: a bare assertion '
+                    'concludes its own statement, never the formula it attacks (D147)')
+        else:
+            want = [tf[1:] if tf.startswith('¬') else '¬' + tf] + contraries_of(tf)
+            if got not in want:
+                err(f'{cid}: R22 an attack at the {a["part"]} {tf} concludes {got or "nothing"}, not {" or ".join(want)} '
+                    '(D138)')
     # R15 (format 2): the claim's own argument is in its target instance's
     # context, so that an answer for another situation does not answer it.
     if F2 and own is not None and tp is not None and context_of(own) != context_of(tp):
@@ -1400,6 +1425,6 @@ if F2:
     print('OK: order, schemes and bindings, premises/conclusions = walton.yml instantiations, R2, R4, R7, R8, R9, R10, R11, '
           'R12 ids, R13 exact targets, R14 actors and actions and the thesis by its kind, R15 contexts, R16 the field contract '
           'and the pinned inputs, R17 verifications, R18 explicit fit, R19 cited inferences, R20 the discussion\'s instances, '
-          'R21 the gold\'s English, atoms in lexicon or proposed')
+          'R21 the gold\'s English, R22 attacks against their targets, atoms in lexicon or proposed')
 else:
     print('OK: order, schemes and bindings, premises/conclusions = walton.yml instantiations, R1, R2, R4, R7, R8, R9, R10, R11, target formulas in primary instances, atoms in lexicon')
