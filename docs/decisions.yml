@@ -4350,6 +4350,39 @@ decisions:
       neither is in waves 0 to 2.
     recorded: "docs/kialo-protocol.md K2 (version 3); the workspace's kialo/intake.py when a wave needs them"
 
+- id: D147
+  title: A bare assertion that attacks a premise concludes its own statement
+  question: >-
+    Change 3 put D138 into the guidelines (§6 item 3): an attack on a premise
+    concludes that premise's negation. But §4 has a bare assertion conclude
+    its own statement, and project reference v1, drafted under D138, codes
+    13292.135, .137 and .208 that way. Under revision 3's text, three fresh
+    readers coded 13292.135 otherwise, one exactly as §6 item 3 says, and
+    none of the three claims is among D121's frozen claims, so change 3's
+    gate could not see it (the verification of the reviews of revision 3,
+    V3-1). Which is right?
+  category: annotation
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace verify/r3-reviews-2026-12-05/SYNTHESIS.md §3.1 (G1)", "docs/kialo-batch2/guidelines.md §4, §6 item 3", "docs/decisions.yml D138"]
+  decided:
+    date: "2026-12-05"
+    by: owner ("Based on your analysis, please close all remaining gaps.", 2026-12-05, on the developer's synthesis of the reviews of revision 3, under the owner's standing instruction)
+    decision: >-
+      The bare assertion concludes its own statement. D138 is about a reply's
+      argument: "a reply bears on its target only through an argument that
+      concludes it" (after Walton and Gordon 2015, p. 513), and its
+      step-short rule applies "where the claim's own argument stops a step
+      short". A bare assertion, coded none, has no argument: it opposes the
+      premise without one, and the replay plays it as a challenge of that
+      premise. So §6 item 3 says so, the reference keeps its three records,
+      and the earlier runs' codings stand: cal-1, cal-2 and change 1 coded
+      13292.135 and .137 as the reference does. A bare denial still concludes
+      the negation of what it denies (§4).
+    recorded: "docs/kialo-batch2/guidelines.md §6 item 3 (revision 3.1); the validators' rule for ordinary attacks follows it"
+
 - id: D052
   title: CI on the public repository
   question: Should every push to the public repository be checked automatically?
