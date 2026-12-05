@@ -318,6 +318,47 @@ func TestPromptsReviewNeedsTheOwnReading(t *testing.T) {
 	}
 }
 
+// The reading's author and content (R3.1). --own must hold the run's
+// reviewer's replies: the reviews of revision 3, A E4 (checks/routes.py, a
+// file whose annotator is the fixture drafter was taken as --own for another
+// reviewer, and its prompt showed the drafter's reading), and verifier V2's
+// own_misattributed.py (the drafter's replies named in --own and in the
+// reviewer's relay profile were stored as the reviewer's own reading, and
+// converge.py took the run as read first). A reading the run would refuse, an
+// empty one or one Go's record checks refuse (B's native control 1), is not
+// exported either.
+func TestPromptsReviewOwnIsTheReviewers(t *testing.T) {
+	dir := t.TempDir()
+	prof := passes(t, dir, map[string]any{"name": "r", "provider": "mock", "model": "judge", "replies": []string{reviewReply}})
+	run := filepath.Join(dir, "run")
+	if err := annotateCmd(context.Background(), annotateArgs(prof, run, "--no-review")); err != nil {
+		t.Fatal(err)
+	}
+	pf := firstPassPrompts(t, dir)
+	rp := filepath.Join(dir, "review-prompts.json")
+	texts := map[string]string{routedClaim: ownReading(t, routedClaim)}
+	for name, who := range map[string]any{"the drafter's": "a", "no one's": "", "unnamed": nil} {
+		bad := ownReplies(t, filepath.Join(dir, "bad.json"), pf, texts, func(d map[string]any) {
+			d["annotator"] = map[string]any{"name": who, "model": "m", "provider": "anthropic"}
+		})
+		err := prompts([]string{"--review", run, "--own", bad, "--out", rp})
+		if err == nil || !strings.Contains(err.Error(), "not of the run's reviewer r") {
+			t.Errorf("%s replies as the reviewer's own reading: %v", name, err)
+		}
+	}
+	if _, err := os.Stat(rp); !os.IsNotExist(err) {
+		t.Fatalf("a review was exported: %v", err)
+	}
+	empty := ownReplies(t, filepath.Join(dir, "empty.json"), pf, map[string]string{routedClaim: `{"kialo_claim_id": "13292.13", "instances": []}`}, nil)
+	if err := prompts([]string{"--review", run, "--own", empty, "--out", rp}); err == nil || !strings.Contains(err.Error(), "empty") {
+		t.Fatalf("an empty reading was exported: %v", err)
+	}
+	good := ownReplies(t, filepath.Join(dir, "own.json"), pf, texts, nil)
+	if err := prompts([]string{"--review", run, "--own", good, "--out", rp}); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // A diagnostic run (`wag-llm annotate --no-own`): its reviewer reviews from
 // the passes alone, as before revision 3; its review prompts are exported
 // with --no-own only, and the run keeps the mode it was made with.

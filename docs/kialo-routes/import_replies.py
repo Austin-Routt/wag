@@ -27,6 +27,15 @@ answered, not to whatever PROMPTS.json is given at import:
   - a reply with no kit is refused. Only --no-kit takes one, and the replies file then records "kit": null, so that
     a run can say so. A kit's own replies/ folder cannot be read with --no-kit, nor with --kit naming another kit.
 
+**What binds it** (R3.1; the reviews of revision 3: A E4, B routes W1):
+  - the kit at hand must be as kits.py issued it: each file its MANIFEST.json's files map pins (SYSTEM.md, the items, the
+    parts, the READMEs) still has its sha256, else the import is refused, since a reply to an edited kit may have answered
+    other prompts. The replies/ folder, which the annotator fills, is not checked;
+  - a chat export's reply is taken only for a prompt the export's user turns hold (line ends and trailing spaces aside):
+    they show that the chat was asked it. Any other is refused, and listed in answered_other_prompts;
+  - each reply records who bound it to its kit: "bound_by": "kit" for a kit's own replies/ folder, "operator" for any
+    other source (--kit, or --no-kit). Nothing in a reply taken out of its kit says which prompt it answered.
+
 A reply is taken only when it is one JSON object with a kialo_claim_id and an instances list, with
 no member given twice (Go refuses those; json.loads would keep the last and hide them), and is not
 a block of the outgoing kit. Each reply is kept as its raw text, with its sha256, and bound to the
@@ -38,8 +47,10 @@ replays them through `wag-llm annotate`, which parses and checks them; a missing
 there as a failure, not an answer.
 
 The tools that read a stored reply later (lexicon.py, tasks.py, align.py) read it as this importer reads one
-(reply_object): the first JSON object in a ```json block, else the whole text. So a reply the API route stored raw, in a
-code fence, reads as the package route's does (verifier B of the review of revision 2).
+(reply_object): the JSON object of its ```json blocks, else the whole text. So a reply the API route stored raw, in a
+code fence, reads as the package route's does (verifier B of the review of revision 2). A reply whose blocks hold two
+different objects answered twice, and is refused on every route, as a claim answered twice differently is refused here
+(R3.1; the reviews of revision 3: B routes E3; verifier V2's two_blocks_routes.py).
 """
 import hashlib, json, os, re, sys
 
@@ -76,15 +87,24 @@ def blocks(text):
 
 
 def reply_object(text):
-    """The JSON object a stored reply holds, read as this importer reads a reply: the first ```json block that holds an
-    object, else the whole text. A member given twice is refused (Duplicate), and so is anything but one object
-    (ValueError). So `wag-llm ask`'s raw replies, which a model often fences, read as the package route's do (revision 3;
-    verifier B of the review of revision 2, probe 3)."""
-    body = next(blocks(text), None)
-    obj = json.loads(text if body is None else body, object_pairs_hook=strict)
-    if not isinstance(obj, dict):
-        raise ValueError('the reply is not one JSON object')
-    return obj
+    """The JSON object a stored reply holds, read as this importer reads a reply: the object of its ```json blocks, else
+    the whole text. So `wag-llm ask`'s raw replies, which a model often fences, read as the package route's do (revision
+    3; verifier B of the review of revision 2, probe 3). A member given twice is refused (Duplicate), and so is anything
+    but one object (ValueError): a block that does not parse, and two blocks of two different objects, such as an
+    "accept" and, "on reflection", a "revise". The API route read the first and froze on it, where the chat route refuses
+    a claim answered twice differently (R3.1; the reviews of revision 3: B routes E3; verifier V2's two_blocks_routes.py).
+    One object given twice is one reply."""
+    bodies = list(blocks(text))
+    found = {}
+    for body in bodies or [text]:
+        obj = json.loads(body, object_pairs_hook=strict)
+        if not isinstance(obj, dict):
+            raise ValueError('the reply is not one JSON object')
+        found.setdefault(canonical(obj), obj)
+    if len(found) > 1:
+        raise ValueError('the reply holds %d different JSON objects: it answers twice, differently, and is refused, as a claim '
+                         'answered twice differently is (K42)' % len(found))
+    return next(iter(found.values()))
 
 
 def stored_reply(R, key, path):
@@ -113,12 +133,31 @@ def kit_blocks(P):
     return out
 
 
+USER_ROLES = ('user', 'human')   # a user's turn: "user" (ChatGPT's export and most), "human" (Claude's chat_messages)
+
+
 def assistant_texts(doc):
-    """The text of every assistant turn in a chat export, whatever its service's shape: a message with
-    role, sender or author.role "assistant" (in any case), its text in content (a string, or parts with text) or text.
-    A message is a turn, and what it holds is not searched for more turns: an object with role "assistant" quoted
-    inside a user's turn is not the model's reply (revision 3; the review of revision 2: C E1, and A's sub-audit W8). A
-    turn's role survives an author that is a string (A's sub-audit N3)."""
+    """The text of every assistant turn in a chat export (turns)."""
+    return [t for who, t in turns(doc) if who == 'assistant']
+
+
+def user_texts(doc):
+    """The text of every user turn in a chat export (turns): what the chat was asked."""
+    return [t for who, t in turns(doc) if who in USER_ROLES]
+
+
+def plain(text):
+    """Text as a prompt is looked for in a chat export's user turns: its line ends "\\n", each line without trailing spaces,
+    and no blank line at either end. A chat service may change those; it does not change a prompt's words."""
+    return '\n'.join(line.rstrip() for line in text.replace('\r\n', '\n').replace('\r', '\n').split('\n')).strip('\n')
+
+
+def turns(doc):
+    """(role, text) of every turn in a chat export, whatever its service's shape: a message with role, sender or
+    author.role (in lower case), its text in content (a string, or parts with text) or text. A message is a turn, and
+    what it holds is not searched for more turns: an object with role "assistant" quoted inside a user's turn is not the
+    model's reply (revision 3; the review of revision 2: C E1, and A's sub-audit W8). A turn's role survives an author
+    that is a string (A's sub-audit N3)."""
     def role(m):
         a = m.get('author')
         r = m.get('role') or m.get('sender') or (a.get('role') if isinstance(a, dict) else None)
@@ -138,8 +177,7 @@ def assistant_texts(doc):
         if isinstance(x, dict):
             who = role(x)
             if who is not None:
-                if who == 'assistant':
-                    found.append(text_of(x))
+                found.append((who, text_of(x)))
                 return
             for v in x.values():
                 walk(v)
@@ -156,12 +194,13 @@ def read_text(path):
 
 
 def read_source(src):
-    """(origin, raw text, source) of each candidate reply in a folder ("kit-file"), a chat export ("export") or a saved
-    page ("saved-page")."""
+    """(origin, raw text, source, asked) of each candidate reply in a folder ("kit-file"), a chat export ("export") or a
+    saved page ("saved-page"). ASKED is, for an export, its user turns as plain text, which must hold the prompt its reply
+    answered (R3.1); None for the others."""
     if os.path.isdir(src):
         for f in sorted(os.listdir(src)):
             if f.endswith('.json'):
-                yield '%s/%s' % (src, f), read_text(os.path.join(src, f)).strip(), 'kit-file'
+                yield '%s/%s' % (src, f), read_text(os.path.join(src, f)).strip(), 'kit-file', None
         return
     text = read_text(src)
     if src.endswith('.json'):
@@ -170,15 +209,16 @@ def read_source(src):
         except ValueError:
             doc = None
         if isinstance(doc, (dict, list)):
-            turns = assistant_texts(doc)
-            if not turns:
+            answers = assistant_texts(doc)
+            if not answers:
                 raise SystemExit('%s: a JSON file with no assistant turn: give a chat export, or a replies/ folder' % src)
-            for t, turn in enumerate(turns, 1):
+            asked = [plain(t) for t in user_texts(doc)]
+            for t, turn in enumerate(answers, 1):
                 for i, body in enumerate(blocks(turn), 1):
-                    yield '%s#turn%d.%d' % (src, t, i), body, 'export'
+                    yield '%s#turn%d.%d' % (src, t, i), body, 'export', asked
             return
     for i, body in enumerate(blocks(text), 1):
-        yield '%s#%d' % (src, i), body, 'saved-page'
+        yield '%s#%d' % (src, i), body, 'saved-page', None
 
 
 def kit_manifest(kit, route):
@@ -207,6 +247,29 @@ def read_kit(m):
     if not isinstance(M, dict) or not isinstance(M.get('system_sha256'), str) or not isinstance(M.get('prompt_sha256'), dict):
         raise SystemExit('%s is not the MANIFEST.json of a kit (kits.py): it pins no system prompt and prompts' % m)
     return M, (M['system_sha256'], canonical(M['prompt_sha256'])), {'path': os.path.abspath(m), 'sha256': hashlib.sha256(raw).hexdigest(), 'route': M.get('route')}
+
+
+def not_as_issued(M, m):
+    """The files of the kit whose MANIFEST.json (M) is at m that are not as kits.py issued them: each file its files map
+    pins, missing or of another sha256 (R3.1; the reviews of revision 3, A E4: an item edited after the kit was built, an
+    adjudication instruction added, was imported as answering the kit's prompt). The replies/ folder, which the
+    annotator fills, is not checked."""
+    files = M.get('files')
+    if not isinstance(files, dict):
+        return ['MANIFEST.json (it pins no files)']
+    root, out = os.path.dirname(os.path.abspath(m)), []
+    for rel, digest in sorted(files.items()):
+        parts = rel.split('/')
+        if parts[0] == 'replies':
+            continue
+        path = os.path.join(root, *parts)
+        if os.path.isabs(rel) or '..' in parts or not os.path.isfile(path):
+            out.append('%s (missing)' % rel)
+            continue
+        with open(path, 'rb') as f:
+            if hashlib.sha256(f.read()).hexdigest() != digest:
+                out.append(rel)
+    return out
 
 
 def main(argv):
@@ -258,10 +321,19 @@ def main(argv):
         raise SystemExit('the kit %s answered another system prompt (sha256 %s...) than %s\'s (%s...): its replies answered '
                          'other prompts, and are refused. Read them with the prompts the kit was built from'
                          % (used[0][2]['path'], M['system_sha256'][:12], argv[0], P['system_sha256'][:12]))
+    # The kit at hand is the kit as issued (R3.1; the reviews of revision 3, A E4).
+    for path, KM in sorted({info['path']: KM for KM, _, info in used}.items()):
+        changed = not_as_issued(KM, path)
+        if changed:
+            raise SystemExit('the kit of %s is not as kits.py issued it: %s changed since it was built (its MANIFEST.json pins '
+                             'them), so its replies may have answered other prompts than the kit\'s. Build the kit again from '
+                             'the prompts, and have its claims answered anew' % (path, ', '.join(changed)))
+    prompt_text = {it[idkey]: plain(it['prompt']) for it in P['items']}
     got, unparsed, echoed, other = {}, [], [], []
     for src in sources:
         k = kit_of[src]
-        for origin, raw, source in read_source(src):
+        bound_by = 'kit' if own_kit(src) else 'operator'
+        for origin, raw, source, asked in read_source(src):
             try:
                 obj = json.loads(raw, object_pairs_hook=strict)
             except Duplicate as e:
@@ -284,7 +356,13 @@ def main(argv):
                 other.append({idkey: cid, 'origin': origin, 'why': ('the kit carries no prompt for it' if kp is None else
                               'the kit\'s prompt for it (sha256 %s...) is not %s\'s (%s...)' % (str(kp)[:12], argv[0], prompt_sha[cid][:12]))})
                 continue
-            got.setdefault(cid, []).append({'text': raw, 'sha256': sha(raw), 'origin': origin, 'source': source, 'canonical': canonical(obj)})
+            # A chat export's reply answered a prompt its user turns hold (R3.1; the reviews of revision 3: A E4, B routes W1).
+            if asked is not None and cid in prompt_text and not any(prompt_text[cid] in turn for turn in asked):
+                other.append({idkey: cid, 'origin': origin, 'why': 'its prompt is in no user turn of the export: the export does '
+                              'not show that the chat was asked it'})
+                continue
+            got.setdefault(cid, []).append({'text': raw, 'sha256': sha(raw), 'origin': origin, 'source': source, 'bound_by': bound_by,
+                                            'canonical': canonical(obj)})
     replies, repeated, ambiguous = {}, [], []
     for cid, rs in got.items():
         if len({r['canonical'] for r in rs}) > 1:
@@ -292,8 +370,8 @@ def main(argv):
         if len(rs) > 1:
             repeated.append(cid)
         r = rs[0]
-        replies[cid] = {'text': r['text'], 'sha256': r['sha256'], 'origin': r['origin'], 'source': r['source'], 'model': opt('--model'),
-                        'prompt_sha256': prompt_sha.get(cid), 'status': 'imported'}
+        replies[cid] = {'text': r['text'], 'sha256': r['sha256'], 'origin': r['origin'], 'source': r['source'], 'bound_by': r['bound_by'],
+                        'model': opt('--model'), 'prompt_sha256': prompt_sha.get(cid), 'status': 'imported'}
     manifests = []
     for _, _, info in used:
         if info not in manifests:

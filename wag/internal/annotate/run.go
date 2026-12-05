@@ -624,8 +624,9 @@ func (r *Run) disagrees(names []string, anns []Annotation) []string {
 // anns, read as disagrees reads them (docs/kialo-protocol.md, K25): the
 // fields of Fields they differ on; "premises" when two differ in an
 // instance's premises, each read as (role, formula, status, cite)
-// (premisesOf); "narrative_form" when two give two narrative forms;
-// "findings" when Go's own record checks find something in any pass's
+// (premisesOf); "narrative_form" when two give two narrative forms, or, in
+// a run of format 2, when one gives a form (none included) and another none
+// (R3.1); "findings" when Go's own record checks find something in any pass's
 // record (check: R19 among them). Before revision 3 only the
 // fields sent a claim, so a pass that made a premise "inferred" without its
 // citation was never reviewed (the review of revision 2, D E2). Free text is
@@ -643,10 +644,17 @@ func (r *Run) routed(names []string, anns []Annotation) []string {
 	}
 	// The narrative form (change 3), which converge.py votes on as its
 	// seventh field and the reviewer decides as a field: two passes that give
-	// two forms send the claim. A pass that gives none casts no value.
+	// two forms send the claim. In a run of format 2 a pass that gives none
+	// differs from one that gives a form, "none" included (guidelines §6 item
+	// 5: every item gives one), and sends it too (R3.1; the reviews of
+	// revision 3, B's native control 3: one pass's form left out and the
+	// other's "none" sent nothing; verifier V2). Passes that all give none,
+	// format 1's and those made before change 3, send nothing; a run of format
+	// 1 compares the forms given only, as before.
 	forms := map[string]bool{}
 	for _, a := range anns {
-		if f, ok := a["narrative_form"].(string); ok && f != "" {
+		f, _ := a["narrative_form"].(string)
+		if f != "" || r.format() == 2 {
 			forms[f] = true
 		}
 	}
@@ -1237,6 +1245,45 @@ func (r *Run) ownRequest(it *Item) (system, prompt string) {
 	return r.Dataset.AnnotatorSystem(), r.annotatorPrompt(it, map[string]Annotation{}, nil)
 }
 
+// ownProblem says why an annotation cannot be the reviewer's own reading of
+// its claim ("" when it can): an empty instances list is no reading, and a
+// reading Go's record checks find something in, read alone in the run's
+// format, is refused as the checks refuse an annotator's record (R3.1; the
+// reviews of revision 3: B E3 and its native control 1, where a reading of
+// {"instances": []} was taken and the claim reviewed with it; A E4; verifier
+// V2). Its targets are not looked up in the reviewer's other readings: it
+// reads only the claims it reviews, each alone. readFirst, recoverOwnFromLog
+// and ReadOwnReading take a reading only when it passes. It reads nothing the
+// run's lock guards.
+func (r *Run) ownProblem(a Annotation) string {
+	if insts, _ := a["instances"].([]any); len(insts) == 0 {
+		return "its instances list is empty: an empty reading is no reading"
+	}
+	if r.coll == nil {
+		return ""
+	}
+	if p := r.coll.CheckIn(a, r.Dataset, nil, r.format()); len(p) > 0 {
+		return "Go's record checks refuse it: " + strings.Join(p, "; ")
+	}
+	return ""
+}
+
+// ReadOwnReading reads a reply as the run's reviewer's own reading of the
+// claim id, as readFirst takes one: an annotation of the claim
+// (parseAnnotation) that ownProblem finds nothing in. `wag-llm prompts
+// --review --own` exports a reading only where the run, continued, would
+// take it.
+func (r *Run) ReadOwnReading(id, reply string) (Annotation, error) {
+	a, err := parseAnnotation(reply, id)
+	if err != nil {
+		return nil, err
+	}
+	if why := r.ownProblem(a); why != "" {
+		return nil, errors.New(why)
+	}
+	return a, nil
+}
+
 // ReviewerStopped is what Review returns when its reviewer was stopped
 // before every claim was reviewed: a refused key or model, a quota or the
 // budget used up, or replies that keep failing (badRepliesStop). What it made
@@ -1252,13 +1299,14 @@ func (e *ReviewerStopped) Unwrap() error { return e.Err }
 // readFirst has the reviewer write its own reading of each claim of todo it
 // has none of, in order, before it sees any pass (Settings.OwnReading): the
 // first step of the review. A reading is written to review/own-NAME.json as
-// it is made. A claim whose reading cannot be had (a call that fails, or a
-// reply that is not an annotation of it after it was sent back once) gets a
-// failed review that says so, and is not reviewed: Review then skips it, and
-// the next review asks its reading again. Three claims in a row whose replies
-// cannot be used stop the reviewer, as three such reviews do. It returns
-// what stopped it: the context, a record that could not be written, or the
-// reviewer (ReviewerStopped).
+// it is made. A claim whose reading cannot be had (a call that fails, a reply
+// that is not an annotation of it after it was sent back once, or, since
+// R3.1, a reading that is empty or that Go's record checks refuse, ownProblem)
+// gets a failed review that says so, and is not reviewed: Review then skips
+// it, and the next review asks its reading again. Three claims in a row
+// whose replies cannot be used stop the reviewer, as three such reviews do.
+// It returns what stopped it: the context, a record that could not be
+// written, or the reviewer (ReviewerStopped).
 func (r *Run) readFirst(ctx context.Context, name string, c *llm.Client, todo []string, p *Progress) error {
 	bad := 0 // claims in a row whose readings could not be used
 	for _, id := range todo {
@@ -1286,15 +1334,22 @@ func (r *Run) readFirst(ctx context.Context, name string, c *llm.Client, todo []
 		if err != nil && r.hasWriteErr() {
 			continue // stopped: the claim is still to read (the loop returns the error)
 		}
-		if err != nil {
+		why := ""
+		if err == nil {
+			why = r.ownProblem(a)
+		}
+		if err != nil || why != "" {
 			e, _ := err.(*llm.Error)
-			rv := &Review{Item: id, Reviewer: name, Letters: map[string]string{},
-				Error: "the reviewer's own reading of the claim could not be made, so it was not asked to review it: " + failure(e, err)}
+			msg := "the reviewer's own reading of the claim cannot be used, so it was not asked to review it: " + why
+			if err != nil {
+				msg = "the reviewer's own reading of the claim could not be made, so it was not asked to review it: " + failure(e, err)
+			}
+			rv := &Review{Item: id, Reviewer: name, Letters: map[string]string{}, Error: msg}
 			for i, n := range names {
 				rv.Letters[string(Letters[i])] = n
 			}
-			if e != nil && e.Kind == llm.KindBadReply {
-				bad++
+			if why != "" || e != nil && e.Kind == llm.KindBadReply {
+				bad++ // a reply that cannot be used
 			} else {
 				bad = 0 // a call that failed otherwise ends the row
 			}
@@ -1380,10 +1435,14 @@ func (r *Run) unsavedOwn() []string {
 }
 
 // recoverOwnFromLog takes from calls.jsonl the reviewer's own readings its
-// file lacks (a write that failed), as recoverFromLog takes annotations and
-// reviews: for each claim of the run with no reading and no review that could
-// be read, the last reply to its own-reading request that reads as an
-// annotation of it. They are held as unsaved (runDirty), and the next start
+// file lacks (a write that failed, or a file lost), as recoverFromLog takes
+// annotations and reviews: for each claim of the run with no reading, whether
+// or not its review was done, the last reply to its own-reading request that
+// reads as an annotation of it and that ownProblem finds nothing in. Before
+// R3.1 it read the log only for a claim not yet reviewed, so a reading lost
+// once every review was done was never recovered (the reviews of revision 3,
+// B's native control 2: "own recovered=false pending=[]"; KNOWN-ISSUES 16;
+// verifier V2). They are held as unsaved (runDirty), and the next start
 // writes them instead of asking again. A line that cannot be read is
 // skipped; a log that cannot be read through damages the run. Caller owns r.
 func (r *Run) recoverOwnFromLog() {
@@ -1393,7 +1452,7 @@ func (r *Run) recoverOwnFromLog() {
 	}
 	lacking := false
 	for _, id := range r.Settings.Items {
-		if r.own[id] == nil && (r.reviews[id] == nil || r.reviews[id].Error != "") {
+		if r.own[id] == nil {
 			lacking = true
 			break
 		}
@@ -1440,7 +1499,7 @@ func (r *Run) recoverOwnFromLog() {
 			}
 			row.Call.Response.Text = string(b)
 		}
-		if a, err := parseAnnotation(row.Call.Response.Text, row.Item); err == nil {
+		if a, err := parseAnnotation(row.Call.Response.Text, row.Item); err == nil && r.ownProblem(a) == "" {
 			got[row.Item] = a
 		}
 	}

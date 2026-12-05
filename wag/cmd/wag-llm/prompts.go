@@ -67,7 +67,7 @@ func prompts(args []string) error {
 	out := fs.String("out", "", "the JSON file to write (default: standard output)")
 	review := fs.String("review", "", "a run's folder: write instead the review prompts the run would send now, for the claims routed to review (their annotations differ, or Go's checks find something) and not yet reviewed")
 	reviewAll := fs.Bool("review-all", false, "with --review: every claim the run would review, not only those routed to review")
-	own := fs.String("own", "", "with --review: the reviewer's replies to the first-pass prompts of `wag-llm prompts` (OWN_REPLIES.json, a replies file of import_replies.py): its own reading of each claim it will review, which the review prompts show")
+	own := fs.String("own", "", "with --review: the reviewer's replies to the first-pass prompts of `wag-llm prompts` (OWN_REPLIES.json, a replies file of import_replies.py, imported under the reviewer's name): its own reading of each claim it will review, which the review prompts show")
 	noOwn := fs.Bool("no-own", false, "with --review: export the review prompts of a run whose reviewer does not read first (made with `wag-llm annotate --no-own`, or before revision 3), which show no own reading: a diagnostic review")
 	_ = fs.Parse(args)
 	if *review != "" {
@@ -147,8 +147,25 @@ func reviewPrompts(dir string, all bool, out, own string, noOwn bool) error {
 	var source func(id, system, prompt string) (string, error)
 	var ref *fileRef
 	if own != "" {
-		if source, ref, err = relayReply(own, run.Dataset); err != nil {
+		// The reading is the run's reviewer's (relayReply), and one the run,
+		// continued, would take: not empty, and passing Go's record checks
+		// (annotate.Run.ReadOwnReading; R3.1).
+		if run.Settings.Reviewer == nil {
+			return fmt.Errorf("the run %s has no reviewer, so --own does not apply", dir)
+		}
+		var served func(id, system, prompt string) (string, error)
+		if served, ref, err = relayReply(own, run.Dataset, run.Settings.Reviewer.Name); err != nil {
 			return err
+		}
+		source = func(id, system, prompt string) (string, error) {
+			text, err := served(id, system, prompt)
+			if err != nil {
+				return "", err
+			}
+			if _, err := run.ReadOwnReading(id, text); err != nil {
+				return "", fmt.Errorf("its reply is not a reading the run would take: %v", err)
+			}
+			return text, nil
 		}
 	}
 	system, items, err := run.ReviewPromptsWith(!all, source)
@@ -190,8 +207,12 @@ func reviewPrompts(dir string, all bool, out, own string, noOwn bool) error {
 // reply must have answered the request's prompt (its prompt_sha256) and still
 // be the text imported (its sha256; relay.py checks it before serving, §1.3 of
 // revision 3). Otherwise the run, continued, could not be served the reading
-// these prompts show. It also returns the file's name and sha256.
-func relayReply(path string, d *annotate.Dataset) (func(id, system, prompt string) (string, error), *fileRef, error) {
+// these prompts show. The file must also hold the replies of the run's
+// reviewer, its annotator's name (import_replies.py --name): a file of the
+// drafter's, named as --own, was exported as the reviewer's own reading, and
+// the run took it as such (R3.1; the reviews of revision 3: A E4; verifier
+// V2's own_misattributed.py). It also returns the file's name and sha256.
+func relayReply(path string, d *annotate.Dataset, reviewer string) (func(id, system, prompt string) (string, error), *fileRef, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return nil, nil, err
@@ -200,7 +221,10 @@ func relayReply(path string, d *annotate.Dataset) (func(id, system, prompt strin
 		Format       string `json:"format"`
 		Dataset      string `json:"dataset"`
 		SystemSHA256 string `json:"system_sha256"`
-		Replies      map[string]struct {
+		Annotator    *struct {
+			Name *string `json:"name"`
+		} `json:"annotator"`
+		Replies map[string]struct {
 			Text         string `json:"text"`
 			SHA256       string `json:"sha256"`
 			PromptSHA256 string `json:"prompt_sha256"`
@@ -210,9 +234,16 @@ func relayReply(path string, d *annotate.Dataset) (func(id, system, prompt strin
 		return nil, nil, fmt.Errorf("%s: %v", path, err)
 	}
 	sum := func(s string) string { h := sha256.Sum256([]byte(s)); return hex.EncodeToString(h[:]) }
+	author := "no one"
+	if doc.Annotator != nil && doc.Annotator.Name != nil {
+		author = fmt.Sprintf("%q", *doc.Annotator.Name)
+	}
 	switch {
 	case doc.Format != "wag-route-replies/2":
 		return nil, nil, fmt.Errorf("%s is not a replies file of import_replies.py (wag-route-replies/2)", path)
+	case author != fmt.Sprintf("%q", reviewer):
+		return nil, nil, fmt.Errorf("%s holds the replies of %s, not of the run's reviewer %s: the reviewer's own reading is its own. "+
+			"Import the reviewer's replies to the first-pass prompts with import_replies.py --name %s", path, author, reviewer, reviewer)
 	case doc.Dataset != d.ID:
 		return nil, nil, fmt.Errorf("%s holds replies for the dataset %s, not the run's, %s", path, doc.Dataset, d.ID)
 	case doc.SystemSHA256 != sum(d.AnnotatorSystem()):

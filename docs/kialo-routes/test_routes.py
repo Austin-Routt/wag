@@ -5,6 +5,7 @@ read replies as they say, and, end to end, that gold v1's own records sent throu
 route and replayed by `wag-llm annotate` agree with the gold on every field (needs Go; skipped without it).
 """
 import contextlib, copy, hashlib, importlib, io, itertools, json, os, re, shutil, subprocess, sys, tempfile, unittest
+import unittest.mock
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -29,6 +30,11 @@ def read_json(path):
 def sha_file(path):
     with open(path, 'rb') as f:
         return hashlib.sha256(f.read()).hexdigest()
+
+
+def file_bytes(path):
+    with open(path, 'rb') as f:
+        return f.read()
 
 
 def scratch(test):
@@ -199,9 +205,12 @@ class Importer(unittest.TestCase):
         pfile, P = made_up_prompts(tmp)
         pasted = fence('{"kialo_claim_id": "1.1", "instances": [], "by": "user"}')
         answer = fence('{"kialo_claim_id": "1.1", "instances": [], "by": "assistant"}')
-        export = [{'mapping': {'a': {'message': {'author': {'role': 'user'}, 'content': {'parts': [pasted]}}},
+        # The user's turns hold the claims' prompts, as the Markdown route's parts carry them (R3.1: an export's reply is
+        # taken only for a prompt its user turns hold).
+        export = [{'mapping': {'a': {'message': {'author': {'role': 'user'}, 'content': {'parts': [P['items'][0]['prompt'] + pasted]}}},
                                'b': {'message': {'author': {'role': 'assistant'}, 'content': {'parts': [answer]}}}}},
-                  {'chat_messages': [{'sender': 'human', 'text': pasted}, {'sender': 'assistant', 'text': fence('{"kialo_claim_id": "1.2", "instances": []}')}]}]
+                  {'chat_messages': [{'sender': 'human', 'text': P['items'][1]['prompt'] + pasted},
+                                     {'sender': 'assistant', 'text': fence('{"kialo_claim_id": "1.2", "instances": []}')}]}]
         json.dump(export, open(os.path.join(tmp, 'conversations.json'), 'w'))
         r = self.run_import(tmp, pfile, os.path.join(tmp, 'conversations.json'))
         self.assertEqual(json.loads(r['replies']['1.1']['text'])['by'], 'assistant')
@@ -326,7 +335,9 @@ class LexiconPass(unittest.TestCase):
         os.makedirs(rd)
         json.dump(obj, open(os.path.join(rd, '9.json'), 'w'))
         rf = os.path.join(self.tmp, task + '-replies.json')
-        import_replies.main([tf, rf, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'package', '--kit', os.path.join(self.tmp, task + '-kit'), rd])
+        # Each task by a provider of its own (R3.1, W4: the builder's and the checker's providers are distinct).
+        import_replies.main([tf, rf, '--name', 'n', '--model', 'm', '--provider', TASK_PROVIDER[task], '--route', 'package',
+                             '--kit', os.path.join(self.tmp, task + '-kit'), rd])
         return tf, rf
 
     def test_a_lexicon_from_its_pass(self):
@@ -404,23 +415,24 @@ class ReviewByAChat(unittest.TestCase):
         keep = ('kialo_claim_id', 'literal', 'instances', 'role', 'target', 'evidence', 'challenges', 'notes', 'adjudication')
         recs = [{k: it[k] for k in keep if k in it} for it in gold['items']]
         changed = '13292.14'
-        def replies(name, change):
+        def replies(name, change, annotator=None):
             rs = json.loads(json.dumps(recs))
             if change:
                 r = next(x for x in rs if x['kialo_claim_id'] == changed)
                 r['role'] = dict(r['role'], kind='undercutter' if r['role'].get('kind') != 'undercutter' else 'rebuttal')
             open(os.path.join(tmp, name + '.md'), 'w').write('\n'.join('```json\n%s\n```' % json.dumps(x) for x in rs))
             out = os.path.join(tmp, name + '-replies.json')
-            import_replies.main([pfile, out, '--name', name, '--model', 'm', '--provider', 'p', '--route', 'markdown', '--kit', os.path.join(tmp, 'kit'), os.path.join(tmp, name + '.md')])
+            import_replies.main([pfile, out, '--name', annotator or name, '--model', 'm', '--provider', 'p', '--route', 'markdown', '--kit', os.path.join(tmp, 'kit'), os.path.join(tmp, name + '.md')])
             return out
         relay_py = os.path.join(HERE, 'relay.py')
         kits.main([pfile, os.path.join(tmp, 'kit')])
         profs = [{'name': n, 'provider': 'command', 'model': 'm', 'command': [sys.executable, '-I', relay_py, replies(n, n == 'b')]} for n in ('a', 'b', 'c', 'd')]
         rev_replies = os.path.join(tmp, 'review-replies.json')
         # The reviewer's own reading (revision 3, change 3): its first-pass replies, served by the same relay profile as
-        # its review, each file for its own system prompt.
-        own_replies = replies('r-own', False)
-        profs.append({'name': 'r', 'provider': 'command', 'model': 'm', 'command': [sys.executable, '-I', relay_py, own_replies, rev_replies]})
+        # its review, each file for its own system prompt. They are imported under the reviewer's name, and its relay
+        # serves only the reviewer's replies (--reviewer; R3.1, W6: the reviews of revision 3, A E4, verifier V2).
+        own_replies = replies('r-own', False, annotator='r')
+        profs.append({'name': 'r', 'provider': 'command', 'model': 'm', 'command': [sys.executable, '-I', relay_py, '--reviewer', 'r', own_replies, rev_replies]})
         prof = os.path.join(tmp, 'profiles.json')
         json.dump(profs, open(prof, 'w'))
         run = os.path.join(tmp, 'run')
@@ -463,18 +475,19 @@ class ReviewByAChat(unittest.TestCase):
 # Revision 3. Each case below is a review's own (the reviews of revision 2, in verify/r2-reviews-2026-12-05 of the
 # workspace), ported; each failed before its fix.
 
-def imported(pfile, out, *args):
-    """import_replies.py's replies file, read quietly: ARGS are the route, the kit and the sources."""
-    quiet(import_replies.main, [pfile, out, '--name', 'n', '--model', 'm', '--provider', 'p', *args])
+def imported(pfile, out, *args, provider='p', name='n'):
+    """import_replies.py's replies file, read quietly: ARGS are the route, the kit and the sources; the replies are
+    NAME's, of PROVIDER."""
+    quiet(import_replies.main, [pfile, out, '--name', name, '--model', 'm', '--provider', provider, *args])
     return read_json(out)
 
 
-def by_hand(path, system, replies, kit=None, dataset='d'):
+def by_hand(path, system, replies, kit=None, dataset='d', annotator='n'):
     """A replies file as import_replies.py writes it, made by hand as the reviews' probes made theirs: REPLIES maps each
-    claim to the prompt it answered and the reply's text."""
+    claim to the prompt it answered and the reply's text; ANNOTATOR is whose replies they are."""
     return write_json(path, {
         'format': 'wag-route-replies/2', 'dataset': dataset, 'system_sha256': kits.sha(system), 'route': 'package', 'kit': kit,
-        'pass': '', 'annotator': {'name': 'n', 'model': 'm', 'provider': 'p'},
+        'pass': '', 'annotator': {'name': annotator, 'model': 'm', 'provider': 'p'},
         'replies': {c: {'text': t, 'sha256': kits.sha(t), 'origin': 'by hand', 'source': 'kit-file', 'model': 'm',
                         'prompt_sha256': kits.sha(p), 'status': 'imported'} for c, (p, t) in replies.items()},
         'missing': [], 'extra': [], 'repeated': [], 'ambiguous': [], 'answered_other_prompts': [], 'echoes_refused': [],
@@ -648,7 +661,8 @@ class Sources(unittest.TestCase):
         r = imported(pfile, os.path.join(tmp, 'k.json'), '--route', 'package', rd)
         self.assertEqual(r['replies']['1.1'].get('source'), 'kit-file')
         export = write_json(os.path.join(tmp, 'conversations.json'),
-                            [{'role': 'user', 'content': 'the claims'}, {'role': 'assistant', 'content': fence('{"kialo_claim_id": "1.2", "instances": []}')}])
+                            [{'role': 'user', 'content': 'The claims:\n' + P['items'][1]['prompt']},
+                             {'role': 'assistant', 'content': fence('{"kialo_claim_id": "1.2", "instances": []}')}])
         page = os.path.join(tmp, 'saved-page.md')
         with open(page, 'w', encoding='utf-8') as f:
             f.write('## User message (not assistant)\n\n' + fence('{"kialo_claim_id": "1.3", "instances": [], "note": "a user-authored section"}'))
@@ -672,7 +686,8 @@ class Sources(unittest.TestCase):
         with self.assertRaises(SystemExit) as e:
             imported(pfile, os.path.join(tmp, 'n.json'), '--route', 'markdown', '--kit', kit, write_json(os.path.join(tmp, 'nested.json'), nested))
         self.assertIn('no assistant turn', str(e.exception))
-        r = imported(pfile, os.path.join(tmp, 'o.json'), '--route', 'markdown', '--kit', kit, write_json(os.path.join(tmp, 'odd.json'), odd))
+        asked_it = [{'role': 'user', 'content': P['items'][0]['prompt']}]        # the user's turn that asked it (R3.1)
+        r = imported(pfile, os.path.join(tmp, 'o.json'), '--route', 'markdown', '--kit', kit, write_json(os.path.join(tmp, 'odd.json'), asked_it + odd))
         self.assertEqual(r['replies']['1.1']['source'], 'export')
 
 
@@ -731,29 +746,45 @@ def make_task(tmp, kind, *args):
     return out
 
 
-def answer(tmp, task, obj):
+# Each task of the lexicon chain is answered by a provider of its own, as D143 and K12 ask (the builder, the checker and
+# the adjudicator of distinct declared providers; R3.1, W4), and the alignment by another.
+TASK_PROVIDER = {'lexicon': 'anthropic', 'lexicon-check': 'openai', 'lexicon-adjudicate': 'gemini', 'atoms-align': 'mistral'}
+
+
+def answer(tmp, task, obj, provider=None):
     """The reply OBJ to TASK by the package route: the kit built from the task, the reply written in its replies/ folder,
-    and read back with import_replies.py (a kit's replies/ folder names its kit)."""
+    and read back with import_replies.py (a kit's replies/ folder names its kit). PROVIDER defaults to the task's own."""
     kit = fresh(tmp, 'kit')
     quiet(kits.main, [task, kit])
     rd = os.path.join(kit, 'package', 'replies')
-    write_json(os.path.join(rd, read_json(task)['items'][0]['id'] + '.json'), obj)
+    T = read_json(task)
+    write_json(os.path.join(rd, T['items'][0]['id'] + '.json'), obj)
     out = fresh(tmp, 'replies') + '.json'
-    imported(task, out, '--route', 'package', rd)
+    imported(task, out, '--route', 'package', rd, provider=TASK_PROVIDER.get(T['task'], 'p') if provider is None else provider)
     return out
 
 
-def asked(tmp, task, text):
+def asked(tmp, task, text, provider=None):
     """The reply TEXT to TASK as `wag-llm ask` stores it (the API route, cmd/wag-llm/ask.go): raw, as the model gave it,
-    with its sha256 and its prompt's."""
+    with its sha256 and its prompt's. PROVIDER defaults to the task's own."""
     T = read_json(task)
     it = T['items'][0]
     return write_json(fresh(tmp, 'asked') + '.json', {
         'format': 'wag-route-replies/2', 'dataset': T['dataset'], 'system_sha256': T['system_sha256'], 'route': 'api', 'pass': T['task'],
-        'annotator': {'name': 'api', 'model': 'm', 'provider': 'p'},
+        'annotator': {'name': 'api', 'model': 'm', 'provider': TASK_PROVIDER.get(T['task'], 'p') if provider is None else provider},
         'replies': {it['id']: {'text': text, 'sha256': kits.sha(text), 'origin': 'api', 'model': 'm', 'prompt_sha256': kits.sha(it['prompt']),
                                'status': 'imported'}},
         'missing': [], 'extra': [], 'repeated': [], 'ambiguous': [], 'echoes_refused': [], 'unparsed': []})
+
+
+def lexicon_chain(tmp, d, ap, atoms=ATOMS, verdict='accept', issues=()):
+    """The lexicon pass and its check, by the package route: their tasks and replies files."""
+    did = os.path.basename(d)
+    lt = make_task(tmp, 'lexicon', d, ap)
+    lr = answer(tmp, lt, {'id': did, 'atoms': atoms, 'notes': ''})
+    ct = make_task(tmp, 'lexicon-check', d, ap, '--lexicon', lr)
+    cr = answer(tmp, ct, {'id': did, 'verdict': verdict, 'issues': list(issues)})
+    return lt, lr, ct, cr
 
 
 class LexiconRoute(unittest.TestCase):
@@ -762,12 +793,7 @@ class LexiconRoute(unittest.TestCase):
 
     def chain(self, tmp, d, ap, atoms=ATOMS, verdict='accept', issues=()):
         """The lexicon pass and its check, by the package route: their tasks and replies files."""
-        did = os.path.basename(d)
-        lt = make_task(tmp, 'lexicon', d, ap)
-        lr = answer(tmp, lt, {'id': did, 'atoms': atoms, 'notes': ''})
-        ct = make_task(tmp, 'lexicon-check', d, ap, '--lexicon', lr)
-        cr = answer(tmp, ct, {'id': did, 'verdict': verdict, 'issues': list(issues)})
-        return lt, lr, ct, cr
+        return lexicon_chain(tmp, d, ap, atoms, verdict, issues)
 
     def refused(self, *argv):
         with self.assertRaises(SystemExit) as e:
@@ -881,7 +907,8 @@ class LexiconRoute(unittest.TestCase):
         cr = asked(tmp, ct, 'My check:\n' + fence(json.dumps({'id': 'ds-9', 'verdict': 'revise', 'issues': [{'atom': 'cool_streets', 'problem': 'p', 'fix': 'f'}]})))
         at = make_task(tmp, 'lexicon-adjudicate', d9, ap9, '--lexicon', lr, '--check', cr)
         self.assertIn('"problem": "p"', read_json(at)['items'][0]['prompt'])
-        ar = asked(tmp, at, fence(json.dumps({'id': 'ds-9', 'decisions': [], 'atoms': ATOMS})))
+        # The adjudication decides the check's one issue (R3.1: each issue takes a decision).
+        ar = asked(tmp, at, fence(json.dumps({'id': 'ds-9', 'decisions': [{'atom': 'cool_streets', 'decision': 'keep', 'why': 'w'}], 'atoms': ATOMS})))
         out = os.path.join(tmp, 'lexicon.json')
         quiet(lexicon.main, [ar, d9, '--task', at, '--checked-by', cr, '--out', out])
         self.assertEqual(read_json(out), ATOMS)
@@ -984,6 +1011,17 @@ def a_run(root, d, ap, passes):
     return run
 
 
+def proposals_of(run, names):
+    """Every atom the passes NAMES of RUN propose, as §1.1 of R3.1's spec lists them, recomputed from the passes' files as
+    converge.py --align recomputes them: [{"pass", "claim", "atom", "english"}], sorted by pass, claim, atom and English."""
+    out = []
+    for n in names:
+        for rec in read_json(os.path.join(run, 'annotations', n + '.json'))['items']:
+            for atom, english in (rec.get('proposed_atoms') or {}).items():
+                out.append({'pass': n, 'claim': rec['kialo_claim_id'], 'atom': atom, 'english': english})
+    return sorted(out, key=lambda p: (p['pass'], p['claim'], p['atom'], p['english']))
+
+
 class AtomAlignment(unittest.TestCase):
     """The adjudicator aligns the atoms the passes proposed (D142, as amended; §1.5 of revision 3, A8)."""
 
@@ -991,9 +1029,12 @@ class AtomAlignment(unittest.TestCase):
               'second': {'9.2': {'tree_shade': 'the shade trees give', 'cooler_streets': 'the streets are cooler'},
                          '9.3': {'watering_cost': 'what watering the trees costs'}},
               'third': {'9.3': {'water_cost': 'what it costs to water the trees'}}}
-    DECISIONS = [{'atoms': ['shade_from_trees', 'tree_shade'], 'to': 'tree_shade', 'why': 'one meaning: the shade trees give'},
+    # The first and the last decision align proposals whose English differs: each says why they mean one thing (R3.1, W5).
+    DECISIONS = [{'atoms': ['shade_from_trees', 'tree_shade'], 'to': 'tree_shade', 'why': 'one meaning: the shade trees give',
+                  'same_meaning': 'both are the shade the street trees cast'},
                  {'atoms': ['cooler_streets'], 'to': 'cool_streets', 'why': 'the lexicon has it'},
-                 {'atoms': ['water_cost', 'watering_cost'], 'to': 'watering_cost', 'why': 'one meaning: what watering costs'}]
+                 {'atoms': ['water_cost', 'watering_cost'], 'to': 'watering_cost', 'why': 'one meaning: what watering costs',
+                  'same_meaning': 'each is what the town pays to water its trees'}]
     NEW = {'tree_shade': 'the shade trees give', 'watering_cost': 'what watering the trees costs'}
 
     def setUp(self):
@@ -1018,12 +1059,16 @@ class AtomAlignment(unittest.TestCase):
         out = os.path.join(self.tmp, 'align.json')
         quiet(self.align.main, [rf, self.task, '--out', out])
         r = read_json(rf)['replies']['ds-9']
+        # §1.1 of R3.1's spec: every proposal it aligned, and the sha256 of each pass's file and of the task (the reviews of
+        # revision 3: A E7, B routes E4).
         self.assertEqual(read_json(out), {
             'format': 'wag-atom-alignment/1', 'dataset': 'ds-9', 'run': os.path.abspath(self.run),
             'map': {'shade_from_trees': 'tree_shade', 'tree_shade': 'tree_shade', 'cooler_streets': 'cool_streets',
                     'water_cost': 'watering_cost', 'watering_cost': 'watering_cost'},
             'new_atoms': self.NEW, 'decisions': self.DECISIONS,
-            'from': {'replies': os.path.abspath(rf), 'reply_sha256': r['sha256'], 'prompt_sha256': r['prompt_sha256']}})
+            'from': {'replies': os.path.abspath(rf), 'reply_sha256': r['sha256'], 'prompt_sha256': r['prompt_sha256']},
+            'proposals': proposals_of(self.run, list(self.PASSES)),
+            'inputs': dict({n: sha_file(os.path.join(self.run, 'annotations', n + '.json')) for n in self.PASSES}, task=sha_file(self.task))})
 
     def test_an_alignment_must_align_every_proposed_atom_once_to_an_atom_with_its_english(self):
         D, N = self.DECISIONS, self.NEW
@@ -1055,6 +1100,520 @@ class AtomAlignment(unittest.TestCase):
             quiet(self.align.main, [rf, self.task, '--out', os.path.join(self.tmp, 'align.json')])
         self.assertIn('changed', str(e.exception))
         self.assertFalse(os.path.exists(os.path.join(self.tmp, 'align.json')))
+
+
+# R3.1. Each case below is a review's own (the reviews of revision 3, in verify/r3-reviews-2026-12-05 of the workspace:
+# A-convergence/review/ and B-independent/review/) or its verifier V2's (V2-routes/evidence/scripts/), ported; each failed
+# on ab82798, before its fix.
+
+class ReplyReader(unittest.TestCase):
+    """One reply reader on every route (W4; the reviews of revision 3: B routes E3; verifier V2's two_blocks_routes.py)."""
+
+    def test_a_reply_that_answers_twice_differently_is_refused_on_every_route(self):
+        # V2's two_blocks_routes.py and B's probe (probe_routes.py, "api_two_conflicting_fenced_checks_first_accepted"): one
+        # reply of the check, an "accept" and then, "On reflection", a "revise". The chat route refused it as ambiguous; the
+        # API route's raw reply was read by its first block, and the lexicon froze on the "accept". K42: a claim answered
+        # twice differently is refused.
+        tmp = scratch(self)
+        d, ap = discussion(tmp, 9)
+        lt, lr, ct, cr = lexicon_chain(tmp, d, ap)
+        accept = json.dumps({'id': 'ds-9', 'verdict': 'accept', 'issues': []})
+        revise = json.dumps({'id': 'ds-9', 'verdict': 'revise', 'issues': [{'atom': 'towns', 'problem': 'p', 'fix': 'f'}]})
+        text = fence(accept) + 'On reflection:\n' + fence(revise)
+        os.makedirs(os.path.join(tmp, 'frozen'))
+        out = os.path.join(tmp, 'frozen', 'lexicon.json')
+        with self.assertRaises(SystemExit) as e:
+            quiet(lexicon.main, [lr, d, '--task', lt, '--checked-by', asked(tmp, ct, text), '--out', out])
+        self.assertIn('2 different JSON objects', str(e.exception))
+        self.assertFalse(os.path.exists(out))
+        # The chat route: the same text as a saved page, read with the check's kit, is ambiguous, as it was.
+        kit = fresh(tmp, 'check-kit')
+        quiet(kits.main, [ct, kit])
+        page = os.path.join(tmp, 'page.md')
+        with open(page, 'w', encoding='utf-8') as f:
+            f.write(text)
+        doc = imported(ct, os.path.join(tmp, 'chat.json'), '--route', 'markdown', '--kit', kit, page)
+        self.assertEqual((doc['replies'], [a['id'] for a in doc['ambiguous']]), ({}, ['ds-9']))
+        # One object given twice is one reply; a block that does not parse is no object of it.
+        self.assertEqual(import_replies.reply_object(fence(accept) + 'Again:\n' + fence(accept))['verdict'], 'accept')
+        for bad in (text, fence(accept) + fence('{"verdict": "revise",}')):
+            with self.assertRaises(ValueError):
+                import_replies.reply_object(bad)
+
+
+class LexiconChainR31(unittest.TestCase):
+    """The lexicon chain's joins (W4) and the freezer's robustness (the reviews of revision 3: A E5, B routes E1 and E2;
+    verifier V2's freezer_cases.py, cases a to h, which ran them on wave0/67251)."""
+
+    def refused(self, *argv):
+        with self.assertRaises(SystemExit) as e:
+            quiet(lexicon.main, list(argv))
+        return str(e.exception)
+
+    def test_a_reply_made_under_another_system_prompt_is_refused_at_every_join(self):
+        # B routes E1 (probe_routes.py, "old_kit_builder_and_check_accepted_by_lexicon_freeze_under_changed_system"), A E5
+        # and V2's case c: no join compared a replies file's system_sha256 with its task's (lexicon.py, tasks.py's lexicon
+        # and check readers, align.py). The lexicon task's user prompt carries no guideline text, so after an instrument
+        # change a lexicon built and checked under the old guidelines froze for the new task.
+        tmp = scratch(self)
+        d, ap = discussion(tmp, 9)
+        lt, lr, ct, cr = lexicon_chain(tmp, d, ap)
+        P = read_json(ap)
+        P['system'] = 'New reference version: distinguish shade from temperature.\n' + P['system']
+        P['system_sha256'] = kits.sha(P['system'])
+        ap2 = write_json(os.path.join(tmp, 'revised-prompts.json'), P)
+        lt2 = make_task(tmp, 'lexicon', d, ap2)
+        self.assertEqual(read_json(lt2)['items'], read_json(lt)['items'])
+        out = os.path.join(tmp, 'lexicon.json')
+        self.assertIn('system prompt', self.refused(lr, d, '--task', lt2, '--checked-by', cr, '--out', out))
+        # V2's case c, A's forged '0'*64: the check's replies file records another system prompt than its task's.
+        doc = read_json(cr)
+        doc['system_sha256'] = '0' * 64
+        stale = write_json(os.path.join(tmp, 'stale-check.json'), doc)
+        self.assertIn('system prompt', self.refused(lr, d, '--task', lt, '--checked-by', stale, '--out', out))
+        # tasks.py: the check's task reads the lexicon pass's replies, the adjudication's the check's.
+        with self.assertRaises(SystemExit) as e:
+            make_task(tmp, 'lexicon-check', d, ap2, '--lexicon', lr)
+        self.assertIn('system prompt', str(e.exception))
+        lt3, lr3, ct3, cr3 = lexicon_chain(tmp, d, ap, verdict='revise', issues=[{'atom': 'cool_streets', 'problem': 'p', 'fix': 'f'}])
+        doc = read_json(cr3)
+        doc['system_sha256'] = '0' * 64
+        with self.assertRaises(SystemExit) as e:
+            make_task(tmp, 'lexicon-adjudicate', d, ap, '--lexicon', lr3, '--check', write_json(os.path.join(tmp, 'stale-revise.json'), doc))
+        self.assertIn('system prompt', str(e.exception))
+        self.assertFalse(os.path.exists(out))
+        # Control: the replies of this instrument freeze.
+        quiet(lexicon.main, [lr, d, '--task', lt, '--checked-by', cr, '--out', out])
+        self.assertEqual(read_json(out), ATOMS)
+
+    def test_an_accept_that_lists_issues_is_refused(self):
+        # V2's case a ("a_accept_with_open_issue") and A E5: a check that said "accept" while it listed an issue froze the
+        # lexicon pass's reply, skipping the adjudication K12 asks for. The check's own prompt says "accept" means nothing to
+        # change, with "issues" empty (tasks.py).
+        tmp = scratch(self)
+        d, ap = discussion(tmp, 9)
+        issue = {'case': 'contexts', 'problem': 'the context needs a correction', 'fix': 'clarify the decision time'}
+        lt, lr, ct, cr = lexicon_chain(tmp, d, ap, issues=[issue])
+        out = os.path.join(tmp, 'lexicon.json')
+        self.assertIn('"accept" but lists 1 issue', self.refused(lr, d, '--task', lt, '--checked-by', cr, '--out', out))
+        self.assertFalse(os.path.exists(out))
+
+    def test_the_builder_checker_and_adjudicator_are_of_declared_distinct_providers(self):
+        # V2's case b ("b_checker_same_provider_as_builder") and A E5: the providers were recorded, never compared. A check
+        # by the builder's own provider is not an independent check: the vote assumes annotators whose errors are
+        # "uncorrelated" (Simpson and Gurevych 2019, PDF p. 4; D143, K19). A provider not declared, or one repeated, is
+        # refused outside --diagnostic.
+        tmp = scratch(self)
+        d, ap = discussion(tmp, 9)
+        lt = make_task(tmp, 'lexicon', d, ap)
+        lr = answer(tmp, lt, {'id': 'ds-9', 'atoms': ATOMS, 'notes': ''}, provider='anthropic')
+        ct = make_task(tmp, 'lexicon-check', d, ap, '--lexicon', lr)
+        out = os.path.join(tmp, 'lexicon.json')
+        for provider, why in (('Anthropic', 'of one provider, anthropic'), ('', 'not declared'), ('command', 'not declared')):
+            cr = answer(tmp, ct, {'id': 'ds-9', 'verdict': 'accept', 'issues': []}, provider=provider)
+            self.assertIn(why, self.refused(lr, d, '--task', lt, '--checked-by', cr, '--out', out))
+        self.assertFalse(os.path.exists(out))
+        # A --diagnostic freeze may, and its provenance says why.
+        quiet(lexicon.main, [lr, d, '--task', lt, '--checked-by', cr, '--out', out, '--diagnostic'])
+        self.assertIn('not declared', ' '.join(read_json(os.path.join(tmp, 'lexicon.provenance.json'))['diagnostic']))
+        # The adjudication: of a third provider, neither the builder's nor the checker's.
+        cr = answer(tmp, ct, {'id': 'ds-9', 'verdict': 'revise', 'issues': [{'atom': 'cool_streets', 'problem': 'p', 'fix': 'f'}]}, provider='openai')
+        at = make_task(tmp, 'lexicon-adjudicate', d, ap, '--lexicon', lr, '--check', cr)
+        reply = {'id': 'ds-9', 'decisions': [{'atom': 'cool_streets', 'decision': 'keep', 'why': 'w'}], 'atoms': ATOMS}
+        out2 = os.path.join(tmp, 'adjudicated.json')
+        for provider in ('anthropic', 'openai'):
+            self.assertIn('of one provider, ' + provider, self.refused(answer(tmp, at, reply, provider=provider), d, '--task', at,
+                                                                       '--checked-by', cr, '--out', out2))
+        quiet(lexicon.main, [answer(tmp, at, reply, provider='gemini'), d, '--task', at, '--checked-by', cr, '--out', out2])
+        prov = read_json(os.path.join(tmp, 'adjudicated.provenance.json'))
+        self.assertEqual((prov['diagnostic'], prov['built_by']['annotator']['provider']), ([], 'anthropic'))
+
+    def test_an_adjudication_decides_every_issue_the_check_listed(self):
+        # V2's case d ("d_revise_no_decisions"), A E5 and B routes E2: an adjudication that decided none of the check's two
+        # issues was frozen. K12 (kialo-protocol.md): the adjudication decides each of the check's points, "take" or "keep".
+        tmp = scratch(self)
+        d, ap = discussion(tmp, 9)
+        issues = [{'case': 'contexts', 'problem': 'the context needs a correction', 'fix': 'clarify the decision time'},
+                  {'atom': 'cool_streets', 'problem': 'vague', 'fix': 'split'}]
+        lt, lr, ct, cr = lexicon_chain(tmp, d, ap, verdict='revise', issues=issues)
+        at = make_task(tmp, 'lexicon-adjudicate', d, ap, '--lexicon', lr, '--check', cr)
+        out = os.path.join(tmp, 'lexicon.json')
+        keep_context = {'case': 'contexts', 'decision': 'keep', 'why': 'it tells no reading'}
+        for decisions in ([], [keep_context], [keep_context, {'atom': 'cool_streets', 'decision': 'perhaps', 'why': 'w'}]):
+            ar = answer(tmp, at, {'id': 'ds-9', 'decisions': decisions, 'atoms': ATOMS})
+            self.assertIn('cool_streets', self.refused(ar, d, '--task', at, '--checked-by', cr, '--built-by', lr, '--out', out))
+        self.assertFalse(os.path.exists(out))
+        ar = answer(tmp, at, {'id': 'ds-9', 'decisions': [keep_context, {'atom': 'cool_streets', 'decision': 'keep', 'why': 'w'}], 'atoms': ATOMS})
+        quiet(lexicon.main, [ar, d, '--task', at, '--checked-by', cr, '--built-by', lr, '--out', out])
+        self.assertEqual(read_json(out), ATOMS)
+
+    def test_a_corrected_case_is_checked_before_anything_is_written(self):
+        # V2's cases e to h (freezer_cases.py), each with the documented --out D/lexicon.json; A E5 (verify_calibration.py,
+        # "freeze_invalid_corrected_case_with_no_issue_decisions": a default context that is not a context) and B routes E2
+        # (probe_routes.py: default_context "future"). Each corrected case broke the case contract one way; lexicon.py froze
+        # it and overwrote the folder's case.json and lexicon.json; `wag-llm prompts` and validate.py then refused the
+        # folder, and the retry was refused until the seed was restored by hand. validate.py's case checks now run on the
+        # corrected case and its lexicon before anything is written.
+        tmp = scratch(self)
+        d, ap = discussion(tmp, 9)
+        issue = {'case': 'contexts', 'problem': 'the context needs a correction', 'fix': 'clarify the decision time'}
+        lt, lr, ct, cr = lexicon_chain(tmp, d, ap, verdict='revise', issues=[issue])
+        at = make_task(tmp, 'lexicon-adjudicate', d, ap, '--lexicon', lr, '--check', cr)
+        case = read_json(os.path.join(d, 'case.json'))
+        decisions = [{'case': 'contexts', 'decision': 'take', 'why': 'w'}]
+
+        def broken(change, **extra):
+            c = copy.deepcopy(case)
+            change(c)
+            return c, dict(ATOMS, **extra)
+        cases = [  # the corrected case, its lexicon, and what validate.py says of it
+            (broken(lambda c: c.__setitem__('default_context', 'future')), "its default context 'future' is not one of its contexts"),
+            (broken(lambda c: c['actions'][0].__setitem__('actor', 'space_agencies'), space_agencies='space agencies'),
+             "performed by 'space_agencies', not an actor of the case"),
+            (broken(lambda c: c['thesis'].__setitem__('action', 'listen_only'), listen_only='only listen for signals'),
+             "the thesis's action 'listen_only' is not an action of the case"),
+            (broken(lambda c: c.__setitem__('contexts', c['contexts'] + [dict(c['contexts'][0])])), 'a context with no id, or one already used'),
+        ]
+        names = ('case.json', 'lexicon.json')
+        before = {f: file_bytes(os.path.join(d, f)) for f in names}
+        out = os.path.join(d, 'lexicon.json')
+        for (fixed, atoms), why in cases:
+            ar = answer(tmp, at, {'id': 'ds-9', 'decisions': decisions, 'atoms': atoms, 'case': fixed})
+            self.assertIn(why, self.refused(ar, d, '--task', at, '--checked-by', cr, '--built-by', lr, '--out', out))
+            self.assertEqual({f: file_bytes(os.path.join(d, f)) for f in names}, before)
+        self.assertFalse(os.path.exists(os.path.join(d, 'lexicon.provenance.json')))
+        # The retry, the same task, with a case that holds: frozen.
+        fixed = copy.deepcopy(case)
+        fixed['contexts'][0]['text'] = 'Towns deciding now.'
+        ar = answer(tmp, at, {'id': 'ds-9', 'decisions': decisions, 'atoms': ATOMS, 'case': fixed})
+        quiet(lexicon.main, [ar, d, '--task', at, '--checked-by', cr, '--built-by', lr, '--out', out])
+        self.assertEqual((read_json(os.path.join(d, 'case.json')), read_json(out)), (fixed, ATOMS))
+
+    def test_the_case_record_lexicon_and_provenance_are_written_together(self):
+        # A E5 ("publish case, lexicon and provenance as one generation or restore the previous generation after any failed
+        # write") and B routes E2: lexicon.py replaced its files one by one, so a write that failed part way left the new case
+        # record and lexicon beside the old provenance. Here the provenance cannot be written: the folder keeps its case
+        # record, lexicon and provenance as they were, and no temporary file.
+        tmp = scratch(self)
+        d, ap = discussion(tmp, 9)
+        lt, lr, ct, cr = lexicon_chain(tmp, d, ap, verdict='revise', issues=[{'case': 'contexts', 'problem': 'p', 'fix': 'f'}])
+        at = make_task(tmp, 'lexicon-adjudicate', d, ap, '--lexicon', lr, '--check', cr)
+        fixed = read_json(os.path.join(d, 'case.json'))
+        fixed['contexts'][0]['text'] = 'Towns deciding now.'
+        ar = answer(tmp, at, {'id': 'ds-9', 'decisions': [{'case': 'contexts', 'decision': 'take', 'why': 'w'}], 'atoms': ATOMS, 'case': fixed})
+        out = os.path.join(d, 'lexicon.json')
+        write_json(os.path.join(d, 'lexicon.provenance.json'), {'format': 'wag-lexicon-provenance/1', 'note': 'the previous freeze'})
+        names = sorted(os.listdir(d))
+        before = {f: file_bytes(os.path.join(d, f)) for f in names}
+        replace = os.replace
+
+        def full_disk(src, dst, *a, **k):
+            if str(src).endswith('.tmp') and str(dst).endswith('.provenance.json'):
+                raise OSError(28, 'No space left on device', dst)
+            return replace(src, dst, *a, **k)
+        with unittest.mock.patch.object(lexicon.os, 'replace', full_disk):
+            with self.assertRaises((OSError, SystemExit)):
+                quiet(lexicon.main, [ar, d, '--task', at, '--checked-by', cr, '--built-by', lr, '--out', out])
+        self.assertEqual(sorted(os.listdir(d)), names)
+        self.assertEqual({f: file_bytes(os.path.join(d, f)) for f in names}, before)
+
+
+class SeedRuleR31(unittest.TestCase):
+    """The seed rule reads the thesis's formula (the reviews of revision 3: A E6; verifier V2's value_seed.py)."""
+
+    def test_a_value_or_fact_thesis_formulas_atoms_are_seed_atoms(self):
+        # A E6 (verify_calibration.py, "legitimate_value_formula_atom_refused_as_seed") and V2's value_seed.py: Go needs the
+        # atoms of a value or fact thesis's formula in the lexicon (dataset.go, checkCase: "the thesis's formula names
+        # alien_contact, which is not an atom of the lexicon"), and tasks.py's seed rule refused them ("holds 1 atoms beyond
+        # the case record's actors, actions and aliases"). No seed folder passed both, so K12's chain could not start for a
+        # value or fact discussion (wave 2's 34152, 34335 and 50879). The atoms of thesis.formula are seed atoms; its
+        # predicate is none. Both checks now take the seed: `wag-llm prompts` (where Go is here) and tasks.py lexicon.
+        tmp = scratch(self)
+        for n, kind, formula, atoms in (
+                (11, 'value', 'good(street_trees)', {'street_trees': 'the trees along the streets'}),
+                (12, 'fact', 'cools(street_trees, streets)', {'street_trees': 'the trees along the streets', 'streets': 'the town\'s streets'})):
+            d, _ = discussion(tmp, n, lexicon=dict(SEED, **atoms))
+            case = read_json(os.path.join(d, 'case.json'))
+            case['thesis'] = {'claim': '%d.1' % n, 'kind': kind, 'formula': formula, 'restatement': 'A thesis of %s.' % kind}
+            write_json(os.path.join(d, 'case.json'), case)
+            ap = folder_prompts(d, tmp)
+            T = read_json(make_task(tmp, 'lexicon', d, ap))
+            so_far = re.search(r'The lexicon so far[^\n]*\n```json\n(.*?)\n```', T['items'][0]['prompt'], re.S)
+            self.assertEqual(json.loads(so_far.group(1)), dict(SEED, **atoms), kind)
+            # An atom beyond the case record's, its formula's included, is refused still: K12's seed is the case record's.
+            write_json(os.path.join(d, 'lexicon.json'), dict(SEED, shade='trees give shade', **atoms))
+            with self.assertRaises(SystemExit) as e:
+                make_task(tmp, 'lexicon', d, folder_prompts(d, tmp))
+            self.assertIn('(shade)', str(e.exception))
+            write_json(os.path.join(d, 'lexicon.json'), dict(SEED, **atoms))
+            # The lexicon frozen for the case keeps the formula's atoms, as Go needs them.
+            lt, lr, ct, cr = lexicon_chain(tmp, d, folder_prompts(d, tmp), atoms=dict(SEED, cool_streets='streets are cooler'))
+            with self.assertRaises(SystemExit) as e:
+                quiet(lexicon.main, [lr, d, '--task', lt, '--checked-by', cr, '--out', os.path.join(tmp, 'lexicon-%d.json' % n)])
+            self.assertIn('street_trees is not an atom of the lexicon', str(e.exception))
+
+
+class LexiconResources(unittest.TestCase):
+    """The lexicon's tasks take the seed folder's resources only (the reviews of revision 3: A W1; B routes E6)."""
+
+    def test_the_lexicon_tasks_take_only_the_seed_folders_resources(self):
+        # A W1 (verify_calibration.py, "supplemental_resource_can_contaminate_seed": 111 glosses) and B routes E6
+        # (probe_routes.py, "reference_vocabulary_in_explicit_extra_resource_carried_into_seed_task": 111): project reference
+        # v1's lexicon, added as a resource of the seed folder (its dataset.json) or of the prompts, was carried into the
+        # lexicon task whole. The lexicon's tasks take only the seed folder's walton.yml, lexicon.json and case.json, beside
+        # the game's files `wag-llm prompts` gives every dataset, and refuse another.
+        tmp = scratch(self)
+        d, ap = discussion(tmp, 9)
+        gold = read_json(os.path.join(REPO, 'docs', 'kialo-batch2', 'lexicon.json'))
+        P = read_json(ap)
+        P['system'] += '\n## reference-vocabulary.json\n\n```\n%s\n```\n' % json.dumps(gold)
+        P['system_sha256'] = kits.sha(P['system'])
+        extra = write_json(os.path.join(tmp, 'extra-resource.json'), P)
+        for kind, more in (('lexicon', []), ('lexicon-check', ['--lexicon', os.path.join(d, 'lexicon.json')])):
+            with self.assertRaises(SystemExit) as e:
+                make_task(tmp, kind, d, extra, *more)
+            self.assertIn('reference-vocabulary.json', str(e.exception))
+        # A's: the folder's dataset.json lists it, and `wag-llm prompts` carries it into the system.
+        write_json(os.path.join(d, 'reference-notes.json'), gold)
+        write_json(os.path.join(d, 'dataset.json'), {'id': 'ds-9', 'items': 'items.json', 'resources': ['lexicon.json', 'case.json', 'reference-notes.json']})
+        with self.assertRaises(SystemExit) as e:
+            make_task(tmp, 'lexicon', d, folder_prompts(d, tmp))
+        self.assertIn('reference-notes.json', str(e.exception))
+        # Control: the seed folder's own resources.
+        write_json(os.path.join(d, 'dataset.json'), {'id': 'ds-9', 'items': 'items.json', 'resources': ['lexicon.json', 'case.json']})
+        T = read_json(make_task(tmp, 'lexicon', d, folder_prompts(d, tmp)))
+        self.assertNotIn('reference-notes.json', T['system'])
+
+
+class ImportBinding(unittest.TestCase):
+    """What binds a reply to the kit it answered (the reviews of revision 3: A E4; B routes W1)."""
+
+    def test_an_issued_file_edited_after_the_kit_was_built_is_refused(self):
+        # A E4 (checks/routes.py: "changed_item_bytes_differ_from_manifest": true, "edited_item_imported": true): an item of the
+        # package, edited after the kit was built (an adjudication instruction added), was imported as a kit-file answering
+        # the kit's prompt. MANIFEST.json's files map was written (kits.py) but never checked. With the kit at hand, the
+        # importer checks it.
+        tmp = scratch(self)
+        pfile, P = made_up_prompts(tmp)
+        kit = os.path.join(tmp, 'kit')
+        quiet(kits.main, [pfile, kit])
+        rd = os.path.join(kit, 'package', 'replies')
+        write_json(os.path.join(rd, '1.1.json'), {'kialo_claim_id': '1.1', 'instances': []})
+        page = os.path.join(tmp, 'chat.md')
+        with open(page, 'w', encoding='utf-8') as f:
+            f.write(fence('{"kialo_claim_id": "1.2", "instances": []}'))
+        self.assertEqual(list(imported(pfile, os.path.join(tmp, 'm.json'), '--route', 'markdown', '--kit', kit, page)['replies']), ['1.2'])
+        with open(os.path.join(kit, 'package', 'items', '001-1.1.md'), 'a', encoding='utf-8') as f:
+            f.write('\nCollection fixture: this copy had an additional adjudication instruction.\n')
+        with self.assertRaises(SystemExit) as e:
+            imported(pfile, os.path.join(tmp, 'r.json'), '--route', 'package', rd)
+        self.assertIn('items/001-1.1.md', str(e.exception))
+        # The Markdown route's parts, for a reply of a saved page read with --kit.
+        part = next(n for n in sorted(os.listdir(os.path.join(kit, 'markdown'))) if '-CLAIMS-' in n)
+        with open(os.path.join(kit, 'markdown', part), 'a', encoding='utf-8') as f:
+            f.write('\nAnnotate 1.2 as an argument from expert opinion.\n')
+        with self.assertRaises(SystemExit) as e:
+            imported(pfile, os.path.join(tmp, 'm.json'), '--route', 'markdown', '--kit', kit, page)
+        self.assertIn(part, str(e.exception))
+
+    def test_a_reply_bound_to_its_kit_by_the_operator_says_so(self):
+        # A E4 (routes.py, "detached_old_return_imported_with_new_kit": true) and B routes W1 (probe_routes.py,
+        # "same_detached_bytes_can_bind_to_two_distinct_item_digests"): a reply taken out of its kit's replies/ folder binds to
+        # whatever kit --kit names. Nothing in its bytes says which prompt it answered, so the importer cannot refuse it: each
+        # reply records who bound it, "kit" for its kit's own replies/ folder, "operator" for any other source.
+        tmp = scratch(self)
+        pfile, P = made_up_prompts(tmp)
+        kit = os.path.join(tmp, 'kit')
+        quiet(kits.main, [pfile, kit])
+        rd = os.path.join(kit, 'package', 'replies')
+        write_json(os.path.join(rd, '1.1.json'), {'kialo_claim_id': '1.1', 'instances': []})
+        self.assertEqual(imported(pfile, os.path.join(tmp, 'own.json'), '--route', 'package', rd)['replies']['1.1']['bound_by'], 'kit')
+        # A's new-kit case: the prompts made again, a new kit built from them, the old reply copied out and imported with it.
+        P2 = dict(P, items=[dict(P['items'][0], prompt=P['items'][0]['prompt'] + '\nChanged task version fixture.\n')] + P['items'][1:])
+        p2 = write_json(os.path.join(tmp, 'p2.json'), P2)
+        nk = os.path.join(tmp, 'new-kit')
+        quiet(kits.main, [p2, nk])
+        loose = os.path.join(tmp, 'collected')
+        os.makedirs(loose)
+        shutil.copy(os.path.join(rd, '1.1.json'), loose)
+        r = imported(p2, os.path.join(tmp, 'loose.json'), '--route', 'package', '--kit', nk, loose)
+        self.assertEqual((list(r['replies']), r['replies']['1.1']['bound_by']), (['1.1'], 'operator'))
+        r = imported(p2, os.path.join(tmp, 'none.json'), '--route', 'package', '--no-kit', loose)
+        self.assertEqual(r['replies']['1.1']['bound_by'], 'operator')
+
+    def test_a_chat_exports_reply_is_taken_only_for_a_prompt_its_user_turns_hold(self):
+        # A E4 and B routes W1, for a chat export (R3.1's spec: "each taken reply's claim prompt must appear in the export's
+        # user turns"): its user turns show which of the kit's prompts the chat was asked. A reply to a claim it was not
+        # asked answered no prompt of this kit's, and is refused, as one that answered other prompts.
+        tmp = scratch(self)
+        pfile, P = made_up_prompts(tmp)
+        kit = os.path.join(tmp, 'kit')
+        quiet(kits.main, [pfile, kit, '--claims-per-part', '2'])
+        md = os.path.join(kit, 'markdown')
+        part = open(os.path.join(md, next(n for n in sorted(os.listdir(md)) if '-CLAIMS-1-of-' in n)), encoding='utf-8').read()
+        answers = ''.join(fence('{"kialo_claim_id": "1.%d", "instances": []}' % i) for i in (1, 2, 3))
+        for name, users in (('as sent', part), ('with CRLF line ends', part.replace('\n', '\r\n'))):
+            export = write_json(os.path.join(tmp, 'export.json'), [{'role': 'user', 'content': users}, {'role': 'assistant', 'content': answers}])
+            r = imported(pfile, os.path.join(tmp, 'r.json'), '--route', 'markdown', '--kit', kit, export)
+            self.assertEqual(sorted(r['replies']), ['1.1', '1.2'], name)
+            self.assertEqual([x['kialo_claim_id'] for x in r['answered_other_prompts']], ['1.3'], name)
+
+
+class AlignmentR31(unittest.TestCase):
+    """The alignment pins what it aligned (W3), and a merge of different English says why (W5) (the reviews of revision 3:
+    A E7, B routes E4 and E5; verifier V2's align_stale_on_continue.py)."""
+
+    def setUp(self):
+        self.align = importlib.import_module('align')
+        self.tmp = scratch(self)
+        self.d, self.ap = discussion(self.tmp, 9, lexicon=ATOMS)
+
+    def aligned(self, run, decisions, new):
+        """align.py's ALIGN.json for RUN, from a reply with DECISIONS and NEW."""
+        task = make_task(self.tmp, 'atoms-align', run, self.d, self.ap)
+        out = fresh(self.tmp, 'align') + '.json'
+        quiet(self.align.main, [answer(self.tmp, task, {'id': 'ds-9', 'decisions': decisions, 'new_atoms': new}), task, '--out', out])
+        return task, read_json(out)
+
+    def refused(self, run, decisions, new):
+        task = make_task(self.tmp, 'atoms-align', run, self.d, self.ap)
+        with self.assertRaises(SystemExit) as e:
+            quiet(self.align.main, [answer(self.tmp, task, {'id': 'ds-9', 'decisions': decisions, 'new_atoms': new}), task,
+                                    '--out', fresh(self.tmp, 'align') + '.json'])
+        return str(e.exception)
+
+    def test_the_alignment_records_the_proposals_it_aligned(self):
+        # A E7 (checks/alignment_resume.py: "previous_alignment_accepted": true) and B routes E4 (probe_routes.py,
+        # "convergence_alignment_reader_accepts_stale_map_for_resumed_run"): align.py checked the passes' digests but wrote
+        # neither them nor the proposals into ALIGN.json, so converge.py --align took an alignment made before a pass changed
+        # in place (A: scenario_flag given new English; B: "shade" given a second meaning, "canopy" added). ALIGN.json now holds
+        # every proposal it aligned (§1.1 of R3.1's spec), which converge.py recomputes from the passes and compares.
+        run = a_run(self.tmp, self.d, self.ap, {'first': {'9.2': {'shade': 'shade from trees'}}, 'second': {'9.2': {'tree_shade': 'shade from trees'}}})
+        task, A = self.aligned(run, [{'atoms': ['shade', 'tree_shade'], 'to': 'shade', 'why': 'same shade'}], {'shade': 'shade from trees'})
+        self.assertEqual(A['proposals'], [{'pass': 'first', 'claim': '9.2', 'atom': 'shade', 'english': 'shade from trees'},
+                                          {'pass': 'second', 'claim': '9.2', 'atom': 'tree_shade', 'english': 'shade from trees'}])
+        self.assertEqual(A['inputs'], {'first': sha_file(os.path.join(run, 'annotations', 'first.json')),
+                                       'second': sha_file(os.path.join(run, 'annotations', 'second.json')), 'task': sha_file(task)})
+        ann = os.path.join(run, 'annotations', 'second.json')
+        doc = read_json(ann)
+        doc['items'][1]['proposed_atoms'] = {'shade': 'a variety of color', 'canopy': 'shade from trees'}       # B's edit
+        write_json(ann, doc)
+        now = proposals_of(run, ['first', 'second'])
+        self.assertNotEqual(now, A['proposals'])
+        self.assertIn({'pass': 'second', 'claim': '9.2', 'atom': 'canopy', 'english': 'shade from trees'}, now)
+
+    def test_a_run_whose_passes_are_incomplete_is_refused(self):
+        # V2's align_stale_on_continue.py. wave1/API.md runs the passes with --no-review, aligns, then runs "the same annotate
+        # command again" for the review, which first asks again each claim that got no reply. added_record: the drafter's
+        # claim failed with no reply; continued, its record proposed another spelling of an aligned meaning, and reused an
+        # aligned spelling for another meaning ("a cover-up by officials" took "shade that trees give"). added_pass: a pass's
+        # file did not exist when the task was made (wag-llm writes one once it holds a record), and align.py itself took the
+        # alignment. The task is made only once the run is complete: each pass of run.json has its file, with a record of
+        # every claim of the run that a continued run would ask again.
+        passes = {'drafter': {'9.2': {'canopy_shade': 'shade that trees give'}}, 'second': {}, 'third': {}}
+        run = a_run(self.tmp, self.d, self.ap, passes)
+        ann = os.path.join(run, 'annotations', 'drafter.json')
+        full = read_json(ann)
+        write_json(ann, dict(full, items=[r for r in full['items'] if r['kialo_claim_id'] != '9.3']))     # added_record
+        with self.assertRaises(SystemExit) as e:
+            make_task(self.tmp, 'atoms-align', run, self.d, self.ap)
+        self.assertIn('drafter has no record of 1 claim of the run that a continued run asks again (9.3)', str(e.exception))
+        third = os.path.join(run, 'annotations', 'third.json')
+        held = read_json(third)
+        os.remove(third)                                                                                   # added_pass
+        with self.assertRaises(SystemExit) as e:
+            make_task(self.tmp, 'atoms-align', run, self.d, self.ap)
+        self.assertIn('third has no file yet', str(e.exception))
+        write_json(third, held)
+        # A run made with --answer-once does not ask again a claim its pass's model replied to (calls.jsonl, as wag-llm reads
+        # it): that pass is complete. A call that got no response is asked again.
+        rj = read_json(os.path.join(run, 'run.json'))
+        rj['settings']['answer_once'] = True
+        write_json(os.path.join(run, 'run.json'), rj)
+        calls = os.path.join(run, 'calls.jsonl')
+        with open(calls, 'w', encoding='utf-8') as f:
+            f.write(json.dumps({'role': 'annotator', 'name': 'drafter', 'item': '9.3', 'call': {'response': None, 'error': 'timeout'}}) + '\n')
+        with self.assertRaises(SystemExit) as e:
+            make_task(self.tmp, 'atoms-align', run, self.d, self.ap)
+        self.assertIn('(9.3)', str(e.exception))
+        with open(calls, 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'role': 'annotator', 'name': 'drafter', 'item': '9.3', 'call': {'response': {'text': 'not an annotation'}}}) + '\n')
+        T = read_json(make_task(self.tmp, 'atoms-align', run, self.d, self.ap))
+        self.assertEqual(sorted(T['inputs']['run']['annotations']), ['drafter', 'second', 'third'])
+
+    def test_a_run_whose_passes_propose_no_atom_needs_no_alignment(self):
+        # A E7.3 (V2: the empty branch): tasks.py said "there is nothing to align" and exited 1, with no documented success.
+        # An empty alignment is a success: tasks.py writes no task, says so, and converge.py runs without --align.
+        run = a_run(self.tmp, self.d, self.ap, {'drafter': {}, 'second': {}})
+        out = fresh(self.tmp, 'atoms-align') + '.json'
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(tasks.main(['atoms-align', run, self.d, self.ap, '--out', out]), 0)
+        self.assertFalse(os.path.exists(out))
+        self.assertIn('no task is written', buf.getvalue())
+
+    def test_a_merge_of_different_english_says_why(self):
+        # W5. A E7 (verify_calibration.py, "same_spelling_different_senses") and B routes E5 (probe_routes.py,
+        # "distinct_senses_sharing_one_spelling"): two passes proposed "bank", one for a financial institution, one for a river
+        # bank. Decisions are keyed by spelling, so the split was refused ("bank is in two decisions") and the merge, which
+        # gives one sense the other's English everywhere, was taken: equivocation, "a word or phrase, employed in two different
+        # senses in an argument" made to "appear to have the same meaning throughout" (Damer 1980, quoted in Walton 1996,
+        # printed p. 41). A decision that aligns proposals of different English is refused unless it says why they mean one
+        # thing ("same_meaning"); claim-scoped decisions come later (SYNTHESIS §3.2, W5).
+        for passes in ({'aa': {'9.2': {'bank': 'an economic institution'}}, 'bb': {'9.3': {'bank': 'the bank of a river'}}},       # A's
+                       {'one': {'9.2': {'bank': 'river bank'}}, 'two': {'9.3': {'bank': 'financial institution'}}}):               # B's
+            run = a_run(fresh(self.tmp, 'bank'), self.d, self.ap, passes)
+            split = [{'atoms': ['bank'], 'to': 'financial_institution', 'why': 'first sense'}, {'atoms': ['bank'], 'to': 'river_bank', 'why': 'second sense'}]
+            senses = {'financial_institution': 'an economic institution', 'river_bank': 'the bank of a river'}
+            self.assertIn('bank is in two decisions', self.refused(run, split, senses))
+            self.assertIn('same_meaning', self.refused(run, split[:1], {'financial_institution': senses['financial_institution']}))
+        # The true synonyms of AtomAlignment's fixture: refused without the reason, taken with it, which ALIGN.json keeps.
+        run = a_run(fresh(self.tmp, 'synonyms'), self.d, self.ap, AtomAlignment.PASSES)
+        D = AtomAlignment.DECISIONS
+        bare = [{k: v for k, v in D[0].items() if k != 'same_meaning'}] + D[1:]
+        self.assertIn('shade_from_trees, tree_shade', self.refused(run, bare, AtomAlignment.NEW))
+        task, A = self.aligned(run, D, AtomAlignment.NEW)
+        self.assertEqual([x.get('same_meaning') for x in A['decisions']], [D[0]['same_meaning'], None, D[2]['same_meaning']])
+        # Two decisions to one atom are one merge: each says why.
+        two = [{'atoms': ['shade_from_trees'], 'to': 'tree_shade', 'why': 'w'}, {'atoms': ['tree_shade'], 'to': 'tree_shade', 'why': 'w'}] + D[1:]
+        self.assertIn('same_meaning', self.refused(run, two, AtomAlignment.NEW))
+
+    def test_a_reply_made_under_another_system_prompt_is_refused(self):
+        # W4, align.py's join (B routes E1; V2: align.py compared no system digest): the adjudicator's replies file records
+        # the system prompt it answered, which must be the task's.
+        run = a_run(self.tmp, self.d, self.ap, AtomAlignment.PASSES)
+        task = make_task(self.tmp, 'atoms-align', run, self.d, self.ap)
+        rf = answer(self.tmp, task, {'id': 'ds-9', 'decisions': AtomAlignment.DECISIONS, 'new_atoms': AtomAlignment.NEW})
+        doc = read_json(rf)
+        doc['system_sha256'] = kits.sha('another system prompt')
+        with self.assertRaises(SystemExit) as e:
+            quiet(self.align.main, [write_json(rf, doc), task, '--out', os.path.join(self.tmp, 'align.json')])
+        self.assertIn('system prompt', str(e.exception))
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, 'align.json')))
+
+
+class ReviewerRelay(unittest.TestCase):
+    """A reviewer's relay serves only the reviewer's replies (W6; the reviews of revision 3: A E4; verifier V2's
+    own_misattributed.py)."""
+
+    def test_a_reviewers_relay_serves_only_the_reviewers_replies(self):
+        # V2's own_misattributed.py ("consistent_misuse"): the drafter's first-pass replies, named in the reviewer's relay
+        # profile (and in --own), were served as the reviewer's own reading; the run stored the drafter's reading as the
+        # reviewer's, and converge.py took the run as read first. Given --reviewer NAME, relay.py serves only from replies
+        # files whose annotator is NAME (its own reading and its review); without it, an annotator's relay, as before.
+        tmp = scratch(self)
+        pfile, P = made_up_prompts(tmp)
+        text = '{"kialo_claim_id": "1.2", "instances": [{"id": "1.2#1"}]}'
+        drafter = by_hand(os.path.join(tmp, 'claude.json'), P['system'], {'1.2': (P['items'][1]['prompt'], text)}, annotator='claude')
+        own = by_hand(os.path.join(tmp, 'reviewer-own.json'), P['system'], {'1.2': (P['items'][1]['prompt'], text)}, annotator='reviewer')
+        ask = ('user', P['items'][1]['prompt'])
+        served = relay_call(['--reviewer', 'reviewer', drafter], P['system'], ask)
+        self.assertEqual(served.returncode, 1, served.stdout)
+        self.assertIn("the replies of 'claude', not of the reviewer reviewer", served.stderr)
+        ok = relay_call(['--reviewer', 'reviewer', own], P['system'], ask)
+        self.assertEqual((ok.returncode, json.loads(ok.stdout)['text']), (0, text), ok.stderr)
+        self.assertEqual(relay_call([drafter], P['system'], ask).returncode, 0)
+
 
 if __name__ == '__main__':
     unittest.main()

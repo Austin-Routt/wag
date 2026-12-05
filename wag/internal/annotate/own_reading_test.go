@@ -384,6 +384,91 @@ func TestNoReviewWithoutTheOwnReading(t *testing.T) {
 	}
 }
 
+// An empty reading, or one Go's record checks refuse, is a failed reading:
+// the claim gets no review call, and its review says why (R3.1; the reviews
+// of revision 3: B E3 and its native control 1, "the parser inserted the ID
+// and the run issued the review call and recorded a completed decision" for
+// a reading of {"instances": []}; A E4; verifier V2). The reading is not
+// kept, nor taken from calls.jsonl when the run is opened again, and the
+// next review asks it again.
+func TestAnOwnReadingTheChecksRefuseIsAFailedReading(t *testing.T) {
+	for name, tc := range map[string]struct {
+		reply func(d *Dataset, id string) string
+		want  string
+	}{
+		"an empty reading (B's native control 1)": {reply: func(*Dataset, string) string { return `{"instances":[]}` }, want: "empty"},
+		"a reading the record checks refuse": {reply: func(d *Dataset, id string) string {
+			a := oracle(t, d, id)
+			a["instances"].([]any)[0].(map[string]any)["scheme"].(map[string]any)["fit"] = "perfect"
+			b, _ := json.Marshal(a)
+			return string(b)
+		}, want: "perfect"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r, rv, items := ownRun(t, filepath.Join(t.TempDir(), "run"))
+			changed := items[1]
+			rv.ownReply = func(id string) (string, error) { return tc.reply(r.Dataset, id), nil }
+			if err := r.Review(context.Background(), nil, true); err != nil {
+				t.Fatal(err)
+			}
+			if got := rv.requests(); !slices.Equal(got, []string{"own " + changed}) {
+				t.Fatalf("the reviewer was asked %v: its reading, and no review", got)
+			}
+			rvw := r.reviews[changed]
+			if r.own[changed] != nil || rvw == nil || !strings.Contains(rvw.Error, "own reading") || !strings.Contains(rvw.Error, tc.want) {
+				t.Fatalf("the reading %v; the claim's review: %+v", r.own[changed], rvw)
+			}
+			if again := reopen(t, r, rv); again.own[changed] != nil {
+				t.Fatalf("the refused reading was taken from calls.jsonl: %v", again.own[changed])
+			}
+			rv.ownReply = func(id string) (string, error) { return ownOf(t, r.Dataset, id), nil }
+			if err := r.Review(context.Background(), nil, true); err != nil {
+				t.Fatal(err)
+			}
+			if got := rv.requests()[1:]; !slices.Equal(got, []string{"own " + changed, "review " + changed}) {
+				t.Fatalf("the redone review asked %v", got)
+			}
+			if rvw := r.reviews[changed]; rvw == nil || rvw.Error != "" {
+				t.Fatalf("the redone review: %+v", rvw)
+			}
+		})
+	}
+}
+
+// A reading whose file is lost is taken from calls.jsonl when the run is
+// opened again, whether or not every review is done (R3.1; the reviews of
+// revision 3, B's native control 2: once every review was done, the log
+// was not read, "own recovered=false pending=[]", and KNOWN-ISSUES 16's "kept
+// and recovered" did not hold; verifier V2). The next start writes it, asking
+// nothing.
+func TestALostOwnReadingIsRecoveredAfterEveryReview(t *testing.T) {
+	r, rv, items := ownRun(t, filepath.Join(t.TempDir(), "run"))
+	if err := r.Review(context.Background(), nil, false); err != nil {
+		t.Fatal(err)
+	}
+	asked := len(rv.requests())
+	if err := os.Remove(r.ownPath(r.Settings.Reviewer.Name)); err != nil {
+		t.Fatal(err)
+	}
+	again := reopen(t, r, rv)
+	var taken []string
+	for _, id := range items {
+		if again.own[id] == nil || again.reviews[id] == nil || again.reviews[id].Error != "" {
+			t.Fatalf("%s: reading %v, review %+v", id, again.own[id], again.reviews[id])
+		}
+		taken = append(taken, id+" (taken from calls.jsonl)")
+	}
+	if st := again.Status(); !slices.Contains(st.Unsaved, "own readings of judge: "+strings.Join(taken, ", ")) {
+		t.Fatalf("reopened: %q", st.Unsaved)
+	}
+	if err := again.Review(context.Background(), nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, m := ownFile(t, again); len(m) != len(items) || len(rv.requests()) != asked {
+		t.Fatalf("own readings of %d claims written, %d requests after %d", len(m), len(rv.requests()), asked)
+	}
+}
+
 // A run whose reviewer does not read first (one made before revision 3, or
 // a diagnostic one) reviews as it did: no own reading, and the review prompt
 // as before.
