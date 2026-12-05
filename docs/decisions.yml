@@ -3962,7 +3962,13 @@ decisions:
     the candidate "evaluation from consequences (D139)", putting in the case
     the test for an aim (whether the effect influenced the decision, Lagnado
     and Gerstenberg 2017), and adding Macagno and Walton (2018) to the
-    workspace.
+    workspace. The owner's paper of 5 December, Macagno and Walton (2018),
+    Revue internationale de philosophie 286, supports 2c further: the
+    argument from consequences concludes an action's evaluation ("Therefore
+    Q is good (bad)", p. 401), the wanted effect is weighed against the
+    side-effects (p. 401), and further consequences change an action's
+    quality but not its classification (p. 402), the line 2c draws between
+    a value and a label (LITERATURE-2026-12-05.md, Part 3).
   category: annotation
   blocks: [annotation]
   decider: owner
@@ -4024,8 +4030,24 @@ decisions:
   blocks: [annotation, game]
   decider: owner
   priority: 2
-  status: open
+  status: decided
   docs: ["docs/proposals/D139.yml (Not decided here)", "wag-workspace verify/catalogue-D139-2026-12-04/REVIEW-v2.md (E1) and REVIEW-v2b.md (E4, W4)", "wag-workspace verify/milestone-2026-12-03/DECISIONS.md §4 (a held-out Kialo discussion after EthiX)", "wag-workspace verify/catalogue-D139-2026-12-04/LITERATURE-2026-12-05.md (Part 2)", "wag-workspace verify/owner-2026-12-05/OWNER.md"]
+  decided:
+    date: "2026-12-05"
+    by: owner ("Go with (d) for D140 and write the protocol", 2026-12-05; the workspace's verify/owner-2026-12-05/OWNER.md)
+    decision: >-
+      (d). The case record names its thesis's kind and formula: policy, a
+      verdict on an action before or after the fact whatever the word (OC1's
+      first case; the argument from consequences concludes "Therefore Q is
+      good (bad)", Macagno and Walton 2018, Revue internationale de
+      philosophie 286, p. 401), should_be_performed(A); value, an evaluation
+      of a thing, an event or a state that is not an action; fact, a
+      proposition. R14 asks for the formula of the kind; D138 meets an
+      evaluation with its declared contrary and a fact with its negation.
+      Such discussions enter the gold now; the replay marks those of value
+      and fact not played until the persuasion protocol (D087) gives them a
+      profile. The held-out discussions are drawn stratified by kind.
+    recorded: "docs/kialo-protocol.md, K2, K3 and K18: change 3 applies it before the pilot's first wave."
 
 - id: D141
   title: How new Kialo discussions are taken in, designated and annotated
@@ -4076,7 +4098,33 @@ decisions:
       reviewed independently and registered before wave 1 (67251, 31115,
       14258). At intake, participants are given aliases, the key held
       privately in the workspace (D079).
-    recorded: "The designation, in the workspace's verify/kialo-intake-2026-12-04; the protocol is to be written."
+    recorded: "The designation, in the workspace's verify/kialo-intake-2026-12-04; the protocol, docs/kialo-protocol.md (version 1, 2026-12-05), under independent review before it is registered."
+
+- id: D142
+  title: A claim that needs an atom the lexicon lacks (the new-atom rule)
+  question: >-
+    Runs on the gold's claims have used atoms the lexicon lacks (13292.14's
+    analogy used two), and the rule for them has waited for a gated change
+    since the milestone's M5. A new Kialo discussion starts with a lexicon
+    from its thesis and first level only (the plan's lexicon not drawn from
+    the gold), so every pass on it will need new atoms, and independent
+    passes can be compared only on shared ones: exact target formulas
+    agreed 0.37 for one provider in the second vote (the workspace's
+    verify/kialo-intake-2026-12-04/VOTE-CALIBRATION.md). How does a record
+    propose an atom, and how is it admitted? The developer recommends: the
+    drafter's pass proposes each atom the lexicon lacks, with an English
+    gloss, in its record; the adjudicator merges them into the discussion's
+    lexicon; the lexicon is frozen before the blind passes, and a later atom
+    needs a recorded change and reruns the passes it touches
+    (docs/kialo-protocol.md, K12); validate.py and the Go check accept a
+    proposed atom only in a record of a discussion whose lexicon is not yet
+    frozen. It goes with change 3 (K18).
+  category: annotation
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: open
+  docs: ["docs/kialo-protocol.md (K12, K18)", "wag-workspace verify/milestone-2026-12-03/DECISIONS.md (M5)", "wag-workspace verify/kialo-intake-2026-12-04/VOTE-CALIBRATION.md"]
 
 - id: D052
   title: CI on the public repository
