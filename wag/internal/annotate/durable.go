@@ -479,6 +479,11 @@ func appendLines(path string, lines [][]byte) error {
 	return nil
 }
 
+// AppendLines appends lines to a log as a run appends to its calls.jsonl
+// (appendLines): all of them or none, synced. wag-llm ask logs its calls
+// with it.
+func AppendLines(path string, lines [][]byte) error { return appendLines(path, lines) }
+
 // writeFile writes through a temporary file, so a reader never sees half a
 // file; when it returns nil the file's bytes and the folder's entry for the
 // rename are synced (fsutil.WriteFile). A temporary file it made is removed

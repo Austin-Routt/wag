@@ -65,6 +65,42 @@ A reviewer's reply is checked before it counts: the claim it names, if it names 
 
 When a file of a run cannot be written (a full disk, a folder that cannot be written to), the run asks the models nothing new: the annotators and the reviewer finish the call under way, and its retries stop. A call already with a provider finishes and is logged; one waiting for its turn or for a retry stops. `wag-llm annotate` and the dashboard say which record failed and what the files lack, and so does `report.json`. What was received is kept in memory, counted as not saved rather than done; the dashboard's *Write them now*, or the next start, writes it before anything is asked, and a start does not begin until it can. The command line tries once more before it ends: what it still cannot write is lost then, except a reply that reached `calls.jsonl`, which a continued run takes from there instead of asking again, exactly as it came (a reply the run refused is not taken). A verdict that cannot be written is not kept: give it again. A verdict that is written but whose folder cannot be synced is kept, as the file keeps it, and the dashboard says it may not survive a power loss yet; the folder is synced again with the next verdict, or with *Sync it now*. Lines of `calls.jsonl` are written whole: a write that fails part way is cut off, and half a line left by a crash is ended before the next is written, so that it costs only itself. A record counts as written once its bytes are synced to the disk, and its folder too (the folder's entry for a new or replaced file, which a power loss could otherwise undo; Windows journals these itself). The other files are replaced whole, through a temporary file. A run made from a Windows checkout, whose pinned inputs have CRLF line endings, continues on the same files with LF ones.
 
+### Tasks of one prompt: `wag-llm ask`
+
+`wag-llm ask` is for tasks of one prompt per item, such as a discussion's lexicon pass ([`kialo-protocol.md`](kialo-protocol.md), K12), sent through the API route (K28). Each item is one call: the task's system prompt, and one user message, the item's prompt. A reply is not sent back to be fixed. The replies are saved as they came, not parsed, in the format of the package and Markdown routes' replies. So the same tools read the replies of every route ([`kialo-routes/README.md`](kialo-routes/README.md)).
+
+```sh
+wag-llm ask --models profiles.json --profiles claude,gpt --prompts lexicon.json --out runs/lexicon
+```
+
+**The input** is a task file, format `wag-task-prompts/1`:
+
+```json
+{"format": "wag-task-prompts/1", "task": "lexicon", "dataset": "…",
+ "system": "…", "system_sha256": "…", "reply_key": "…",
+ "items": [{"id": "…", "prompt": "…"}]}
+```
+
+- `system_sha256` is the sha256 of `system`. A file of another format, or whose system prompt does not have that sha256, is refused.
+- `task` names the pass. Each item needs an id of its own and a prompt.
+- `ask` does not use `reply_key`: it keeps each reply under its item's id.
+
+**The output**, in the folder `--out`:
+- `replies/PROFILE.json`, one file per profile, in the format `import_replies.py` writes (`wag-route-replies/2`):
+  - `route` is `api`, `pass` is the task's name, and `annotator` is the profile's name, model and provider;
+  - each reply keeps its text as it came, the text's sha256, the model the response reports, and the sha256 of its item's prompt (lowercase hex of the UTF-8 bytes), with `origin` `api` and `status` `imported`;
+  - `missing` lists the items with no reply. The importer's other lists stay empty.
+
+  The file is rewritten whole after each reply, through a temporary file.
+- `calls.jsonl`: every attempt, retries included, one JSON line each (`wag-task-call/1`): the task, the profile, the item's id, and the attempt, with the whole request, the answer or the error, usage and latency.
+- `budget.jsonl`: one line per invocation, with what it used. `ask` takes no limit (D046's default).
+
+**Running it.**
+- Each profile is asked in turn, and prints one line: how many items were answered, failed and skipped. `--profiles` chooses among the profiles given (default: all). `--limit N` asks only the first N items.
+- Keys come from environment variables, as for every profile. A profile with its own `system` is refused: `ask` sends the task's system prompt.
+- A call that fails after the client's retries leaves its item missing, and the next item is asked. An error that will not pass (a refused key or model, a quota used up, a blocked or empty answer) stops that profile, with one line saying why.
+- Run it again on the same folder to continue: items answered in a profile's replies file are not asked again. A replies file that answered other prompts is refused (another task, dataset, system prompt or model, or an item's prompt changed since): use another folder.
+
 ## The command line: quick start with Gemini
 
 1. **Make a key.** Create an API key in Google AI Studio.
@@ -126,7 +162,8 @@ Free-tier limits are low and change; AI Studio shows your project's. They are co
 can limit it. **No limit is the default** (the owner, 2026-11-23): a local
 model, a prepaid plan or a free tier may need none. `--unlimited` says so
 explicitly; it cannot be combined with a limit. The limits cover every client
-of the invocation together, both annotators of a run, say.
+of the invocation together, both annotators of a run, say. `wag-llm ask` takes
+no limit; it counts and records what it uses in the same way.
 
 - `--max-calls N` stops the invocation before its N+1th **client attempt**.
   WAG's retries are attempts. The cap covers calls through WAG's client; it
