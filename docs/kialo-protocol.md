@@ -466,8 +466,11 @@ revision of the annotation package"; the workspace's `verify/owner-2026-12-05/OW
   5. **Change 3** (K18).
   6. **For wave 1's discussions:** each case record checked by a model (K11), each lexicon built, checked, adjudicated
      and frozen (K12).
-- **Wave 1:** 67251 whole, and target-complete samples of 31115 and 14258, 40 scored claims each, with their context
-  items (K14). Each discussion's assignments are in its `sample.json`.
+- **Wave 1:** 200 items. Each discussion's assignments are in its `sample.json`.
+  - 67251 whole: 63 claims and the thesis (64 items).
+  - Target-complete samples (K14), seed 20261205, every stratum with a slot:
+    - 31115: 40 scored claims and 18 context items, with the thesis (59);
+    - 14258: 40 scored claims and 36 context items, with the thesis (77).
 - **Wave 2:** samples of 24252, 1715, 58092 and 50879, with the value discussion of K36.
 - **The held-out harvest:** 20 discussions, by K1 and K3, sealed on arrival (K4). The test is registered (K31) after
   the last development wave.
@@ -476,8 +479,8 @@ revision of the annotation package"; the workspace's `verify/owner-2026-12-05/OW
 - The owner sets each run's limits (D046).
 - **What drives the cost.** Each call carries the system prompt (the guidelines and the catalogue: about 272,000
   characters). Anthropic's prompt cache, and the other providers' own, cut its cost after the first call (`docs/llm.md`).
-- **The scale.** At the production annotator's rate in D121 (about $13 for two runs on 50 claims), one pass over a
-  wave of about 150 claims costs about $20. Four passes and a review cost roughly $100 to $120 a wave, with the
+- **The scale.** At the production annotator's rate in D121 (about $13 for two runs on 50 claims), one pass over
+  wave 1's 200 items costs about $26. Four passes and a review cost roughly $120 to $150 for wave 1, with the
   calibration kit's rerun on top.
 - **What each wave reports:** dollars, tokens and the cost per converged field (K30).
 - The package and Markdown routes cost the owner's time instead of money.
