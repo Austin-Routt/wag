@@ -17,22 +17,26 @@ import (
 // annotate has one or more models annotate a dataset's claims (the
 // built-in Kialo batch, or a folder with items.json), each claim in its own
 // call, the models in parallel; then, with --reviewer, a model reviews
-// where they disagree. Everything goes in the run's folder (--out; its
-// README.txt says what each file is). Run it again on the same folder to
-// continue: annotated claims are skipped. The dashboard (wag-server,
-// Annotate) makes the same folders.
+// the claims routed to review: where their records differ, or Go's checks
+// find something (annotate.Run.Review). The reviewer first writes its own
+// reading of each claim it will review, which its review then shows (change
+// 3), unless the run is made with --no-own, a diagnostic run. Everything goes
+// in the run's folder (--out; its README.txt says what each file is). Run it
+// again on the same folder to continue: annotated claims are skipped. The
+// dashboard (wag-server, Annotate) makes the same folders.
 func annotateCmd(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("annotate", flag.ExitOnError)
 	specs, file := profilesFlags(fs)
 	annotators := fs.String("annotators", "", "the profiles that annotate, comma-separated (default: every profile given, but the reviewer)")
-	reviewer := fs.String("reviewer", "", "a profile that reviews the annotations where the annotators disagree")
+	reviewer := fs.String("reviewer", "", "a profile that reviews the claims routed to review (the annotators' records differ, or Go's checks find something), after writing its own reading of each")
 	dataset := fs.String("dataset", "kialo-13292-batch2", "a built-in dataset's ID, or a folder with items.json (and optionally guidelines.md, gold.json, lexicon.json, case.json)")
 	out := fs.String("out", "", "the run's folder (created; an existing run there continues)")
 	limit := fs.Int("limit", 0, "annotate only the first N claims (0: all)")
 	independent := fs.Bool("independent-first-pass", false, "withhold this annotator's earlier answers; preserve source context")
 	answerOnce := fs.Bool("answer-once", false, "a claim the model has replied to is not asked again when the run is continued (each claim answered once)")
-	all := fs.Bool("review-all", false, "with --reviewer: review every claim two annotators annotated, not only those where they disagree")
-	noReview := fs.Bool("no-review", false, "do not review in this invocation: a run whose reviewer answers by the package or Markdown route (relay.py) is reviewed when it is continued, after `wag-llm prompts --review` and the reviewer's replies")
+	all := fs.Bool("review-all", false, "with --reviewer: review every claim two annotators annotated, not only those routed to review")
+	noReview := fs.Bool("no-review", false, "do not review in this invocation: a run whose reviewer answers by the package or Markdown route (relay.py) is reviewed when it is continued, after `wag-llm prompts --review --own` and the reviewer's replies")
+	noOwn := fs.Bool("no-own", false, "with --reviewer, for a new run: the reviewer does not write its own reading of each claim before it sees the passes, and reviews from the passes alone (a diagnostic run, not the protocol's reviewer)")
 	limits := addBudgetFlags(fs)
 	_ = fs.Parse(args)
 	if *out == "" {
@@ -109,6 +113,9 @@ func annotateCmd(ctx context.Context, args []string) error {
 			if f.Name == "answer-once" && *answerOnce != run.Settings.AnswerOnce {
 				modeChanged = true
 			}
+			if f.Name == "no-own" && run.Settings.Reviewer != nil && *noOwn == run.Settings.OwnReading {
+				modeChanged = true // the reviewer reads first, or does not, for the run's life
+			}
 		})
 		if modeChanged {
 			return fmt.Errorf("annotation mode differs from the saved run; create a new run")
@@ -135,7 +142,7 @@ func annotateCmd(ctx context.Context, args []string) error {
 			items = items[:*limit]
 		}
 		if run, err = annotate.New(*out, d, annotate.Settings{Annotators: ann, Reviewer: rev, Items: items, IndependentFirstPass: *independent,
-			AnswerOnce: *answerOnce}, nil); err != nil {
+			AnswerOnce: *answerOnce, OwnReading: rev != nil && !*noOwn}, nil); err != nil {
 			return err
 		}
 	}
@@ -172,13 +179,35 @@ func annotateCmd(ctx context.Context, args []string) error {
 			fmt.Fprintf(os.Stderr, "%s: %s\n", p.Name, p.LastError)
 		}
 	}
-	if run.Settings.Reviewer != nil && *noReview {
-		fmt.Printf("Not reviewing in this invocation (--no-review): export the review prompts with `wag-llm prompts --review %s`.\n", run.Dir)
+	if rp := run.Settings.Reviewer; rp != nil && *noReview {
+		if run.Settings.OwnReading {
+			fmt.Printf("Not reviewing in this invocation (--no-review): %s first writes its own reading of each claim it reviews. Give it the first-pass prompts "+
+				"(`wag-llm prompts`), import its replies, then export the review prompts with `wag-llm prompts --review %s --own OWN_REPLIES.json`.\n", rp.Name, run.Dir)
+		} else {
+			fmt.Printf("Not reviewing in this invocation (--no-review): export the review prompts with `wag-llm prompts --review %s --no-own`.\n", run.Dir)
+		}
 	}
-	if run.Settings.Reviewer != nil && !*noReview {
-		fmt.Printf("Reviewing with %s.\n", run.Settings.Reviewer.Name)
+	if rp := run.Settings.Reviewer; rp != nil && !*noReview {
+		if run.Settings.OwnReading {
+			fmt.Printf("Reviewing with %s: first its own reading of each claim it reviews (review/own-%s.json), then the review.\n", rp.Name, annotate.FileName(rp.Name))
+		} else {
+			fmt.Printf("Reviewing with %s, from the passes alone: a run made before revision 3, or with --no-own (diagnostic).\n", rp.Name)
+		}
 		if err := run.Review(ctx, nil, !*all); err != nil {
-			return unsavedNote(run, err)
+			// A reviewer that stopped before the end (a quota or the budget
+			// used up, a refused key, replies that keep failing) says why, as
+			// an annotator that stopped does, and the command goes on to its
+			// report: what it reviewed is kept, and the rest is reviewed when
+			// the run is continued. Since revision 3 the reviewer also gets
+			// the claims whose records Go's checks find something in, so it
+			// meets a malformed record where it met none before. Anything else
+			// stops the command: an interruption, a record or a report that
+			// could not be written.
+			stopped, ok := err.(*annotate.ReviewerStopped)
+			if !ok || ctx.Err() != nil || run.Status().WriteError != "" {
+				return unsavedNote(run, err)
+			}
+			fmt.Fprintf(os.Stderr, "%s: %v\n", rp.Name, stopped)
 		}
 	}
 	rep, err := run.Report()

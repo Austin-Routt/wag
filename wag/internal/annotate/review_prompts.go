@@ -1,5 +1,11 @@
 package annotate
 
+import (
+	"errors"
+	"fmt"
+	"strings"
+)
+
 // ReviewPrompt is one claim's review as the run would ask for it: the prompt,
 // and whose annotation each letter labels.
 type ReviewPrompt struct {
@@ -10,31 +16,102 @@ type ReviewPrompt struct {
 
 // ReviewPrompts returns the reviewer's system prompt and, for each claim the
 // run would review now, the prompt it would send. The claims are Review's
-// own: annotated by enough annotators, not yet reviewed (or reviewed with an
-// error), and, with onlyDisagreements and more than one annotator, those
-// whose annotations differ. The letters rotate as Review's do. The package and
-// Markdown routes carry these texts, so that a review made in a chat or by an
-// agent answers exactly what the API's reviewer is asked
-// (docs/kialo-protocol.md, K28).
+// own (reviewTodo): annotated by enough annotators, not yet reviewed (or
+// reviewed with an error), and, with onlyDisagreements and more than one
+// annotator, those routed to review (routed). The letters rotate as Review's
+// do. The package and Markdown routes carry these texts, so that a review
+// made in a chat or by an agent answers exactly what the API's reviewer is
+// asked (docs/kialo-protocol.md, K28). In a run whose reviewer reads first
+// (Settings.OwnReading), a prompt shows the reviewer's own reading of its
+// claim, and a claim the run holds no reading of is left out: its prompt is
+// not known until the reading is (ReviewPromptsWith).
 func (r *Run) ReviewPrompts(onlyDisagreements bool) (string, []ReviewPrompt) {
+	system, out, _ := r.reviewPrompts(onlyDisagreements, nil)
+	return system, out
+}
+
+// OwnRequest is what the run's reviewer is sent for its own reading of the
+// claim id (Settings.OwnReading): the annotator's system prompt and the
+// claim's first-pass prompt, which `wag-llm prompts` exports, so that its
+// reply on the package and Markdown routes is served by relay.py.
+func (r *Run) OwnRequest(id string) (system, prompt string) {
+	it := r.Dataset.Item(id)
+	if it == nil {
+		return "", ""
+	}
+	return r.ownRequest(it)
+}
+
+// ReviewPromptsWith is ReviewPrompts for the package and Markdown routes, in
+// a run whose reviewer reads first: the reviewer's own reading of a claim is
+// the one the run holds, or else the one read, as the run reads it, from
+// reply, the text own gives for the claim's own-reading request (OwnRequest):
+// the reply relay.py serves the run when it is continued. The error names
+// every claim whose reading cannot be had, and why: no own (nil), no reply,
+// or a reply that is not an annotation of the claim. A run whose reviewer
+// does not read first needs none, and own is not consulted.
+func (r *Run) ReviewPromptsWith(onlyDisagreements bool, own func(id, system, prompt string) (reply string, err error)) (string, []ReviewPrompt, error) {
+	system, out, why := r.reviewPrompts(onlyDisagreements, own)
+	if len(why) > 0 {
+		claims := "claims"
+		if len(why) == 1 {
+			claims = "claim"
+		}
+		return system, out, fmt.Errorf("the reviewer's own reading cannot be had for %d %s it would review: %s", len(why), claims, strings.Join(why, "; "))
+	}
+	return system, out, nil
+}
+
+// reviewPrompts is the prompts of ReviewPrompts, each with its own reading
+// (from the run, or from own), and why the claims without one have none.
+func (r *Run) reviewPrompts(onlyDisagreements bool, own func(id, system, prompt string) (string, error)) (string, []ReviewPrompt, []string) {
+	r.mu.Lock()
+	todo := r.reviewTodo(r.Settings.Items, onlyDisagreements)
+	held := map[string]Annotation{}
+	for _, id := range todo {
+		if a := r.own[id]; a != nil && r.Settings.OwnReading {
+			held[id] = a
+		}
+	}
+	r.mu.Unlock()
+	// The readings the run does not hold, from their replies (outside the
+	// lock: own may read files).
+	var why []string
+	for _, id := range todo {
+		if !r.Settings.OwnReading || held[id] != nil {
+			continue
+		}
+		if own == nil {
+			why = append(why, id+": the run holds no reading of it")
+			continue
+		}
+		system, prompt := r.OwnRequest(id)
+		reply, err := own(id, system, prompt)
+		if err == nil {
+			var a Annotation
+			if a, err = parseAnnotation(reply, id); err == nil {
+				held[id] = a
+				continue
+			}
+			err = errors.New("its reply cannot be used: " + err.Error())
+		}
+		why = append(why, id+": "+err.Error())
+	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	var out []ReviewPrompt
-	for _, id := range r.Settings.Items {
-		names, anns := r.annotationsOf(id)
-		if len(names) < r.toReview() || r.reviews[id] != nil && r.reviews[id].Error == "" {
+	for _, id := range todo {
+		if r.Settings.OwnReading && held[id] == nil {
 			continue
 		}
-		if onlyDisagreements && len(r.Settings.Annotators) > 1 && len(r.disagrees(names, anns)) == 0 {
-			continue
-		}
+		names, _ := r.annotationsOf(id)
 		byName := map[string]Annotation{}
 		letters := map[string]string{}
 		for i, n := range names {
 			byName[n] = r.anns[n][id]
 			letters[string(Letters[i])] = n
 		}
-		out = append(out, ReviewPrompt{ID: id, Prompt: r.Dataset.ReviewerPrompt(r.Dataset.Item(id), names, byName), Letters: letters})
+		out = append(out, ReviewPrompt{ID: id, Prompt: r.Dataset.ReviewerPrompt(r.Dataset.Item(id), names, byName, held[id]), Letters: letters})
 	}
-	return r.Dataset.ReviewerSystem(), out
+	return r.Dataset.ReviewerSystem(), out, why
 }
