@@ -115,6 +115,9 @@ jobs:
         run: python3 -I docs/kialo-batch2/test_to_wag_inputs.py
       - name: The replay plays each claim after its target, whatever the items' order, and a move whose target is absent is a cascade
         run: python3 -I docs/kialo-batch2/test_to_wag_order.py
+      - name: The replay through WAG's own handler, with no port, is the committed report, whatever the items' order
+        # Builds docs/kialo-batch2/replay_handler.go into a temporary folder with a build overlay; about a minute.
+        run: python3 -I docs/kialo-batch2/test_to_wag_handler.py
       - name: Fetch the upstream walton.yml the cleaning was written for
         run: |
           curl -fsSL -o "$RUNNER_TEMP/walton.yml" \
