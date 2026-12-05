@@ -149,7 +149,9 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
    decides each field or writes the adjudicated record. In wave 0 it reviews every claim (`--review-all`).
    - **By the API:** `wag-llm annotate … --reviewer R` does both steps.
    - **By a package or a chat:**
-     1. Create the run with the reviewer as a relay profile, and `--no-review`.
+     1. Create the run with `--no-review`, and the reviewer as a relay profile that already names every file it will
+        serve: `relay.py --reviewer R OWN.json REVIEW.json`. They need not exist yet: the relay reads them when it is
+        asked, at step 5. The run refuses a profile changed after it was made, a relay's files included.
      2. Have the reviewer answer the first-pass kit of the claims it will review, and import its replies under its
         name: `import_replies.py … --name R` (its own reading, OWN.json).
      3. Export the review prompts: `wag-llm prompts --review RUN --own OWN.json --out review-prompts.json`. These
@@ -164,9 +166,9 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
           ID,ID`), have R answer them, import both kits' replies in one import (`import_replies.py prompts.json
           OWN.json --name R … KIT/package/replies KIT2/package/replies`: each reply is bound to its own kit and
           records it), and export again. Only the reviewer's own reading is asked again: a pass answers once.
-     4. Build the kits, have the reviewer answer, and import the replies (REVIEW.json).
-     5. Continue the run without `--no-review`, with the reviewer's profile serving both files:
-        `relay.py --reviewer R OWN.json REVIEW.json`.
+     4. Build the kits, have the reviewer answer, and import the replies (REVIEW.json). A review split into several
+        kits is read in one import, each reply bound to its own kit.
+     5. Continue the run without `--no-review`, with the same profiles: the reviewer's relay now serves both files.
    - **The own reading is checked as the reviewer wrote it,** alone, with no annotation of another claim: an empty
      reading, or one Go's record checks refuse, is a failed reading. Its claim gets a failed review and is not
      reviewed (K27), and the next review asks for its reading again. A reading lost from `review/own-R.json` is

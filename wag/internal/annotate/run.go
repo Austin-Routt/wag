@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"runtime"
 	"runtime/debug"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -914,10 +915,30 @@ func (r *Run) CheckProfile(p llm.Profile) error {
 			return fmt.Errorf("profile %s has no saved schema contents: create a new run", p.Name)
 		}
 		if s.Name == p.Name && callerOf(s) != callerOf(q) {
-			return fmt.Errorf("profile %s is not the one this run was made with (provider, model, endpoint, prompt, schema or parameters differ): create a new run", p.Name)
+			return fmt.Errorf("profile %s is not the one this run was made with (provider, model, endpoint, prompt, schema or parameters differ)%s: create a new run", p.Name, relayHint(s, q))
 		}
 	}
 	return nil
+}
+
+// relayHint says, when a "command" profile (relay.py) changed only its
+// command, that a relay profile names every replies file it will serve when
+// the run is made: they need not exist until it is asked. The guides had the
+// reviewer's relay profile made, or given its review file, only when the run
+// was continued for the review, which the run refuses (the run-through of
+// revision 3.1 by subagents, F18).
+func relayHint(made, now llm.Profile) string {
+	if made.Provider != "command" || now.Provider != "command" || slices.Equal(made.Command, now.Command) {
+		return ""
+	}
+	m, n := made, now
+	m.Command, n.Command = nil, nil
+	if callerOf(m) != callerOf(n) {
+		return ""
+	}
+	return "; only its command differs. A relay profile (relay.py) names, when the run is made, every replies file it " +
+		"will serve, which need not exist until it is asked: the reviewer's names its own reading and its review " +
+		"(docs/kialo-routes/README.md, step 3)"
 }
 
 func callerOf(p llm.Profile) string {
