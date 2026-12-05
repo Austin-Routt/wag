@@ -1,7 +1,8 @@
 # The Kialo protocol: taking in, sampling, annotating and converging many discussions
 
-**Status.** Version 3, 5 December 2026: a draft for the external reviewers, to iterate until the reviews converge
-(the owner, 5 December: "we will iterate until converged"; "Go ahead and build revision 3."). It is registered
+**Status.** Version 3.1, 5 December 2026: a draft for the external reviewers, to iterate until the reviews converge
+(the owner, 5 December: "we will iterate until converged"; "Go ahead and build revision 3."; "Based on your analysis,
+please close all remaining gaps."). From version 3.1 a round ends as D149 says. It is registered
 (process.md §5) before wave 1.
 - **Asked for by D141 (2)**, decided by the owner on 5 December 2026: "Go with your recommendations for D141."
 - **What it builds on:**
@@ -813,3 +814,28 @@ and D E4 (4 of 50 targets broke on the real run).
 | 20. The bounds' wording and arithmetic (A W22; B E11; C W3; D) | K26, K29 |
 | Multiple-choice discussions (the owner's data of 5 December) | K2, D146 |
 | The value discussion (version 1's review, W9) | K3, K36 |
+
+**The two reviews of revision 3** (`verify/r3-reviews-2026-12-05/`, checked by four verifiers, one per theme across
+both reviews; the synthesis's §3 numbers the rows):
+
+| Row, with the reviews' findings | Answered by |
+|---|---|
+| G1. §6 item 3 against §4 and project reference v1 on a bare assertion (verifier V3) | D147; the guidelines' §6 item 3 (track A, checked twice) |
+| G2. Rules of 13292 alone in every prompt (B change-3 W1; track A's check) | The guidelines' §3, §4 and §5 item 9 (tracks A and A2) |
+| W1. An unresolved target in a pass's own words kept, not queued (A E3; B E2; revision 2's class 8) | K44 |
+| W2. A record missing a required key scored as covered and right (A E12) | K26 |
+| W3. A stale alignment used silently (A E7; B routes E4) | K12; K34's order |
+| W4. The lexicon chain's joins (A E5; B routes E1, E3) | K12, K42 |
+| W5. Two meanings under one spelling (A E7; B routes E5) | K12 |
+| W6. The reviewer's own reading unchecked (A E4; B E3, native) | K25 |
+| W7. D138 unchecked for ordinary attacks (A E11; B change-3 E1) | K25's formal checks; D147 |
+| W8. The scheme key unfit to route (A's key study; B E9) | K26, D148 |
+| W9. A diagnostic run that releases (A E2; B E3) | K19, K41 |
+| R1. A release not closed under its targets (A E1; B E1) | K41, K43 |
+| R2. A move with no target counted "as intended" (verifier V4) | K43 |
+| R3. The replay's dependence on item order (A E8; revision 2's C E10) | K43 |
+| The seed rule against value and fact theses (A E6); the freezer's robustness (A E5; B routes E2) | K12 |
+| Intake and wave publication (A E9; B E7, E8) | K5, K7, K8, K14 |
+| K22's reasons unenforced (A E10; revision 2's C E13) | K22: `reasons_complete` |
+| The protocol's own text (B E10; A W3; B's outcomes E1–E3, W1, W2) | K3, K13, K26, K31, K33, K35 |
+| The end of the review rounds | K34 step 4; D149 |
