@@ -24,9 +24,9 @@
   "not_played": 2
  },
  "data_sha256": "a0352a9944190d8b",
- "annotation_sha256": "86b7533f1a23d06678d784c42683fdabaeabf4e1772fc620f282c9caf3cd9a5a",
+ "annotation_sha256": "5e96963e23647cf8c79b6abfa768e85ad412c517000f85e24bfe406bd6068b8d",
  "items_sha256": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
- "case_sha256": "bfbc34fdf352e75366ed3650f9169fec3b726edd0e061f2e31c4ffb205e552e0",
+ "case_sha256": "89c477cb96cba28f4df3291ccd368a4e02181b403dec565b91a988dbb87094d9",
  "annotation_preservation": {
   "scope": "primary played arguments only; identity is not source truth",
   "receipts": 35,
