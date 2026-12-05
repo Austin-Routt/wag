@@ -113,6 +113,7 @@ Two more, 63205 and 63748, are multiple-choice, with 10 and 3 answers; they are 
   provenance.
 - **Recorded for each:** the zip's sha256, the capture's id, the harvester's audit status, and the converter's
   version.
+- **A discussion's id is digits:** it names its folder (the review of revision 2, A W15).
 
 **K6. Scope.**
 - **What counts:** the claims reachable from the thesis through active relations, which is the harvester's "current
@@ -127,7 +128,8 @@ Two more, 63205 and 63748, are multiple-choice, with 10 and 3 answers; they are 
   - **Polarity:** 1 is support and −1 is attack, confirmed per capture against the captured page's observable
     placements. This is not a check of every edge.
   - **Import:** WAG's import check, `wag-cli --kialo-check`, imports the staged discussion before it is accepted. A
-    discussion that fails it is refused (the review of revision 2, C E8).
+    discussion that fails it is refused, intake does not run without it, and the acceptance record says it passed
+    (the review of revision 2, C E8).
 - **Publication.** Intake builds each discussion in a staging folder, and publishes it only when every check passes.
   - With it goes `ACCEPTED.json`, the digests of its files and the checks' results.
   - A refused discussion publishes nothing and changes no alias.
@@ -142,8 +144,10 @@ Two more, 63205 and 63748, are multiple-choice, with 10 and 3 answers; they are 
   - An identity whose account is not known gets an alias of its own, marked unlinked.
   - Aliases are appended, never renumbered. An identity linked to an account late keeps the account's older alias.
     The newer one is recorded as redirecting to it, and the data are rebuilt with the older (external E9): every
-    published discussion that uses the redirected alias, in this run or an earlier one (the review of revision 2,
-    C E8).
+    discussion of the run that uses the redirected alias is built again. A discussion published by an earlier run
+    that uses it cannot be rebuilt by this one, so the link is refused, with the discussions to take in again in one
+    run with it; and a run fails that leaves any published discussion with a redirected alias (the review of
+    revision 2, C E8).
 - **Every identity takes its alias:** participants, claim and comment authors, mentions, moderators.
 - **The registry** (alias to account, identities and names) is held privately in the workspace, never in the public
   repository.
@@ -164,8 +168,10 @@ Two more, 63205 and 63748, are multiple-choice, with 10 and 3 answers; they are 
   - every parent with its relation and its text;
   - its chain of ancestors;
   - its siblings and children;
-  - the impact votes, per placement and summed: `null` where the capture recorded none, which is not a vote of zero
-    (the review of revision 2, D E10: 3,162 of 6,916 placements had none).
+  - the impact votes, per placement and summed: `null` where the capture recorded none, which is not a vote of zero,
+    and the sum `null` when any placement's are unknown (the review of revision 2, D E10: 3,162 of 6,916 placements
+    had none);
+  - its intake flags, where the scan found text aimed at models, there and wherever its text is quoted (K9).
 
   Batch 2's items had the same fields, but one parent's text and the summed votes only.
 - **The meta layer,** kept with each claim and placement, authors aliased: comments, moderators' flags (type and
@@ -243,7 +249,9 @@ Two more, 63205 and 63748, are multiple-choice, with 10 and 3 answers; they are 
 
 **K14. Samples in development: target-complete and drawable.**
 - **The draw.** A seeded script (`wave.py`) draws the sample before any claim is read. It stratifies by depth (1, 2,
-  3 or more), polarity, moderators' flags (flagged or not) and links (with or without).
+  3 or more), polarity, moderators' flags (flagged or not) and links (with or without). It takes only datasets whose
+  acceptance records WAG's import check, and writes a wave into a new or empty folder, whole or not at all (the
+  review of revision 2, A W13, V4).
 - **Every populated stratum has a chance** (external W1). Each gets at least one slot, and the rest go by the largest
   remainder. When the sample is smaller than the strata, sparse strata are collapsed before drawing. Each stratum's
   inclusion probability and weight are recorded in `sample.json`.
