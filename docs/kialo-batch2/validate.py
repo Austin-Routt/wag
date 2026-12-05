@@ -430,6 +430,10 @@ if F2:
                 if al not in lex: err(f'case.json: R14 the alias {al} is not an atom of the lexicon')
                 CANON[al] = a['id']
         THESIS = case.get('thesis') or {}
+        if not isinstance(THESIS, dict):
+            # Said, not a traceback; Go refuses it when it reads the case record.
+            err('case.json: R14 its thesis is not an object: its claim, its kind and its action or formula (D140)')
+            THESIS = {}
         # The contraries the case declares (D140 (d)): pairs of two different predicates. good and bad are
         # contraries whether declared or not.
         if 'contraries' in case:

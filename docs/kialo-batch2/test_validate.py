@@ -2961,7 +2961,7 @@ class ThesisKinds(unittest.TestCase):
     policy (none is policy), value or fact. Policy states the action, and the thesis concludes should_be_performed of
     it; value states its formula, an evaluative predicate (good, bad, or one the case's contraries declare) applied to
     atoms of the lexicon; fact states a formula whose atoms are the lexicon's, not an evaluation. R14 asks the thesis's
-    primary instance, its none instance, to conclude the formula of its kind. Cases KD1-KD9."""
+    primary instance, its none instance, to conclude the formula of its kind. Cases KD1-KD10."""
 
     def passes(self, files):
         code, errors, out = check_discussion(files)
@@ -3083,6 +3083,15 @@ class ThesisKinds(unittest.TestCase):
                 code, errors, out = check_discussion(self.case_with('fact', formula=f))
                 self.assertFalse([e for e in errors if e.startswith('case.json')], out)
                 self.assertTrue(errors, out)  # the thesis's record concludes another formula (R14)
+
+    def test_kd10_a_thesis_that_is_not_an_object(self):
+        # Said, not a traceback (Go refuses it when it reads the case record).
+        for value in (['lv.1'], 'lv.1', 5):
+            with self.subTest(thesis=value):
+                files = kind_discussion('value')
+                files['case.json']['thesis'] = value
+                self.fails(files, 'case.json: R14 ', 'its thesis is not an object: its claim, its kind and its action or '
+                                                     'formula (D140)')
 
     def test_kd9_r14_the_thesis_concludes_the_formula_of_its_kind(self):
         for kind, other, want in (('value', 'bad(public_libraries)', 'good(public_libraries)'),

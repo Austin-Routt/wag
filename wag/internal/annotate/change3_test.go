@@ -708,6 +708,7 @@ func kindVariants() []kindVariant {
 		{"KD4 a policy with a formula", "policy", "case.json", thesis("formula", "should_be_performed(open_library_sundays)")},
 		{"KD4 a value with an action", "value", "case.json", thesis("action", "open_library_sundays")},
 		{"KD4 a fact with no formula", "fact", "case.json", without("formula")},
+		{"KD10 a thesis that is not an object", "value", "case.json", func(files map[string]any) { caseOf(files)["thesis"] = []any{"lv.1"} }},
 		{"KD5 a negated value", "value", "case.json", thesis("formula", "¬good(public_libraries)")},
 		{"KD5 an undeclared predicate", "value", "case.json", thesis("formula", "reliable(public_libraries)")},
 		{"KD5 a trailing comma", "value", "case.json", thesis("formula", "good(public_libraries,)")},
