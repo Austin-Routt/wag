@@ -2961,7 +2961,7 @@ class ThesisKinds(unittest.TestCase):
     policy (none is policy), value or fact. Policy states the action, and the thesis concludes should_be_performed of
     it; value states its formula, an evaluative predicate (good, bad, or one the case's contraries declare) applied to
     atoms of the lexicon; fact states a formula whose atoms are the lexicon's, not an evaluation. R14 asks the thesis's
-    primary instance, its none instance, to conclude the formula of its kind. Cases KD1-KD10."""
+    primary instance, its none instance, to conclude the formula of its kind. Cases KD1-KD11."""
 
     def passes(self, files):
         code, errors, out = check_discussion(files)
@@ -3092,6 +3092,15 @@ class ThesisKinds(unittest.TestCase):
                 files['case.json']['thesis'] = value
                 self.fails(files, 'case.json: R14 ', 'its thesis is not an object: its claim, its kind and its action or '
                                                      'formula (D140)')
+
+    def test_kd11_an_action_or_claim_that_is_not_text(self):
+        # Said, not a traceback (before change 3, a list was hashed against the case's actions and claims).
+        files = made_up_discussion()
+        files['case.json']['thesis']['action'] = ['open_library_sundays']
+        self.fails(files, 'case.json: R14 ', "the thesis's action ['open_library_sundays'] is not an action of the case")
+        files = made_up_discussion()
+        files['case.json']['thesis']['claim'] = ['lx.1']
+        self.fails(files, 'case.json: R14 ', "the thesis ['lx.1'] is not a claim of the file")
 
     def test_kd9_r14_the_thesis_concludes_the_formula_of_its_kind(self):
         for kind, other, want in (('value', 'bad(public_libraries)', 'good(public_libraries)'),

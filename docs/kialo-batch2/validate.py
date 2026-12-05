@@ -455,7 +455,8 @@ if F2:
             if 'formula' in THESIS:
                 err('case.json: R14 its thesis is of policy, whose formula is should_be_performed of its action: it '
                     'gives no formula (D140)')
-            if THESIS.get('action') not in ACTOR:
+            # An action or a claim that is not text is said, not hashed into a traceback.
+            if not isinstance(THESIS.get('action'), str) or THESIS['action'] not in ACTOR:
                 err(f'case.json: R14 the thesis\'s action {THESIS.get("action")!r} is not an action of the case')
             elif 'formula' not in THESIS:
                 THESIS_FORMULA = f'should_be_performed({THESIS["action"]})'
@@ -471,7 +472,7 @@ if F2:
                     err('case.json: R14 ' + e)
                 if not wrong and 'action' not in THESIS:
                     THESIS_FORMULA = nows(THESIS['formula'])
-        if THESIS.get('claim') not in G:
+        if not isinstance(THESIS.get('claim'), str) or THESIS['claim'] not in G:
             err(f'case.json: R14 the thesis {THESIS.get("claim")!r} is not a claim of the file')
     for it in gold['items']:
         for ins in it.get('instances') if isinstance(it.get('instances'), list) else []:
@@ -1348,7 +1349,7 @@ if F2 and IS_GOLD:
 
 # R14 (format 2): the thesis's primary instance, its none instance, concludes the formula of the thesis's kind: that
 # the case's thesis action be done, for a thesis of policy; the case's formula, for one of value or fact (D140 (d)).
-if F2 and THESIS.get('claim') in G and THESIS.get('claim') not in MALFORMED and THESIS_FORMULA:
+if F2 and isinstance(THESIS.get('claim'), str) and THESIS['claim'] in G and THESIS['claim'] not in MALFORMED and THESIS_FORMULA:
     tconc = nows(((primary(G[THESIS['claim']]) or {}).get('conclusion') or {}).get('formula'))
     if tconc != THESIS_FORMULA and KIND == 'policy':
         err(f'{THESIS["claim"]}: R14 the thesis concludes {tconc}, not {THESIS_FORMULA}, the case\'s thesis action')
