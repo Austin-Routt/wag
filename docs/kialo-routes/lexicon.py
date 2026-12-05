@@ -51,13 +51,14 @@ def case_atoms(case):
     return {a for a in out if isinstance(a, str) and a}
 
 
-def reply_of(path, did):
+def reply_of(path):
+    """The replies file and its one reply: the task's item is the dataset, as the prompts named it (tasks.py)."""
     R = json.load(open(path, encoding='utf-8'))
     if R.get('format') != 'wag-route-replies/2':
         raise SystemExit('%s is not a replies file (wag-route-replies/2)' % path)
-    r = (R.get('replies') or {}).get(did)
+    r = (R.get('replies') or {}).get(R.get('dataset'))
     if r is None:
-        raise SystemExit('%s holds no reply for %s' % (path, did))
+        raise SystemExit('%s holds no reply for its dataset %s' % (path, R.get('dataset')))
     return R, r
 
 
@@ -67,8 +68,8 @@ def main(argv):
     opt = lambda k: argv[argv.index(k) + 1] if k in argv else None
     ddir = argv[1]
     case = json.load(open(os.path.join(ddir, 'case.json'), encoding='utf-8'))
-    did = case.get('id') or os.path.basename(os.path.normpath(ddir))
-    R, r = reply_of(argv[0], did)
+    R, r = reply_of(argv[0])
+    did = R['dataset']
     try:
         obj = json.loads(r['text'], object_pairs_hook=strict)
     except ValueError as e:
@@ -94,7 +95,7 @@ def main(argv):
     for k in ('--built-by', '--checked-by'):
         if opt(k):
             R2 = json.load(open(opt(k), encoding='utf-8'))
-            r2 = (R2.get('replies') or {}).get(did) or {}
+            r2 = (R2.get('replies') or {}).get(R2.get('dataset')) or {}
             prov[k[2:].replace('-', '_')] = {'replies': os.path.abspath(opt(k)), 'annotator': R2.get('annotator'), 'reply_sha256': r2.get('sha256')}
     json.dump(prov, open(os.path.splitext(out)[0] + '.provenance.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('%s: %d atoms, %d new' % (out, len(lex), len(prov['new_atoms'])))

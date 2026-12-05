@@ -273,7 +273,8 @@ class LexiconPass(unittest.TestCase):
             open(os.path.join(d, 'items.json'), 'w'))
         system = 'The guidelines: write each value as a short snake_case atom.'
         self.ap = os.path.join(self.tmp, 'prompts.json')
-        json.dump({'format': 'wag-first-pass-prompts/1', 'dataset': 'kialo-9', 'system': system, 'system_sha256': kits.sha(system), 'items': []},
+        # As `wag-llm prompts` writes them for a folder: the dataset is named "9", the case record "kialo-9".
+        json.dump({'format': 'wag-first-pass-prompts/1', 'dataset': '9', 'system': system, 'system_sha256': kits.sha(system), 'items': []},
                   open(self.ap, 'w'))
 
     def reply(self, task, obj):
@@ -282,19 +283,19 @@ class LexiconPass(unittest.TestCase):
         kits.main([tf, os.path.join(self.tmp, task + '-kit')])
         rd = os.path.join(self.tmp, task + '-replies')
         os.makedirs(rd)
-        json.dump(obj, open(os.path.join(rd, 'kialo-9.json'), 'w'))
+        json.dump(obj, open(os.path.join(rd, '9.json'), 'w'))
         rf = os.path.join(self.tmp, task + '-replies.json')
         import_replies.main([tf, rf, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'package', rd])
         return tf, rf
 
     def test_a_lexicon_from_its_pass(self):
-        tf, rf = self.reply('lexicon', {'id': 'kialo-9', 'atoms': {'towns': 'the towns', 'plant_trees': 'towns plant trees',
-                                                                   'cool_streets': 'streets are cooler'}})
+        tf, rf = self.reply('lexicon', {'id': '9', 'atoms': {'towns': 'the towns', 'plant_trees': 'towns plant trees',
+                                                             'cool_streets': 'streets are cooler'}})
         P = json.load(open(tf))
-        self.assertEqual((P['format'], P['reply_key'], [i['id'] for i in P['items']]), ('wag-task-prompts/1', 'atoms', ['kialo-9']))
+        self.assertEqual((P['format'], P['reply_key'], [i['id'] for i in P['items']]), ('wag-task-prompts/1', 'atoms', ['9']))
         self.assertIn('Trees cool streets.', P['items'][0]['prompt'])
         self.assertTrue(P['system'].endswith('The guidelines: write each value as a short snake_case atom.'))
-        self.assertIn('kialo-9', json.load(open(rf))['replies'])
+        self.assertIn('9', json.load(open(rf))['replies'])
         out = os.path.join(self.tmp, 'lexicon.json')
         lexicon.main([rf, self.d, '--out', out])
         self.assertEqual(json.load(open(out))['cool_streets'], 'streets are cooler')
@@ -310,14 +311,14 @@ class LexiconPass(unittest.TestCase):
                 open(os.path.join(self.d.replace(tmp, self.tmp), f), 'w').write(open(os.path.join(self.d, f)).read())
             open(os.path.join(self.tmp, 'prompts.json'), 'w').write(open(self.ap).read())
             self.d, self.ap = self.d.replace(tmp, self.tmp), os.path.join(self.tmp, 'prompts.json')
-            tf, rf = self.reply('lexicon', {'id': 'kialo-9', 'atoms': atoms})
+            tf, rf = self.reply('lexicon', {'id': '9', 'atoms': atoms})
             with self.assertRaises(SystemExit):
                 lexicon.main([rf, self.d, '--out', os.path.join(self.tmp, 'lexicon.json')])
 
     def test_the_check_takes_a_verdict(self):
-        tf, rf = self.reply('lexicon-check', {'id': 'kialo-9', 'verdict': 'accept', 'issues': []})
+        tf, rf = self.reply('lexicon-check', {'id': '9', 'verdict': 'accept', 'issues': []})
         self.assertEqual(json.load(open(tf))['reply_key'], 'verdict')
-        self.assertEqual(json.loads(json.load(open(rf))['replies']['kialo-9']['text'])['verdict'], 'accept')
+        self.assertEqual(json.loads(json.load(open(rf))['replies']['9']['text'])['verdict'], 'accept')
 
 
 @unittest.skipUnless(GO, 'needs Go to run wag-llm')
