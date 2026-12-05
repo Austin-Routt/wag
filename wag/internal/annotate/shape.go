@@ -2,6 +2,7 @@ package annotate
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -310,12 +311,35 @@ func shapeErrors(a Annotation, d *Dataset) []string {
 			bad("narrative_form", fmt.Sprintf("is %s: story, anecdote, example or none (D133)", pyRepr(nf)))
 		}
 	}
+	// Change 3's proposed atoms (D142, as amended): an object from each atom
+	// the record proposes to its English, there only when it proposes one.
+	// Whether the lexicon has a proposed atom is the atoms' rule
+	// (checkValidatorRules), which reads the lexicon.
+	if pa, has := a["proposed_atoms"]; has {
+		m, ok := pa.(map[string]any)
+		if !ok || len(m) == 0 {
+			bad("proposed_atoms", "is not an object of the atoms the record proposes, each with its English, there only when it proposes one (D142)")
+		}
+		for _, k := range sortedKeys(m) {
+			if !proposedAtom.MatchString(k) {
+				bad("proposed_atoms", fmt.Sprintf("names %s, which is not an atom: a lower-case letter, then lower-case letters, digits or _ (D142)", pyRepr(k)))
+			}
+			if !pyIsText(m[k]) {
+				bad("proposed_atoms", fmt.Sprintf("gives %s no English: each proposed atom has its gloss (D142)", pyRepr(k)))
+			}
+		}
+	}
 	return out
 }
 
 // narrativeForms are the narrative forms an item may name (D133; change 3,
 // the build spec of revision 3, §1.7).
 var narrativeForms = map[string]bool{"story": true, "anecdote": true, "example": true, "none": true}
+
+// proposedAtom is an atom a record may propose (D142, as amended): read whole,
+// \z being the text's end, as validate.py's fullmatch reads it (Python's $
+// also matches before a final newline).
+var proposedAtom = regexp.MustCompile(`\A[a-z][a-z0-9_]*\z`)
 
 // targetShape is R16 for one exact target (validate.py's target_shape): its
 // claim, instance, part and formula.

@@ -2772,5 +2772,78 @@ class NarrativeForm(unittest.TestCase):
         self.passes(copy.deepcopy(GOLD))
 
 
+class ProposedAtoms(unittest.TestCase):
+    """D142 as amended, in change 3 (K12, K18; the build spec of revision 3, §1.7): a record proposes each atom it
+    uses that the lexicon lacks, with its English, in proposed_atoms, an object there only when it proposes one. Each
+    proposed atom is an atom (^[a-z][a-z0-9_]*\\Z), glossed, and not the lexicon's; an atom outside the lexicon is
+    accepted only when the same record proposes it. Cases PA1-PA6."""
+
+    fails = Rules.fails
+    passes = Rules.passes
+    NEW = 'food_supply_shrinks'
+    GLOSS = 'less food is available to the people who need it'
+
+    def planted(self, propose=True):
+        """The gold with 13292.36's food_security_decreased, an atom no other record names, renamed to an atom the
+        lexicon lacks, and proposed in 13292.36's record with its English unless propose is false."""
+        g = copy.deepcopy(GOLD)
+        it = item(g, '13292.36')
+        rename(it, primary(it), 'food_security_decreased', self.NEW)
+        if propose:
+            it['proposed_atoms'] = {self.NEW: self.GLOSS}
+        return g, it
+
+    def test_pa1_an_atom_proposed_with_its_english(self):
+        self.assertNotIn(self.NEW, LEX)
+        g, _ = self.planted()
+        self.passes(g)
+
+    def test_pa2_an_atom_neither_in_the_lexicon_nor_proposed(self):
+        g, _ = self.planted(propose=False)
+        self.fails(g, '13292.36', ['atom'], f'atom {self.NEW} is neither in the lexicon nor proposed')
+
+    def test_pa3_proposed_in_another_record(self):
+        # The same record: 13292.7's proposal does not admit the atom in 13292.36.
+        g, _ = self.planted(propose=False)
+        item(g, '13292.7')['proposed_atoms'] = {self.NEW: self.GLOSS}
+        self.fails(g, '13292.36', ['atom'], f'atom {self.NEW} is neither in the lexicon nor proposed')
+
+    def test_pa4_an_atom_the_lexicon_has(self):
+        g, it = self.planted()
+        it['proposed_atoms']['tax_meat'] = 'governments put a tax on meat'
+        self.fails(g, '13292.36', ['atom'], 'atom tax_meat is proposed, but the lexicon has it: a record proposes only '
+                                            'an atom the lexicon lacks (D142)')
+
+    def test_pa5_the_field_contract(self):
+        no_object = ('R16 proposed_atoms is not an object of the atoms the record proposes, each with its English, there '
+                     'only when it proposes one (D142)')
+        def not_atom(k):
+            return (f'R16 proposed_atoms names {k!r}, which is not an atom: a lower-case letter, then lower-case letters, '
+                    'digits or _ (D142)')
+        no_english = f'R16 proposed_atoms gives {self.NEW!r} no English: each proposed atom has its gloss (D142)'
+        cases = {
+            'empty': ({}, no_object), 'a list': ([self.NEW], no_object), 'a text': (self.NEW, no_object),
+            'null': (None, no_object),
+            'a capital': ({'Food_supply_shrinks': self.GLOSS}, not_atom('Food_supply_shrinks')),
+            'a digit first': ({'2nd_harvest_fails': self.GLOSS}, not_atom('2nd_harvest_fails')),
+            'an underscore first': ({'_food_supply': self.GLOSS}, not_atom('_food_supply')),
+            'a space': ({'food supply': self.GLOSS}, not_atom('food supply')),
+            'a hyphen': ({'food-supply': self.GLOSS}, not_atom('food-supply')),
+            'a formula': ({'shrinks(food_supply)': self.GLOSS}, not_atom('shrinks(food_supply)')),
+            'a final newline (\\Z)': ({self.NEW + '\n': self.GLOSS}, not_atom(self.NEW + '\n')),
+            'empty English': ({self.NEW: ''}, no_english), 'blank English': ({self.NEW: ' \t'}, no_english),
+            'null English': ({self.NEW: None}, no_english), 'English a number': ({self.NEW: 5}, no_english),
+            'English a list': ({self.NEW: [self.GLOSS]}, no_english),
+        }
+        for name, (value, text) in cases.items():
+            with self.subTest(name):
+                g, it = self.planted()
+                it['proposed_atoms'] = value
+                self.fails(g, '13292.36', ['R16'], text)
+
+    def test_pa6_gold_v1_proposes_none(self):
+        self.assertFalse([it['kialo_claim_id'] for it in GOLD['items'] if 'proposed_atoms' in it])
+
+
 if __name__ == '__main__':
     unittest.main()

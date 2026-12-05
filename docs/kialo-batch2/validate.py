@@ -536,8 +536,10 @@ ROLES = ('independent_pro', 'independent_con', 'rebuttal', 'undercutter', 'premi
 FITS = ('explicit', 'reconstructed', 'fragment', 'none')
 PARTS = ('premise', 'exception', 'conclusion', 'inference')
 EVIDENCE = ('source', 'definition', 'example', 'assertion')
-# Change 3 (K18; the build spec of revision 3, §1.7): the narrative forms an item may name (D133).
+# Change 3 (K18; the build spec of revision 3, §1.7): the narrative forms an item may name (D133), and an atom a record
+# may propose (D142, as amended), read whole (fullmatch: Python's $ also matches before a final newline).
 NARRATIVE_FORMS = ('story', 'anecdote', 'example', 'none')
+ATOM_RE = re.compile(r'[a-z][a-z0-9_]*')
 
 def text(v):
     return isinstance(v, str) and v.strip() != ''
@@ -719,6 +721,20 @@ def shape_errors(it):
     # whose count ranks the story family after the pilot. Null is not one of them.
     if 'narrative_form' in it and it['narrative_form'] not in NARRATIVE_FORMS:
         bad('narrative_form', f'is {it["narrative_form"]!r}: story, anecdote, example or none (D133)')
+    # Change 3's proposed atoms (D142, as amended): an object from each atom the record proposes to its English, there
+    # only when it proposes one. Whether the lexicon has a proposed atom is the atoms' rule (step 4), which reads it.
+    if 'proposed_atoms' in it:
+        pa = it['proposed_atoms']
+        if not isinstance(pa, dict) or not pa:
+            bad('proposed_atoms', 'is not an object of the atoms the record proposes, each with its English, there only '
+                                  'when it proposes one (D142)')
+        else:
+            for k, v in pa.items():
+                if not ATOM_RE.fullmatch(k):
+                    bad('proposed_atoms', f'names {k!r}, which is not an atom: a lower-case letter, then lower-case '
+                                          'letters, digits or _ (D142)')
+                if not text(v):
+                    bad('proposed_atoms', f'gives {k!r} no English: each proposed atom has its gloss (D142)')
     return out
 
 counts = {'instances': 0, 'checked_formulas': 0}
@@ -1099,9 +1115,17 @@ for it in gold['items']:
     if a and isinstance(a.get('formula'), str) and a.get('formula'): fs.append(a['formula'])
     fs += [o['formula'] for o in t.get('other_kialo_parents') or [] if isinstance(o.get('formula'), str) and o.get('formula')]
     fs += [c['formula'] for c in it['challenges'] if c.get('formula')]
+    # An atom outside the lexicon is accepted only when this record proposes it, with its English (D142, as amended;
+    # change 3): a proposal is a record's own, so another record's does not admit it. A proposed atom is one the
+    # lexicon lacks. A format-1 file, which has no proposals, keeps the rule and the message it was made under.
+    proposed = it.get('proposed_atoms') if F2 and isinstance(it.get('proposed_atoms'), dict) else {}
     for f in fs:
         for x in atoms(f):
-            if x not in lex: err(f'{cid}: atom {x} not in lexicon')
+            if x not in lex and x not in proposed:
+                err(f'{cid}: atom {x} is neither in the lexicon nor proposed' if F2 else f'{cid}: atom {x} not in lexicon')
+    for x in proposed:
+        if x in lex: err(f'{cid}: atom {x} is proposed, but the lexicon has it: a record proposes only an atom the '
+                         'lexicon lacks (D142)')
     for c in it['challenges']:
         if c.get('wag_cq') and c['wag_cq'] not in cqs: err(f'{cid}: unknown game CQ {c["wag_cq"]}')
 # R20 (format 2; D096, docs/annotation-records.md §13): an instance by the discussion is the argument the
