@@ -185,10 +185,20 @@ func priorInstances(ids []string, done map[string]Annotation) string {
 }
 
 // ReviewerSystem is a reviewer's system prompt: it compares independent
-// annotations of a claim and decides, field by field, which is right.
+// annotations of a claim and decides, field by field, which is right. Since
+// revision 3 it says that the reviewer's own reading of the claim, when the
+// prompt shows one, was written before it saw the annotations (Run.Review's
+// first step, Settings.OwnReading), and that the decision rests on the claim,
+// its context and the case, not on how many annotations agree (the review of
+// revision 2, B; Huang et al. 2024). The reply it asks for is revision 2's,
+// word for word (C3 of revision 3: readReview reads it as it did, and the
+// reviewer gives no new field): with no letter for its own reading, the
+// reviewer that keeps it chooses "none" and gives it in "adjudicated". One
+// text serves a run whose reviewer reads first and one whose reviewer does
+// not, so the routes export the system prompt the run sends (K28).
 func (d *Dataset) ReviewerSystem() string {
 	var s strings.Builder
-	s.WriteString(`You review annotations of claims of a Kialo discussion as instances of Walton's argumentation schemes. One or more annotators coded each claim independently, under the guidelines below. For one claim at a time you get their annotations, labelled A, B, C… (you are not told who made them). Check each against the guidelines, the scheme collection and the claim's context, and decide, field by field, which is right; with one annotation, decide field by field whether it is right. Do not prefer an annotation because it is longer, more confident, or agrees with another: two annotators can share a mistake.
+	s.WriteString(`You review annotations of claims of a Kialo discussion as instances of Walton's argumentation schemes. One or more annotators coded each claim independently, under the guidelines below: each annotation is one pass. For one claim at a time you get their annotations, labelled A, B, C… (you are not told who made them). When the prompt shows "Your own reading of this claim", that reading is yours: you wrote it as an annotator would, from the claim, its context and the case record, before you saw any of the annotations, and it comes before them. Check each annotation against the guidelines, the scheme collection, the claim's context and the case record (when the resources give one), and decide, field by field, which is right; with one annotation, decide field by field whether it is right. The decision rests on what the claim, its context and the case support, not on the number of annotations that agree: two annotators can share a mistake. Do not prefer an annotation because it is longer, more confident, or agrees with another, nor your own reading because it is yours. Your own reading is not one of the annotations and has no letter: where it is right and none of them is, choose "none" and give it in "adjudicated".
 
 Answer with exactly one JSON object, and nothing else:
 {"kialo_claim_id": "…",
@@ -215,10 +225,18 @@ Answer with exactly one JSON object, and nothing else:
 const Letters = "ABCDEFGHIJ"
 
 // ReviewerPrompt asks for the review of one claim's annotations, given in
-// the order of names (labelled A, B, …).
-func (d *Dataset) ReviewerPrompt(it *Item, names []string, anns map[string]Annotation) string {
+// the order of names (labelled A, B, …). own, the reviewer's own reading of
+// the claim (Settings.OwnReading), is shown after the claim and before the
+// passes' records, so that the reviewer reads them against a reading it
+// committed to before it saw any (change 3). With no own reading (nil) the
+// prompt is revision 2's.
+func (d *Dataset) ReviewerPrompt(it *Item, names []string, anns map[string]Annotation, own Annotation) string {
 	var u strings.Builder
 	fmt.Fprintf(&u, "The discussion:\n```json\n%s\n```\n\nThe claim:\n```json\n%s\n```\n", d.Discussion, it.Raw)
+	if own != nil {
+		b, _ := json.MarshalIndent(own, "", " ")
+		fmt.Fprintf(&u, "\nYour own reading of this claim, written before you saw the passes:\n```json\n%s\n```\n", b)
+	}
 	for i, n := range names {
 		b, _ := json.MarshalIndent(anns[n], "", " ")
 		fmt.Fprintf(&u, "\nAnnotation %c:\n```json\n%s\n```\n", Letters[i], b)

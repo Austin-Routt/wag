@@ -1,6 +1,7 @@
 package annotate
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/base64"
@@ -36,6 +37,9 @@ annotations/NAME.json     each annotator's annotations, in the guidelines' outpu
 calls.jsonl               every call to a model, one JSON object a line: the whole request,
                           the answer or the error, token usage, latency, request IDs
 review/model-NAME.json    a reviewer model's decisions, claim by claim, field by field
+review/own-NAME.json      the reviewer's own reading of each claim it reviews, written
+                          before it saw the annotators' (the format of annotations/NAME.json);
+                          the review shows it, and it never votes
 review/human.json         your verdicts, claim by claim
 report.json               validation of every annotation, and agreement: between the
                           annotators, with the gold annotation, with the reviewer
@@ -70,6 +74,17 @@ type Settings struct {
 	// as the EthiX protocol scores it, and a claim whose answer fails the
 	// same way each time cannot stop every continuation at it.
 	AnswerOnce bool `json:"answer_once,omitempty"`
+	// OwnReading: before it sees the passes, the reviewer writes its own
+	// reading of each claim it will review, as an annotator would (the
+	// first-pass prompt, with the annotator's system prompt, sent by its own
+	// client), and the review prompt shows that reading before the passes'
+	// records (change 3; the review of revision 2, B: models "struggle to
+	// self-correct their responses without external feedback", Huang et al.
+	// 2024, PDF p. 1, and voters shown the gold accepted it on 1,458 of 1,476
+	// fields). The readings are review/own-NAME.json; they never vote. A run
+	// made before revision 3, or with wag-llm annotate --no-own (diagnostic),
+	// has none: its reviewer reads the passes alone, as it did.
+	OwnReading bool `json:"own_reading,omitempty"`
 }
 
 // Progress is how far one annotator, or the reviewer, has got.
@@ -168,6 +183,10 @@ type Run struct {
 	// replied: annotator → the claims its model has replied to, from this
 	// process's calls and, for a reopened run, calls.jsonl (AnswerOnce).
 	replied map[string]map[string]bool
+	// own: claim → the reviewer's own reading of it (Settings.OwnReading);
+	// ownOnDisk: the claims whose reading review/own-NAME.json holds.
+	own       map[string]Annotation
+	ownOnDisk map[string]bool
 }
 
 var unsafe = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
@@ -290,7 +309,7 @@ func newRun(dir string, d *Dataset, s Settings) *Run {
 		anns: map[string]map[string]Annotation{}, failures: map[string]map[string]string{}, reviews: map[string]*Review{},
 		verdicts: map[string]Verdict{}, progress: map[string]*Progress{}, onDisk: map[string]map[string]bool{},
 		reviewsOnDisk: map[string]*Review{}, fromLog: map[string]bool{}, calls: map[*pendingCall]bool{},
-		replied: map[string]map[string]bool{}}
+		replied: map[string]map[string]bool{}, own: map[string]Annotation{}, ownOnDisk: map[string]bool{}}
 	r.inputHashes = copyHashes(d.Hashes)
 	r.promptHash = sha([]byte(d.AnnotatorSystem()))
 	r.curPrompt = r.promptHash
@@ -404,6 +423,18 @@ func Open(dir string, datasets func(id, dir string) (*Dataset, error)) (*Run, er
 		} else if !os.IsNotExist(err) {
 			r.loadErrors = append(r.loadErrors, err.Error())
 		}
+		// The reviewer's own readings, read as strictly as annotations.
+		if b, err := os.ReadFile(r.ownPath(s.Name)); err == nil {
+			if m, err := parseAnnotations(b); err == nil {
+				for id, a := range m {
+					r.own[id], r.ownOnDisk[id] = a, true
+				}
+			} else {
+				r.loadErrors = append(r.loadErrors, "review/own-"+FileName(s.Name)+".json: "+err.Error())
+			}
+		} else if !os.IsNotExist(err) {
+			r.loadErrors = append(r.loadErrors, err.Error())
+		}
 	}
 	if b, err := os.ReadFile(filepath.Join(dir, "review", "human.json")); err == nil {
 		var list []*Verdict
@@ -432,6 +463,9 @@ func Open(dir string, datasets func(id, dir string) (*Dataset, error)) (*Run, er
 		// Not for a run that cannot be continued: what it could not write
 		// could never be written.
 		r.recoverFromLog() // a call log it cannot read damages the run (loadErrors)
+		if len(r.loadErrors) == 0 {
+			r.recoverOwnFromLog()
+		}
 	}
 	if r.Settings.AnswerOnce {
 		r.readReplied()
@@ -473,6 +507,11 @@ func (r *Run) reviewPath(name string) string {
 	return filepath.Join(r.Dir, "review", "model-"+FileName(name)+".json")
 }
 
+// ownPath is the file of the reviewer's own readings (Settings.OwnReading).
+func (r *Run) ownPath(name string) string {
+	return filepath.Join(r.Dir, "review", "own-"+FileName(name)+".json")
+}
+
 // recount sets the progress counts from the annotations. Caller holds r.mu
 // or owns r.
 func (r *Run) recount() {
@@ -505,7 +544,13 @@ func (r *Run) recount() {
 // saveRun writes run.json. Caller holds r.mu or owns r.
 // The identity it writes is always the pinned one, so saving a run whose
 // inputs have drifted (a verdict recorded later) misrepresents nothing.
+// It first writes the reviewer's own readings when their file lacks one
+// (persistOwn): every way the run writes its records ends with run.json, so
+// a flush after a failed write (flushAll, Flush) writes them too.
 func (r *Run) saveRun() error {
+	if r.Settings.Reviewer != nil && len(r.unsavedOwn()) > 0 {
+		r.persistOwn() // a failure is the run's write failure (writeFailed)
+	}
 	if b := buildID(); len(r.builds) == 0 || r.builds[len(r.builds)-1] != b {
 		r.builds = append(r.builds, b)
 	}
@@ -631,9 +676,24 @@ func (r *Run) reviewTodo(items []string, onlyRouted bool) []string {
 // whose annotation each letter labels. A line that cannot be written is
 // kept for the next start, and the run asks nothing new meanwhile.
 func (r *Run) logCall(role, name, item string, attempt int, a llm.Attempt, letters map[string]string) {
+	r.logLine(role, name, item, attempt, a, letters, false)
+}
+
+// logOwnCall logs a call for the reviewer's own reading of a claim: the
+// reviewer's line (its progress and served models count it), marked
+// "own_reading" and with no letters, so that no reader of the log takes it
+// for a review, nor for an annotation by an annotator of the same name.
+func (r *Run) logOwnCall(name, item string, attempt int, a llm.Attempt) {
+	r.logLine("reviewer", name, item, attempt, a, nil, true)
+}
+
+func (r *Run) logLine(role, name, item string, attempt int, a llm.Attempt, letters map[string]string, own bool) {
 	row := map[string]any{"format": "wag-annotation-call/1", "role": role, "name": name, "item": item, "attempt": attempt, "call": a}
 	if letters != nil {
 		row["letters"] = letters
+	}
+	if own {
+		row["own_reading"] = true
 	}
 	if a.Response != nil && !utf8.ValidString(a.Response.Text) {
 		// JSON replaces the bytes that are not UTF-8; the reply as it came
@@ -643,8 +703,12 @@ func (r *Run) logCall(role, name, item string, attempt int, a llm.Attempt, lette
 	line, err := json.Marshal(row)
 	if err != nil {
 		// Not with what a call holds; if it were, the line says so.
-		line, _ = json.Marshal(map[string]any{"format": "wag-annotation-call/1", "role": role, "name": name, "item": item, "attempt": attempt,
-			"unrecorded": err.Error()})
+		bare := map[string]any{"format": "wag-annotation-call/1", "role": role, "name": name, "item": item, "attempt": attempt,
+			"unrecorded": err.Error()}
+		if own {
+			bare["own_reading"] = true
+		}
+		line, _ = json.Marshal(bare)
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -1122,13 +1186,22 @@ func (r *Run) annotatorPrompt(it *Item, before map[string]Annotation, prior []st
 // annotateOne asks one annotator for one claim's annotation; a reply that
 // is not an annotation of the claim is sent back once, with the reason.
 func (r *Run) annotateOne(ctx context.Context, name string, c *llm.Client, system string, it *Item, before map[string]Annotation, prior []string) (Annotation, error) {
-	msgs := []llm.Message{{Role: "user", Content: r.annotatorPrompt(it, before, prior)}}
+	return r.askAnnotation(ctx, c, system, r.annotatorPrompt(it, before, prior), it.ID,
+		func(attempt int, a llm.Attempt) { r.logCall("annotator", name, it.ID, attempt, a, nil) })
+}
+
+// askAnnotation asks a model for the annotation of the claim id, with the
+// system prompt and the prompt; a reply that is not an annotation of the
+// claim is sent back once, with the reason. log records each attempt of
+// each of the two calls.
+func (r *Run) askAnnotation(ctx context.Context, c *llm.Client, system, prompt, id string, log func(attempt int, a llm.Attempt)) (Annotation, error) {
+	msgs := []llm.Message{{Role: "user", Content: prompt}}
 	for attempt := 1; attempt <= 2; attempt++ {
-		resp, err := r.call(ctx, c, c.Request(system, msgs), func(a llm.Attempt) { r.logCall("annotator", name, it.ID, attempt, a, nil) })
+		resp, err := r.call(ctx, c, c.Request(system, msgs), func(a llm.Attempt) { log(attempt, a) })
 		if err != nil {
 			return nil, err
 		}
-		a, perr := parseAnnotation(resp.Text, it.ID)
+		a, perr := parseAnnotation(resp.Text, id)
 		if perr == nil {
 			return a, nil
 		}
@@ -1136,9 +1209,19 @@ func (r *Run) annotateOne(ctx context.Context, name string, c *llm.Client, syste
 			return nil, &llm.Error{Provider: c.Provider.Name(), Kind: llm.KindBadReply, Message: perr.Error()}
 		}
 		msgs = append(msgs, llm.Message{Role: "assistant", Content: resp.Text},
-			llm.Message{Role: "user", Content: "That reply cannot be used: " + perr.Error() + ". Reply with the one JSON object for " + it.ID + " only."})
+			llm.Message{Role: "user", Content: "That reply cannot be used: " + perr.Error() + ". Reply with the one JSON object for " + id + " only."})
 	}
 	return nil, nil
+}
+
+// ownRequest is what the reviewer is sent for its own reading of a claim
+// (Settings.OwnReading): the annotator's system prompt and the claim's
+// first-pass prompt, with no annotation of any claim, as an independent first
+// pass of this run sends it (FirstPassPrompt). The package and Markdown routes
+// give the reviewer `wag-llm prompts`' kit, and relay.py serves its reply to
+// this request.
+func (r *Run) ownRequest(it *Item) (system, prompt string) {
+	return r.Dataset.AnnotatorSystem(), r.annotatorPrompt(it, map[string]Annotation{}, nil)
 }
 
 // ReviewerStopped is what Review returns when its reviewer was stopped
@@ -1153,12 +1236,223 @@ type ReviewerStopped struct{ Err error }
 func (e *ReviewerStopped) Error() string { return e.Err.Error() }
 func (e *ReviewerStopped) Unwrap() error { return e.Err }
 
+// readFirst has the reviewer write its own reading of each claim of todo it
+// has none of, in order, before it sees any pass (Settings.OwnReading): the
+// first step of the review. A reading is written to review/own-NAME.json as
+// it is made. A claim whose reading cannot be had (a call that fails, or a
+// reply that is not an annotation of it after it was sent back once) gets a
+// failed review that says so, and is not reviewed: Review then skips it, and
+// the next review asks its reading again. Three claims in a row whose replies
+// cannot be used stop the reviewer, as three such reviews do. It returns
+// what stopped it: the context, a record that could not be written, or the
+// reviewer (ReviewerStopped).
+func (r *Run) readFirst(ctx context.Context, name string, c *llm.Client, todo []string, p *Progress) error {
+	bad := 0 // claims in a row whose readings could not be used
+	for _, id := range todo {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		r.mu.Lock()
+		if werr := r.stoppedByWrite(); werr != nil {
+			r.mu.Unlock()
+			return werr
+		}
+		have := r.own[id] != nil
+		names, _ := r.annotationsOf(id)
+		p.Current = id
+		r.mu.Unlock()
+		if have {
+			continue
+		}
+		it := r.Dataset.Item(id)
+		system, prompt := r.ownRequest(it)
+		a, err := r.askAnnotation(ctx, c, system, prompt, id, func(attempt int, at llm.Attempt) { r.logOwnCall(name, id, attempt, at) })
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if err != nil && r.hasWriteErr() {
+			continue // stopped: the claim is still to read (the loop returns the error)
+		}
+		if err != nil {
+			e, _ := err.(*llm.Error)
+			rv := &Review{Item: id, Reviewer: name, Letters: map[string]string{},
+				Error: "the reviewer's own reading of the claim could not be made, so it was not asked to review it: " + failure(e, err)}
+			for i, n := range names {
+				rv.Letters[string(Letters[i])] = n
+			}
+			if e != nil && e.Kind == llm.KindBadReply {
+				bad++
+			} else {
+				bad = 0 // a call that failed otherwise ends the row
+			}
+			r.mu.Lock()
+			r.reviews[id], p.LastError = rv, rv.Error
+			if bad >= badRepliesStop {
+				p.LastError = badRepliesStopped(rv.Error)
+			}
+			r.persistReviews()
+			r.recount()
+			r.mu.Unlock()
+			if e != nil && !e.Retryable() && e.Kind != llm.KindBadReply {
+				return &ReviewerStopped{Err: err} // a refused key or model, or a quota used up, will not pass on the next claim
+			}
+			if bad >= badRepliesStop {
+				return &ReviewerStopped{Err: fmt.Errorf("the reviewer %s was %s", name, badRepliesStopped(rv.Error))}
+			}
+			continue
+		}
+		bad = 0
+		r.mu.Lock()
+		r.own[id] = a
+		p.LastError = ""
+		r.persistOwn() // a failure stops the loop at its next claim
+		r.mu.Unlock()
+	}
+	return nil
+}
+
+// saveOwn writes the reviewer's own readings, in the dataset's order and in
+// the format of an annotator's file (saveAnnotations), under the reviewer's
+// name. Caller holds r.mu.
+func (r *Run) saveOwn() error {
+	var list []Annotation
+	for _, id := range r.Dataset.IDs() {
+		if a := r.own[id]; a != nil {
+			list = append(list, a)
+		}
+	}
+	f := map[string]any{"reviewer": r.Settings.Reviewer.Name, "items": list}
+	if r.format() == 2 {
+		f["format"] = Format2
+		if r.Dataset.Case != nil {
+			f["case"] = r.Dataset.Case.ID
+		}
+	}
+	b, err := json.MarshalIndent(f, "", " ")
+	if err != nil {
+		return err
+	}
+	return writeFile(r.ownPath(r.Settings.Reviewer.Name), b)
+}
+
+// persistOwn writes the reviewer's own readings and notes which the file
+// holds; a write that fails is the run's write failure (writeFailed), and
+// the readings it lacks are written by the next start, or Flush (saveRun).
+// Caller holds r.mu.
+func (r *Run) persistOwn() {
+	if err := r.saveOwn(); err != nil {
+		r.writeFailed("review/own-"+FileName(r.Settings.Reviewer.Name)+".json", err)
+		return
+	}
+	held := map[string]bool{}
+	for id := range r.own {
+		held[id] = true
+	}
+	r.ownOnDisk = held
+	// The file is in review/: its write synced the folder, and with it the
+	// entry of human.json (as persistReviews notes).
+	r.verdictSync = nil
+}
+
+// unsavedOwn lists, in the dataset's order, the claims whose own reading the
+// run holds and review/own-NAME.json does not. Caller holds r.mu.
+func (r *Run) unsavedOwn() []string {
+	var out []string
+	for _, id := range r.Dataset.IDs() {
+		if r.own[id] != nil && !r.ownOnDisk[id] {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// recoverOwnFromLog takes from calls.jsonl the reviewer's own readings its
+// file lacks (a write that failed), as recoverFromLog takes annotations and
+// reviews: for each claim of the run with no reading and no review that could
+// be read, the last reply to its own-reading request that reads as an
+// annotation of it. They are held as unsaved (runDirty), and the next start
+// writes them instead of asking again. A line that cannot be read is
+// skipped; a log that cannot be read through damages the run. Caller owns r.
+func (r *Run) recoverOwnFromLog() {
+	rp := r.Settings.Reviewer
+	if rp == nil || !r.Settings.OwnReading {
+		return
+	}
+	lacking := false
+	for _, id := range r.Settings.Items {
+		if r.own[id] == nil && (r.reviews[id] == nil || r.reviews[id].Error != "") {
+			lacking = true
+			break
+		}
+	}
+	if !lacking {
+		return
+	}
+	f, err := os.Open(filepath.Join(r.Dir, "calls.jsonl"))
+	if os.IsNotExist(err) {
+		return
+	}
+	if err != nil {
+		r.loadErrors = append(r.loadErrors, "calls.jsonl: "+err.Error())
+		return
+	}
+	defer f.Close()
+	inRun := map[string]bool{}
+	for _, id := range r.Settings.Items {
+		inRun[id] = true
+	}
+	got := map[string]Annotation{}
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 0, 1<<20), 256<<20)
+	for sc.Scan() {
+		var row struct { // a call line, without the request (the long part)
+			Role  string `json:"role"`
+			Name  string `json:"name"`
+			Item  string `json:"item"`
+			Own   bool   `json:"own_reading"`
+			Reply string `json:"reply_base64"`
+			Call  struct {
+				Error    json.RawMessage `json:"error"`
+				Response *llm.Response   `json:"response"`
+			} `json:"call"`
+		}
+		if json.Unmarshal(sc.Bytes(), &row) != nil || !row.Own || row.Role != "reviewer" || row.Name != rp.Name || !inRun[row.Item] ||
+			row.Call.Response == nil || len(row.Call.Error) > 0 && string(row.Call.Error) != "null" {
+			continue
+		}
+		if row.Reply != "" { // the reply as it came, not as JSON could hold it
+			b, err := base64.StdEncoding.DecodeString(row.Reply)
+			if err != nil {
+				continue
+			}
+			row.Call.Response.Text = string(b)
+		}
+		if a, err := parseAnnotation(row.Call.Response.Text, row.Item); err == nil {
+			got[row.Item] = a
+		}
+	}
+	if err := sc.Err(); err != nil {
+		r.loadErrors = append(r.loadErrors, "calls.jsonl: "+err.Error())
+		return
+	}
+	for id, a := range got {
+		if r.own[id] == nil {
+			r.own[id] = a
+			r.fromLog["own\x00"+id] = true
+			r.runDirty = true // saveRun writes it
+		}
+	}
+}
+
 // Review has the reviewer review the annotations of the given claims (all
 // the run's if none) that at least two annotators annotated; with
 // onlyDisagreements, only those routed to review: whose annotations differ
 // on a field or in their premises, or that Go's checks find something in
-// (routed). It skips claims it has reviewed. A reviewer that was stopped is
-// ReviewerStopped.
+// (routed). It skips claims it has reviewed. In a run whose reviewer reads
+// first (Settings.OwnReading) it goes in two steps: the reviewer's own
+// reading of every one of those claims it has none of (readFirst), then each
+// review, whose prompt shows that reading before the passes. A reviewer that
+// was stopped is ReviewerStopped.
 func (r *Run) Review(ctx context.Context, items []string, onlyDisagreements bool) (err error) {
 	rp := r.Settings.Reviewer
 	if rp == nil {
@@ -1185,6 +1479,13 @@ func (r *Run) Review(ctx context.Context, items []string, onlyDisagreements bool
 	p := r.progress[key]
 	p.Total, p.Running = len(r.reviews)+len(todo), true
 	r.mu.Unlock()
+	// The first step (OwnReading): the reviewer's own reading of every claim
+	// it will review, before it sees any pass.
+	if r.Settings.OwnReading {
+		if err := r.readFirst(ctx, rp.Name, c, todo, p); err != nil {
+			return err
+		}
+	}
 	bad := 0 // claims in a row whose reviews could not be read
 	for _, id := range todo {
 		if ctx.Err() != nil {
@@ -1200,9 +1501,16 @@ func (r *Run) Review(ctx context.Context, items []string, onlyDisagreements bool
 		for _, n := range names {
 			anns[n] = r.anns[n][id]
 		}
+		own := r.own[id]
 		p.Current = id
 		r.mu.Unlock()
-		rv, err := r.reviewOne(ctx, rp.Name, c, system, r.Dataset.Item(id), names, anns)
+		if r.Settings.OwnReading && own == nil {
+			continue // its reading could not be made: readFirst recorded its review as failed
+		}
+		if !r.Settings.OwnReading {
+			own = nil // a reviewer that does not read first is shown none
+		}
+		rv, err := r.reviewOne(ctx, rp.Name, c, system, r.Dataset.Item(id), names, anns, own)
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
@@ -1268,14 +1576,16 @@ func (r *Run) annotationsOf(id string) ([]string, []Annotation) {
 	return names, anns
 }
 
-// reviewOne asks the reviewer about one claim. A reply it cannot read is
-// recorded in the review's Error; the error returned is the call's.
-func (r *Run) reviewOne(ctx context.Context, name string, c *llm.Client, system string, it *Item, names []string, anns map[string]Annotation) (*Review, error) {
+// reviewOne asks the reviewer about one claim, showing it its own reading of
+// the claim first when it has one (own; Settings.OwnReading). A reply it
+// cannot read is recorded in the review's Error; the error returned is the
+// call's.
+func (r *Run) reviewOne(ctx context.Context, name string, c *llm.Client, system string, it *Item, names []string, anns map[string]Annotation, own Annotation) (*Review, error) {
 	rv := &Review{Item: it.ID, Reviewer: name, Letters: map[string]string{}}
 	for i, n := range names {
 		rv.Letters[string(Letters[i])] = n
 	}
-	resp, err := r.call(ctx, c, c.Request(system, []llm.Message{{Role: "user", Content: r.Dataset.ReviewerPrompt(it, names, anns)}}),
+	resp, err := r.call(ctx, c, c.Request(system, []llm.Message{{Role: "user", Content: r.Dataset.ReviewerPrompt(it, names, anns, own)}}),
 		func(a llm.Attempt) { r.logCall("reviewer", name, it.ID, 1, a, rv.Letters) })
 	if err != nil {
 		rv.Error = err.Error()
@@ -1528,6 +1838,16 @@ func (r *Run) Status() Status {
 	r.refreshDrift()
 	s := Status{ID: r.ID, Dir: r.Dir, Dataset: r.Dataset, Settings: r.Settings, Busy: r.busy, Reviewed: len(r.reviews), Verdicts: len(r.verdicts), InputDrift: r.drift,
 		Unsaved: r.unsaved()}
+	if rp := r.Settings.Reviewer; rp != nil {
+		if ids := r.unsavedOwn(); len(ids) > 0 {
+			for i, id := range ids {
+				if r.fromLog["own\x00"+id] {
+					ids[i] += " (taken from calls.jsonl)"
+				}
+			}
+			s.Unsaved = append(s.Unsaved, fmt.Sprintf("own readings of %s: %s", rp.Name, strings.Join(ids, ", ")))
+		}
+	}
 	if r.writeErr != nil {
 		s.WriteError = r.writeErr.Error()
 	}
@@ -1593,7 +1913,10 @@ type ItemView struct {
 	Disagree    []string              `json:"disagree"`
 	Gold        Annotation            `json:"gold,omitempty"`
 	Review      *Review               `json:"review,omitempty"`
-	Verdict     *Verdict              `json:"verdict,omitempty"`
+	// OwnReading is the reviewer's own reading of the claim, written before
+	// it saw the annotations (Settings.OwnReading), when it has one.
+	OwnReading Annotation `json:"own_reading,omitempty"`
+	Verdict    *Verdict   `json:"verdict,omitempty"`
 	// Compared and GoldCompared are the values compared, field by field
 	// (FieldOf): each annotator's, and the gold's. Some are derived, as
 	// re_parented is, rather than the annotation's own field.
@@ -1624,7 +1947,7 @@ func (r *Run) Item(id string) (*ItemView, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	v := &ItemView{ID: id, Item: it.Raw, Annotations: map[string]Annotation{}, Problems: map[string][]string{}, Failures: map[string]string{},
-		Gold: r.Dataset.Gold[id], Review: r.reviews[id], Compared: map[string]map[string]string{}, InputsSHA256: copyHashes(r.Dataset.Hashes)}
+		Gold: r.Dataset.Gold[id], Review: r.reviews[id], OwnReading: r.own[id], Compared: map[string]map[string]string{}, InputsSHA256: copyHashes(r.Dataset.Hashes)}
 	if v.Gold != nil {
 		v.GoldCompared = compared(v.Gold, r.Dataset.Gold)
 	}
