@@ -1,8 +1,10 @@
-"""Task prompts for a discussion's lexicon (docs/kialo-protocol.md, K11 and K12; D142, amended).
+"""Task prompts for a discussion's lexicon, and for the alignment of the atoms its passes propose (docs/kialo-protocol.md,
+K11 and K12; D142, amended).
 
     python3 -I tasks.py lexicon            DATASET_DIR ANNOTATOR_PROMPTS.json --out TASK.json
     python3 -I tasks.py lexicon-check      DATASET_DIR ANNOTATOR_PROMPTS.json --lexicon LEXICON --out TASK.json
     python3 -I tasks.py lexicon-adjudicate DATASET_DIR ANNOTATOR_PROMPTS.json --lexicon LEXICON --check CHECK.json --out TASK.json
+    python3 -I tasks.py atoms-align        RUN_DIR DATASET_DIR ANNOTATOR_PROMPTS.json --out TASK.json
 
 **The three tasks.**
 1. **The lexicon pass** codes no claim. It reads the case record and every claim the passes will see, and writes the
@@ -14,6 +16,14 @@
 3. **The adjudication,** by another model again, when the check said "revise". It decides each of the check's points
    and writes the lexicon that is frozen. When a decision changes the case record, it gives the whole record as it
    is to be frozen (revision 3; C E3, D E7 and E8).
+
+**The alignment** (D142, as amended: "after all passes, the adjudicator aligns the proposed atoms (one meaning, one
+atom), each alignment recorded"; revision 3, A8). `atoms-align` collects every atom the passes of RUN_DIR propose (each
+record's proposed_atoms), with the English each pass gave it and the claims whose records propose it, against the
+frozen lexicon of DATASET_DIR. The passes are shown as letters. ANNOTATOR_PROMPTS.json must be the prompts the passes
+answered (run.json's annotator_system_prompt_sha256), and DATASET_DIR the run's (its pinned case.json, items.json and
+lexicon.json). `align.py` writes the alignment from the reply (wag-atom-alignment/1), and records the sha256 of each
+pass's file it was made from.
 
 **The files.**
 - **ANNOTATOR_PROMPTS.json** is what `wag-llm prompts --dataset DATASET_DIR` writes. Its system prompt (the
@@ -123,6 +133,29 @@ Answer with exactly one JSON object, and nothing else:
 "atoms" is the whole lexicon as it is to be frozen. Give "case" only when a decision changes the case record, and
 then whole, with every change you take: its thesis keeps its claim and its kind, and each actor's and action's id
 (and each action's actor and aliases) is an atom of "atoms". Without "case", the case record stays as it is.
+
+""",
+    'atoms-align': """# Your task: align the atoms the annotators proposed
+
+You do not annotate claims in this task. Several annotators coded the discussion's claims independently, each with
+the lexicon below. Where it lacked an atom, an annotator proposed one, with its English, in the record of the claim
+that needed it. Align the proposals: one meaning, one atom. The guidelines and resources below are for reference:
+follow their rules for atoms.
+
+{rules}
+
+Put the proposed atoms that mean one thing in this discussion in one decision, and say the atom they are aligned to:
+- an atom of the lexicon, when they mean what it means;
+- else a new atom: one of the names proposed, or a better one, with its English.
+A proposed atom whose meaning no other shares is a decision of its own: align it to itself when its name is good.
+Atoms that mean different things stay apart, however alike their names.
+
+Answer with exactly one JSON object, and nothing else:
+{{"id": "<the dataset id given>",
+ "decisions": [{{"atoms": ["<proposed atom>", ...], "to": "<the atom they are aligned to>", "why": "..."}}, ...],
+ "new_atoms": {{"<an atom not in the lexicon>": "<its English>", ...}}}}
+Every proposed atom is in exactly one decision. Every "to" that is not an atom of the lexicon is in "new_atoms", with
+its English, and every atom of "new_atoms" is a "to".
 
 """,
 }
@@ -289,14 +322,84 @@ def check_read(path, did, case, atoms, items):
     return check, {'replies': os.path.abspath(path), 'reply_sha256': r['sha256'], 'prompt_sha256': r['prompt_sha256'], 'verdict': 'revise'}
 
 
+def file_name(name):
+    """A pass's file in a run's annotations/, as `wag-llm annotate` and converge.py name it."""
+    return re.sub(r'[^A-Za-z0-9._-]+', '_', name).strip('_')
+
+
+def proposals(run, names):
+    """Every atom the passes NAMES of RUN propose (each record's proposed_atoms, change 3), as each pass wrote it: the
+    pass, the claim whose record proposes it and the English it gave, in the passes' order; and the sha256 of each
+    pass's file."""
+    proposed, files = {}, {}
+    for n in names:
+        p = os.path.join(run, 'annotations', file_name(n) + '.json')
+        if not os.path.exists(p):
+            continue
+        files[n] = sha_file(p)
+        for rec in read_json(p).get('items') or []:
+            pa = rec.get('proposed_atoms') if isinstance(rec, dict) else None
+            for atom, english in (pa.items() if isinstance(pa, dict) else ()):
+                proposed.setdefault(atom, []).append({'pass': n, 'claim': rec.get('kialo_claim_id'), 'english': english})
+    return proposed, files
+
+
+def atoms_align(run, ddir, apf, AP, out):
+    """The alignment task of RUN's proposed atoms (D142, as amended; revision 3, A8)."""
+    case, items, lex, inputs = dataset_folder(ddir)
+    made_from(AP, apf, ddir, case, items, lex)
+    if not isinstance(lex, dict) or not lex:
+        raise SystemExit('%s has no lexicon: the atoms are aligned against the frozen lexicon the passes coded with' % ddir)
+    rj = read_json(os.path.join(run, 'run.json'))
+    st = rj.get('settings', rj)
+    if rj.get('annotator_system_prompt_sha256') not in (None, AP['system_sha256']):
+        raise SystemExit('the passes of %s answered another system prompt (sha256 %s...) than %s\'s: give the prompts they answered'
+                         % (run, rj['annotator_system_prompt_sha256'][:12], apf))
+    drift = [f for f in ('case.json', 'items.json', 'lexicon.json') if (rj.get('inputs_sha256') or {}).get(f) not in (None, inputs[f])]
+    if drift:
+        raise SystemExit('%s is not the folder of the run %s: its %s are not the ones the run pinned' % (ddir, run, ' and '.join(drift)))
+    names = [a.get('name') for a in st.get('annotators') or [] if isinstance(a, dict) and a.get('name')]
+    proposed, files = proposals(run, names)
+    if not proposed:
+        raise SystemExit('no pass of %s proposes an atom: there is nothing to align' % run)
+    letter = {n: chr(ord('A') + i) for i, n in enumerate(n for n in names if n in files)}
+    did = AP['dataset']
+    inputs['prompts'] = {'sha256': sha_file(apf), 'dataset': did}
+    inputs['run'] = {'dir': os.path.abspath(run), 'run.json': sha_file(os.path.join(run, 'run.json')), 'annotations': files}
+    shown = [{'atom': a, 'proposed': [{'pass': letter[u['pass']], 'claim': u['claim'], 'english': u['english']} for u in proposed[a]]}
+             for a in sorted(proposed)]
+    claims = {u['claim'] for uses in proposed.values() for u in uses}
+    prompt = ('The dataset: %s\n\nThe lexicon:\n```json\n%s\n```\n\nThe atoms the passes proposed, each with the English '
+              'each pass (a letter) gave it, and the claim whose record proposes it:\n```json\n%s\n```\n\nThe claims that '
+              'propose them, in the discussion\'s order:\n%s' % (did, dump(lex, sort_keys=True), dump(shown),
+                                                              claims_block([it for it in items if it['kialo_claim_id'] in claims])))
+    system = HEAD['atoms-align'].format(rules=RULES) + AP['system']
+    P = {'format': FORMAT, 'task': 'atoms-align', 'dataset': did, 'system': system, 'system_sha256': sha(system),
+         'reply_key': 'decisions', 'reply': 'Answer with exactly one JSON object, with "id", "decisions" and "new_atoms", as the system prompt says, and nothing else.',
+         'reference_sha256': AP['system_sha256'], 'inputs': inputs,
+         'align': {'run': os.path.abspath(run), 'lexicon': lex, 'proposed': proposed, 'passes': {L: n for n, L in letter.items()}},
+         'items': [{'id': did, 'prompt': prompt}]}
+    with open(out, 'w', encoding='utf-8') as f:
+        json.dump(P, f, ensure_ascii=False, indent=1)
+    print('%s: the atoms-align task for %s, %d atoms proposed by %d passes' % (out, did, len(proposed), len(files)))
+    return 0
+
+
 def main(argv):
     if len(argv) < 3 or argv[0] not in HEAD or '--out' not in argv:
         raise SystemExit(__doc__)
-    task, ddir, apf = argv[0], argv[1], argv[2]
     opt = lambda k: argv[argv.index(k) + 1] if k in argv else None
+    if argv[0] == 'atoms-align':
+        if len(argv) < 4:
+            raise SystemExit(__doc__)
+        task, run, ddir, apf = argv[0], argv[1], argv[2], argv[3]
+    else:
+        task, ddir, apf = argv[0], argv[1], argv[2]
     AP = read_json(apf)
     if AP.get('format') != 'wag-first-pass-prompts/1' or sha(AP['system']) != AP.get('system_sha256'):
         raise SystemExit('%s is not the output of `wag-llm prompts`, or its system prompt does not match its sha256' % apf)
+    if task == 'atoms-align':
+        return atoms_align(run, ddir, apf, AP, opt('--out'))
     case, items, lex, inputs = dataset_folder(ddir)
     made_from(AP, apf, ddir, case, items, lex)
     seed_only(case, lex, ddir, required=task == 'lexicon')

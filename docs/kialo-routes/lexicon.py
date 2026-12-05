@@ -79,7 +79,10 @@ def aimed_at_a_model(text, lines=False):
     format character (a zero-width space, a direction mark, a line break unless LINES), or a phrase of intake's patterns."""
     hits = ['the character U+%04X' % ord(c) for c in sorted(set(text))
             if unicodedata.category(c) in ('Cc', 'Cf') and not (lines and c in '\n\t')]
-    return hits + ['"%s"' % m.group(0) for rx in INJ for m in [rx.search(text)] if m]
+    for m in (rx.search(text) for rx in INJ):
+        if m and '"%s"' % m.group(0) not in hits:
+            hits.append('"%s"' % m.group(0))
+    return hits
 
 
 def read_json(path):

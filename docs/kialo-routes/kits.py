@@ -178,7 +178,8 @@ The calibration kit measures what these differences cost.
 def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
-    P = json.load(open(argv[0], encoding='utf-8'))
+    with open(argv[0], encoding='utf-8') as f:
+        P = json.load(f)
     if P.get('format') not in ('wag-first-pass-prompts/1', 'wag-review-prompts/1', 'wag-task-prompts/1'):
         raise SystemExit('%s is not the output of `wag-llm prompts` (or of `--review`) or of tasks.py' % argv[0])
     if sha(P['system']) != P['system_sha256']:
