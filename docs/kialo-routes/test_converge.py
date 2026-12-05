@@ -130,6 +130,8 @@ class Case(unittest.TestCase):
         conv = {r['kialo_claim_id']: r for r in read(os.path.join(self.out, 'converged.json'))['items']}
         p = os.path.join(self.out, 'release.json')
         self.release = read(p) if os.path.exists(p) else None
+        p = os.path.join(self.out, 'released.json')
+        self.released = read(p) if os.path.exists(p) else None
         return st, conv
 
     def refused(self, run, *extra):
@@ -607,6 +609,11 @@ class Release(Case):
             self.assertTrue(all(origin(x) in ('consensus', 'adjudicated') for x in s['fields'].values() if origin(x) != 'not voted'), c)
             self.assertEqual({k: v for k, v in r.items() if k != 'status'}, conv[c])
         self.assertEqual(len(got) + len(self.release['held_back']), len(conv))
+        # released.json: the same records, a format-2 annotation file, for validate.py and the replay
+        rel = self.released
+        self.assertEqual(rel['format'], 'wag-annotation/2')
+        self.assertEqual([r['kialo_claim_id'] for r in rel['items']], [r['kialo_claim_id'] for r in self.release['items']])
+        self.assertEqual({r['kialo_claim_id']: r for r in rel['items']}, {c: conv[c] for c in got})
 
 
 class Narrative(Case):

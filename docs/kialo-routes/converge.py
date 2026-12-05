@@ -78,6 +78,8 @@ the target"). Each field's value is then read from the final records (D E4).
   voted; D145), value, posterior, votes and why; each record's formal (validate.py's findings on it in
   converged.json), replay (null until the replay fills it), source_checked and person_verified (false: D143); the
   targets for review, the training, the disclosed claims, the providers, and each relay pass's replies by source;
+- `OUT_DIR/released.json`: release.json's records as a format-2 annotation file, without their statuses, for
+  validate.py and the replay (to_wag.py).
 - `OUT_DIR/release.json` (wag-release/1): only the records whose every voted field is consensus or adjudicated,
   whose formal is [] and whose targets are resolved, each with its statuses; none in a diagnostic run;
 - `OUT_DIR/report.txt`.
@@ -992,6 +994,11 @@ def main(argv):
     with open(os.path.join(out, 'release.json'), 'w', encoding='utf-8') as fh:
         json.dump({'format': 'wag-release/1', 'run': os.path.abspath(run), 'drafter': drafter, 'diagnostic': diagnostic,
                    'items': [dict(conv[c], status=status[c]) for c in released], 'held_back': held}, fh, ensure_ascii=False, indent=1)
+    # The same records as a format-2 annotation file, with no status beside them, for the tools that read one: the
+    # validator and the replay (to_wag.py). Their statuses are release.json's.
+    rel = dict(doc, annotator='released', items=[conv[c] for c in released])
+    with open(os.path.join(out, 'released.json'), 'w', encoding='utf-8') as fh:
+        json.dump(rel, fh, ensure_ascii=False, indent=1)
 
     sources = reply_sources(st, set(order))
     meta = {'format': 'wag-converged-status/2', 'run': os.path.abspath(run), 'drafter': drafter, 'drafter_provider': dp,
