@@ -8,6 +8,14 @@
   - D129: at least 20 held-out discussions;
   - D137: verification by vote.
 - **After the review,** it is registered (process.md §5) before wave 1.
+- **Amended the same day** for two of the owner's decisions:
+  - D142, amended ("Go with your recommendations for D142 and the human reference"): the lexicon comes from a pass
+    that codes nothing (K11, K12, K25);
+  - D143: no person in the pilot ("I don't want human involvement. I think the project needs to be verified through
+    multiple models before human references or annotation are needed."). Consensus is calibrated by models, tools
+    and references people have already made (K11, K12, K19, K26, K29).
+- **Version 2 is to come.** It answers the protocol's review (the workspace's
+  `verify/kialo-protocol-2026-12-05/REVIEW.md`) and the external findings (`verify/chatgpt-findings-2026-12-05/`).
 
 **How it cites.** Rules carry ids K1 to K40, cited by id. The private records it names are in the workspace:
 - the intake review and its calibration: `verify/kialo-intake-2026-12-04/`;
@@ -122,15 +130,39 @@ The converter in the intake review passes the count and import checks for all se
 
 `validate.py` checks it: R14 for the thesis's kind, once D140 is applied.
 
-**K12. The lexicon is frozen before the passes.**
-- **Why.** Independent passes can be compared only on shared atoms. In the second vote, exact target formulas agreed
-  at 0.37 for one provider, and 0.43 for a majority of five (`VOTE-CALIBRATION.md`).
+**A model checks it** before any claim is annotated: the thesis, its kind and formula, the action, the actors and the
+contexts (D142, amended).
+- **Which model:** one of a provider that did not draft the record, and that codes none of the discussion's claims,
+  such as the adjudicator's.
+- **What it finds** goes to the adjudicator.
+- **No person checks it** (D143).
+
+**K12. The lexicon comes from a pass that codes nothing, and is frozen before the coding passes** (D142, amended on
+5 December 2026).
+- **Why.**
+  - **Shared atoms.** Independent passes can be compared only on shared atoms. In the second vote, blind target
+    formulas that kept to the gold's lexicon matched the gold exactly 0.75 of the time, and a formula with any other
+    atom could not (the workspace's `verify/kialo-protocol-2026-12-05/REVIEW.md`, W5 and appendix E).
+  - **Not from the drafter.** A lexicon drawn from the drafter's pass would carry the drafter's reading into the
+    blind passes, against the plan's "a lexicon not drawn from the gold" and against K21. That was the review's E4
+    (`D142-RECONSIDERED.md` in the same folder).
 - **How it is built.**
-  - The drafter's pass (K20) proposes the atoms the lexicon lacks, each with an English gloss, by the new-atom rule
-    (D142).
-  - The adjudicator (K25) merges them into the discussion's lexicon.
-  - The lexicon is then frozen, before the blind passes start.
-- **After that:** a later atom is added only by a recorded change, and the passes it touches are rerun.
+  - **The lexicon pass.** Before any coding pass, a session that codes nothing reads the thesis, the case record and
+    every claim the passes will see. It writes the discussion's atoms, each with an English gloss. It codes no
+    scheme, fit, role, polarity, question or target.
+  - **Its model is measured first.** Which model builds it is tested on the calibration kit (13292): the passes'
+    accuracy with the built lexicon, against their accuracy with the gold's.
+  - **A model checks it,** with the case record (K11), before it is frozen. The model is of a provider that did not
+    build the lexicon, and it codes none of the discussion's claims. No person checks it (D143).
+  - **Its gaps are measured.** The rate of atoms the passes then propose is reported as the lexicon's gap.
+- **Every pass codes with it, the drafter included** (K20, K21).
+- **A missing atom** is proposed, with a gloss, in the record of the pass that needs it.
+  - After all passes, the adjudicator aligns the proposed atoms: one meaning, one atom. Each alignment is recorded.
+  - Aligned atoms enter the lexicon for later waves, by a recorded change.
+- **The lexicon is enforced.**
+  - The pass checker refuses an atom that is neither in the frozen lexicon nor proposed with a gloss.
+  - `validate.py` and the Go check accept an atom outside the lexicon only when it is marked as proposed and
+    glossed.
 
 ## 4. What is annotated
 
@@ -168,7 +200,8 @@ D139's guideline sentence and catalogue sentences wait for D139's own test, a ch
 - **The drafter:** WAG's production annotator, pinned.
 - **The blind passes:** one per provider, from at least three providers other than the drafter's.
 - **The adjudicator:** a model from a provider that drafted nothing in the item and passed on none of it.
-- **A person:** the owner, or someone the owner names.
+- **No person** has a task in the pilot (D143). Where D137 gives a field to a person, the adjudicator takes it, and
+  the record says so.
 
 A model does not pass on what it drafted, and sessions of one provider are joined as one voter (D137).
 
@@ -217,6 +250,8 @@ the instrument, which a later proposal may test.
   abstention.
 - The adjudicator reads the claim, its context, the drafter's record and every blind coding with its reasons. It
   chooses or writes the value, with its reason.
+- **Targets are compared after the atoms are aligned** (K12): a target formula counts as equal when its aligned form
+  is. Raw and aligned agreement are both kept and reported (D142, amended).
 
 **K26. The posterior is not taken at its word.**
 - **The evidence.** In the second vote's blind passes, three to five providers' majorities matched gold v1 as
@@ -228,11 +263,34 @@ the instrument, which a later proposal may test.
 
   Where five agreed by a strict majority on a scheme, they were wrong about one time in five. The models' errors are
   shared, and the model assumes they are not.
-- **So the person audits a random sample of every wave:** 10% of the items decided by consensus, and 10% of those
-  decided by the adjudicator, all six fields of each.
-- **The audit then calibrates.** Per field, it measures the error rate of consensus and of adjudication. A field
-  whose audited error rate passes the registered bound (K31) goes to the adjudicator wholesale, in that wave and the
-  next.
+  - **These figures are to be replaced.** They mix panels of five and four providers, and score targets without
+    the project's own normaliser: the external findings' E5, checked in the workspace's
+    `verify/chatgpt-findings-2026-12-05/VERIFY.md`.
+  - **The conclusion stands.** With coverage held fixed, a plurality of three or five gains 1 to 7 points over one
+    voter, and most of the error remains.
+- **So consensus is calibrated before it is trusted, by models and tools, with no person** (D143).
+  - **Against references people have already made,** with no new human work:
+    - gold v1 on 13292 (D086, D137): each model's error and the consensus's, field by field, by every route, with the
+      shared normaliser, on the 28 claims the guidelines do not name;
+    - EthiX's human labels, for scheme recognition (the workspace's `verify/ethix-2026-11-27/`);
+    - QT-Schemes, once its licence is confirmed.
+  - **By other methods, not only more voters.**
+    - More voters of one kind add little (above). Debate among models does no better than sampling one model several
+      times, at an equal number of responses (Huang et al. 2024, PDF p. 2).
+    - What helps is feedback from outside the model: other models, external tools and sources of knowledge (the same
+      page).
+    - So each wave also gets:
+      - a scheme check by the ASK's discriminating questions (Visser et al. 2021), put by a model that neither drafted
+        nor voted on the item;
+      - the engine's checks: `validate.py`, the Go check and the replay;
+      - the whole-record check, by a model other than the drafter (D141 (2)).
+  - **Bounds before use.**
+    - Each field's calibrated error must pass its bound, registered before wave 1 (K31).
+    - A field that fails goes to the adjudicator wholesale, or stays unresolved (K27).
+- **What the records are.**
+  - Each is a consensus of models, and is labelled so.
+  - None is called verified by a person (D045).
+  - A human reference or a person's audit comes later, if the owner decides it is needed (D143).
 
 **K27. What cannot be resolved stays unresolved,** with its reason, and is not guessed (D102).
 
@@ -253,7 +311,7 @@ the instrument, which a later proposal may test.
 - Three providers are enough to find the contested fields. Past three, only the target gains (`VOTE-CALIBRATION.md`).
 - The time that converges a dataset goes to:
   - the adjudicator's contested fields;
-  - the person's audit;
+  - the calibration (K26);
   - instrument fixes where errors cluster (K17).
 
 ## 9. Measures and the held-out test
