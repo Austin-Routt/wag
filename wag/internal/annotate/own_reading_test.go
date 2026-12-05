@@ -463,10 +463,14 @@ func TestReviewPromptsWithOwnReplies(t *testing.T) {
 	}
 }
 
-// The review reply keeps its format (C3): the reviewer's system prompt asks
-// for the reply in the very words of revision 2 (pinned by their sha256), so
-// the reviewer gives no new field, and a two-step review is read from a reply
-// in that format alone (TestReviewerWritesItsOwnReadingFirst).
+// The review reply keeps its format (C3), but for one field decision more
+// that the reviewer may give: narrative_form, change 3's narrative form, which
+// converge.py votes on as its seventh field (worker B), so that a contested
+// form is settled by a field choice and not only by an adjudicated record.
+// The reviewer's system prompt asks for the reply in revision 2's words but
+// for that field (the rest pinned by revision 2's sha256), and readReview
+// reads a decision on it, with its annotator, as it reads a reply without
+// it: no field is required.
 func TestTheReviewReplyKeepsItsFormat(t *testing.T) {
 	ds, err := Builtin()
 	if err != nil {
@@ -477,8 +481,30 @@ func TestTheReviewReplyKeepsItsFormat(t *testing.T) {
 	if i < 0 || j < i {
 		t.Fatal("the reviewer's system prompt gives no reply format")
 	}
-	h := sha256.Sum256([]byte(s[i:j]))
+	block := s[i:j]
+	added := []string{`, "narrative_form": {…}`,
+		`, "instances" how the claim is divided into inferences, and "narrative_form" the item's narrative form (story, anecdote, example or none), where the annotations give one.`}
+	for _, a := range added {
+		if strings.Count(block, a) != 1 {
+			t.Fatalf("the reply format does not ask for the narrative form (%q):\n%s", a, block)
+		}
+	}
+	old := strings.Replace(block, added[0], "", 1)
+	old = strings.Replace(old, added[1], `, and "instances" how the claim is divided into inferences.`, 1)
+	h := sha256.Sum256([]byte(old))
 	if got := hex.EncodeToString(h[:]); got != "fd67d4e78d055002bbd11ee3ea7372feb15fa0949a02055cdb21748502429208" {
-		t.Fatalf("the reply format changed (sha256 %s):\n%s", got, s[i:j])
+		t.Fatalf("the reply format changed beyond the narrative form (sha256 %s):\n%s", got, old)
+	}
+	for reply, want := range map[string]string{
+		`{"fields": {"narrative_form": {"choice": "B", "why": "it tells what happened to one family"}, "role": {"choice": "A"}}}`: "b",
+		`{"fields": {"role": {"choice": "A", "why": "revision 2's reply, without it"}}, "confidence": 0.7}`:                       "",
+	} {
+		rv := &Review{Item: "13292.7", Reviewer: "judge", Letters: map[string]string{"A": "a", "B": "b"}}
+		if err := readReview(rv, reply); err != nil {
+			t.Fatalf("%s: %v", reply, err)
+		}
+		if rv.Fields["narrative_form"].Annotator != want || rv.Fields["role"].Annotator != "a" {
+			t.Fatalf("%s: read as %+v", reply, rv.Fields)
+		}
 	}
 }
