@@ -89,7 +89,7 @@ func (r *Run) reviewPrompts(onlyDisagreements bool, own func(id, system, prompt 
 		reply, err := own(id, system, prompt)
 		if err == nil {
 			var a Annotation
-			if a, err = parseAnnotation(reply, id); err == nil {
+			if a, err = r.parseReply(reply, id); err == nil {
 				held[id] = a
 				continue
 			}

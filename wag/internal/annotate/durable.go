@@ -328,7 +328,7 @@ func (r *Run) recoverFromLog() {
 		}
 		switch {
 		case row.Role == "annotator" && r.anns[row.Name] != nil:
-			if a, err := parseAnnotation(row.Call.Response.Text, row.Item); err == nil {
+			if a, err := r.parseReply(row.Call.Response.Text, row.Item); err == nil {
 				if anns[row.Name] == nil {
 					anns[row.Name] = map[string]Annotation{}
 				}
@@ -337,6 +337,7 @@ func (r *Run) recoverFromLog() {
 		case row.Role == "reviewer" && r.Settings.Reviewer != nil && row.Name == r.Settings.Reviewer.Name && len(row.Letters) > 0:
 			rv := &Review{Item: row.Item, Reviewer: row.Name, Letters: row.Letters}
 			if readReview(rv, row.Call.Response.Text) == nil {
+				thesisTarget(rv.Adjudicated, r.Dataset.thesisID())
 				reviews[row.Item] = rv
 			}
 		}

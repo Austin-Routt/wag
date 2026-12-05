@@ -1222,7 +1222,7 @@ func (r *Run) askAnnotation(ctx context.Context, c *llm.Client, system, prompt, 
 		if err != nil {
 			return nil, err
 		}
-		a, perr := parseAnnotation(resp.Text, id)
+		a, perr := r.parseReply(resp.Text, id)
 		if perr == nil {
 			return a, nil
 		}
@@ -1274,7 +1274,7 @@ func (r *Run) ownProblem(a Annotation) string {
 // --review --own` exports a reading only where the run, continued, would
 // take it.
 func (r *Run) ReadOwnReading(id, reply string) (Annotation, error) {
-	a, err := parseAnnotation(reply, id)
+	a, err := r.parseReply(reply, id)
 	if err != nil {
 		return nil, err
 	}
@@ -1499,7 +1499,7 @@ func (r *Run) recoverOwnFromLog() {
 			}
 			row.Call.Response.Text = string(b)
 		}
-		if a, err := parseAnnotation(row.Call.Response.Text, row.Item); err == nil && r.ownProblem(a) == "" {
+		if a, err := r.parseReply(row.Call.Response.Text, row.Item); err == nil && r.ownProblem(a) == "" {
 			got[row.Item] = a
 		}
 	}
@@ -1665,6 +1665,8 @@ func (r *Run) reviewOne(ctx context.Context, name string, c *llm.Client, system 
 	}
 	if err := readReview(rv, resp.Text); err != nil {
 		rv.Error, rv.Raw = err.Error(), resp.Text
+	} else {
+		thesisTarget(rv.Adjudicated, r.Dataset.thesisID())
 	}
 	return rv, nil
 }

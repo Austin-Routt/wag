@@ -94,6 +94,39 @@ func parseAnnotation(reply, id string) (Annotation, error) {
 	return got, nil
 }
 
+// parseReply is parseAnnotation as the run takes a reply: the thesis's target
+// read as the guidelines give it (thesisTarget).
+func (r *Run) parseReply(reply, id string) (Annotation, error) {
+	a, err := parseAnnotation(reply, id)
+	if err == nil {
+		thesisTarget(a, r.Dataset.thesisID())
+	}
+	return a, err
+}
+
+// thesisTarget reads the thesis's target as the guidelines' section 4 gives
+// it ("null means not applicable, and only where it is: ... the thesis's
+// polarity and target"): an annotation of the thesis claim (thesis, the
+// dataset's; "" when it names none) whose target is null is read as the
+// record format's target of three nulls (docs/annotation-records.md, R16),
+// which Go's record checks take and every record the run writes holds. The
+// reply is kept as it came (calls.jsonl). Any other claim's null target, and
+// the thesis's target left out, are left as they are, and refused (the
+// run-through of revision 3.1 by subagents, F15: the drafter and the reviewer
+// of 13292 wrote "target": null as the guidelines say, R16 refused both "target
+// is not an object", and the reviewer's own reading of the thesis was lost).
+func thesisTarget(a Annotation, thesis string) {
+	if a == nil || thesis == "" {
+		return
+	}
+	if id, _ := a["kialo_claim_id"].(string); id != thesis {
+		return
+	}
+	if v, has := a["target"]; has && v == nil {
+		a["target"] = map[string]any{"kialo_parent": nil, "kialo_relation": nil, "actual": nil}
+	}
+}
+
 // jsonObject reads the JSON object a reply holds (the whole reply, or from
 // its first { to its last }).
 func jsonObject(s string) (map[string]any, error) {
