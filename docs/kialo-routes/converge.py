@@ -233,6 +233,10 @@ def main(argv):
     # The report, and the calibration against a gold.
     counts = collections.Counter((f, x['status']) for s in status.values() for f, x in (s.get('fields') or {}).items())
     lines = ['converged %d claims of %d; drafter %s (%s); voting providers: %s' % (len(conv), len(order), drafter, dp, ', '.join(sorted(votes)) or 'none')]
+    rp = provider.get(rv_name) or (st.get('reviewer') or {}).get('provider')
+    if rv_name and rp in set(provider[n] for n in A):
+        lines.append('WARNING: the reviewer %s is of the provider %s, which also annotated: K19 asks for a provider that annotated nothing' % (rv_name, rp))
+        meta['warnings'] = lines[-1:]
     for f in FIELDS:
         lines.append('  %-9s ' % f + '  '.join('%s %d' % (s, counts[(f, s)]) for s in ('consensus', 'adjudicated', 'unresolved', 'not voted') if counts[(f, s)]))
     for p in sorted(votes):
