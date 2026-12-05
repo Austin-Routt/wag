@@ -288,6 +288,156 @@ class NoProfile(unittest.TestCase):
         self.assertEqual(report['no_profile']['count'], 3)
 
 
+def recorded(cid):
+    """x.2's record, copied for another claim of the discussion here."""
+    rec = copy.deepcopy(pro())
+    rec.update(kialo_claim_id=cid, literal=[TEXT[cid]])
+    rec['instances'][0]['id'] = cid + '#1'
+    return rec
+
+
+def statuses(cid):
+    """A record's statuses as converge.py writes them in status.json (D145): each field's origin, the formal check,
+    the replay's part, and the two checks no model makes."""
+    return {'record': 'drafter', 'fields': {'scheme': {'origin': 'consensus', 'status': 'consensus'},
+                                            'role': {'origin': 'adjudicated', 'status': 'adjudicated'}},
+            'formal': [], 'replay': None, 'source_checked': False, 'person_verified': False, 'made_up_for': cid}
+
+
+class StatusJoin(unittest.TestCase):
+    """The replay's join to the statuses (R3.1; the reviews of revision 3: A W5): with --status, each move's row carries
+    its record's statuses from a converge.py run's status.json, and the report pins that file. A status is refused
+    unless it is of the replay's files: its inputs (the sha256 of each file its run read) hold the replay's items file
+    and case record, and the annotation file replayed is the converged.json or released.json its run wrote beside it,
+    the records its statuses describe. Cases S1-S5."""
+
+    def converged_run(self, d, inputs=None, claims=None):
+        """A made-up dataset folder d/D (items.json, case.json) and a converge.py run's output d/R: converged.json and
+        released.json (every claim's record), and status.json, whose inputs pin D's files unless given."""
+        D, R = d / 'D', d / 'R'
+        D.mkdir()
+        R.mkdir()
+        (D / 'items.json').write_text(json.dumps(items_file()))
+        (D / 'case.json').write_text(json.dumps({'thesis': {'claim': 'x.1', 'action': 'run_ferry_at_night'}}))
+        recs = [thesis(), pro(), recorded('x.3'), recorded('x.4')]
+        for name in ('converged', 'released'):
+            (R / (name + '.json')).write_text(json.dumps({'format': 'wag-annotation/2', 'annotator': name, 'items': recs}))
+        if inputs is None:
+            inputs = {'items.json': sha256(D / 'items.json'), 'case.json': sha256(D / 'case.json'),
+                      'lexicon.json': '0' * 64, 'annotations/drafter.json': '1' * 64, 'review/reviewer.json': '2' * 64}
+        status = {'format': 'wag-converged-status/2', 'drafter': 'drafter', 'claims':
+                  {c: statuses(c) for c in ('x.1', 'x.2', 'x.3', 'x.4')} if claims is None else claims}
+        if inputs is not False:
+            status['inputs'] = inputs
+        (R / 'status.json').write_text(json.dumps(status))
+        return D, R
+
+    def join(self, annotations, D, R):
+        """to_wag.py ANNOTATIONS D/items.json --case D/case.json --status R/status.json through a capturing transport:
+        (the report, None if none was written; the calls made; the message it exited with, None if it returned)."""
+        state = {'id': 'test', 'active': 'Pro', 'arguments': {}, 'statements': {CLAIM: {'label': 'in'}}}
+        calls = []
+
+        def transport(base, path, body=None):
+            calls.append(path)
+            if path == '/api/meta':
+                return {'schemes': [{'id': 'AS:positive_consequences', 'carneades_id': 'positive_consequences'}]}
+            if path.endswith('/export'):
+                return {'data_sha256': 'capturing-transport-only'}
+            if path.endswith('/move'):
+                state['active'] = 'Con' if state['active'] == 'Pro' else 'Pro'
+                if body['action']['type'] == 'abstain':
+                    return {'result': {'accepted': True}}
+                aid = 'a' + str(len(state['arguments']) + 1)
+                state['arguments'][aid] = {'conclusion': body['action'].get('target_stmt_id') or 'new_statement'}
+                return {'result': {'accepted': True, 'arg_ids': [aid]}}
+            if '/moves?' in path:
+                return []
+            return state
+
+        report = D.parent / 'report.json'
+        argv = ['to_wag.py', str(annotations), str(D / 'items.json'), 'http://capture', '--case', str(D / 'case.json'),
+                '--status', str(R / 'status.json'), '--report', str(report)]
+        replay.WALTON_TO_WAG.clear()
+        exited = None
+        with mock.patch.object(replay, 'call', transport), mock.patch.object(sys, 'argv', argv), \
+                contextlib.redirect_stdout(io.StringIO()):
+            try:
+                replay.main()
+            except SystemExit as e:
+                exited = e.code
+        return (json.loads(report.read_text()) if report.exists() else None), calls, exited
+
+    def test_s1_each_row_carries_its_records_statuses(self):
+        for name in ('released.json', 'converged.json'):
+            with self.subTest(replayed=name), tempfile.TemporaryDirectory() as d:
+                D, R = self.converged_run(Path(d))
+                report, calls, exited = self.join(R / name, D, R)
+                self.assertIsNone(exited)
+                self.assertEqual([m['claim'] for m in report['moves']], ['x.2', 'x.3', 'x.4'])
+                for m in report['moves']:
+                    self.assertEqual(m['status'], statuses(m['claim']))
+                self.assertEqual(report['status_sha256'], sha256(R / 'status.json'))
+                self.assertEqual(report['annotation_sha256'], sha256(R / name))
+        # Without --status, a row has no status and the report pins no status file, as before.
+        report, _, _, _ = ReplayInputs.replay(self, {'items': [thesis(), pro()]}, extra=['--allow-missing'])
+        self.assertNotIn('status', report['moves'][0])
+        self.assertNotIn('status_sha256', report)
+
+    def test_s2_a_status_of_other_items_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            other = Path(d) / 'other-items.json'
+            other.write_text(json.dumps(dict(items_file(), note='another sample of the discussion')))
+            D, R = self.converged_run(Path(d))
+            status = json.loads((R / 'status.json').read_text())
+            status['inputs']['items.json'] = sha256(other)
+            (R / 'status.json').write_text(json.dumps(status))
+            report, calls, exited = self.join(R / 'released.json', D, R)
+            self.assertEqual(exited, f"{R / 'status.json'}: not a status of {D / 'items.json'}: its run read no items "
+                                     "file with that sha256")
+            self.assertEqual((report, calls), (None, []))
+
+    def test_s3_a_status_of_another_case_record_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            D, R = self.converged_run(Path(d))
+            (D / 'case.json').write_text(json.dumps({'thesis': {'claim': 'x.1', 'action': 'run_bus_at_night'}}))
+            report, calls, exited = self.join(R / 'released.json', D, R)
+            self.assertEqual(exited, f"{R / 'status.json'}: not a status of {D / 'case.json'}: its run read no case "
+                                     "record with that sha256")
+            self.assertEqual((report, calls), (None, []))
+
+    def test_s4_a_status_that_pins_no_inputs_is_refused(self):
+        # converge.py's status.json before R3.1 pinned none of the files its run read.
+        for inputs in (False, {}, {'items.json': None}):
+            with self.subTest(inputs=inputs), tempfile.TemporaryDirectory() as d:
+                D, R = self.converged_run(Path(d), inputs=inputs)
+                report, calls, exited = self.join(R / 'released.json', D, R)
+                self.assertEqual(exited, f"{R / 'status.json'}: it pins no inputs, the sha256 of the files its run read, "
+                                         "so it cannot be joined to a replay")
+                self.assertEqual((report, calls), (None, []))
+
+    def test_s5_records_the_run_did_not_write_are_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            D, R = self.converged_run(Path(d))
+            # A pass of the run, or released.json changed after the run: the statuses describe other records.
+            edited = json.loads((R / 'released.json').read_text())
+            edited['items'][1]['role']['polarity'] = 'against'
+            for name, doc in (('drafter.json', dict(edited, annotator='drafter')), ('released-edited.json', edited)):
+                with self.subTest(replayed=name):
+                    (R / name).write_text(json.dumps(doc))
+                    report, calls, exited = self.join(R / name, D, R)
+                    self.assertEqual(exited, f"{R / 'status.json'}: {R / name} is neither the converged.json nor the "
+                                             "released.json beside it, whose records its statuses describe")
+                    self.assertEqual((report, calls), (None, []))
+        # A status that lacks a record's claim is not of these records either.
+        with tempfile.TemporaryDirectory() as d:
+            D, R = self.converged_run(Path(d), claims={c: statuses(c) for c in ('x.1', 'x.2')})
+            report, calls, exited = self.join(R / 'released.json', D, R)
+            self.assertEqual(exited, f"{R / 'status.json'}: it has no status for x.3, x.4, which {R / 'released.json'} "
+                                     "holds")
+            self.assertEqual((report, calls), (None, []))
+
+
 class CommittedReport(unittest.TestCase):
     """wag-report.json is the replay of the gold and items.json beside it: a changed gold, items.json or case
     record cannot sit beside an old report (E8: the report of 2026-12-03 predated gold v1)."""

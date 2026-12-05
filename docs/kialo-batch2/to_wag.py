@@ -3,7 +3,8 @@
 Usage (standard library only):
 
     python3 -I to_wag.py ANNOTATIONS.json items.json http://127.0.0.1:8080 \
-        [--report report.json] [--export game.json] [--case case.json] [--allow-missing]
+        [--report report.json] [--export game.json] [--case case.json] [--allow-missing] \
+        [--status status.json]
 
 The game is titled after the items file's discussion (its id and title, or its
 id alone). Its claim is the thesis, as the formula the thesis's record gives
@@ -127,6 +128,15 @@ count). A replay with a missing claim writes its report and export, then exits
 with status 1, unless --allow-missing is given. A record of a claim the items
 file does not hold is listed (`not_in_items`) and always exits 1: it would
 otherwise be ignored unseen.
+
+With --status, the status.json of the converge.py run whose converged.json or
+released.json is replayed, each row gets its record's statuses (`status`: the
+claim's entry in the status, as written), and the report pins the file
+(`status_sha256`). The status is refused, before any game is made, unless it
+is of the replay's files: its inputs (the sha256 of each file its run read)
+hold the items file's and the case record's, the annotation file is the
+converged.json or released.json beside it, and it has a status for every
+record (R3.1; the reviews of revision 3: A W5; cases S1-S5).
 """
 
 import argparse
@@ -199,6 +209,49 @@ def sha256_file(path):
     """The sha256 of a file's bytes, which the report pins (E8 of the external findings of 2026-12-05)."""
     with open(path, "rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
+
+
+SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+
+
+def digests(value):
+    """Every sha256 a status's inputs hold, however they are kept: by file name, by path or nested."""
+    if isinstance(value, str):
+        return {value} if SHA256.match(value) else set()
+    values = value.values() if isinstance(value, dict) else value if isinstance(value, list) else ()
+    return set().union(*(digests(v) for v in values))
+
+
+def read_status(path, annotations, items, case_path, records):
+    """The statuses of a converge.py run, its status.json's claims by claim id, for the replay's join (--status;
+    R3.1, the reviews of revision 3: A W5). Refused with one line unless the status is of the replay's files:
+      - its inputs, the sha256 of each file its run read, hold the replay's items file and case record (a status of
+        other items, or of another case record, is not joined);
+      - the annotation file replayed is the converged.json or the released.json its run wrote beside it, the records
+        its statuses describe (a pass of the run, or a file changed since, is not: its records are not those);
+      - it has a status for every record replayed."""
+    try:
+        st = go_load(path)
+    except (OSError, ValueError) as e:
+        sys.exit(f"{path}: {e}")
+    claims = st.get("claims") if isinstance(st, dict) else None
+    if not isinstance(claims, dict):
+        sys.exit(f"{path}: not a converge.py status (wag-converged-status): it has no claims")
+    held = digests(st.get("inputs"))
+    if not held:
+        sys.exit(f"{path}: it pins no inputs, the sha256 of the files its run read, so it cannot be joined to a replay")
+    for name, file in (("items file", items), ("case record", case_path)):
+        if sha256_file(file) not in held:
+            sys.exit(f"{path}: not a status of {file}: its run read no {name} with that sha256")
+    here, mine = os.path.dirname(os.path.abspath(path)), sha256_file(annotations)
+    if not any(os.path.isfile(os.path.join(here, n)) and sha256_file(os.path.join(here, n)) == mine
+               for n in ("converged.json", "released.json")):
+        sys.exit(f"{path}: {annotations} is neither the converged.json nor the released.json beside it, whose records "
+                 "its statuses describe")
+    lacking = sorted(c for c in records if c not in claims)
+    if lacking:
+        sys.exit(f"{path}: it has no status for {', '.join(lacking)}, which {annotations} holds")
+    return claims
 
 
 def primary(item):
@@ -401,6 +454,14 @@ def intended_of(cid, a, rel):
 OTHER_PLAYS = ("other", "other-new", "cq-other", "inference-other")
 
 
+def with_statuses(report, statuses):
+    """With --status, each row gets its record's statuses from the converge.py run (`status`, its status.json entry
+    as written), beside what was played (R3.1; A W5; R1: "with each record's statuses beside its move")."""
+    if statuses is not None:
+        for e in report:
+            e["status"] = statuses[e["claim"]]
+
+
 def summarize(report, discussion, missing, not_in_items, pins, game, title, claim, claim_label, data_sha256,
               no_profile=None):
     """The report's summary, the rows (`moves`) last: what was played, counted by how, and what was not. The rows of a
@@ -469,6 +530,9 @@ def main():
     ap.add_argument("--allow-missing", action="store_true",
                     help="exit 0 although a claim of the items file other than the thesis has no record (the report "
                          "lists such claims as missing either way)")
+    ap.add_argument("--status", help="the status.json of the converge.py run whose converged.json or released.json is "
+                    "replayed: each move's row gets its record's statuses (`status`), and the report pins the file; "
+                    "refused unless the status is of the replay's files")
     args = ap.parse_args()
     # The files read as Go reads them (case AN2): one line, no traceback, where Go refuses one.
     try:
@@ -513,6 +577,10 @@ def main():
     # The files the report is made from, pinned by their bytes (E8).
     pins = {"annotation_sha256": sha256_file(args.annotations), "items_sha256": sha256_file(args.items),
             "case_sha256": sha256_file(case_path)}
+    # The replay's join to the statuses (R3.1; A W5): read and checked before any game is made.
+    statuses = read_status(args.status, args.annotations, args.items, case_path, set(ann)) if args.status else None
+    if statuses is not None:
+        pins["status_sha256"] = sha256_file(args.status)
     title = game_title(disc)
     # A claim with no record is listed as missing and counted, not dropped from the order unseen (E8).
     missing = [it["kialo_claim_id"] for it in items["items"]
@@ -534,6 +602,7 @@ def main():
         discussion = [{"claim": cid, "instance": ins.get("id"), "scheme": (ins.get("scheme") or {}).get("walton_id"),
                        "played": False, "error": NO_PROFILE}
                       for cid, a in ann.items() for ins in a.get("instances") or [] if ins.get("by") == "the discussion"]
+        with_statuses(report, statuses)
         summary = summarize(report, discussion, missing, not_in_items, pins, None, title, claim, None, None,
                             no_profile={"count": len(report), "kind": kind, "why": NO_PROFILE})
         return finish(args, summary, None, missing, not_in_items, order)
@@ -1001,6 +1070,7 @@ def main():
             entry["annotation_preservation"] = annotation_preservation(
                 primary(annotation), source_items[entry["claim"]], annotation,
                 arg, actual_actions.get(entry["arg"]))
+    with_statuses(report, statuses)
     summary = summarize(report, discussion, missing, not_in_items, pins, gid, title, claim,
                         s["statements"].get(claim, {}).get("label"), exp.get("data_sha256"))
     finish(args, summary, exp, missing, not_in_items, order)
