@@ -361,6 +361,11 @@ def intended_of(cid, a, rel):
     return entry
 
 
+# The ways a claim is played with Other (`played`): its own new argument, an answer through a question, a move at an
+# inference, or a move about a statement or premise.
+OTHER_PLAYS = ("other", "other-new", "cq-other", "inference-other")
+
+
 def summarize(report, discussion, missing, not_in_items, pins, game, title, claim, claim_label, data_sha256,
               no_profile=None):
     """The report's summary, the rows (`moves`) last: what was played, counted by how, and what was not. The rows of a
@@ -370,7 +375,11 @@ def summarize(report, discussion, missing, not_in_items, pins, game, title, clai
             "played": sum(1 for e in report if not str(e.get("played", "")).startswith("no")),
             "with_their_scheme": sum(1 for e in report if e.get("played") in ("cq", "statement", "new", "inference")),
             "as_challenges": sum(1 for e in report if e.get("played") == "challenge"),
-            "with_other": sum(1 for e in report if e.get("played") in ("other", "other-new", "cq-other", "inference-other")),
+            "with_other": sum(1 for e in report if e.get("played") in OTHER_PLAYS),
+            # Beside "as intended": a claim coded Other and played with Other to its own conclusion is as intended,
+            # but no scheme of the game was tested by it (K43; the review of revision 2, C E10 and D on K33's bar)
+            "as_intended_not_other": sum(1 for e in report if e.get("integration") == "as_intended"
+                                         and e.get("played") not in OTHER_PLAYS),
             "secondary_played": sum(1 for e in report for x in e.get("secondary") or [] if x.get("played")),
             "not_played": sum(1 for e in report if str(e.get("played", "")).startswith("no")),
             **({"no_profile": no_profile} if no_profile else {}),

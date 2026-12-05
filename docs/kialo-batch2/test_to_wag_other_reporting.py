@@ -95,6 +95,7 @@ class OtherReporting(unittest.TestCase):
             with mock.patch.object(replay, 'call', transport), mock.patch.object(sys, 'argv', argv), contextlib.redirect_stdout(io.StringIO()):
                 replay.main()
             report = json.loads((p / 'report.json').read_text())
+            self.report = report
             self.summary = report['integration']
             self.rows = {x['claim']: x for x in report['moves']}
             result = next((x for x in report['moves'] if x['claim'] == 'reply'))
@@ -266,6 +267,17 @@ class OtherReporting(unittest.TestCase):
         r = subprocess.run([sys.executable, '-I', os.path.join(folders[0], 'to_wag.py'), '--help'], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertFalse(os.path.exists(os.path.join(folders[0], '__pycache__')), os.listdir(folders[0]))
+
+    def test_t28_as_intended_and_not_other_is_reported_beside_as_intended(self):
+        # The review of revision 2 (C E10; D, on K33's bar): "as intended" counts a claim coded Other and played with
+        # Other to its own conclusion, so on gold v1 27 moves of 49 are as intended where only 22 are as intended and
+        # not Other. K43 reports both: the summary's as_intended_not_other leaves out every move played with Other.
+        result, _ = self.route()
+        self.assertEqual((result['played'], result['integration']), ('other', 'as_intended'))
+        moves = self.report['moves']
+        with_scheme = [m['claim'] for m in moves if m['integration'] == 'as_intended' and m['played'] in ('cq', 'statement', 'new', 'inference', 'challenge')]
+        self.assertEqual(self.report['as_intended_not_other'], len(with_scheme))
+        self.assertEqual(self.summary['as_intended'], self.report['as_intended_not_other'] + 1)
 
     def test_t1_explicit_other_premise_attack_is_intended(self):
         result, _ = self.route()
