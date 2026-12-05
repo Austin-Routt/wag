@@ -209,12 +209,16 @@ func (c *Collection) checkIdentity(a Annotation, d *Dataset, set map[string]Anno
 	// R14 (D111, since 2026-11-29): the thesis's primary instance concludes
 	// that the case's thesis action be done, as validate.py checks the gold:
 	// it is the conclusion the thesis's replies target (R16) and the
-	// discussion's argument concludes (R20).
+	// discussion's argument concludes (R20). Since change 3 (D140 (d)), the
+	// formula of the thesis's kind: the case's formula for a thesis of value
+	// or fact.
 	if cs != nil && claim != "" && claim == cs.Thesis.Claim && own != nil {
 		conc, _ := own["conclusion"].(map[string]any)
 		f, _ := conc["formula"].(string)
-		if want := "should_be_performed(" + cs.Thesis.Action + ")"; compact(f) != want {
+		if want := cs.thesisFormula(); compact(f) != want && cs.thesisKind() == "policy" {
 			add("R14 the thesis concludes %s, not %s, the case's thesis action", jsonText(conc["formula"]), want)
+		} else if compact(f) != want {
+			add("R14 the thesis concludes %s, not %s, the case's thesis formula (a thesis of %s)", jsonText(conc["formula"]), want, cs.thesisKind())
 		}
 	}
 	// R16: the target and the polarity, null only for the thesis; no stored

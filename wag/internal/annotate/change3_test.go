@@ -1,6 +1,13 @@
 package annotate
 
 import (
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
 	"testing"
 )
 
@@ -131,5 +138,594 @@ func TestProposedAtoms(t *testing.T) {
 		if got := c.CheckIn(a, d, set, 2); !equalStrings(got, []string{tc.want}) {
 			t.Errorf("PA5, proposed_atoms %s: %q, want %q", jsonText(tc.value), got, tc.want)
 		}
+	}
+}
+
+// kindFiles is test_validate.py's kind_discussion, as the files of a dataset
+// folder and an annotator's records of its claims (records.json): a small
+// discussion made up for change 3's tests, whose thesis is of value
+// (good(public_libraries)) or of fact (causes(evening_screen_use,poor_sleep)),
+// with the argument the discussion needs for it (D096) and two replies. In
+// the value discussion a fragment of that argument proposes child_literacy,
+// an atom its lexicon lacks, and a rebuttal concludes the contrary,
+// bad(public_libraries). Both checks pass it.
+func kindFiles(kind string) map[string]any {
+	pm := func(role, f, status, cite string) any {
+		p := map[string]any{"role": role, "formula": f, "en": f, "status": status}
+		if cite != "" {
+			p["cite"] = cite
+		}
+		return p
+	}
+	scheme := func(wid, fit string, confidence float64) map[string]any {
+		return map[string]any{"walton_id": wid, "compendium": nil, "wag_id": nil, "fit": fit, "confidence": confidence, "alternatives": []any{}}
+	}
+	none := func(cid, f string) any {
+		return map[string]any{"id": cid + "#1", "primary": true, "scheme": scheme("none", "none", 0.9), "bindings": map[string]any{},
+			"premises": []any{}, "conclusion": map[string]any{"formula": f, "en": f}}
+	}
+	role := func(k string, polarity, cq any) map[string]any {
+		return map[string]any{"kind": k, "confidence": 0.8, "cq": cq, "polarity": polarity}
+	}
+	target := func(parent, relation, claim, instance, part, formula string) map[string]any {
+		return map[string]any{"kialo_parent": parent, "kialo_relation": relation,
+			"actual": map[string]any{"claim": claim, "instance": instance, "part": part, "formula": formula}}
+	}
+	record := func(cid, text string, instances []any, r, tg map[string]any, more map[string]any) any {
+		out := map[string]any{"kialo_claim_id": cid, "literal": []any{text}, "instances": instances, "role": r, "target": tg,
+			"evidence": map[string]any{"status": "assertion", "urls": []any{}}, "challenges": []any{},
+			"notes": map[string]any{"text": "A made-up claim.", "candidate_pattern": nil}}
+		for k, v := range more {
+			out[k] = v
+		}
+		return out
+	}
+	thesisTarget := map[string]any{"kialo_parent": nil, "kialo_relation": nil, "actual": nil}
+	var p, thesis string
+	var ids []string
+	var text, relation map[string]string
+	var lexicon map[string]any
+	var recs []any
+	if kind == "policy" {
+		return policyFiles()
+	}
+	if kind == "value" {
+		p, thesis = "lv", "good(public_libraries)"
+		ids = []string{"lv.1", "lv.2", "lv.3"}
+		text = map[string]string{"lv.1": "Public libraries are good for towns.",
+			"lv.2": "Every week the library's story hour teaches the town's children to read.",
+			"lv.3": "The library takes money the town needs to repair its roads, and bad roads are bad for a town."}
+		relation = map[string]string{"lv.2": "pro", "lv.3": "con"}
+		lexicon = map[string]any{"public_libraries": "the town's public libraries", "road_repairs_delayed": "the town's road repairs are delayed"}
+		means := "means_to_end(public_libraries,child_literacy)"
+		gloss := map[string]any{"child_literacy": "the town's children learn to read"}
+		recs = []any{
+			record("lv.1", text["lv.1"], []any{none("lv.1", thesis), map[string]any{
+				"id": "lv.1#2", "primary": false, "by": "the discussion", "scheme": scheme("end_and_means_1", "reconstructed", 0.6),
+				"bindings": map[string]any{"X": "public_libraries", "Y": "child_literacy"},
+				"premises": []any{pm("premise", means, "inferred", "lv.2"), pm("premise", "good(child_literacy)", "supplied", ""),
+					pm("exception", "means_bad_outweighs(public_libraries,child_literacy)", "supplied", "")},
+				"conclusion": map[string]any{"formula": thesis, "en": thesis}}},
+				role("none", nil, nil), thesisTarget, map[string]any{"proposed_atoms": gloss}),
+			record("lv.2", text["lv.2"], []any{none("lv.2", means)}, role("premise_backing", "for", nil),
+				target("lv.1", "pro", "lv.1", "lv.1#2", "premise", means), map[string]any{"narrative_form": "example", "proposed_atoms": gloss}),
+			record("lv.3", text["lv.3"], []any{map[string]any{
+				"id": "lv.3#1", "primary": true, "scheme": scheme("end_and_means_bad", "explicit", 0.8),
+				"bindings": map[string]any{"X": "public_libraries", "Y": "road_repairs_delayed"},
+				"premises": []any{pm("premise", "means_to_end(public_libraries,road_repairs_delayed)", "explicit", ""),
+					pm("premise", "bad(road_repairs_delayed)", "explicit", ""),
+					pm("exception", "means_good_outweighs(public_libraries,road_repairs_delayed)", "supplied", "")},
+				"conclusion": map[string]any{"formula": "bad(public_libraries)", "en": "bad(public_libraries)"}}},
+				role("rebuttal", "against", nil), target("lv.1", "con", "lv.1", "lv.1#1", "conclusion", thesis),
+				map[string]any{"narrative_form": "none"}),
+		}
+	} else {
+		p, thesis = "fx", "causes(evening_screen_use,poor_sleep)"
+		ids = []string{"fx.1", "fx.2", "fx.3"}
+		text = map[string]string{"fx.1": "Using screens in the evening causes poor sleep.",
+			"fx.2": "Surveys find that people who use screens late at night sleep worse.",
+			"fx.3": "Stress keeps people both awake and on their phones."}
+		relation = map[string]string{"fx.2": "pro", "fx.3": "con"}
+		lexicon = map[string]any{"evening_screen_use": "people use screens in the evening", "poor_sleep": "people sleep poorly"}
+		corr, both := "correlated(evening_screen_use,poor_sleep)", "causes_both(evening_screen_use,poor_sleep)"
+		recs = []any{
+			record("fx.1", text["fx.1"], []any{none("fx.1", thesis), map[string]any{
+				"id": "fx.1#2", "primary": false, "by": "the discussion", "scheme": scheme("correlation_to_cause", "reconstructed", 0.6),
+				"bindings": map[string]any{"E1": "evening_screen_use", "E2": "poor_sleep"},
+				"premises": []any{pm("premise", corr, "inferred", "fx.2"),
+					pm("assumption", "explanatory_theory(evening_screen_use,poor_sleep)", "supplied", ""), pm("exception", both, "supplied", "")},
+				"conclusion": map[string]any{"formula": thesis, "en": thesis}}},
+				role("none", nil, nil), thesisTarget, nil),
+			record("fx.2", text["fx.2"], []any{none("fx.2", corr)}, role("cq_answer", "for", "29 CQ1"),
+				target("fx.1", "pro", "fx.1", "fx.1#2", "premise", corr), map[string]any{"narrative_form": "none"}),
+			record("fx.3", text["fx.3"], []any{none("fx.3", both)}, role("cq_answer", "against", "29 CQ3"),
+				target("fx.1", "con", "fx.1", "fx.1#2", "exception", both), nil),
+		}
+	}
+	first, rest := ids[0], ids[1:]
+	cs := map[string]any{"format": "wag-case/1", "id": p + "-case", "discussion": p, "title": text[first],
+		"thesis":          map[string]any{"claim": first, "kind": kind, "formula": thesis},
+		"default_context": "present", "contexts": []any{map[string]any{"id": "present", "text": "The discussion as it stands now."}},
+		"actors": []any{}, "actions": []any{}}
+	children := []any{}
+	for _, c := range rest {
+		children = append(children, map[string]any{"claim_id": c, "relation": relation[c], "text": text[c]})
+	}
+	items := []any{map[string]any{"kialo_claim_id": first, "depth": 0, "text": text[first], "kialo_parents": []any{}, "ancestors": []any{},
+		"siblings": []any{}, "children": children}}
+	for _, c := range rest {
+		siblings := []any{}
+		for _, s := range rest {
+			if s != c {
+				siblings = append(siblings, map[string]any{"claim_id": s, "relation": relation[s], "text": text[s]})
+			}
+		}
+		items = append(items, map[string]any{"kialo_claim_id": c, "depth": 1, "text": text[c],
+			"kialo_parents": []any{map[string]any{"claim_id": first, "relation": relation[c]}},
+			"ancestors":     []any{map[string]any{"claim_id": first, "relation_of_child": relation[c], "text": text[first]}},
+			"siblings":      siblings, "children": []any{}})
+	}
+	return map[string]any{
+		"case.json":    cs,
+		"lexicon.json": lexicon,
+		"items.json": map[string]any{"discussion": map[string]any{"id": p, "title": text[first], "thesis_claim_id": first, "thesis": text[first]},
+			"items": items},
+		"records.json": map[string]any{"format": Format2, "annotator": "model-x", "case": cs["id"], "items": recs},
+	}
+}
+
+// writeFiles writes a made-up discussion's files (kindFiles) to a new folder,
+// as JSON: its path.
+func writeFiles(t *testing.T, files map[string]any) string {
+	t.Helper()
+	dir := t.TempDir()
+	for name, doc := range files {
+		b, err := json.MarshalIndent(doc, "", " ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+// recordIn is the record of a claim among a made-up discussion's records.
+func recordIn(files map[string]any, claim string) map[string]any {
+	for _, x := range files["records.json"].(map[string]any)["items"].([]any) {
+		if it := x.(map[string]any); it["kialo_claim_id"] == claim {
+			return it
+		}
+	}
+	return nil
+}
+
+// checkGo is the Go check on a made-up discussion's files: the dataset's
+// refusal of its case record (FromDir), else CheckIn's findings on each
+// record, by claim.
+func checkGo(t *testing.T, files map[string]any) (map[string][]string, error) {
+	t.Helper()
+	return checkGoDir(t, writeFiles(t, files))
+}
+
+// checkGoDir is checkGo on the files of a folder.
+func checkGoDir(t *testing.T, dir string) (map[string][]string, error) {
+	t.Helper()
+	d, err := FromDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	c, err := LoadCollection(d.WaltonYAML())
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "records.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	format, anns, err := parseAnnotationFile(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string][]string{}
+	for _, id := range d.IDs() {
+		if got := c.CheckIn(anns[id], d, anns, format); len(got) > 0 {
+			out[id] = got
+		}
+	}
+	return out, nil
+}
+
+// Cases KD1-KD8 (test_validate.py) in the Go check: the case record names its
+// thesis's kind (D140 (d)), none being policy; policy states its action, and
+// value and fact their formula, and neither the other; a value is an
+// evaluative predicate (good, bad, or one the case's contraries declare)
+// applied to atoms of the lexicon; a fact is a formula over atoms of the
+// lexicon that is not an evaluation; contraries are pairs of two different
+// predicates. A dataset whose case record breaks one is refused (FromDir).
+func TestCaseKinds(t *testing.T) {
+	for _, kind := range []string{"value", "fact"} {
+		got, err := checkGo(t, kindFiles(kind))
+		if err != nil || len(got) > 0 {
+			t.Errorf("KD1, the %s discussion: %v %q", kind, err, got)
+		}
+	}
+	thesis := func(kind string, change map[string]any) map[string]any {
+		files := kindFiles(kind)
+		th := files["case.json"].(map[string]any)["thesis"].(map[string]any)
+		for k, v := range change {
+			if v == nil {
+				delete(th, k)
+			} else {
+				th[k] = v
+			}
+		}
+		return files
+	}
+	type null struct{} // a JSON null, where nil removes the member
+	for _, tc := range []struct {
+		name, kind string
+		change     map[string]any
+		contraries any
+		want       string
+	}{
+		{"KD3 another kind", "value", map[string]any{"kind": "opinion"}, nil, "its thesis's kind is 'opinion': policy, value or fact (none is policy; D140)"},
+		{"KD3 a kind written otherwise", "value", map[string]any{"kind": "Value"}, nil, "its thesis's kind is 'Value'"},
+		{"KD3 a kind that is a number", "fact", map[string]any{"kind": float64(5)}, nil, "its thesis's kind is 5"},
+		{"KD3 a kind that is null", "fact", map[string]any{"kind": null{}}, nil, "its thesis's kind is None"},
+		{"KD4 a value with an action", "value", map[string]any{"action": "open_library_sundays"}, nil, "its thesis is of value, which states no action: it gives its formula, not an action (D140)"},
+		{"KD4 a fact with an action", "fact", map[string]any{"action": "open_library_sundays"}, nil, "its thesis is of fact, which states no action"},
+		{"KD4 a value with no formula", "value", map[string]any{"formula": nil}, nil, "its thesis is of value, but it gives no formula (D140)"},
+		{"KD4 a fact whose formula is blank", "fact", map[string]any{"formula": " "}, nil, "its thesis is of fact, but it gives no formula (D140)"},
+		{"KD4 a fact whose formula is null", "fact", map[string]any{"formula": null{}}, nil, "its thesis is of fact, but it gives no formula (D140)"},
+		{"KD4 a value whose formula is a number", "value", map[string]any{"formula": float64(5)}, nil, "its thesis is of value, but it gives no formula (D140)"},
+		{"KD5 a negated value", "value", map[string]any{"formula": "¬good(public_libraries)"}, nil, "its thesis is of value, but its formula ¬good(public_libraries) is not an evaluative predicate (good, bad, or one its contraries declare) applied to atoms (D140)"},
+		{"KD5 a predicate not declared evaluative", "value", map[string]any{"formula": "reliable(public_libraries)"}, nil, "its formula reliable(public_libraries) is not an evaluative predicate"},
+		{"KD5 a policy's predicate", "value", map[string]any{"formula": "should_be_performed(public_libraries)"}, nil, "is not an evaluative predicate"},
+		{"KD5 a nested formula", "value", map[string]any{"formula": "good(good(public_libraries))"}, nil, "is not an evaluative predicate"},
+		{"KD5 a capital", "value", map[string]any{"formula": "good(Public_libraries)"}, nil, "is not an evaluative predicate"},
+		{"KD5 no argument", "value", map[string]any{"formula": "good()"}, nil, "is not an evaluative predicate"},
+		{"KD5 a bare atom", "value", map[string]any{"formula": "public_libraries"}, nil, "is not an evaluative predicate"},
+		{"KD5 a trailing comma", "value", map[string]any{"formula": "good(public_libraries,)"}, nil, "is not an evaluative predicate"},
+		{"KD5 a variable", "value", map[string]any{"formula": "good(X)"}, nil, "is not an evaluative predicate"},
+		{"KD5 an atom the lexicon lacks", "value", map[string]any{"formula": "good(public_parks)"}, nil, "the thesis's formula names public_parks, which is not an atom of the lexicon"},
+		{"KD7 contraries that are a text", "value", nil, "good,bad", `its contraries are not a list of pairs of two different predicates, as [["good", "bad"]] (D140)`},
+		{"KD7 contraries null", "value", nil, null{}, "its contraries are not a list of pairs"},
+		{"KD7 a pair of one", "value", nil, []any{[]any{"good"}}, "its contraries are not a list of pairs"},
+		{"KD7 a pair of three", "value", nil, []any{[]any{"good", "bad", "neutral"}}, "its contraries are not a list of pairs"},
+		{"KD7 a predicate its own contrary", "value", nil, []any{[]any{"good", "good"}}, "its contraries are not a list of pairs"},
+		{"KD7 a number", "value", nil, []any{[]any{"good", float64(5)}}, "its contraries are not a list of pairs"},
+		{"KD7 a null", "value", nil, []any{[]any{"good", null{}}}, "its contraries are not a list of pairs"},
+		{"KD7 capitals", "value", nil, []any{[]any{"Good", "Bad"}}, "its contraries are not a list of pairs"},
+		{"KD7 an entry that is no pair", "value", nil, []any{[]any{"good", "bad"}, "reliable"}, "its contraries are not a list of pairs"},
+		{"KD7 an object", "value", nil, map[string]any{"good": "bad"}, "its contraries are not a list of pairs"},
+		{"KD8 a fact atom the lexicon lacks", "fact", map[string]any{"formula": "causes(evening_screen_use,daytime_naps)"}, nil, "the thesis's formula names daytime_naps, which is not an atom of the lexicon"},
+		{"KD8 a fact that is an evaluation", "fact", map[string]any{"formula": "good(evening_screen_use)"}, nil, "its thesis is of fact, but its formula good(evening_screen_use) is an evaluation (good is an evaluative predicate): a thesis of value (D140, K2)"},
+		{"KD8 a fact that is bad", "fact", map[string]any{"formula": "bad(poor_sleep)"}, nil, "its formula bad(poor_sleep) is an evaluation (bad is an evaluative predicate)"},
+	} {
+		files := thesis(tc.kind, tc.change)
+		th := files["case.json"].(map[string]any)["thesis"].(map[string]any)
+		for k, v := range th {
+			if _, ok := v.(null); ok {
+				th[k] = nil
+			}
+		}
+		if tc.contraries != nil {
+			files["case.json"].(map[string]any)["contraries"] = tc.contraries
+			if _, ok := tc.contraries.(null); ok {
+				files["case.json"].(map[string]any)["contraries"] = nil
+			}
+			if l, ok := tc.contraries.([]any); ok {
+				for _, x := range l {
+					if pq, ok := x.([]any); ok {
+						for i, y := range pq {
+							if _, ok := y.(null); ok {
+								pq[i] = nil
+							}
+						}
+					}
+				}
+			}
+		}
+		if _, err := checkGo(t, files); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: %v, want %q", tc.name, err, tc.want)
+		}
+	}
+	// KD2: a thesis that names no kind is policy, and so is one that names
+	// policy; a policy states no formula.
+	d, _ := builtin(t)
+	var base string
+	for _, r := range d.Resources {
+		if r.Name == "case.json" {
+			base = r.Text
+		}
+	}
+	plain := strings.Replace(base, `"kind": "policy", `, "", 1)
+	for name, s := range map[string]string{
+		"no kind":     plain,
+		"kind policy": strings.Replace(plain, `"action": "tax_meat"}`, `"kind": "policy", "action": "tax_meat"}`, 1),
+	} {
+		if _, err := parseCase([]byte(s)); err != nil {
+			t.Errorf("KD2, %s: %v", name, err)
+		}
+	}
+	withFormula := strings.Replace(plain, `"action": "tax_meat"}`, `"action": "tax_meat", "formula": "should_be_performed(tax_meat)"}`, 1)
+	if _, err := parseCase([]byte(withFormula)); err == nil || !strings.Contains(err.Error(), "its thesis is of policy, whose formula is should_be_performed of its action: it gives no formula (D140)") {
+		t.Errorf("KD4, a policy with a formula: %v", err)
+	}
+	// KD6: declared contraries are evaluative predicates of the case.
+	files := kindFiles("value")
+	files["case.json"].(map[string]any)["contraries"] = []any{[]any{"reliable", "unreliable"}}
+	files["case.json"].(map[string]any)["thesis"].(map[string]any)["formula"] = "reliable(public_libraries)"
+	th := recordIn(files, "lv.1")
+	th["instances"].([]any)[0].(map[string]any)["conclusion"] = map[string]any{"formula": "reliable(public_libraries)", "en": "reliable(public_libraries)"}
+	own := th["instances"].([]any)[1].(map[string]any)
+	own["scheme"] = map[string]any{"walton_id": "other", "compendium": nil, "wag_id": nil, "fit": "reconstructed", "confidence": 0.5, "alternatives": []any{}}
+	own["bindings"] = map[string]any{}
+	own["premises"] = own["premises"].([]any)[:1]
+	own["conclusion"] = map[string]any{"formula": "reliable(public_libraries)", "en": "reliable(public_libraries)"}
+	recordIn(files, "lv.3")["target"].(map[string]any)["actual"].(map[string]any)["formula"] = "reliable(public_libraries)"
+	if got, err := checkGo(t, files); err != nil || len(got) > 0 {
+		t.Errorf("KD6, reliable declared: %v %q", err, got)
+	}
+	delete(files["case.json"].(map[string]any), "contraries")
+	if _, err := checkGo(t, files); err == nil || !strings.Contains(err.Error(), "its formula reliable(public_libraries) is not an evaluative predicate") {
+		t.Errorf("KD6, reliable undeclared: %v", err)
+	}
+}
+
+// Case KD9 (test_validate.py): R14 asks the thesis's primary instance, its
+// none instance, to conclude the formula of the thesis's kind (D140 (d)).
+func TestThesisConcludesTheFormulaOfItsKind(t *testing.T) {
+	for _, tc := range []struct{ kind, claim, other, want string }{
+		{"value", "lv.1", "bad(public_libraries)", `R14 the thesis concludes "bad(public_libraries)", not good(public_libraries), the case's thesis formula (a thesis of value)`},
+		{"fact", "fx.1", "¬causes(evening_screen_use,poor_sleep)", `R14 the thesis concludes "¬causes(evening_screen_use,poor_sleep)", not causes(evening_screen_use,poor_sleep), the case's thesis formula (a thesis of fact)`},
+	} {
+		files := kindFiles(tc.kind)
+		recordIn(files, tc.claim)["instances"].([]any)[0].(map[string]any)["conclusion"] = map[string]any{"formula": tc.other, "en": tc.other}
+		got, err := checkGo(t, files)
+		if err != nil || !contains(got[tc.claim], tc.want) {
+			t.Errorf("KD9, %s: %v %q, want %q", tc.kind, err, got[tc.claim], tc.want)
+		}
+	}
+}
+
+// policyFiles is test_validate.py's made_up_discussion, as kindFiles writes
+// a discussion: a thesis of policy that names no kind, with its pro.
+func policyFiles() map[string]any {
+	const thesis, pro = "lx.1", "lx.2"
+	const action, actor, goal = "open_library_sundays", "village_council", "families_borrow_books"
+	text := map[string]string{thesis: "The village library should open on Sundays.", pro: "Opening on Sundays would let working families borrow books."}
+	cs := map[string]any{"format": "wag-case/1", "id": "lx-case", "discussion": "lx", "title": "Should the village library open on Sundays?",
+		"thesis": map[string]any{"claim": thesis, "action": action}, "default_context": "present",
+		"contexts": []any{map[string]any{"id": "present", "text": "A village deciding now whether its library opens on Sundays."}},
+		"actors":   []any{map[string]any{"id": actor, "text": "The village council, which runs the library."}},
+		"actions":  []any{map[string]any{"id": action, "actor": actor, "aliases": []any{}}}}
+	lexicon := map[string]any{actor: "the village council", action: "the village council opens the library on Sundays", goal: "working families borrow books"}
+	items := map[string]any{"discussion": map[string]any{"id": "lx", "title": cs["title"], "thesis_claim_id": thesis, "thesis": text[thesis]},
+		"items": []any{
+			map[string]any{"kialo_claim_id": thesis, "depth": 0, "text": text[thesis], "kialo_parents": []any{}, "ancestors": []any{},
+				"siblings": []any{}, "children": []any{map[string]any{"claim_id": pro, "relation": "pro", "text": text[pro]}}},
+			map[string]any{"kialo_claim_id": pro, "depth": 1, "text": text[pro],
+				"kialo_parents": []any{map[string]any{"claim_id": thesis, "relation": "pro"}},
+				"ancestors":     []any{map[string]any{"claim_id": thesis, "relation_of_child": "pro", "text": text[thesis]}},
+				"siblings":      []any{}, "children": []any{}}}}
+	concl := "should_be_performed(" + action + ")"
+	pm := func(role, f, status string) any {
+		return map[string]any{"role": role, "formula": f, "en": f, "status": status}
+	}
+	ann := map[string]any{"format": Format2, "annotator": "model-x", "case": cs["id"], "items": []any{
+		map[string]any{"kialo_claim_id": thesis, "literal": []any{text[thesis]},
+			"instances": []any{map[string]any{"id": thesis + "#1", "primary": true,
+				"scheme":   map[string]any{"walton_id": "none", "compendium": nil, "wag_id": nil, "fit": "none", "confidence": 0.9, "alternatives": []any{}},
+				"bindings": map[string]any{}, "premises": []any{}, "conclusion": map[string]any{"formula": concl, "en": concl}}},
+			"role":     map[string]any{"kind": "none", "confidence": 0.9, "cq": nil, "polarity": nil},
+			"target":   map[string]any{"kialo_parent": nil, "kialo_relation": nil, "actual": nil},
+			"evidence": map[string]any{"status": "assertion", "urls": []any{}}, "challenges": []any{},
+			"notes": map[string]any{"text": "The thesis.", "candidate_pattern": nil}},
+		map[string]any{"kialo_claim_id": pro, "literal": []any{text[pro]},
+			"instances": []any{map[string]any{"id": pro + "#1", "primary": true,
+				"scheme": map[string]any{"walton_id": "positive_consequences", "compendium": "33.1", "wag_id": "AS:consequences",
+					"fit": "reconstructed", "confidence": 0.8, "alternatives": []any{}},
+				"bindings": map[string]any{"A": action, "G": goal},
+				"premises": []any{pm("premise", "brings_about("+action+","+goal+")", "explicit"), pm("premise", "good("+goal+")", "supplied"),
+					pm("exception", "bad_outweighs("+action+","+goal+")", "supplied"), pm("exception", "too_slight("+action+","+goal+")", "supplied"),
+					pm("exception", "gain_discounted_by_bearer("+action+","+goal+")", "supplied")},
+				"conclusion": map[string]any{"formula": concl, "en": concl}}},
+			"role": map[string]any{"kind": "independent_pro", "confidence": 0.8, "cq": nil, "polarity": "for"},
+			"target": map[string]any{"kialo_parent": thesis, "kialo_relation": "pro",
+				"actual": map[string]any{"claim": thesis, "instance": thesis + "#1", "part": "conclusion", "formula": concl}},
+			"evidence": map[string]any{"status": "assertion", "urls": []any{}}, "challenges": []any{},
+			"notes": map[string]any{"text": "A good outcome of the action.", "candidate_pattern": nil}}}}
+	return map[string]any{"case.json": cs, "lexicon.json": lexicon, "items.json": items, "records.json": ann}
+}
+
+// pyErrorsByClaim is validate.py's errors by what each names: a claim, the
+// case record (case.json), items.json, inputs, or "" for a line that names
+// none; nil if it printed no result.
+func pyErrorsByClaim(out string) map[string][]string {
+	errs := map[string][]string{}
+	in, result := false, false
+	for _, line := range strings.Split(out, "\n") {
+		switch {
+		case strings.HasPrefix(line, "ERRORS"):
+			in, result = true, true
+		case strings.HasPrefix(line, "UNRESOLVED") || strings.HasPrefix(line, "items "):
+			in, result = false, true
+		case strings.HasPrefix(line, "OK"):
+			result = true
+		case in && line != "":
+			if who, msg, ok := strings.Cut(line, ": "); ok {
+				errs[who] = append(errs[who], msg)
+			} else {
+				errs[""] = append(errs[""], line)
+			}
+		}
+	}
+	if !result {
+		return nil
+	}
+	return errs
+}
+
+// kindVariant is a change to a made-up discussion's files (kindFiles), and
+// what validate.py refuses then: "" nothing, else case.json or a claim.
+type kindVariant struct {
+	name, kind, refuses string
+	change              func(files map[string]any)
+}
+
+// The Go check against validate.py on change 3's made-up discussions
+// (kindFiles: a thesis of value, of fact, and of policy), in TS9's style: Go
+// writes each variant's files, and both check them. A case record one refuses
+// the other refuses (validate.py's case.json errors, FromDir's error). On
+// every other variant both refuse the same claims, and say the same of each:
+// a record that breaks the field contract with the same breaches, and the
+// rules validator_rules.go ports with the same messages (ported).
+func TestKindsAgreeWithValidatePy(t *testing.T) {
+	py, err := exec.LookPath("python3")
+	if err != nil {
+		t.Skip("no python3")
+	}
+	script, err := filepath.Abs("../../../docs/kialo-batch2/validate.py")
+	if err != nil {
+		t.Fatal(err)
+	}
+	type outcome struct {
+		dir, out string
+	}
+	variants := kindVariants()
+	outcomes := make([]outcome, len(variants))
+	for i, v := range variants {
+		files := kindFiles(v.kind)
+		if v.change != nil {
+			v.change(files)
+		}
+		outcomes[i].dir = writeFiles(t, files)
+	}
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, runtime.NumCPU())
+	for i := range outcomes {
+		wg.Add(1)
+		go func(o *outcome) {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			cmd := exec.Command(py, "-I", "-B", script, filepath.Join(o.dir, "records.json"),
+				"--case", filepath.Join(o.dir, "case.json"), "--items", filepath.Join(o.dir, "items.json"))
+			b, _ := cmd.Output() // it exits 1 when it finds errors
+			o.out = string(b)
+		}(&outcomes[i])
+	}
+	wg.Wait()
+	compared := 0
+	for i, v := range variants {
+		o := outcomes[i]
+		want := pyErrorsByClaim(o.out)
+		if want == nil {
+			t.Errorf("%s: validate.py printed no result: %s", v.name, o.out)
+			continue
+		}
+		if v.refuses == "" && len(want) > 0 || v.refuses != "" && len(want[v.refuses]) == 0 {
+			t.Errorf("%s: validate.py refuses %q, not what the case is for (%q)", v.name, want, v.refuses)
+		}
+		d, err := FromDir(o.dir)
+		if (err != nil) != (len(want["case.json"]) > 0) {
+			t.Errorf("%s: the case record: the Go check says %v, validate.py %q", v.name, err, want["case.json"])
+		}
+		if err != nil {
+			compared++
+			continue
+		}
+		c, err := LoadCollection(d.WaltonYAML())
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, err := os.ReadFile(filepath.Join(o.dir, "records.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		format, anns, err := parseAnnotationFile(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for who := range want {
+			if who != "case.json" && d.Item(who) == nil {
+				t.Errorf("%s: validate.py's errors of no claim: %q", v.name, want[who])
+			}
+		}
+		for _, id := range d.IDs() {
+			got := c.CheckIn(anns[id], d, anns, format)
+			switch {
+			case len(got) > 0 != (len(want[id]) > 0):
+				t.Errorf("%s: %s: the Go check says %q, validate.py %q", v.name, id, got, want[id])
+			case len(got) > 0 && equalStrings(got, shapeErrors(anns[id], d)):
+				if !sameMessages(got, want[id]) {
+					t.Errorf("%s: %s breaks the field contract: the Go check says %q, validate.py %q", v.name, id, got, want[id])
+				}
+			case !sameMessages(ported(got), ported(want[id])):
+				t.Errorf("%s: %s: the Go check's ported rules say %q, validate.py's %q", v.name, id, ported(got), ported(want[id]))
+			}
+			compared++
+		}
+	}
+	if compared == 0 {
+		t.Fatal("nothing compared")
+	}
+}
+
+// kindVariants are TestKindsAgreeWithValidatePy's variants: each discussion as
+// it is, its case record changed (KD2-KD8 of test_validate.py), its thesis's
+// record concluding another formula (KD9), and change 3's fields under a
+// thesis of value or fact.
+func kindVariants() []kindVariant {
+	caseOf := func(files map[string]any) map[string]any { return files["case.json"].(map[string]any) }
+	thesis := func(key string, value any) func(map[string]any) {
+		return func(files map[string]any) { caseOf(files)["thesis"].(map[string]any)[key] = value }
+	}
+	without := func(key string) func(map[string]any) {
+		return func(files map[string]any) { delete(caseOf(files)["thesis"].(map[string]any), key) }
+	}
+	contraries := func(value any) func(map[string]any) {
+		return func(files map[string]any) { caseOf(files)["contraries"] = value }
+	}
+	concludes := func(claim, f string) func(map[string]any) {
+		return func(files map[string]any) {
+			recordIn(files, claim)["instances"].([]any)[0].(map[string]any)["conclusion"] = map[string]any{"formula": f, "en": f}
+		}
+	}
+	return []kindVariant{
+		{"the value discussion", "value", "", nil},
+		{"the fact discussion", "fact", "", nil},
+		{"the policy discussion, which names no kind", "policy", "", nil},
+		{"KD2 the policy discussion, kind policy", "policy", "", thesis("kind", "policy")},
+		{"KD3 another kind", "value", "case.json", thesis("kind", "opinion")},
+		{"KD3 a kind that is null", "fact", "case.json", thesis("kind", nil)},
+		{"KD4 a policy with a formula", "policy", "case.json", thesis("formula", "should_be_performed(open_library_sundays)")},
+		{"KD4 a value with an action", "value", "case.json", thesis("action", "open_library_sundays")},
+		{"KD4 a fact with no formula", "fact", "case.json", without("formula")},
+		{"KD5 a negated value", "value", "case.json", thesis("formula", "¬good(public_libraries)")},
+		{"KD5 an undeclared predicate", "value", "case.json", thesis("formula", "reliable(public_libraries)")},
+		{"KD5 a trailing comma", "value", "case.json", thesis("formula", "good(public_libraries,)")},
+		{"KD5 an atom the lexicon lacks", "value", "case.json", thesis("formula", "good(public_parks)")},
+		{"KD5 a value written with spaces", "value", "", thesis("formula", " good( public_libraries ) ")},
+		{"KD7 a pair of one", "value", "case.json", contraries([]any{[]any{"good"}})},
+		{"KD7 contraries declared", "value", "", contraries([]any{[]any{"good", "bad"}, []any{"reliable", "unreliable"}})},
+		{"KD8 a fact that is an evaluation", "fact", "case.json", thesis("formula", "good(evening_screen_use)")},
+		{"KD8 a fact atom the lexicon lacks", "fact", "case.json", thesis("formula", "causes(evening_screen_use,daytime_naps)")},
+		{"KD8 a negated fact", "fact", "fx.1", thesis("formula", "¬causes(evening_screen_use,poor_sleep)")},
+		{"KD9 the value thesis concludes its contrary", "value", "lv.1", concludes("lv.1", "bad(public_libraries)")},
+		{"KD9 the fact thesis concludes its negation", "fact", "fx.1", concludes("fx.1", "¬causes(evening_screen_use,poor_sleep)")},
+		{"KD9 the policy thesis concludes another formula", "policy", "lx.1", concludes("lx.1", "should_be_performed(village_council)")},
+		{"PA lv.2 does not propose child_literacy", "value", "lv.2", func(files map[string]any) { delete(recordIn(files, "lv.2"), "proposed_atoms") }},
+		{"PA lv.2 proposes an atom the lexicon has", "value", "lv.2", func(files map[string]any) {
+			recordIn(files, "lv.2")["proposed_atoms"].(map[string]any)["public_libraries"] = "the town's public libraries"
+		}},
+		{"PA fx.3 proposes an atom it does not use, which is no error", "fact", "", func(files map[string]any) {
+			recordIn(files, "fx.3")["proposed_atoms"] = map[string]any{"stress": "people are under stress"}
+		}},
+		{"NF lv.3's narrative form is parable", "value", "lv.3", func(files map[string]any) { recordIn(files, "lv.3")["narrative_form"] = "parable" }},
+		{"NF fx.2's narrative form is null", "fact", "fx.2", func(files map[string]any) { recordIn(files, "fx.2")["narrative_form"] = nil }},
 	}
 }

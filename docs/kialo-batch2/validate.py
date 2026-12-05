@@ -217,6 +217,9 @@ def marker(v, kind):
     exactly when Go finds it blank (strings.TrimSpace; case A5)."""
     return isinstance(v, dict) and set(v) == {kind} and isinstance(v[kind], str) and v[kind].strip(GO_SPACE) != ''
 
+def text(v):
+    return isinstance(v, str) and v.strip() != ''
+
 def item_rev(it):
     """An item's revision: the SHA-256 of the item without its adjudication and
     verification, in canonical JSON (docs/annotation-records.md §9)."""
@@ -334,10 +337,38 @@ def all_formulas(ins):
 # --- Format 2: the case record, the typed places, the instances by id -------
 POS = {'agent': {}, 'action': {}}
 ACTORS, ACTOR, CANON, CONTEXTS, DEFAULT_CTX, THESIS = set(), {}, {}, set(), None, {}
+# The thesis's kind and the formula its record concludes (D140 (d); K2; change 3): policy, a verdict on an action,
+# concludes should_be_performed of the case's thesis action; value, an evaluation of a thing that is not an action, an
+# evaluative predicate applied to atoms of the lexicon; fact, a proposition over atoms of the lexicon. A thesis that
+# names no kind is policy. The evaluative predicates are good and bad, contraries whether declared or not, and those
+# the case's contraries declare: each predicate's contraries, which R20 accepts against a statement as it accepts its
+# negation (D138, D140 (d)).
+KIND, THESIS_FORMULA = 'policy', None
+CONTRARY = {'good': {'bad'}, 'bad': {'good'}}
+
+def thesis_formula_errors(f, kind):
+    """R14 for the formula a thesis of value or fact states (D140 (d)), written without spaces: a value is an
+    evaluative predicate (CONTRARY's) applied to atoms, written as it reads (no trailing comma, no space); a fact is
+    any formula but an evaluation, which is a value's; each names atoms of the lexicon."""
+    neg, p, args = parse(f)
+    if kind == 'value':
+        if neg or p not in CONTRARY or not args or f != f'{p}({",".join(args)})' or not all(ATOM_RE.fullmatch(a) for a in args):
+            return [f'its thesis is of value, but its formula {f} is not an evaluative predicate (good, bad, or one its '
+                    'contraries declare) applied to atoms (D140)']
+        names = args
+    else:
+        if not neg and p in CONTRARY:
+            return [f'its thesis is of fact, but its formula {f} is an evaluation ({p} is an evaluative predicate): a '
+                    'thesis of value (D140, K2)']
+        names = atoms(f)
+    return [f"the thesis's formula names {x}, which is not an atom of the lexicon" for x in names if x not in lex]
 INST = {}  # instance id -> (claim, instance)
 MALFORMED = set()  # format 2: items that break the field contract (R16)
 # Read whole (fullmatch, case SC23): Python's $ also matches before a final newline, where Go's does not.
 ID_RE = re.compile(r'(.+)#([1-9][0-9]*)')
+# An atom a record may propose (D142, as amended; change 3), and a predicate a case's contraries declare (D140 (d)):
+# read whole too, by fullmatch.
+ATOM_RE = re.compile(r'[a-z][a-z0-9_]*')
 # Every input this check reads, which a gold pins (R16; docs/annotation-records.md §2).
 PINNED = {'items.json': ITEMS, 'lexicon.json': LEX, 'case.json': CASE,
           'walton.yml': WALTON_PATH, 'id-migrations.json': REPO + 'docs/scheme-registry/walton-clean/id-migrations.json',
@@ -389,8 +420,43 @@ if F2:
                 if al not in lex: err(f'case.json: R14 the alias {al} is not an atom of the lexicon')
                 CANON[al] = a['id']
         THESIS = case.get('thesis') or {}
-        if THESIS.get('action') not in ACTOR:
-            err(f'case.json: R14 the thesis\'s action {THESIS.get("action")!r} is not an action of the case')
+        # The contraries the case declares (D140 (d)): pairs of two different predicates. good and bad are
+        # contraries whether declared or not.
+        if 'contraries' in case:
+            cx = case['contraries']
+            if not (isinstance(cx, list) and all(isinstance(pq, list) and len(pq) == 2 and pq[0] != pq[1]
+                                                 and all(isinstance(x, str) and ATOM_RE.fullmatch(x) for x in pq) for pq in cx)):
+                err('case.json: R14 its contraries are not a list of pairs of two different predicates, as '
+                    '[["good", "bad"]] (D140)')
+            else:
+                for x, y in cx:
+                    CONTRARY.setdefault(x, set()).add(y)
+                    CONTRARY.setdefault(y, set()).add(x)
+        # The thesis's kind (D140 (d)), and the formula its record concludes (R14): a policy states its action, a
+        # value or a fact its formula, and neither the other.
+        KIND = THESIS.get('kind', 'policy')
+        if KIND not in ('policy', 'value', 'fact'):
+            err(f'case.json: R14 its thesis\'s kind is {KIND!r}: policy, value or fact (none is policy; D140)')
+        elif KIND == 'policy':
+            if 'formula' in THESIS:
+                err('case.json: R14 its thesis is of policy, whose formula is should_be_performed of its action: it '
+                    'gives no formula (D140)')
+            if THESIS.get('action') not in ACTOR:
+                err(f'case.json: R14 the thesis\'s action {THESIS.get("action")!r} is not an action of the case')
+            elif 'formula' not in THESIS:
+                THESIS_FORMULA = f'should_be_performed({THESIS["action"]})'
+        else:
+            if 'action' in THESIS:
+                err(f'case.json: R14 its thesis is of {KIND}, which states no action: it gives its formula, not an '
+                    'action (D140)')
+            if not text(THESIS.get('formula')):
+                err(f'case.json: R14 its thesis is of {KIND}, but it gives no formula (D140)')
+            else:
+                wrong = thesis_formula_errors(nows(THESIS['formula']), KIND)
+                for e in wrong:
+                    err('case.json: R14 ' + e)
+                if not wrong and 'action' not in THESIS:
+                    THESIS_FORMULA = nows(THESIS['formula'])
         if THESIS.get('claim') not in G:
             err(f'case.json: R14 the thesis {THESIS.get("claim")!r} is not a claim of the file')
     for it in gold['items']:
@@ -536,13 +602,8 @@ ROLES = ('independent_pro', 'independent_con', 'rebuttal', 'undercutter', 'premi
 FITS = ('explicit', 'reconstructed', 'fragment', 'none')
 PARTS = ('premise', 'exception', 'conclusion', 'inference')
 EVIDENCE = ('source', 'definition', 'example', 'assertion')
-# Change 3 (K18; the build spec of revision 3, §1.7): the narrative forms an item may name (D133), and an atom a record
-# may propose (D142, as amended), read whole (fullmatch: Python's $ also matches before a final newline).
+# Change 3 (K18; the build spec of revision 3, §1.7): the narrative forms an item may name (D133).
 NARRATIVE_FORMS = ('story', 'anecdote', 'example', 'none')
-ATOM_RE = re.compile(r'[a-z][a-z0-9_]*')
-
-def text(v):
-    return isinstance(v, str) and v.strip() != ''
 
 def target_shape(a_, claim_key='claim'):
     """R16 for one exact target: its claim, instance, part and formula
@@ -1267,11 +1328,15 @@ if F2 and IS_GOLD:
                     err(f'{cid}: R21 {ins.get("id")}\'s English for {f} is {pm.get("en")!r}, not walton.yml\'s template '
                         f'filled with the lexicon: {want!r}')
 
-# R14 (format 2): the thesis concludes that the case's thesis action be done.
-if F2 and THESIS.get('claim') in G and THESIS.get('claim') not in MALFORMED and THESIS.get('action') in ACTOR:
+# R14 (format 2): the thesis's primary instance, its none instance, concludes the formula of the thesis's kind: that
+# the case's thesis action be done, for a thesis of policy; the case's formula, for one of value or fact (D140 (d)).
+if F2 and THESIS.get('claim') in G and THESIS.get('claim') not in MALFORMED and THESIS_FORMULA:
     tconc = nows(((primary(G[THESIS['claim']]) or {}).get('conclusion') or {}).get('formula'))
-    if tconc != f'should_be_performed({THESIS["action"]})':
-        err(f'{THESIS["claim"]}: R14 the thesis concludes {tconc}, not should_be_performed({THESIS["action"]}), the case\'s thesis action')
+    if tconc != THESIS_FORMULA and KIND == 'policy':
+        err(f'{THESIS["claim"]}: R14 the thesis concludes {tconc}, not {THESIS_FORMULA}, the case\'s thesis action')
+    elif tconc != THESIS_FORMULA:
+        err(f'{THESIS["claim"]}: R14 the thesis concludes {tconc}, not {THESIS_FORMULA}, the case\'s thesis formula (a '
+            f'thesis of {KIND})')
 
 # The files checked, named by their sha256 (E3): the case record only where format 2 reads it.
 print('items', len(gold['items']), '| instances', counts['instances'], '| walton formulas checked', counts['checked_formulas'],
@@ -1294,8 +1359,8 @@ if errors:
     print('ERRORS (%d):' % len(errors)); print('\n'.join(errors)); sys.exit(1)
 if F2:
     print('OK: order, schemes and bindings, premises/conclusions = walton.yml instantiations, R2, R4, R7, R8, R9, R10, R11, '
-          'R12 ids, R13 exact targets, R14 actors and actions, R15 contexts, R16 the field contract and the pinned inputs, '
-          'R17 verifications, R18 explicit fit, R19 cited inferences, R20 the discussion\'s instances, R21 the gold\'s English, '
-          'atoms in lexicon')
+          'R12 ids, R13 exact targets, R14 actors and actions and the thesis by its kind, R15 contexts, R16 the field contract '
+          'and the pinned inputs, R17 verifications, R18 explicit fit, R19 cited inferences, R20 the discussion\'s instances, '
+          'R21 the gold\'s English, atoms in lexicon or proposed')
 else:
     print('OK: order, schemes and bindings, premises/conclusions = walton.yml instantiations, R1, R2, R4, R7, R8, R9, R10, R11, target formulas in primary instances, atoms in lexicon')
