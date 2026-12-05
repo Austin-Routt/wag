@@ -4383,6 +4383,74 @@ decisions:
       the negation of what it denies (§4).
     recorded: "docs/kialo-batch2/guidelines.md §6 item 3 (revision 3.1); the validators' rule for ordinary attacks follows it"
 
+- id: D148
+  title: The scheme check is advisory until a validated version 2
+  question: >-
+    Revision 3's scheme check (K26) walks WAG's adaptation of the Argument
+    Scheme Key. On project reference v1 itself, three fresh readers' walks
+    flagged 35 of 50 claims; 27 of the flags came from distinctions the key
+    did not ask as the guidelines draw them (the unit, OC13's bearer, D089's
+    comparison), and a wrong answer within a leaf scores 50 of 50 by family
+    (the reviews of revision 3: A's key study, B E9; verifier V3). May the
+    check route claims to review, or set a bound?
+  category: annotation
+  blocks: [annotation, verification]
+  decider: owner
+  priority: 2
+  status: decided
+  docs: ["wag-workspace verify/r3-reviews-2026-12-05/SYNTHESIS.md §6", "docs/kialo-protocol.md (K26)", "docs/kialo-routes/ask_check.py, scheme-key.yml"]
+  decided:
+    date: "2026-12-05"
+    by: owner ("Based on your analysis, please close all remaining gaps.", 2026-12-05, on the developer's synthesis of the reviews of revision 3, under the owner's standing instruction)
+    decision: >-
+      No. It is advisory: it routes nothing and sets no bound, and it
+      reports exact agreement beside family agreement, with every assigned
+      claim in the denominator. The literature gives a key no reliability to
+      lean on: the decision tree the ASK grew from reached Cohen's kappa
+      0.723 between two trained annotators, with some classes "particularly
+      difficult to distinguish" (Lawrence, Visser, Walton and Reed 2020, PDF
+      p. 7); EthiX, annotated with the ASK, reached 0.523, with low agreement
+      on cause to effect and alternatives, "attributed to its corresponding
+      path in ASK" (Bezou-Vrakatseli, Cocarascu and Modgil 2024, PDF p. 6);
+      and the ASK's steps as a model's own reasoning steps "did not yield
+      meaningful improvements" (Bezou-Vrakatseli et al. 2025, p. 13670). Its
+      version 2 asks the three distinctions. Wave 0 measures it against the
+      converged records and the reference, and it may route claims only once
+      a registered check of it against cases with known errors passes.
+    recorded: "docs/kialo-routes/ask_check.py and scheme-key.yml (revision 3.1); docs/kialo-protocol.md K26"
+
+- id: D149
+  title: Revision 3.1 converges by its closure register and a focused round on its diff
+  question: >-
+    K34 asks that the protocol be reviewed until the reviews converge: "a
+    round whose verified findings hold no new error". Each open-ended round
+    of a growing system has found errors mainly in that revision's own new
+    code, in revisions 1, 2 and 3 alike (the synthesis of the reviews of
+    revision 3, §7.4). When has revision 3.1 converged, so that wave 0 can
+    run?
+  category: project
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace verify/r3-reviews-2026-12-05/SYNTHESIS.md §7.4", "docs/kialo-protocol.md (K34)"]
+  decided:
+    date: "2026-12-05"
+    by: owner ("Based on your analysis, please close all remaining gaps.", 2026-12-05, on the developer's synthesis of the reviews of revision 3, under the owner's standing instruction)
+    decision: >-
+      When every row of its closure register closes (a review's case as a
+      test, failing on revision 3 and passing on revision 3.1, both outputs
+      kept), the gates and CI pass, the package passes its tests from its
+      zip, and a focused round finds no new error in what it reviews: the
+      reviewers rerun their own controls on revision 3.1 and review its diff
+      only. A finding outside the diff is registered with the use it blocks;
+      it stops wave 0 only if it blocks change 3's gate, the calibration or
+      67251's run. Both reviews propose this kind of end: "Accept R3.1 for
+      wave 0 when the software and prompt controls pass with the original
+      fixtures and previously passing tests" (B), and "Apply that definition
+      to a focused independent rerun of the candidate" (A).
+    recorded: "docs/kialo-protocol.md K34 (version 3.1)"
+
 - id: D052
   title: CI on the public repository
   question: Should every push to the public repository be checked automatically?

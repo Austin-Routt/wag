@@ -126,6 +126,9 @@ The rounds now go like this.
    - **A reviewer's patch** is applied only after its tests run under the toolchain CI uses. A test the reviewer's run skipped is "not run", never a pass: review B's patch of 5 December passed with Go 1.23, which skipped exactly the two route tests it breaks.
    - **A fix starts from the reviewer's own case,** ported as a test that fails before the fix.
    - **New code carries the next round's errors.** Each revision's verified errors were in that revision's new code; so a revision adds as little new mechanism as it can, and the next round's brief names the new code.
+   - **Verify by theme when reviews overlap** (since the two reviews of revision 3, 2026-12-05): one verifier per area of code, across every review, so that one defect found twice is checked once and its numbers are reconciled.
+   - **A change list is written from the plan, item by item,** before it is written from the work: each planned item done, not done and why, or superseded. A planned item with no row is a defect of the change list. Revision 3's build spec was written from its synthesis's defect table and not from its list of homes, so three confirmed findings of revision 2 were never built, while its change list said every class was fixed (the workspace's `verify/r3-reviews-2026-12-05/PLAN-AUDIT.md`).
+   - **A round ends on a closure register** (D149): a revision is accepted when each row's test fails before its fix and passes after, the gates pass, and a focused round on its diff finds no new error; a finding outside the diff is registered with the use it blocks.
    - **Done** when a round's verified findings hold no new error, and every earlier error has a test that failed before its fix (§3 item 3).
 
 ## 4. Feedback from play (to build)

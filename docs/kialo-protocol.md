@@ -91,8 +91,9 @@ Two more, 63205 and 63748, are multiple-choice, with 10 and 3 answers; they are 
   - **The game's measures.** Its policy discussions of up to about 150 claims are taken whole (K13), for the
     replay's measures. Larger ones are sampled, for the annotation's measures only.
   - **The annotation's measures:** all 20 carry them.
-- **Participants.** 74 aliases write in two or more of the twelve discussions. The held-out report says how many of
-  its authors also wrote in development, and gives the measures without them as well.
+- **Participants.** Of the 18 discussions' 1,285 aliases, 91 take part in two or more discussions, 64 of them by
+  claims (the reviews of revision 3: A W4, B's intake N1). The held-out report says how many of its authors also wrote
+  in development, and gives the measures without them as well.
 
 **K4. The seal, and the registered uses.**
 - **On arrival.** A held-out harvest arrives as a zip of its own. The developer records its sha256, and the
@@ -244,8 +245,8 @@ Two more, 63205 and 63748, are multiple-choice, with 10 and 3 answers; they are 
 ## 4. What is annotated
 
 **K13. Whole discussions, for play.**
-- Replaying a discussion, and finding the moves players could not make, needs the whole discussion. Wave 1 takes one
-  small discussion whole: 67251, with 63 relations.
+- Replaying a discussion, and finding the moves players could not make, needs the whole discussion. Wave 0 takes one
+  small discussion whole, as its engineering pilot (K34): 67251, with 63 relations.
 - A discussion of up to about 150 claims may be taken whole in later waves.
 
 **K14. Samples in development: target-complete and drawable.**
@@ -336,8 +337,10 @@ The second vote drew on five providers, two of them by chat.
 - a confidence;
 - what was unsure.
 
-They are the seeds the format already holds (the workspace's `verify/meta-argumentation-2026-11-28/ANSWER.md`). A
-record that lacks one is returned to its writer.
+They are the seeds the format already holds (the workspace's `verify/meta-argumentation-2026-11-28/ANSWER.md`). In the
+pilot a record may lack one: `converge.py` marks each record's `reasons_complete` in `status.json` and `release.json`,
+and a reasoning-data export takes only complete records (revision 3.1). Revision 3 said such a record "is returned to
+its writer"; nothing did that (the reviews of revision 3: A E10, revision 2's C E13).
 
 **K23. What the passes are not shown:** the comments, moderators' flags and edits (K10). Showing them would change
 the instrument, which a later proposal may test.
@@ -421,7 +424,11 @@ passes:
       model that neither drafted nor voted (`docs/kialo-routes/ask_check.py`, revision 3). Its questions are WAG's
       own wording of the key's distinctions, for WAG's schemes; the ASK's steps used as a model's own reasoning
       steps did not improve scheme classification (Bezou-Vrakatseli et al. 2025, p. 13670), so it serves as an
-      independent check, not as the annotators' instrument.
+      independent check, not as the annotators' instrument. **It is advisory (D148):** it routes nothing and sets no
+      bound, and reports exact agreement beside family agreement. On project reference v1 itself, its first version
+      flagged 35 of 50 claims, 27 of them for distinctions it did not ask as the guidelines draw them: the unit (the
+      step that reaches the target), who bears a harm (OC13), and a course compared with the action (D089) (the
+      reviews of revision 3: A's key study, B E9; verifier V3). Its version 2 asks them, and wave 0 measures it.
 - **Bounds and the stop rule** (version 1's review, E3).
   - **The bound.** Each field's bound is registered before wave 1, from the calibration kit's run through the whole
     loop (K34, wave 0).
@@ -430,13 +437,18 @@ passes:
     of revision 2, B E11: "passes its bound" read both ways).
   - **What a bound can say.** With no error in 28 independent claims, the one-sided 95% upper bound on the error is
     10.1%; with seven, 34.8%; a bound of 1% needs 299 claims with no error (the review of revision 2, D). Claims of
-    one discussion are not independent, so the calibration's bounds are loose, each wave's rerun adds claims, and
-    every bound is registered with its size.
+    one discussion are not independent, so the calibration's bounds are loose. A rerun of the calibration kit scores
+    the same 28 claims again: it measures run-to-run variation, and adds no independent claim (the reviews of
+    revision 3: A W3, B's outcomes E1). Every bound is registered with its size and the number of independent
+    discussions behind it: one, for now.
   - **How the calibration is scored** (the review of revision 2: C E6, E9; D E5, E6). Only the assigned claims are
-    scored, never the context items, each weighted by its inclusion probability (K14), with the unweighted figure
-    beside it. Every assigned claim and applicable field is in the denominator. Coverage, correctness per assigned
+    scored, never the context items, each weighted by one over its inclusion probability (K14; the reviews of
+    revision 3, B E10), with the unweighted figure beside it. Every assigned claim and applicable field is in the denominator. Coverage, correctness per assigned
     field and correctness given a value are reported apart. A question is scored against the reading its converged
     target matches (D115), and the target and its question are also scored jointly, on one reading.
+  - **What the calibration's claims can show** (the reviews of revision 3: A W2). All 28 claims the guidelines do
+    not name have a named claim in their context, 18 as their immediate parent. They measure continuity within one
+    discussion, not generalization; the graph-copy baselines (K30) are reported beside them.
   - **The stop rule.** A consensus field found wrong in the calibration, beyond the bound, stops consensus on that
     field until the cut-offs are recalibrated (D137's stop rule, with the calibration in the audit's place).
 - **What the records then are.** Each is a consensus of models, and labelled so (K41). None is called verified by a
@@ -518,6 +530,10 @@ passes:
 - **Run once.** Its scripts are tested on stand-in data before the run.
 - **What it reads:** the held-out samples and whole discussions (K15, K3), with the frozen instrument of the last
   development wave.
+- **Its reference, named for each field** (the reviews of revision 3: B's outcomes W1). An accuracy needs a
+  reference made independently of the models scored: EthiX's human labels for scheme recognition, or a human
+  reference if the owner decides one is needed (D143). A field with no registered reference is reported as
+  agreement among models, never as accuracy.
 
 **K32. D129's engine-assisted pass.** If one is tried, D129 judges it: first a headroom gate on 60 to 100
 development items, each coded independently by two people; then the held-out discussions. It needs people, so it
@@ -532,8 +548,8 @@ its bar is met on the held-out test. A "finalised" catalogue entry or game profi
 |---|---|---|
 | Argument mining | Every discussion's claims, relations and votes (intake); converged targets and roles on the samples | Target (claim and part) and role, converged by K25, are right against the held-out reference at or above the registered bar, and above the graph-copy baselines (K30) by a registered margin |
 | Schemes and critical questions, converged | The census by thesis kind; candidates and their sightings; the share coded `other` | New candidates on the held-out samples are counted, against the last development wave's rate; the `other` share stays within its interval; scheme and named-question accuracy meet their bars. Finalised when every scheme the census uses has a catalogue entry a person has verified (D045) |
-| The full NASCQ | Replays of the whole policy discussions; the moves players could not make | Every scheme family above a registered share of the census has a game profile, or a registered reason why not. In each whole policy discussion, the share of moves played as intended (not as Other, not refused) meets the registered bar |
-| Gameplay | The whole discussions (K13) | Each whole policy discussion's replay accounts for every claim (K43), and its moves played as intended meet the bar above. Value and fact discussions play once the persuasion protocol (D087) gives them a profile |
+| The full NASCQ | Replays of the whole policy discussions; the moves players could not make | D082's two parts. Within the versioned set, every question can be asked and every answer has a tested contract (target, binding, effect, refusal, replay). Beyond it, the measured shares: the answers found in coded data and in play that can be played as meant, and the answers that should be refused that the game refuses. Every scheme family above a registered share of the census has a game profile, or a registered reason why not. In each whole policy discussion, the share of moves played as intended (not as Other, not refused) meets the registered bar (the reviews of revision 3: B's outcomes E3) |
+| Gameplay | The whole discussions (K13) | The registration (K31) names the whole policy discussions it replays, at least two; with none, the row cannot be met. Each one's replay accounts for every claim (K43), and its moves played as intended meet the bar above. Value and fact discussions play once the persuasion protocol (D087) gives them a profile. Claims about real players need play with people, which the pilot does not have (D143) |
 | Argumentation research | A versioned codebook; every record's provenance and statuses (K41); the disagreements and accepted readings, kept; the weighted samples (K14) | A research question registered before the held-out test (K31), answered on the held-out discussions with each record's status and D143's limit stated, and robust to the alternative readings and to leaving out the unresolved records (the owner's keystone, version 1's review N2; the review of revision 2, A W7) |
 | Scheme and question classifiers | Converged labels, with their statuses and agreement | Trained on development items only; evaluated once on the held-out samples, by whole discussion, per class; better than the registered baselines (K30) |
 | Reasoning data for models | Converged records with complete public reasons (K22) | A registered number of development records whose fields are all "consensus" or "adjudicated" (K41), the held-out kept apart for evaluation |
@@ -552,7 +568,11 @@ revision of the annotation package"; the workspace's `verify/owner-2026-12-05/OW
      kits (K28, K42), the sampler (K14), the lexicon tasks (K12), `converge.py` (K25, K44), the replay's accounting
      (K43).
   3. **Change 3** built (K18), and the ASK check (K26).
-  4. **This protocol** reviewed until the reviews converge: a round whose verified findings hold no new error.
+  4. **This protocol** reviewed until the reviews converge: a round whose verified findings hold no new error. From
+     revision 3.1 on, that round is focused (D149): the reviewers rerun their own controls on the revision and review
+     its diff, and every row of its closure register has a test that failed before its fix. A finding outside the diff
+     is registered with the use it blocks, and stops wave 0 only if it blocks change 3's gate, the calibration or
+     67251's run.
 - **Wave 0, in this order:**
   1. **Change 3's gate** (D121): the owner's run, on the calibration kit.
   2. **The lexicon calibration** (K12): the lexicon pass, check and adjudication from 13292's seed folder; the passes'
@@ -582,8 +602,9 @@ revision of the annotation package"; the workspace's `verify/owner-2026-12-05/OW
 - **What drives the cost.** Each call carries the system prompt (the guidelines and the catalogue: about 272,000
   characters). Anthropic's prompt cache, and the other providers' own, cut its cost after the first call (`docs/llm.md`).
 - **The scale.** At the production annotator's rate in D121 (about $13 for two runs on 50 claims), one pass over
-  wave 1's 200 items costs about $26. Four passes and a review cost roughly $120 to $150 for wave 1, with the
-  calibration kit's rerun on top.
+  wave 1's 136 new items (31115's 59 and 14258's 77) costs about $18. Four passes and a review cost roughly $80 to
+  $100 for wave 1, with the calibration kit's rerun on top; 67251's 64 items are wave 0's (the reviews of revision 3:
+  B's outcomes W2).
 - **Revision 3 adds:** the reviewer's own reading, about one pass's cost over the claims it reviews; in wave 0 every
   claim is reviewed, so wave 0's calibration costs about six passes over its 50 claims (about $40) and 67251's about
   six passes over its 64 items; the scheme check, one short call per claim; the alignment, one call per discussion.
