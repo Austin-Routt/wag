@@ -3,43 +3,72 @@ D144, D145).
 
     python3 -I converge.py RUN_DIR --drafter NAME --out OUT_DIR [--provider NAME=PROVIDER ...] [--items ITEMS_JSON]
                            [--accept 0.99] [--min-providers 3] [--min-train 50] [--align ALIGN_JSON]
-                           [--gold GOLD_JSON] [--diagnostic]
+                           [--gold GOLD_JSON] [--review-all] [--diagnostic]
 
 RUN_DIR is a `wag-llm annotate` run with the drafter's and the other providers' passes in annotations/, made by any
-route (the API, or the package and Markdown routes through relay.py), and the reviewer's decisions in review/ (on the
-claims whose passes differ, or with `--review-all` on all). Its dataset folder (run.json's dataset_dir, else
-docs/kialo-batch2) gives items.json, case.json, lexicon.json and guidelines.md, and disclosed.json and sample.json
-where it has them.
+route (the API, or the package and Markdown routes through relay.py), and the reviewer's own readings and decisions in
+review/ (on the claims whose passes differ, or with `--review-all` on all). Its dataset folder (run.json's
+dataset_dir, else docs/kialo-batch2) gives items.json, case.json, lexicon.json and guidelines.md, and disclosed.json
+and sample.json where it has them.
 
 **Providers (K19).** Each pass and the reviewer go by their real provider: run.json's, or --provider NAME=PROVIDER
 where run.json says "command" or "mock" (relay.py's passes) or a provider's compatible API runs under another's name.
 Refused (the review of revision 2, A W23, C E4, D E11; A W3):
 - a pass, or the reviewer, whose provider is not named;
 - a reviewer of a provider that annotated, unless --diagnostic;
-- two passes of different providers whose records are identical (canonical JSON) on more than half the claims,
-  unless --diagnostic.
+- two passes of different providers whose records are identical on more than half the claims, unless --diagnostic.
+  They are compared without their free text (every notes, why_not, en, label, note, english and description member,
+  and the English of each proposed atom), so a copy whose reasons were reworded is a copy (the reviews of revision 3:
+  B conv W1; verifier V1: a pass copied with one character added to each note passed as another provider's).
 A --diagnostic run says why in status.json, its adjudicated fields read "adjudicated (diagnostic: the reviewer's
-provider annotated)" where that is why, and its release.json holds nothing.
+provider annotated)" where that is why, and its release.json holds nothing: always, whether or not the run finds
+anything diagnostic (K19; A E2, B E3 and conv E4; V1: a run marked --diagnostic released 41 records).
+
+**The reviewer's own reading (change 3; R3.1 §1.2).** The reviewer writes its own reading of each claim it reviews
+before it sees the passes (K25). Each claim it reviewed (a review that did not fail) must have one in
+review/own-NAME.json, as wag-llm writes it: the claim's record, with a non-empty instances list, that passes the
+record checks (validate.py on the file; a finding that only says another claim has no reading in the file is left
+out, since the reviewer reads only the claims it reviews, and Go's record checks look no target up in a claim not
+annotated, nor read R20's whole-file rules before every claim is, identity.go's checkTarget and validator_rules.go's
+checkDiscussionBatch). A review of a claim without one is refused, unless --diagnostic: run.json's own_reading flag is
+no longer enough (A E2, E4; B E3, native 1 and 2; verifier V2: a run with the flag and no reading released 37, and an
+empty reading was taken).
+
+**Wave 0's run profile (K34).** With --review-all, a run is refused, unless --diagnostic, when any of its claims lacks
+a review and the reviewer's own reading before it, or when fewer than three providers besides the drafter's annotated
+(K19; A E2: with no reviewer the fixture released 41; B W1).
 
 **An atom alignment (D142, as amended).** With --align, a wag-atom-alignment/1 file (align.py's) rewrites every
 pass's atoms, the reviewer's records' too, by its map before any value is read: in each formula and binding, and in
 each record's proposed atoms (an atom aligned to the lexicon's is proposed no more; a new one takes the alignment's
 English). The report gives each pass's agreement with the drafter where atoms enter (the target's formula and
-structural instance, the bindings and the instances), raw and aligned.
+structural instance, the bindings and the instances), raw and aligned. The alignment lists the proposals it aligned
+("proposals": pass, claim, atom and English, R3.1 §1.1): converge.py collects them again from the passes it reads, as
+tasks.py does, and refuses an alignment made from other proposals, naming the added, removed and changed ones (A E7;
+B routes E4; V2: a claim answered after the alignment, or a pass imported after it, kept its spelling unaligned, or
+took another meaning's atom). A run whose passes propose an atom is refused without --align: align first. An empty
+alignment ("map": {}, "proposals": []) is a success. The report lists each decision that maps proposals with distinct
+English to one atom, with its same_meaning reason (W5; A E7, B routes E5).
 
 **The votes.** For each claim and each of seven fields (scheme, fit, role, polarity, cq and target, read as
 ballots.py and agreement.py read them, and the narrative form, the item's narrative_form, D133): each other
 provider's value that equals the drafter's (consensus.py's same_value) is an accept, any other value a reject, a
 missing or unresolved value no vote. Role and question are unresolved where the target's part or formula is (D102);
-the polarity is still read, as agreement.py's RELATION_FIELDS and ballots.py read it (A E3, C E5, D E6). The
-drafter's provider does not vote, and the sessions of one provider are one voter, joined by majority (D137).
+the polarity is still read, as agreement.py's RELATION_FIELDS and ballots.py read it (A E3, C E5, D E6). A key the
+record omits is no value: its primary instance's scheme object, walton_id or fit, its role's kind, polarity or cq. It
+is no vote, never "adjudicated" with none, and not covered in the scoring (the reviews of revision 3: A E12; V1: a
+record without them was read as an explicit "none" and no question, and counted covered and right). The drafter's
+provider does not vote, and the sessions of one provider are one voter, joined by majority (D137).
 
 **The posterior.** consensus.py's Bayesian Dawid-Skene combiner gives each field its posterior of being right. Its
 voters' rates and its share of right values are learnt only from the claims not disclosed: those the dataset's
 disclosed.json (wag-disclosed/1) does not list, or without one those the guidelines do not name among the run's own
 items (A N1). With fewer units that a voter voted on among them than --min-train (50), no field is consensus by its
 posterior, since on the priors alone five accepting voters pass 0.99 (verifier D): every voted field goes to the
-reviewer, and the report says so (D E3).
+reviewer, and the report says so (D E3). Nor is a field with no training unit of its own (a unit of the field that a
+voter voted on): its voters' rates for it are the priors alone, and the share of right values other fields' (A W6:
+140 units, none of the scheme's, let 22 schemes pass; B W1 and conv W2: the narrative form at 0.9995 with none of its
+own). It goes to the reviewer, the report says why, and status.json gives each field's count (training_units).
 
 **Consensus (K25):** a field whose posterior is at least --accept, that every voting provider accepts, and on which
 at least --min-providers providers voted. **Contested:** every other voted field.
@@ -57,6 +86,14 @@ stays.
   consensus.
 - A claim the drafter lacks takes a complete review's record.
 - A review that asked for a person, or failed, settles nothing: its contested fields are unresolved (K27).
+- What the review decided is kept beside what was taken (B E2, conv E3; A W5). Where the reviewer asked for a person
+  on a field it decided (escalated it), or chose for it another annotator than the record taken, the field's status
+  has that choice (reviewer_choice), and the claim's status keeps the same for premises, evidence and instances, which
+  no field votes on (parts). The target's exact part (its instance and formula) has its own status (exact): the
+  field's origin, unless the field is consensus on claim and part and the reviewer escalated the target
+  ("escalated"), or the record taken changes the drafter's instance or formula ("adjudicated"). A record whose exact
+  target is escalated is held (B: on 13292.7, three voters on #2, the drafter on #1 and the reviewer asking for a
+  person left a consensus at 0.9999).
 
 **Targets (D144).** Once every record is chosen, parents before children, each target of the converged records (its
 actual target, each further placement and each challenge's instance) is resolved against its target claim's
@@ -64,9 +101,13 @@ converged record:
 1. a target at the primary instance, in the pass whose record it follows, is the converged record's primary;
 2. one at a secondary instance, the converged record's one instance with that instance's structure (scheme,
    conclusion, premises with role and formula, and by: agreement.py's target_instance_v2);
-3. else, or for {"unresolved": "not shown"} and "not yet annotated", the one non-primary instance with the target's
-   part and formula (an inference target: the one non-primary instance, where there is one only);
-4. else {"unresolved": why}, listed in status.json's targets_for_review, its field unresolved (K27).
+3. else, or for an instance the pass could not see, {"unresolved": why} whose why says "not shown" or "not yet
+   annotated" in any wording, the one non-primary instance with the target's part and formula (an inference target:
+   the one non-primary instance, where there is one only). A real pass wrote all 18 of its markers in its own words,
+   "Secondary instance not shown in this independent package prompt." (A E3; B E2, conv E2; V1);
+4. else, and for an instance unresolved for any other reason, {"unresolved": why}, listed in status.json's
+   targets_for_review, its field unresolved and its record held (K27). The third step is not run on another reason:
+   B's "two readings remain plausible" on 13292.7 would take #2, where the reference has #1 (V1).
 The instance chosen must have the named part with that formula. A record follows its own pass; the reviewer's, the
 pass its target decision names (ReviewerSystem: "a target's instance is named as in the annotation you follow for
 the target"). Each field's value is then read from the final records (D E4).
@@ -77,21 +118,38 @@ the target"). Each field's value is then read from the final records (D E4).
 - `OUT_DIR/status.json` (wag-converged-status/2): each field's origin (consensus, adjudicated, unresolved or not
   voted; D145), value, posterior, votes and why; each record's formal (validate.py's findings on it in
   converged.json), replay (null until the replay fills it), source_checked and person_verified (false: D143); the
-  targets for review, the training, the disclosed claims, the providers, and each relay pass's replies by source;
+  targets for review, the training, the disclosed claims, the providers, and each relay pass's replies by source.
+  Since R3.1 (§1.3; V1's list for wave 0's record):
+  - inputs: the sha256 of items.json, case.json and lexicon.json, of each annotation file (each pass's, and
+    converged.json and released.json, which the replay reads), of each review file, of the alignment and of --gold;
+  - each claim's review: its outcome (reviewed, not reviewed, failed) and whether it has the reviewer's own reading;
+  - training_units: each field's own training units;
+  - each record's reasons_complete (K22; A E10, the review of revision 2's C E13): notes.text is not blank, every
+    alternative has a why_not, every premise a status, and both confidences (the role's and each instance's
+    scheme's) are given. release.json carries it, and a reasoning-data export takes only the records where it is
+    true; it holds nothing from release;
 - `OUT_DIR/released.json`: release.json's records as a format-2 annotation file, without their statuses, for
   validate.py and the replay (to_wag.py).
 - `OUT_DIR/release.json` (wag-release/1): only the records whose every voted field is consensus or adjudicated,
-  whose formal is [] and whose targets are resolved, each with its statuses; none in a diagnostic run;
-- `OUT_DIR/report.txt`.
+  whose formal is [] and whose targets are resolved, each with its statuses; none in a diagnostic run. The release is
+  closed (A E1; B E1, conv E1; V1: the fixture released 41 records, and validate.py found 13 errors among them): a
+  record that names a record held back (its target, a further placement, a challenge) is held too, until none does;
+  then validate.py checks released.json itself, and what it flags is held, again until nothing changes;
+- `OUT_DIR/report.txt`, which lists each record held and why, each pass's narrative-form coverage (change 3) and the
+  alignment's merges.
 
 **With --gold** (the calibration kit on 13292, K26), the assigned claims are scored: sample.json's chosen claims
 where the dataset has one (never its context items), each weighted by one over its inclusion probability, else the
-run's items. Every assigned claim and applicable field counts, a missing record and a field not voted included; a
-field the gold leaves unresolved is a gap, counted apart. For each field, unweighted and weighted, by disclosure:
-coverage (a settled value), correct per assigned field, correct given a value, by origin, and the drafter's value
-kept on an unresolved field. A question is scored against the reading its converged target matches (D115). A joint
-measure counts the target (claim, part, structural instance, formula) and its question right together, on one
-reading. The narrative form is scored only where the gold has one (gold v1 has none).
+run's items. sample.json is refused when its chosen claims repeat, are not in items.json, or lack a stratum or an
+inclusion probability (A W6: a duplicated claim was counted twice). Every assigned claim and applicable field counts, a
+missing record and a field not voted included; a field the gold leaves unresolved is a gap, counted apart. For each
+field, unweighted and weighted, by disclosure: coverage (a settled value), correct per assigned field, correct given a
+value, by origin (weighted as the totals are, beside the unweighted counts; also calibration_weighted beside the
+calibration table: A W6), and the drafter's value kept on an unresolved field. A question is scored against the
+reading its converged target matches (D115), by the joint measure's structural identity (target_instance_v2): one
+matcher for both (A E13: with the secondary's attribution changed, the question alone scored 1/1 and the joint 0/1).
+A joint measure counts the target (claim, part, structural instance, formula) and its question right together, on one
+reading, its exact part settled. The narrative form is scored only where the gold has one (gold v1 has none).
 """
 import collections, copy, hashlib, importlib.util, itertools, json, os, re, shutil, subprocess, sys, tempfile
 sys.dont_write_bytecode = True
@@ -105,6 +163,9 @@ RELATION = ('role', 'polarity', 'cq', 'target')          # the thesis has none (
 # form, on its own.
 DECIDES = {'scheme': ('scheme',), 'fit': ('fit',), 'role': ('role', 'cq'), 'cq': ('cq',), 'polarity': ('polarity',),
            'target': ('target',), 'narrative': ('narrative',), 'narrative_form': ('narrative',)}
+# The reviewer's decisions on the parts of a record that no field votes on (ReviewerSystem's premises, evidence and
+# instances): kept in status.json beside the record taken (B conv E3).
+PARTS = ('premises', 'evidence', 'instances')
 NO_PROVIDER = ('command', 'mock', '')
 NOT_SHOWN = ('not shown', 'not yet annotated')            # guidelines §2: a target instance the pass could not see
 SETTLED = ('consensus', 'adjudicated')
@@ -113,6 +174,22 @@ ATOM = re.compile(r'[a-z][a-z0-9_]*\Z')
 FORMULA = re.compile(r'([a-z_][A-Za-z0-9_\-]*)\((.*)\)\Z', re.S)
 AGREE = ('target_formula', 'target_instance_v2', 'bindings', 'instances')   # agreement.py's fields that read atoms
 OPTIONS = ('--drafter', '--out', '--provider', '--items', '--accept', '--min-providers', '--min-train', '--align', '--gold')
+FLAGS = ('--diagnostic', '--review-all')
+# A record's free text (docs/annotation-records.md §4-§7: notes, why_not, en, label and note; a scheme's description;
+# english, a proposal's): what two passes of one coding differ in when one is the other's with its reasons reworded.
+FREE_TEXT = ('notes', 'why_not', 'en', 'label', 'note', 'english', 'description')
+# One target matcher (A E13): a question's reading and the joint measure pair a record's target with a gold's reading
+# on these, the instance by its structure.
+MATCH = ('target_claim', 'target_part', 'target_instance_v2', 'target_formula')
+INSTANCE_ID = re.compile(r'(.+)#([1-9][0-9]*)\Z')
+# validate.py's findings on a record that only say another claim has no record in the file (an own reading's target
+# claim, which the reviewer did not read) and R20's whole-file rules, which need every claim's record.
+ABSENT_TARGET = re.compile(r'target claim (\S+) (?:not in gold|absent)\Z')
+ABSENT_INSTANCE = re.compile(r'R13 .* names the instance (\S+), which is not an instance of (\S+)\Z')
+ABSENT_CHALLENGE = re.compile(r"R10 the challenge .* names the instance '(\S+)', neither one of its own nor its target's\Z")
+WHOLE_FILE = re.compile(r"R20 \S+ is by the discussion, but no item targets it|R20 .* cites \S+, but only the discussion's "
+                        r"instance of \S+ has it")
+NO_THESIS = re.compile(r"case\.json: R14 the thesis .* is not a claim of the file\Z")   # a file of some claims only
 
 
 def load(name, path):
@@ -158,7 +235,9 @@ def value(f, rec, S):
     """A field's value in a record, or None where it is not given or not settled. Role and question are not settled
     where the target's part or formula is unresolved (D102), as agreement.py's RELATION_FIELDS and ballots.py read
     them; the polarity still is (the review of revision 2, A E3, C E5, D E6). The narrative form is the item's
-    narrative_form (D133)."""
+    narrative_form (D133). A key the record omits is no value (the reviews of revision 3: A E12; verifier V1): its
+    primary instance's scheme object, walton_id or fit, or its role's kind, polarity or cq. agreement.py reads an
+    absent one as "none" or no question, which would vote, be adjudicated, and score as covered and right."""
     if not isinstance(rec, dict):
         return None
     if f == 'narrative':
@@ -170,6 +249,14 @@ def value(f, rec, S):
         if not isinstance(a, dict) or not a.get('claim') or ag.relation_unsettled(rec):
             return None
         return {x: a.get(x) for x in ('claim', 'instance', 'part', 'formula')}
+    if f in ('scheme', 'fit'):
+        s = (ag.primary_instance(rec) or {}).get('scheme')
+        if not isinstance(s, dict) or not isinstance(s.get('walton_id' if f == 'scheme' else 'fit'), str):
+            return None
+    elif f in ('role', 'polarity', 'cq'):
+        r = rec.get('role')
+        if not isinstance(r, dict) or {'role': 'kind', 'polarity': 'polarity', 'cq': 'cq'}[f] not in r:
+            return None
     v = ag.field_value(f, rec, S)
     return None if v == ag.UNRESOLVED else v
 
@@ -191,11 +278,97 @@ def same_field(f, a, A_, b, B_):
     return va is None and vb is None if va is None or vb is None else cons.same_value(f, va, vb)
 
 
+def structured(x):
+    """A record without its free text (FREE_TEXT, and each proposed atom's English: its atoms are kept), as the
+    identical-pass guard compares two providers' records (the reviews of revision 3: B conv W1; verifier V1)."""
+    if isinstance(x, dict):
+        return {k: sorted(v) if k == 'proposed_atoms' and isinstance(v, dict) else structured(v)
+                for k, v in x.items() if k not in FREE_TEXT}
+    if isinstance(x, list):
+        return [structured(v) for v in x]
+    return x
+
+
+def not_shown(why):
+    """Whether an unresolved instance's reason says the pass could not see it: "not shown" or "not yet annotated", in
+    any wording, case or spacing (guidelines §2; the reviews of revision 3: A E3, B E2; verifier V1)."""
+    w = ' '.join(why.split()).casefold() if isinstance(why, str) else ''
+    return any(x in w for x in NOT_SHOWN)
+
+
+def reasons_complete(rec):
+    """K22: the record's public reasons are complete. notes.text is not blank; every alternative scheme has a why_not;
+    every premise has a status; both confidences, the role's and each instance's scheme's, are given (the reviews of
+    revision 3: A E10; the review of revision 2, C E13: records with a blank reason and an alternative without its
+    why_not passed every check). A reasoning-data export takes only records where it holds."""
+    text = lambda v: isinstance(v, str) and v.strip() != ''
+    number = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+    notes, role, insts = rec.get('notes'), rec.get('role'), instances(rec)
+    if not (isinstance(notes, dict) and text(notes.get('text'))) or not (isinstance(role, dict) and number(role.get('confidence'))):
+        return False
+    if not insts:
+        return False
+    for i in insts:
+        s, ps = i.get('scheme'), i.get('premises')
+        if not isinstance(s, dict) or not number(s.get('confidence')):
+            return False
+        alts = s.get('alternatives')
+        if alts is not None and not isinstance(alts, list):
+            return False
+        if not all(isinstance(a, dict) and text(a.get('why_not')) for a in alts or []):
+            return False
+        if not all(isinstance(p, dict) and text(p.get('status')) for p in (ps if isinstance(ps, list) else [])):
+            return False
+    return True
+
+
 # --- An atom alignment (§1.5; D142, as amended) ---------------------------------------------------------------------
 
-def read_alignment(path, run, lexicon):
+def proposals(run, names=None):
+    """Every atom the passes NAMES of RUN propose (run.json's annotators, by default), as tasks.py's proposals collects
+    them for the alignment task (each record's proposed_atoms, change 3): [{"pass", "claim", "atom", "english"}], in the
+    passes' order. A pass with no file in annotations/ proposes nothing."""
+    if names is None:
+        rj = read(os.path.join(run, 'run.json'))
+        st = rj.get('settings', rj) if isinstance(rj, dict) else {}
+        names = [p['name'] for p in st.get('annotators') or [] if isinstance(p, dict) and p.get('name')]
+    out = []
+    for n in names:
+        p = os.path.join(run, 'annotations', file_name(n) + '.json')
+        if not os.path.exists(p):
+            continue
+        doc = read(p)
+        for rec in (doc.get('items') if isinstance(doc, dict) else None) or []:
+            pa = rec.get('proposed_atoms') if isinstance(rec, dict) else None
+            for atom, english in (pa.items() if isinstance(pa, dict) else ()):
+                out.append({'pass': n, 'claim': rec.get('kialo_claim_id'), 'atom': atom, 'english': english})
+    return out
+
+
+def proposal_changes(made, now):
+    """How the proposals an alignment was made from (made) differ from the passes' (now), each named by its pass,
+    claim and atom: (added, removed, changed), three lists, all empty where they are the same, whatever their order."""
+    def keyed(ps):
+        out = collections.defaultdict(list)
+        for p in ps:
+            out[(p.get('pass'), p.get('claim'), p.get('atom'))].append(p.get('english'))
+        return {canonical(k): (k, sorted(v, key=canonical)) for k, v in out.items()}
+    a, b = keyed(made), keyed(now)
+    show = lambda k, en: '%s\'s %s %s (%s)' % (k[0], k[1], k[2], '; '.join(repr(e) for e in en))
+    added = [show(*b[k]) for k in sorted(set(b) - set(a))]
+    removed = [show(*a[k]) for k in sorted(set(a) - set(b))]
+    changed = ['%s\'s %s %s (%s, now %s)' % (*a[k][0], '; '.join(repr(e) for e in a[k][1]), '; '.join(repr(e) for e in b[k][1]))
+               for k in sorted(set(a) & set(b)) if canonical(a[k][1]) != canonical(b[k][1])]
+    return added, removed, changed
+
+
+def read_alignment(path, run, lexicon, proposed=None):
     """A wag-atom-alignment/1 file, refused unless each atom it aligns to is an atom of the lexicon or one of its new
-    atoms, each new atom is new and has its English, and it was made for this run."""
+    atoms, each new atom is new and has its English, it was made for this run, and the proposals it lists (R3.1 §1.1:
+    each with its pass, claim, atom and English) are the passes' proposals now (proposed; by default, the run's), the
+    reviews of revision 3: A E7, B routes E4; verifier V2: a pass that gains a record or a proposal after the
+    alignment, or a pass imported after it, left a spelling unaligned, or gave it another meaning's atom."""
+    proposed = proposals(run) if proposed is None else proposed
     try:
         doc = read(path)
     except (OSError, ValueError) as e:
@@ -221,7 +394,35 @@ def read_alignment(path, run, lexicon):
                 else os.path.basename(os.path.normpath(r)) == os.path.basename(os.path.normpath(run)))
         if not same:
             raise SystemExit('%s was made for the run %s, not %s' % (path, r, run))
+    made = doc.get('proposals')
+    if not isinstance(made, list) or not all(isinstance(p, dict) and {'pass', 'claim', 'atom', 'english'} <= set(p) for p in made):
+        raise SystemExit('%s lists no proposals it aligned ("proposals": [{"pass", "claim", "atom", "english"}], R3.1 '
+                         '§1.1), so what it was made from cannot be checked: align the passes again (tasks.py atoms-align, '
+                         'then align.py)' % path)
+    added, removed, changed = proposal_changes(made, proposed)
+    if added or removed or changed:
+        said = [('added', added), ('removed', removed), ('changed', changed)]
+        raise SystemExit('the alignment was made from other proposals: %s. The passes changed after %s was made: make the '
+                         'task again, and align them anew (tasks.py atoms-align, then align.py)'
+                         % ('; '.join('%s %s' % (w, ', '.join(xs[:10]) + (' and %d more' % (len(xs) - 10) if len(xs) > 10 else ''))
+                                      for w, xs in said if xs), path))
     return m, new, doc
+
+
+def merges(doc, proposed):
+    """W5: each decision of the alignment that maps proposals with distinct English to one atom, with its same_meaning
+    reason (align.py asks for one; the reviews of revision 3: A E7, B routes E5: one spelling for two meanings is
+    equivocation, Walton 1996, p. 41)."""
+    out = []
+    for d in doc.get('decisions') or []:
+        if not isinstance(d, dict) or not isinstance(d.get('atoms'), list):
+            continue
+        atoms = {a for a in d['atoms'] if isinstance(a, str)}
+        english = {canonical(p['english']): p['english'] for p in proposed if p['atom'] in atoms}
+        if len(english) > 1:
+            out.append({'atoms': sorted(atoms), 'to': d.get('to'), 'english': [english[k] for k in sorted(english)],
+                        'same_meaning': d.get('same_meaning')})
+    return out
 
 
 def align_formula(f, m):
@@ -429,6 +630,43 @@ def settle(cid, fs, A, drafter, rv):
     return d, drafter, drafter
 
 
+def kept(fs, rv, src, A, cid):
+    """What the review decided, kept beside what was taken (the reviews of revision 3: B E2, conv E3; A W5: a mixed
+    review's choices of premises and evidence left no trace). Where the reviewer asked for a person on a field it
+    decided (escalated it), or chose for it another annotator than the record taken (src; "none", its own record, is
+    the reviewer's), the field's status gets reviewer_choice, escalated where it was (fs, changed in place). Returns
+    the same for the parts no field votes on: {premises, evidence or instances: {reviewer_choice, record}}."""
+    if not rv or rv.get('error'):
+        return {}
+    escalated = bool(rv.get('needs_human'))
+    by, _ = decisions(rv)
+    letters = rv.get('letters') if isinstance(rv.get('letters'), dict) else {}
+
+    def differs(who):
+        return escalated or (who != src if who is not None else src != 'reviewer')
+    for f, who in by.items():
+        x = fs.get(f)
+        if x is None or not x.get('applicable', True) or not differs(who):
+            continue
+        if 'reviewer_choice' not in x:
+            r = A.get(who, {}).get(cid) if who else None
+            x['reviewer_choice'] = {'annotator': who or 'none', 'value': value(f, r, A.get(who, {})) if r is not None else None}
+        if escalated:
+            x['reviewer_choice']['escalated'] = True
+    parts = {}
+    for k in PARTS:
+        c = (rv.get('fields') or {}).get(k) if isinstance(rv.get('fields'), dict) else None
+        if not isinstance(c, dict):
+            continue
+        who = c.get('annotator') if isinstance(c.get('annotator'), str) else None
+        who = who or letters.get(str(c.get('choice') or '').strip().upper()) or None
+        who = who if isinstance(who, str) else None
+        if differs(who):
+            parts[k] = {'reviewer_choice': dict({'annotator': who or 'none'}, **({'escalated': True} if escalated else {})),
+                        'record': src or 'none'}
+    return parts
+
+
 # --- Targets (B3, D144) ----------------------------------------------------------------------------------------------
 
 def formulas(ins, part):
@@ -473,8 +711,11 @@ def resolve(tc, ref, part, formula, who, conv, source, A):
     what = '%s %s' % (part, formula) if part is not None else 'formula %s' % formula
     if rec is None:
         return None, None, 'the converged dataset has no record of %s' % tc
-    if ag.is_marker(ref, 'unresolved') and ref['unresolved'].strip() not in NOT_SHOWN:
-        return ref, 'kept', None                                  # the pass's own reason stands (K27)
+    # An instance the pass could not see goes to the third step, whatever its words; one unresolved for another reason
+    # is listed for review (K27, K44), never kept under a consensus on claim and part (the reviews of revision 3: A E3,
+    # B E2, conv E2; verifier V1: a real pass wrote all 18 of its markers in its own words).
+    if ag.is_marker(ref, 'unresolved') and not not_shown(ref['unresolved']):
+        return None, None, 'the pass left its instance unresolved: %s' % ref['unresolved'].strip()
     if not ag.is_marker(ref, 'unresolved') and not isinstance(ref, str):
         return ref, 'kept', None                                  # its shape is validate.py's to say
     chosen, how, step2 = None, None, ''
@@ -503,7 +744,8 @@ def resolve(tc, ref, part, formula, who, conv, source, A):
     cands = by_part(rec, part, formula)
     if len(cands) == 1:
         return cands[0].get('id'), 'part and formula', None
-    return None, None, '%d of the converged %s\'s non-primary instances have its %s%s' % (len(cands), tc, what, step2)
+    own = '; the pass wrote {"unresolved": %r}' % ref['unresolved'] if ag.is_marker(ref, 'unresolved') else ''
+    return None, None, '%d of the converged %s\'s non-primary instances have its %s%s%s' % (len(cands), tc, what, step2, own)
 
 
 def parents_first(order, conv):
@@ -598,6 +840,71 @@ def formal_check(path, ids, items_doc, ds):
     return per, rest, checked
 
 
+def claim_of(ref):
+    """The claim an instance id names (<claim>#<n>), or None."""
+    m = INSTANCE_ID.fullmatch(ref) if isinstance(ref, str) else None
+    return m.group(1) if m else None
+
+
+def own_finding(msg, rec, held, whole):
+    """Whether validate.py's finding on a reading in the reviewer's own file is the reading's own: not one that only
+    says another claim has no reading in the file. The reviewer reads only the claims it reviews; Go's record checks
+    look no target up in a claim the annotator has not annotated (identity.go, checkTarget), and read R20's whole-file
+    rules only once every claim is annotated (validator_rules.go, checkDiscussionBatch). held: the claims the file
+    has; whole: whether it has every claim of the run."""
+    m = ABSENT_TARGET.match(msg)
+    if m:
+        return m.group(1) in held
+    m = ABSENT_INSTANCE.match(msg)
+    if m:
+        return claim_of(m.group(1)) != m.group(2) or m.group(2) in held
+    m = ABSENT_CHALLENGE.match(msg)
+    if m:
+        t = rec.get('target') if isinstance(rec.get('target'), dict) else {}
+        a = t.get('actual') if isinstance(t.get('actual'), dict) else {}
+        return m.group(1) != a.get('instance') or claim_of(m.group(1)) in held
+    if WHOLE_FILE.match(msg):
+        return whole
+    return True
+
+
+def own_readings(path, order, items_doc, ds):
+    """R3.1 §1.2: for each claim of the run, None where review/own-NAME.json (path) has the reviewer's own reading of
+    it, else why not. A reading is the claim's record with a non-empty instances list that passes the record checks:
+    validate.py on the file, a finding that only says another claim has no reading there left out (own_finding); a
+    finding of the file's (another case's file, say) fails every reading, but that its thesis is not among the claims
+    of a file that holds only some. The reviews of revision 3: A E2, E4; B E3 and native 1 (an empty reading was
+    accepted); verifier V2."""
+    name = 'review/' + os.path.basename(path)
+    if not os.path.exists(path):
+        return dict.fromkeys(order, 'there is no %s' % name)
+    try:
+        doc = read(path)
+    except (OSError, ValueError) as e:
+        return dict.fromkeys(order, '%s cannot be read: %s' % (name, getattr(e, 'strerror', None) or e))
+    recs = {}
+    for r in (doc.get('items') if isinstance(doc, dict) else None) or []:
+        if isinstance(r, dict) and isinstance(r.get('kialo_claim_id'), str):
+            recs.setdefault(r['kialo_claim_id'], r)
+    full = [c for c in order if isinstance((recs.get(c) or {}).get('instances'), list) and recs[c]['instances']]
+    per, rest, checked = formal_check(path, set(recs), items_doc, ds) if full else ({}, [], True)
+    whole = set(order) <= set(recs)
+    rest = [e for e in rest if whole or not NO_THESIS.match(e)]
+    out = {}
+    for c in order:
+        r = recs.get(c)
+        if r is None:
+            out[c] = '%s has no reading of it' % name
+        elif c not in full:
+            out[c] = 'its reading in %s has no instances (an empty reading)' % name
+        elif not checked or rest:
+            out[c] = '%s %s: %s' % ('the record checks refuse' if checked else 'validate.py did not check', name, '; '.join(rest[:2]))
+        else:
+            fs = [m for m in per.get(c, []) if own_finding(m, r, set(recs), whole)]
+            out[c] = 'its reading in %s fails the record checks: %s' % (name, '; '.join(fs[:3])) if fs else None
+    return out
+
+
 def reply_sources(st, claims):
     """§1.1: for each pass that relay.py serves (run.json's command names relay.py, then its replies files), how many
     of its replies to the run's claims came from each source: a kit's replies/ file ("kit-file"), an assistant turn
@@ -630,42 +937,68 @@ def reply_sources(st, claims):
     return out
 
 
-def read_sample(path):
-    """sample.json's scored claims, each weighted by one over its inclusion probability (K14, K30)."""
+def read_sample(path, items=None):
+    """sample.json's scored claims, each weighted by one over its inclusion probability (K14, K30). Refused when a
+    chosen claim repeats, is not one of items (items.json's claims, when given), or has no stratum or no inclusion
+    probability (the reviews of revision 3: A W6: a sample with a claim chosen twice was read, and the claim counted
+    twice)."""
     doc = read(path)
     chosen = doc.get('chosen') if isinstance(doc, dict) else None
     if not isinstance(chosen, list) or not all(isinstance(c, str) for c in chosen):
         raise SystemExit('%s: no list of the scored claims (chosen)' % path)
+    twice = sorted(c for c, k in collections.Counter(chosen).items() if k > 1)
+    if twice:
+        raise SystemExit('%s: its chosen claims repeat (%s): each scored claim is chosen once' % (path, ', '.join(twice)))
+    if items is not None and any(c not in items for c in chosen):
+        raise SystemExit('%s: its chosen claims %s are not in items.json' % (path, ', '.join(c for c in chosen if c not in items)))
     strata = doc.get('stratum_of_chosen') if isinstance(doc.get('stratum_of_chosen'), dict) else {}
     pi = doc.get('inclusion_probability') if isinstance(doc.get('inclusion_probability'), dict) else {}
     weight = {}
     for c in chosen:
-        p = pi.get(strata.get(c))
+        if c not in strata:
+            raise SystemExit('%s: no stratum for the scored claim %s (stratum_of_chosen)' % (path, c))
+        s = strata[c]
+        p = pi.get(s) if isinstance(s, str) else None
         if isinstance(p, bool) or not isinstance(p, (int, float)) or not 0 < p <= 1:
-            raise SystemExit('%s: no inclusion probability for the scored claim %s' % (path, c))
+            raise SystemExit('%s: no inclusion probability for the scored claim %s (its stratum %r)' % (path, c, s))
         weight[c] = 1.0 / p
     return list(chosen), weight, "sample.json's scored claims (never its context items), each weighted by one over its inclusion probability"
 
 
 # --- Scoring against a gold (B8) --------------------------------------------------------------------------------------
 
-def same_reading(R, G, r, conv):
-    """D115 and the joint measure: a record's target (claim, part, structural instance, formula) and its question are
-    a reading's, each read in its own file."""
-    for f in ('target_claim', 'target_part', 'target_instance_v2', 'target_formula'):
+def same_target(R, G, r, conv):
+    """Whether a record's target is a gold reading's: claim, part, structural instance and formula (MATCH), each read
+    in its own file. The one matcher of the question's reading and the joint measure (A E13)."""
+    for f in MATCH:
         a = ag.field_value(f, R, G)
         if a == ag.UNRESOLVED or a != ag.field_value(f, r, conv):
             return False
-    return cons.same_value('cq', ag.field_value('cq', R, G), ag.field_value('cq', r, conv))
+    return True
+
+
+def reading_for(g, G, r, conv):
+    """D115: the gold's accepted reading whose target the record's is (same_target), else the gold's own. agreement.py's
+    reading_for pairs the instance by its older signature (scheme and conclusion), so the question alone could take a
+    reading the joint measure refuses: 1/1 and 0/1 on 13292.141 with its secondary's attribution changed (the reviews
+    of revision 3: A E13)."""
+    return next((v for v in ag.accepted_readings(g) if same_target(v, G, r, conv)), g)
+
+
+def same_reading(R, G, r, conv):
+    """D115 and the joint measure: a record's target (claim, part, structural instance, formula) and its question are
+    a reading's, each read in its own file."""
+    return same_target(R, G, r, conv) and cons.same_value('cq', ag.field_value('cq', R, G), ag.field_value('cq', r, conv))
 
 
 def score(G, assigned, weight, status, conv, disclosed, thesis):
-    """(the scoring, version 1's calibration table by field, origin and naming)."""
-    cells, joint, table = {}, {}, collections.defaultdict(lambda: [0, 0])
+    """(the scoring, version 1's calibration table by field, origin and naming, that table weighted)."""
+    cells, joint = {}, {}
+    table = collections.defaultdict(lambda: [0, 0, 0.0, 0.0])       # right, n, and both weighted
 
     def blank():
         return {'n': 0, 'gaps': 0, 'covered': 0, 'right': 0, 'w': [0.0, 0.0, 0.0],
-                'by_origin': collections.defaultdict(lambda: [0, 0]), 'retained': [0, 0]}
+                'by_origin': collections.defaultdict(lambda: [0, 0, 0.0, 0.0]), 'retained': [0, 0]}
     for c in assigned:
         g, r, w = G.get(c), conv.get(c), weight[c]
         splits = ('disclosed' if c in disclosed else 'not disclosed', 'all')
@@ -673,7 +1006,7 @@ def score(G, assigned, weight, status, conv, disclosed, thesis):
         for f in FIELDS:
             if c in thesis and f in RELATION:
                 continue                                         # not applicable: the thesis has no relation
-            ref = ag.reading_for(g, G, r, conv) if f == 'cq' and g is not None and r is not None else g
+            ref = reading_for(g, G, r, conv) if f == 'cq' and g is not None and r is not None else g
             gv = value(f, ref, G) if ref is not None else None
             xs = [cells.setdefault((f, s), blank()) for s in splits]
             if gv is None:
@@ -693,14 +1026,19 @@ def score(G, assigned, weight, status, conv, disclosed, thesis):
                 x['w'][0] += w
                 x['w'][1] += w * settled
                 x['w'][2] += w * (settled and same)
-                x['by_origin'][o][0] += 1
-                x['by_origin'][o][1] += settled and same
+                b = x['by_origin'][o]
+                b[0] += 1
+                b[1] += settled and same
+                b[2] += w
+                b[3] += w * (settled and same)
                 if o == 'unresolved' and v is not None:
                     x['retained'][0] += 1
                     x['retained'][1] += same
             k = table[(f, o, 'named' if c in disclosed else 'not named')]
             k[0] += settled and same
             k[1] += 1
+            k[2] += w * (settled and same)
+            k[3] += w
         if c in thesis:
             continue
         for s in splits:
@@ -708,8 +1046,9 @@ def score(G, assigned, weight, status, conv, disclosed, thesis):
             if g is None or value('target', g, G) is None:
                 j['gaps'] += 1
                 continue
+            exact = ((fs.get('target') or {}).get('exact') or {}).get('origin', (fs.get('target') or {}).get('origin'))
             ok = r is not None and all((fs.get(f) or {}).get('origin') in SETTLED + (DIAGNOSTIC,) for f in ('target', 'cq')) \
-                and any(same_reading(R, G, r, conv) for R in [g] + ag.accepted_readings(g))
+                and exact in SETTLED + (DIAGNOSTIC,) and any(same_reading(R, G, r, conv) for R in [g] + ag.accepted_readings(g))
             j['n'] += 1
             j['right'] += ok
             j['w'][0] += w
@@ -722,7 +1061,8 @@ def score(G, assigned, weight, status, conv, disclosed, thesis):
                 'coverage': rate(x['covered'], x['n']), 'correct': rate(x['right'], x['n']),
                 'correct_given_a_value': rate(x['right'], x['covered']),
                 'retained_on_unresolved': {'n': x['retained'][0], 'right': x['retained'][1]},
-                'by_origin': {o: {'n': v[0], 'right': v[1]} for o, v in sorted(x['by_origin'].items())},
+                'by_origin': {o: {'n': v[0], 'right': v[1], 'weighted': {'n': round(v[2], 4), 'right': round(v[3], 4)}}
+                              for o, v in sorted(x['by_origin'].items())},
                 'weighted': {'n': round(n, 4), 'covered': round(cov, 4), 'right': round(right, 4), 'coverage': rate(cov, n),
                              'correct': rate(right, n), 'correct_given_a_value': rate(right, cov)}}
     out = {'normaliser': cons._fields.NORMALISER,
@@ -730,7 +1070,8 @@ def score(G, assigned, weight, status, conv, disclosed, thesis):
            'joint': {s: {'n': j['n'], 'gaps': j['gaps'], 'right': j['right'], 'correct': rate(j['right'], j['n']),
                          'weighted': {'n': round(j['w'][0], 4), 'right': round(j['w'][1], 4), 'correct': rate(j['w'][1], j['w'][0])}}
                      for s, j in sorted(joint.items(), key=lambda sj: ('not disclosed', 'disclosed', 'all').index(sj[0]))}}
-    return out, {'|'.join(k): {'right': v[0], 'n': v[1]} for k, v in sorted(table.items())}
+    return (out, {'|'.join(k): {'right': v[0], 'n': v[1]} for k, v in sorted(table.items())},
+            {'|'.join(k): {'right': round(v[2], 4), 'n': round(v[3], 4)} for k, v in sorted(table.items())})
 
 
 # --- The run ----------------------------------------------------------------------------------------------------------
@@ -741,7 +1082,7 @@ def arguments(argv):
     opts, given, flags, i = {}, [], set(), 1
     while i < len(argv):
         a = argv[i]
-        if a == '--diagnostic':
+        if a in FLAGS:
             flags.add(a)
             i += 1
             continue
@@ -801,7 +1142,8 @@ def main(argv):
     ds = st.get('dataset_dir') or B2
     if not os.path.isdir(ds):
         raise SystemExit('the dataset folder %s that run.json names is not here' % ds)
-    items_doc = read(opts.get('--items') or os.path.join(ds, 'items.json'))
+    items_path = opts.get('--items') or os.path.join(ds, 'items.json')
+    items_doc = read(items_path)
     items = items_doc['items']
     wanted = set(st.get('items') or [it['kialo_claim_id'] for it in items])
     order = [it['kialo_claim_id'] for it in items if it['kialo_claim_id'] in wanted]
@@ -813,15 +1155,23 @@ def main(argv):
             A[n] = {it['kialo_claim_id']: it for it in read(p)['items']}
     if drafter not in A:
         raise SystemExit('no annotations of the drafter %s in %s' % (drafter, run))
+
+    def refused(why):
+        """A run that may only be a diagnostic one: refused, or, with --diagnostic, said in status.json."""
+        if '--diagnostic' not in flags:
+            raise SystemExit(why + ': refused; a --diagnostic run may, and releases nothing')
+        diagnostic.append(why)
+    # Two providers' passes that are one, but for their free text (FREE_TEXT): a copy with its notes reworded is a copy
+    # (the reviews of revision 3: B conv W1; verifier V1).
     identical = []
     for x, y in itertools.combinations(sorted(A), 2):
         if prov(provider[x]) != prov(provider[y]):
-            k = sum(1 for c in order if c in A[x] and c in A[y] and canonical(A[x][c]) == canonical(A[y][c]))
+            k = sum(1 for c in order if c in A[x] and c in A[y] and canonical(structured(A[x][c])) == canonical(structured(A[y][c])))
             if 2 * k > len(order):
                 identical.append([x, y, k])
     if identical:
-        why = '; '.join('%s (%s) and %s (%s) give identical records on %d of %d claims' % (x, provider[x], y, provider[y], k, len(order))
-                        for x, y, k in identical)
+        why = '; '.join('%s (%s) and %s (%s) give identical records, but for their free text, on %d of %d claims'
+                        % (x, provider[x], y, provider[y], k, len(order)) for x, y, k in identical)
         if '--diagnostic' not in flags:
             raise SystemExit(why + ': two providers\' passes that are one are not independent votes (the review of revision 2, '
                              'A W3); refused: a --diagnostic run may, and releases nothing')
@@ -834,12 +1184,38 @@ def main(argv):
                 reviews[r['item']] = r
     # The reviewer writes its own reading of a claim before it reads the passes (change 3; K25). A run whose reviewer
     # did not (made before revision 3, or with wag-llm's --no-own) is refused, unless --diagnostic: then it releases
-    # nothing.
+    # nothing. Nor is the flag enough (R3.1 §1.2): each claim reviewed must have its reading in review/own-NAME.json.
     if reviews and not st.get('own_reading'):
-        why = 'the reviewer %s reviewed without writing its own reading first (K25, change 3)' % rv_name
-        if '--diagnostic' not in argv:
-            raise SystemExit(why + ': refused; a --diagnostic run may, and releases nothing')
-        diagnostic.append(why)
+        refused('the reviewer %s reviewed without writing its own reading first (K25, change 3)' % rv_name)
+    op = os.path.join(run, 'review', 'own-' + file_name(rv_name) + '.json') if rv_name else None
+    reviewed = [c for c in order if c in reviews and not reviews[c].get('error')]
+    own = own_readings(op, order, items_doc, ds) if op else dict.fromkeys(order, 'the run has no reviewer')
+    lacking = [c for c in reviewed if own[c]]
+    if lacking:
+        refused('the reviewer %s reviewed %d claims without its own reading of them, written before the review (K25, change 3; '
+                'R3.1 §1.2): %s' % (rv_name, len(lacking), '; '.join('%s: %s' % (c, own[c]) for c in lacking[:5])
+                                     + ('; and %d more' % (len(lacking) - 5) if len(lacking) > 5 else '')))
+
+    # Wave 0's run profile (K34): every claim reviewed, read first, by a panel of three providers besides the drafter's.
+    dp = provider[drafter]
+    if '--review-all' in flags:
+        unreviewed = [c for c in order if c not in reviewed or own[c]]
+        if unreviewed:
+            refused('--review-all: %d of the run\'s %d claims have no review with the reviewer\'s own reading before it (K34, '
+                    'K25: wave 0 reviews every claim): %s' % (len(unreviewed), len(order), ', '.join(unreviewed[:10])
+                                                              + (' and %d more' % (len(unreviewed) - 10) if len(unreviewed) > 10 else '')))
+        panel = sorted({prov(provider[n]) for n in A if prov(provider[n]) != prov(dp)})
+        if len(panel) < 3:
+            refused('--review-all: %d providers besides the drafter\'s annotated (%s), fewer than the three of wave 0\'s panel '
+                    '(K19, K34)' % (len(panel), ', '.join(panel) or 'none'))
+
+    # The proposals of new atoms the passes made, as the alignment task collects them (R3.1 §1.1).
+    proposed = proposals(run)
+    if proposed and '--align' not in opts:
+        raise SystemExit('the passes propose %d new atoms (%s): align them first (tasks.py atoms-align, then align.py; D142, as '
+                         'amended), and give the alignment with --align' % (len(proposed), ', '.join(sorted({str(p['atom']) for p in proposed}))))
+    if '--diagnostic' in flags and not diagnostic:
+        diagnostic.append('the run is marked --diagnostic, and its records never enter a release (K19)')
 
     # An atom alignment, before any value is read (§1.5).
     alignment = None
@@ -848,7 +1224,7 @@ def main(argv):
             lex = read(os.path.join(ds, 'lexicon.json'))
         except (OSError, ValueError) as e:
             raise SystemExit('--align needs the dataset\'s lexicon.json: %s' % (getattr(e, 'strerror', None) or e))
-        amap, new, adoc = read_alignment(opts['--align'], run, lex)
+        amap, new, adoc = read_alignment(opts['--align'], run, lex, proposed)
         raw = agreement(A, drafter, order)
         rewritten = {}
         for n in A:
@@ -866,7 +1242,8 @@ def main(argv):
         alignment = {'file': os.path.abspath(opts['--align']),
                      'sha256': digest(opts['--align']),
                      'atoms_mapped': len(amap), 'new_atoms': sorted(new), 'decisions': len(adoc.get('decisions') or []),
-                     'from': adoc.get('from'), 'rewritten': rewritten,
+                     'from': adoc.get('from'), 'inputs': adoc.get('inputs'), 'proposals': len(proposed), 'rewritten': rewritten,
+                     'merges': merges(adoc, proposed),
                      'agreement': {n: {f: {'raw': raw[n][f], 'aligned': aligned[n][f]} for f in AGREE} for n in raw}}
 
     # The disclosed claims (§1.4): the claims an instrument shows by id or shows an annotation of.
@@ -885,7 +1262,6 @@ def main(argv):
         dfrom, dwhy = guide, "no disclosed.json: the ids the guidelines name among the run's own items"
 
     # The votes: each other provider's value against the drafter's, sessions of a provider joined by majority.
-    dp = provider[drafter]
     units, raw_votes, dval = [], collections.defaultdict(dict), {}
     for cid in order:
         d = A[drafter].get(cid)
@@ -908,6 +1284,8 @@ def main(argv):
     train = [u for u in units if u[0] not in disclosed]
     voted_train = sum(1 for u in train if any(u in votes[p] for p in votes))
     trained = voted_train >= min_train
+    # Each field's own training units (A W6; B W1, conv W2): its voters' rates are learnt from these alone.
+    own_train = {f: sum(1 for u in train if u[1] == f and any(u in votes[p] for p in votes)) for f in FIELDS}
     q, _, rho, _ = cons.combine(units, votes, train=train)
 
     # Each claim's fields, its record after the reviewer's decisions, and the pass its targets follow.
@@ -926,7 +1304,7 @@ def main(argv):
                          'the drafter gives no %s' % ('narrative form' if f == 'narrative' else 'value')}
             else:
                 vs = {p: votes[p][u] for p in sorted(votes) if u in votes[p]}
-                ok = trained and q[u] >= accept and len(vs) >= least and all(vs.values())
+                ok = trained and own_train[f] > 0 and q[u] >= accept and len(vs) >= least and all(vs.values())
                 fs[f] = {'origin': 'consensus' if ok else 'contested', 'value': dval[u], 'posterior': round(q[u], 4),
                          'votes': {p: 'accept' if v else 'reject' for p, v in vs.items()}}
                 if ok:
@@ -935,18 +1313,30 @@ def main(argv):
                 else:
                     fs[f]['why'] = fs[f]['contested'] = (
                         'fewer than --min-train training units: no field is consensus by its posterior' if not trained else
+                        'the field has no training unit of its own: its voters\' rates for it are the priors alone, so it '
+                        'goes to the reviewer (A W6; B W1)' if not own_train[f] else
                         'only %d providers voted, fewer than %d' % (len(vs), least) if len(vs) < least else
                         'a provider rejects it' if not all(vs.values()) else 'its posterior is below %s' % accept)
-        rec, src, fol = settle(cid, fs, A, drafter, reviews.get(cid))
+        rv_c = reviews.get(cid)
+        rec, src, fol = settle(cid, fs, A, drafter, rv_c)
         for x in fs.values():
             if x['origin'] == 'contested':                         # every path settles it; kept in case one does not
                 x.update(origin='unresolved', why='not settled (K27)')
+        review = {'outcome': 'not reviewed' if rv_c is None else 'failed' if rv_c.get('error') else 'reviewed',
+                  'own_reading': own[cid] is None}
+        if review['outcome'] == 'reviewed' and own[cid]:
+            review['why_no_own_reading'] = own[cid]
+        if review['outcome'] == 'reviewed' and rv_c.get('needs_human'):
+            review['needs_human'] = True
+        parts = kept(fs, rv_c, src, A, cid)
         if rec is None:
             status[cid] = {'record': 'none', 'why': 'the drafter has no record of it, and no review gives a complete one',
-                           'fields': fs}
+                           'fields': fs, 'review': review}
             continue
         conv[cid], source[cid], follow[cid] = copy.deepcopy(rec), src, fol
-        status[cid] = {'record': src, 'fields': fs}
+        status[cid] = {'record': src, 'fields': fs, 'review': review}
+        if parts:
+            status[cid]['parts'] = parts
 
     # Targets (D144), then each field's value from the final records (D E4).
     for_review, moved = resolve_targets(order, conv, source, follow, A)
@@ -967,6 +1357,20 @@ def main(argv):
             if x.get('applicable', True) and x['origin'] != 'not voted':
                 x['value'] = value(f, r, conv)
             x['status'] = x['origin']                              # version 1's name of it, for its readers
+        # The target's exact part (its instance and formula): the field is voted on its claim and part (K25), so a
+        # consensus there says nothing of an instance the reviewer escalated or changed (B E2, conv E3).
+        x = s['fields']['target']
+        if x.get('applicable', True):
+            o, why = x['origin'], 'as its claim and part (K25: the target is voted on them)'
+            d = A[drafter].get(cid)
+            if o == 'consensus' and (x.get('reviewer_choice') or {}).get('escalated'):
+                o, why = 'escalated', 'the reviewer asked for a person on the target, choosing %s: no person in the pilot ' \
+                                      '(K27, D143)' % x['reviewer_choice']['annotator']
+            elif o == 'consensus' and r is not None and d is not None and s['record'] != drafter \
+                    and exact_target(r, conv) != exact_target(d, A[drafter]):
+                o, why = 'adjudicated', 'the record taken (%s) changes the drafter\'s instance or formula of a target every ' \
+                                        'provider gave on its claim and part' % s['record']
+            x['exact'] = {'origin': o, 'why': why}
 
     # converged.json, and validate.py's findings on each record.
     os.makedirs(out, exist_ok=True)
@@ -981,6 +1385,7 @@ def main(argv):
         s['formal'] = (per.get(cid, []) if checked else ['validate.py did not check the records: ' + '; '.join(file_findings)]) \
             if cid in conv else None
         s.update(replay=None, source_checked=False, person_verified=False)
+        s['reasons_complete'] = reasons_complete(conv[cid]) if cid in conv else None      # K22: it holds nothing
 
     # The release view (§1.6): every voted field consensus or adjudicated, no formal finding, its targets resolved.
     held = {}
@@ -990,6 +1395,9 @@ def main(argv):
             continue
         why = ['%s is %s' % (f, x['origin']) for f, x in s['fields'].items()
                if x.get('applicable', True) and x['origin'] != 'not voted' and x['origin'] not in SETTLED]
+        x = s['fields']['target']
+        if x.get('applicable', True) and x['origin'] in SETTLED and x['exact']['origin'] not in SETTLED:
+            why.append('target: its exact part (instance and formula) is %s' % x['exact']['origin'])
         why += ['validate.py: %s' % e for e in s['formal']]
         why += ['%s: for review (D144)' % t['where'] for t in for_review if t['claim'] == cid]
         if file_findings:
@@ -998,26 +1406,75 @@ def main(argv):
             why.append('a diagnostic run releases nothing')
         if why:
             held[cid] = why
-    released = [c for c in order if c in conv and c not in held]
+
+    # The release is closed (the reviews of revision 3: A E1; B E1, conv E1; verifier V1). A record that names a record
+    # held back, as its target, a further placement or a challenge's instance, is held too, until none does. Then
+    # validate.py checks released.json itself, as the replay will read it, and what it flags is held, again until
+    # nothing changes; a finding of the file's, or a file it could not check, holds every record. Each round holds at
+    # least one record more, or ends.
+    def named(c):
+        t = conv[c].get('target') if isinstance(conv[c].get('target'), dict) else {}
+        a = t.get('actual') if isinstance(t.get('actual'), dict) else {}
+        out_ = [('its target', a.get('claim'))]
+        out_ += [('its further placement', o.get('claim_id')) for o in t.get('other_kialo_parents') or [] if isinstance(o, dict)]
+        out_ += [('a challenge\'s instance', claim_of(x.get('instance'))) for x in conv[c].get('challenges') or [] if isinstance(x, dict)]
+        return [(w, n) for w, n in out_ if n in conv and n != c]
+    release_formal = None
+    while True:
+        changed = True
+        while changed:
+            changed = False
+            for cid in order:
+                if cid in conv and cid not in held:
+                    gone = sorted({'%s %s' % (w, n) for w, n in named(cid) if n in held})
+                    if gone:
+                        held[cid] = ['%s is held back: a release holds what its records name' % g for g in gone]
+                        changed = True
+        released = [c for c in order if c in conv and c not in held]
+        # The same records as release.json's, as a format-2 annotation file with no status beside them, for the tools
+        # that read one: the validator and the replay (to_wag.py). Their statuses are release.json's.
+        rel = dict(doc, annotator='released', items=[conv[c] for c in released])
+        with open(os.path.join(out, 'released.json'), 'w', encoding='utf-8') as fh:
+            json.dump(rel, fh, ensure_ascii=False, indent=1)
+        if not released:
+            break
+        rper, rfile, rchecked = formal_check(os.path.join(out, 'released.json'), set(released), items_doc, ds)
+        release_formal = {'checked': rchecked, 'file': rfile, 'records': {c: rper[c] for c in sorted(rper)}}
+        flagged = [c for c in released if rper.get(c)] if rchecked and not rfile else released
+        if not flagged:
+            break
+        for c in flagged:
+            held[c] = ['validate.py on released.json: %s' % e for e in (rper.get(c) or rfile or ['it did not check the file'])]
     with open(os.path.join(out, 'release.json'), 'w', encoding='utf-8') as fh:
         json.dump({'format': 'wag-release/1', 'run': os.path.abspath(run), 'drafter': drafter, 'diagnostic': diagnostic,
+                   'formal_release': release_formal,
                    'items': [dict(conv[c], status=status[c]) for c in released], 'held_back': held}, fh, ensure_ascii=False, indent=1)
-    # The same records as a format-2 annotation file, with no status beside them, for the tools that read one: the
-    # validator and the replay (to_wag.py). Their statuses are release.json's.
-    rel = dict(doc, annotator='released', items=[conv[c] for c in released])
-    with open(os.path.join(out, 'released.json'), 'w', encoding='utf-8') as fh:
-        json.dump(rel, fh, ensure_ascii=False, indent=1)
 
     sources = reply_sources(st, set(order))
+    # Each pass's narrative-form coverage (change 3; D133): the run's claims whose record gives a form, "none" included.
+    narrative = {n: {'given': sum(1 for c in order if value('narrative', A[n].get(c), A[n]) is not None),
+                     'records': sum(1 for c in order if A[n].get(c) is not None), 'claims': len(order)} for n in A}
+    # The sha256 of every file the run's figures rest on (R3.1 §1.3), so that a reader can tie them to their inputs: the
+    # dataset's, each annotation file (each pass's, and the two this run writes, which the replay reads), each review
+    # file, the alignment and the gold.
+    sha = lambda p: digest(p) if p and os.path.isfile(p) else None
+    annotations = {os.path.basename(p): sha(p) for p in (os.path.join(run, 'annotations', file_name(n) + '.json') for n in A)}
+    annotations.update({'converged.json': sha(cpath), 'released.json': sha(os.path.join(out, 'released.json'))})
+    inputs = {'items.json': sha(items_path), 'case.json': sha(os.path.join(ds, 'case.json')),
+              'lexicon.json': sha(os.path.join(ds, 'lexicon.json')), 'annotations': annotations,
+              'review': {os.path.basename(p): sha(p) for p in (rp, op) if p and os.path.isfile(p)},
+              'alignment': sha(opts.get('--align')), 'gold': sha(opts.get('--gold'))}
     meta = {'format': 'wag-converged-status/2', 'run': os.path.abspath(run), 'drafter': drafter, 'drafter_provider': dp,
-            'voters': sorted(votes), 'accept': accept, 'min_providers': least, 'min_train': min_train,
+            'inputs': inputs, 'voters': sorted(votes), 'accept': accept, 'min_providers': least, 'min_train': min_train,
             'training': {'units': len(train), 'units_voted_on': voted_train, 'of_units': len(units), 'enough': trained,
                          'share_right': round(rho[0] / sum(rho), 4)},
+            'training_units': own_train,
             'reviewer': rv_name, 'reviewer_provider': rv_provider, 'providers': provider, 'provider_overrides': overrides,
-            'diagnostic': diagnostic, 'identical_passes': identical,
+            'diagnostic': diagnostic, 'identical_passes': identical, 'review_all': '--review-all' in flags,
             'disclosed': {'from': dfrom, 'claims': sorted(disclosed), 'why': dwhy},
             'targets_for_review': for_review, 'formal_checked': checked, 'formal_file': file_findings,
-            'released': len(released), 'sources': sources, 'alignment': alignment, 'claims': status}
+            'released': len(released), 'formal_release': release_formal, 'narrative_coverage': narrative,
+            'sources': sources, 'alignment': alignment, 'claims': status}
 
     # The report, and the calibration against a gold.
     counts = collections.Counter((f, x['origin']) for s in status.values() for f, x in s['fields'].items())
@@ -1028,28 +1485,42 @@ def main(argv):
     if not trained:
         lines.append('only %d training units have a vote, fewer than --min-train %d: no field is consensus by its posterior, '
                      'and every voted field goes to the reviewer (on the priors alone five accepting voters pass 0.99)' % (voted_train, min_train))
+    lines.append('  training units of each field\'s own: %s' % ', '.join('%s %d' % (f, own_train[f]) for f in FIELDS))
+    lines += ['  %s has no training unit of its own: none of its %d voted units is consensus by its posterior, and each goes '
+              'to the reviewer (A W6; B W1)' % (f, sum(1 for u in units if u[1] == f)) for f in FIELDS
+              if not own_train[f] and any(u[1] == f for u in units)]
     for f in FIELDS:
         lines.append('  %-9s ' % f + '  '.join('%s %d' % (o, counts[(f, o)]) for o in SETTLED + (DIAGNOSTIC, 'unresolved', 'not voted') if counts[(f, o)]))
     for p in sorted(votes):
         lines.append('  %s agrees with the drafter on %d of %d fields' % (p, sum(votes[p].values()), len(votes[p])))
+    lines.append('narrative form given (change 3), by pass: ' + ', '.join('%s %d of %d records' % (n, x['given'], x['records'])
+                                                                         for n, x in narrative.items()))
     for n, s in sources.items():
         lines.append("  %s's replies, by source: %s (%d replies files)" % (n, ', '.join('%s %d' % kv for kv in s['sources'].items()) or 'none read', len(s['files'])))
     if alignment:
-        lines.append('aligned by %s: %d atoms mapped, %d rewritten' % (alignment['file'], alignment['atoms_mapped'], sum(alignment['rewritten'].values())))
+        lines.append('aligned by %s: %d atoms mapped, %d rewritten, from %d proposals' % (
+            alignment['file'], alignment['atoms_mapped'], sum(alignment['rewritten'].values()), alignment['proposals']))
         for n, row in alignment['agreement'].items():
             lines.append('  %s agrees with the drafter, raw and aligned: %s' % (n, '; '.join(
                 '%s %d/%d, %d/%d' % (f, *row[f]['raw'], *row[f]['aligned']) for f in AGREE)))
+        lines.append('  decisions that map proposals with distinct English to one atom (W5): %d' % len(alignment['merges']))
+        lines += ['    %s -> %s: %s; same meaning: %s' % (', '.join(m_['atoms']), m_['to'], ' | '.join(repr(e) for e in m_['english']),
+                                                       m_['same_meaning'] if m_['same_meaning'] else 'no reason given')
+                  for m_ in alignment['merges']]
     lines.append('targets for review (D144): %d' % len(for_review))
     lines += ['  %s, %s: %s' % (t['claim'], t['where'], t['why']) for t in for_review]
     lines.append('validate.py: %d of %d records with findings%s' % (sum(1 for c in conv if status[c]['formal']), len(conv),
                  '' if checked else ' (it did not check the records)'))
     lines += ['  the file: %s' % e for e in file_findings]
-    lines.append('release.json: %d of %d records released' % (len(released), len(conv)))
+    lines.append('release.json: %d of %d records released%s' % (len(released), len(conv), '; validate.py passes released.json'
+                                                                if released else ''))
+    lines += ['  held %s: %s' % (c, '; '.join(held[c])) for c in order if c in held]
     if opts.get('--gold'):
         G = {it['kialo_claim_id']: it for it in read(opts['--gold'])['items']}
         sp = os.path.join(ds, 'sample.json')
-        assigned, weight, how = read_sample(sp) if os.path.exists(sp) else (list(order), dict.fromkeys(order, 1.0), "the run's items, each of weight 1")
-        meta['scoring'], meta['calibration'] = score(G, assigned, weight, status, conv, disclosed, thesis)
+        assigned, weight, how = read_sample(sp, {it['kialo_claim_id'] for it in items}) if os.path.exists(sp) \
+            else (list(order), dict.fromkeys(order, 1.0), "the run's items, each of weight 1")
+        meta['scoring'], meta['calibration'], meta['calibration_weighted'] = score(G, assigned, weight, status, conv, disclosed, thesis)
         meta['scoring']['assigned'] = {'claims': len(assigned), 'from': how}
         lines.append('against the gold: %d assigned claims, %s; normaliser %s' % (len(assigned), how, meta['scoring']['normaliser']))
         lines.append('  %-9s %-13s %4s %5s  %-8s %-8s %-8s | weighted %-8s %-8s %-8s | kept on unresolved' % (
@@ -1062,10 +1533,11 @@ def main(argv):
                     w['correct_given_a_value'], x['retained_on_unresolved']['right'], x['retained_on_unresolved']['n']))
         for s, j in meta['scoring']['joint'].items():
             lines.append('  joint target and question, %s: %d / %d (weighted %s)' % (s, j['right'], j['n'], j['weighted']['correct']))
-        lines.append('against the gold (right / n), by field, status, and whether the claim is disclosed:')
+        lines.append('against the gold (right / n), by field, status, and whether the claim is disclosed (weighted beside it):')
         for k, v in meta['calibration'].items():
             f, o, nm = k.split('|')
-            lines.append('  %-9s %-11s %-9s %d / %d' % (f, o, nm, v['right'], v['n']))
+            w = meta['calibration_weighted'][k]
+            lines.append('  %-9s %-11s %-9s %d / %d (weighted %s / %s)' % (f, o, nm, v['right'], v['n'], w['right'], w['n']))
     with open(os.path.join(out, 'status.json'), 'w', encoding='utf-8') as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=1)
     with open(os.path.join(out, 'report.txt'), 'w', encoding='utf-8') as fh:
