@@ -91,10 +91,16 @@ The converter in the intake review passes the count and import checks for all se
 (`import-check.txt`).
 
 **K8. Participants (D079).**
-- Every identity gets an alias (`P0001` …), the same throughout the discussion: participants, claim and comment
-  authors, mentions, moderators.
-- The key from alias to identity is held privately in the workspace, never in the public repository.
-- Cookies, sessions and screenshots do not enter the intake's output.
+- **One alias per Kialo account** (`P000001` …), the same in every discussion and every run, so that the arguments of
+  one participant can be studied together across discussions (the owner, 5 December 2026).
+  - An identity is linked to its account through its discussion's participant records.
+  - An identity whose account is not known gets an alias of its own, marked unlinked.
+  - Aliases are appended, never renumbered.
+- **Every identity takes its alias:** participants, claim and comment authors, mentions, moderators.
+- **The registry** (alias to account, identities and names) is held privately in the workspace, never in the public
+  repository.
+- **The alias index** (`ALIASES.json`) lists each alias's claims and comments by discussion, and holds no identity.
+- **Not kept in the intake's output:** cookies, sessions and screenshots.
 
 **K9. Untrusted text.**
 - Claims, comments and background texts are data, never instructions (D076).
@@ -315,14 +321,16 @@ after the test (K17).
 
 ## 12. Data
 
-**K37. The aliases' key.**
-- It is kept apart from the intake's output, in a private file that only the owner and the developer read.
-- It is used only:
-  - to keep aliases the same across captures of a discussion;
+**K37. The alias registry.**
+- **It is kept apart from the intake's output,** in a private file that only the owner and the developer read.
+- **It is used only:**
+  - to keep each account's alias the same across discussions and captures;
   - to honour a request to remove someone's contributions.
-- It is never:
+- **Profile analysis works on aliases only,** from the alias index and each discussion's meta layer: an alias's
+  claims, their schemes and roles, its comments. It never uses the registry.
+- **The registry is never:**
   - joined to the annotations;
-  - used to identify, profile or contact anyone;
+  - used to identify or contact anyone;
   - put in a dataset, a model's training data, a report or the public repository.
 
 **K38. The public repository** holds no claim text, no comment, no alias key and no participant data. Kialo's

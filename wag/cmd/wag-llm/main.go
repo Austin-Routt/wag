@@ -85,6 +85,8 @@ func main() {
 		err = report(os.Args[2:])
 	case "annotate":
 		err = annotateCmd(ctx, os.Args[2:])
+	case "prompts":
+		err = prompts(os.Args[2:])
 	default:
 		usage()
 	}
@@ -95,7 +97,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, `usage: wag-llm providers | models PROVIDER | ping --model SPEC | play … | replay TRACE.jsonl | report DIR | annotate …
+	fmt.Fprintln(os.Stderr, `usage: wag-llm providers | models PROVIDER | ping --model SPEC | play … | replay TRACE.jsonl | report DIR | annotate … | prompts --dataset D [--out F]
 (go doc ./cmd/wag-llm, or docs/llm.md)`)
 	os.Exit(2)
 }

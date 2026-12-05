@@ -46,6 +46,19 @@ func (d *Dataset) samePrompt(pinned string) bool {
 // discussion, the instances the annotator gave the claims before it, each
 // by its id (so that it can target any of them and their formulas exactly;
 // in format 1, their primary instances), and the claim's entry.
+// FirstPassPrompt is the prompt an independent first pass sends for one
+// claim: AnnotatorPrompt with no earlier annotation, and, in format 2 without
+// a case record, the note that says so, as a new run on the dataset sends it
+// (Run.annotatorPrompt). The package and Markdown routes give a model this
+// text (docs/kialo-protocol.md, K28).
+func (d *Dataset) FirstPassPrompt(it *Item) string {
+	p := d.AnnotatorPrompt(it, map[string]Annotation{}, nil)
+	if d.Format == 2 && d.Case == nil {
+		p += noCaseRecord
+	}
+	return p
+}
+
 func (d *Dataset) AnnotatorPrompt(it *Item, before map[string]Annotation, order []string) string {
 	var u strings.Builder
 	fmt.Fprintf(&u, "The discussion:\n```json\n%s\n```\n\n", d.Discussion)

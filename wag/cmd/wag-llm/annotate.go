@@ -89,21 +89,7 @@ func annotateCmd(ctx context.Context, args []string) error {
 		c.Budget = budget
 		clients[p.Name] = c
 	}
-	find := func(id string) (*annotate.Dataset, error) {
-		if st, err := os.Stat(id); err == nil && st.IsDir() {
-			return annotate.FromDir(id)
-		}
-		ds, err := annotate.Builtin()
-		if err != nil {
-			return nil, err
-		}
-		for _, d := range ds {
-			if d.ID == id {
-				return d, nil
-			}
-		}
-		return nil, fmt.Errorf("no dataset %q: give a built-in ID or a folder", id)
-	}
+	find := findDataset
 	var run *annotate.Run
 	if _, err := os.Stat(filepath.Join(*out, "run.json")); err == nil {
 		if run, err = annotate.Open(*out, func(id, dir string) (*annotate.Dataset, error) {

@@ -1,0 +1,171 @@
+"""Build the package and Markdown routes from a dataset's first-pass prompts (docs/kialo-protocol.md, K28).
+
+    python3 -I kits.py PROMPTS.json OUT_DIR [--max-kb 90] [--claims-per-part 8]
+
+PROMPTS.json is what `wag-llm prompts --dataset D` writes: the system prompt the API route
+sends, and each claim's first-pass prompt. Both routes carry that text unchanged:
+
+  OUT_DIR/package/   for an agent that reads and writes files: SYSTEM.md, one file per claim
+                     in items/, a replies/ folder to fill, README.md, MANIFEST.json; and package.zip
+  OUT_DIR/markdown/  for a chat service: the system prompt in parts of at most --max-kb,
+                     then the claims in parts, README.md, MANIFEST.json
+
+Every reply, from either route, is one JSON object per claim, as the API route asks; import_replies.py
+reads them back and relay.py replays them through `wag-llm annotate`, so all three routes end in
+the same run folder, parsed and checked by the same code.
+"""
+import hashlib, json, os, re, sys, zipfile
+
+REPLY = ('Reply with exactly one JSON object per claim: the item in the guidelines\' output format '
+         '(section 4, with the version 3 changes of section 5), with its kialo_claim_id, and nothing else. '
+         'This is what the system prompt asks; it is repeated here because a chat may lose it.')
+
+
+def sha(s):
+    return hashlib.sha256(s.encode('utf-8')).hexdigest()
+
+
+def safe(cid):
+    return re.sub(r'[^0-9A-Za-z._-]', '_', cid)
+
+
+def chunks(text, max_bytes):
+    """Split text at line ends into parts of at most max_bytes (UTF-8); a longer line is split as is."""
+    parts, cur, size = [], [], 0
+    for line in text.splitlines(keepends=True):
+        b = len(line.encode('utf-8'))
+        if cur and size + b > max_bytes:
+            parts.append(''.join(cur)); cur, size = [], 0
+        while b > max_bytes:
+            cut = line.encode('utf-8')[:max_bytes].decode('utf-8', 'ignore')
+            parts.append(cut); line = line[len(cut):]; b = len(line.encode('utf-8'))
+        cur.append(line); size += b
+    if cur:
+        parts.append(''.join(cur))
+    return parts
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(text)
+
+
+def manifest(folder, header):
+    files = {}
+    for d, _, fs in os.walk(folder):
+        for f in sorted(fs):
+            if f == 'MANIFEST.json':
+                continue
+            p = os.path.join(d, f)
+            files[os.path.relpath(p, folder).replace(os.sep, '/')] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+    write(os.path.join(folder, 'MANIFEST.json'), json.dumps(dict(header, files=files), indent=1) + '\n')
+
+
+def package(P, out):
+    d = os.path.join(out, 'package')
+    write(os.path.join(d, 'SYSTEM.md'), P['system'])
+    for i, it in enumerate(P['items'], 1):
+        write(os.path.join(d, 'items', '%03d-%s.md' % (i, safe(it['kialo_claim_id']))), it['prompt'])
+    os.makedirs(os.path.join(d, 'replies'), exist_ok=True)
+    write(os.path.join(d, 'replies', 'README.txt'), 'One file per claim: replies/<kialo_claim_id>.json, holding the one JSON object you answer.\n')
+    write(os.path.join(d, 'README.md'), """# Annotation package: dataset {ds}, {n} claims (the package route, K28)
+
+You annotate claims of a Kialo discussion as instances of Walton's argumentation schemes.
+
+1. Read `SYSTEM.md` in full once. It is the system prompt the API route sends, unchanged: the guidelines and their
+   resources.
+2. Then take the files in `items/` in order, one claim at a time. Each holds the prompt the API sends for that claim,
+   unchanged.
+3. For each claim, write `replies/<kialo_claim_id>.json`. {reply}
+4. Work alone and blind:
+   - read no other annotator's replies;
+   - do not change a reply once written;
+   - use only `SYSTEM.md` and the claim's own file.
+5. Then pack `replies/` and send it back, with your model's name and provider in `replies/ANNOTATOR.txt`.
+
+`MANIFEST.json` pins every file by sha256. Its `system_sha256` is the system prompt's hash, as the API route's run
+records it.
+""".format(ds=P['dataset'], n=len(P['items']), reply=REPLY))
+    manifest(d, {'route': 'package', 'dataset': P['dataset'], 'system_sha256': P['system_sha256'], 'claims': [it['kialo_claim_id'] for it in P['items']]})
+    z = os.path.join(out, 'package.zip')
+    with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
+        for dd, _, fs in os.walk(d):
+            for f in sorted(fs):
+                p = os.path.join(dd, f)
+                zf.write(p, os.path.join('package', os.path.relpath(p, d)))
+    return d
+
+
+def markdown(P, out, max_kb, per_part):
+    d = os.path.join(out, 'markdown')
+    sysparts = chunks(P['system'], max_kb * 1024 - 400)
+    names = []
+    for i, part in enumerate(sysparts, 1):
+        n = '%02d-SYSTEM-%d-of-%d.md' % (i, i, len(sysparts))
+        head = ('System prompt, part %d of %d. Read it and reply only "ready %d". The claims come after the last part.\n\n'
+                '<<<SYSTEM PART %d\n') % (i, len(sysparts), i, i)
+        write(os.path.join(d, n), head + part + ('\n' if not part.endswith('\n') else '') + 'SYSTEM PART %d>>>\n' % i)
+        names.append(n)
+    groups, cur, size = [], [], 0
+    for it in P['items']:
+        b = len(it['prompt'].encode('utf-8'))
+        if cur and (len(cur) >= per_part or size + b > max_kb * 1024 - 800):
+            groups.append(cur); cur, size = [], 0
+        cur.append(it); size += b
+    if cur:
+        groups.append(cur)
+    for g, items in enumerate(groups, 1):
+        n = '%02d-CLAIMS-%d-of-%d.md' % (len(sysparts) + g, g, len(groups))
+        body = ['Claims, part %d of %d: %d claims. %s Answer each claim alone, as if it were the only one, in its own ```json block, in the order given.\n'
+                % (g, len(groups), len(items), REPLY)]
+        for it in items:
+            body.append('\n<<<CLAIM %s\n%s\nCLAIM %s>>>\n' % (it['kialo_claim_id'], it['prompt'].rstrip('\n'), it['kialo_claim_id']))
+        write(os.path.join(d, n), ''.join(body))
+        names.append(n)
+    write(os.path.join(d, 'README.md'), """# Annotation in a chat service: dataset {ds}, {n} claims (the Markdown route, K28)
+
+**Use one new chat** with no memory or custom instructions. Paste or attach the files in order:
+{files}
+
+**How it goes.**
+- The `SYSTEM` parts are the system prompt the API route sends, unchanged, split at line ends. After each, the model
+  replies only "ready N".
+- Each `CLAIMS` part holds claims, each with the prompt the API sends for it, unchanged.
+- {reply}
+
+**Save the replies.** Save the whole conversation, or every reply, as text. `import_replies.py` reads the ```json
+blocks.
+
+**How this route differs from the API route.**
+- The system prompt arrives as user messages.
+- Several claims come in one message.
+- The model sees its earlier answers.
+
+The calibration kit measures what these differences cost.
+
+`MANIFEST.json` pins every file by sha256.
+""".format(ds=P['dataset'], n=len(P['items']), files='\n'.join('- `%s`' % x for x in names), reply=REPLY))
+    manifest(d, {'route': 'markdown', 'dataset': P['dataset'], 'system_sha256': P['system_sha256'], 'max_kb': max_kb,
+                 'system_parts': len(sysparts), 'claim_parts': len(groups), 'claims': [it['kialo_claim_id'] for it in P['items']]})
+    return d, sysparts, groups
+
+
+def main(argv):
+    if len(argv) < 2:
+        raise SystemExit(__doc__)
+    P = json.load(open(argv[0], encoding='utf-8'))
+    if P.get('format') != 'wag-first-pass-prompts/1':
+        raise SystemExit('%s is not the output of `wag-llm prompts`' % argv[0])
+    if sha(P['system']) != P['system_sha256']:
+        raise SystemExit('the system prompt does not match its sha256')
+    max_kb = int(argv[argv.index('--max-kb') + 1]) if '--max-kb' in argv else 90
+    per = int(argv[argv.index('--claims-per-part') + 1]) if '--claims-per-part' in argv else 8
+    out = argv[1]
+    package(P, out)
+    d, sp, gp = markdown(P, out, max_kb, per)
+    print('%s: package (%d claims) and Markdown (%d system parts, %d claim parts) for dataset %s' % (out, len(P['items']), len(sp), len(gp), P['dataset']))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])
