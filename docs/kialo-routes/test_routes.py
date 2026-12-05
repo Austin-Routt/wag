@@ -273,8 +273,10 @@ class Converge(unittest.TestCase):
                                 'reviewer': {'name': 'r', 'provider': 'alibaba'}, 'items': [r['kialo_claim_id'] for r in base]}},
                   open(os.path.join(tmp, 'run', 'run.json'), 'w'))
         out = os.path.join(tmp, 'out')
+        # Its four passes are copies of the gold, so it is a diagnostic run by design (revision 3: converge.py refuses
+        # identical passes outside a diagnostic run, SPEC B5).
         converge.main([os.path.join(tmp, 'run'), '--drafter', 'drafter', '--out', out,
-                       '--gold', os.path.join(REPO, 'docs', 'kialo-batch2', 'gold.json')])
+                       '--gold', os.path.join(REPO, 'docs', 'kialo-batch2', 'gold.json'), '--diagnostic'])
         s = json.load(open(os.path.join(out, 'status.json')))['claims']
         self.assertEqual(s['13292.9']['record'], 'reviewer')
         self.assertEqual(s['13292.9']['fields']['scheme']['status'], 'adjudicated')
@@ -440,8 +442,11 @@ class ReviewByAChat(unittest.TestCase):
         reviews = json.load(open(os.path.join(run, 'review', 'model-r.json')))
         self.assertEqual([(x['item'], bool(x.get('error'))) for x in reviews], [(changed, False)])
         out = os.path.join(tmp, 'conv')
+        # The relay reviewer r runs as "command": its real provider is named, and the run, whose passes are copies of the
+        # gold, is diagnostic (revision 3: converge.py's K19 and identical-pass rules, SPEC B4 and B5).
         converge.main([run, '--drafter', 'a', '--provider', 'a=anthropic', '--provider', 'b=openai', '--provider', 'c=gemini',
-                       '--provider', 'd=deepseek', '--out', out, '--gold', os.path.join(REPO, 'docs', 'kialo-batch2', 'gold.json')])
+                       '--provider', 'd=deepseek', '--provider', 'r=mistral', '--diagnostic',
+                       '--out', out, '--gold', os.path.join(REPO, 'docs', 'kialo-batch2', 'gold.json')])
         s = json.load(open(os.path.join(out, 'status.json')))['claims']
         self.assertEqual(s[changed]['record'], 'reviewer')
         self.assertEqual(s[changed]['fields']['role']['status'], 'adjudicated')
