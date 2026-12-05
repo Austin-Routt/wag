@@ -1,0 +1,260 @@
+# WAG's scheme key: yes-or-no questions that lead from a claim to its scheme (docs/kialo-protocol.md, K26).
+#
+# The check it serves: a model that neither drafted nor voted on a claim walks the key, and the scheme it reaches is
+# compared with the converged record's (ask_check.py). It is a check by another method, not the annotators'
+# instrument: the ASK's steps given to a model as its reasoning did not improve classification (Bezou-Vrakatseli,
+# Cocarascu and Modgil 2025, p. 13670).
+#
+# The structure follows the Argument Scheme Key (ASK) of Visser et al. (2021), Argumentation 35, Appendix A,
+# pp. 131-133: first whether the argument rests on a source, then whether its conclusion is about an action, then
+# classification and rules, causes, properties, cases and signs. The questions are WAG's own wording, over WAG's
+# schemes (walton.yml), and follow WAG's guidelines where they draw the line (practical reasoning against a
+# proposal with a purpose, guidelines §5 item 4; the possible consequences and their bridges, §3.1). No text of the
+# ASK is copied (D130).
+#
+# A leaf names a family: every scheme in it counts as reached. A scheme may sit in more than one leaf, where two
+# routes can lead to it. test_ask_check.py checks that every node is reached, that every reference resolves, and
+# that every scheme of walton.yml is in some leaf.
+format: wag-scheme-key/1
+start: k0
+nodes:
+  k0:
+    ask: Does the claim give a reason for or against a conclusion (it argues), rather than only stating, asking, proposing or defining something?
+    if_yes: k1
+    if_no: {schemes: [none]}
+  k1:
+    ask: Does the reason rest on a source (what a person or a group says, believes, has done or has committed to, or what kind of person they are) rather than on the matter itself?
+    if_yes: k2
+    if_no: k17
+  k2:
+    ask: Is the reason about the source's character, conduct or bias, rather than about what the source knows, says or has accepted?
+    if_yes: k3
+    if_no: k9
+  k3:
+    ask: Does it reason between a person's actions and their character or values, from what they did to what they are like, or the reverse?
+    if_yes: {schemes: [interaction_act_person_1, interaction_act_person_2, abductive_action_to_character, abductive_character_to_action, retroductive]}
+    if_no: k4
+  k4:
+    ask: Does it take a source's good or bad moral character as a reason to accept or reject what the source asserts?
+    if_yes: {schemes: [ethotic1, ethotic2, ad_hominem]}
+    if_no: k5
+  k5:
+    ask: Does it say that the source is biased, or has not weighed the evidence on both sides?
+    if_yes: {schemes: [bias, bias_ad_hominem]}
+    if_no: k6
+  k6:
+    ask: Does it point to a conflict between the source's own conduct or commitments and the position the source argues for?
+    if_yes: {schemes: [pragmatic_inconsistency, circumstantial_ad_hominem, inconsistent_commitment]}
+    if_no: {schemes: [ad_hominem]}
+  k9:
+    ask: Does it rest on what the source has already accepted or committed to, so that the source must accept this too?
+    if_yes: {schemes: [commitment1, commitment2, inconsistent_commitment]}
+    if_no: k11
+  k11:
+    ask: Is the source a group or the public, with what many people or a group believe, accept or do as the reason?
+    if_yes: {schemes: [popular_opinion, pop_scheme, position_to_know_ad_populum, expert_opinion_ad_populum, deliberation_ad_populum, moral_justification_ad_populum, moral_justification_ad_populum_excuse, snob_appeal_ad_populum, appeal_to_vanity_ad_populum, rhetoric_ad_populum, common_folk_ad_populum, common_folks_group_ad_populum, popular_practice]}
+    if_no: k11a
+  k11a:
+    ask: Is the source a person whose conduct is offered as an example to imitate or to avoid?
+    if_yes: {schemes: [from_model, from_antimodel]}
+    if_no: k12
+  k12:
+    ask: Is the source cited as an expert, or as an authority on the subject (a scientist, a study's authors, an institution)?
+    if_yes: {schemes: [expert_opinion, credible_source]}
+    if_no: k13
+  k13:
+    ask: Did the source witness what the claim is about (saw it, heard it or lived it)?
+    if_yes: {schemes: [witness_testimony]}
+    if_no: k14
+  k14:
+    ask: Does it rest on what someone remembers?
+    if_yes: {schemes: [memory]}
+    if_no: k15
+  k15:
+    ask: Does it rest on how something looks, or on what someone perceives?
+    if_yes: {schemes: [perception, appearance]}
+    if_no: k16
+  k16:
+    ask: Is the conclusion what someone should do, given what another person intends or needs?
+    if_yes: {schemes: [two_person_practical]}
+    if_no: {schemes: [position_to_know]}
+  k17:
+    ask: Is the conclusion about an action (that it should or should not be done, that doing it is good or bad, or which of several actions to take)?
+    if_yes: k18
+    if_no: k32
+  k18:
+    ask: Does the reason weigh a good consequence against a bad one (that the action's good outweighs its bad, or the reverse)?
+    if_yes: {schemes: [good_outweighs_bad, bad_outweighs_good]}
+    if_no: k18a
+  k18a:
+    ask: Does it argue that something is worth finding out before the decision is made?
+    if_yes: {schemes: [finding_out_first]}
+    if_no: k18b
+  k18b:
+    ask: Does the reason turn on what the action would bring about or prevent (an outcome), rather than on a rule, a practice, a comparison with another case, what was already spent, or another means?
+    if_yes: k22
+    if_no: k19
+  k19:
+    ask: Does it appeal to a rule, a norm or an obligation that the action follows or breaks?
+    if_yes: {schemes: [rule, regulative_rule, established_rule, exception_to_rule, exceptional, plea_for_excuse]}
+    if_no: k19a
+  k19a:
+    ask: Does it appeal to what people commonly do (a practice)?
+    if_yes: {schemes: [popular_practice]}
+    if_no: k20
+  k20:
+    ask: Does it rest on what has already been invested and would be wasted, or on a commitment made earlier to this course?
+    if_yes: {schemes: [sunk_costs, sunk_costs_precommitment, waste, bridge_from_continuing]}
+    if_no: k21
+  k21:
+    ask: Does it compare the action with a similar action or case, judged right or wrong there?
+    if_yes: {schemes: [practical_analogy_positive, practical_analogy_negative]}
+    if_no: k21a
+  k21a:
+    ask: Does it argue that another means reaches the goal better, or that the alternative to the action is worse or not required?
+    if_yes: {schemes: [better_means, pragmatic_alternative, alternative_normative]}
+    if_no: k21b
+  k21b:
+    ask: Does the conclusion only pass from what an agent should do to the action itself, with no reason of its own?
+    if_yes: {schemes: [bridge_from_agent]}
+    if_no: {schemes: [other]}
+  k22:
+    ask: Is the outcome something good that the action would bring about, or help to bring about?
+    if_yes: k23
+    if_no: k26
+  k23:
+    ask: Is the good to help someone in need, or to relieve someone's suffering?
+    if_yes: {schemes: [help, distress]}
+    if_no: k24
+  k24:
+    ask: Is the good outcome only possible (the action may bring it about), with the claim that the possibility matters to the decision?
+    if_yes: {schemes: [positive_consequences_modal, bridge_from_possible_good]}
+    if_no: k25
+  k25:
+    ask: Does it argue from the agent's goal (the agent wants a state, and the action brings about another state that realizes it), with at most one of those links left unsaid, rather than from the good outcome alone, as a proposal with a purpose does (guidelines §5 item 4)?
+    if_yes: {schemes: [practical_reasoning1, practical_reasoning2, practical_inference, practical_goal, practical_necessary_condition, practical_sufficient_condition, end_and_means_1, end_and_means_2, end_and_means_3, end_and_means_less_bad]}
+    if_no: {schemes: [positive_consequences]}
+  k26:
+    ask: Is the claim in favour of the action because it would prevent, reduce or avoid something bad?
+    if_yes: k27
+    if_no: k29
+  k27:
+    ask: Does it present the action as the only way to prevent something frightening that will happen to the audience?
+    if_yes: {schemes: [fear]}
+    if_no: k28
+  k28:
+    ask: Does it say that the harm happens anyway, and that the action makes each occurrence less harmful?
+    if_yes: {schemes: [harm_reduction]}
+    if_no: {schemes: [negative_consequences_prudential, pragmatic_alternative]}
+  k29:
+    ask: Does it argue that the action is a first step that leads, step by step, to a horrible outcome?
+    if_yes: {schemes: [slippery_slope_base_case, slippery_slope_inductive_step, full_slippery_slope]}
+    if_no: k30
+  k30:
+    ask: Does it say that someone will punish or harm the agent, or the audience, if the action is done, or unless another is done?
+    if_yes: {schemes: [threat, ad_baculum]}
+    if_no: k31
+  k31:
+    ask: Does it say that the action would lead to a dangerous situation?
+    if_yes: {schemes: [danger]}
+    if_no: k31a
+  k31a:
+    ask: Is the bad outcome only possible (the action may bring it about), with the claim that the possibility matters to the decision?
+    if_yes: {schemes: [negative_consequences_modal, bridge_from_possible_harm]}
+    if_no: k31b
+  k31b:
+    ask: Does the bad outcome go against the agent's own goals, or is the action a means to a bad end?
+    if_yes: {schemes: [negative_consequences_reasoning, end_and_means_bad]}
+    if_no: {schemes: [negative_consequences]}
+  k32:
+    ask: Does the reason appeal to a value (something judged good or bad as a value, as a reason to keep or drop a goal), or to a sacrifice made for it?
+    if_yes: {schemes: [positive_value, negative_value, sacrifice]}
+    if_no: k34
+  k34:
+    ask: Is the reason about classification, meaning or rules (whether something falls under a class, what a word means, or whether a rule applies)?
+    if_yes: k35
+    if_no: k45
+  k35:
+    ask: Is it about whether a rule applies to a case (the rule, an exception to it, an excuse, or a precedent)?
+    if_yes: k36
+    if_no: k39
+  k36:
+    ask: Does it argue that granting this case an exception would set a precedent leading, step by step, to intolerable cases?
+    if_yes: {schemes: [precedent_slippery_slope]}
+    if_no: k37
+  k37:
+    ask: Does it claim that the case is an exception to the rule (special circumstances, an excuse, a recognised kind of exception)?
+    if_yes: {schemes: [exceptional, plea_for_excuse, exception_to_rule]}
+    if_no: {schemes: [rule, established_rule, regulative_rule, defeasible_modus_ponens]}
+  k39:
+    ask: Does it argue that a term is defined arbitrarily or vaguely, so that a classification should be rejected?
+    if_yes: {schemes: [verbal_classification_arbitrariness, verbal_classification_vagueness]}
+    if_no: k41
+  k41:
+    ask: Does it go through a chain of small steps with no clear line between them?
+    if_yes: {schemes: [sorites_slippery_slope, verbal_slippery_slope]}
+    if_no: k43
+  k43:
+    ask: Does it establish what a word means, or what counts as what under the rules of a practice?
+    if_yes: {schemes: [rule_physical_world_1, rule_physical_world_2, rule_mental_world]}
+    if_no: k44
+  k44:
+    ask: Does the classification rest on a definition (the thing meets the definition of the class)?
+    if_yes: {schemes: [definition_to_verbal_classification]}
+    if_no: {schemes: [verbal_classification, appearance]}
+  k45:
+    ask: Does it go through a chain of steps, each accepted because the one before it is?
+    if_yes: {schemes: [gradualism, full_slippery_slope]}
+    if_no: k47
+  k47:
+    ask: Does it rest on a causal relation (one thing causes, or would cause, another)?
+    if_yes: k48
+    if_no: k49
+  k48:
+    ask: Does it infer the causal relation itself from a correlation?
+    if_yes: {schemes: [correlation_to_cause]}
+    if_no: {schemes: [cause_to_effect, cause_to_effect_modal]}
+  k49:
+    ask: Does it rest on one particular case, or on a comparison of cases, rather than on a general property?
+    if_yes: k54
+    if_no: k50
+  k50:
+    ask: Does it rest on a group and its members, or on the parts and the whole?
+    if_yes: k51
+    if_no: k53
+  k51:
+    ask: Is it about a group and its members (rather than parts and a whole)?
+    if_yes: {schemes: [group_1, group_2]}
+    if_no: {schemes: [composition_generic, part_in_whole, division_generic, whole_into_parts]}
+  k53:
+    ask: Does it rest on properties that exclude each other, or on alternatives one of which must hold?
+    if_yes: {schemes: [opposition-descriptive_1, opposition-descriptive_2, opposition-descriptive_3, opposition-normative, alternative_cognitive, alternative_normative]}
+    if_no: k53a
+  k53a:
+    ask: Does it argue from what is not known or not found (if it were so, it would be known)?
+    if_yes: {schemes: [ignorance, epistemic_ignorance, negative_normal_expectations, negative_practical]}
+    if_no: k55
+  k54:
+    ask: Does it compare the case at issue with a similar case, so that what holds there holds here?
+    if_yes: k58
+    if_no: k59
+  k58:
+    ask: Does it compare two particular cases (rather than generalise from one case)?
+    if_yes: {schemes: [analogy, practical_analogy_positive, practical_analogy_negative]}
+    if_no: {schemes: [from_example, illustration]}
+  k59:
+    ask: Does it compare the case with an opposite or contrary case (what holds of the contrary)?
+    if_yes: {schemes: [rhetorical_oppositions_normative, rhetorical_oppositions_descriptive, opposition-normative]}
+    if_no: k55
+  k55:
+    ask: Does it rest on a sign (something observed that indicates something else)?
+    if_yes: {schemes: [sign, appearance]}
+    if_no: k56
+  k56:
+    ask: Does it argue for a hypothesis from evidence (the best explanation of what is observed, or a prediction the evidence confirms or refutes)?
+    if_yes: {schemes: [abduction, abductive_backward, abductive_forward, retroductive, evidence_hypothesis_verification, evidence_hypothesis_falsification]}
+    if_no: k57
+  k57:
+    ask: Does it apply a stated conditional ("if A, then B") that no more specific scheme fits?
+    if_yes: {schemes: [defeasible_modus_ponens]}
+    if_no: {schemes: [other]}
