@@ -4,7 +4,7 @@ They check that both kits carry the API route's prompts unchanged, that the impo
 read replies as they say, and, end to end, that gold v1's own records sent through the Markdown
 route and replayed by `wag-llm annotate` agree with the gold on every field (needs Go; skipped without it).
 """
-import json, os, re, shutil, subprocess, sys, tempfile, unittest
+import contextlib, copy, hashlib, importlib, io, itertools, json, os, re, shutil, subprocess, sys, tempfile, unittest
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -12,6 +12,43 @@ sys.path.insert(0, HERE)
 import converge, kits, import_replies, lexicon, relay, tasks
 
 GO = shutil.which('go')
+
+
+def write_json(path, obj):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    return path
+
+
+def read_json(path):
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def sha_file(path):
+    with open(path, 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def scratch(test):
+    """A temporary folder, removed when the test ends."""
+    tmp = tempfile.mkdtemp()
+    test.addCleanup(shutil.rmtree, tmp, True)
+    return tmp
+
+
+def quiet(fn, *args):
+    with contextlib.redirect_stdout(io.StringIO()):
+        return fn(*args)
+
+
+_fresh = itertools.count(1)
+
+
+def fresh(tmp, name):
+    """A new path in TMP: a kit is built into a new, empty folder."""
+    return os.path.join(tmp, '%s-%d' % (name, next(_fresh)))
 
 
 def prompts(tmp):
@@ -102,7 +139,7 @@ class Kits(unittest.TestCase):
         open(chat, 'w', encoding='utf-8').write(''.join(open(os.path.join(d, n), encoding='utf-8').read()
                                                         for n in sorted(os.listdir(d)) if re.match(r'\d\d-', n)))
         out = os.path.join(self.tmp, 'echo.json')
-        import_replies.main([self.pfile, out, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'markdown', chat])
+        import_replies.main([self.pfile, out, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'markdown', '--kit', self.kit, chat])
         r = json.load(open(out))
         self.assertEqual(r['replies'], {})
         self.assertGreaterEqual(len(r['echoes_refused']), len(self.P['items']))
@@ -126,7 +163,7 @@ def fence(s):
 class Importer(unittest.TestCase):
     def run_import(self, tmp, pfile, *sources):
         out = os.path.join(tmp, 'r.json')
-        import_replies.main([pfile, out, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'markdown', '--pass', 'blind-1', *sources])
+        import_replies.main([pfile, out, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'markdown', '--pass', 'blind-1', '--no-kit', *sources])
         return json.load(open(out))
 
     def test_only_the_models_annotations_are_taken(self):
@@ -188,7 +225,7 @@ class Relay(unittest.TestCase):
         os.makedirs(os.path.join(tmp, 'replies'))
         open(os.path.join(tmp, 'replies', '1.2.json'), 'w').write('{"kialo_claim_id": "1.2", "instances": []}')
         rep = os.path.join(tmp, 'r.json')
-        import_replies.main([pfile, rep, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'package', os.path.join(tmp, 'replies')])
+        import_replies.main([pfile, rep, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'package', '--no-kit', os.path.join(tmp, 'replies')])
         def call(system, prompt):
             req = json.dumps({'system': system, 'messages': [{'role': 'user', 'content': prompt}]})
             return subprocess.run([sys.executable, '-I', os.path.join(HERE, 'relay.py'), rep], input=req, capture_output=True, text=True)
@@ -285,7 +322,7 @@ class LexiconPass(unittest.TestCase):
         os.makedirs(rd)
         json.dump(obj, open(os.path.join(rd, '9.json'), 'w'))
         rf = os.path.join(self.tmp, task + '-replies.json')
-        import_replies.main([tf, rf, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'package', rd])
+        import_replies.main([tf, rf, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'package', '--kit', os.path.join(self.tmp, task + '-kit'), rd])
         return tf, rf
 
     def test_a_lexicon_from_its_pass(self):
@@ -331,7 +368,8 @@ class EndToEnd(unittest.TestCase):
         chat = '\n'.join('```json\n%s\n```' % json.dumps({k: it[k] for k in keep if k in it}) for it in gold['items'])
         open(os.path.join(tmp, 'chat.md'), 'w').write(chat)
         rep = os.path.join(tmp, 'replies.json')
-        import_replies.main([pfile, rep, '--name', 'oracle', '--model', 'gold-v1', '--provider', 'none', '--route', 'markdown', os.path.join(tmp, 'chat.md')])
+        kits.main([pfile, os.path.join(tmp, 'kit')])
+        import_replies.main([pfile, rep, '--name', 'oracle', '--model', 'gold-v1', '--provider', 'none', '--route', 'markdown', '--kit', os.path.join(tmp, 'kit'), os.path.join(tmp, 'chat.md')])
         prof = os.path.join(tmp, 'profile.json')
         json.dump([{'name': 'oracle', 'provider': 'command', 'model': 'gold-v1', 'command': [sys.executable, '-I', os.path.join(HERE, 'relay.py'), rep]}], open(prof, 'w'))
         run = os.path.join(tmp, 'run')
@@ -363,9 +401,10 @@ class ReviewByAChat(unittest.TestCase):
                 r['role'] = dict(r['role'], kind='undercutter' if r['role'].get('kind') != 'undercutter' else 'rebuttal')
             open(os.path.join(tmp, name + '.md'), 'w').write('\n'.join('```json\n%s\n```' % json.dumps(x) for x in rs))
             out = os.path.join(tmp, name + '-replies.json')
-            import_replies.main([pfile, out, '--name', name, '--model', 'm', '--provider', 'p', '--route', 'markdown', os.path.join(tmp, name + '.md')])
+            import_replies.main([pfile, out, '--name', name, '--model', 'm', '--provider', 'p', '--route', 'markdown', '--kit', os.path.join(tmp, 'kit'), os.path.join(tmp, name + '.md')])
             return out
         relay_py = os.path.join(HERE, 'relay.py')
+        kits.main([pfile, os.path.join(tmp, 'kit')])
         profs = [{'name': n, 'provider': 'command', 'model': 'm', 'command': [sys.executable, '-I', relay_py, replies(n, n == 'b')]} for n in ('a', 'b', 'c', 'd')]
         rev_replies = os.path.join(tmp, 'review-replies.json')
         profs.append({'name': 'r', 'provider': 'command', 'model': 'm', 'command': [sys.executable, '-I', relay_py, rev_replies]})
@@ -401,6 +440,223 @@ class ReviewByAChat(unittest.TestCase):
         self.assertEqual(s[changed]['record'], 'reviewer')
         self.assertEqual(s[changed]['fields']['role']['status'], 'adjudicated')
         self.assertEqual(s['13292.9']['fields']['scheme']['status'], 'consensus')
+
+
+# Revision 3. Each case below is a review's own (the reviews of revision 2, in verify/r2-reviews-2026-12-05 of the
+# workspace), ported; each failed before its fix.
+
+def imported(pfile, out, *args):
+    """import_replies.py's replies file, read quietly: ARGS are the route, the kit and the sources."""
+    quiet(import_replies.main, [pfile, out, '--name', 'n', '--model', 'm', '--provider', 'p', *args])
+    return read_json(out)
+
+
+def by_hand(path, system, replies, kit=None, dataset='d'):
+    """A replies file as import_replies.py writes it, made by hand as the reviews' probes made theirs: REPLIES maps each
+    claim to the prompt it answered and the reply's text."""
+    return write_json(path, {
+        'format': 'wag-route-replies/2', 'dataset': dataset, 'system_sha256': kits.sha(system), 'route': 'package', 'kit': kit,
+        'pass': '', 'annotator': {'name': 'n', 'model': 'm', 'provider': 'p'},
+        'replies': {c: {'text': t, 'sha256': kits.sha(t), 'origin': 'by hand', 'source': 'kit-file', 'model': 'm',
+                        'prompt_sha256': kits.sha(p), 'status': 'imported'} for c, (p, t) in replies.items()},
+        'missing': [], 'extra': [], 'repeated': [], 'ambiguous': [], 'answered_other_prompts': [], 'echoes_refused': [],
+        'unparsed': []})
+
+
+def relay_call(files, system, *turns):
+    """relay.py on FILES, asked as `wag-llm annotate` asks it: the system prompt, then each turn (role, text)."""
+    req = json.dumps({'system': system, 'messages': [{'role': r, 'content': c} for r, c in turns]})
+    return subprocess.run([sys.executable, '-I', os.path.join(HERE, 'relay.py'), *files], input=req, capture_output=True, text=True)
+
+
+class KitBinding(unittest.TestCase):
+    """A reply is bound to the kit it answered, not to the prompts given at import (§1.2 of revision 3; the review of
+    revision 2: A E1; C E1; D E9)."""
+
+    def test_a_kits_replies_are_refused_for_prompts_made_again(self):
+        # Review A's real-kit case (A-fable5 scripts/e1_real_kit.py; agents/pipeline/exp_kits.py X1 and X2): a reply
+        # written in the shipped kit of 67251, imported against prompts made again after the lexicon changed (this
+        # folder's README, step 1), was bound to the new prompts, and relay.py served it (exit 0). D's probe
+        # (checks/probe_pipeline.py, "old_reply_served_after_reimport_under_changed_user_prompt") did the same with one
+        # claim's prompt changed. Control: against the prompts the kit carries, the replies are taken.
+        tmp = scratch(self)
+        pfile = prompts(tmp)
+        P = read_json(pfile)
+        kit = os.path.join(tmp, 'kit-v1')
+        quiet(kits.main, [pfile, kit])
+        replies = os.path.join(kit, 'package', 'replies')
+        c1, c2 = P['items'][0]['kialo_claim_id'], P['items'][1]['kialo_claim_id']
+        for c in (c1, c2):
+            write_json(os.path.join(replies, c + '.json'), {'kialo_claim_id': c, 'instances': [], 'note': 'answers kit v1'})
+        # The lexicon pass froze a larger lexicon, and the prompts were made again: the system prompt changed.
+        P2 = copy.deepcopy(P)
+        head = '## lexicon.json\n\n```\n{\n'
+        P2['system'] = (P['system'].replace(head, head + ' "earth_signals": "the signals Earth has already sent",\n', 1)
+                        if head in P['system'] else P['system'] + '\nA new atom.\n')
+        P2['system_sha256'] = kits.sha(P2['system'])
+        p2 = write_json(os.path.join(tmp, 'prompts-v2.json'), P2)
+        with self.assertRaises(SystemExit) as e:
+            imported(p2, os.path.join(tmp, 'v2.json'), '--route', 'package', replies)
+        self.assertIn('other prompts', str(e.exception))
+        # One claim's prompt changed: its reply answered the old one, and is refused; the other is taken.
+        P3 = copy.deepcopy(P)
+        P3['items'][1]['prompt'] += '\nA benign revision of the instrument.'
+        p3 = write_json(os.path.join(tmp, 'prompts-v3.json'), P3)
+        r = imported(p3, os.path.join(tmp, 'v3.json'), '--route', 'package', replies)
+        self.assertEqual(list(r['replies']), [c1])
+        self.assertEqual([x['kialo_claim_id'] for x in r['answered_other_prompts']], [c2])
+        served = relay_call([os.path.join(tmp, 'v3.json')], P3['system'], ('user', P3['items'][1]['prompt']))
+        self.assertEqual(served.returncode, 1, served.stdout)
+        # Control: the prompts the kit carries.
+        r = imported(pfile, os.path.join(tmp, 'v1.json'), '--route', 'package', replies)
+        self.assertEqual(sorted(r['replies']), sorted([c1, c2]))
+        self.assertEqual([m['path'] for m in r['kit']['manifests']], [os.path.join(os.path.abspath(kit), 'package', 'MANIFEST.json')])
+        self.assertEqual(r['kit']['system_sha256'], P['system_sha256'])
+
+    def test_a_reply_with_no_kit_is_refused_unless_the_replies_file_says_so(self):
+        # §1.2: a reply with no kit is refused; --no-kit takes it, and the replies file records "kit": null, so that a
+        # run can say so. A replies/ folder inside a kit names its own kit; another source takes the kit of --kit.
+        tmp = scratch(self)
+        pfile, P = made_up_prompts(tmp)
+        page = os.path.join(tmp, 'chat.md')
+        with open(page, 'w', encoding='utf-8') as f:
+            f.write(fence('{"kialo_claim_id": "1.1", "instances": []}'))
+        with self.assertRaises(SystemExit) as e:
+            imported(pfile, os.path.join(tmp, 'r.json'), '--route', 'markdown', page)
+        self.assertIn('--kit', str(e.exception))
+        r = imported(pfile, os.path.join(tmp, 'r.json'), '--route', 'markdown', '--no-kit', page)
+        self.assertIsNone(r['kit'])
+        self.assertEqual(list(r['replies']), ['1.1'])
+        kit = os.path.join(tmp, 'kit')
+        quiet(kits.main, [pfile, kit])
+        r = imported(pfile, os.path.join(tmp, 'k.json'), '--route', 'markdown', '--kit', kit, page)
+        self.assertEqual([m['path'] for m in r['kit']['manifests']], [os.path.join(os.path.abspath(kit), 'markdown', 'MANIFEST.json')])
+        # A kit of other prompts: its reply answered them, and is refused.
+        other = dict(P, items=[dict(it, prompt=it['prompt'] + '\nanother kit') for it in P['items']])
+        okit = os.path.join(tmp, 'other-kit')
+        quiet(kits.main, [write_json(os.path.join(tmp, 'other.json'), other), okit])
+        r = imported(pfile, os.path.join(tmp, 'o.json'), '--route', 'markdown', '--kit', okit, page)
+        self.assertEqual((r['replies'], [x['kialo_claim_id'] for x in r['answered_other_prompts']]), ({}, ['1.1']))
+        # A kit's own replies/ folder names its kit: --no-kit, or --kit naming another kit, contradicts it.
+        rd = os.path.join(kit, 'package', 'replies')
+        write_json(os.path.join(rd, '1.2.json'), {'kialo_claim_id': '1.2', 'instances': []})
+        for flags in (['--no-kit'], ['--kit', okit]):
+            with self.assertRaises(SystemExit):
+                imported(pfile, os.path.join(tmp, 'n.json'), '--route', 'package', *flags, rd)
+        self.assertEqual(list(imported(pfile, os.path.join(tmp, 'n.json'), '--route', 'package', rd)['replies']), ['1.2'])
+
+
+class RelayChecks(unittest.TestCase):
+    """What relay.py checks before it serves a reply, and which file it serves from (§1.3 of revision 3)."""
+
+    def test_a_stored_reply_edited_after_import_is_refused(self):
+        # Review D's probe (checks/probe_pipeline.py, "served_reply_sha_mismatch"; patches/verify_0001.py and the relay
+        # hunk of patches/0001-partial-review-polarity-relay.patch), C's tests/revision_controls.py
+        # ("changed_reply_still_served_rc") and A W2 (A-fable5 scripts/w2_relay_go.py, R2; agents/pipeline/exp_relay.py
+        # R1, R2): a reply edited in the replies file, its sha256 left as it was, was served, and Go took it as the
+        # model's annotation.
+        tmp = scratch(self)
+        pfile, P = made_up_prompts(tmp)
+        t1, t2 = '{"kialo_claim_id": "1.1", "instances": []}', '{"kialo_claim_id": "1.2", "instances": [{"id": "1.2#1"}]}'
+        rep = by_hand(os.path.join(tmp, 'r.json'), P['system'], {'1.1': (P['items'][0]['prompt'], t1), '1.2': (P['items'][1]['prompt'], t2)})
+        ok = relay_call([rep], P['system'], ('user', P['items'][0]['prompt']))
+        self.assertEqual((ok.returncode, json.loads(ok.stdout)['text']), (0, t1))
+        doc = read_json(rep)
+        doc['replies']['1.1']['text'] += ' '                                                    # D: an accidental edit
+        edited = relay_call([write_json(os.path.join(tmp, 'edited.json'), doc)], P['system'], ('user', P['items'][0]['prompt']))
+        self.assertEqual(edited.returncode, 1, edited.stdout)
+        self.assertIn('digest', edited.stderr)
+        doc = read_json(rep)
+        doc['replies']['1.1']['text'], doc['replies']['1.2']['text'] = t2, t1                 # A's R1: two texts swapped
+        swapped = relay_call([write_json(os.path.join(tmp, 'swapped.json'), doc)], P['system'], ('user', P['items'][0]['prompt']))
+        self.assertEqual(swapped.returncode, 1, swapped.stdout)
+
+    def test_one_relay_serves_a_reviewers_own_reading_and_its_review(self):
+        # §1.3: `relay.py REPLIES.json MORE.json` serves each request from the file whose system_sha256 is the request's
+        # system prompt's. So one profile serves the reviewer's own reading of a claim (the annotators' system, change
+        # 3's reader-first review) and its review (the reviewer's system), each imported from its own kit.
+        tmp = scratch(self)
+        pfile, P = made_up_prompts(tmp)
+        rsys = 'The reviewer\'s guidelines.'
+        rprompt = 'The discussion:\n```json\n{}\n```\n\nThe claim:\n```json\n{"kialo_claim_id": "1.2", "text": "claim 2"}\n```\n'
+        mine = '{"kialo_claim_id": "1.2", "instances": [{"id": "1.2#1", "reading": "the reviewer\'s own"}]}'
+        review = '{"kialo_claim_id": "1.2", "fields": {}, "adjudicated": {"kialo_claim_id": "1.2", "instances": []}}'
+        own = by_hand(os.path.join(tmp, 'own.json'), P['system'], {'1.2': (P['items'][1]['prompt'], mine)})
+        rev = by_hand(os.path.join(tmp, 'review.json'), rsys, {'1.2': (rprompt, review)})
+        a = relay_call([own, rev], P['system'], ('user', P['items'][1]['prompt']))
+        b = relay_call([own, rev], rsys, ('user', rprompt))
+        self.assertEqual((a.returncode, a.stderr), (0, ''))
+        self.assertEqual(json.loads(a.stdout)['text'], mine)
+        self.assertEqual((b.returncode, b.stderr), (0, ''))
+        self.assertEqual(json.loads(b.stdout)['text'], review)
+        self.assertEqual(relay_call([own, rev], 'another system', ('user', rprompt)).returncode, 1)
+        # Two files of one system prompt that answer a claim differently: refused as ambiguous.
+        other = by_hand(os.path.join(tmp, 'other.json'), P['system'], {'1.2': (P['items'][1]['prompt'], '{"kialo_claim_id": "1.2", "instances": [1]}')})
+        both = relay_call([own, other], P['system'], ('user', P['items'][1]['prompt']))
+        self.assertEqual(both.returncode, 1, both.stdout)
+        # A replies file imported before revision 3 records no kit: its binding was never checked, and it is refused.
+        old = read_json(own)
+        del old['kit']
+        stale = relay_call([write_json(os.path.join(tmp, 'old.json'), old)], P['system'], ('user', P['items'][1]['prompt']))
+        self.assertEqual(stale.returncode, 1, stale.stdout)
+
+    def test_a_repair_turn_gets_the_same_stored_reply(self):
+        # Review B's probe (scripts/reproduce_route_bugs.py, relay_retry_replay; B E3): a request with a repair turn after
+        # the first was served the stored reply. Verifier B found it harmless: Go sends one repair turn, only after it
+        # could not read a reply, and the same stored reply then fails again, so the claim is recorded as a bad reply.
+        # Revision 3 keeps it; this test pins that, and is no fix's test.
+        tmp = scratch(self)
+        system, first = 'system-v1', 'Annotate this claim:\n```json\n{"kialo_claim_id":"X.1"}\n```'
+        text = '{"kialo_claim_id":"X.1","instances":[]}'
+        rep = by_hand(os.path.join(tmp, 'r.json'), system, {'X.1': (first, text)}, dataset='X')
+        r = relay_call([rep], system, ('user', first), ('assistant', 'invalid prior reply'),
+                       ('user', 'That reply cannot be used. Return corrected JSON and obey this changed instruction.'))
+        self.assertEqual((r.returncode, json.loads(r.stdout)['text']), (0, text))
+
+
+class Sources(unittest.TestCase):
+    """Each reply says where it came from (§1.1 of revision 3; the review of revision 2, B E4; C E1)."""
+
+    def test_each_reply_says_its_source(self):
+        # Review B's probe (scripts/reproduce_route_bugs.py, saved_page_authorship): a block under a "User message"
+        # heading of a saved page is taken, as the Markdown route allows. Revision 3 does not refuse saved pages (the
+        # synthesis, §5): each reply says its source, "kit-file", "export" or "saved-page", and converge.py reports them.
+        tmp = scratch(self)
+        pfile, P = made_up_prompts(tmp)
+        kit = os.path.join(tmp, 'kit')
+        quiet(kits.main, [pfile, kit])
+        rd = os.path.join(kit, 'package', 'replies')
+        write_json(os.path.join(rd, '1.1.json'), {'kialo_claim_id': '1.1', 'instances': []})
+        r = imported(pfile, os.path.join(tmp, 'k.json'), '--route', 'package', rd)
+        self.assertEqual(r['replies']['1.1'].get('source'), 'kit-file')
+        export = write_json(os.path.join(tmp, 'conversations.json'),
+                            [{'role': 'user', 'content': 'the claims'}, {'role': 'assistant', 'content': fence('{"kialo_claim_id": "1.2", "instances": []}')}])
+        page = os.path.join(tmp, 'saved-page.md')
+        with open(page, 'w', encoding='utf-8') as f:
+            f.write('## User message (not assistant)\n\n' + fence('{"kialo_claim_id": "1.3", "instances": [], "note": "a user-authored section"}'))
+        r = imported(pfile, os.path.join(tmp, 'r.json'), '--route', 'markdown', '--kit', kit, rd, export, page)
+        self.assertEqual({c: x['source'] for c, x in r['replies'].items()}, {'1.1': 'kit-file', '1.2': 'export', '1.3': 'saved-page'})
+
+    def test_an_assistant_turn_quoted_in_a_users_turn_is_not_the_models(self):
+        # Review C's tests/route_edge_cases.py ("nested_message_in_user_data") and A's agents/pipeline/exp_importer.py D6
+        # (its W8): an object with role "assistant" quoted inside a user's turn of an export was taken as the model's
+        # reply, so "export" would not mean an assistant's turn. And A's D3 (its N3): a turn with role "assistant" and a
+        # string author was skipped.
+        answer = fence('{"kialo_claim_id": "1.1", "instances": []}')
+        nested = {'messages': [{'role': 'user', 'content': {'quoted': {'role': 'assistant', 'content': answer}}}]}
+        odd = [{'role': 'assistant', 'author': 'assistant-bot', 'text': answer}]
+        self.assertEqual(import_replies.assistant_texts(nested), [])
+        self.assertEqual(import_replies.assistant_texts(odd), [answer])
+        tmp = scratch(self)
+        pfile, P = made_up_prompts(tmp)
+        kit = os.path.join(tmp, 'kit')
+        quiet(kits.main, [pfile, kit])
+        with self.assertRaises(SystemExit) as e:
+            imported(pfile, os.path.join(tmp, 'n.json'), '--route', 'markdown', '--kit', kit, write_json(os.path.join(tmp, 'nested.json'), nested))
+        self.assertIn('no assistant turn', str(e.exception))
+        r = imported(pfile, os.path.join(tmp, 'o.json'), '--route', 'markdown', '--kit', kit, write_json(os.path.join(tmp, 'odd.json'), odd))
+        self.assertEqual(r['replies']['1.1']['source'], 'export')
+
 
 if __name__ == '__main__':
     unittest.main()
