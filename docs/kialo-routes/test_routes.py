@@ -1631,5 +1631,74 @@ class ReviewerRelay(unittest.TestCase):
         self.assertEqual(relay_call([drafter], P['system'], ask).returncode, 0)
 
 
+class AskedAgain(unittest.TestCase):
+    """A claim asked again in a kit of its own joins the replies of the kit it was first asked in (the run-through of
+    revision 3.1 by subagents, F17). The reviewer's own reading of 13292.1 was refused, and the claim, asked again in a
+    kit of its own, could join neither the first kit's import ("the sources answered 2 kits of different prompts:
+    import each kit's replies apart") nor `wag-llm prompts --review --own`, which takes one file."""
+
+    def kits_of(self, tmp):
+        pfile, P = made_up_prompts(tmp)
+        first, again = os.path.join(tmp, 'first'), os.path.join(tmp, 'again')
+        quiet(kits.main, [pfile, first])
+        quiet(kits.main, [pfile, again, '--claims', '1.2'])
+        return pfile, P, first, again
+
+    def test_a_kit_of_claims_asked_again_holds_their_prompts_unchanged(self):
+        tmp = scratch(self)
+        pfile, P, first, again = self.kits_of(tmp)
+        M1, M2 = (read_json(os.path.join(k, 'package', 'MANIFEST.json')) for k in (first, again))
+        self.assertEqual(M2['claims'], ['1.2'])
+        self.assertEqual(M2['prompt_sha256'], {'1.2': M1['prompt_sha256']['1.2']})
+        self.assertEqual(M2['system_sha256'], M1['system_sha256'])
+        self.assertEqual(os.listdir(os.path.join(again, 'package', 'items')), ['001-1.2.md'])
+        self.assertEqual(read_json(os.path.join(again, 'markdown', 'MANIFEST.json'))['claims'], ['1.2'])
+        for bad in ('1.9', '', '1.2,1.9'):
+            with self.assertRaises(SystemExit):
+                quiet(kits.main, [pfile, fresh(tmp, 'bad'), '--claims', bad])
+
+    def test_its_replies_join_the_first_kits_in_one_import(self):
+        tmp = scratch(self)
+        pfile, P, first, again = self.kits_of(tmp)
+        r1, r2 = os.path.join(first, 'package', 'replies'), os.path.join(again, 'package', 'replies')
+        write_json(os.path.join(r1, '1.1.json'), {'kialo_claim_id': '1.1', 'instances': [], 'note': 'the first kit'})
+        write_json(os.path.join(r2, '1.2.json'), {'kialo_claim_id': '1.2', 'instances': [], 'note': 'asked again'})
+        own = os.path.join(tmp, 'own.json')
+        r = imported(pfile, own, '--route', 'package', r1, r2)
+        self.assertEqual(sorted(r['replies']), ['1.1', '1.2'])
+        m1, m2 = (os.path.join(os.path.abspath(k), 'package', 'MANIFEST.json') for k in (first, again))
+        self.assertEqual([m['path'] for m in r['kit']['manifests']], [m1, m2])
+        self.assertEqual((r['replies']['1.1']['kit'], r['replies']['1.2']['kit']), (m1, m2))
+        self.assertEqual({c: x['bound_by'] for c, x in r['replies'].items()}, {'1.1': 'kit', '1.2': 'kit'})
+        # The relay serves each, bound to its claim's prompt.
+        for i in (0, 1):
+            served = relay_call([own], P['system'], ('user', P['items'][i]['prompt']))
+            self.assertEqual(served.returncode, 0, served.stderr)
+        # The refused reply left in the first kit: the claim is answered twice differently, and neither is kept.
+        write_json(os.path.join(r1, '1.2.json'), {'kialo_claim_id': '1.2', 'instances': [], 'note': 'the refused reply, not set aside'})
+        r = imported(pfile, os.path.join(tmp, 'both.json'), '--route', 'package', r1, r2)
+        self.assertEqual((sorted(r['replies']), [a['kialo_claim_id'] for a in r['ambiguous']]), (['1.1'], ['1.2']))
+
+    def test_kits_of_another_system_prompt_or_dataset_are_still_refused(self):
+        tmp = scratch(self)
+        pfile, P, first, _ = self.kits_of(tmp)
+        r1 = os.path.join(first, 'package', 'replies')
+        write_json(os.path.join(r1, '1.1.json'), {'kialo_claim_id': '1.1', 'instances': []})
+        other = dict(P, system=P['system'] + 'More guidelines.\n')
+        other['system_sha256'] = kits.sha(other['system'])
+        okit = os.path.join(tmp, 'other-system')
+        quiet(kits.main, [write_json(os.path.join(tmp, 'other.json'), other), okit, '--claims', '1.2'])
+        write_json(os.path.join(okit, 'package', 'replies', '1.2.json'), {'kialo_claim_id': '1.2', 'instances': []})
+        with self.assertRaises(SystemExit) as e:
+            imported(pfile, os.path.join(tmp, 'x.json'), '--route', 'package', r1, os.path.join(okit, 'package', 'replies'))
+        self.assertIn('another system prompt', str(e.exception))
+        dkit = os.path.join(tmp, 'other-dataset')
+        quiet(kits.main, [write_json(os.path.join(tmp, 'ds.json'), dict(P, dataset='e')), dkit, '--claims', '1.3'])
+        write_json(os.path.join(dkit, 'package', 'replies', '1.3.json'), {'kialo_claim_id': '1.3', 'instances': []})
+        with self.assertRaises(SystemExit) as e:
+            imported(pfile, os.path.join(tmp, 'y.json'), '--route', 'package', r1, os.path.join(dkit, 'package', 'replies'))
+        self.assertIn('other datasets or tasks', str(e.exception))
+
+
 if __name__ == '__main__':
     unittest.main()

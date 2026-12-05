@@ -294,7 +294,12 @@ def main(argv):
     if not sources:
         raise SystemExit('no SOURCE given')
     # The kit each source answered (revision 3; the review of revision 2, A E1, C E1, D E9): its own, for a kit's
-    # replies/ folder, else --kit's. One import reads the replies of one kit, which may come by both of its routes.
+    # replies/ folder, else --kit's. One import reads the replies of the kits of PROMPTS.json's system prompt, dataset
+    # and task, each by either of its routes: the kit a claim was first asked in, and a kit of claims asked again
+    # (kits.py --claims). Each reply is bound to its own kit's prompt for its claim, and records that kit (the
+    # run-through of revision 3.1 by subagents, F17: a reading refused and asked again in a kit of its own could not
+    # join the others, "the sources answered 2 kits of different prompts: import each kit's replies apart", and
+    # `wag-llm prompts --review --own` takes one file).
     no_kit, given = '--no-kit' in argv, opt('--kit')
     if no_kit and given:
         raise SystemExit('give --kit KIT_DIR or --no-kit, not both')
@@ -313,14 +318,16 @@ def main(argv):
         kit_of[src] = k
         if k is not None:
             bindings.setdefault(k[1], []).append(k)
-    if len(bindings) > 1:
-        raise SystemExit('the sources answered %d kits of different prompts: import each kit\'s replies apart' % len(bindings))
-    used = next(iter(bindings.values()), [])
+    used = [k for ks in bindings.values() for k in ks]
     M = used[0][0] if used else None
-    if M is not None and M['system_sha256'] != P['system_sha256']:
-        raise SystemExit('the kit %s answered another system prompt (sha256 %s...) than %s\'s (%s...): its replies answered '
-                         'other prompts, and are refused. Read them with the prompts the kit was built from'
-                         % (used[0][2]['path'], M['system_sha256'][:12], argv[0], P['system_sha256'][:12]))
+    for KM, _, info in used:
+        if KM['system_sha256'] != P['system_sha256']:
+            raise SystemExit('the kit %s answered another system prompt (sha256 %s...) than %s\'s (%s...): its replies answered '
+                             'other prompts, and are refused. Read them with the prompts the kit was built from'
+                             % (info['path'], KM['system_sha256'][:12], argv[0], P['system_sha256'][:12]))
+        if (KM.get('dataset'), KM.get('task')) != (M.get('dataset'), M.get('task')):
+            raise SystemExit('the kits %s and %s are of other datasets or tasks (%s, %s; %s, %s): import each kit\'s replies '
+                             'apart' % (used[0][2]['path'], info['path'], M.get('dataset'), M.get('task'), KM.get('dataset'), KM.get('task')))
     # The kit at hand is the kit as issued (R3.1; the reviews of revision 3, A E4).
     for path, KM in sorted({info['path']: KM for KM, _, info in used}.items()):
         changed = not_as_issued(KM, path)
@@ -362,7 +369,7 @@ def main(argv):
                               'not show that the chat was asked it'})
                 continue
             got.setdefault(cid, []).append({'text': raw, 'sha256': sha(raw), 'origin': origin, 'source': source, 'bound_by': bound_by,
-                                            'canonical': canonical(obj)})
+                                            'kit': None if k is None else k[2]['path'], 'canonical': canonical(obj)})
     replies, repeated, ambiguous = {}, [], []
     for cid, rs in got.items():
         if len({r['canonical'] for r in rs}) > 1:
@@ -371,7 +378,7 @@ def main(argv):
             repeated.append(cid)
         r = rs[0]
         replies[cid] = {'text': r['text'], 'sha256': r['sha256'], 'origin': r['origin'], 'source': r['source'], 'bound_by': r['bound_by'],
-                        'model': opt('--model'), 'prompt_sha256': prompt_sha.get(cid), 'status': 'imported'}
+                        'kit': r['kit'], 'model': opt('--model'), 'prompt_sha256': prompt_sha.get(cid), 'status': 'imported'}
     manifests = []
     for _, _, info in used:
         if info not in manifests:
@@ -389,7 +396,9 @@ def main(argv):
     print('%s: %d replies imported, not yet validated, of %d claims; %d missing, %d extra, %d ambiguous, %d repeated, '
           '%d that answered other prompts refused, %d blocks of the kit refused, %d unparsed; %s'
           % (argv[1], len(doc['replies']), len(expected), len(doc['missing']), len(doc['extra']), len(ambiguous), len(repeated),
-             len(other), len(echoed), len(unparsed), 'no kit (--no-kit)' if kit is None else 'bound to the kit %s' % manifests[0]['path']))
+             len(other), len(echoed), len(unparsed), 'no kit (--no-kit)' if kit is None else
+             'bound to the kit %s' % manifests[0]['path'] if len(manifests) == 1 else
+             'bound to the %d kits %s' % (len(manifests), ', '.join(m['path'] for m in manifests))))
     return 0
 
 

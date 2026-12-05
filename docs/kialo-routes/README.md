@@ -158,6 +158,12 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
         with why in the file's `left_out` and on stderr; the others are exported. An OWN.json that is not R's, not
         the run's dataset or not the annotators' system prompt refuses the export, as does one that would leave out
         every claim.
+        - **A claim left out is asked again,** as the API route asks again when the run is continued: set its reply
+          aside (move it out of the kit's `replies/`: two different replies to one claim are refused as ambiguous),
+          build a kit of the claims left out with their prompts unchanged (`kits.py prompts.json KIT2 --claims
+          ID,ID`), have R answer them, import both kits' replies in one import (`import_replies.py prompts.json
+          OWN.json --name R … KIT/package/replies KIT2/package/replies`: each reply is bound to its own kit and
+          records it), and export again. Only the reviewer's own reading is asked again: a pass answers once.
      4. Build the kits, have the reviewer answer, and import the replies (REVIEW.json).
      5. Continue the run without `--no-review`, with the reviewer's profile serving both files:
         `relay.py --reviewer R OWN.json REVIEW.json`.
@@ -276,12 +282,15 @@ python3 -I ../kialo-batch2/agreement.py RUN/annotations/N.json ../kialo-batch2/g
 
 ## Tests
 
-- **`test_routes.py`** (54 tests) checks that:
+- **`test_routes.py`** (57 tests) checks that:
   - both kits carry the API's prompts unchanged, and pin each prompt by its digest; a kit is not built over an old
     one; the Markdown kit's README asks for the files pasted, not attached;
   - a reply is bound to the kit it answered: replies of a kit are refused for prompts made again, a kit whose issued
     files changed is refused, and a reply with no kit is refused unless the file says so; each reply says who bound
-    it;
+    it, and which kit;
+  - a claim asked again in a kit of its own (`kits.py --claims`) carries its prompt unchanged, and its reply joins
+    the first kit's in one import, each bound to its kit; a kit of another system prompt, dataset or task is refused,
+    and a claim answered in both kits differently is ambiguous;
   - each reply records its source; an object quoted in a user's turn is not taken, and an export's reply is taken
     only for a prompt its user turns hold;
   - the importer refuses duplicates, ambiguous answers and replies without `instances`; a reply that answers twice

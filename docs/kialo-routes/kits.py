@@ -1,6 +1,6 @@
 """Build the package and Markdown routes from a dataset's first-pass prompts (docs/kialo-protocol.md, K28).
 
-    python3 -I kits.py PROMPTS.json OUT_DIR [--max-kb 90] [--claims-per-part 8]
+    python3 -I kits.py PROMPTS.json OUT_DIR [--max-kb 90] [--claims-per-part 8] [--claims ID,ID,...]
 
 PROMPTS.json is what `wag-llm prompts --dataset D` writes: the system prompt the API route
 sends, and each claim's first-pass prompt. Both routes carry that text unchanged:
@@ -16,6 +16,10 @@ the same run folder, parsed and checked by the same code.
 
 Each MANIFEST.json pins the system prompt and each claim's prompt by sha256 (system_sha256, prompt_sha256): the
 importer takes a reply only for the prompts of the kit it answered (revision 3; the review of revision 2, A E1).
+
+--claims builds the kit of some of PROMPTS.json's claims only, their prompts unchanged: for a claim asked again, such
+as the reviewer's own reading that `wag-llm prompts --review --own` left out. import_replies.py reads its replies with
+the first kit's in one import, each bound to its own kit (the run-through of revision 3.1 by subagents, F17).
 """
 import hashlib, json, os, re, shutil, sys, tempfile, zipfile
 
@@ -189,6 +193,13 @@ def main(argv):
         raise SystemExit('%s is not the output of `wag-llm prompts` (or of `--review`) or of tasks.py' % argv[0])
     if sha(P['system']) != P['system_sha256']:
         raise SystemExit('the system prompt does not match its sha256')
+    if '--claims' in argv:
+        want = [c for c in (argv[argv.index('--claims') + 1] if argv.index('--claims') + 1 < len(argv) else '').split(',') if c]
+        have = {ident(it) for it in P['items']}
+        unknown = [c for c in want if c not in have]
+        if not want or unknown:
+            raise SystemExit('--claims names %s, which %s does not hold' % (', '.join(unknown) or 'no claim', argv[0]))
+        P = dict(P, items=[it for it in P['items'] if ident(it) in set(want)])
     max_kb = int(argv[argv.index('--max-kb') + 1]) if '--max-kb' in argv else 90
     per = int(argv[argv.index('--claims-per-part') + 1]) if '--claims-per-part' in argv else 8
     out = argv[1]
