@@ -919,6 +919,25 @@ class OwnReading(Case):
             st, _ = self.converge(self.make(passes(), reviews=rv))
             self.assertEqual(st['claims'][cid]['review'], {'outcome': 'reviewed', 'own_reading': True}, cid)
 
+    def test_readings_made_alone_are_checked_alone(self):
+        # R3.1's integration: the reviewer reads each claim with no annotation of another (run.go, ownRequest), and Go
+        # takes a reading its record checks pass read alone (ownProblem): its target is not looked up in the reviewer's
+        # other readings. Here its reading of 13292.13 names, at 13292.1#2, a formula that its reading of 13292.1 does
+        # not hold there, as readings made alone may. Go takes both. Before: converge.py read them together and refused
+        # wave 0's run ("R13 the target names brings_about(...), which is not a premise of 13292.1#2"), which Go, having
+        # taken the reading, would never ask again: the run could not go on.
+        ps = passes()
+        own = {c: copy.deepcopy(FRESH[c]) for c in ps['drafter']}
+        own['13292.13']['target']['actual']['formula'] = 'brings_about(tax_meat,food_less_affordable_for_poor)'
+        st, _ = self.converge(self.make(ps, reviews=RunProfile.every_claim(None, ps), own=own), '--review-all')
+        self.assertEqual(st['claims']['13292.13']['review'], {'outcome': 'reviewed', 'own_reading': True})
+        self.assertFalse(st['diagnostic'])
+        # A reading's own defect is still refused, alone or among the others (a role with no cq, as above).
+        del own['13292.7']['role']['cq']
+        e = self.refused(self.make(ps, reviews=RunProfile.every_claim(None, ps), own=own), '--review-all')
+        self.assertIn('13292.7: its reading in review/own-r.json fails the record checks: R16 role.cq is missing', e)
+        self.assertNotIn('13292.13', e)
+
 
 class RunProfile(Case):
     """Wave 0's run profile (K34, K19; A E2; B W1, conv W1): with --review-all, every claim is reviewed after the

@@ -27,12 +27,13 @@ anything diagnostic (K19; A E2, B E3 and conv E4; V1: a run marked --diagnostic 
 **The reviewer's own reading (change 3; R3.1 §1.2).** The reviewer writes its own reading of each claim it reviews
 before it sees the passes (K25). Each claim it reviewed (a review that did not fail) must have one in
 review/own-NAME.json, as wag-llm writes it: the claim's record, with a non-empty instances list, that passes the
-record checks (validate.py on the file; a finding that only says another claim has no reading in the file is left
-out, since the reviewer reads only the claims it reviews, and Go's record checks look no target up in a claim not
-annotated, nor read R20's whole-file rules before every claim is, identity.go's checkTarget and validator_rules.go's
-checkDiscussionBatch). A review of a claim without one is refused, unless --diagnostic: run.json's own_reading flag is
-no longer enough (A E2, E4; B E3, native 1 and 2; verifier V2: a run with the flag and no reading released 37, and an
-empty reading was taken).
+record checks read alone, as Go reads it before it takes it (run.go, ownProblem): the reviewer reads each claim with no
+annotation of another, so its target is looked up in no other reading, and no rule of the whole file is read.
+validate.py reads the file, and a reading it finds something in is read again alone; a finding that only says its
+target has no reading there is left out. A review of a claim without one is refused, unless --diagnostic: run.json's
+own_reading flag is no longer enough (A E2, E4; B E3, native 1 and 2; verifier V2: a run with the flag and no reading
+released 37, and an empty reading was taken). Read together, readings made alone may disagree (the integration of
+R3.1: a target formula its reading of the target does not hold refused wave 0's run, which Go would not ask again).
 
 **Wave 0's run profile (K34).** With --review-all, a run is refused, unless --diagnostic, when any of its claims lacks
 a review and the reviewer's own reading before it, or when fewer than three providers besides the drafter's annotated
@@ -848,10 +849,9 @@ def claim_of(ref):
 
 def own_finding(msg, rec, held, whole):
     """Whether validate.py's finding on a reading in the reviewer's own file is the reading's own: not one that only
-    says another claim has no reading in the file. The reviewer reads only the claims it reviews; Go's record checks
-    look no target up in a claim the annotator has not annotated (identity.go, checkTarget), and read R20's whole-file
-    rules only once every claim is annotated (validator_rules.go, checkDiscussionBatch). held: the claims the file
-    has; whole: whether it has every claim of the run."""
+    says another claim has no reading in the file, nor, unless the file has every claim, a rule of the whole file.
+    held: the claims the file has; whole: whether it has every claim of the run. own_readings reads a reading with
+    such a finding again alone (alone_findings), as Go reads it (run.go, ownProblem)."""
     m = ABSENT_TARGET.match(msg)
     if m:
         return m.group(1) in held
@@ -868,13 +868,34 @@ def own_finding(msg, rec, held, whole):
     return True
 
 
+def alone_findings(doc, rec, items_doc, ds):
+    """validate.py's findings on a reading of the reviewer's own file (doc) read alone, as Go's record checks read it
+    before Go takes it (run.go, ownProblem: CheckIn with no other annotation): its target is looked up in no other
+    reading, and no rule of the whole file is read. A finding that only says its target has no reading is left out
+    (own_finding), and so is the file's thesis not being among its claims."""
+    cid = rec['kialo_claim_id']
+    tmp = tempfile.mkdtemp(prefix='converge-own-')
+    try:
+        p = os.path.join(tmp, 'own.json')
+        with open(p, 'w', encoding='utf-8') as fh:
+            json.dump(dict(doc, items=[rec]), fh, ensure_ascii=False)
+        per, rest, checked = formal_check(p, {cid}, items_doc, ds)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if not checked:
+        return rest or ['validate.py did not check the reading alone']
+    return [m for m in per.get(cid, []) if own_finding(m, rec, {cid}, False)] + [e for e in rest if not NO_THESIS.match(e)]
+
+
 def own_readings(path, order, items_doc, ds):
     """R3.1 §1.2: for each claim of the run, None where review/own-NAME.json (path) has the reviewer's own reading of
-    it, else why not. A reading is the claim's record with a non-empty instances list that passes the record checks:
-    validate.py on the file, a finding that only says another claim has no reading there left out (own_finding); a
-    finding of the file's (another case's file, say) fails every reading, but that its thesis is not among the claims
-    of a file that holds only some. The reviews of revision 3: A E2, E4; B E3 and native 1 (an empty reading was
-    accepted); verifier V2."""
+    it, else why not. A reading is the claim's record with a non-empty instances list that passes the record checks
+    read alone, as Go reads it (run.go, ownProblem): validate.py on the file, a finding that only says another claim
+    has no reading there left out (own_finding), and a reading with a finding of its own read again alone
+    (alone_findings), since the reviewer reads each claim with no annotation of another, and readings made alone may
+    disagree with each other (R3.1's integration). A finding of the file's (another case's file, say) fails every
+    reading, but that its thesis is not among the claims of a file that holds only some. The reviews of revision 3:
+    A E2, E4; B E3 and native 1 (an empty reading was accepted); verifier V2."""
     name = 'review/' + os.path.basename(path)
     if not os.path.exists(path):
         return dict.fromkeys(order, 'there is no %s' % name)
@@ -901,6 +922,7 @@ def own_readings(path, order, items_doc, ds):
             out[c] = '%s %s: %s' % ('the record checks refuse' if checked else 'validate.py did not check', name, '; '.join(rest[:2]))
         else:
             fs = [m for m in per.get(c, []) if own_finding(m, r, set(recs), whole)]
+            fs = alone_findings(doc, r, items_doc, ds) if fs else fs
             out[c] = 'its reading in %s fails the record checks: %s' % (name, '; '.join(fs[:3])) if fs else None
     return out
 
