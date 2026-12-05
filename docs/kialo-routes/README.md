@@ -19,6 +19,10 @@ check).
 - the system prompt in parts sized for a chat window;
 - then the claims in parts, each claim's prompt unchanged.
 
+Its README asks for the files to be pasted in order, each as its own message, and not attached: the import takes a
+reply from the chat's export only for a claim whose prompt the export's user turns hold, and an attached file may not
+be kept there.
+
 ## Back from the package or the chat
 
 1. **Read the replies into one file:**
@@ -30,15 +34,21 @@ check).
    **A source** is one of, and each reply records which as its `source`:
    - a package's `replies/` folder (`kit-file`);
    - a chat service's export (JSON), of which only the assistant's turns are read (`export`). An object quoted
-     inside a user's turn is not taken;
+     inside a user's turn is not taken. A reply is taken only for a claim whose prompt the export's user turns hold,
+     line ends and trailing spaces aside: they show that the chat was asked it. Any other is refused, and listed in
+     `answered_other_prompts`;
    - a saved page of the chat (`saved-page`). A page cannot show who wrote a block, so its replies say so, and
      `converge.py` reports, for each provider, how many replies came from each source.
 
    **A reply is bound to the kit it answered** (the review of revision 2: A E1, C E1, D E9):
    - a kit's `replies/` folder names its own kit; any other source takes `--kit KIT`, the folder `kits.py` built;
+   - the kit must be as `kits.py` issued it: a file its `MANIFEST.json` pins that changed, or is missing, refuses the
+     import. The `replies/` folder, which the annotator fills, is not checked;
    - the kit's system prompt and each claim's prompt must be `prompts.json`'s. Otherwise the reply answered other
      prompts: it is refused, and listed in `answered_other_prompts`;
-   - a reply with no kit is refused, unless `--no-kit`, which the replies file records as `"kit": null`.
+   - a reply with no kit is refused, unless `--no-kit`, which the replies file records as `"kit": null`;
+   - each reply records who bound it to its kit (`bound_by`): `kit` for a kit's own `replies/` folder, `operator` for
+     any other source.
 
    **A reply is taken only when:**
    - it is one JSON object with a `kialo_claim_id` and an `instances` list (or the task's reply key);
@@ -48,7 +58,9 @@ check).
    **A claim answered twice:** the same way, keeps one reply; differently, is refused as ambiguous.
 
    **Each reply is kept as its raw text,** with its sha256, its claim's prompt's sha256 and its source. It is
-   "imported", not yet validated.
+   "imported", not yet validated. The tools that read a stored reply later (`lexicon.py`, `tasks.py`, `align.py`)
+   read it as the importer does: the object of its ```json blocks, else the whole text. A reply whose blocks hold two
+   different objects answered twice, and is refused on every route.
 2. **Replay them:** run `wag-llm annotate` with the profile below. `relay.py` serves each stored reply as the model's
    answer:
 
@@ -58,6 +70,9 @@ check).
 
    - **It serves each request from the replies file of its system prompt,** so one profile serves a reviewer's own
      reading (the annotators' system prompt) and its review (the reviewer's).
+   - **A reviewer's relay** takes `--reviewer R` before its files (`relay.py --reviewer R OWN.json REVIEW.json`). It
+     then refuses every request unless every replies file holds R's replies, as `import_replies.py --name R`
+     recorded them, so that no other annotator's replies are served as the reviewer's own reading.
    - **It refuses:**
      - a request whose system prompt or claim prompt differs from the ones the reply answered;
      - a stored reply whose text no longer has its sha256;
@@ -67,13 +82,18 @@ check).
 
    So the replies of every route go through the same parser and checks, and end in the same run folder.
 
-## Converging a discussion with models only (K11 to K27, K44; D142, amended; D143, D144, D145)
+## Converging a discussion with models only (K11 to K27, K44; D142, amended; D143, D144, D145, D148)
 
-No person has a task in the pilot (D143). Each step runs by any route.
+No person has a task in the pilot (D143). Each step runs by any route. The steps go in K34's order: the case record
+and the lexicon; the passes; the reviewer's own reading and its review; the alignment; convergence.
 
 1. **The case record and the lexicon** (K11, K12). Three tasks, each by a model of a different provider, none of
    which codes the discussion's claims. The folder `D` holds the case record and a lexicon of the case record's atoms
-   only, the seed: `tasks.py lexicon` refuses one that holds more, and prompts made from another folder.
+   only, the seed: `tasks.py lexicon` refuses one that holds more, and prompts made from another folder. The case
+   record's atoms are its actors, its actions with their actors and aliases, the thesis's action, and for a thesis of
+   value or fact the atoms of its formula, which Go needs in the lexicon. The three tasks take as resources only the
+   seed folder's `walton.yml`, `lexicon.json` and `case.json`, beside the game's files `wag-llm prompts` adds: a
+   folder or prompts that carry another, such as a reference lexicon, are refused.
 
    ```
    wag-llm prompts --dataset D --out prompts.json
@@ -89,15 +109,31 @@ No person has a task in the pilot (D143). Each step runs by any route.
      `python3 -I tasks.py lexicon-adjudicate D prompts.json --lexicon LEXICON_REPLIES.json --check CHECK.json --out adjudicate-task.json`,
      run by the reviewer (ADJUDICATION.json), then
      `python3 -I lexicon.py ADJUDICATION.json D --task adjudicate-task.json --checked-by CHECK.json --built-by LEXICON_REPLIES.json --out D/lexicon.json`.
-     The adjudication may give the whole case record corrected: `lexicon.py` checks it (its thesis's claim and kind
-     unchanged, its actors and actions atoms of the new lexicon) and writes `case.json` beside the lexicon.
+     The adjudication decides every issue the check listed, "take" or "keep", naming its atom or its field of the
+     case record; an issue it decides nothing of refuses the lexicon. It may give the whole case record corrected:
+     `lexicon.py` checks it (its thesis's claim and kind unchanged, its actors and actions atoms of the new lexicon)
+     and runs `validate.py`'s case checks (R14, R15) on it and the lexicon before anything is written, then writes
+     `case.json` beside the lexicon.
+   - **"Accept" means no issue:** a check that says "accept" and lists issues is refused, as its prompt says.
+   - **Distinct, declared providers.** The builder, the checker and the adjudicator are each of a declared provider:
+     their replies file's `annotator.provider`, which `import_replies.py --provider` or the `wag-llm ask` profile
+     gives (`command` and `mock` are none). No two of them may be of one provider. A missing or repeated provider is
+     refused, unless `lexicon.py … --diagnostic`: the lexicon is then frozen, and its provenance says why it is a
+     diagnostic one. The builder of an adjudicated lexicon is the replies file the adjudication's task read, or
+     `--built-by`.
    - **Every step is bound by digest** to one discussion (K42). Each task records the sha256 of the folder's case
      record, items and lexicon, and of the prompts it was made from. `lexicon.py` takes only a reply to the task's own
      prompt, whose text still has its digest, on a folder whose files are still the task's, and only after the check:
      the pass's reply after an "accept", the adjudication's after a "revise".
+   - **Each reply answered its task's system prompt,** by digest, at every join: the reply TASK.json's, the check the
+     check task's, and `--built-by` the lexicon task's, both made again from the annotators' system prompt the task
+     carries; `tasks.py` compares them too when it reads the lexicon and the check. The lexicon task's own prompt
+     carries no guideline text, so after an instrument change the chain is made again.
    - **It refuses** an atom that is not snake_case (`\Z`), an empty English, an English with text aimed at a model
      (K9), a member given twice, or a case-record atom missing. A reply in a code fence, as the API route stores one,
-     is read.
+     is read; a reply that holds two different JSON objects is refused.
+   - **It writes the case record, the lexicon and their provenance together,** or none of them: a write that fails
+     puts back the files it replaced, so the folder keeps what it had, the seed with `--out D/lexicon.json`.
    - **Then the lexicon is frozen,** and the prompts made again: `wag-llm prompts` reads `lexicon.json` and
      `case.json`.
 2. **The passes.** The drafter and at least three other providers annotate every claim independently, in one run:
@@ -108,7 +144,25 @@ No person has a task in the pilot (D143). Each step runs by any route.
 
    Package and Markdown passes enter the run as relay profiles (above), with their replies imported first. A pass
    that needs an atom the lexicon lacks proposes it, with its English, in its record (`proposed_atoms`).
-3. **The alignment of proposed atoms** (D142, as amended), by the reviewer:
+3. **The review** (K25). The reviewer is a model of a provider that annotated nothing. It first writes its own reading
+   of each claim it reviews, with the annotators' instrument, and only then reads the passes' whole records and
+   decides each field or writes the adjudicated record. In wave 0 it reviews every claim (`--review-all`).
+   - **By the API:** `wag-llm annotate … --reviewer R` does both steps.
+   - **By a package or a chat:**
+     1. Create the run with the reviewer as a relay profile, and `--no-review`.
+     2. Have the reviewer answer the first-pass kit of the claims it will review, and import its replies under its
+        name: `import_replies.py … --name R` (its own reading, OWN.json).
+     3. Export the review prompts: `wag-llm prompts --review RUN --own OWN.json --out review-prompts.json`. These
+        are the very requests the API's reviewer would get, its own reading in each. OWN.json must hold R's replies
+        (its annotator's name), and a reading the run would refuse is not exported.
+     4. Build the kits, have the reviewer answer, and import the replies (REVIEW.json).
+     5. Continue the run without `--no-review`, with the reviewer's profile serving both files:
+        `relay.py --reviewer R OWN.json REVIEW.json`.
+   - **The own reading is checked as the reviewer wrote it,** alone, with no annotation of another claim: an empty
+     reading, or one Go's record checks refuse, is a failed reading. Its claim gets a failed review and is not
+     reviewed (K27), and the next review asks for its reading again. A reading lost from `review/own-R.json` is
+     recovered from the run's `calls.jsonl`.
+4. **The alignment of proposed atoms** (D142, as amended), by the reviewer, after the review:
 
    ```
    python3 -I tasks.py atoms-align RUN D prompts.json --out align-task.json
@@ -116,48 +170,86 @@ No person has a task in the pilot (D143). Each step runs by any route.
    python3 -I align.py ALIGN_REPLIES.json align-task.json --out ALIGN.json
    ```
 
-   `align.py` refuses an alignment that leaves a proposed atom out, aligns one twice, names an atom no pass proposed,
-   aligns in two steps, or gives a new atom no English.
-4. **The review** (K25). The reviewer is a model of a provider that annotated nothing. It first writes its own reading
-   of each claim it reviews, with the annotators' instrument, and only then reads the passes' whole records and
-   decides each field or writes the adjudicated record. In wave 0 it reviews every claim (`--review-all`).
-   - **By the API:** `wag-llm annotate … --reviewer R` does both steps.
-   - **By a package or a chat:**
-     1. Create the run with the reviewer as a relay profile, and `--no-review`.
-     2. Have the reviewer answer the first-pass kit of the claims it will review, and import its replies (its own
-        reading, OWN.json).
-     3. Export the review prompts: `wag-llm prompts --review RUN --own OWN.json --out review-prompts.json`. These
-        are the very requests the API's reviewer would get, its own reading in each.
-     4. Build the kits, have the reviewer answer, and import the replies (REVIEW.json).
-     5. Continue the run without `--no-review`, with the reviewer's profile serving both files:
-        `relay.py OWN.json REVIEW.json`.
+   - **Only from a complete run.** `tasks.py atoms-align` refuses a run in which a pass has no file yet, or lacks a
+     record of a claim of the run that a continued run would ask again: any it lacks, unless the run is made with
+     `--answer-once` and the pass's model replied to it (`calls.jsonl`). An alignment made earlier would miss the
+     atoms the review's continued run adds.
+   - **No proposal, no task.** When no pass proposes an atom, it writes no task, says so and exits 0, and
+     `converge.py` runs without `--align`.
+   - **`align.py` refuses** an alignment that leaves a proposed atom out, aligns one twice, names an atom no pass
+     proposed, aligns in two steps, or gives a new atom no English. It refuses a reply to another system prompt than
+     the task's, passes changed since the task was made, and a pass named `task`, the name `ALIGN.json`'s `inputs`
+     give the task's digest.
+   - **A merge of different English says why.** Where the proposals aligned to one atom, by one decision or several,
+     gave different English, each decision that aligns them gives `same_meaning`: why they mean one thing in this
+     discussion. Without it, the alignment is refused: two meanings under one spelling cannot be aligned until their
+     records are corrected.
+   - **`ALIGN.json`** records the decisions as given, `same_meaning` included; `proposals`, every proposal it aligned
+     (its pass, claim, atom and English, sorted); and `inputs`, the sha256 of each pass's file by the pass's name, and
+     of the task as `task`.
 5. **Convergence:**
 
    ```
-   python3 -I converge.py RUN --drafter NAME --provider RELAY_NAME=PROVIDER … [--align ALIGN.json] --out CONVERGED
+   python3 -I converge.py RUN --drafter NAME --provider RELAY_NAME=PROVIDER … [--align ALIGN.json] [--review-all] [--diagnostic] --out CONVERGED
    ```
 
    - **The vote** (K25): each field the drafter coded, voted by the other providers, joined by provider; the posterior
      learnt from the claims the dataset does not disclose (`disclosed.json`), with at least `--min-train` (50)
-     training fields.
+     training fields. A key the record omits is no value: a primary instance's scheme object, `walton_id` or `fit`,
+     or a role's `kind`, `polarity` or `cq`. A field with no training unit of its own is never consensus: it goes to
+     the reviewer, and the report says why.
    - **The reviewer's decisions:** a complete record is taken whole; one annotator's record when its choices decide
      every field; otherwise nothing is spliced, and a choice that would change the drafter's value stays unresolved,
-     recorded.
-   - **Targets** are found in the converged records by the inference's structure (D144); a target no single instance
-     matches is listed in `targets_for_review`.
-   - **It refuses** a reviewer of an annotating provider, or of an unnamed one, and two providers whose passes are
-     identical, outside `--diagnostic`.
+     recorded. What the review decided is kept beside what was taken: a field the reviewer escalated, or chose from
+     another annotator than the record taken, keeps that choice (`reviewer_choice`), and so do premises, evidence and
+     instances (`parts`). The target's exact part, its instance and formula, has its own origin (`exact`): escalated
+     where the reviewer asked for a person on a target that is consensus on claim and part.
+   - **The reviewer's own reading:** each claim the reviewer reviewed has one in `review/own-R.json`, with a non-empty
+     instances list, that passes the record checks read alone, as Go reads it. `validate.py` runs on the file once,
+     and a reading with a finding is read again alone; a finding that only says its target has no reading there is
+     left out.
+   - **Targets** are found in the converged records by the inference's structure (D144). An instance a pass could not
+     see, written unresolved as "not shown" or "not yet annotated" in any wording, goes through D144's third step. A
+     target no single instance matches, and an instance a pass left unresolved for any other reason, is listed in
+     `targets_for_review`, and its record is held.
+   - **It refuses** a pass, or a reviewer, whose provider is not named; a run whose passes propose an atom, without
+     `--align` ("align them first"); and an alignment that lists no proposals, or was made from other proposals than
+     the passes hold now, naming the added, removed and changed ones. Outside `--diagnostic`, it also refuses:
+     - a reviewer of an annotating provider;
+     - two providers whose passes are identical, but for their free text, on more than half the claims;
+     - reviews by a reviewer that did not read first, and a review of a claim without the reviewer's own reading:
+       the run's `own_reading` flag is not enough;
+     - with `--review-all`, wave 0's run profile unmet: a claim with no review and its own reading before it, or
+       fewer than three providers besides the drafter's (K34).
+   - **`--diagnostic`** lets those runs through, says why in `status.json`, and releases nothing, whatever it finds.
    - **It writes:**
      - `converged.json`, every record (the development view);
      - `status.json`, each field's status in its parts (D145): its origin, the formal checks (`validate.py` on
-       `converged.json`), the replay, a source check and a person's verification;
-     - `release.json`, only the records whose every voted field is consensus or adjudicated and that pass the checks;
-     - `report.txt`, with agreement raw and aligned, and each provider's replies by source.
+       `converged.json`), the replay, a source check and a person's verification; the target's `exact`, and
+       `reviewer_choice` and `parts`; each claim's `review` (its outcome, whether it has the reviewer's own reading,
+       and why not, and whether the reviewer asked for a person) and `reasons_complete` (K22). For the run: `inputs`,
+       the sha256 of each file it read, and of `converged.json` and `released.json`; each field's `training_units`;
+       each pass's `narrative_coverage`; and the alignment's `merges`, each with its `same_meaning`;
+     - `release.json`, only the records whose every voted field is consensus or adjudicated, whose exact target is
+       settled, whose targets are resolved, whose reviewer asked for no person, and that pass the checks, each with
+       its statuses. The release is closed: a record that names a record held back is held too, and then `validate.py`
+       checks `released.json` and what it flags is held, until nothing changes. It lists each record held and why
+       (`held_back`), and the last check of `released.json` (`formal_release`);
+     - `released.json`, the released records as a format-2 annotation file, for `validate.py` and the replay
+       (`to_wag.py --status`);
+     - `report.txt`, with agreement raw and aligned, each provider's replies by source, each field's own training
+       units, each pass's narrative-form coverage, the alignment's merges with their reasons, and each record held and
+       why.
 6. **Calibration** (K26). The same steps on the calibration kit (13292), with `converge.py … --gold
-   ../kialo-batch2/gold.json`. It scores the assigned claims only, weighted by their inclusion probability, and gives
-   coverage, correctness per assigned field and given a value, D115's pairing and the joint target-and-question
-   measure.
-7. **The scheme check** (K26), by a model that neither drafted nor voted:
+   ../kialo-batch2/gold.json`. It scores the assigned claims only: `sample.json`'s chosen claims, never its context
+   items, each weighted by one over its inclusion probability, else the run's items. A `sample.json` whose chosen
+   claims repeat, are not in `items.json`, or lack a stratum or an inclusion probability is refused. It gives
+   coverage, correctness per assigned field and given a value, and the counts by origin, each weighted beside the
+   unweighted; D115's pairing; and the joint target-and-question measure, its exact part settled. A key the record
+   omits is no value, so it is not covered. The question's reading and the joint measure pair a target with a reading
+   by one matcher: claim, part, formula and the instance by its structure (`target_instance_v2`).
+7. **The scheme check** (K26), by a model that neither drafted nor voted. It is advisory (D148): it routes nothing and
+   sets no bound.
 
    ```
    python3 -I ask_check.py task D prompts.json --out check-task.json
@@ -165,8 +257,13 @@ No person has a task in the pilot (D143). Each step runs by any route.
    python3 -I ask_check.py score check-task.json CHECK_REPLIES.json CONVERGED/converged.json [--gold GOLD.json] --out SCHEME-CHECK.json
    ```
 
-   The model walks WAG's key (`scheme-key.yml`) and names the scheme it reaches; a claim whose converged scheme is not
-   in the family reached goes to the reviewer.
+   The model walks WAG's key (`scheme-key.yml`, version 2) and names the scheme it reaches. The key states its unit,
+   which the task gives the model: the record's primary inference, the step that reaches the claim's target; for a
+   fragment, the larger argument it states a premise of; a bare assertion, denial or proposal has none. A secondary
+   inference is walked only when the task names it, and `task` names none. `task` refuses a key that states no unit,
+   and `score` a key other than the task's. `score` prints, and writes, "advisory (D148): routes nothing and sets no
+   bound", and the agreement with the records, and with the gold, by family and exactly, reported apart, of every
+   claim assigned: a claim with no reply or an invalid one stays in the denominator.
 
 **Scoring one pass against a gold** (the calibration kit on 13292):
 
@@ -176,26 +273,40 @@ python3 -I ../kialo-batch2/agreement.py RUN/annotations/N.json ../kialo-batch2/g
 
 ## Tests
 
-- **`test_routes.py`** checks that:
+- **`test_routes.py`** (54 tests) checks that:
   - both kits carry the API's prompts unchanged, and pin each prompt by its digest; a kit is not built over an old
-    one;
-  - a reply is bound to the kit it answered: replies of a kit are refused for prompts made again, and a reply with no
-    kit is refused unless the file says so;
-  - each reply records its source, and an object quoted in a user's turn is not taken;
-  - the importer refuses duplicates, ambiguous answers and replies without `instances`;
-  - the relay serves a reply only for the prompts it answered, refuses a reply edited after import, and serves a
-    reviewer's own reading and its review from one profile;
+    one; the Markdown kit's README asks for the files pasted, not attached;
+  - a reply is bound to the kit it answered: replies of a kit are refused for prompts made again, a kit whose issued
+    files changed is refused, and a reply with no kit is refused unless the file says so; each reply says who bound
+    it;
+  - each reply records its source; an object quoted in a user's turn is not taken, and an export's reply is taken
+    only for a prompt its user turns hold;
+  - the importer refuses duplicates, ambiguous answers and replies without `instances`; a reply that answers twice
+    differently is refused on every route;
+  - the relay serves a reply only for the prompts it answered, refuses a reply edited after import, serves a
+    reviewer's own reading and its review from one profile, and with `--reviewer` serves only the reviewer's replies;
   - the lexicon chain is bound to one discussion: a task for another discussion's prompts, a reply to another task,
     a folder changed after its task, an atom with a trailing newline and a gloss aimed at a model are refused, and a
     lexicon is frozen only after its check;
-  - a fenced reply of the API route is read; the lexicon pass starts from the case record's atoms only; the
-    adjudication may correct the case record;
-  - the alignment aligns every proposed atom once, to an atom with its English;
+  - each join of the chain compares the system prompt; an "accept" that lists issues, providers that are not
+    declared and distinct, and an adjudication that leaves an issue undecided are refused; a corrected case record is
+    checked before anything is written, and the case record, the lexicon and the provenance are written together;
+  - a fenced reply of the API route is read; the lexicon pass starts from the case record's atoms only, a value or
+    fact thesis's formula's atoms among them, and its tasks take only the seed folder's resources; the adjudication
+    may correct the case record;
+  - the alignment aligns every proposed atom once, to an atom with its English; its task is made only from a complete
+    run, and none when no pass proposes an atom; it records the proposals it aligned; a merge of different English
+    says why; a pass named `task` and a reply to another system prompt are refused;
   - end to end, gold v1's own records, sent through the Markdown route and replayed, agree with the gold on every
     field.
-- **`test_converge.py`** checks each rule of step 5 and 6 on gold v1's records and on the reviews' own cases.
-- **`test_ask_check.py`** checks that the key reaches every scheme of `walton.yml`, and that a reply's path and
-  scheme are checked and scored.
+- **`test_converge.py`** (80 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
+  cases.
+- **`test_ask_check.py`** (17 tests) checks that the key, version 2, states its unit and reaches every scheme of
+  `walton.yml`, and that the regression items reach the reference's scheme by the path their record implies; that a
+  reply's path and scheme are checked and scored; and that the score is advisory, with family and exact agreement
+  apart and every claim assigned in the denominator.
+- **`../kialo-batch2/test_validate.py`** (208 tests) checks the record checks that `converge.py` and `lexicon.py` run
+  (`validate.py`), R14 by kind and R22 among them.
 
 ## How the routes differ
 

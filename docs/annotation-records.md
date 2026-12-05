@@ -319,7 +319,7 @@ not stored.
 
 ## 10. The rules
 
-`validate.py` checks a format-2 file with these rules, besides R2, R4 and R7–R11 (R1 is format 1's; R3,
+`validate.py` checks a format-2 file with these rules, R12 to R22, besides R2, R4 and R7–R11 (R1 is format 1's; R3,
 R5 and R6 of the adjudication are coding conventions, not checks, and R13 replaces R5's
 primary-only targets). The field contract (R16) is checked first: a malformed item is reported once,
 never as a traceback, and no other item's rule reads it as a target. The Go check
@@ -331,13 +331,14 @@ reported, nor is one whose record breaks the field contract (as `validate.py` do
 
 Since 2026-12-03 the Go check is `validate.py`'s check of an annotator's record: it checks the field
 contract first, with `validate.py`'s messages, and reports a malformed record with them alone; and
-besides the rules below it checks R2 (a role's question and a challenge's), R4, R7, R8, R9, R10 and
-R11, that every atom is the lexicon's or proposed in its record (since change 3: "atom X is neither in the lexicon nor proposed"), and that a challenge names a question of the game. On a record
+besides the rules below, R22 among them since revision 3.1, it checks R2 (a role's question and a challenge's), R4,
+R7, R8, R9, R10 and R11, that every atom is the lexicon's or proposed in its record (since change 3: "atom X is neither in the lexicon nor proposed"), and that a challenge names a question of the game. On a record
 that keeps the contract, some of its messages are worded otherwise. Before, a run's report counted as
 valid answers that `validate.py` refuses (the review of 3 December 2026, §5: an atom the lexicon
 lacks, a question R2 refuses, a note without its candidate pattern). `TestCheckInAgreesWithValidatePy`
 plants defects in the gold, read as an annotator's file, and runs both on each: they refuse the same
-claims, with the same messages for the field contract and the rules ported that day. What is
+claims, with the same messages for the field contract and the rules ported that day, and R22's word for word since
+revision 3.1 (`validator_parity_test.go`). What is
 `validate.py`'s alone: a gold's own rules (its pins, adjudications and accepted readings' targets,
 R17 and R21); an old `walton.yml` id read as its new one (`id-migrations.json`; the Go check says it
 is not a scheme of `walton.yml`); and R20's rules that read the whole file, which the Go check reads
@@ -353,7 +354,7 @@ as `1`, and an object's keys in sorted order, not in the file's (finding 6).
 |---|---|---|
 | R12 | Every instance has an id `<claim>#<n>` of its own claim, unique in the item and not retired (a retired id is the item's own); an annotator's record (one with no `adjudication`) lists its primary instance first, as `<claim>#1` | yes |
 | R13 | A target, and each `other_kialo_parents` entry that names a part (any part, the inference included), names an instance of its claim, and a formula of that instance in that part; a format-1 target names the primary instance's | yes |
-| R14 | An agent position is bound to an actor of the case, an action position to an action or an alias of one, and every action of an instance with an agent is its agent's; and the thesis's primary instance concludes `should_be_performed` of the case's thesis action (the guidelines §4; the Go check since 2026-11-29, D111). Since change 3 (D140 (d)): by the thesis's kind, the case record's formula for a thesis of value or fact (§3), whose atoms are the lexicon's, and a value's predicate `good`, `bad` or one `contraries` declares | yes (with a case record) |
+| R14 | An agent position is bound to an actor of the case, an action position to an action or an alias of one, and every action of an instance with an agent is its agent's; and the thesis's primary instance concludes `should_be_performed` of the case's thesis action (the guidelines §4; the Go check since 2026-11-29, D111). Since change 3 (D140 (d)): by the thesis's kind, the case record's formula for a thesis of value or fact (§3), whose atoms are the lexicon's, and a value's predicate `good`, `bad` or one `contraries` declares. Since revision 3.1, each kind's formula (the reviews of revision 3: A E11, B change-3 E2): a value's evaluates no action of the case, nor an alias of one; a fact's is no verdict on an action, so not `should_be_performed`, negated or not, whatever its argument, and it is an atom, or a predicate applied to atoms with no empty argument, negated or not. A negated evaluation is a fact | yes (with a case record); the thesis's kind and formula when it reads the case record, which it then refuses |
 | R15 | An instance's context is one of the case's, and a claim's primary instance is in its target instance's context | yes (with a case record) |
 | R16 | Every field of §4–§8, each of its type; nulls only where §8 allows them, markers only where it allows them; no `re_parented`; `kialo_parent` and `kialo_relation` as `items.json` has them; a gold names its case and pins every input it is checked against. Since change 3: `narrative_form`, where given, is one of `story`, `anecdote`, `example` and `none` (never null); `proposed_atoms`, where given, is a non-empty object from snake_case atoms (`\Z`) the lexicon lacks to a non-blank English | yes, since 2026-12-03, but a gold's case and pins (before, in part); an instance's `wag_id` is the game's scheme that plays its scheme, or null |
 | R17 | A `verified` item's revision and its claim's text are the ones verified, `by` is the owner, and it has no unresolved value | no |
@@ -361,6 +362,7 @@ as `1`, and an object's keys in sorted order, not in the file's (finding 6).
 | R19 | An inferred premise cites (`cite`) another claim of the discussion, the one that says it: a claim `items.json` lists, of the batch or of a claim's context (its parents, ancestors, siblings and children) (guidelines §2 item 3; since the same draft; the context's claims since the independent review of that draft) | yes, since 2026-11-28 (the output format, guidelines §4, has `cite`; ChatGPT's patch 02 of exchange 2): the citation's type, that it names another claim, and that the dataset lists it; with no dataset, the first two |
 | R20 | An instance by the discussion (§13, D096) is not primary; its fit is `reconstructed`; no premise of it is `explicit`, and at least one is `inferred` (cited, R19); it concludes the statement of the claim it is recorded at (that claim's primary conclusion) or its negation, or, for an evaluation, its declared contrary (since change 3, D140 (d)); another item of the batch targets it (its own claim's target does not count). A premise of another instance that cites the claim it is recorded at may not take a formula that only the discussion's instance has: the reconstruction is not a claim, and cannot be cited (since D086 round 1's draft 3, 2026-11-27) | yes, since 2026-12-03 (before: not primary, fit, no explicit premise, the conclusion); the rules that read the whole file once every claim is annotated |
 | R21 | In a gold, the English (`en`) of a formula that is one positive predicate over atoms of the lexicon, with a template in `walton.yml`, is that template filled with the atoms' lexicon texts, each in single quotes (guidelines §4: the English uses the `language` templates). A negation, a nested formula and a bare proposition are not checked, nor a file that is not a gold (since 2026-11-28: a template changed after a proposal's application, with the gold's English left as it was, passed every check once re-pinned) | no: the Go check reads no English |
+| R22 | An attack concludes against its target (D138, D147; since revision 3.1, the reviews of revision 3: A E11, B change-3 E1). A claim against its target (polarity `against`; not a proposal of another course, an amended action or a backing) at a conclusion or a premise of its target's instance (`actual`) has a primary instance that concludes that formula's negation or, of an evaluation, its contrary, as R20 reads one. A bare assertion (`none`) at a premise concludes its own statement, never the formula it attacks; at a conclusion it concludes the negation, as any attack does. A claim at an exception is R8's, and so is an answer scheme, which R11 places at an exception; a target R13 refuses is reported there, so each defect is reported once | yes, since revision 3.1, with `validate.py`'s messages |
 
 Rules that change in format 2:
 - **R4** (D039): a step whose cause is only proposed or possible is `cause_to_effect_modal`. Format 2
@@ -473,6 +475,18 @@ fields (F6), so a claim whose two annotations name one secondary target by its s
 differ in its structure, or one of which leaves a premise of it unresolved, is reviewed, and
 counted as a disagreement in a run's status, a run recorded before included when it is read again
 (N1 of the independent check of F3, F5 and F6).
+
+**Scoring a converged run against a gold** (`converge.py --gold`, `docs/kialo-protocol.md` K26; since revision 3.1,
+the reviews of revision 3: A E12, E13, W6) reads three things otherwise than `agreement.py`:
+- **A missing key is no value.** A record that omits its primary instance's scheme object, `walton_id` or `fit`, or
+  its role's `kind`, `polarity` or `cq`, has no value in that field, where `agreement.py` and the Go measure read an
+  absent value as `none`. The field is then not covered, and never right.
+- **One target matcher.** The question's reading (D115) and the joint target-and-question measure pair a record's
+  target with a gold's reading by one identity: its claim, part, formula and `target_instance_v2`. (`agreement.py`
+  pairs an accepted reading by `target_instance`.)
+- **Weighted counts.** Each assigned claim weighs one over its inclusion probability (`sample.json`), in the totals
+  and in the counts by origin, with the unweighted counts beside them. A `sample.json` whose chosen claims repeat, are
+  not in `items.json`, or lack a stratum or an inclusion probability is refused.
 
 ## 12. Limits
 
@@ -587,9 +601,12 @@ before children:
    converged record's one instance with that instance's structure: its scheme, conclusion, premises
    (each role and formula) and `by` (§11, `target_instance_v2`);
 3. failing that, and for a target written `{"unresolved": "not shown"}` or `"not yet annotated"`,
-   it is the one non-primary instance that holds the target's part with the target's formula;
-4. if none or several match, the reviewer decides; if it cannot, the target stays
-   `{"unresolved": "<why>"}` (D102, K27).
+   in any wording (a reason that says either, whatever its case or spacing; since revision 3.1, the
+   reviews of revision 3: A E3, B E2), it is the one non-primary instance that holds the target's part
+   with the target's formula;
+4. if none or several match, and for an instance left unresolved for any other reason, the target
+   stays `{"unresolved": "<why>"}` (D102, K27): it is listed for the reviewer in `status.json`'s
+   `targets_for_review`, and its record is held from release.
 
 The instance taken must hold the part and formula the target names. Further Kialo placements and
 challenges are found the same way. The conclusion alone never identifies an instance: two
@@ -605,8 +622,43 @@ arguments with different premises (Walton and Gordon 2015, p. 520).
 - a check against a source: none in the pilot, unless a reference covers the field;
 - verification by a person: none in the pilot (D143).
 
+Since revision 3.1 (`docs/kialo-protocol.md` K22, K25, K27, K41), `status.json`
+(`wag-converged-status/2`) also records:
+- `inputs`: the sha256 of each file the run's figures rest on: `items.json`, `case.json` and
+  `lexicon.json`; under `annotations`, each pass's file, and `converged.json` and `released.json`,
+  which the run writes and the replay reads; under `review`, the reviewer's reviews and its own
+  readings; and the alignment and the gold (null where not given);
+- for each claim, `review`: its `outcome` (`reviewed`, `not reviewed` or `failed`) and `own_reading`
+  (whether the reviewer's own reading of it passes the record checks, read alone), with
+  `why_no_own_reading` where a reviewed claim has none, and `needs_human` where the reviewer asked for
+  a person;
+- `training_units`: for each field, the number of its own training units: the field on a claim not
+  disclosed, where a provider voted (K25);
+- for each record, `reasons_complete` (K22): `notes.text` is not blank, every alternative scheme has
+  its `why_not`, every premise its `status`, and both confidences, the role's and each instance's
+  scheme's, are given;
+- for the target field, `exact`: the origin of its exact part, its instance and formula, and why. It
+  is the field's own origin, except where the field is `consensus` on claim and part: then it is
+  `escalated` where the reviewer asked for a person on the target, and `adjudicated` where the record
+  taken changes the drafter's instance or formula;
+- `reviewer_choice` on a field the reviewer escalated, or decided for another annotator than the
+  record taken: the annotator it chose, its value, and `escalated` where it did; and for the claim,
+  `parts`: the same for premises, evidence and instances, on which no field votes, with the record
+  taken;
+- `narrative_coverage`: for each pass, how many of the run's claims its records give a narrative form,
+  `none` included (`given`), of how many records and claims;
+- `alignment.merges`: each decision that maps proposals to an atom given proposals of distinct
+  English, by it or with other decisions, with the atoms, the atom given, the English and its
+  `same_meaning`.
+
 `converged.json` holds every record, with the drafter's values where a field is unresolved:
-the development view, read with `status.json` beside it. `release.json` holds only the records
-whose every voted field is `consensus` or `adjudicated` and that pass the checks, each with its
-statuses. A value made by models is called a consensus of models, or adjudicated by a model, never
+the development view, read with `status.json` beside it. `release.json` (`wag-release/1`) holds
+only the records whose every voted field is `consensus` or `adjudicated`, whose exact target is
+settled, whose targets are resolved, whose reviewer asked for no person, and that pass the checks,
+each with its statuses; a run marked diagnostic releases none. The release is closed: a record that
+names a record held back (its target, a further placement, a challenge's instance) is held too, and
+then `validate.py` checks `released.json`, the same records as an annotation file, and what it flags
+is held, until nothing changes. `release.json` lists each record held back and why (`held_back`),
+and `validate.py`'s last check of `released.json` (`formal_release`: its findings by record, and on
+the file). A value made by models is called a consensus of models, or adjudicated by a model, never
 verified (D045).

@@ -4315,7 +4315,7 @@ decisions:
       accepted readings stay in the record rather than one value being
       forced, as the perspectivist practice keeps the coexistence of
       readings (Romberg et al. 2025, p. 1).
-    recorded: "docs/kialo-routes/converge.py (status.json, release.json); docs/kialo-protocol.md K41 (version 3); docs/annotation-records.md §9. The formal part holds validate.py's findings: Go's record checks refuse the same records on every tested defect (validator_parity_test.go, change3_test.go) and send a claim to review (K25), but converge.py does not run them (revision 3)"
+    recorded: "docs/kialo-routes/converge.py (status.json, release.json); docs/kialo-protocol.md K41 (version 3); docs/annotation-records.md §9. The formal part holds validate.py's findings: Go's record checks refuse the same records on every tested defect (validator_parity_test.go, change3_test.go) and send a claim to review (K25), but converge.py does not run them (revision 3). Since revision 3.1 both run R22, D138 for ordinary attacks, in parity (docs/annotation-records.md §10)"
 
 - id: D146
   title: A multiple-choice Kialo discussion is taken in as one discussion per answer
@@ -4385,7 +4385,7 @@ decisions:
       or from it: 13292.33, which draws a consequence from what it states, is
       an argument, as the reference codes it (the check of track A). A bare
       denial still concludes the negation of what it denies (§4).
-    recorded: "docs/kialo-batch2/guidelines.md §6 item 3 (revision 3.1, track A and its check); the validators' rule for ordinary attacks is to follow it (revision 3.1, track B, W7)"
+    recorded: "docs/kialo-batch2/guidelines.md §6 item 3 (revision 3.1, track A and its check); R22 in validate.py and the Go check (validator_rules.go), in parity since revision 3.1: an attack concludes against its target, and a bare assertion (none) at a premise concludes its own statement, never the premise it attacks (track B, W7; docs/annotation-records.md §10)"
 
 - id: D148
   title: The scheme check is advisory until a validated version 2
