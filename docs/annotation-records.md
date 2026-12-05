@@ -599,7 +599,8 @@ arguments with different premises (Walton and Gordon 2015, p. 520).
 **The status** (D145). Each field of a converged record has a status of independent parts:
 - its origin: `consensus` (the Bayesian vote, K25), `adjudicated` (by the model reviewer),
   `unresolved` (K27) or `not voted`;
-- the formal checks: `validate.py`'s and Go's findings on the record, or none;
+- the formal checks: `validate.py`'s findings on the record, or none (Go's record checks refuse the same
+  records on every tested defect and send a claim to review, K25; `converge.py` does not run them);
 - the replay: played, as intended, not Other, once the replay has run;
 - a check against a source: none in the pilot, unless a reference covers the field;
 - verification by a person: none in the pilot (D143).

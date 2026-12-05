@@ -4315,7 +4315,7 @@ decisions:
       accepted readings stay in the record rather than one value being
       forced, as the perspectivist practice keeps the coexistence of
       readings (Romberg et al. 2025, p. 1).
-    recorded: "docs/kialo-routes/converge.py (status.json, release.json); docs/kialo-protocol.md K41 (version 3); docs/annotation-records.md §9"
+    recorded: "docs/kialo-routes/converge.py (status.json, release.json); docs/kialo-protocol.md K41 (version 3); docs/annotation-records.md §9. The formal part holds validate.py's findings: Go's record checks refuse the same records on every tested defect (validator_parity_test.go, change3_test.go) and send a claim to review (K25), but converge.py does not run them (revision 3)"
 
 - id: D146
   title: A multiple-choice Kialo discussion is taken in as one discussion per answer

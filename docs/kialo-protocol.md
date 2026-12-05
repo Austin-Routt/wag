@@ -651,7 +651,9 @@ examples is settled (D079).
   - adjudicated by a model, the reviewer's;
   - unresolved, with its reason (K27);
   - not voted: the thesis's relation, or a relation the drafter left unresolved;
-- **the formal checks:** `validate.py`'s and Go's findings on the record, or none;
+- **the formal checks:** `validate.py`'s findings on the record, or none. Go's record checks refuse the same records
+  on every tested defect (`validator_parity_test.go`, `change3_test.go`) and send a claim to review (K25);
+  `converge.py` does not run them;
 - **the replay:** played, as intended, not Other, once the replay has run;
 - **a check against a source:** none in the pilot, unless a reference covers the field;
 - **verified by a person:** none in the pilot (D045, D143).
