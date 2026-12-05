@@ -1,16 +1,19 @@
 """Validate gold.json and lexicon.json (or another annotation file).
 
-    python3 -I validate.py [ANNOTATIONS.json] [--case CASE.json] [--items ITEMS.json]
+    python3 -I validate.py [ANNOTATIONS.json] [--case CASE.json] [--items ITEMS.json] [--lexicon LEXICON.json]
 
 Everything it reads is in the repository: walton.yml
 (docs/scheme-registry/walton-clean/), the compendium links
 (docs/scheme-registry/links.json: which walton.yml formula each of the
 book's critical questions is about; labels only, no book text), the
 game's schemes.json, critical_questions.json and edges.json (wag/data/nascq/),
-and, for format 2, the case record (case.json, beside this file unless
+the lexicon (the file --lexicon names; else, when --case names a case record,
+the lexicon.json beside it, if there is one; else lexicon.json beside this
+file), and, for format 2, the case record (case.json, beside this file unless
 --case names another) and the typed places of the predicates
 (wag/data/annotation/positions.json). Paths are relative to this file, so it
-runs from any directory.
+runs from any directory. Its summary line gives the sha256 (first 12 hex) of
+the annotation file, the case record, the lexicon and items.json it checked.
 
 ANNOTATIONS defaults to gold.json. A file that is not the adjudicated gold
 (an annotator's, or a model's from wag-llm annotate) is checked the same way,
@@ -47,7 +50,8 @@ REPIN = '--repin' in ARGS
 if REPIN:
     ARGS.remove('--repin')
 CASE = DOC + 'case.json'
-if '--case' in ARGS:
+CASE_GIVEN = '--case' in ARGS
+if CASE_GIVEN:
     i = ARGS.index('--case')
     CASE = ARGS[i + 1]
     del ARGS[i:i + 2]
@@ -58,6 +62,16 @@ if '--items' in ARGS:
     i = ARGS.index('--items')
     ITEMS = ARGS[i + 1]
     del ARGS[i:i + 2]
+# The case's own lexicon (E3 of the external findings of 2026-12-05: batch 2's was read for every case, so a
+# new discussion's actors and actions failed R14): the one --lexicon names, else the one beside the case
+# record --case names, else batch 2's.
+LEX = DOC + 'lexicon.json'
+if '--lexicon' in ARGS:
+    i = ARGS.index('--lexicon')
+    LEX = ARGS[i + 1]
+    del ARGS[i:i + 2]
+elif CASE_GIVEN and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(CASE)), 'lexicon.json')):
+    LEX = os.path.join(os.path.dirname(os.path.abspath(CASE)), 'lexicon.json')
 ANN = ARGS[0] if ARGS else DOC + 'gold.json'
 # The file checked is read as Go reads an annotation file (case AN2): its JSON so, and its names as
 # written, two spellings of items or format refused (AN1).
@@ -96,7 +110,12 @@ WALTON_PATH = REPO + 'docs/scheme-registry/walton-clean/walton.yml'
 # format1/ keeps, so that a later change to a scheme does not fail it.
 if not F2 and os.path.exists(DOC + 'format1/walton.yml'):
     WALTON_PATH = DOC + 'format1/walton.yml'
-lex = json.load(open(DOC + 'lexicon.json', encoding='utf-8'))
+try:
+    lex = json.load(open(LEX, encoding='utf-8'))
+except (OSError, ValueError) as e:
+    print(f'ERRORS (1):\nlexicon.json: {LEX}: {getattr(e, "strerror", None) or e}'); sys.exit(1)
+if not isinstance(lex, dict):
+    print(f'ERRORS (1):\nlexicon.json: {LEX} is not an object of atoms'); sys.exit(1)
 # items.json is checked whole before any rule reads it (source_errors, below).
 try:
     ITEMS_DOC = go_load(ITEMS)
@@ -320,7 +339,7 @@ MALFORMED = set()  # format 2: items that break the field contract (R16)
 # Read whole (fullmatch, case SC23): Python's $ also matches before a final newline, where Go's does not.
 ID_RE = re.compile(r'(.+)#([1-9][0-9]*)')
 # Every input this check reads, which a gold pins (R16; docs/annotation-records.md §2).
-PINNED = {'items.json': ITEMS, 'lexicon.json': DOC + 'lexicon.json', 'case.json': CASE,
+PINNED = {'items.json': ITEMS, 'lexicon.json': LEX, 'case.json': CASE,
           'walton.yml': WALTON_PATH, 'id-migrations.json': REPO + 'docs/scheme-registry/walton-clean/id-migrations.json',
           'links.json': REPO + 'docs/scheme-registry/links.json', 'positions.json': REPO + 'wag/data/annotation/positions.json',
           'nascq/schemes.json': NASCQ + 'schemes.json',
@@ -1224,8 +1243,12 @@ if F2 and THESIS.get('claim') in G and THESIS.get('claim') not in MALFORMED and 
     if tconc != f'should_be_performed({THESIS["action"]})':
         err(f'{THESIS["claim"]}: R14 the thesis concludes {tconc}, not should_be_performed({THESIS["action"]}), the case\'s thesis action')
 
+# The files checked, named by their sha256 (E3): the case record only where format 2 reads it.
 print('items', len(gold['items']), '| instances', counts['instances'], '| walton formulas checked', counts['checked_formulas'],
-      '| lexicon atoms', len(lex), '| format', 2 if F2 else 1)
+      '| lexicon atoms', len(lex), '| format', 2 if F2 else 1,
+      '| sha256 annotations', sha256_file(ANN)[:12] + ', case',
+      (sha256_file(CASE)[:12] if F2 and os.path.isfile(CASE) else 'none') + ', lexicon',
+      sha256_file(LEX)[:12] + ', items', sha256_file(ITEMS)[:12])
 if unresolved_values:
     print('UNRESOLVED (%d), kept as development material, not scored (docs/annotation-records.md §6):' % len(unresolved_values))
     print('\n'.join('  ' + u for u in unresolved_values))

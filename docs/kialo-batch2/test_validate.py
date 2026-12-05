@@ -2620,5 +2620,131 @@ class Repin(unittest.TestCase):
         self.assertEqual(after['inputs']['links.json'], '0' * 64)
 
 
+def made_up_discussion():
+    """A small discussion made up for these tests (its text is invented, not Kialo's): its case record, lexicon,
+    items.json and an annotator's records of its two claims, which validate.py passes with this lexicon."""
+    thesis, pro = 'lx.1', 'lx.2'
+    action, actor, goal = 'open_library_sundays', 'village_council', 'families_borrow_books'
+    text = {thesis: 'The village library should open on Sundays.',
+            pro: 'Opening on Sundays would let working families borrow books.'}
+    case = {'format': 'wag-case/1', 'id': 'lx-case', 'discussion': 'lx', 'title': 'Should the village library open on Sundays?',
+            'thesis': {'claim': thesis, 'action': action}, 'default_context': 'present',
+            'contexts': [{'id': 'present', 'text': 'A village deciding now whether its library opens on Sundays.'}],
+            'actors': [{'id': actor, 'text': 'The village council, which runs the library.'}],
+            'actions': [{'id': action, 'actor': actor, 'aliases': []}]}
+    lexicon = {actor: 'the village council', action: 'the village council opens the library on Sundays',
+               goal: 'working families borrow books'}
+    items = {'discussion': {'id': 'lx', 'title': case['title'], 'thesis_claim_id': thesis, 'thesis': text[thesis]},
+             'items': [{'kialo_claim_id': thesis, 'depth': 0, 'text': text[thesis], 'kialo_parents': [], 'ancestors': [],
+                        'siblings': [], 'children': [{'claim_id': pro, 'relation': 'pro', 'text': text[pro]}]},
+                       {'kialo_claim_id': pro, 'depth': 1, 'text': text[pro],
+                        'kialo_parents': [{'claim_id': thesis, 'relation': 'pro'}],
+                        'ancestors': [{'claim_id': thesis, 'relation_of_child': 'pro', 'text': text[thesis]}],
+                        'siblings': [], 'children': []}]}
+    concl = f'should_be_performed({action})'
+    pm = lambda role, f, status='supplied': {'role': role, 'formula': f, 'en': f, 'status': status}
+    ann = {'format': 'wag-annotation/2', 'annotator': 'model-x', 'case': case['id'], 'items': [
+        {'kialo_claim_id': thesis, 'literal': [text[thesis]],
+         'instances': [{'id': thesis + '#1', 'primary': True,
+                        'scheme': {'walton_id': 'none', 'compendium': None, 'wag_id': None, 'fit': 'none',
+                                   'confidence': 0.9, 'alternatives': []},
+                        'bindings': {}, 'premises': [], 'conclusion': {'formula': concl, 'en': concl}}],
+         'role': {'kind': 'none', 'confidence': 0.9, 'cq': None, 'polarity': None},
+         'target': {'kialo_parent': None, 'kialo_relation': None, 'actual': None},
+         'evidence': {'status': 'assertion', 'urls': []}, 'challenges': [],
+         'notes': {'text': 'The thesis.', 'candidate_pattern': None}},
+        {'kialo_claim_id': pro, 'literal': [text[pro]],
+         'instances': [{'id': pro + '#1', 'primary': True,
+                        'scheme': {'walton_id': 'positive_consequences', 'compendium': '33.1', 'wag_id': 'AS:consequences',
+                                   'fit': 'reconstructed', 'confidence': 0.8, 'alternatives': []},
+                        'bindings': {'A': action, 'G': goal},
+                        'premises': [pm('premise', f'brings_about({action},{goal})', 'explicit'), pm('premise', f'good({goal})'),
+                                     pm('exception', f'bad_outweighs({action},{goal})'),
+                                     pm('exception', f'too_slight({action},{goal})'),
+                                     pm('exception', f'gain_discounted_by_bearer({action},{goal})')],
+                        'conclusion': {'formula': concl, 'en': concl}}],
+         'role': {'kind': 'independent_pro', 'confidence': 0.8, 'cq': None, 'polarity': 'for'},
+         'target': {'kialo_parent': thesis, 'kialo_relation': 'pro',
+                    'actual': {'claim': thesis, 'instance': thesis + '#1', 'part': 'conclusion', 'formula': concl}},
+         'evidence': {'status': 'assertion', 'urls': []}, 'challenges': [],
+         'notes': {'text': 'A good outcome of the action.', 'candidate_pattern': None}}]}
+    return {'case.json': case, 'lexicon.json': lexicon, 'items.json': items, 'annotations.json': ann}
+
+
+class CaseLexicon(unittest.TestCase):
+    """E3 of the external findings of 2026-12-05: validate.py read batch 2's lexicon whatever --case named, so a
+    new discussion's own actor and action failed R14. It reads the lexicon beside the case record, or the one
+    --lexicon names, else batch 2's; its summary line names the sha256 of the files it checked."""
+
+    def write(self, d, where=None):
+        """The made-up discussion's files in folder d (the lexicon at where, if given): their paths."""
+        paths = {}
+        for name, doc in made_up_discussion().items():
+            p = where if name == 'lexicon.json' and where else os.path.join(d, name)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, 'w', encoding='utf-8') as fh:
+                json.dump(doc, fh, indent=1)
+            paths[name] = p
+        return paths
+
+    def validate(self, *args):
+        r = subprocess.run([sys.executable, '-I', '-B', os.path.join(DOC, 'validate.py'), *args], capture_output=True, text=True)
+        self.assertNotIn('Traceback', r.stdout + r.stderr)
+        return r
+
+    def summary(self, r, p):
+        """The summary line, checked to name each file of p by its sha256."""
+        line = next(x for x in r.stdout.splitlines() if x.startswith('items '))
+
+        def h(name):
+            with open(p[name], 'rb') as fh:
+                return hashlib.sha256(fh.read()).hexdigest()[:12]
+        self.assertIn(f"| sha256 annotations {h('annotations.json')}, case {h('case.json')}, lexicon {h('lexicon.json')}, "
+                      f"items {h('items.json')}", line)
+        return line
+
+    def test_lx1_the_lexicon_beside_the_case(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.write(d)
+            r = self.validate(p['annotations.json'], '--case', p['case.json'], '--items', p['items.json'])
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertNotIn('not an atom of the lexicon', r.stdout)
+            self.assertIn('| lexicon atoms 3 |', self.summary(r, p))
+            # With no lexicon beside the case, batch 2's is read, which lacks the case's atoms: R14 fails, as it
+            # did for every case before.
+            os.remove(p['lexicon.json'])
+            r = self.validate(p['annotations.json'], '--case', p['case.json'], '--items', p['items.json'])
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn('case.json: R14 the actor village_council is not an atom of the lexicon', r.stdout)
+            self.assertIn('case.json: R14 the action open_library_sundays is not an atom of the lexicon', r.stdout)
+            self.summary(r, dict(p, **{'lexicon.json': os.path.join(DOC, 'lexicon.json')}))
+
+    def test_lx2_the_lexicon_given(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.write(d, where=os.path.join(d, 'elsewhere', 'words.json'))
+            args = (p['annotations.json'], '--case', p['case.json'], '--items', p['items.json'])
+            r = self.validate(*args, '--lexicon', p['lexicon.json'])
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertNotIn('not an atom of the lexicon', r.stdout)
+            self.summary(r, p)
+            # It is read before a lexicon beside the case (here batch 2's).
+            shutil.copyfile(os.path.join(DOC, 'lexicon.json'), os.path.join(d, 'lexicon.json'))
+            r = self.validate(*args, '--lexicon', p['lexicon.json'])
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.summary(r, p)
+            # A lexicon that cannot be read: one line naming it.
+            missing = os.path.join(d, 'no-such-lexicon.json')
+            r = self.validate(*args, '--lexicon', missing)
+            self.assertEqual((r.returncode, r.stdout), (1, f'ERRORS (1):\nlexicon.json: {missing}: No such file or directory\n'))
+
+    def test_lx3_batch_2_reads_its_own(self):
+        # No argument: gold.json, checked against batch 2's case record, lexicon and items.json.
+        r = self.validate()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        p = {name: os.path.join(DOC, name) for name in ('case.json', 'lexicon.json', 'items.json')}
+        p['annotations.json'] = os.path.join(DOC, 'gold.json')
+        self.assertIn(f'| lexicon atoms {len(LEX)} |', self.summary(r, p))
+
+
 if __name__ == '__main__':
     unittest.main()

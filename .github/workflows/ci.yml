@@ -107,6 +107,8 @@ jobs:
         run: python3 -I docs/kialo-batch2/votes/test_consensus.py
       - name: The annotation routes carry the API's prompts, and gold v1 sent through them agrees with itself (K28)
         run: python3 -I docs/kialo-routes/test_routes.py
+      - name: The replay requires the thesis's record, counts every claim, titles the game after the discussion and pins its files
+        run: python3 -I docs/kialo-batch2/test_to_wag_inputs.py
       - name: Fetch the upstream walton.yml the cleaning was written for
         run: |
           curl -fsSL -o "$RUNNER_TEMP/walton.yml" \
