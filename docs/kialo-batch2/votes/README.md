@@ -48,7 +48,7 @@ It also adds:
 - the constructed worked cases of §3.1 (`rule-cases-constructed.json`);
 - the combiner itself, in the package.
 
-The 22 claims the guidelines name are marked disclosed, and the combiner learns the voters' rates without them.
+The 22 claims the guidelines name are marked disclosed, and the combiner learns the voters' rates without them. Since revision 3 of the Kialo package it learns the share of right values without them too, and an empty training set leaves the priors (the review of revision 2, D E3). Rerun on the second vote, the fix changes none of its 293 decisions (the workspace's `verify/r2-reviews-2026-12-05/checks/e3_second_vote.py`).
 
 ## Version 3 (4 December 2026, after the second vote)
 

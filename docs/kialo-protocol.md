@@ -320,7 +320,8 @@ The second vote drew on five providers, two of them by chat.
 **K21. The other passes: the same instrument, independently.**
 - **The same instrument.** Each provider writes the full record with the drafter's instrument, by any route (K28).
   - The six fields D137 votes on are read from each record (`converge.py`, as `ballots.py` and `agreement.py` read
-    them).
+    them), and since change 3 a seventh, the narrative form (D133), which no reference scores yet. Polarity is read
+    where only the relation is unsettled (D102; the review of revision 2, A E3).
   - Version 1's blind passes coded the six fields alone. Version 2 runs one instrument, so every route has the same
     input and the same checks, and the whole records can be compared (K25).
 - **What each pass sees:** the item (K10), the thesis, the case record and the frozen lexicon. Nothing of another
@@ -443,7 +444,11 @@ passes:
 **K27. What cannot be resolved stays unresolved,** with its reason, and is not guessed (D102):
 - a field the reviewer could not settle;
 - a review that asked for a person;
-- a review that failed.
+- a review that failed;
+- a field a partial or mixed review decided against the drafter's value: no record is spliced from two passes, so the
+  reviewer's choice is recorded beside the field, and the field stays unresolved (the review of revision 2, D E1);
+- a target that no single instance of the converged record matches (K44, D144): it is listed for the reviewer in
+  `status.json`'s `targets_for_review`.
 
 ## 8. The three routes: API, package, Markdown
 
@@ -652,7 +657,9 @@ examples is settled (D079).
 The narrative form (D133) has the same status as the six fields. A formal check is not a check against the source, and
 is reported apart. `converged.json` is the development view: every record, with the drafter's values where a field is
 unresolved, read with `status.json`. `release.json` holds only the records whose every voted field is consensus or
-adjudicated and that pass the checks, each with its statuses. A dataset beyond development is made from `release.json`
+adjudicated and that pass the checks, each with its statuses. A field "not voted" (the thesis's relation, a relation
+the record leaves unresolved under D102, a narrative form not given) does not keep a record out: its status says so,
+and a consumer that needs the field reads it there. A dataset beyond development is made from `release.json`
 (the review of revision 2, D E11). A value made by models is called a consensus of models, or adjudicated by a model,
 never gold or verified; gold v1 is project reference v1 (D145).
 
