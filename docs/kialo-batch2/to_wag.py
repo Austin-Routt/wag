@@ -3,13 +3,18 @@
 Usage (standard library only):
 
     python3 -I to_wag.py ANNOTATIONS.json items.json http://127.0.0.1:8080 \
-        [--report report.json] [--export game.json] [--case case.json] [--allow-missing]
+        [--report report.json] [--export game.json] [--case case.json] [--allow-missing] \
+        [--status status.json]
 
 The game is titled after the items file's discussion (its id and title, or its
 id alone). Its claim is the thesis, as the formula the thesis's record gives
 its conclusion (e.g. should_be_performed(tax_meat)): a file with no record of
 the thesis, or one with no conclusion formula, is refused. Then each annotated
-claim, top-down, is played as the move its annotation describes, by Pro or Con:
+claim, parents first, is played as the move its annotation describes, by Pro or
+Con. Parents first: each claim after the claim its target names, whatever the
+items' order; the next is the first claim, in the items' order, whose target is
+played or is no claim of the items, and a cycle is taken in the items' order
+(parents_first, below; R3.1). The moves:
 
   - an argument for or against a statement (independent pro/con, rebuttal,
     premise backing or attack, side effect): a move about that statement, with
@@ -68,7 +73,14 @@ Each claim's entry in the report keeps what the annotation intended
     was not played: only each claim's primary instance is played, and a
     secondary one that carries it. A row labelled conclusion_changed is never
     a cascade: its move is the first the replay tries, so nothing was
-    refused before it (case T24);
+    refused before it (case T24). Or it was played as a new argument because
+    its target, a claim other than the thesis, is not on the board (its record
+    held back, or the claim not played as an argument): the row names that
+    claim (`played_without_target`). Such a move is as intended only when the
+    statement it was about is the game's claim or its negation, which is on
+    the board anyway, and it concludes the one or the other; or when it is an
+    amendment or another course, an argument of its own (R3.1, V4-1; cases
+    O4-O7, H3);
   - not_played: an unresolved target, or a malformed one (a target instance,
     part or formula that is neither text, null nor {"unresolved": why}, which
     validate.py refuses); a clarification, a claim with no scheme and no
@@ -116,6 +128,15 @@ count). A replay with a missing claim writes its report and export, then exits
 with status 1, unless --allow-missing is given. A record of a claim the items
 file does not hold is listed (`not_in_items`) and always exits 1: it would
 otherwise be ignored unseen.
+
+With --status, the status.json of the converge.py run whose converged.json or
+released.json is replayed, each row gets its record's statuses (`status`: the
+claim's entry in the status, as written), and the report pins the file
+(`status_sha256`). The status is refused, before any game is made, unless it
+is of the replay's files: its inputs (the sha256 of each file its run read)
+hold the items file's and the case record's, the annotation file is the
+converged.json or released.json beside it, and it has a status for every
+record (R3.1; the reviews of revision 3: A W5; cases S1-S5).
 """
 
 import argparse
@@ -188,6 +209,49 @@ def sha256_file(path):
     """The sha256 of a file's bytes, which the report pins (E8 of the external findings of 2026-12-05)."""
     with open(path, "rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
+
+
+SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+
+
+def digests(value):
+    """Every sha256 a status's inputs hold, however they are kept: by file name, by path or nested."""
+    if isinstance(value, str):
+        return {value} if SHA256.match(value) else set()
+    values = value.values() if isinstance(value, dict) else value if isinstance(value, list) else ()
+    return set().union(*(digests(v) for v in values))
+
+
+def read_status(path, annotations, items, case_path, records):
+    """The statuses of a converge.py run, its status.json's claims by claim id, for the replay's join (--status;
+    R3.1, the reviews of revision 3: A W5). Refused with one line unless the status is of the replay's files:
+      - its inputs, the sha256 of each file its run read, hold the replay's items file and case record (a status of
+        other items, or of another case record, is not joined);
+      - the annotation file replayed is the converged.json or the released.json its run wrote beside it, the records
+        its statuses describe (a pass of the run, or a file changed since, is not: its records are not those);
+      - it has a status for every record replayed."""
+    try:
+        st = go_load(path)
+    except (OSError, ValueError) as e:
+        sys.exit(f"{path}: {e}")
+    claims = st.get("claims") if isinstance(st, dict) else None
+    if not isinstance(claims, dict):
+        sys.exit(f"{path}: not a converge.py status (wag-converged-status): it has no claims")
+    held = digests(st.get("inputs"))
+    if not held:
+        sys.exit(f"{path}: it pins no inputs, the sha256 of the files its run read, so it cannot be joined to a replay")
+    for name, file in (("items file", items), ("case record", case_path)):
+        if sha256_file(file) not in held:
+            sys.exit(f"{path}: not a status of {file}: its run read no {name} with that sha256")
+    here, mine = os.path.dirname(os.path.abspath(path)), sha256_file(annotations)
+    if not any(os.path.isfile(os.path.join(here, n)) and sha256_file(os.path.join(here, n)) == mine
+               for n in ("converged.json", "released.json")):
+        sys.exit(f"{path}: {annotations} is neither the converged.json nor the released.json beside it, whose records "
+                 "its statuses describe")
+    lacking = sorted(c for c in records if c not in claims)
+    if lacking:
+        sys.exit(f"{path}: it has no status for {', '.join(lacking)}, which {annotations} holds")
+    return claims
 
 
 def primary(item):
@@ -335,6 +399,30 @@ def all_equal(*checks):
     return None if any(c is None for c in checks) else True
 
 
+def parents_first(order, ann):
+    """The items in the order they are played: each claim after the claim its target names, whatever the items' order
+    (R3.1; the reviews of revision 3: A E8, and revision 2's C E10; the verifier V4's patch). The next claim is the
+    first one, in the items' order, whose target is played or is no claim of the items, so an order that is already
+    parents first is kept as it is, and a claim waits only for its own target; a cycle is taken in the items' order,
+    as converge.py's parents_first takes one. Before, a claim whose target came later was put off once, by its
+    position, so a claim that answered a claim put off was played before it, with no target: a visible cascade
+    (13292.233, with 13292.121 moved before its target), or a new argument counted as intended (13292.224, with
+    13292.218 moved before its target). converge.py's parents_first takes every claim that is ready at once, a
+    level at a time; this one takes one claim at a time, so a claim is played as near its place in the items as its
+    target allows."""
+    def target(it):  # as the replay reads it below
+        return str((((ann[it["kialo_claim_id"]].get("target") or {}).get("actual")) or {}).get("claim") or "")
+    ids = {it["kialo_claim_id"] for it in order}
+    pending, played, out = list(order), set(), []
+    while pending:
+        nxt = next((it for it in pending if target(it) not in ids or target(it) in played
+                    or target(it) == it["kialo_claim_id"]), pending[0])
+        out.append(nxt)
+        played.add(nxt["kialo_claim_id"])
+        pending.remove(nxt)
+    return out
+
+
 # D140 (d), change 3: a thesis of value or fact has no profile until the first persuasion protocol (D087).
 NO_PROFILE = "a thesis of value or fact has no profile until the persuasion protocol (D087)"
 
@@ -364,6 +452,14 @@ def intended_of(cid, a, rel):
 # The ways a claim is played with Other (`played`): its own new argument, an answer through a question, a move at an
 # inference, or a move about a statement or premise.
 OTHER_PLAYS = ("other", "other-new", "cq-other", "inference-other")
+
+
+def with_statuses(report, statuses):
+    """With --status, each row gets its record's statuses from the converge.py run (`status`, its status.json entry
+    as written), beside what was played (R3.1; A W5; R1: "with each record's statuses beside its move")."""
+    if statuses is not None:
+        for e in report:
+            e["status"] = statuses[e["claim"]]
 
 
 def summarize(report, discussion, missing, not_in_items, pins, game, title, claim, claim_label, data_sha256,
@@ -434,6 +530,9 @@ def main():
     ap.add_argument("--allow-missing", action="store_true",
                     help="exit 0 although a claim of the items file other than the thesis has no record (the report "
                          "lists such claims as missing either way)")
+    ap.add_argument("--status", help="the status.json of the converge.py run whose converged.json or released.json is "
+                    "replayed: each move's row gets its record's statuses (`status`), and the report pins the file; "
+                    "refused unless the status is of the replay's files")
     args = ap.parse_args()
     # The files read as Go reads them (case AN2): one line, no traceback, where Go refuses one.
     try:
@@ -478,6 +577,10 @@ def main():
     # The files the report is made from, pinned by their bytes (E8).
     pins = {"annotation_sha256": sha256_file(args.annotations), "items_sha256": sha256_file(args.items),
             "case_sha256": sha256_file(case_path)}
+    # The replay's join to the statuses (R3.1; A W5): read and checked before any game is made.
+    statuses = read_status(args.status, args.annotations, args.items, case_path, set(ann)) if args.status else None
+    if statuses is not None:
+        pins["status_sha256"] = sha256_file(args.status)
     title = game_title(disc)
     # A claim with no record is listed as missing and counted, not dropped from the order unseen (E8).
     missing = [it["kialo_claim_id"] for it in items["items"]
@@ -499,6 +602,7 @@ def main():
         discussion = [{"claim": cid, "instance": ins.get("id"), "scheme": (ins.get("scheme") or {}).get("walton_id"),
                        "played": False, "error": NO_PROFILE}
                       for cid, a in ann.items() for ins in a.get("instances") or [] if ins.get("by") == "the discussion"]
+        with_statuses(report, statuses)
         summary = summarize(report, discussion, missing, not_in_items, pins, None, title, claim, None, None,
                             no_profile={"count": len(report), "kind": kind, "why": NO_PROFILE})
         return finish(args, summary, None, missing, not_in_items, order)
@@ -636,15 +740,7 @@ def main():
 
     # The thesis's instances by the discussion go first: claims answer them (D096).
     play_discussion(thesis_id, th, "pro")
-    # A claim that answers a sibling played later waits for it (one more pass).
-    later = {}
-    for n, it in enumerate(order):
-        later[it["kialo_claim_id"]] = n
-    queue, deferred = [], []
-    for n, it in enumerate(order):
-        t = str((((ann[it["kialo_claim_id"]].get("target") or {}).get("actual")) or {}).get("claim") or "")
-        (deferred if later.get(t, -1) > n else queue).append(it)
-    for it in queue + deferred:
+    for it in parents_first(order, ann):
         cid = it["kialo_claim_id"]
         a = ann.get(cid)
         inst = primary(a)
@@ -894,6 +990,18 @@ def main():
             # statement or a new argument.
             intended_cq = entry["intended"]["role"] == "cq_answer" and str(cq or "").startswith("CQ:")
             entry["integration"] = "as_intended" if intended_cq == (how == "cq") else "failed"
+            # A new argument made because the claim's target (not the thesis) is not on the board is a cascade
+            # (R3.1; the verifier V4 of the reviews of revision 3, V4-1: 13292.224, whose target's record a release
+            # held back, backed nothing and was counted as intended). Two exceptions, as intended as before: the
+            # statement it was about is the game's claim or its negation, which is on the board anyway, and it
+            # concludes the one or the other (Walton and Gordon 2015, p. 520: the same statement can be the
+            # conclusion of more than one argument); or it is an amendment or another course, an argument of its own.
+            if how == "new" and tclaim and tclaim != thesis_id and not trec:
+                game = (norm(claim), "¬" + norm(claim))
+                lands = norm(tgt.get("formula")) in game and norm(entry["executed"].get("conclusion")) in game
+                if not lands and (a.get("role") or {}).get("kind") not in ("action_amendment", "alternative_means"):
+                    entry["integration"] = "cascade"
+                    entry["played_without_target"] = tclaim
         elif how == "inference-other":
             entry["integration"] = "as_intended" if wid == "other" else "coverage_gap" if not wag else "failed"
         elif how == "cq-other":
@@ -962,6 +1070,7 @@ def main():
             entry["annotation_preservation"] = annotation_preservation(
                 primary(annotation), source_items[entry["claim"]], annotation,
                 arg, actual_actions.get(entry["arg"]))
+    with_statuses(report, statuses)
     summary = summarize(report, discussion, missing, not_in_items, pins, gid, title, claim,
                         s["statements"].get(claim, {}).get("label"), exp.get("data_sha256"))
     finish(args, summary, exp, missing, not_in_items, order)
