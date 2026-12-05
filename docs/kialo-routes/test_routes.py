@@ -399,7 +399,9 @@ class ReviewByAChat(unittest.TestCase):
         tmp = tempfile.mkdtemp()
         pfile = prompts(tmp)
         gold = json.load(open(os.path.join(REPO, 'docs', 'kialo-batch2', 'gold.json')))
-        keep = ('kialo_claim_id', 'literal', 'instances', 'role', 'target', 'evidence', 'challenges', 'notes')
+        # The gold's records with their adjudication, so that Go's record checks find nothing in them: revision 3 sends a
+        # claim to review when any pass's record has a finding (the review of revision 2, D E2).
+        keep = ('kialo_claim_id', 'literal', 'instances', 'role', 'target', 'evidence', 'challenges', 'notes', 'adjudication')
         recs = [{k: it[k] for k in keep if k in it} for it in gold['items']]
         changed = '13292.14'
         def replies(name, change):
@@ -415,7 +417,10 @@ class ReviewByAChat(unittest.TestCase):
         kits.main([pfile, os.path.join(tmp, 'kit')])
         profs = [{'name': n, 'provider': 'command', 'model': 'm', 'command': [sys.executable, '-I', relay_py, replies(n, n == 'b')]} for n in ('a', 'b', 'c', 'd')]
         rev_replies = os.path.join(tmp, 'review-replies.json')
-        profs.append({'name': 'r', 'provider': 'command', 'model': 'm', 'command': [sys.executable, '-I', relay_py, rev_replies]})
+        # The reviewer's own reading (revision 3, change 3): its first-pass replies, served by the same relay profile as
+        # its review, each file for its own system prompt.
+        own_replies = replies('r-own', False)
+        profs.append({'name': 'r', 'provider': 'command', 'model': 'm', 'command': [sys.executable, '-I', relay_py, own_replies, rev_replies]})
         prof = os.path.join(tmp, 'profiles.json')
         json.dump(profs, open(prof, 'w'))
         run = os.path.join(tmp, 'run')
@@ -425,7 +430,9 @@ class ReviewByAChat(unittest.TestCase):
         r1 = go(*args, '--no-review')
         self.assertEqual(r1.returncode, 0, r1.stderr[-800:])
         rp = os.path.join(tmp, 'review-prompts.json')
-        r2 = go('prompts', '--review', run, '--out', rp)
+        r0 = go('prompts', '--review', run, '--out', rp)
+        self.assertNotEqual(r0.returncode, 0, 'the review prompts were exported without the reviewer\'s own reading')
+        r2 = go('prompts', '--review', run, '--own', own_replies, '--out', rp)
         self.assertEqual(r2.returncode, 0, r2.stderr[-800:])
         RP = json.load(open(rp))
         self.assertEqual([i['kialo_claim_id'] for i in RP['items']], [changed])

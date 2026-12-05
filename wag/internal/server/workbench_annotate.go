@@ -230,7 +230,10 @@ func (s *Server) newRun(w http.ResponseWriter, r *http.Request) {
 		}
 		id = fmt.Sprintf("%s_%d", strings.TrimSuffix(id, fmt.Sprintf("_%d", n-1)), n)
 	}
-	run, err := annotate.New(filepath.Join(base, id), d, annotate.Settings{Annotators: ann, Reviewer: rev, Items: items, Note: req.Note, IndependentFirstPass: req.IndependentFirstPass}, clients)
+	run, err := annotate.New(filepath.Join(base, id), d, annotate.Settings{Annotators: ann, Reviewer: rev, Items: items, Note: req.Note, IndependentFirstPass: req.IndependentFirstPass,
+		// The reviewer writes its own reading of a claim before it reads the passes (change 3; protocol K25), as wag-llm
+		// annotate's does.
+		OwnReading: rev != nil}, clients)
 	if err != nil {
 		httpError(w, err, http.StatusBadRequest)
 		return

@@ -92,7 +92,7 @@ class Case(unittest.TestCase):
         self.n = 0
 
     def make(self, ps, providers=None, reviews=None, reviewer=('r', 'alibaba'), items=None, dataset_dir=None,
-             commands=None):
+             commands=None, own_reading=True):
         """A run folder: the passes (name -> {claim: record or None}), run.json, and the reviewer's file."""
         providers = dict(PROVIDERS, **(providers or {}))
         run = os.path.join(self.tmp, 'run')
@@ -109,6 +109,7 @@ class Case(unittest.TestCase):
             st['reviewer'] = {'name': reviewer[0], 'provider': reviewer[1]}
             if commands and reviewer[0] in commands:
                 st['reviewer']['command'] = commands[reviewer[0]]
+            st['own_reading'] = own_reading                      # the reviewer reads first (change 3; K25)
         if dataset_dir:
             st['dataset_dir'] = dataset_dir
         with open(os.path.join(run, 'run.json'), 'w', encoding='utf-8') as fh:
@@ -456,6 +457,22 @@ class Providers(Case):
                          "adjudicated (diagnostic: the reviewer's provider annotated)")
         self.assertEqual(self.release['items'], [])
         self.assertTrue(st['diagnostic'])
+
+    def test_a_review_without_the_reviewers_own_reading_is_refused_unless_diagnostic(self):
+        # Change 3 (K25): the reviewer writes its own reading before it reads the passes (wag-llm's own_reading). A
+        # review made without it is revision 2's, kept as a diagnostic: refused, or, with --diagnostic, releasing
+        # nothing (the verification of review C's Go work, revision 3).
+        ps = passes()
+        for n in ('b2', 'b3'):
+            flip_role(ps[n]['13292.13'])
+        rv = [{'item': '13292.13', 'reviewer': 'r', 'letters': {}, 'fields': {}, 'adjudicated': BASE['13292.13']}]
+        run = self.make(ps, reviews=rv, own_reading=False)
+        self.assertIn('own reading', self.refused(run))
+        st, _ = self.converge(run, '--diagnostic')
+        self.assertEqual(self.release['items'], [])
+        self.assertTrue(any('own reading' in w for w in st['diagnostic']))
+        st, _ = self.converge(self.make(ps, reviews=rv))
+        self.assertFalse(st['diagnostic'])
 
     def test_identical_passes_of_two_providers_are_refused(self):
         ps = passes()

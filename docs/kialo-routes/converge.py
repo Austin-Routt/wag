@@ -832,6 +832,14 @@ def main(argv):
         for r in read(rp):
             if isinstance(r, dict) and r.get('item'):
                 reviews[r['item']] = r
+    # The reviewer writes its own reading of a claim before it reads the passes (change 3; K25). A run whose reviewer
+    # did not (made before revision 3, or with wag-llm's --no-own) is refused, unless --diagnostic: then it releases
+    # nothing.
+    if reviews and not st.get('own_reading'):
+        why = 'the reviewer %s reviewed without writing its own reading first (K25, change 3)' % rv_name
+        if '--diagnostic' not in argv:
+            raise SystemExit(why + ': refused; a --diagnostic run may, and releases nothing')
+        diagnostic.append(why)
 
     # An atom alignment, before any value is read (§1.5).
     alignment = None
