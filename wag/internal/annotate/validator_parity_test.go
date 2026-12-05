@@ -471,6 +471,22 @@ func aimedDefects() []plantedDefect {
 		i["premises"] = append(ps, cp)
 		return true
 	})
+	// Change 3 (K18; the build spec of revision 3, §1.7): the narrative form
+	// (D133), each of the four given, which both accept, and values that are
+	// none of them.
+	add("narrative_form: each of the four forms", func(items map[string]map[string]any) bool {
+		for i, form := range []string{"story", "anecdote", "example", "none"} {
+			items[[]string{"13292.7", "13292.9", "13292.11", "13292.12"}[i]]["narrative_form"] = form
+		}
+		return true
+	})
+	add("narrative_form: none of the four", func(items map[string]map[string]any) bool {
+		items["13292.7"]["narrative_form"] = "parable"
+		items["13292.9"]["narrative_form"] = nil
+		items["13292.11"]["narrative_form"] = []any{"story"}
+		items["13292.12"]["narrative_form"] = "Story"
+		return true
+	})
 	return out
 }
 

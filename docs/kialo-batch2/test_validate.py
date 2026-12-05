@@ -2746,5 +2746,31 @@ class CaseLexicon(unittest.TestCase):
         self.assertIn(f'| lexicon atoms {len(LEX)} |', self.summary(r, p))
 
 
+class NarrativeForm(unittest.TestCase):
+    """Change 3's narrative-form field (D133, K18; the build spec of revision 3, §1.7): an item may say whether its
+    claim tells a story, an anecdote or an example, or none. It is optional, since gold v1 has none; when it is given,
+    it is one of the four (R16). Cases NF1-NF3."""
+
+    fails = Rules.fails
+    passes = Rules.passes
+
+    def test_nf1_each_form_is_accepted(self):
+        g = copy.deepcopy(GOLD)
+        for cid, form in zip(('13292.7', '13292.9', '13292.11', '13292.12'), ('story', 'anecdote', 'example', 'none')):
+            item(g, cid)['narrative_form'] = form
+        self.passes(g)
+
+    def test_nf2_another_value_is_refused(self):
+        for value in ('parable', 'Story', '', ' ', None, 5, ['story'], {'form': 'story'}):
+            with self.subTest(value=value):
+                g = copy.deepcopy(GOLD)
+                item(g, '13292.7')['narrative_form'] = value
+                self.fails(g, '13292.7', ['R16'], f'R16 narrative_form is {value!r}: story, anecdote, example or none (D133)')
+
+    def test_nf3_gold_v1_has_none(self):
+        self.assertFalse([it['kialo_claim_id'] for it in GOLD['items'] if 'narrative_form' in it])
+        self.passes(copy.deepcopy(GOLD))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -302,8 +302,20 @@ func shapeErrors(a Annotation, d *Dataset) []string {
 	if _, ok := no["text"].(string); !ok || !hasCP || !(cp == nil || pyIsText(cp)) {
 		bad("notes", "needs text and candidate_pattern (null when it names none)")
 	}
+	// Change 3's narrative form (D133, K18): optional, since gold v1 has none;
+	// when given, one of the four forms whose count ranks the story family
+	// after the pilot. Null is not one of them.
+	if nf, has := a["narrative_form"]; has {
+		if s, ok := nf.(string); !ok || !narrativeForms[s] {
+			bad("narrative_form", fmt.Sprintf("is %s: story, anecdote, example or none (D133)", pyRepr(nf)))
+		}
+	}
 	return out
 }
+
+// narrativeForms are the narrative forms an item may name (D133; change 3,
+// the build spec of revision 3, §1.7).
+var narrativeForms = map[string]bool{"story": true, "anecdote": true, "example": true, "none": true}
 
 // targetShape is R16 for one exact target (validate.py's target_shape): its
 // claim, instance, part and formula.

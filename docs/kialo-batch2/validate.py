@@ -536,6 +536,8 @@ ROLES = ('independent_pro', 'independent_con', 'rebuttal', 'undercutter', 'premi
 FITS = ('explicit', 'reconstructed', 'fragment', 'none')
 PARTS = ('premise', 'exception', 'conclusion', 'inference')
 EVIDENCE = ('source', 'definition', 'example', 'assertion')
+# Change 3 (K18; the build spec of revision 3, §1.7): the narrative forms an item may name (D133).
+NARRATIVE_FORMS = ('story', 'anecdote', 'example', 'none')
 
 def text(v):
     return isinstance(v, str) and v.strip() != ''
@@ -713,6 +715,10 @@ def shape_errors(it):
     if not (isinstance(no, dict) and isinstance(no.get('text'), str) and 'candidate_pattern' in no
             and (no['candidate_pattern'] is None or text(no['candidate_pattern']))):
         bad('notes', 'needs text and candidate_pattern (null when it names none)')
+    # Change 3's narrative form (D133, K18): optional, since gold v1 has none; when given, one of the four forms
+    # whose count ranks the story family after the pilot. Null is not one of them.
+    if 'narrative_form' in it and it['narrative_form'] not in NARRATIVE_FORMS:
+        bad('narrative_form', f'is {it["narrative_form"]!r}: story, anecdote, example or none (D133)')
     return out
 
 counts = {'instances': 0, 'checked_formulas': 0}
