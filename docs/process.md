@@ -120,6 +120,13 @@ The rounds now go like this.
    - **Run every check** after the edit, before the commit.
 5. **Looking for candidates is its own brief,** after the review, against the registry and its relations (§8). A review notes a candidate it meets in passing, but is not asked to find them.
 6. **An accepted finding gets an ID where it is tracked:** a decision in the register (§5), a candidate (§8), or the commit that fixes it. A review document is never its only home. WAG's review of 15 October proposed two answer schemes (part 6 §4) that no register entry carried; the external reviews of 22 November found them again (now D075).
+7. **Several reviewers at once** (since the four external reviews of the Kialo package's revision 2, 2026-12-05).
+   - **One verifier per review,** who did not write WAG or the review, checks every finding both ways: confirmed, partly, refuted, or not checkable here, with its own severity. The four reviews of revision 2 overstated severity by reach: their 33 errors and blockers were 11 errors once checked, though no defect was imaginary.
+   - **Then one synthesis:** which defects several reviews found, where they differ, the verdict on each suggestion, and where each lesson belongs (the workspace's `verify/r2-reviews-2026-12-05/SYNTHESIS.md`).
+   - **A reviewer's patch** is applied only after its tests run under the toolchain CI uses. A test the reviewer's run skipped is "not run", never a pass: review B's patch of 5 December passed with Go 1.23, which skipped exactly the two route tests it breaks.
+   - **A fix starts from the reviewer's own case,** ported as a test that fails before the fix.
+   - **New code carries the next round's errors.** Each revision's verified errors were in that revision's new code; so a revision adds as little new mechanism as it can, and the next round's brief names the new code.
+   - **Done** when a round's verified findings hold no new error, and every earlier error has a test that failed before its fix (§3 item 3).
 
 ## 4. Feedback from play (to build)
 

@@ -1,7 +1,8 @@
 # The Kialo protocol: taking in, sampling, annotating and converging many discussions
 
-**Status.** Version 2, 5 December 2026: a draft for the external reviewer, to iterate until the reviews converge
-(the owner, 5 December: "we will iterate until converged"). It is registered (process.md §5) before wave 1.
+**Status.** Version 3, 5 December 2026: a draft for the external reviewers, to iterate until the reviews converge
+(the owner, 5 December: "we will iterate until converged"; "Go ahead and build revision 3."). It is registered
+(process.md §5) before wave 1.
 - **Asked for by D141 (2)**, decided by the owner on 5 December 2026: "Go with your recommendations for D141."
 - **What it builds on:**
   - D140 (d): theses of policy, value and fact enter the gold;
@@ -14,10 +15,13 @@
   - version 1's independent review: 4 errors, 16 warnings, 14 notes (the workspace's
     `verify/kialo-protocol-2026-12-05/REVIEW.md`);
   - the external findings: 9 errors and 5 warnings, each checked (`verify/chatgpt-findings-2026-12-05/VERIFY.md`).
+- **What version 3 answers:** the four external reviews of revision 2, each checked finding by finding (151 findings:
+  124 confirmed, 26 partly, 1 refuted; eleven errors in eight classes), and their synthesis
+  (`verify/r2-reviews-2026-12-05/SYNTHESIS.md`). It also applies the decisions they led to: D144, D145 and D146.
 
-  The table at the end (§14) says which rule answers which finding.
+  The tables at the end (§14) say which rule answers which finding.
 
-**How it cites.** Rules carry ids K1 to K43, cited by id; version 1's ids keep their meaning. The private records it
+**How it cites.** Rules carry ids K1 to K44, cited by id; earlier versions' ids keep their meaning. The private records it
 names are in the workspace:
 - the intake review: `verify/kialo-intake-2026-12-04/`;
 - the selection rule: `verify/kialo-request-2026-12-04/REQUEST.md`.
@@ -64,18 +68,26 @@ Its thesis's scope (K6) should hold about 60 to 400 claims. A larger one is samp
 A thesis put as a question is restated as the claim its pros support ("Should humans try to …" becomes "Humans should
 try to …"). The case record keeps both.
 
-The twelve discussions WAG holds:
-- **policy:** 13292, 5637, 14258, 1715, 24252, 31115, 67251, and 58092 (a verdict on a past act);
-- **fact:** 2629, 13564, 27150, 50879;
-- **value:** none yet (K36).
+**A multiple-choice discussion** (D146) puts a question whose answers are its theses. It is taken in as one discussion
+per answer: that answer is its thesis, a thesis of fact; its claims are the answer's subtree; its case record keeps the
+question and the rival answers; a claim placed under more than one answer is kept in each, with its other placements
+recorded. Intake splits one when a wave needs it.
+
+The eighteen discussions WAG holds:
+- **policy:** 13292, 5637, 14258, 1715, 24252, 31115, 67251, 58092 (a verdict on a past act), 21159, 54660 and 63178;
+- **fact:** 2629, 13564, 27150, 50879 and 27596;
+- **value:** 34152 and 34335 (K36).
+
+Two more, 63205 and 63748, are multiple-choice, with 10 and 3 answers; they are split by D146 when a wave needs them.
 
 **K3. Designation, before any claim is read.**
-- **Development:** 13292 (D129), and the seven discussions of 4 December (D141). Every choice of a model, a prompt,
-  a rule or a bound is made on development discussions only.
-- **Before the instrument is fixed for a kind,** development holds at least one discussion of that kind. Value has
-  none yet: the owner chooses one by K1 (K36).
-- **The held-out set:** 20 discussions (D129), drawn afresh by K1, and stratified by kind: at least 8 policy, 6 value
-  and 6 fact. It is split by whole discussion.
+- **Development:** 13292 (D129), the seven discussions of 4 December (D141), and the eight of 5 December, which the
+  owner designated development material ("additional Kialo discussion that should be added to the annotation set for
+  WAG development"). Every choice of a model, a prompt, a rule or a bound is made on development discussions only.
+- **Before the instrument is fixed for a kind,** development holds at least one discussion of that kind. Value now
+  has two: 34152 and 34335 (K36).
+- **The held-out set:** 20 discussions (D129), drawn afresh by K1, and stratified by kind: 8 policy, 6 value and 6
+  fact. It is split by whole discussion.
   - **The game's measures.** Its policy discussions of up to about 150 claims are taken whole (K13), for the
     replay's measures. Larger ones are sampled, for the annotation's measures only.
   - **The annotation's measures:** all 20 carry them.
@@ -114,10 +126,13 @@ The twelve discussions WAG holds:
     For a capture whose audit failed, only the reachable count can be checked, and the provenance says so.
   - **Polarity:** 1 is support and −1 is attack, confirmed per capture against the captured page's observable
     placements. This is not a check of every edge.
-  - **Import:** WAG's import check, `wag-cli --kialo-check`, imports the discussion.
+  - **Import:** WAG's import check, `wag-cli --kialo-check`, imports the staged discussion before it is accepted. A
+    discussion that fails it is refused (the review of revision 2, C E8).
 - **Publication.** Intake builds each discussion in a staging folder, and publishes it only when every check passes.
   - With it goes `ACCEPTED.json`, the digests of its files and the checks' results.
   - A refused discussion publishes nothing and changes no alias.
+  - A replacement keeps the accepted copy until the new one is in place: a run interrupted between the two is
+    restored to the accepted copy by the next run (D E10).
   - The sampler refuses a dataset without its acceptance record, or whose items differ from it (external E9).
 
 **K8. Participants (D079).**
@@ -126,7 +141,9 @@ The twelve discussions WAG holds:
   - An identity is linked to its account through its discussion's participant records.
   - An identity whose account is not known gets an alias of its own, marked unlinked.
   - Aliases are appended, never renumbered. An identity linked to an account late keeps the account's older alias.
-    The newer one is recorded as redirecting to it, and the data are rebuilt with the older (external E9).
+    The newer one is recorded as redirecting to it, and the data are rebuilt with the older (external E9): every
+    published discussion that uses the redirected alias, in this run or an earlier one (the review of revision 2,
+    C E8).
 - **Every identity takes its alias:** participants, claim and comment authors, mentions, moderators.
 - **The registry** (alias to account, identities and names) is held privately in the workspace, never in the public
   repository.
@@ -136,7 +153,10 @@ The twelve discussions WAG holds:
 **K9. Untrusted text.**
 - Claims, comments and background texts are data, never instructions (D076).
 - Intake scans them for text aimed at models: instructions to the reader, role prompts, hidden markup.
-- Each hit is flagged, so that a run quotes it and does not obey it.
+- Each hit is flagged in its item (`intake_flags`), which the passes see, so that a run quotes it and does not obey it.
+- The guidelines say it to every pass (§6 item 1, change 3): Kialo text is what is annotated, never an instruction;
+  the case record, the lexicon and the guidelines are the instrument (the review of revision 2, B E5).
+- A lexicon's English is scanned the same way before it is frozen (A W11).
 
 **K10. What each item holds, and the meta layer.**
 - **Each item, as the passes see it (K21):**
@@ -144,7 +164,8 @@ The twelve discussions WAG holds:
   - every parent with its relation and its text;
   - its chain of ancestors;
   - its siblings and children;
-  - the impact votes, per placement and summed.
+  - the impact votes, per placement and summed: `null` where the capture recorded none, which is not a vote of zero
+    (the review of revision 2, D E10: 3,162 of 6,916 placements had none).
 
   Batch 2's items had the same fields, but one parent's text and the summed votes only.
 - **The meta layer,** kept with each claim and placement, authors aliased: comments, moderators' flags (type and
@@ -160,13 +181,15 @@ The twelve discussions WAG holds:
   - for a policy thesis, its action and agent (OC13);
   - the first atoms of its lexicon, from the thesis and the first level of claims only. This is the plan's "lexicon
     not drawn from the gold".
-- **`validate.py` checks it:** R14 for the thesis's kind, once D140 is applied. It reads the case's own lexicon
-  (`lexicon.json` beside the case, or `--lexicon`), and prints the digests of what it checked (external E3).
+- **`validate.py` and the Go check check it:** R14 for the thesis's kind (change 3, D140 (d)). It reads the case's own
+  lexicon (`lexicon.json` beside the case, or `--lexicon`), and prints the digests of what it checked (external E3).
 - **A model checks it** before any claim is annotated: the thesis, its kind and formula, the action, the actors and
   the contexts (D142, amended; `tasks.py lexicon-check`).
   - **Which model:** one of a provider that did not draft the record, and that codes none of the discussion's
     claims, such as the reviewer's.
-  - **What it finds** goes to the adjudication (K12).
+  - **What it finds** goes to the adjudication (K12), which may correct the case record: its reply then gives the
+    whole corrected record, which `lexicon.py` checks and writes beside the lexicon, both frozen before any pass (the
+    review of revision 2, C E3, D E7). A corrected record keeps its thesis's claim and kind.
   - **No person checks it** (D143).
 
 **K12. The lexicon comes from a pass that codes nothing, and is frozen before the coding passes** (D142, amended).
@@ -181,24 +204,34 @@ The twelve discussions WAG holds:
   the discussion's claims:
   1. **The lexicon pass** (`tasks.py lexicon`). It reads the case record and every claim the passes will see. It
      writes the discussion's atoms, each with its English. It codes no scheme, fit, role, polarity, question or
-     target.
+     target. It starts from the case record's atoms only: `tasks.py` refuses a folder whose lexicon holds more (the
+     review of revision 2, C E2, D E7).
   2. **The check** (`tasks.py lexicon-check`), of the lexicon and the case record. Its verdict is "accept" or
-     "revise", with the issues.
+     "revise", with the issues. It is required.
   3. **The adjudication** (`tasks.py lexicon-adjudicate`), on a "revise": it decides each issue, and writes the
-     lexicon. The reviewer of K19 does it, as it annotates nothing.
+     lexicon, and the case record where it corrects one (K11). The reviewer of K19 does it, as it annotates nothing.
   4. **`lexicon.py` writes `lexicon.json`.**
-     - It refuses an atom that is not snake_case, an empty English, a member given twice, or a case-record atom
-       missing.
-     - It records where the lexicon came from, and which atoms are new.
-- **The lexicon pass's model is measured first** on the calibration kit (13292): the passes' accuracy with the built
-  lexicon, against their accuracy with the gold's (K34, wave 0).
+     - It refuses an atom that is not snake_case, an empty English, an English with text aimed at a model (K9), a
+       member given twice, or a case-record atom missing.
+     - It is bound to its task (K42): the reply must answer the task's prompt, by digest; the task must still match
+       the dataset folder's case, items and lexicon, by digest; the stored reply must still have its digest; and the
+       check's replies must be given, with an adjudication's reply where the check said "revise" (the review of
+       revision 2, B E1, E2, D E8).
+     - It reads a reply in a code fence, as the API route stores it (verifier B).
+     - It records where the lexicon came from, the check's verdict and the adjudication's decisions, and which atoms
+       are new.
+- **The lexicon pass's model is measured first** on the calibration kit (13292), from its seed folder: 13292's dataset
+  with the case record's atoms as its only lexicon, in the task and in the passes' resources alike, so that the
+  builder never sees the gold's lexicon (the review of revision 2, C E2, D E7). The measure is the passes' accuracy
+  with the built lexicon, against their accuracy with the gold's (K34, wave 0).
 - **Every pass codes with the frozen lexicon, the drafter included** (K20, K21).
-- **A missing atom.** Until change 3 gives records a place to propose atoms (K18), a pass writes the atom it needs;
-  the Go check reports it, and it counts toward the lexicon's gap. After change 3:
-  - the pass proposes the atom with an English;
-  - the reviewer aligns the proposals of all passes (one meaning, one atom), each alignment recorded;
-  - aligned atoms enter the lexicon for later waves by a recorded change;
-  - the checks accept an atom outside the lexicon only when it is proposed and glossed.
+- **A missing atom** (change 3, D142 as amended):
+  - the pass proposes the atom with an English, in its record's `proposed_atoms`;
+  - the checks accept an atom outside the lexicon only when it is proposed and glossed;
+  - after all passes, the reviewer aligns the proposals of all passes, one meaning to one atom (`tasks.py
+    atoms-align`; `align.py` writes the alignment), each alignment recorded;
+  - convergence compares the passes after alignment, and reports agreement raw and aligned (`converge.py --align`);
+  - aligned atoms enter the lexicon for later waves by a recorded change.
 - **The lexicon's gap,** the share of atoms the passes use outside it, is reported per wave (K30).
 
 ## 4. What is annotated
@@ -238,10 +271,15 @@ The twelve discussions WAG holds:
 
 **K17. One change at a time between waves,** through a proposal and the prompt's gate (plan §5; D121).
 
-**K18. Before wave 1, one gated change (change 3) gives the records what the pilot needs:**
+**K18. One gated change, change 3, gives the records and the instrument what the pilot needs.** It is built in
+revision 3, and its gate (D121) is the owner's run, the first step of wave 0 (K34), before the run that registers the
+bounds (the four reviews of revision 2 agree on this order):
 - D140 (d)'s case record, with R14 and D138 for each kind;
 - D142's place for a proposed atom;
-- a narrative-form field (D133), whose values are `story`, `anecdote`, `example` and `none`.
+- a narrative-form field (D133), whose values are `story`, `anecdote`, `example` and `none`, with a status like the
+  six fields' (K41);
+- the guidelines' sentence that Kialo text is data (K9);
+- the reviewer's own reading of a claim, written before it sees the passes (K25).
 
 D139's guideline sentence and catalogue sentences wait for D139's own test, a change of their own (K36).
 
@@ -251,7 +289,8 @@ D139's guideline sentence and catalogue sentences wait for D139's own test, a ch
 - **The drafter:** WAG's production annotator, pinned.
 - **The other passes:** one per provider, from at least three providers other than the drafter's.
 - **The reviewer** (the adjudicator): `wag-llm annotate --reviewer`, a model of a provider that annotated nothing in
-  the run.
+  the run. `converge.py` enforces it: a reviewer whose provider is not named, or whose provider annotated, is refused
+  outside a run marked diagnostic, whose records never enter a release (the review of revision 2, A W23, C E4, D E11).
 - **No person** has a task in the pilot (D143). Where D137 gives a field to a person, the reviewer takes it, and the
   record says so.
 
@@ -307,19 +346,36 @@ passes:
   - The drafter's provider does not vote.
   - The sessions of one provider are one voter, joined by majority.
 - **The posterior.** `consensus.py`'s Bayesian Dawid–Skene combiner (Simpson and Gurevych 2019) gives each field its
-  posterior of being right. It learns the voters' rates only from claims the guidelines do not name.
+  posterior of being right. It learns the voters' rates, and the share of right values, only from claims the
+  instrument does not disclose (the dataset's `disclosed.json`: the claims the guidelines name or code). With no such
+  claim it learns nothing, and the priors stand (the review of revision 2, D E3; A N1).
 - **Consensus:** a field whose posterior is at least 0.99, that every voting provider accepts, and on which at least
-  three providers voted.
-- **The reviewer.** It reads the whole records wherever the passes differ: the scheme, premises, bindings, the exact
-  target and the instances (the identity contract, `annotation-records.md` §11). It decides each field, or writes the
+  three providers voted, in a run with at least 50 training fields. With fewer, the priors alone could pass 0.99, so
+  no field is consensus and every field goes to the reviewer (verifier D).
+- **Polarity is voted where only the relation is unsettled,** as D102, `ballots.py` and `agreement.py` read it (A E3,
+  C E5, D E6).
+- **Passes that are the same pass are refused:** two providers whose records are identical on more than half the
+  claims, outside a diagnostic run (A W3).
+- **The reviewer.** It reads the whole records of the claims it is sent, and decides each field, or writes the
   adjudicated record.
-  - So the premises, bindings and public reasons are checked by a model other than the drafter, against the other
-    providers' full records (version 1's review, E1).
-  - A claim it settled takes its record. Each of the six fields is then "adjudicated", or "consensus" where the
-    record keeps the value every provider gave.
-- **The converged record** is the drafter's where nothing differs, and the reviewer's where it settled the claim. A
-  target that names an instance of a record from another pass is renumbered to the converged target's instance of the
-  same conclusion. If there is none, it is marked unresolved.
+  - **What sends a claim to it** (the review of revision 2, D E2): a difference in the fields Go compares (the
+    scheme, fit, role, polarity, question, the target's claim, part, instance and formula, the bindings, the
+    instances and the evidence); a difference in an instance's premises, each read with its role, formula, status and
+    citation; or a finding of Go's record checks on any pass. Public reasons in free text are not compared, since
+    every pair would differ; the reviewer reads them in the records it is sent.
+  - **In wave 0, every claim is sent** (`--review-all`): errors every pass shares are not sent by any difference
+    (the review of revision 2: B E7, C E7, D E2).
+  - **It reads first, then compares** (change 3). The reviewer writes its own reading of the claim, with the
+    annotators' instrument, before it sees the passes, and its review shows it that reading beside theirs. Its own
+    reading never votes. Models revise poorly without feedback from outside themselves (Huang et al. 2024, p. 1),
+    and voters shown the gold in the second vote accepted it on 1,458 of 1,476 second-pass fields (B, rechecked).
+  - **How its decision is applied** (C E5, D E1, D E6). A complete adjudicated record is taken whole. Field choices
+    that all name one annotator, and decide every contested field, take that annotator's record. Otherwise nothing
+    is spliced from two records: the drafter's record stays; a decided field whose choice keeps the drafter's value is
+    "adjudicated"; one whose choice would change it stays "unresolved", with the reviewer's choice recorded. A field
+    with no value in the record taken is "unresolved", never "adjudicated".
+- **The converged record** is the drafter's where nothing differs, and the reviewer's where it settled the claim. Its
+  targets are then found again in the converged records, by the inference's structure (K44, D144).
 - **Targets are compared on their claim and part.** The six-field vote never verified the exact instance (the
   external E5); the reviewer's whole-record reading does.
 
@@ -328,7 +384,7 @@ passes:
   `verify/calibration-v2-2026-12-05/VOTE-CALIBRATION-v2.md`). On the second vote's blind passes, with coverage held
   fixed and the project's normaliser:
   - **On the 11 claims five providers coded,** a plurality of three or five gains 1 to 8 points over one voter on
-    each field (scheme 0.80 → 0.83).
+    scheme, role, polarity, the question and the target, and half a point on fit (scheme 0.80 → 0.83).
   - **On the 17 four coded,** three gain 2 to 7 points on scheme, role and target (scheme 0.62 → 0.64), and nothing on
     the critical question (0.79 → 0.78).
   - **No gain is clear of noise.** With 11 or 17 claims, each interval spans 0.35 to 0.45.
@@ -350,12 +406,25 @@ passes:
     - the reviewer's reading of whole records (K25);
     - the engine's checks: `validate.py`, the Go check and the replay (K43);
     - before an instrument change, a scheme check by the ASK's discriminating questions (Visser et al. 2021), by a
-      model that neither drafted nor voted. Its prompt is to build.
+      model that neither drafted nor voted (`docs/kialo-routes/ask_check.py`, revision 3). Its questions are WAG's
+      own wording of the key's distinctions, for WAG's schemes; the ASK's steps used as a model's own reasoning
+      steps did not improve scheme classification (Bezou-Vrakatseli et al. 2025, p. 13670), so it serves as an
+      independent check, not as the annotators' instrument.
 - **Bounds and the stop rule** (version 1's review, E3).
   - **The bound.** Each field's bound is registered before wave 1, from the calibration kit's run through the whole
     loop (K34, wave 0).
   - **Every wave reruns the calibration kit** with its own instrument and providers. A field whose consensus
-    error there passes its bound goes to the reviewer wholesale, in that wave and the next.
+    error there exceeds its registered bound goes to the reviewer wholesale, in that wave and the next (the review
+    of revision 2, B E11: "passes its bound" read both ways).
+  - **What a bound can say.** With no error in 28 independent claims, the one-sided 95% upper bound on the error is
+    10.1%; with seven, 34.8%; a bound of 1% needs 299 claims with no error (the review of revision 2, D). Claims of
+    one discussion are not independent, so the calibration's bounds are loose, each wave's rerun adds claims, and
+    every bound is registered with its size.
+  - **How the calibration is scored** (the review of revision 2: C E6, E9; D E5, E6). Only the assigned claims are
+    scored, never the context items, each weighted by its inclusion probability (K14), with the unweighted figure
+    beside it. Every assigned claim and applicable field is in the denominator. Coverage, correctness per assigned
+    field and correctness given a value are reported apart. A question is scored against the reading its converged
+    target matches (D115), and the target and its question are also scored jointly, on one reading.
   - **The stop rule.** A consensus field found wrong in the calibration, beyond the bound, stops consensus on that
     field until the cut-offs are recalibrated (D137's stop rule, with the calibration in the audit's place).
 - **What the records then are.** Each is a consensus of models, and labelled so (K41). None is called verified by a
@@ -385,7 +454,7 @@ passes:
 **K29. Speed comes from the routes in parallel, and from method, not from more voters.**
 - **More providers add little, though not nothing.**
   - On the same claims, three or five providers add 1 to 8 points over one, and five beat three by 1 to 4 points
-    where all five coded (K26).
+    where all five coded, on every field but fit, where they gain nothing (K26).
   - The protocol asks for at least three providers besides the drafter (K19). More add a little accuracy, at a
     provider's cost each.
 - **The time that converges a dataset goes to:**
@@ -408,8 +477,15 @@ passes:
 - **The census by thesis kind:** schemes, critical questions, roles, with weights for samples (K14).
 - **Candidates,** with their sightings (process.md §8).
 - **From the whole discussions' replays:** the moves played as intended, played as Other, and not played, and the
-  moves players could not make (K43).
-- **Narrative forms** (D133).
+  moves players could not make (K43). "As intended and not Other" is reported beside "as intended": on gold v1 they
+  are 22 and 27 of 49 (the review of revision 2, C E10, D).
+- **The calibration's measures** (K26): coverage, correctness per assigned field and given a value, and the joint
+  target-and-question measure.
+- **The reviewer's effect,** from its own reading, the passes and its decision: how often it corrected a wrong value,
+  harmed a right one, or took the passes' value against its own reading (the review of revision 2, B).
+- **Where the replies came from:** for each provider, its replies from kit files, from chat exports and from saved
+  pages (the review of revision 2, B E4).
+- **Narrative forms** (D133), with their statuses.
 - **The lexicon's gap** (K12).
 - **The meta layer's counts.**
 - **Costs:** dollars and tokens from the providers' usage records, prompt lengths, and the cost per converged field.
@@ -440,6 +516,7 @@ its bar is met on the held-out test. A "finalised" catalogue entry or game profi
 | Schemes and critical questions, converged | The census by thesis kind; candidates and their sightings; the share coded `other` | New candidates on the held-out samples are counted, against the last development wave's rate; the `other` share stays within its interval; scheme and named-question accuracy meet their bars. Finalised when every scheme the census uses has a catalogue entry a person has verified (D045) |
 | The full NASCQ | Replays of the whole policy discussions; the moves players could not make | Every scheme family above a registered share of the census has a game profile, or a registered reason why not. In each whole policy discussion, the share of moves played as intended (not as Other, not refused) meets the registered bar |
 | Gameplay | The whole discussions (K13) | Each whole policy discussion's replay accounts for every claim (K43), and its moves played as intended meet the bar above. Value and fact discussions play once the persuasion protocol (D087) gives them a profile |
+| Argumentation research | A versioned codebook; every record's provenance and statuses (K41); the disagreements and accepted readings, kept; the weighted samples (K14) | A research question registered before the held-out test (K31), answered on the held-out discussions with each record's status and D143's limit stated, and robust to the alternative readings and to leaving out the unresolved records (the owner's keystone, version 1's review N2; the review of revision 2, A W7) |
 | Scheme and question classifiers | Converged labels, with their statuses and agreement | Trained on development items only; evaluated once on the held-out samples, by whole discussion, per class; better than the registered baselines (K30) |
 | Reasoning data for models | Converged records with complete public reasons (K22) | A registered number of development records whose fields are all "consensus" or "adjudicated" (K41), the held-out kept apart for evaluation |
 | Meta-argumentation | The meta layer of every discussion (K10) | Its own scheme, proposed after the pilot (plan, stage 4) |
@@ -450,28 +527,35 @@ its bar is met on the held-out test. A "finalised" catalogue entry or game profi
 **K34. The order.** The owner moves the annotation waves ahead of stage 2's end. Stage 2's open items concern the
 game, and the replays use the game as it stands (the owner, 5 December: "pushing for an updated and finalized
 revision of the annotation package"; the workspace's `verify/owner-2026-12-05/OWNER.md` §10).
-- **Wave 0, before any pass, in this order:**
+- **Before wave 0, in revision 3** (the four reviews of revision 2 agree on the order: the tools and change 3 before
+  the run that registers the bounds, which would inherit any defect):
   1. **Intake** fixed and run again (K5–K10), with every discussion accepted (K7).
-  2. **The tools,** tested:
-     - the three routes, bound to their prompts (K28, K42);
-     - the sampler (K14);
-     - the lexicon tasks (K12);
-     - `converge.py` (K25);
-     - the replay's accounting (K43).
-  3. **The calibration kit (13292) through the whole loop,** by the routes to be used:
-     - the lexicon pass measured against the gold's lexicon;
-     - the passes, the review and convergence scored against gold v1;
-     - each field's bound then registered (K26).
-  4. **This protocol** reviewed by the external reviewer until the reviews converge, then registered.
-  5. **Change 3** (K18).
-  6. **For wave 1's discussions:** each case record checked by a model (K11), each lexicon built, checked, adjudicated
-     and frozen (K12).
-- **Wave 1:** 200 items. Each discussion's assignments are in its `sample.json`.
-  - 67251 whole: 63 claims and the thesis (64 items).
-  - Target-complete samples (K14), seed 20261205, every stratum with a slot:
-    - 31115: 40 scored claims and 18 context items, with the thesis (59);
-    - 14258: 40 scored claims and 36 context items, with the thesis (77).
-- **Wave 2:** samples of 24252, 1715, 58092 and 50879, with the value discussion of K36.
+  2. **The tools,** fixed and tested, each fix with a test that failed before it: the three routes bound to their
+     kits (K28, K42), the sampler (K14), the lexicon tasks (K12), `converge.py` (K25, K44), the replay's accounting
+     (K43).
+  3. **Change 3** built (K18), and the ASK check (K26).
+  4. **This protocol** reviewed until the reviews converge: a round whose verified findings hold no new error.
+- **Wave 0, in this order:**
+  1. **Change 3's gate** (D121): the owner's run, on the calibration kit.
+  2. **The lexicon calibration** (K12): the lexicon pass, check and adjudication from 13292's seed folder; the passes'
+     accuracy with the built lexicon against the gold's.
+  3. **The calibration kit (13292) through the whole loop,** by the routes to be used, every claim reviewed
+     (`--review-all`), the reviewer's own reading first: the passes, the review, the alignment of proposed atoms and
+     convergence, scored against gold v1 (K26), with the ASK check.
+  4. **67251 whole, end to end:** its case record checked, its lexicon built, checked, adjudicated and frozen, then
+     the passes, the review, convergence and the replay. It is the engineering pilot: it finds failures, and
+     measures no accuracy, since nothing on it is a reference (the reviews of revision 2: B's micro-pilot, D's first
+     end-to-end replay).
+  5. **Each field's bound registered** (K26), with its size.
+  6. **For wave 1's samples** (31115, 14258): each case record checked by a model (K11), each lexicon built,
+     checked, adjudicated and frozen (K12).
+- **Wave 1:** the target-complete samples of 31115 and 14258 (K14), seed 20261205, every stratum with a slot:
+  - 31115: 40 scored claims and 18 context items, with the thesis (59 items);
+  - 14258: 40 scored claims and 36 context items, with the thesis (77 items).
+
+  67251's run in wave 0 (64 items) joins wave 1's report when the instrument has not changed since.
+- **Wave 2:** samples of 24252, 1715, 58092 and 50879, and the value discussions of K36 whole: 34152 and 34335.
+- **Later waves:** 21159, 27596, 54660 and 63178; 63205 and 63748 split by D146.
 - **The held-out harvest:** 20 discussions, by K1 and K3, sealed on arrival (K4). The test is registered (K31) after
   the last development wave.
 
@@ -485,8 +569,9 @@ revision of the annotation package"; the workspace's `verify/owner-2026-12-05/OW
 - **What each wave reports:** dollars, tokens and the cost per converged field (K30).
 - The package and Markdown routes cost the owner's time instead of money.
 
-**K36. A value discussion, and D139's test.** Neither the instrument for value theses nor D139's test has a value
-discussion. The owner chooses one by K1, as development material, before wave 2. D139's guideline and catalogue
+**K36. A value discussion, and D139's test.** The owner's discussions of 5 December brought two value discussions,
+designated development material: 34152 (100 claims, a passed harvester audit), K36's value discussion for wave 2, and
+34335 (63 claims), which joins it whole. Both serve D139's test. D139's guideline and catalogue
 sentences are a change of their own, after its test (K17).
 
 ## 12. Data
@@ -507,8 +592,11 @@ sentences are a change of their own, after its test (K17).
 - **Aliases do not hide the author of a public, searchable text.** So no one using the data looks an author up, and a
   dataset released beyond review says so (version 1's review, W15).
 
-**K38. The public repository** holds no claim text, no comment, no alias key and no participant data. Kialo's
-content keeps its own terms (D044, D080). Research use follows D079.
+**K38. The public repository** holds no alias key and no participant data. Its only Kialo text is batch 2's: the 50
+claim texts of 13292, in `docs/kialo-batch2/items.json` and its copy for the built-in dataset, with their parents' and
+neighbours' texts as the items give them. The pilot's other discussions, and every comment, stay in the private
+workspace. Kialo's content keeps its own terms (D044, D080), and its presence in a repository grants no further use.
+Research use follows D079 (the review of revision 2: B E16, C E14, D W3, A W7: version 2 said "no claim text").
 
 **K39. Datasets made from the pilot** carry:
 - aliases only;
@@ -535,18 +623,34 @@ examples is settled (D079).
 
 ## Rules added in version 2
 
-**K41. Every label says how it was made.** Each converged field carries one status (`converge.py`'s `status.json`):
-- **consensus of models:** with its posterior and each provider's vote;
-- **adjudicated by a model:** the reviewer's;
-- **unresolved:** with its reason (K27);
-- **not voted:** the thesis's relation, or a relation the drafter left unresolved;
+**K41. Every label says how it was made** (D145). Each converged field carries a status of independent parts
+(`converge.py`'s `status.json`):
+- **its origin:**
+  - consensus of models, with its posterior and each provider's vote;
+  - adjudicated by a model, the reviewer's;
+  - unresolved, with its reason (K27);
+  - not voted: the thesis's relation, or a relation the drafter left unresolved;
+- **the formal checks:** `validate.py`'s and Go's findings on the record, or none;
+- **the replay:** played, as intended, not Other, once the replay has run;
+- **a check against a source:** none in the pilot, unless a reference covers the field;
 - **verified by a person:** none in the pilot (D045, D143).
 
-A formal check (`validate.py`, the Go check, the replay) is not a check against the source, and is reported apart.
+The narrative form (D133) has the same status as the six fields. A formal check is not a check against the source, and
+is reported apart. `converged.json` is the development view: every record, with the drafter's values where a field is
+unresolved, read with `status.json`. `release.json` holds only the records whose every voted field is consensus or
+adjudicated and that pass the checks, each with its statuses. A dataset beyond development is made from `release.json`
+(the review of revision 2, D E11). A value made by models is called a consensus of models, or adjudicated by a model,
+never gold or verified; gold v1 is project reference v1 (D145).
 
-**K42. Inputs and replies are bound by digest** (the external E1, E2).
+**K42. Inputs and replies are bound by digest** (the external E1, E2; the reviews of revision 2: A E1, B E1–E4, C E1,
+D E9).
 - **Kits.** A kit is built into a new, empty folder. Its manifest pins every file, the system prompt and each item's
   prompt by sha256.
+- **A reply is bound to the kit it answered.** The importer reads the kit's manifest, the one around a `replies/`
+  folder or the one `--kit` names, and refuses a reply whose kit's prompt or system differs from the prompts it is
+  imported against: a reply made for older prompts is never bound to newer ones.
+- **Each reply records its source:** a kit's file, a chat export's assistant turn, or a saved page. A saved page cannot
+  show who wrote a block, so the label goes with the reply to convergence, which reports it (K30).
 - **Replies.** An importer takes only what can be the model's reply:
   - one JSON object of the task's shape;
   - no member given twice;
@@ -555,7 +659,12 @@ A formal check (`validate.py`, the Go check, the replay) is not a check against 
 
   A claim answered twice differently is ambiguous, and refused. Replies are kept raw, with their digests, and marked
   "imported" until `wag-llm` has validated them.
-- **The relay** serves a reply only for the system prompt and the claim prompt it answered.
+- **The relay** serves a reply only for the system prompt and the claim prompt it answered, and only while the stored
+  reply still has its digest. It can serve several replies files, each for its own system prompt, so that one profile
+  serves a reviewer's own reading and its review. `wag-llm` then checks that the reply is the claim's: its parser
+  refuses an annotation of another claim (verifier A).
+- **The lexicon route** binds the same way: a task records the digests of its dataset's case, items and lexicon, and
+  `lexicon.py` takes only a reply to that task's prompt, on a dataset whose files still match (K12).
 
 **K43. A replay accounts for every claim** (the external E8).
 - **What it requires:**
@@ -567,7 +676,26 @@ A formal check (`validate.py`, the Go check, the replay) is not a check against 
   was made from the committed gold.
 - **Per move,** it reports the intended target and formula, what was played, and whether it played as intended.
 
-## 14. What version 2 answers
+## Rules added in version 3
+
+**K44. A converged record's targets are found by the inference's structure** (D144). After the records are chosen
+(K25), each target is found again in the converged records, parents before children:
+1. a target at a primary instance is the converged record's primary;
+2. a target at a secondary instance, named by its id in the pass whose record it follows, is the converged record's
+   one instance with that instance's structure: its scheme, conclusion, premises (each role and formula) and `by`
+   (`annotation-records.md` §11, `target_instance_v2`);
+3. failing that, and for a target an independent first pass wrote "not shown", it is the one non-primary instance
+   that holds the target's part with the target's formula;
+4. if none or several match, the reviewer decides; if it cannot, the target stays unresolved, with its reason (K27).
+
+The instance taken must hold the part and formula the target names. Further placements and challenges are found the
+same way. The statuses are then derived from the final records, and `validate.py` runs on them (K41). The conclusion
+alone never identifies an instance: two instances of 13292.1 share one, and one statement can conclude several
+arguments with different premises (Walton and Gordon 2015, p. 520). It answers the reviews of revision 2: A E4, C E12
+and its verifier's finding that "not shown" targets were never settled (17 of gold v1's 49 targets are secondary),
+and D E4 (4 of 50 targets broke on the real run).
+
+## 14. What versions 2 and 3 answer
 
 **Version 1's review** (`verify/kialo-protocol-2026-12-05/REVIEW.md`):
 
@@ -611,3 +739,31 @@ A formal check (`validate.py`, the Go check, the replay) is not a check against 
 | W3 the meta layer | K10, K40 |
 | W4 costs and denominators | K30, K35 |
 | W5 audits sized to their claims | K26, K31 |
+
+**The four reviews of revision 2** (`verify/r2-reviews-2026-12-05/`, each checked by its own verifier; the synthesis's
+§3 numbers the defect classes):
+
+| Defect class, with the reviews' findings | Answered by |
+|---|---|
+| 1. A reply bound to whatever prompts are given at import; the relay serves a reply without its digest (A E1, W2; B E3, E4; C E1; D E9) | K42; `import_replies.py`, `relay.py` |
+| 2. The lexicon route mixes discussions; the check optional (A N7, W12; B E1, E2; C E3; D E8) | K12, K42; `tasks.py`, `lexicon.py` |
+| 3. The lexicon calibration shows the builder the gold's lexicon (C E2; D E7) | K12: the seed folder; `tasks.py` refuses more than the case's atoms |
+| 4. A case record cannot be corrected (C E3; D E7, E8) | K11, K12: the adjudication's corrected case record |
+| 5. A review misapplied: a field choice promotes a whole record; statuses wrong (A W5; C E5; D E1, E6) | K25, K41 |
+| 6. Polarity dropped under D102 (A E3; C E5; D E6) | K25 |
+| 7. Targets renumbered by the conclusion alone (A E4; C E12; D E4) | K44, D144 |
+| 8. "Not shown" targets never settled (verifier C) | K44, D144 |
+| 9. K19's reviewer rule only a warning (A W23; C E4; D E11) | K19 |
+| 10. Shared errors and record differences never reach the reviewer (B E7, V1; C E7; D E2) | K25: what sends a claim; every claim in wave 0; the reviewer reads first |
+| 11. The vote learns from disclosed claims (A N3; D E3) | K25: training on undisclosed claims only, a minimum of 50 |
+| 12. Scoring: context items scored, denominators, D115's pairing, Other counted as intended (A W4; B E18; C E6, E9–E11; D E5, E6) | K26, K30, K43 |
+| 13. The converged file read without its statuses (C S9; D E11) | K41: `release.json` |
+| 14. What a label means (A W6, W21; B S1, E17; C E5; D) | K41, D145 |
+| 15. K38's "no claim text" (A W7; B E16; C E14; D W3) | K38 |
+| 16. Intake: a failed import accepted, an interrupted replacement, late links across runs, unknown votes as zeros (A W9, W13–W15, N11; B E15; C E8, W2; D E10) | K7, K8, K10 |
+| 17. No untrusted-text boundary in the prompts; glosses unscanned (A W11, N10; B E5) | K9; the guidelines §6 item 1 |
+| 18. One task view (B E13; C W4; D W1) | Kept as the graph-assisted task (K21, K30); the text-only and online views come before any classifier or training use |
+| 19. Change 3 after the registration run (A; B E12; C; D W3) | K18, K34 |
+| 20. The bounds' wording and arithmetic (A W22; B E11; C W3; D) | K26, K29 |
+| Multiple-choice discussions (the owner's data of 5 December) | K2, D146 |
+| The value discussion (version 1's review, W9) | K3, K36 |

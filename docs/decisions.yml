@@ -4222,6 +4222,134 @@ decisions:
       applies only when an engine-assisted study is registered.
     recorded: "docs/kialo-protocol.md (K11, K12, K19, K26, K29; 2026-12-05)."
 
+- id: D144
+  title: A target's instance after convergence, found by the inference's structure
+  question: >-
+    converge.py renumbered a target taken from another pass by its
+    conclusion alone. The thesis 13292.1 has two instances with one
+    conclusion (#1, none; #2, practical_reasoning2, by the discussion), so a
+    reply's target at #2 became unresolved; a target at a secondary instance
+    moved to a primary instance of another scheme; and a premise target
+    could name an instance without that premise. On the real run of revision
+    2's review, 4 of 50 targets broke (the reviews of revision 2: A E4, C
+    E12, D E4). And an independent first pass writes a target at a secondary
+    instance as unresolved "not shown", which nothing settled: 17 of gold
+    v1's 49 targets are at a secondary instance (the verification of C). How
+    does a converged record's target find its instance?
+  category: annotation
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace verify/r2-reviews-2026-12-05/SYNTHESIS.md §7 (D144)", "docs/annotation-records.md §6, §11", "docs/kialo-protocol.md (K25, K27)"]
+  decided:
+    date: "2026-12-05"
+    by: owner ("Go ahead and build revision 3.", 2026-12-05, on the developer's synthesis of the four reviews of revision 2, under the owner's standing instruction to make the decisions by logical inference, the calibration, the reviews and the workspace's literature)
+    decision: >-
+      By the inference's structure, against the converged records, parents
+      before children. A target at a primary instance is the converged
+      record's primary. A target at a secondary instance named by its id is
+      the converged record's one instance with that instance's structure:
+      its scheme, conclusion, premises (each role and formula) and whether
+      the discussion made it (annotation-records.md §11,
+      target_instance_v2). Failing that, and for a target written "not
+      shown" or "not yet annotated", it is the one non-primary instance that
+      holds the target's part with the target's formula. If none or several
+      match, the reviewer decides; if it cannot, the target stays unresolved
+      with its reason (K27, D102). The instance taken must hold the part and
+      formula the target names. Further Kialo placements and challenges are
+      resolved the same way; the statuses are derived from the final records,
+      and both validators run on them. Renumbering by the conclusion alone is
+      withdrawn. An inference is told apart by its scheme and premises, not
+      by its conclusion: one statement can be the conclusion of several
+      arguments with different premises (Walton and Gordon 2015, p. 520);
+      the AIF makes each inference a node of its own, apart from the
+      statements it links (the AIF specification, University of Dundee 2011,
+      p. 3); and an undercutter attacks that argument, not a statement
+      (Walton and Gordon 2015, p. 524).
+    recorded: "docs/kialo-routes/converge.py; docs/annotation-records.md §11; docs/kialo-protocol.md K25 (version 3)"
+
+- id: D145
+  title: A record's status has independent parts, and no value made by models is called gold or verified
+  question: >-
+    converge.py's statuses formed one ladder and wrote some wrongly: a field
+    "adjudicated" with no value, an unexamined field promoted by a review of
+    another, a field the reviewer settled still "not voted"; and the
+    converged file that the validator and the replay read held the
+    drafter's values for unresolved fields with no status beside them (the
+    reviews of revision 2: C E5, D E1, D E6, D E11). Gold v1 is called gold
+    though models made it and the owner verified one item, while
+    annotation-records.md §9 reserves the word for items the owner verified
+    (A W21). And the vote's posterior is not an accuracy: K25's rule
+    accepted 4 to 7 wrong fields per drafter on the archived ballots, every
+    one at a posterior of at least 0.9954 (C, rechecked). What does a status
+    say, and what may be called what?
+  category: annotation
+  blocks: [annotation, verification]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace verify/r2-reviews-2026-12-05/SYNTHESIS.md §7 (D145)", "docs/kialo-protocol.md (K26, K41)", "docs/annotation-records.md §9", "docs/decisions.yml D045, D086, D137, D143"]
+  decided:
+    date: "2026-12-05"
+    by: owner ("Go ahead and build revision 3.", 2026-12-05, on the developer's synthesis of the four reviews of revision 2, under the owner's standing instruction to make the decisions by logical inference, the calibration, the reviews and the workspace's literature)
+    decision: >-
+      Each field's status has independent parts: its origin (consensus,
+      adjudicated by a model, unresolved, or not voted); the formal checks
+      (validate.py and Go: passed, or their findings); the replay (played,
+      as intended, not Other); a check against a source (none in the pilot,
+      unless a reference covers the field); and verification by a person
+      (none in the pilot, D143). The converged records carry them; a release
+      takes only the records whose every voted field is consensus or
+      adjudicated and that pass the checks, each with its statuses. A value
+      made by models is called a consensus of models, or adjudicated by a
+      model, never gold or verified (D045). Gold v1 is named project
+      reference v1: made by models, adopted by the owner under D086 as
+      amended, every item read whole by a model other than its drafter, and
+      one item (13292.218) verified by the owner. A posterior is the vote's
+      confidence, not a verification: the vote assumes that the voters' errors
+      are uncorrelated, a strong assumption when all of them read the same
+      input (Simpson and Gurevych 2019, p. 1096), and the calibration shows it
+      failing. The most probable value is still usually right (ibid.), so
+      the consensus is kept, with its status. Unresolved values and D115's
+      accepted readings stay in the record rather than one value being
+      forced, as the perspectivist practice keeps the coexistence of
+      readings (Romberg et al. 2025, p. 1).
+    recorded: "docs/kialo-routes/converge.py (status.json, release.json); docs/kialo-protocol.md K41 (version 3); docs/annotation-records.md §9"
+
+- id: D146
+  title: A multiple-choice Kialo discussion is taken in as one discussion per answer
+  question: >-
+    Two of the owner's discussions of 5 December put a question whose
+    answers are its theses: ten explanations of UFOs (63205) and three
+    answers to why there is something rather than nothing (63748). Intake
+    refuses them, since the protocol takes one thesis per discussion (K2).
+    How are they annotated?
+  category: annotation
+  blocks: [annotation]
+  decider: owner
+  priority: 3
+  status: decided
+  docs: ["wag-workspace verify/kialo-intake-2026-12-05/INTAKE.md", "wag-workspace verify/r2-reviews-2026-12-05/SYNTHESIS.md §7 (D146)", "docs/kialo-protocol.md (K2)"]
+  decided:
+    date: "2026-12-05"
+    by: owner ("Go ahead and build revision 3.", 2026-12-05, on the developer's synthesis, which made this decision under the owner's standing instruction)
+    decision: >-
+      As one discussion per answer. Each answer is the thesis of a discussion
+      of its own, a thesis of fact (D140 (d)); its claims are the answer's
+      subtree; its case record keeps the question and the rival answers; a
+      claim placed under more than one answer is kept in each, with its other
+      placements recorded as R7 records further parents. The answers are
+      rival explanations of one question, the setting of abductive argument,
+      which is inference to the best explanation (Walton 2007, Dialog Theory
+      for Critical Argumentation, p. 254), judged in part by how thoroughly
+      the alternative explanations were sought (ibid., p. 275), and competing
+      stories are compared to find the better explanation (Walton 2012,
+      Informal Logic 32(2), p. 196). So each discussion keeps its
+      rivals in its case record. Intake splits them when a wave needs them;
+      neither is in waves 0 to 2.
+    recorded: "docs/kialo-protocol.md K2 (version 3); the workspace's kialo/intake.py when a wave needs them"
+
 - id: D052
   title: CI on the public repository
   question: Should every push to the public repository be checked automatically?
