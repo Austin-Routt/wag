@@ -4104,7 +4104,7 @@ decisions:
       reviewed independently and registered before wave 1 (67251, 31115,
       14258). At intake, participants are given aliases, the key held
       privately in the workspace (D079).
-    recorded: "The designation, in the workspace's verify/kialo-intake-2026-12-04; the protocol, docs/kialo-protocol.md (version 1, 2026-12-05), under independent review before it is registered."
+    recorded: "The designation, in the workspace's verify/kialo-intake-2026-12-04; the protocol, docs/kialo-protocol.md: version 1 (2026-12-05), reviewed independently; version 2 (2026-12-05), answering that review and the external findings, under the external reviewer's review until the reviews converge, then registered."
 
 - id: D142
   title: A claim that needs an atom the lexicon lacks (the new-atom rule)
