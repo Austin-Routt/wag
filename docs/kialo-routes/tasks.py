@@ -22,8 +22,15 @@ atom), each alignment recorded"; revision 3, A8). `atoms-align` collects every a
 record's proposed_atoms), with the English each pass gave it and the claims whose records propose it, against the
 frozen lexicon of DATASET_DIR. The passes are shown as letters. ANNOTATOR_PROMPTS.json must be the prompts the passes
 answered (run.json's annotator_system_prompt_sha256), and DATASET_DIR the run's (its pinned case.json, items.json and
-lexicon.json). `align.py` writes the alignment from the reply (wag-atom-alignment/1), and records the sha256 of each
-pass's file it was made from.
+lexicon.json). `align.py` writes the alignment from the reply (wag-atom-alignment/1), and records the proposals it
+aligned and the sha256 of each pass's file it was made from.
+- **The run must be complete** (R3.1; the reviews of revision 3: A E7, B routes E4; verifier V2's
+  align_stale_on_continue.py): each pass of run.json has its file, holding a record of every claim of the run that a
+  continued run would ask again, which is any it lacks unless the run is made with answer once and the pass's model
+  replied to it (calls.jsonl, as wag-llm reads it). A task made earlier would miss the atoms a continued run adds: the
+  review's annotate command first asks again each claim that got no reply.
+- **No proposal, no task** (A E7.3): when no pass proposes an atom, there is nothing to align. It says so, writes no
+  task and exits 0, and converge.py runs without --align.
 
 **The files.**
 - **ANNOTATOR_PROMPTS.json** is what `wag-llm prompts --dataset DATASET_DIR` writes. Its system prompt (the
@@ -31,11 +38,19 @@ pass's file it was made from.
   written by the same rules for atoms that the annotators follow. It must be made from DATASET_DIR, or it is
   refused (revision 3; B E2): its claims are items.json's, in order, and the case record and lexicon its system
   carries are DATASET_DIR's. So the lexicon tasks see only the seed lexicon, in the system as in the prompt.
+- **The seed** (K12): until it is frozen, DATASET_DIR's lexicon.json holds the case record's atoms only: its actors,
+  its actions and their actors and aliases, the thesis's action, and for a thesis of value or fact the atoms of its
+  formula, which Go needs in the lexicon (R3.1; the reviews of revision 3, A E6: no seed folder of a value or fact
+  thesis passed both).
+- **The lexicon tasks' resources** (R3.1; the reviews of revision 3: A W1, B routes E6): the seed folder's walton.yml,
+  lexicon.json and case.json only, beside the game's files `wag-llm prompts` adds to every dataset. Another resource,
+  in the folder's dataset.json or in ANNOTATOR_PROMPTS.json's system, is refused: a reference lexicon there showed the
+  task all 111 of project reference v1's glosses.
 - **LEXICON** is the lexicon the check and the adjudication read: the lexicon pass's replies file (import_replies.py's
-  or `wag-llm ask`'s), whose reply must have answered this folder's lexicon task (its prompt's sha256); or a lexicon
-  file (atom to English).
-- **CHECK.json** is the check's replies file. Its reply must have answered the check of this lexicon, and said
-  "revise".
+  or `wag-llm ask`'s), whose reply must have answered this folder's lexicon task (its prompt's sha256, and its system
+  prompt's: R3.1, the reviews of revision 3, B routes E1); or a lexicon file (atom to English).
+- **CHECK.json** is the check's replies file. Its reply must have answered the check of this lexicon (its prompt's and
+  its system prompt's sha256), and said "revise".
 - **TASK.json** has the format wag-task-prompts/1: one item, the discussion. It runs by any route:
   - `wag-llm ask` (the API);
   - `kits.py` (a package or Markdown parts), read back with import_replies.py.
@@ -148,17 +163,37 @@ Put the proposed atoms that mean one thing in this discussion in one decision, a
 - an atom of the lexicon, when they mean what it means;
 - else a new atom: one of the names proposed, or a better one, with its English.
 A proposed atom whose meaning no other shares is a decision of its own: align it to itself when its name is good.
-Atoms that mean different things stay apart, however alike their names.
+Atoms that mean different things stay apart, however alike their names. Where the English the passes gave the atoms
+aligned to one atom differs, the decision says in "same_meaning" why they mean one thing in this discussion.
 
 Answer with exactly one JSON object, and nothing else:
 {{"id": "<the dataset id given>",
- "decisions": [{{"atoms": ["<proposed atom>", ...], "to": "<the atom they are aligned to>", "why": "..."}}, ...],
+ "decisions": [{{"atoms": ["<proposed atom>", ...], "to": "<the atom they are aligned to>", "why": "...",
+                "same_meaning": "<why they mean one thing, where their English differs>"}}, ...],
  "new_atoms": {{"<an atom not in the lexicon>": "<its English>", ...}}}}
 Every proposed atom is in exactly one decision. Every "to" that is not an atom of the lexicon is in "new_atoms", with
 its English, and every atom of "new_atoms" is a "to".
 
 """,
 }
+
+
+def task_system(task, reference):
+    """The system prompt of a task of kind TASK whose reference is REFERENCE, the annotators' system prompt: the task's
+    own words, then the reference, as main writes it. A replies file of the task answered this system prompt: its
+    system_sha256 is compared at every join of the chain (R3.1; the reviews of revision 3: B routes E1, A E5; verifier
+    V2's freezer case c), since the lexicon task's own prompt carries no guideline text, and so stays the same when the
+    instrument changes."""
+    return HEAD[task].format(rules=RULES) + reference
+
+
+# The resources the lexicon's tasks take (R3.1; the reviews of revision 3: A W1, B routes E6): the seed folder's own
+# walton.yml, lexicon.json and case.json, and the game's files `wag-llm prompts` adds to every dataset
+# (wag/internal/annotate/dataset.go, FromDir). Another, such as a reference lexicon, would show the tasks a lexicon made
+# before them: all 111 of project reference v1's glosses.
+SEED_RESOURCES = ('walton.yml', 'lexicon.json', 'case.json')
+GAME_RESOURCES = ('schemes.json', 'critical_questions.json', 'edges.json', 'questions.json', 'families.json')
+FORMULA = re.compile(r'([a-z_][A-Za-z0-9_\-]*)\((.*)\)\Z', re.S)
 
 
 def sha_file(path):
@@ -178,8 +213,42 @@ def dump(obj, **kw):
     return json.dumps(obj, ensure_ascii=False, indent=1, **kw)
 
 
+def split_args(s):
+    """The arguments of a predicate, split at its commas outside parentheses (validate.py's split_args)."""
+    out, depth, cur = [], 0, ''
+    for ch in s:
+        if ch == ',' and depth == 0:
+            out.append(cur)
+            cur = ''
+            continue
+        depth += ch == '('
+        depth -= ch == ')'
+        cur += ch
+    if cur:
+        out.append(cur)
+    return [a.strip() for a in out]
+
+
+def formula_atoms(f):
+    """The atoms a formula names, read as validate.py's atoms and Go's atomsOf read them: each argument of a predicate
+    that is not itself a formula, a nested formula's included; a formula of no argument is itself one. A predicate is
+    no atom, and spaces are no part of a formula (Go compacts it)."""
+    g = ''.join(f.split())
+    g = g[1:] if g.startswith('¬') else g
+    m = FORMULA.match(g)
+    if not m:
+        return [g] if g else []
+    out = []
+    for a in split_args(m.group(2)):
+        out += formula_atoms(a) if '(' in a or a.startswith('¬') else [a]
+    return out
+
+
 def case_atoms(case):
-    """The case record's atoms: its actors' ids, its actions' ids, actors and aliases, and its thesis's action."""
+    """The case record's atoms: its actors' ids, its actions' ids, actors and aliases, its thesis's action, and for a
+    thesis of value or fact the atoms of its formula, which Go needs in the lexicon (dataset.go, checkCase; D140 (d)).
+    Without these, no seed folder of a value or fact thesis passed both Go and the seed rule (R3.1; the reviews of
+    revision 3, A E6; verifier V2's value_seed.py)."""
     out = set()
     for x in case.get('actors') or []:
         out.add(x.get('id') if isinstance(x, dict) else x)
@@ -190,16 +259,43 @@ def case_atoms(case):
             out.add(a.get('actor'))
         else:
             out.add(a)
-    if isinstance(case.get('thesis'), dict):
-        out.add(case['thesis'].get('action'))
+    th = case.get('thesis')
+    if isinstance(th, dict):
+        out.add(th.get('action'))
+        if th.get('kind') in ('value', 'fact') and isinstance(th.get('formula'), str):
+            out.update(formula_atoms(th['formula']))
     return {a for a in out if isinstance(a, str) and a}
+
+
+RESOURCE = re.compile(r'\n## ([^\n]+)\n\n```\n(.*?)\n```\n', re.S)
 
 
 def resources(system):
     """The resources an annotator's system prompt carries, by name. `wag-llm prompts` writes each after "# Resources",
     as a "## NAME" heading and its text in a fence (wag/internal/annotate/prompt.go, annotatorSystem)."""
     tail = system.split('\n\n# Resources\n', 1)[1] if '\n\n# Resources\n' in system else ''
-    return {m.group(1): m.group(2) for m in re.finditer(r'\n## ([^\n]+)\n\n```\n(.*?)\n```\n', tail, re.S)}
+    return {m.group(1): m.group(2) for m in RESOURCE.finditer(tail)}
+
+
+def seed_resources(AP, apf, ddir):
+    """Refuse the prompts of a lexicon task, or its seed folder, when they carry another resource than the seed folder's
+    walton.yml, lexicon.json and case.json and the game's files, or one of them twice (R3.1; the reviews of revision 3:
+    A W1, a reference lexicon listed in the folder's dataset.json; B routes E6, one added to the prompts' system)."""
+    tail = AP['system'].split('\n\n# Resources\n', 1)[1] if '\n\n# Resources\n' in AP['system'] else ''
+    names = [m.group(1) for m in RESOURCE.finditer(tail)]
+    bad = [n for n in names if n not in SEED_RESOURCES + GAME_RESOURCES]
+    bad += sorted({n for n in names if names.count(n) > 1 and n not in bad})
+    manifest = os.path.join(ddir, 'dataset.json')
+    if os.path.exists(manifest):
+        doc = read_json(manifest)
+        listed = doc.get('resources') if isinstance(doc, dict) else None
+        bad += ['%s (%s/dataset.json)' % (r, ddir) for r in listed or []
+                if not isinstance(r, str) or os.path.basename(r) not in SEED_RESOURCES and r not in bad]
+    if bad:
+        raise SystemExit('%s carries resources the lexicon\'s tasks do not take: %s. They take the seed folder\'s walton.yml, '
+                         'lexicon.json and case.json, beside the game\'s files `wag-llm prompts` adds, so that they see no '
+                         'lexicon made before them, such as a reference\'s (K12). Remove the others from the seed folder, and '
+                         'make the prompts again' % (apf, ', '.join(bad)))
 
 
 def dataset_folder(ddir):
@@ -238,10 +334,11 @@ def made_from(AP, apf, ddir, case, items, lex):
 
 def seed_only(case, lex, ddir, required):
     """The lexicon is built from the case record's atoms only (K12; revision 3, A5; the review of revision 2, C E2 and
-    D E7): until it is frozen, DATASET_DIR's lexicon.json holds the case record's actors, actions and aliases, and no
-    other atom. On docs/kialo-batch2, the calibration kit, it holds the gold's 111 atoms: a lexicon pass made from it sees
-    the answer it is measured against. The lexicon pass needs the seed (REQUIRED); the check and the adjudication take a
-    folder without a lexicon."""
+    D E7): until it is frozen, DATASET_DIR's lexicon.json holds the case record's atoms (case_atoms: its actors, actions
+    and aliases, its thesis's action, a value or fact thesis's formula's atoms), and no other atom. On docs/kialo-batch2,
+    the calibration kit, it holds the gold's 111 atoms: a lexicon pass made from it sees the answer it is measured
+    against. The lexicon pass needs the seed (REQUIRED); the check and the adjudication take a folder without a
+    lexicon."""
     if lex is None:
         if required:
             raise SystemExit('%s has no lexicon.json: the lexicon pass starts from the seed, the case record\'s atoms with '
@@ -251,7 +348,7 @@ def seed_only(case, lex, ddir, required):
         raise SystemExit('%s/lexicon.json is not a map of atom to English' % ddir)
     extra = sorted(set(lex) - case_atoms(case))
     if extra:
-        raise SystemExit('%s/lexicon.json holds %d atoms beyond the case record\'s actors, actions and aliases (%s): the '
+        raise SystemExit('%s/lexicon.json holds %d atoms beyond the case record\'s actors, actions, aliases and thesis (%s): the '
                          'lexicon is built from the case record\'s atoms only (K12), and its tasks must not see a lexicon '
                          'made before them, such as a gold\'s. Give the seed folder, and prompts made from it'
                          % (ddir, len(extra), ', '.join(extra[:5]) + (', ...' if len(extra) > 5 else '')))
@@ -279,9 +376,21 @@ def check_prompt(did, case, lex, items, check=None):
     return p + 'The claims the annotators will see, in the discussion\'s order:\n' + claims_block(items)
 
 
-def lexicon_read(path, did, case, lex, items):
+def same_system(doc, task, AP, path, what):
+    """Refuse a replies file whose system_sha256 is not that of the task of kind TASK made from the prompts AP: its reply
+    answered another instrument, whose guidelines or resources differ, though the task's own prompt may be the same
+    (R3.1; the reviews of revision 3: B routes E1, A E5; verifier V2's freezer case c)."""
+    want = sha(task_system(task, AP['system']))
+    if doc.get('system_sha256') != want:
+        raise SystemExit('%s in %s answered another system prompt (sha256 %s...) than this folder\'s %s task (%s...): it was '
+                         'made under another instrument. Make it again with these prompts'
+                         % (what, path, str(doc.get('system_sha256'))[:12], task, want[:12]))
+
+
+def lexicon_read(path, did, case, lex, items, AP):
     """The lexicon the check and the adjudication read, and what it was: the lexicon pass's replies file, whose reply
-    must have answered this folder's lexicon task (the digest of its prompt, made again), or a lexicon file."""
+    must have answered this folder's lexicon task (the digests of its prompt, made again, and of its system prompt), or a
+    lexicon file. A replies file's annotator is recorded: the freeze compares the providers (lexicon.py)."""
     doc = read_json(path)
     if isinstance(doc, dict) and doc.get('format') == imp.FORMAT:
         if doc.get('dataset') != did:
@@ -290,21 +399,23 @@ def lexicon_read(path, did, case, lex, items):
         if r.get('prompt_sha256') != sha(lexicon_prompt(did, case, lex, items)):
             raise SystemExit('the reply in %s did not answer this folder\'s lexicon task (its prompt\'s sha256 is not the '
                              'task\'s): it is the lexicon of another task, folder or discussion' % path)
+        same_system(doc, 'lexicon', AP, path, 'the lexicon reply')
         try:
             atoms = imp.reply_object(r['text']).get('atoms')
         except ValueError as e:
             raise SystemExit('the lexicon reply in %s cannot be read: %s' % (path, e))
         if not isinstance(atoms, dict) or not atoms:
             raise SystemExit('the lexicon reply in %s has no "atoms" map' % path)
-        return atoms, {'replies': os.path.abspath(path), 'pass': doc.get('pass'), 'reply_sha256': r['sha256'], 'prompt_sha256': r['prompt_sha256']}
+        return atoms, {'replies': os.path.abspath(path), 'pass': doc.get('pass'), 'reply_sha256': r['sha256'], 'prompt_sha256': r['prompt_sha256'],
+                       'system_sha256': doc.get('system_sha256'), 'annotator': doc.get('annotator')}
     if isinstance(doc, dict) and doc and all(isinstance(v, str) for v in doc.values()):
         return doc, {'file': os.path.abspath(path), 'sha256': sha_file(path)}
     raise SystemExit('%s is neither the lexicon pass\'s replies file nor a lexicon (atom to English)' % path)
 
 
-def check_read(path, did, case, atoms, items):
-    """The check the adjudication decides: its reply must have answered the check of this lexicon (the digest of its
-    prompt, made again), and said "revise"."""
+def check_read(path, did, case, atoms, items, AP):
+    """The check the adjudication decides: its reply must have answered the check of this lexicon (the digests of its
+    prompt, made again, and of its system prompt), and said "revise"."""
     C = read_json(path)
     if not isinstance(C, dict) or C.get('dataset') != did:
         raise SystemExit('%s is not the check\'s replies file for %s' % (path, did))
@@ -312,6 +423,7 @@ def check_read(path, did, case, atoms, items):
     if r.get('prompt_sha256') != sha(check_prompt(did, case, atoms, items)):
         raise SystemExit('the check in %s did not check this lexicon: its reply answered another prompt than the check of '
                          'the lexicon given with --lexicon' % path)
+    same_system(C, 'lexicon-check', AP, path, 'the check')
     try:
         check = imp.reply_object(r['text'])
     except ValueError as e:
@@ -319,12 +431,59 @@ def check_read(path, did, case, atoms, items):
     if check.get('verdict') != 'revise':
         raise SystemExit('the check in %s said %r, not "revise": only a revision is adjudicated. After an "accept", '
                          'lexicon.py freezes the lexicon pass\'s reply' % (path, check.get('verdict')))
-    return check, {'replies': os.path.abspath(path), 'reply_sha256': r['sha256'], 'prompt_sha256': r['prompt_sha256'], 'verdict': 'revise'}
+    return check, {'replies': os.path.abspath(path), 'reply_sha256': r['sha256'], 'prompt_sha256': r['prompt_sha256'], 'verdict': 'revise',
+                   'system_sha256': C.get('system_sha256'), 'annotator': C.get('annotator')}
 
 
 def file_name(name):
     """A pass's file in a run's annotations/, as `wag-llm annotate` and converge.py name it."""
     return re.sub(r'[^A-Za-z0-9._-]+', '_', name).strip('_')
+
+
+def replied(run, names):
+    """The claims each pass of NAMES has had its model reply to, from RUN's calls.jsonl, read as wag-llm reads it
+    (durable.go, readReplied): an annotator's call line with a response. A run made with answer once does not ask these
+    again (run.go, annotateAll)."""
+    out = {n: set() for n in names}
+    p = os.path.join(run, 'calls.jsonl')
+    if not os.path.exists(p):
+        return out
+    with open(p, encoding='utf-8') as f:
+        for line in f:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(row, dict) or not isinstance(row.get('call'), dict):
+                continue
+            if row.get('role') == 'annotator' and row.get('name') in out and row['call'].get('response') is not None:
+                out[row['name']].add(row.get('item'))
+    return out
+
+
+def incomplete(run, st, names, claims):
+    """Why the passes NAMES of RUN are not complete ([] when they are): a pass with no file yet (wag-llm writes one once
+    it holds a record), or with no record of a claim of the run that a continued run asks again, which is any it lacks,
+    unless the run is made with answer once and the pass's model replied to it (R3.1; the reviews of revision 3: A E7,
+    B routes E4; verifier V2's align_stale_on_continue.py: the review's annotate command first asks again each claim that
+    got no reply, so a task made before saw neither its atoms nor a pass whose file came later)."""
+    why, lacking = [], {}
+    for n in names:
+        p = os.path.join(run, 'annotations', file_name(n) + '.json')
+        if not os.path.exists(p):
+            why.append('%s has no file yet (annotations/%s.json)' % (n, file_name(n)))
+            continue
+        have = {rec.get('kialo_claim_id') for rec in read_json(p).get('items') or [] if isinstance(rec, dict)}
+        if any(c not in have for c in claims):
+            lacking[n] = [c for c in claims if c not in have]
+    if lacking and st.get('answer_once'):
+        asked = replied(run, list(lacking))
+        lacking = {n: [c for c in cs if c not in asked[n]] for n, cs in lacking.items()}
+    for n, cs in lacking.items():
+        if cs:
+            why.append('%s has no record of %d claim%s of the run that a continued run asks again (%s)'
+                       % (n, len(cs), '' if len(cs) == 1 else 's', ', '.join(cs[:8]) + (', ...' if len(cs) > 8 else '')))
+    return why
 
 
 def proposals(run, names):
@@ -359,9 +518,18 @@ def atoms_align(run, ddir, apf, AP, out):
     if drift:
         raise SystemExit('%s is not the folder of the run %s: its %s are not the ones the run pinned' % (ddir, run, ' and '.join(drift)))
     names = [a.get('name') for a in st.get('annotators') or [] if isinstance(a, dict) and a.get('name')]
+    # The run complete: its passes as a continued run would leave them (R3.1, W3).
+    why = incomplete(run, st, names, st.get('items') or [it['kialo_claim_id'] for it in items])
+    if why:
+        raise SystemExit('the passes of %s are not complete: %s. The alignment covers every atom the run proposes: continue '
+                         'the run (`wag-llm annotate` on its folder, the relay passes\' replies imported) until every pass is '
+                         'complete, then make the task' % (run, '; '.join(why)))
     proposed, files = proposals(run, names)
     if not proposed:
-        raise SystemExit('no pass of %s proposes an atom: there is nothing to align' % run)
+        # An empty alignment is a success (A E7.3): nothing to align, and converge.py runs without --align.
+        print('no pass of %s proposes an atom: there is nothing to align, so no task is written (%s), and converge.py runs '
+              'without --align' % (run, out))
+        return 0
     letter = {n: chr(ord('A') + i) for i, n in enumerate(n for n in names if n in files)}
     did = AP['dataset']
     inputs['prompts'] = {'sha256': sha_file(apf), 'dataset': did}
@@ -373,7 +541,7 @@ def atoms_align(run, ddir, apf, AP, out):
               'each pass (a letter) gave it, and the claim whose record proposes it:\n```json\n%s\n```\n\nThe claims that '
               'propose them, in the discussion\'s order:\n%s' % (did, dump(lex, sort_keys=True), dump(shown),
                                                               claims_block([it for it in items if it['kialo_claim_id'] in claims])))
-    system = HEAD['atoms-align'].format(rules=RULES) + AP['system']
+    system = task_system('atoms-align', AP['system'])
     P = {'format': FORMAT, 'task': 'atoms-align', 'dataset': did, 'system': system, 'system_sha256': sha(system),
          'reply_key': 'decisions', 'reply': 'Answer with exactly one JSON object, with "id", "decisions" and "new_atoms", as the system prompt says, and nothing else.',
          'reference_sha256': AP['system_sha256'], 'inputs': inputs,
@@ -403,6 +571,7 @@ def main(argv):
     case, items, lex, inputs = dataset_folder(ddir)
     made_from(AP, apf, ddir, case, items, lex)
     seed_only(case, lex, ddir, required=task == 'lexicon')
+    seed_resources(AP, apf, ddir)
     did = AP['dataset']
     inputs['prompts'] = {'sha256': sha_file(apf), 'dataset': did}
     if task == 'lexicon':
@@ -410,15 +579,15 @@ def main(argv):
     else:
         if not opt('--lexicon'):
             raise SystemExit('--lexicon LEXICON is needed: the lexicon pass\'s replies file (or a lexicon)')
-        atoms, inputs['lexicon'] = lexicon_read(opt('--lexicon'), did, case, lex, items)
+        atoms, inputs['lexicon'] = lexicon_read(opt('--lexicon'), did, case, lex, items, AP)
         if task == 'lexicon-check':
             prompt, key = check_prompt(did, case, atoms, items), 'verdict'
         else:
             if not opt('--check'):
                 raise SystemExit('--check CHECK.json (the check\'s replies) is needed')
-            check, inputs['check'] = check_read(opt('--check'), did, case, atoms, items)
+            check, inputs['check'] = check_read(opt('--check'), did, case, atoms, items, AP)
             prompt, key = check_prompt(did, case, atoms, items, check), 'atoms'
-    system = HEAD[task].format(rules=RULES) + AP['system']
+    system = task_system(task, AP['system'])
     P = {'format': FORMAT, 'task': task, 'dataset': did, 'system': system, 'system_sha256': sha(system),
          'reply_key': key, 'reply': 'Answer with exactly one JSON object, with "id" and "%s", as the system prompt says, and nothing else.' % key,
          'reference_sha256': AP['system_sha256'], 'inputs': inputs, 'items': [{'id': did, 'prompt': prompt}]}

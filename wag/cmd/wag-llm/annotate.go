@@ -181,8 +181,13 @@ func annotateCmd(ctx context.Context, args []string) error {
 	}
 	if rp := run.Settings.Reviewer; rp != nil && *noReview {
 		if run.Settings.OwnReading {
+			// The reading is the reviewer's own (R3.1; the reviews of revision
+			// 3: A E4; verifier V2): its replies are imported under its name,
+			// which --own checks, and its relay.py profile takes --reviewer.
 			fmt.Printf("Not reviewing in this invocation (--no-review): %s first writes its own reading of each claim it reviews. Give it the first-pass prompts "+
-				"(`wag-llm prompts`), import its replies, then export the review prompts with `wag-llm prompts --review %s --own OWN_REPLIES.json`.\n", rp.Name, run.Dir)
+				"(`wag-llm prompts`), import its replies under its name (import_replies.py --name %s), then export the review prompts with "+
+				"`wag-llm prompts --review %s --own OWN_REPLIES.json`; a relay.py profile for it takes --reviewer %s, so that it serves only its replies.\n",
+				rp.Name, rp.Name, run.Dir, rp.Name)
 		} else {
 			fmt.Printf("Not reviewing in this invocation (--no-review): export the review prompts with `wag-llm prompts --review %s --no-own`.\n", run.Dir)
 		}

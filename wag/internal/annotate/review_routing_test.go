@@ -137,8 +137,9 @@ func TestReviewRoutesProbeCase(t *testing.T) {
 // Each rule on its own, on 13292.7 (and the thesis's secondary instance,
 // 13292.1#2, which is by the discussion): a premise's status, its citation,
 // a finding that every pass shares, a secondary instance's premises, a
-// narrative form two passes give otherwise (converge.py votes on it; a pass
-// that gives none casts no value); and free text, which never sends a claim.
+// narrative form two passes give otherwise (converge.py votes on it), a
+// narrative form one pass leaves out (R3.1: it differs from one given, none
+// included); and free text, which never sends a claim.
 func TestReviewRoutingRules(t *testing.T) {
 	ds, err := Builtin()
 	if err != nil {
@@ -209,7 +210,7 @@ func TestReviewRoutingRules(t *testing.T) {
 					x["narrative_form"] = "anecdote"
 				}
 			}},
-		{name: "a narrative form one pass leaves out", clean: true, routed: nil,
+		{name: "a narrative form one pass leaves out", clean: true, routed: []string{"13292.7"},
 			a: func(id string, x Annotation) {
 				if id == "13292.7" {
 					x["narrative_form"] = "none"
@@ -261,5 +262,44 @@ func TestReviewRoutingRules(t *testing.T) {
 				t.Fatalf("sent to review: %v, want %v", got, tc.routed)
 			}
 		})
+	}
+}
+
+// A pass that gives no narrative form differs from one that gives a form,
+// none included, so the claim is sent to review (R3.1; the reviews of
+// revision 3, B's native control 3: three clean records, one pass's
+// narrative form left out and the other's "none", "generated no default
+// review requests"; guidelines §6 item 5: every item gives one; verifier V2).
+// Records that give none in every pass (format 1's, and those made before
+// change 3) send nothing, and a run of format 1 compares the forms given
+// only, as before.
+func TestANarrativeFormOnePassLeavesOutIsRouted(t *testing.T) {
+	ds, err := Builtin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := ds[0]
+	items := d.IDs()[:3]
+	fromA := func(id string) Annotation { return oracle(t, d, id) }
+	fromB := func(id string) Annotation {
+		a := oracle(t, d, id)
+		a["narrative_form"] = "none"
+		return a
+	}
+	r, _ := routedRun(t, d, items, fromA, fromB)
+	if got := exported(r); !slices.Equal(got, items) {
+		t.Fatalf("sent to review: %v, want %v: one pass gives no narrative form, the other none", got, items)
+	}
+	if r2, _ := routedRun(t, d, items, fromA, fromA); len(exported(r2)) != 0 {
+		t.Fatalf("records that give no narrative form in any pass were sent to review: %v", exported(r2))
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.Settings.Format = "" // format 1
+	for _, id := range items {
+		names, anns := r.annotationsOf(id)
+		if why := r.routed(names, anns); slices.Contains(why, "narrative_form") {
+			t.Fatalf("%s: a run of format 1 sent it for its narrative form: %v", id, why)
+		}
 	}
 }

@@ -14,24 +14,37 @@ recorded, and targets are compared after alignment, raw and aligned agreement bo
 
 **The reply is refused** when:
 - it did not answer TASK.json: its prompt_sha256 is not the digest of the task's prompt, or its replies file is of
-  another dataset or pass; or its text no longer has the sha256 stored with it;
+  another dataset or pass, or of another system prompt than the task's (R3.1; the reviews of revision 3, B routes E1);
+  or its text no longer has the sha256 stored with it; or it holds two different objects (import_replies.py);
 - the run's passes changed since the task was made (the sha256 of their files, which the task recorded);
 - a proposed atom is in no decision, or in two; a decision names an atom no pass proposed;
 - a decision's "to" is not snake_case, or is neither an atom of the lexicon nor a new atom with its English, or is a
   proposed atom that is itself aligned to another (an alignment is one step);
 - a new atom is not snake_case, is in the lexicon, is the "to" of no decision, or its English is empty or aimed at a
-  model (lexicon.py's rules, K9).
+  model (lexicon.py's rules, K9);
+- **a merge of different English without its reason** (W5; R3.1; the reviews of revision 3: A E7, B routes E5): the
+  proposals aligned to one atom, by one decision or by several, gave different English (two wordings are two), and a
+  decision that aligns them gives no "same_meaning", why they mean one thing in this discussion. Decisions are keyed by spelling, so two passes
+  that proposed "bank", one for a financial institution and one for a river bank, could not be aligned apart, and the
+  merge that gives one sense the other's English everywhere was taken: equivocation (Damer 1980, quoted in Walton 1996,
+  Fallacies Arising from Ambiguity, printed p. 41). Such proposals cannot be aligned until their records are corrected;
+  claim-scoped decisions come later. converge.py's report lists every merge with its reason.
 
-**It writes** ALIGN.json, in the format the build spec of revision 3 gives (§1.5):
+**It writes** ALIGN.json, in the format the build spec of revision 3 gives (§1.5), with R3.1's members (its spec, §1.1):
 
     {"format": "wag-atom-alignment/1", "dataset": ..., "run": RUN_DIR (absolute),
      "map": {each proposed atom, as some pass wrote it: the atom it is aligned to},
      "new_atoms": {each aligned atom not in the lexicon: its English},
-     "decisions": [{"atoms": [...], "to": ..., "why": ...}, ...],
-     "from": {"replies": REPLIES.json (absolute), "reply_sha256": ..., "prompt_sha256": ...}}
+     "decisions": [{"atoms": [...], "to": ..., "why": ..., "same_meaning": ... (where given)}, ...],
+     "from": {"replies": REPLIES.json (absolute), "reply_sha256": ..., "prompt_sha256": ...},
+     "proposals": [{"pass": ..., "claim": ..., "atom": ..., "english": ...}, ...],
+     "inputs": {"<pass name>": sha256 of its file, ..., "task": sha256 of TASK.json}}
 
-`converge.py --align ALIGN.json` rewrites each pass's atoms by "map" before it reads any value, and reports agreement
-raw and aligned. The new atoms enter the lexicon of a later wave only by a recorded change (K12).
+"proposals" is every proposal it aligned, the task's, sorted by pass, claim, atom and English (proposal_key).
+`converge.py --align ALIGN.json` recomputes them from the passes it reads and refuses any difference: an alignment made
+before a pass changed in place, or before a continued run added a record, aligns other proposals (A's
+alignment_resume.py, B's stale-map probe). It rewrites each pass's atoms by "map" before it reads any value, and reports
+agreement raw and aligned. The new atoms enter the lexicon of a later wave only by a recorded change (K12).
 """
 import hashlib, importlib.util, json, os, sys
 sys.dont_write_bytecode = True
@@ -50,6 +63,36 @@ lexicon = load('lexicon_for_align', os.path.join(HERE, 'lexicon.py'))
 tasks = lexicon.tasks
 FORMAT = 'wag-atom-alignment/1'
 sha = lambda s: hashlib.sha256(s.encode('utf-8')).hexdigest()
+
+
+def proposal_key(p):
+    """The order of ALIGN.json's proposals: by pass, claim, atom and English (an English that is not text, by its JSON)."""
+    return tuple(x if isinstance(x, str) else json.dumps(x, sort_keys=True) for x in (p['pass'], p['claim'], p['atom'], p['english']))
+
+
+def english(e):
+    """An English as merges compare it: as written, so that two wordings are two Englishes, as converge.py's report
+    compares them when it lists the merges (R3.1 §1.1)."""
+    return json.dumps(e, sort_keys=True, ensure_ascii=False)
+
+
+def merges(decisions, proposed, m):
+    """Why the decisions that give one atom to proposals of different English cannot be taken ([] when they can): the
+    proposals aligned to one atom, by one decision or by several, gave different English, and a decision that aligns them
+    gives no "same_meaning" (W5; R3.1; the reviews of revision 3: A E7, B routes E5)."""
+    errors = []
+    for t in sorted(set(m.values())):
+        said = sorted({u['english'] if isinstance(u['english'], str) else json.dumps(u['english'])
+                       for a, b in m.items() if b == t for u in proposed[a]}, key=english)
+        if len({english(e) for e in said}) < 2:
+            continue
+        for d in decisions:
+            why = d.get('same_meaning')
+            if d['to'] == t and not (isinstance(why, str) and why.strip()):
+                errors.append('the decision aligning %s to %s gives one atom to proposals of different English (%s) without '
+                              '"same_meaning": if they mean one thing in this discussion, it says why there; if not, they cannot '
+                              'be aligned until their records are corrected' % (', '.join(d['atoms']), t, '; '.join(said)))
+    return errors
 
 
 def alignment(decisions, new, proposed, lex):
@@ -84,6 +127,7 @@ def alignment(decisions, new, proposed, lex):
             errors.append('the new atom %s has no English' % a)
         elif lexicon.aimed_at_a_model(g):
             errors.append('the English of %s holds text aimed at a model (%s)' % (a, ', '.join(lexicon.aimed_at_a_model(g))))
+    errors += merges(decisions, proposed, m)
     return m, errors
 
 
@@ -101,6 +145,9 @@ def main(argv):
         raise SystemExit('the reply in %s did not answer %s: its prompt\'s sha256 is not the task\'s' % (path, tpath))
     if R.get('pass') != T['task']:
         raise SystemExit('%s holds the replies of the pass %r, not of the task %s' % (path, R.get('pass'), T['task']))
+    if R.get('system_sha256') != T.get('system_sha256'):
+        raise SystemExit('the reply in %s answered another system prompt (sha256 %s...) than %s\'s (%s...): it was made under '
+                         'another instrument' % (path, str(R.get('system_sha256'))[:12], tpath, str(T.get('system_sha256'))[:12]))
     # The passes are still those the task collected: the alignment covers exactly the atoms the run proposes.
     files = T['inputs']['run'].get('annotations') or {}
     now = {n: tasks.sha_file(os.path.join(A['run'], 'annotations', tasks.file_name(n) + '.json')) for n in files}
@@ -117,9 +164,14 @@ def main(argv):
     m, errors = alignment(decisions, new, A['proposed'], A['lexicon'])
     if errors:
         raise SystemExit('the alignment is refused:\n  ' + '\n  '.join(errors))
+    # What it aligned (§1.1 of R3.1's spec): every proposal, and the sha256 of each pass's file and of the task, so that
+    # converge.py --align refuses an alignment of other proposals (the reviews of revision 3: A E7, B routes E4).
+    proposals = sorted(({'pass': u['pass'], 'claim': u['claim'], 'atom': a, 'english': u['english']} for a, us in A['proposed'].items() for u in us),
+                       key=proposal_key)
     doc = {'format': FORMAT, 'dataset': did, 'run': A['run'],
            'map': {a: m[a] for a in A['proposed']}, 'new_atoms': {a: new[a].strip() for a in sorted(new)}, 'decisions': decisions,
-           'from': {'replies': os.path.abspath(path), 'reply_sha256': r['sha256'], 'prompt_sha256': r['prompt_sha256']}}
+           'from': {'replies': os.path.abspath(path), 'reply_sha256': r['sha256'], 'prompt_sha256': r['prompt_sha256']},
+           'proposals': proposals, 'inputs': dict(now, task=tasks.sha_file(tpath))}
     lexicon.publish([(out, json.dumps(doc, ensure_ascii=False, indent=1) + '\n')])
     print('%s: %d proposed atoms aligned to %d, %d of them new' % (out, len(m), len(set(m.values())), len(doc['new_atoms'])))
     return 0

@@ -1,7 +1,7 @@
 """The relay for the package and Markdown routes: `wag-llm annotate` calls it as a "command" provider.
 
     profile: {"name": NAME, "provider": "command", "model": MODEL,
-              "command": ["python3", "-I", "relay.py", "REPLIES.json", "MORE.json", ...]}
+              "command": ["python3", "-I", "relay.py", ["--reviewer", NAME,] "REPLIES.json", "MORE.json", ...]}
 
 It reads the request on standard input (docs/llm.md: the command provider), finds the claim's
 kialo_claim_id in the first user message, and prints the reply stored for that claim. As a run's reviewer, it
@@ -12,6 +12,11 @@ made in a chat or by an agent goes through the same parser, checks and run folde
 request's system prompt. So one profile serves a reviewer's own reading of a claim (the annotators' system prompt) and
 its review (the reviewer's), each read back from its own kit. Two files of one system prompt that answer a claim
 differently are refused as ambiguous, as import_replies.py refuses a claim answered twice differently.
+
+**A reviewer's relay** (R3.1; the reviews of revision 3: A E4; verifier V2's own_misattributed.py). With --reviewer
+NAME, the profile of the run's reviewer NAME, every replies file must hold NAME's replies (its annotator's name, as
+import_replies.py --name records it), or every request is refused: the drafter's replies named in the reviewer's profile
+were served as the reviewer's own reading, and the run took that reading as the reviewer's.
 
 A reply is served only for the prompts it answered, and only as it was imported:
 - the request's system prompt must have the sha256 its replies file records, and its first user message the sha256
@@ -57,14 +62,24 @@ def replies_file(path):
 
 
 def main(argv):
-    if not argv:
-        sys.stderr.write('usage: relay.py REPLIES.json [MORE.json ...]\n')
+    reviewer = None
+    if '--reviewer' in argv:
+        i = argv.index('--reviewer')
+        reviewer, argv = (argv[i + 1] if i + 1 < len(argv) else ''), argv[:i] + argv[i + 2:]
+    if not argv or reviewer == '':
+        sys.stderr.write('usage: relay.py [--reviewer NAME] REPLIES.json [MORE.json ...]\n')
         return 1
     docs = []
     for path in argv:
         doc, why = replies_file(path)
         if why:
             sys.stderr.write(why + '\n')
+            return 1
+        who = (doc.get('annotator') or {}).get('name') if isinstance(doc.get('annotator'), dict) else None
+        if reviewer is not None and who != reviewer:
+            sys.stderr.write('%s holds the replies of %r, not of the reviewer %s: a reviewer\'s relay (--reviewer) serves only the '
+                             'reviewer\'s own replies, its own reading and its review. Import the reviewer\'s replies with '
+                             'import_replies.py --name %s\n' % (path, who, reviewer, reviewer))
             return 1
         docs.append((path, doc))
     req = json.load(sys.stdin)
