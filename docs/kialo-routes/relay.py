@@ -3,7 +3,8 @@
     profile: {"name": NAME, "provider": "command", "model": MODEL, "command": ["python3", "-I", "relay.py", "replies.json"]}
 
 It reads the request on standard input (docs/llm.md: the command provider), finds the claim's
-kialo_claim_id in the first user message, and prints the reply stored for that claim. So a reply
+kialo_claim_id in the first user message, and prints the reply stored for that claim. As a run's reviewer, it
+serves reviews read back from `wag-llm prompts --review`'s kits the same way. So a reply
 made in a chat or by an agent goes through the same parser, checks and run folder as an API reply.
 
 A reply is served only for the prompts it answered: the request's system prompt must have the
@@ -18,14 +19,19 @@ sha = lambda s: hashlib.sha256(s.encode('utf-8')).hexdigest()
 
 
 def claim_id(text):
-    """The claim's id: from the item block after "Annotate this claim:", else the first one named."""
-    tail = text.split('Annotate this claim:', 1)[-1]
+    """The claim's id: from the item block after "Annotate this claim:" (an annotation) or "The claim:" (a review),
+    else the first one named."""
+    tail = text.split('Annotate this claim:', 1)[-1] if 'Annotate this claim:' in text else text.split('The claim:', 1)[-1]
     ids = re.findall(r'"kialo_claim_id":\s*"([^"]+)"', tail) or re.findall(r'"kialo_claim_id":\s*"([^"]+)"', text)
     return ids[0] if ids else None
 
 
 def main(argv):
-    doc = json.load(open(argv[0], encoding='utf-8'))
+    try:
+        doc = json.load(open(argv[0], encoding='utf-8'))
+    except OSError:
+        sys.stderr.write('no replies file %s yet: import the replies first\n' % argv[0])
+        return 1
     if doc.get('format') != 'wag-route-replies/2':
         sys.stderr.write('%s is not a replies file of import_replies.py (wag-route-replies/2)\n' % argv[0])
         return 1

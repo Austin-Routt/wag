@@ -346,5 +346,60 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual(f[k]['agreement'], 1.0, k)
 
 
+@unittest.skipUnless(GO, 'needs Go to run wag-llm')
+class ReviewByAChat(unittest.TestCase):
+    def test_a_review_made_from_the_exported_prompts_is_the_runs_review(self):
+        tmp = tempfile.mkdtemp()
+        pfile = prompts(tmp)
+        gold = json.load(open(os.path.join(REPO, 'docs', 'kialo-batch2', 'gold.json')))
+        keep = ('kialo_claim_id', 'literal', 'instances', 'role', 'target', 'evidence', 'challenges', 'notes')
+        recs = [{k: it[k] for k in keep if k in it} for it in gold['items']]
+        changed = '13292.14'
+        def replies(name, change):
+            rs = json.loads(json.dumps(recs))
+            if change:
+                r = next(x for x in rs if x['kialo_claim_id'] == changed)
+                r['role'] = dict(r['role'], kind='undercutter' if r['role'].get('kind') != 'undercutter' else 'rebuttal')
+            open(os.path.join(tmp, name + '.md'), 'w').write('\n'.join('```json\n%s\n```' % json.dumps(x) for x in rs))
+            out = os.path.join(tmp, name + '-replies.json')
+            import_replies.main([pfile, out, '--name', name, '--model', 'm', '--provider', 'p', '--route', 'markdown', os.path.join(tmp, name + '.md')])
+            return out
+        relay_py = os.path.join(HERE, 'relay.py')
+        profs = [{'name': n, 'provider': 'command', 'model': 'm', 'command': [sys.executable, '-I', relay_py, replies(n, n == 'b')]} for n in ('a', 'b', 'c', 'd')]
+        rev_replies = os.path.join(tmp, 'review-replies.json')
+        profs.append({'name': 'r', 'provider': 'command', 'model': 'm', 'command': [sys.executable, '-I', relay_py, rev_replies]})
+        prof = os.path.join(tmp, 'profiles.json')
+        json.dump(profs, open(prof, 'w'))
+        run = os.path.join(tmp, 'run')
+        go = lambda *a: subprocess.run([GO, 'run', './cmd/wag-llm', *a], cwd=os.path.join(REPO, 'wag'), capture_output=True, text=True)
+        args = ['annotate', '--models', prof, '--annotators', 'a,b,c,d', '--reviewer', 'r', '--dataset', 'kialo-13292-batch2',
+                '--independent-first-pass', '--answer-once', '--out', run]
+        r1 = go(*args, '--no-review')
+        self.assertEqual(r1.returncode, 0, r1.stderr[-800:])
+        rp = os.path.join(tmp, 'review-prompts.json')
+        r2 = go('prompts', '--review', run, '--out', rp)
+        self.assertEqual(r2.returncode, 0, r2.stderr[-800:])
+        RP = json.load(open(rp))
+        self.assertEqual([i['kialo_claim_id'] for i in RP['items']], [changed])
+        kits.main([rp, os.path.join(tmp, 'review-kit')])
+        letters = RP['items'][0]['letters']
+        good = next(L for L, n in sorted(letters.items()) if n != 'b')
+        adj = next(x for x in recs if x['kialo_claim_id'] == changed)
+        rdir = os.path.join(tmp, 'review-kit', 'package', 'replies')
+        json.dump({'kialo_claim_id': changed, 'fields': {'role': {'choice': good, 'why': 'the guidelines'}}, 'adjudicated': adj,
+                   'confidence': 0.9, 'needs_human': False, 'notes': ''}, open(os.path.join(rdir, changed + '.json'), 'w'))
+        import_replies.main([rp, rev_replies, '--name', 'r', '--model', 'm', '--provider', 'p', '--route', 'package', rdir])
+        r3 = go(*args)
+        self.assertEqual(r3.returncode, 0, r3.stderr[-800:])
+        reviews = json.load(open(os.path.join(run, 'review', 'model-r.json')))
+        self.assertEqual([(x['item'], bool(x.get('error'))) for x in reviews], [(changed, False)])
+        out = os.path.join(tmp, 'conv')
+        converge.main([run, '--drafter', 'a', '--provider', 'a=anthropic', '--provider', 'b=openai', '--provider', 'c=gemini',
+                       '--provider', 'd=deepseek', '--out', out, '--gold', os.path.join(REPO, 'docs', 'kialo-batch2', 'gold.json')])
+        s = json.load(open(os.path.join(out, 'status.json')))['claims']
+        self.assertEqual(s[changed]['record'], 'reviewer')
+        self.assertEqual(s[changed]['fields']['role']['status'], 'adjudicated')
+        self.assertEqual(s['13292.9']['fields']['scheme']['status'], 'consensus')
+
 if __name__ == '__main__':
     unittest.main()

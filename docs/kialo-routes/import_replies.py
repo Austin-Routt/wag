@@ -3,8 +3,10 @@
     python3 -I import_replies.py PROMPTS.json OUT.json --name NAME --model MODEL --provider PROVIDER
                                  --route package|markdown [--pass PASS] SOURCE [SOURCE ...]
 
-PROMPTS.json is `wag-llm prompts`' output (a claim's reply: its kialo_claim_id and an instances list) or tasks.py's
-(a task's reply: its id and the task's reply_key, such as the lexicon's "atoms").
+PROMPTS.json is one of:
+  - `wag-llm prompts`' output: a claim's reply has its kialo_claim_id and an instances list;
+  - `wag-llm prompts --review RUN`'s: a review has its kialo_claim_id and "fields" or "adjudicated";
+  - tasks.py's: a task's reply has its id and the task's reply_key, such as the lexicon's "atoms".
 
 A SOURCE is one of:
   - a package's replies/ folder: each <kialo_claim_id>.json file is one reply, read whole;
@@ -130,10 +132,10 @@ def main(argv):
     if route not in ('package', 'markdown'):
         raise SystemExit('--route must be package or markdown')
     P = json.load(open(argv[0], encoding='utf-8'))
-    if P.get('format') not in ('wag-first-pass-prompts/1', 'wag-task-prompts/1') or sha(P['system']) != P.get('system_sha256'):
-        raise SystemExit('%s is not the output of `wag-llm prompts` or of tasks.py, or its system prompt does not match its sha256' % argv[0])
+    if P.get('format') not in ('wag-first-pass-prompts/1', 'wag-task-prompts/1', 'wag-review-prompts/1') or sha(P['system']) != P.get('system_sha256'):
+        raise SystemExit('%s is not the output of `wag-llm prompts` (or of `--review`) or of tasks.py, or its system prompt does not match its sha256' % argv[0])
     task = P['format'] == 'wag-task-prompts/1'
-    idkey, need = ('id', P['reply_key']) if task else ('kialo_claim_id', 'instances')
+    idkey, need = ('id', P['reply_key']) if task else ('kialo_claim_id', 'review' if P['format'] == 'wag-review-prompts/1' else 'instances')
     prompt_sha = {it[idkey]: sha(it['prompt']) for it in P['items']}
     expected = list(prompt_sha)
     echoes = kit_blocks(P)
@@ -157,7 +159,9 @@ def main(argv):
                 echoed.append({'origin': origin, idkey: cid}); continue
             if need == 'instances' and not isinstance(obj.get('instances'), list):
                 unparsed.append({'origin': origin, 'error': 'no instances list: not an annotation in the guidelines\' format'}); continue
-            if need != 'instances' and need not in obj:
+            if need == 'review' and not ('fields' in obj or 'adjudicated' in obj):
+                unparsed.append({'origin': origin, 'error': 'neither "fields" nor "adjudicated": not a review'}); continue
+            if need not in ('instances', 'review') and need not in obj:
                 unparsed.append({'origin': origin, 'error': 'no "%s": not a reply to the %s task' % (need, P.get('task'))}); continue
             got.setdefault(cid, []).append({'text': raw, 'sha256': sha(raw), 'origin': origin, 'canonical': canonical(obj)})
     replies, repeated, ambiguous = {}, [], []

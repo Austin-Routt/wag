@@ -82,6 +82,12 @@ No person has a task in the pilot (D143). Each step runs by any route: the API, 
    - **The reviewer** is a model of a provider that annotated nothing. It reads the whole records wherever the passes
      differ (scheme, premises, bindings, target, instances), and decides each field or writes the adjudicated
      record.
+   - **A reviewer by a package or a chat:**
+     1. Create the run with the reviewer as a relay profile, and `--no-review`.
+     2. Export its prompts: `wag-llm prompts --review RUN --out review-prompts.json`. These are the very requests
+        the API's reviewer would get.
+     3. Build the kits, have the reviewer answer, and read the replies back with `import_replies.py`.
+     4. Continue the run without `--no-review`: the relay serves each review.
 3. **Convergence:**
 
    ```
@@ -112,6 +118,8 @@ python3 -I ../kialo-batch2/agreement.py RUN/annotations/N.json ../kialo-batch2/g
   misspells an atom is refused;
 - `converge.py` gives consensus, adjudication and unresolved fields as stated, and renumbers a target whose record
   came from another pass;
+- a review made from the exported review prompts, by the package route, is the run's review, and `converge.py`
+  takes its record;
 - end to end, gold v1's own records, sent through the Markdown route and replayed, agree with the gold on every
   field.
 

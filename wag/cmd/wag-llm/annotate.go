@@ -32,6 +32,7 @@ func annotateCmd(ctx context.Context, args []string) error {
 	independent := fs.Bool("independent-first-pass", false, "withhold this annotator's earlier answers; preserve source context")
 	answerOnce := fs.Bool("answer-once", false, "a claim the model has replied to is not asked again when the run is continued (each claim answered once)")
 	all := fs.Bool("review-all", false, "with --reviewer: review every claim two annotators annotated, not only those where they disagree")
+	noReview := fs.Bool("no-review", false, "do not review in this invocation: a run whose reviewer answers by the package or Markdown route (relay.py) is reviewed when it is continued, after `wag-llm prompts --review` and the reviewer's replies")
 	limits := addBudgetFlags(fs)
 	_ = fs.Parse(args)
 	if *out == "" {
@@ -171,7 +172,10 @@ func annotateCmd(ctx context.Context, args []string) error {
 			fmt.Fprintf(os.Stderr, "%s: %s\n", p.Name, p.LastError)
 		}
 	}
-	if run.Settings.Reviewer != nil {
+	if run.Settings.Reviewer != nil && *noReview {
+		fmt.Printf("Not reviewing in this invocation (--no-review): export the review prompts with `wag-llm prompts --review %s`.\n", run.Dir)
+	}
+	if run.Settings.Reviewer != nil && !*noReview {
 		fmt.Printf("Reviewing with %s.\n", run.Settings.Reviewer.Name)
 		if err := run.Review(ctx, nil, !*all); err != nil {
 			return unsavedNote(run, err)

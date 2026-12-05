@@ -184,7 +184,7 @@ The twelve discussions WAG holds:
   2. **The check** (`tasks.py lexicon-check`), of the lexicon and the case record. Its verdict is "accept" or
      "revise", with the issues.
   3. **The adjudication** (`tasks.py lexicon-adjudicate`), on a "revise": it decides each issue, and writes the
-     lexicon.
+     lexicon. The reviewer of K19 does it, as it annotates nothing.
   4. **`lexicon.py` writes `lexicon.json`.**
      - It refuses an atom that is not snake_case, an empty English, a member given twice, or a case-record atom
        missing.
@@ -255,6 +255,13 @@ D139's guideline sentence and catalogue sentences wait for D139's own test, a ch
   record says so.
 
 A model does not vote on what it drafted, and sessions of one provider are one voter (D137).
+
+**Seven providers in all.**
+- Four code the claims: the drafter and three others.
+- The reviewer annotates nothing. It adjudicates the lexicon (K12) and the passes (K25).
+- Two more build and check the lexicon, and code nothing. These can be chat services, by the Markdown route.
+
+The second vote drew on five providers, two of them by chat.
 
 **K20. The drafter's pass.** It writes the full record (format 2, `docs/annotation-records.md`):
 - the scheme, instances, premises, bindings, role, polarity, target and question;
@@ -360,7 +367,7 @@ passes:
 |---|---|---|---|
 | The lexicon: pass, check, adjudication (K12) | `wag-llm ask` on `tasks.py`'s prompts | `kits.py` on the same prompts; `import_replies.py` | the same |
 | The passes (K20, K21) | `wag-llm annotate` | `kits.py` on `wag-llm prompts`; `import_replies.py`; replayed through `wag-llm annotate` by `relay.py` | the same |
-| The review (K25) | `wag-llm annotate --reviewer` | to build: the review prompts' export | to build: the same |
+| The review (K25) | `wag-llm annotate --reviewer` | `wag-llm prompts --review RUN`; `kits.py`; `import_replies.py`; replayed as the run's reviewer by `relay.py` (`annotate --no-review` first) | the same |
 | Convergence and calibration (K25, K26) | `converge.py` on the run | the same | the same |
 
 - **Bound to their prompts** (external E1, E2). Every kit, reply and run pins its system prompt and each item's
