@@ -4123,8 +4123,20 @@ decisions:
   blocks: [annotation]
   decider: owner
   priority: 1
-  status: open
-  docs: ["docs/kialo-protocol.md (K12, K18)", "wag-workspace verify/milestone-2026-12-03/DECISIONS.md (M5)", "wag-workspace verify/kialo-intake-2026-12-04/VOTE-CALIBRATION.md"]
+  status: decided
+  docs: ["docs/kialo-protocol.md (K12, K18)", "wag-workspace verify/milestone-2026-12-03/DECISIONS.md (M5)", "wag-workspace verify/kialo-intake-2026-12-04/VOTE-CALIBRATION.md", "wag-workspace verify/owner-2026-12-05/OWNER.md"]
+  decided:
+    date: "2026-12-05"
+    by: owner ("Go with your recommendation for D142", 2026-12-05; the workspace's verify/owner-2026-12-05/OWNER.md)
+    decision: >-
+      As recommended. The drafter's pass proposes each atom the lexicon
+      lacks, with an English gloss, in its record; the adjudicator merges
+      them into the discussion's lexicon; the lexicon is frozen before the
+      blind passes, and a later atom needs a recorded change and reruns the
+      passes it touches (docs/kialo-protocol.md, K12). validate.py and the Go
+      check accept a proposed atom only in a record of a discussion whose
+      lexicon is not yet frozen.
+    recorded: "To be applied with change 3 (docs/kialo-protocol.md, K18), through a proposal."
 
 - id: D052
   title: CI on the public repository
