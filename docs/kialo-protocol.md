@@ -377,7 +377,9 @@ passes:
     (the review of revision 2: B E7, C E7, D E2).
   - **It reads first, then compares** (change 3). The reviewer writes its own reading of the claim, with the
     annotators' instrument, before it sees the passes, and its review shows it that reading beside theirs. Its own
-    reading never votes. Models revise poorly without feedback from outside themselves (Huang et al. 2024, p. 1),
+    reading never votes. A run whose reviewer did not read first (`wag-llm annotate --no-own`, or a run made before
+    revision 3) is a diagnostic: `converge.py` refuses its reviews without `--diagnostic`, and releases nothing from
+    it. Models revise poorly without feedback from outside themselves (Huang et al. 2024, p. 1),
     and voters shown the gold in the second vote accepted it on 1,458 of 1,476 second-pass fields (B, rechecked).
   - **How its decision is applied** (C E5, D E1, D E6). A complete adjudicated record is taken whole. Field choices
     that all name one annotator, and decide every contested field, take that annotator's record. Otherwise nothing

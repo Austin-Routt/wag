@@ -20,7 +20,7 @@ importer takes a reply only for the prompts of the kit it answered (revision 3; 
 import hashlib, json, os, re, shutil, sys, tempfile, zipfile
 
 REPLY = ('Reply with exactly one JSON object per claim: the item in the guidelines\' output format '
-         '(section 4, with the version 3 changes of section 5), with its kialo_claim_id, and nothing else. '
+         '(section 4, with the changes of sections 5 and 6), with its kialo_claim_id, and nothing else. '
          'This is what the system prompt asks; it is repeated here because a chat may lose it.')
 
 

@@ -18,7 +18,7 @@ func (d *Dataset) annotatorSystem(conv func(string) string) string {
 	var s strings.Builder
 	s.WriteString("You annotate claims of a Kialo discussion as instances of Walton's argumentation schemes, exactly as the guidelines below say. " +
 		"You work alone: there is no other annotator to consult. For each claim, answer with exactly one JSON object, the item in the guidelines' output format " +
-		"(section 4, with the version 3 changes of section 5), with its kialo_claim_id, and nothing else.\n\n# Guidelines\n\n")
+		"(section 4, with the changes of sections 5 and 6), with its kialo_claim_id, and nothing else.\n\n# Guidelines\n\n")
 	s.WriteString(conv(d.Guidelines))
 	s.WriteString("\n\n# Resources\n")
 	for _, r := range d.Resources {
