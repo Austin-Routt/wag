@@ -129,7 +129,7 @@ def package(P, out):
 
 `MANIFEST.json` pins every file by sha256. Its `system_sha256` is the system prompt's hash, as the API route's run
 records it.
-""".format(ds=P['dataset'], n=len(P['items']), reply=reply_of(P), **k))
+""".format(ds=P['dataset'], n=len(P['items']), reply=reply_of(P), **dict(k, unit=k['one'] if len(P['items']) == 1 else k['unit'])))
     manifest(d, {'route': 'package', 'task': P.get('task', 'annotation'), 'dataset': P['dataset'], 'system_sha256': P['system_sha256'],
                  'claims': [ident(it) for it in P['items']], 'prompt_sha256': {ident(it): sha(it['prompt']) for it in P['items']}})
     z = os.path.join(out, 'package.zip')
@@ -203,7 +203,8 @@ kit carries, which `MANIFEST.json` pins: replies to a kit built from other promp
 The calibration kit measures what these differences cost.
 
 `MANIFEST.json` pins every file by sha256.
-""".format(ds=P['dataset'], n=len(P['items']), files='\n'.join('- `%s`' % x for x in names), reply=reply_of(P), **k))
+""".format(ds=P['dataset'], n=len(P['items']), files='\n'.join('- `%s`' % x for x in names), reply=reply_of(P),
+           **dict(k, unit=k['one'] if len(P['items']) == 1 else k['unit'])))
     manifest(d, {'route': 'markdown', 'task': P.get('task', 'annotation'), 'dataset': P['dataset'], 'system_sha256': P['system_sha256'], 'max_kb': max_kb,
                  'system_parts': len(sysparts), 'claim_parts': len(groups), 'claims': [ident(it) for it in P['items']],
                  'prompt_sha256': {ident(it): sha(it['prompt']) for it in P['items']}})
@@ -244,7 +245,8 @@ def main(argv):
     except BaseException:
         shutil.rmtree(stage, ignore_errors=True)
         raise
-    print('%s: package (%d claims) and Markdown (%d system parts, %d claim parts) for dataset %s' % (out, len(P['items']), len(sp), len(gp), P['dataset']))
+    print('%s: package (%d %s) and Markdown (%d system parts, %d parts of %s) for dataset %s'
+          % (out, len(P['items']), kind(P)['unit'], len(sp), len(gp), kind(P)['unit'], P['dataset']))
 
 
 if __name__ == '__main__':
