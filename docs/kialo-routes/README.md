@@ -284,9 +284,12 @@ python3 -I ../kialo-batch2/agreement.py RUN/annotations/N.json ../kialo-batch2/g
 
 ## Tests
 
-- **`test_routes.py`** (57 tests) checks that:
+- **`test_routes.py`** (60 tests) checks that:
   - both kits carry the API's prompts unchanged, and pin each prompt by its digest; a kit is not built over an old
-    one; the Markdown kit's README asks for the files pasted, not attached;
+    one; the Markdown kit's README asks for the files pasted, not attached; each kit's READMEs say its task (an
+    annotation, a review or a task of tasks.py) and what a reply holds;
+  - a task's system prompt hands over to its reference, the annotators' system prompt, under a heading that says it
+    is reference only; the check and the adjudication name the lexicon they decide, the prompt's;
   - a reply is bound to the kit it answered: replies of a kit are refused for prompts made again, a kit whose issued
     files changed is refused, and a reply with no kit is refused unless the file says so; each reply says who bound
     it, and which kit;

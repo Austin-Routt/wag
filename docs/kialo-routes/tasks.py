@@ -109,9 +109,10 @@ Answer with exactly one JSON object, and nothing else:
 """,
     'lexicon-check': """# Your task: check a discussion's lexicon and its case record
 
-You do not annotate claims in this task. Another model wrote the lexicon below for a discussion, from its case
-record and claims, for several annotators to share. Check it, and the case record, against the guidelines' rules
-for atoms (below, for reference) and these rules.
+You do not annotate claims in this task. Another model wrote the lexicon that the prompt gives ("The lexicon:") for
+a discussion, from its case record and claims, for several annotators to share. Check it, and the case record that
+the prompt gives, against the guidelines' rules for atoms (below, for reference) and these rules. The resources'
+lexicon.json, below, is the case record's atoms, which the lexicon started from: it is not the lexicon to check.
 
 {rules}
 
@@ -133,10 +134,12 @@ An issue of the lexicon names its atom with "atom"; an issue of the case record 
 """,
     'lexicon-adjudicate': """# Your task: decide a check of a discussion's lexicon and its case record
 
-You do not annotate claims in this task. One model wrote the lexicon below, and another checked it and the case
-record. Decide each of the check's points against the guidelines' rules for atoms (below, for reference) and these
-rules: take a fix, or keep the lexicon or the case record as it is, with your reason. Then write the lexicon that
-will be frozen, and, if a decision changes the case record, the case record that will be frozen.
+You do not annotate claims in this task. One model wrote the lexicon that the prompt gives ("The lexicon:"), and
+another checked it and the case record that the prompt gives. Decide each of the check's points against the
+guidelines' rules for atoms (below, for reference) and these rules: take a fix, or keep the lexicon or the case
+record as it is, with your reason. Then write the lexicon that will be frozen, and, if a decision changes the case
+record, the case record that will be frozen. The resources' lexicon.json, below, is the case record's atoms, which
+the lexicon started from: it is not the lexicon decided.
 
 {rules}
 
@@ -153,8 +156,8 @@ then whole, with every change you take: its thesis keeps its claim and its kind,
     'atoms-align': """# Your task: align the atoms the annotators proposed
 
 You do not annotate claims in this task. Several annotators coded the discussion's claims independently, each with
-the lexicon below. Where it lacked an atom, an annotator proposed one, with its English, in the record of the claim
-that needed it. Align the proposals: one meaning, one atom. The guidelines and resources below are for reference:
+the lexicon that the prompt gives ("The lexicon:"). Where it lacked an atom, an annotator proposed one, with its
+English, in the record of the claim that needed it. Align the proposals: one meaning, one atom. The guidelines and resources below are for reference:
 follow their rules for atoms.
 
 {rules}
@@ -178,13 +181,32 @@ its English, and every atom of "new_atoms" is a "to".
 }
 
 
+# The line between a task's own words and its reference, the annotators' whole system prompt, whose opening tells the
+# annotators to annotate each claim in its output format: the run-through of revision 3.1 by subagents (F2) found
+# three checkers who saw two task statements, the task's and the annotators'. They followed the first; a model that
+# followed the second would answer in the wrong shape.
+REFERENCE = """---
+
+# For reference: the annotators' system prompt
+
+What follows is the system prompt the annotators get, for its rules and resources. Its task, to annotate each claim,
+and its output format are the annotators', not yours: answer the task above, as it says.
+
+"""
+
+
+def task_head(task):
+    """A task's own words, and the line that hands over to its reference (REFERENCE)."""
+    return HEAD[task].format(rules=RULES) + REFERENCE
+
+
 def task_system(task, reference):
     """The system prompt of a task of kind TASK whose reference is REFERENCE, the annotators' system prompt: the task's
-    own words, then the reference, as main writes it. A replies file of the task answered this system prompt: its
-    system_sha256 is compared at every join of the chain (R3.1; the reviews of revision 3: B routes E1, A E5; verifier
-    V2's freezer case c), since the lexicon task's own prompt carries no guideline text, and so stays the same when the
-    instrument changes."""
-    return HEAD[task].format(rules=RULES) + reference
+    own words and the line that hands over to the reference (task_head), then the reference, as main writes it. A
+    replies file of the task answered this system prompt: its system_sha256 is compared at every join of the chain
+    (R3.1; the reviews of revision 3: B routes E1, A E5; verifier V2's freezer case c), since the lexicon task's own
+    prompt carries no guideline text, and so stays the same when the instrument changes."""
+    return task_head(task) + reference
 
 
 # The resources the lexicon's tasks take (R3.1; the reviews of revision 3: A W1, B routes E6): the seed folder's own

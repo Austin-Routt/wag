@@ -163,10 +163,11 @@ def case_errors(old, new):
 
 
 def reference_of(T, tpath):
-    """The annotators' system prompt TASK.json carries after its task's own words (tasks.py's task_system), checked
+    """The annotators' system prompt TASK.json carries after its task's own words and the line that hands over to it
+    (tasks.py's task_head and task_system), checked
     against its system_sha256 and reference_sha256: the systems of the check's task and of the lexicon pass's are made
     again from it, to compare with their replies files' (R3.1)."""
-    head = tasks.HEAD[T['task']].format(rules=tasks.RULES)
+    head = tasks.task_head(T['task'])
     s = T.get('system')
     if not isinstance(s, str) or not s.startswith(head) or sha(s) != T.get('system_sha256') or sha(s[len(head):]) != T.get('reference_sha256'):
         raise SystemExit('%s was not made by this tasks.py: its system prompt is not its task\'s own words and the annotators\' '

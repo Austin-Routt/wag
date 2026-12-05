@@ -61,6 +61,31 @@ def chunks(text, max_bytes):
     return parts
 
 
+def kind(P):
+    """The words a kit's READMEs use for its prompts: what the work is, what an item is, and what a reply holds, by the
+    prompts' format and task. Every kit's README spoke of annotating claims, whatever its task, and a review kit's told
+    its reviewer to read no other annotator's replies, which its items show (the run-through of revision 3.1 by
+    subagents, F1)."""
+    fmt, task = P.get('format'), P.get('task')
+    if fmt == 'wag-review-prompts/1':
+        return {'title': 'Review package', 'chat': 'Review in a chat service', 'unit': 'claims', 'one': 'claim', 'id': 'kialo_claim_id',
+                'intro': 'You review annotations of claims of a Kialo discussion. Each item shows a claim, the passes\' annotations of '
+                         'it, labelled A, B, C\u2026, and, where the run has it, your own reading of the claim, written before you saw '
+                         'them. You decide as `SYSTEM.md` says.',
+                'system': 'the reviewer\'s instructions, then the guidelines and their resources',
+                'shows': ' (the annotations an item shows are the work you review)',
+                'holds': 'its `kialo_claim_id` and its `fields` or `adjudicated`'}
+    if fmt == 'wag-task-prompts/1':
+        return {'title': 'Task package (%s)' % task, 'chat': 'A task in a chat service (%s)' % task, 'unit': 'items', 'one': 'item', 'id': 'id',
+                'intro': 'You do a task on a Kialo discussion, "%s". `SYSTEM.md` says what it is and how to answer. You do not '
+                         'annotate claims.' % task,
+                'system': 'the task, then, for reference, the annotators\' system prompt',
+                'shows': '', 'holds': 'its `id` and its `%s`' % P.get('reply_key', 'answer')}
+    return {'title': 'Annotation package', 'chat': 'Annotation in a chat service', 'unit': 'claims', 'one': 'claim', 'id': 'kialo_claim_id',
+            'intro': "You annotate claims of a Kialo discussion as instances of Walton's argumentation schemes.",
+            'system': 'the guidelines and their resources', 'shows': '', 'holds': 'its `kialo_claim_id` and `instances`'}
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
@@ -86,24 +111,25 @@ def package(P, out):
         write(os.path.join(d, 'items', '%03d-%s.md' % (i, safe(ident(it)))), it['prompt'])
     os.makedirs(os.path.join(d, 'replies'), exist_ok=True)
     write(os.path.join(d, 'replies', 'README.txt'), 'One file per item: replies/<its id>.json, holding the one JSON object you answer.\n')
-    write(os.path.join(d, 'README.md'), """# Annotation package: dataset {ds}, {n} claims (the package route, K28)
+    k = kind(P)
+    write(os.path.join(d, 'README.md'), """# {title}: dataset {ds}, {n} {unit} (the package route, K28)
 
-You annotate claims of a Kialo discussion as instances of Walton's argumentation schemes.
+{intro}
 
-1. Read `SYSTEM.md` in full once. It is the system prompt the API route sends, unchanged: the guidelines and their
-   resources.
-2. Then take the files in `items/` in order, one claim at a time. Each holds the prompt the API sends for that claim,
+1. Read `SYSTEM.md` in full before the first item. It is the system prompt the API route sends, unchanged: {system}.
+   It is long: read it in parts if you must, but read all of it.
+2. Then take the files in `items/` in order, one {one} at a time. Each holds the prompt the API sends for that {one},
    unchanged.
-3. For each claim, write `replies/<kialo_claim_id>.json`. {reply}
-4. Work alone and blind:
-   - read no other annotator's replies;
+3. For each {one}, write `replies/<{id}>.json`. {reply}
+4. Work alone:
+   - use only `SYSTEM.md` and the {one}'s own file: read no other kit, and no other annotator's replies{shows};
    - do not change a reply once written;
-   - use only `SYSTEM.md` and the claim's own file.
+   - keep any notes or helper files of your own in this folder (in `work/`), never elsewhere.
 5. Then pack `replies/` and send it back, with your model's name and provider in `replies/ANNOTATOR.txt`.
 
 `MANIFEST.json` pins every file by sha256. Its `system_sha256` is the system prompt's hash, as the API route's run
 records it.
-""".format(ds=P['dataset'], n=len(P['items']), reply=reply_of(P)))
+""".format(ds=P['dataset'], n=len(P['items']), reply=reply_of(P), **k))
     manifest(d, {'route': 'package', 'task': P.get('task', 'annotation'), 'dataset': P['dataset'], 'system_sha256': P['system_sha256'],
                  'claims': [ident(it) for it in P['items']], 'prompt_sha256': {ident(it): sha(it['prompt']) for it in P['items']}})
     z = os.path.join(out, 'package.zip')
@@ -141,7 +167,8 @@ def markdown(P, out, max_kb, per_part):
             body.append('\n<<<CLAIM %s\n%s\nCLAIM %s>>>\n' % (ident(it), it['prompt'].rstrip('\n'), ident(it)))
         write(os.path.join(d, n), ''.join(body))
         names.append(n)
-    write(os.path.join(d, 'README.md'), """# Annotation in a chat service: dataset {ds}, {n} claims (the Markdown route, K28)
+    k = kind(P)
+    write(os.path.join(d, 'README.md'), """# {chat}: dataset {ds}, {n} {unit} (the Markdown route, K28)
 
 **Use one new chat** with no memory or custom instructions. Paste the files in order, each as its own message:
 {files}
@@ -152,19 +179,18 @@ export's user turns hold, and an attached file may not be kept there.
 **How it goes.**
 - The `SYSTEM` parts are the system prompt the API route sends, unchanged, split at line ends. After each, the model
   replies only "ready N".
-- Each `CLAIMS` part holds claims, each with the prompt the API sends for it, unchanged.
+- Each `CLAIMS` part holds {unit}, each with the prompt the API sends for it, unchanged.
 - {reply}
 
 **Save the replies,** in one of three ways:
 - **Best: the chat service's export** of the conversation (a JSON file). The replies are read from the assistant's
   turns, and each must answer a prompt the user turns hold: a reply to a claim the export does not show was asked is
   refused.
-- **One file per claim:** copy each reply into `replies/<kialo_claim_id>.json`.
+- **One file per {one}:** copy each reply into `replies/<{id}>.json`.
 - **A saved page** of the whole conversation. It holds your own messages too, so any block that repeats this kit
   (a claim, the worked example) is refused.
 
-Each reply must be one JSON object with its `kialo_claim_id` and `instances`. A claim answered twice differently is
-refused as ambiguous.
+Each reply must be one JSON object with {holds}. A {one} answered twice differently is refused as ambiguous.
 
 **Read them back with this kit:** `import_replies.py … --kit` this folder. A reply is taken only for the prompts this
 kit carries, which `MANIFEST.json` pins: replies to a kit built from other prompts are refused.
@@ -177,7 +203,7 @@ kit carries, which `MANIFEST.json` pins: replies to a kit built from other promp
 The calibration kit measures what these differences cost.
 
 `MANIFEST.json` pins every file by sha256.
-""".format(ds=P['dataset'], n=len(P['items']), files='\n'.join('- `%s`' % x for x in names), reply=reply_of(P)))
+""".format(ds=P['dataset'], n=len(P['items']), files='\n'.join('- `%s`' % x for x in names), reply=reply_of(P), **k))
     manifest(d, {'route': 'markdown', 'task': P.get('task', 'annotation'), 'dataset': P['dataset'], 'system_sha256': P['system_sha256'], 'max_kb': max_kb,
                  'system_parts': len(sysparts), 'claim_parts': len(groups), 'claims': [ident(it) for it in P['items']],
                  'prompt_sha256': {ident(it): sha(it['prompt']) for it in P['items']}})

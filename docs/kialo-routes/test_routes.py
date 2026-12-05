@@ -1700,5 +1700,67 @@ class AskedAgain(unittest.TestCase):
         self.assertIn('other datasets or tasks', str(e.exception))
 
 
+class KitTexts(unittest.TestCase):
+    """What a kit's READMEs and a task's system prompt say, by task (the run-through of revision 3.1 by subagents): every
+    kit's README spoke of annotating claims whatever its task, and a review kit's told its reviewer to read no other
+    annotator's replies, which its items show (F1); a lexicon task's system prompt ran its own words into the annotators'
+    whole system prompt, whose opening asks to annotate each claim (F2); the check and the adjudication spoke of "the
+    lexicon below", where the resources' lexicon.json, the seed, is also below (F3)."""
+
+    def kit_of(self, tmp, P):
+        out = fresh(tmp, 'kit')
+        quiet(kits.main, [write_json(os.path.join(tmp, 'p-%d.json' % next(_fresh)), P), out])
+        return (open(os.path.join(out, r, 'README.md'), encoding='utf-8').read() for r in ('package', 'markdown'))
+
+    def test_each_kit_readme_says_its_task(self):
+        tmp = scratch(self)
+        _, P = made_up_prompts(tmp)
+        pkg, md = self.kit_of(tmp, P)
+        self.assertIn("You annotate claims of a Kialo discussion", pkg)
+        self.assertIn("keep any notes or helper files of your own in this folder", pkg)
+        self.assertIn("with its `kialo_claim_id` and `instances`", md)
+        R = {'format': 'wag-review-prompts/1', 'dataset': 'd', 'run': 'RUN', 'system': 'You review annotations.\n',
+             'system_sha256': kits.sha('You review annotations.\n'), 'reply': 'Reply with one JSON object per claim.',
+             'items': [{'kialo_claim_id': '1.1', 'prompt': 'The claim.\nAnnotation A: ...\n', 'letters': {'A': 'n'}}]}
+        pkg, md = self.kit_of(tmp, R)
+        self.assertIn('# Review package', pkg)
+        self.assertIn('You review annotations of claims', pkg)
+        self.assertNotIn('You annotate claims', pkg)
+        self.assertIn('the annotations an item shows are the work you review', pkg)
+        self.assertIn("with its `kialo_claim_id` and its `fields` or `adjudicated`", md)
+        T = {'format': 'wag-task-prompts/1', 'task': 'lexicon-check', 'dataset': 'd', 'system': 'Check it.\n',
+             'system_sha256': kits.sha('Check it.\n'), 'reply_key': 'verdict', 'reply': 'Answer with one JSON object.',
+             'items': [{'id': 'd', 'prompt': 'The dataset: d\n'}]}
+        pkg, md = self.kit_of(tmp, T)
+        self.assertIn('# Task package (lexicon-check)', pkg)
+        self.assertIn('You do not annotate claims', pkg)
+        self.assertNotIn('You annotate claims', pkg)
+        self.assertIn('`replies/<id>.json`', pkg)
+        self.assertIn("with its `id` and its `verdict`", md)
+        self.assertIn('`replies/<id>.json`', md)
+
+    def test_a_tasks_system_prompt_hands_over_to_its_reference(self):
+        for task in ('lexicon', 'lexicon-check', 'lexicon-adjudicate', 'atoms-align'):
+            s = tasks.task_system(task, 'THE ANNOTATORS\' SYSTEM PROMPT\n')
+            head = tasks.HEAD[task].format(rules=tasks.RULES)
+            self.assertTrue(s.startswith(head), task)
+            rest = s[len(head):]
+            self.assertTrue(rest.startswith("---\n\n# For reference: the annotators' system prompt\n"), task)
+            self.assertIn('not yours: answer the task above', rest)
+            self.assertTrue(rest.endswith("THE ANNOTATORS' SYSTEM PROMPT\n"), task)
+            self.assertEqual(tasks.task_head(task) + "THE ANNOTATORS' SYSTEM PROMPT\n", s)
+
+    def test_the_check_and_the_adjudication_name_the_lexicon_they_decide(self):
+        flat = lambda t: ' '.join(t.split())
+        for task, what in (('lexicon-check', 'it is not the lexicon to check'), ('lexicon-adjudicate', 'it is not the lexicon decided')):
+            h = flat(tasks.HEAD[task])
+            self.assertIn('the lexicon that the prompt gives ("The lexicon:")', h)
+            self.assertIn("The resources' lexicon.json, below, is the case record's atoms", h)
+            self.assertIn(what, h)
+            self.assertNotIn('wrote the lexicon below', h)
+        self.assertIn('the lexicon that the prompt gives ("The lexicon:")', flat(tasks.HEAD['atoms-align']))
+        self.assertIn('\\n\\nThe lexicon:\\n```json', open(os.path.join(HERE, 'tasks.py'), encoding='utf-8').read())
+
+
 if __name__ == '__main__':
     unittest.main()
