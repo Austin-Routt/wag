@@ -53,6 +53,48 @@ model for each claim (`docs/llm.md`).
    The relay refuses a request whose system prompt or claim prompt differs from the ones the reply answered. A
    changed instrument or claim is never answered with an old reply.
 
+## Converging a discussion with models only (K11 to K27; D142, amended; D143)
+
+No person has a task in the pilot (D143). Each step runs by any route: the API, a package, or Markdown parts.
+
+1. **The lexicon** (K12). Three tasks, each by a model of a different provider, none of which codes the discussion's
+   claims:
+
+   ```
+   wag-llm prompts --dataset D --out prompts.json
+   python3 -I tasks.py lexicon D prompts.json --out lexicon-task.json
+   wag-llm ask --model SPEC --prompts lexicon-task.json --out ask-lexicon       # the API route; or kits.py and import_replies.py
+   python3 -I lexicon.py ask-lexicon/replies/NAME.json D --out D/lexicon.json
+   python3 -I tasks.py lexicon-check D prompts.json --lexicon D/lexicon.json --out check-task.json
+   ```
+
+   - **The check** runs by another model, then `tasks.py lexicon-adjudicate … --check CHECK.json` if its verdict is
+     "revise".
+   - `lexicon.py` writes the adjudicated lexicon. It refuses one that drops a case-record atom or misspells an atom.
+   - **The lexicon is then frozen,** and the prompts made again: `wag-llm prompts` reads `lexicon.json`.
+2. **The passes.** The drafter, and at least three other providers, annotate every claim independently, in one run:
+
+   ```
+   wag-llm annotate --models profiles.json --reviewer R --dataset D --independent-first-pass --answer-once --out RUN
+   ```
+
+   - **Package and Markdown passes** enter the run as relay profiles (above), with their replies imported first.
+   - **The reviewer** is a model of a provider that annotated nothing. It reads the whole records wherever the passes
+     differ (scheme, premises, bindings, target, instances), and decides each field or writes the adjudicated
+     record.
+3. **Convergence:**
+
+   ```
+   python3 -I converge.py RUN --drafter NAME --provider RELAY_NAME=PROVIDER … --out CONVERGED
+   ```
+
+   - It gives each of the six voted fields its status: consensus, adjudicated by the model, unresolved, or not
+     voted.
+   - It writes the converged records, the status of every field, and a report.
+4. **Calibration** (K26). The same steps on the calibration kit (13292), with `converge.py … --gold
+   ../kialo-batch2/gold.json`, measure each status's error against the gold, field by field, before a bound is
+   registered.
+
 **Scoring against a gold** (the calibration kit on 13292):
 
 ```
@@ -66,6 +108,10 @@ python3 -I ../kialo-batch2/agreement.py RUN/annotations/N.json ../kialo-batch2/g
 - the importer refuses duplicates, ambiguous answers and replies without `instances`, and reads an export's
   assistant turns only;
 - the relay serves a reply only for the prompts it answered;
+- the lexicon pass's task, kit, replies and `lexicon.py` work, and a lexicon that drops a case-record atom or
+  misspells an atom is refused;
+- `converge.py` gives consensus, adjudication and unresolved fields as stated, and renumbers a target whose record
+  came from another pass;
 - end to end, gold v1's own records, sent through the Markdown route and replayed, agree with the gold on every
   field.
 

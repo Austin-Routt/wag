@@ -25,6 +25,15 @@ def sha(s):
     return hashlib.sha256(s.encode('utf-8')).hexdigest()
 
 
+def ident(it):
+    """An item's id: a claim's kialo_claim_id, or a task item's id (wag-task-prompts/1, tasks.py)."""
+    return it.get('kialo_claim_id') or it['id']
+
+
+def reply_of(P):
+    return P.get('reply') or REPLY
+
+
 def safe(cid):
     return re.sub(r'[^0-9A-Za-z._-]', '_', cid)
 
@@ -66,9 +75,9 @@ def package(P, out):
     d = os.path.join(out, 'package')
     write(os.path.join(d, 'SYSTEM.md'), P['system'])
     for i, it in enumerate(P['items'], 1):
-        write(os.path.join(d, 'items', '%03d-%s.md' % (i, safe(it['kialo_claim_id']))), it['prompt'])
+        write(os.path.join(d, 'items', '%03d-%s.md' % (i, safe(ident(it)))), it['prompt'])
     os.makedirs(os.path.join(d, 'replies'), exist_ok=True)
-    write(os.path.join(d, 'replies', 'README.txt'), 'One file per claim: replies/<kialo_claim_id>.json, holding the one JSON object you answer.\n')
+    write(os.path.join(d, 'replies', 'README.txt'), 'One file per item: replies/<its id>.json, holding the one JSON object you answer.\n')
     write(os.path.join(d, 'README.md'), """# Annotation package: dataset {ds}, {n} claims (the package route, K28)
 
 You annotate claims of a Kialo discussion as instances of Walton's argumentation schemes.
@@ -86,9 +95,9 @@ You annotate claims of a Kialo discussion as instances of Walton's argumentation
 
 `MANIFEST.json` pins every file by sha256. Its `system_sha256` is the system prompt's hash, as the API route's run
 records it.
-""".format(ds=P['dataset'], n=len(P['items']), reply=REPLY))
-    manifest(d, {'route': 'package', 'dataset': P['dataset'], 'system_sha256': P['system_sha256'], 'claims': [it['kialo_claim_id'] for it in P['items']],
-                 'prompt_sha256': {it['kialo_claim_id']: sha(it['prompt']) for it in P['items']}})
+""".format(ds=P['dataset'], n=len(P['items']), reply=reply_of(P)))
+    manifest(d, {'route': 'package', 'task': P.get('task', 'annotation'), 'dataset': P['dataset'], 'system_sha256': P['system_sha256'],
+                 'claims': [ident(it) for it in P['items']], 'prompt_sha256': {ident(it): sha(it['prompt']) for it in P['items']}})
     z = os.path.join(out, 'package.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
         for dd, _, fs in os.walk(d):
@@ -119,9 +128,9 @@ def markdown(P, out, max_kb, per_part):
     for g, items in enumerate(groups, 1):
         n = '%02d-CLAIMS-%d-of-%d.md' % (len(sysparts) + g, g, len(groups))
         body = ['Claims, part %d of %d: %d claims. %s Answer each claim alone, as if it were the only one, in its own ```json block, in the order given.\n'
-                % (g, len(groups), len(items), REPLY)]
+                % (g, len(groups), len(items), reply_of(P))]
         for it in items:
-            body.append('\n<<<CLAIM %s\n%s\nCLAIM %s>>>\n' % (it['kialo_claim_id'], it['prompt'].rstrip('\n'), it['kialo_claim_id']))
+            body.append('\n<<<CLAIM %s\n%s\nCLAIM %s>>>\n' % (ident(it), it['prompt'].rstrip('\n'), ident(it)))
         write(os.path.join(d, n), ''.join(body))
         names.append(n)
     write(os.path.join(d, 'README.md'), """# Annotation in a chat service: dataset {ds}, {n} claims (the Markdown route, K28)
@@ -152,10 +161,10 @@ refused as ambiguous.
 The calibration kit measures what these differences cost.
 
 `MANIFEST.json` pins every file by sha256.
-""".format(ds=P['dataset'], n=len(P['items']), files='\n'.join('- `%s`' % x for x in names), reply=REPLY))
-    manifest(d, {'route': 'markdown', 'dataset': P['dataset'], 'system_sha256': P['system_sha256'], 'max_kb': max_kb,
-                 'system_parts': len(sysparts), 'claim_parts': len(groups), 'claims': [it['kialo_claim_id'] for it in P['items']],
-                 'prompt_sha256': {it['kialo_claim_id']: sha(it['prompt']) for it in P['items']}})
+""".format(ds=P['dataset'], n=len(P['items']), files='\n'.join('- `%s`' % x for x in names), reply=reply_of(P)))
+    manifest(d, {'route': 'markdown', 'task': P.get('task', 'annotation'), 'dataset': P['dataset'], 'system_sha256': P['system_sha256'], 'max_kb': max_kb,
+                 'system_parts': len(sysparts), 'claim_parts': len(groups), 'claims': [ident(it) for it in P['items']],
+                 'prompt_sha256': {ident(it): sha(it['prompt']) for it in P['items']}})
     return d, sysparts, groups
 
 
@@ -163,8 +172,8 @@ def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
     P = json.load(open(argv[0], encoding='utf-8'))
-    if P.get('format') != 'wag-first-pass-prompts/1':
-        raise SystemExit('%s is not the output of `wag-llm prompts`' % argv[0])
+    if P.get('format') not in ('wag-first-pass-prompts/1', 'wag-task-prompts/1'):
+        raise SystemExit('%s is not the output of `wag-llm prompts` or of tasks.py' % argv[0])
     if sha(P['system']) != P['system_sha256']:
         raise SystemExit('the system prompt does not match its sha256')
     max_kb = int(argv[argv.index('--max-kb') + 1]) if '--max-kb' in argv else 90

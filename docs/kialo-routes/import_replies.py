@@ -3,6 +3,9 @@
     python3 -I import_replies.py PROMPTS.json OUT.json --name NAME --model MODEL --provider PROVIDER
                                  --route package|markdown [--pass PASS] SOURCE [SOURCE ...]
 
+PROMPTS.json is `wag-llm prompts`' output (a claim's reply: its kialo_claim_id and an instances list) or tasks.py's
+(a task's reply: its id and the task's reply_key, such as the lexicon's "atoms").
+
 A SOURCE is one of:
   - a package's replies/ folder: each <kialo_claim_id>.json file is one reply, read whole;
   - a chat service's export of the conversation (a .json file): only the assistant's turns are read,
@@ -127,9 +130,11 @@ def main(argv):
     if route not in ('package', 'markdown'):
         raise SystemExit('--route must be package or markdown')
     P = json.load(open(argv[0], encoding='utf-8'))
-    if P.get('format') != 'wag-first-pass-prompts/1' or sha(P['system']) != P.get('system_sha256'):
-        raise SystemExit('%s is not the output of `wag-llm prompts`, or its system prompt does not match its sha256' % argv[0])
-    prompt_sha = {it['kialo_claim_id']: sha(it['prompt']) for it in P['items']}
+    if P.get('format') not in ('wag-first-pass-prompts/1', 'wag-task-prompts/1') or sha(P['system']) != P.get('system_sha256'):
+        raise SystemExit('%s is not the output of `wag-llm prompts` or of tasks.py, or its system prompt does not match its sha256' % argv[0])
+    task = P['format'] == 'wag-task-prompts/1'
+    idkey, need = ('id', P['reply_key']) if task else ('kialo_claim_id', 'instances')
+    prompt_sha = {it[idkey]: sha(it['prompt']) for it in P['items']}
     expected = list(prompt_sha)
     echoes = kit_blocks(P)
     skip = {i for k in ('--name', '--model', '--provider', '--route', '--pass') if k in argv for i in (argv.index(k), argv.index(k) + 1)}
@@ -145,28 +150,30 @@ def main(argv):
                 unparsed.append({'origin': origin, 'error': str(e)}); continue
             except ValueError as e:
                 unparsed.append({'origin': origin, 'error': str(e)[:120]}); continue
-            cid = obj.get('kialo_claim_id') if isinstance(obj, dict) else None
+            cid = obj.get(idkey) if isinstance(obj, dict) else None
             if not isinstance(cid, str) or not cid.strip():
-                unparsed.append({'origin': origin, 'error': 'no kialo_claim_id'}); continue
+                unparsed.append({'origin': origin, 'error': 'no %s' % idkey}); continue
             if canonical(obj) in echoes:
-                echoed.append({'origin': origin, 'kialo_claim_id': cid}); continue
-            if not isinstance(obj.get('instances'), list):
+                echoed.append({'origin': origin, idkey: cid}); continue
+            if need == 'instances' and not isinstance(obj.get('instances'), list):
                 unparsed.append({'origin': origin, 'error': 'no instances list: not an annotation in the guidelines\' format'}); continue
+            if need != 'instances' and need not in obj:
+                unparsed.append({'origin': origin, 'error': 'no "%s": not a reply to the %s task' % (need, P.get('task'))}); continue
             got.setdefault(cid, []).append({'text': raw, 'sha256': sha(raw), 'origin': origin, 'canonical': canonical(obj)})
     replies, repeated, ambiguous = {}, [], []
     for cid, rs in got.items():
         if len({r['canonical'] for r in rs}) > 1:
-            ambiguous.append({'kialo_claim_id': cid, 'origins': [r['origin'] for r in rs]}); continue
+            ambiguous.append({idkey: cid, 'origins': [r['origin'] for r in rs]}); continue
         if len(rs) > 1:
             repeated.append(cid)
         r = rs[0]
         replies[cid] = {'text': r['text'], 'sha256': r['sha256'], 'origin': r['origin'], 'model': opt('--model'),
                         'prompt_sha256': prompt_sha.get(cid), 'status': 'imported'}
-    doc = {'format': FORMAT, 'dataset': P['dataset'], 'system_sha256': P['system_sha256'], 'route': route, 'pass': opt('--pass'),
+    doc = {'format': FORMAT, 'dataset': P['dataset'], 'system_sha256': P['system_sha256'], 'route': route, 'pass': opt('--pass') or P.get('task', ''),
            'annotator': {'name': opt('--name'), 'model': opt('--model'), 'provider': opt('--provider')},
            'replies': {c: replies[c] for c in expected if c in replies},
            'missing': [c for c in expected if c not in replies], 'extra': sorted(c for c in replies if c not in prompt_sha),
-           'repeated': sorted(repeated), 'ambiguous': sorted(ambiguous, key=lambda a: a['kialo_claim_id']),
+           'repeated': sorted(repeated), 'ambiguous': sorted(ambiguous, key=lambda a: a[idkey]),
            'echoes_refused': echoed, 'unparsed': unparsed}
     json.dump(doc, open(argv[1], 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('%s: %d replies imported, not yet validated, of %d claims; %d missing, %d extra, %d ambiguous, %d repeated, '

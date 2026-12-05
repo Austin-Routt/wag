@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
-import kits, import_replies, relay
+import converge, kits, import_replies, lexicon, relay, tasks
 
 GO = shutil.which('go')
 
@@ -198,6 +198,126 @@ class Relay(unittest.TestCase):
         self.assertEqual(call(P['system'] + 'changed', P['items'][1]['prompt']).returncode, 1)
         self.assertIn('differs', call(P['system'], P['items'][1]['prompt'].replace('claim 2', 'claim two')).stderr)
         self.assertEqual(call(P['system'], P['items'][2]['prompt']).returncode, 1)
+
+
+class Converge(unittest.TestCase):
+    """converge.py on four passes made from gold v1, with disagreements planted, and a reviewer's file."""
+
+    def test_consensus_adjudication_unresolved_and_renumbered_targets(self):
+        import copy
+        tmp = tempfile.mkdtemp()
+        G = json.load(open(os.path.join(REPO, 'docs', 'kialo-batch2', 'gold.json')))
+        strip = lambda it: {k: v for k, v in it.items() if k not in ('adjudication', 'verified')}
+        base = [strip(it) for it in G['items']]
+        os.makedirs(os.path.join(tmp, 'run', 'annotations')); os.makedirs(os.path.join(tmp, 'run', 'review'))
+        def save(name, recs):
+            json.dump(dict({k: v for k, v in G.items() if k != 'items'}, annotator=name, items=recs),
+                      open(os.path.join(tmp, 'run', 'annotations', name + '.json'), 'w'))
+        rec = lambda recs, cid: next(r for r in recs if r['kialo_claim_id'] == cid)
+        b1, b2, b3 = copy.deepcopy(base), copy.deepcopy(base), copy.deepcopy(base)
+        for ins in rec(b1, '13292.9')['instances']:
+            if ins.get('primary'):
+                ins['scheme']['walton_id'] = 'argument_from_analogy'      # one provider differs on a scheme
+        for b in (b2, b3):
+            r = rec(b, '13292.14')['role']
+            r['kind'] = 'support' if r.get('kind') != 'support' else 'attack'  # two providers differ on a role
+        for name, recs in (('drafter', base), ('b1', b1), ('b2', b2), ('b3', b3)):
+            save(name, recs)
+        # The reviewer settles 13292.9 with the gold's record, its first two instances numbered the other way round,
+        # and asks for a person on 13292.14.
+        adj = copy.deepcopy(rec(base, '13292.9'))
+        i1, i2 = adj['instances'][0], adj['instances'][1]
+        i1['id'], i2['id'] = i2['id'], i1['id']
+        json.dump([{'item': '13292.9', 'reviewer': 'r', 'letters': {}, 'fields': {}, 'adjudicated': adj},
+                   {'item': '13292.14', 'reviewer': 'r', 'letters': {}, 'fields': {}, 'needs_human': True}],
+                  open(os.path.join(tmp, 'run', 'review', 'model-r.json'), 'w'))
+        json.dump({'settings': {'annotators': [{'name': 'drafter', 'provider': 'anthropic'}, {'name': 'b1', 'provider': 'openai'},
+                                               {'name': 'b2', 'provider': 'gemini'}, {'name': 'b3', 'provider': 'deepseek'}],
+                                'reviewer': {'name': 'r', 'provider': 'alibaba'}, 'items': [r['kialo_claim_id'] for r in base]}},
+                  open(os.path.join(tmp, 'run', 'run.json'), 'w'))
+        out = os.path.join(tmp, 'out')
+        converge.main([os.path.join(tmp, 'run'), '--drafter', 'drafter', '--out', out,
+                       '--gold', os.path.join(REPO, 'docs', 'kialo-batch2', 'gold.json')])
+        s = json.load(open(os.path.join(out, 'status.json')))['claims']
+        self.assertEqual(s['13292.9']['record'], 'reviewer')
+        self.assertEqual(s['13292.9']['fields']['scheme']['status'], 'adjudicated')
+        self.assertEqual(s['13292.9']['fields']['scheme']['votes']['openai'], 'reject')
+        self.assertEqual(s['13292.14']['fields']['role']['status'], 'unresolved')
+        self.assertEqual(s['13292.2']['fields']['scheme']['status'], 'consensus')
+        self.assertEqual(s['13292.1']['fields']['role']['status'], 'not voted')       # the thesis has no relation
+        # 13292.12 targets 13292.9#2 in the drafter's numbering: in the reviewer's record that instance is #1.
+        conv = {r['kialo_claim_id']: r for r in json.load(open(os.path.join(out, 'converged.json')))['items']}
+        self.assertEqual(rec(base, '13292.12')['target']['actual']['instance'], '13292.9#2')
+        self.assertEqual(conv['13292.12']['target']['actual']['instance'], '13292.9#1')
+        cal = json.load(open(os.path.join(out, 'status.json')))['calibration']
+        self.assertEqual(cal['scheme|adjudicated|not named' if '13292.9' not in open(os.path.join(REPO, 'docs', 'kialo-batch2', 'guidelines.md')).read() else 'scheme|adjudicated|named'], {'right': 1, 'n': 1})
+        with self.assertRaises(SystemExit):                                          # a relay pass needs its real provider
+            json.dump({'settings': {'annotators': [{'name': 'drafter', 'provider': 'command'}], 'items': []}}, open(os.path.join(tmp, 'run', 'run.json'), 'w'))
+            converge.main([os.path.join(tmp, 'run'), '--drafter', 'drafter', '--out', out])
+
+
+class LexiconPass(unittest.TestCase):
+    """tasks.py, the kits and the importer on the lexicon pass (D142, amended), and lexicon.py."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        d = self.d = os.path.join(self.tmp, 'ds')
+        os.makedirs(d)
+        json.dump({'format': 'wag-case/1', 'id': 'kialo-9', 'discussion': '9', 'thesis': {'claim': '9.1', 'action': 'plant_trees'},
+                   'actors': [{'id': 'towns', 'text': 'the towns'}], 'actions': [{'id': 'plant_trees', 'actor': 'towns', 'aliases': []}]},
+                  open(os.path.join(d, 'case.json'), 'w'))
+        json.dump({'towns': 'the towns', 'plant_trees': 'towns plant trees'}, open(os.path.join(d, 'lexicon.json'), 'w'))
+        json.dump({'discussion': {'thesis_claim_id': '9.1'}, 'items': [
+            {'kialo_claim_id': '9.1', 'text': 'Towns should plant trees.', 'kialo_parents': []},
+            {'kialo_claim_id': '9.2', 'text': 'Trees cool streets.', 'kialo_parents': [{'claim_id': '9.1', 'relation': 'pro'}]}]},
+            open(os.path.join(d, 'items.json'), 'w'))
+        system = 'The guidelines: write each value as a short snake_case atom.'
+        self.ap = os.path.join(self.tmp, 'prompts.json')
+        json.dump({'format': 'wag-first-pass-prompts/1', 'dataset': 'kialo-9', 'system': system, 'system_sha256': kits.sha(system), 'items': []},
+                  open(self.ap, 'w'))
+
+    def reply(self, task, obj):
+        tf = os.path.join(self.tmp, task + '.json')
+        tasks.main([task, self.d, self.ap, '--out', tf] + (['--lexicon', os.path.join(self.d, 'lexicon.json')] if task != 'lexicon' else []))
+        kits.main([tf, os.path.join(self.tmp, task + '-kit')])
+        rd = os.path.join(self.tmp, task + '-replies')
+        os.makedirs(rd)
+        json.dump(obj, open(os.path.join(rd, 'kialo-9.json'), 'w'))
+        rf = os.path.join(self.tmp, task + '-replies.json')
+        import_replies.main([tf, rf, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'package', rd])
+        return tf, rf
+
+    def test_a_lexicon_from_its_pass(self):
+        tf, rf = self.reply('lexicon', {'id': 'kialo-9', 'atoms': {'towns': 'the towns', 'plant_trees': 'towns plant trees',
+                                                                   'cool_streets': 'streets are cooler'}})
+        P = json.load(open(tf))
+        self.assertEqual((P['format'], P['reply_key'], [i['id'] for i in P['items']]), ('wag-task-prompts/1', 'atoms', ['kialo-9']))
+        self.assertIn('Trees cool streets.', P['items'][0]['prompt'])
+        self.assertTrue(P['system'].endswith('The guidelines: write each value as a short snake_case atom.'))
+        self.assertIn('kialo-9', json.load(open(rf))['replies'])
+        out = os.path.join(self.tmp, 'lexicon.json')
+        lexicon.main([rf, self.d, '--out', out])
+        self.assertEqual(json.load(open(out))['cool_streets'], 'streets are cooler')
+        self.assertEqual(json.load(open(os.path.join(self.tmp, 'lexicon.provenance.json')))['new_atoms'], ['cool_streets'])
+
+    def test_a_lexicon_is_refused_without_the_case_records_atoms_or_with_a_bad_atom(self):
+        for atoms in ({'plant_trees': 'towns plant trees', 'cool_streets': 'cooler streets'},
+                      {'towns': 'the towns', 'plant_trees': 'towns plant trees', 'Cool Streets': 'x'}):
+            tmp = self.tmp
+            self.tmp = tempfile.mkdtemp()
+            os.makedirs(self.d.replace(tmp, self.tmp))
+            for f in ('case.json', 'lexicon.json', 'items.json'):
+                open(os.path.join(self.d.replace(tmp, self.tmp), f), 'w').write(open(os.path.join(self.d, f)).read())
+            open(os.path.join(self.tmp, 'prompts.json'), 'w').write(open(self.ap).read())
+            self.d, self.ap = self.d.replace(tmp, self.tmp), os.path.join(self.tmp, 'prompts.json')
+            tf, rf = self.reply('lexicon', {'id': 'kialo-9', 'atoms': atoms})
+            with self.assertRaises(SystemExit):
+                lexicon.main([rf, self.d, '--out', os.path.join(self.tmp, 'lexicon.json')])
+
+    def test_the_check_takes_a_verdict(self):
+        tf, rf = self.reply('lexicon-check', {'id': 'kialo-9', 'verdict': 'accept', 'issues': []})
+        self.assertEqual(json.load(open(tf))['reply_key'], 'verdict')
+        self.assertEqual(json.loads(json.load(open(rf))['replies']['kialo-9']['text'])['verdict'], 'accept')
 
 
 @unittest.skipUnless(GO, 'needs Go to run wag-llm')
