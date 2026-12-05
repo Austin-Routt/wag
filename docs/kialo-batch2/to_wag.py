@@ -3,11 +3,13 @@
 Usage (standard library only):
 
     python3 -I to_wag.py ANNOTATIONS.json items.json http://127.0.0.1:8080 \
-        [--report report.json] [--export game.json]
+        [--report report.json] [--export game.json] [--case case.json] [--allow-missing]
 
-The thesis is the claim of a debate (as the formula the annotations give its
-conclusion, e.g. should_be_performed(tax_meat)). Then each annotated claim,
-top-down, is played as the move its annotation describes, by Pro or Con:
+The game is titled after the items file's discussion (its id and title, or its
+id alone). Its claim is the thesis, as the formula the thesis's record gives
+its conclusion (e.g. should_be_performed(tax_meat)): a file with no record of
+the thesis, or one with no conclusion formula, is refused. Then each annotated
+claim, top-down, is played as the move its annotation describes, by Pro or Con:
 
   - an argument for or against a statement (independent pro/con, rebuttal,
     premise backing or attack, side effect): a move about that statement, with
@@ -96,10 +98,17 @@ and are counted apart. The receipt
 does not certify source entailment, change the old integration labels, or assess
 whether a recorded transformation is justified. Secondary and discussion
 instances remain in their existing sections and are outside these new counts.
+
+The report pins the files it was made from (annotation_sha256, items_sha256,
+case_sha256: the sha256 of each file's bytes). It lists every claim of the
+items file, other than the thesis, that has no record (`missing`, with its
+count). A replay with a missing claim writes its report and export, then exits
+with status 1, unless --allow-missing is given.
 """
 
 import argparse
 from collections import Counter
+import hashlib
 import json
 import os
 import re
@@ -163,6 +172,12 @@ def call(base, path, body=None):
         return data.decode()
 
 
+def sha256_file(path):
+    """The sha256 of a file's bytes, which the report pins (E8 of the external findings of 2026-12-05)."""
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
 def primary(item):
     for i in item.get("instances") or []:
         if i.get("primary"):
@@ -223,6 +238,16 @@ def norm(formula):
     if f.startswith("not(") and f.endswith(")"):
         f = "¬" + f[4:-1]
     return f
+
+
+def game_title(disc):
+    """The game's title, from the items file's discussion: its id and title, or its id alone (E8: every game
+    was titled Kialo 13292)."""
+    did, title = disc.get("id"), disc.get("title")
+    did = did.strip(GO_SPACE) if isinstance(did, str) else ""
+    title = title.strip(GO_SPACE) if isinstance(title, str) else ""
+    name = f"Kialo {did}, annotated" if did else "Kialo discussion, annotated"
+    return f"{name}: {title}" if title else name
 
 
 def annotation_preservation(instance, source, annotation, argument, action):
@@ -307,6 +332,9 @@ def main():
     ap.add_argument("--export")
     ap.add_argument("--case", help="the case record (wag-case/1) whose profile the game has: its agent, actors and "
                     "actions (D094 (b)); default: case.json beside the items file")
+    ap.add_argument("--allow-missing", action="store_true",
+                    help="exit 0 although a claim of the items file other than the thesis has no record (the report "
+                         "lists such claims as missing either way)")
     args = ap.parse_args()
     # The files read as Go reads them (case AN2): one line, no traceback, where Go refuses one.
     try:
@@ -322,9 +350,6 @@ def main():
     thesis_id = disc.get("thesis_claim_id") if isinstance(disc, dict) else None
     if not isinstance(thesis_id, str):
         sys.exit(f"{args.items}: its discussion names no thesis (thesis_claim_id)")
-    th = ann.get(thesis_id, {})
-    claim = (primary(th).get("conclusion") or {}).get("formula") or "should_be_performed(tax_meat)"
-    claim = compact(claim)
     # The game's profile is the case's (D094 (b)): its agent, and the actions
     # the discussion deliberates, each with its actor and aliases.
     case_path = args.case or os.path.join(os.path.dirname(os.path.abspath(args.items)), "case.json")
@@ -334,7 +359,21 @@ def main():
         case = go_load(case_path)
     except (OSError, ValueError) as e:
         sys.exit(f"{case_path}: {e}")
-    st = call(base, "/api/games", {"title": "Kialo 13292, annotated (batch 2)", "mode": "debate", "allow_other": True,
+    # The game's claim is the thesis's conclusion, from the thesis's own record (E8 of the external findings of
+    # 2026-12-05: a file with no such record was played as batch 2's thesis, the meat tax).
+    th = ann.get(thesis_id)
+    if th is None:
+        sys.exit(f"{args.annotations}: the thesis {thesis_id} has no record")
+    conc = primary(th).get("conclusion")
+    formula = conc.get("formula") if isinstance(conc, dict) else None
+    claim = compact(formula) if isinstance(formula, str) else ""
+    if not claim:
+        sys.exit(f"{args.annotations}: the thesis {thesis_id} has no conclusion formula")
+    # The files the report is made from, pinned by their bytes (E8).
+    pins = {"annotation_sha256": sha256_file(args.annotations), "items_sha256": sha256_file(args.items),
+            "case_sha256": sha256_file(case_path)}
+    title = game_title(disc)
+    st = call(base, "/api/games", {"title": title, "mode": "debate", "allow_other": True,
                                    "seats": [{"name": "Pro", "kind": "human"}, {"name": "Con", "kind": "human"}],
                                    "claim": claim, "concede_on_pass": False, "max_rounds": 0, "case": case})
     gid = st["id"]
@@ -468,7 +507,10 @@ def main():
 
     # The thesis's instances by the discussion go first: claims answer them (D096).
     play_discussion(thesis_id, th, "pro")
-    # A claim that answers a sibling played later waits for it (one more pass).
+    # A claim that answers a sibling played later waits for it (one more pass). A claim with no record is
+    # listed as missing and counted, not dropped from the order unseen (E8).
+    missing = [it["kialo_claim_id"] for it in items["items"]
+               if it["kialo_claim_id"] != thesis_id and it["kialo_claim_id"] not in ann]
     order = [it for it in items["items"] if it["kialo_claim_id"] != thesis_id and it["kialo_claim_id"] in ann]
     later = {}
     for n, it in enumerate(order):
@@ -803,16 +845,18 @@ def main():
             entry["annotation_preservation"] = annotation_preservation(
                 primary(annotation), source_items[entry["claim"]], annotation,
                 arg, actual_actions.get(entry["arg"]))
-    summary = {"game": gid, "claim": claim, "claim_label": s["statements"].get(claim, {}).get("label"),
+    summary = {"game": gid, "title": title, "claim": claim, "claim_label": s["statements"].get(claim, {}).get("label"),
                "played": sum(1 for e in report if not str(e.get("played", "")).startswith("no")),
                "with_their_scheme": sum(1 for e in report if e.get("played") in ("cq", "statement", "new", "inference")),
                "as_challenges": sum(1 for e in report if e.get("played") == "challenge"),
                "with_other": sum(1 for e in report if e.get("played") in ("other", "other-new", "cq-other", "inference-other")),
                "secondary_played": sum(1 for e in report for x in e.get("secondary") or [] if x.get("played")),
                "not_played": sum(1 for e in report if str(e.get("played", "")).startswith("no")),
+               "missing": {"count": len(missing), "claims": missing},
                "integration": {k: sum(1 for e in report if e.get("integration") == k)
                                for k in ("as_intended", "conclusion_changed", "fragment", "coverage_gap", "failed", "duplicate", "cascade", "not_played")},
                "data_sha256": exp.get("data_sha256"),
+               **pins,
                "annotation_preservation": {
                    "scope": "primary played arguments only; identity is not source truth",
                    "receipts": sum("annotation_preservation" in e for e in report),
@@ -823,11 +867,18 @@ def main():
                    "changed_premises": sum(e.get("annotation_preservation", {}).get("premises", {}).get("equal") is False for e in report)},
                "discussion": discussion,
                "moves": report}
+    # Closed before a missing claim's exit, below.
     if args.report:
-        json.dump(summary, open(args.report, "w"), indent=1, ensure_ascii=False)
+        with open(args.report, "w", encoding="utf-8") as fh:
+            json.dump(summary, fh, indent=1, ensure_ascii=False)
     if args.export:
-        json.dump(exp, open(args.export, "w"), ensure_ascii=False)
+        with open(args.export, "w", encoding="utf-8") as fh:
+            json.dump(exp, fh, ensure_ascii=False)
     print(json.dumps({k: v for k, v in summary.items() if k != "moves"}, indent=1))
+    if missing and not args.allow_missing:
+        shown = ", ".join(missing[:5]) + (f" and {len(missing) - 5} more" if len(missing) > 5 else "")
+        sys.exit(f"{args.annotations}: no record for {shown} ({len(missing)} of the {len(missing) + len(order)} claims "
+                 f"of {args.items} other than the thesis): listed as missing in the report; --allow-missing accepts that")
 
 
 if __name__ == "__main__":
