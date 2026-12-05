@@ -2,10 +2,12 @@
 
     python3 -I test_consensus.py
 """
+import importlib.util
 import json
 import os
 import random
 import re
+import shutil
 import sys
 sys.dont_write_bytecode = True  # no __pycache__ beside the tools: the tree stays clean
 import tempfile
@@ -257,6 +259,7 @@ class RealPackage(unittest.TestCase):
         subprocess.run([sys.executable, '-I', os.path.join(self.HERE, 'package.py'), self.ROOT, self.HERE, pkg],
                        check=True, capture_output=True)
         self.assertNotIn('rule-cases.yml', os.listdir(pkg))       # guidelines §3.1: not given to annotators
+        self.assertIn('fields.py', os.listdir(pkg))               # the packaged consensus.py loads it
         for name in ('ballots.json', 'ballots-1.json', 'ballots-2.json'):   # the gold's values are apart
             self.assertNotIn('"value"', open(os.path.join(pkg, name), encoding='utf-8').read(), name)
         self.assertIn('gold-values.json', os.listdir(pkg))
@@ -305,6 +308,79 @@ class BlindContest(unittest.TestCase):
                   'c3': {'target': {'value': {'claim': '1.1', 'instance': '1.1#2', 'part': 'premise', 'formula': 'f(a)'}}}}
         got = C.contested_blind(values, own, providers)
         self.assertEqual(got, {('c1', 'scheme'): (3, 4)})          # c2: 1 of 4 differ; c3: same claim and part
+
+
+class SharedNormaliser(unittest.TestCase):
+    # fields.py, the six fields' one normaliser, shared by consensus.py and the vote calibration (the external
+    # findings' E5, 5 December 2026: the calibration had scored one voter's "13292.7#1" targets as wrong).
+    F = C._fields
+    GOLD = {'claim': '13292.7', 'instance': '13292.7#2', 'part': 'premise', 'formula': 'f(a)'}
+
+    def test_its_version(self):
+        self.assertEqual(self.F.NORMALISER, 'wag-six-fields/1')
+        self.assertEqual(self.F.FIELDS, ('scheme', 'fit', 'role', 'polarity', 'cq', 'target'))
+
+    def test_a_target_by_its_claim_without_its_instance_and_its_part(self):
+        self.assertEqual(self.F.norm('target', {'claim': ' 13292.7#1 ', 'part': 'premise ', 'formula': 'g(b)'}),
+                         ('13292.7', 'premise'))
+        self.assertTrue(C.same_value('target', {'claim': '13292.7#1', 'part': 'premise', 'formula': 'other words'}, self.GOLD))
+        self.assertFalse(C.same_value('target', {'claim': '13292.7#1', 'part': 'conclusion'}, self.GOLD))
+        self.assertFalse(C.same_value('target', {'claim': '13292.70', 'part': 'premise'}, self.GOLD))
+        for none in ('-', None, {'claim': None, 'instance': None, 'part': None, 'formula': None}):
+            self.assertEqual(self.F.norm('target', none), ('-',))
+        # Four providers' "#1" targets at the gold's claim and part do not contest it.
+        own = {('c1', 'target'): {k: {'claim': '13292.7#1', 'part': 'premise', 'formula': k} for k in 'abcd'}}
+        self.assertEqual(C.contested_blind({'c1': {'target': {'value': self.GOLD}}}, own, {k: k for k in 'abcd'}), {})
+
+    def test_no_question(self):
+        for blank in (None, '', '-', 'none'):
+            self.assertEqual(self.F.norm('cq', blank), '', blank)
+            self.assertTrue(C.same_value('cq', blank, ''), blank)
+        self.assertFalse(C.same_value('cq', '', 'CQ:likelihood'))
+        self.assertFalse(C.same_value('cq', '-', '28 CQ1'))
+        self.assertTrue(C.same_value('cq', ' CQ:likelihood ', 'CQ:likelihood'))
+
+    def test_other_fields_by_their_text_stripped(self):
+        self.assertTrue(C.same_value('scheme', ' analogy ', 'analogy'))
+        self.assertFalse(C.same_value('scheme', 'Analogy', 'analogy'))       # case counts
+        self.assertIsNone(self.F.norm('role', None))
+
+    def test_an_accepted_reading_counts_as_the_same(self):
+        # As 13292.141 in gold v1: question 28 CQ1, or the accepted reading (D115) 14 CQ1 at 13292.2#1's premise.
+        self.assertFalse(C.same_value('cq', '14 CQ1', '28 CQ1'))
+        self.assertTrue(C.same_value('cq', '14 CQ1', '28 CQ1', ['14 CQ1']))
+        self.assertFalse(C.same_value('cq', '33 CQ1', '28 CQ1', ['14 CQ1']))
+        # As 13292.127: the exception of 13292.1#2, or the accepted reading at 13292.115#1's.
+        gold = {'claim': '13292.1', 'instance': '13292.1#2', 'part': 'exception', 'formula': 'f(a)'}
+        reading = {'claim': '13292.115', 'instance': '13292.115#1', 'part': 'exception', 'formula': 'h(a)',
+                   'cq': 'CQ:bad_outweighs'}
+        mine = {'claim': '13292.115#1', 'part': 'exception', 'formula': 'words'}
+        self.assertFalse(C.same_value('target', mine, gold))
+        self.assertTrue(C.same_value('target', mine, gold, [reading]))
+        self.assertTrue(C.same_value('target', mine, gold, (reading,)))
+
+    def test_consensus_loads_the_fields_py_beside_it(self):
+        # By its path, as the batch's scripts load gojson.py (GJ1): a module named fields loaded elsewhere is not
+        # used, and the load leaves none in sys.modules.
+        d = tempfile.mkdtemp()
+        here = os.path.dirname(os.path.abspath(__file__))
+        for name in ('consensus.py', 'check_votes.py', 'fields.py'):
+            shutil.copyfile(os.path.join(here, name), os.path.join(d, name))
+        with open(os.path.join(d, 'fields.py'), 'a', encoding='utf-8') as fh:
+            fh.write("NORMALISER = 'the copy'\n")
+        sentinel, path = type(sys)('fields'), list(sys.path)
+        sys.modules['fields'] = sentinel
+        try:
+            spec = importlib.util.spec_from_file_location('consensus_copy', os.path.join(d, 'consensus.py'))
+            copy = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(copy)
+            self.assertEqual(copy._fields.NORMALISER, 'the copy')
+            self.assertEqual(C._fields.NORMALISER, 'wag-six-fields/1')
+            self.assertIs(sys.modules['fields'], sentinel)
+            self.assertNotIn('wag_fields', sys.modules)
+        finally:
+            sys.modules.pop('fields', None)
+            sys.path[:] = path
 
 
 class EndToEnd(unittest.TestCase):

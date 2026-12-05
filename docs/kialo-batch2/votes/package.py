@@ -33,7 +33,7 @@ DATA = (  # (path in the WAG repository, name in the package)
     ('wag/data/nascq/critical_questions.json', 'critical_questions.json'),
     ('wag/data/nascq/edges.json', 'edges.json'),
 )
-TOOLS = ('show.py', 'check_votes.py', 'merge_votes.py', 'consensus.py', 'VOTERS.md', 'README-REVIEWER.md')
+TOOLS = ('show.py', 'check_votes.py', 'merge_votes.py', 'consensus.py', 'fields.py', 'VOTERS.md', 'README-REVIEWER.md')
 
 
 def sha(path):
