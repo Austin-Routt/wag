@@ -190,6 +190,104 @@ class ReplayInputs(unittest.TestCase):
         self.assertNotEqual(report['case_sha256'], self.hashes['case.json'])
 
 
+NO_PROFILE = 'a thesis of value or fact has no profile until the persuasion protocol (D087)'
+
+
+def kind_case(kind):
+    """A case record of the discussion here whose thesis is of value or of fact (D140 (d)): it states the thesis's
+    formula, and no action; the game has no profile for it (game.ProfileFromCase needs the thesis's action)."""
+    formula = {'value': 'good(night_ferry)', 'fact': 'reduces(night_ferry,late_shift_absences)'}[kind]
+    return {'format': 'wag-case/1', 'id': 'x-case', 'discussion': 'x', 'thesis': {'claim': 'x.1', 'kind': kind, 'formula': formula},
+            'default_context': 'present', 'contexts': [{'id': 'present', 'text': 'The island deciding now.'}],
+            'actors': [], 'actions': []}, formula
+
+
+def every_claim(formula):
+    """Records of every claim of the discussion here: the thesis, concluding formula, with the argument the discussion
+    needs for it (D096), and x.2's pro, copied for x.3 and x.4."""
+    th = thesis(formula)
+    th['instances'].append({'id': 'x.1#2', 'primary': False, 'by': 'the discussion',
+                            'scheme': {'walton_id': 'positive_consequences', 'fit': 'reconstructed'}, 'bindings': {},
+                            'premises': [], 'conclusion': {'formula': formula, 'en': TEXT['x.1']}})
+    out = [th, pro()]
+    for cid in ('x.3', 'x.4'):
+        other = copy.deepcopy(pro())
+        other.update(kialo_claim_id=cid, literal=[TEXT[cid]])
+        other['instances'][0]['id'] = cid + '#1'
+        out.append(other)
+    return {'format': 'wag-annotation/2', 'items': out}
+
+
+class NoProfile(unittest.TestCase):
+    """D140 (d) and D087 in change 3 (the build spec of revision 3, §1.7): a thesis of value or fact has no profile until
+    the persuasion protocol, so the replay makes no game of such a discussion: every claim is listed as not played, with
+    D087's reason, and counted apart (no_profile), as an unresolved relation is marked apart (D102); its instances by
+    the discussion are listed, not played. The report pins its files and lists missing claims as before. A thesis of
+    policy plays as before, whether its case record names the kind or not. Cases NP1-NP5."""
+
+    replay = ReplayInputs.replay
+
+    def test_np1_a_value_or_fact_discussion_is_not_played(self):
+        for kind in ('value', 'fact'):
+            with self.subTest(kind=kind):
+                case, formula = kind_case(kind)
+                report, export, calls, exited = self.replay(every_claim(formula), case=case, extra=['--allow-missing'])
+                self.assertIsNone(exited)
+                self.assertEqual(calls, [])  # no game, no move: the server is not called
+                self.assertIsNone(export)
+                self.assertEqual([m['claim'] for m in report['moves']], ['x.2', 'x.3', 'x.4'])
+                for m in report['moves']:
+                    self.assertEqual((m['played'], m['executed'], m['integration'], m['no_profile']),
+                                     ('no: ' + NO_PROFILE, None, 'not_played', kind))
+                    self.assertEqual(m['intended']['walton_id'], 'positive_consequences')  # what was intended is kept
+                self.assertEqual(report['no_profile'], {'count': 3, 'kind': kind, 'why': NO_PROFILE})
+                self.assertEqual((report['game'], report['claim'], report['played'], report['not_played']),
+                                 (None, formula, 0, 3))
+                self.assertEqual(report['integration']['not_played'], 3)
+                self.assertEqual(sum(report['integration'].values()), 3)
+                self.assertEqual(report['discussion'], [{'claim': 'x.1', 'instance': 'x.1#2', 'scheme': 'positive_consequences',
+                                                         'played': False, 'error': NO_PROFILE}])
+                self.assertEqual(report['missing'], {'count': 0, 'claims': []})
+                self.assertEqual(report['case_sha256'], self.hashes['case.json'])
+
+    def test_np2_missing_claims_are_listed_as_before(self):
+        case, formula = kind_case('value')
+        report, export, calls, exited = self.replay({'items': [thesis(formula), pro()]}, case=case)
+        self.assertIn('no record for x.3, x.4 (2 of the 3 claims', exited)
+        self.assertEqual(report['missing'], {'count': 2, 'claims': ['x.3', 'x.4']})
+        self.assertEqual(report['no_profile']['count'], 1)
+        self.assertEqual(calls, [])
+
+    def test_np3_a_policy_thesis_plays_whether_its_kind_is_named_or_not(self):
+        for case in ({}, {'thesis': {'claim': 'x.1', 'action': 'run_ferry_at_night'}},
+                     {'thesis': {'claim': 'x.1', 'kind': 'policy', 'action': 'run_ferry_at_night'}}):
+            with self.subTest(case=case):
+                report, export, calls, exited = self.replay({'items': [thesis(), pro()]}, case=case, extra=['--allow-missing'])
+                self.assertIsNone(exited)
+                self.assertNotIn('no_profile', report)
+                self.assertEqual(report['played'], 1)
+                self.assertEqual([path for path, _ in calls][:2], ['/api/games', '/api/meta'])
+
+    def test_np4_a_kind_that_is_none_of_the_three_is_refused(self):
+        for kind in ('opinion', None, 5):
+            with self.subTest(kind=kind):
+                case = {'thesis': {'claim': 'x.1', 'kind': kind, 'formula': 'good(night_ferry)'}}
+                report, export, calls, exited = self.replay({'items': [thesis(), pro()]}, case=case)
+                self.assertEqual(exited, f"{self.paths['case.json']}: its thesis's kind is {kind!r}, not policy, value or "
+                                         'fact (D140)')
+                self.assertEqual((report, export, calls), (None, None, []))
+
+    def test_np5_a_stray_record_is_refused_as_before(self):
+        case, formula = kind_case('fact')
+        stray = dict(pro(), kialo_claim_id='y.9')
+        report, export, calls, exited = self.replay(dict(every_claim(formula), items=every_claim(formula)['items'] + [stray]),
+                                                    case=case, extra=['--allow-missing'])
+        self.assertIn('records for y.9', exited)
+        self.assertEqual(report['not_in_items'], {'count': 1, 'claims': ['y.9']})
+        self.assertNotIn('y.9', [m['claim'] for m in report['moves']])
+        self.assertEqual(report['no_profile']['count'], 3)
+
+
 class CommittedReport(unittest.TestCase):
     """wag-report.json is the replay of the gold and items.json beside it: a changed gold, items.json or case
     record cannot sit beside an old report (E8: the report of 2026-12-03 predated gold v1)."""

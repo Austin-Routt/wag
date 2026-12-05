@@ -99,6 +99,16 @@ does not certify source entailment, change the old integration labels, or assess
 whether a recorded transformation is justified. Secondary and discussion
 instances remain in their existing sections and are outside these new counts.
 
+A discussion whose case record names its thesis's kind value or fact (D140
+(d); one that names none is of policy) has no profile until the persuasion
+protocol (D087): no game is made of it, and so no export, and the server is
+not called. Every claim's row keeps what the annotation intended, is not
+played ("no: a thesis of value or fact has no profile until the persuasion
+protocol (D087)", not_played) and says so (`no_profile`, its kind); the
+summary counts these rows apart (`no_profile`: count, kind, why), as an
+unresolved relation is marked apart (D102), and lists each instance by the
+discussion, not played. A kind that is none of the three is refused.
+
 The report pins the files it was made from (annotation_sha256, items_sha256,
 case_sha256: the sha256 of each file's bytes). It lists every claim of the
 items file, other than the thesis, that has no record (`missing`, with its
@@ -325,6 +335,84 @@ def all_equal(*checks):
     return None if any(c is None for c in checks) else True
 
 
+# D140 (d), change 3: a thesis of value or fact has no profile until the first persuasion protocol (D087).
+NO_PROFILE = "a thesis of value or fact has no profile until the persuasion protocol (D087)"
+
+
+def intended_of(cid, a, rel):
+    """A claim's row as the replay begins it: its claim, scheme and role, and what its annotation intended
+    (`intended`: scheme, the game's scheme, fit, role, question, polarity, target and conclusion), apart from what
+    is played."""
+    inst = primary(a)
+    scheme = (inst.get("scheme") or {})
+    wid = scheme.get("walton_id") or "none"
+    _, pol = side_of(a, rel)
+    entry = {"claim": cid, "scheme": wid, "role": (a.get("role") or {}).get("kind")}
+    tgt0 = ((a.get("target") or {}).get("actual") or {})
+    # Format 2 (docs/annotation-records.md) names the target's instance;
+    # format 1's target is its claim's primary instance.
+    tinst = tgt0.get("instance")
+    entry["intended"] = {"walton_id": wid, "wag_id": WALTON_TO_WAG.get(wid), "fit": scheme.get("fit"),
+                         "role": (a.get("role") or {}).get("kind"), "cq": (a.get("role") or {}).get("cq"),
+                         "polarity": pol, "target_claim": tgt0.get("claim"),
+                         "target_instance": tinst if isinstance(tinst, str) else ("unresolved" if tinst else None),
+                         "target_part": tgt0.get("part"), "target_formula": tgt0.get("formula"),
+                         "conclusion": (inst.get("conclusion") or {}).get("formula")}
+    return entry
+
+
+def summarize(report, discussion, missing, not_in_items, pins, game, title, claim, claim_label, data_sha256,
+              no_profile=None):
+    """The report's summary, the rows (`moves`) last: what was played, counted by how, and what was not. The rows of a
+    discussion with no profile (D140 (d), D087) are counted apart (`no_profile`), as unresolved relations are marked
+    apart (D102)."""
+    return {"game": game, "title": title, "claim": claim, "claim_label": claim_label,
+            "played": sum(1 for e in report if not str(e.get("played", "")).startswith("no")),
+            "with_their_scheme": sum(1 for e in report if e.get("played") in ("cq", "statement", "new", "inference")),
+            "as_challenges": sum(1 for e in report if e.get("played") == "challenge"),
+            "with_other": sum(1 for e in report if e.get("played") in ("other", "other-new", "cq-other", "inference-other")),
+            "secondary_played": sum(1 for e in report for x in e.get("secondary") or [] if x.get("played")),
+            "not_played": sum(1 for e in report if str(e.get("played", "")).startswith("no")),
+            **({"no_profile": no_profile} if no_profile else {}),
+            "missing": {"count": len(missing), "claims": missing},
+            **({"not_in_items": {"count": len(not_in_items), "claims": not_in_items}} if not_in_items else {}),
+            "integration": {k: sum(1 for e in report if e.get("integration") == k)
+                            for k in ("as_intended", "conclusion_changed", "fragment", "coverage_gap", "failed", "duplicate", "cascade", "not_played")},
+            "data_sha256": data_sha256,
+            **pins,
+            "annotation_preservation": {
+                "scope": "primary played arguments only; identity is not source truth",
+                "receipts": sum("annotation_preservation" in e for e in report),
+                "all_recorded_formulas_equal": sum(e.get("annotation_preservation", {}).get("all_recorded_formulas_equal") is True for e in report),
+                "changed_bindings": sum(bool(e.get("annotation_preservation", {}).get("binding_changes")) for e in report),
+                "bindings_not_compared": sum(e.get("annotation_preservation", {}).get("bindings_compared") is False
+                                             for e in report),
+                "changed_premises": sum(e.get("annotation_preservation", {}).get("premises", {}).get("equal") is False for e in report)},
+            "discussion": discussion,
+            "moves": report}
+
+
+def finish(args, summary, exp, missing, not_in_items, order):
+    """Writes the report and the export (none when no game was made), prints the summary, and exits 1 for a record of a
+    claim the items file does not hold, or a claim with no record unless --allow-missing."""
+    # Closed before a missing claim's exit, below.
+    if args.report:
+        with open(args.report, "w", encoding="utf-8") as fh:
+            json.dump(summary, fh, indent=1, ensure_ascii=False)
+    if args.export and exp is not None:
+        with open(args.export, "w", encoding="utf-8") as fh:
+            json.dump(exp, fh, ensure_ascii=False)
+    print(json.dumps({k: v for k, v in summary.items() if k != "moves"}, indent=1))
+    if not_in_items:
+        shown = ", ".join(not_in_items[:5]) + (f" and {len(not_in_items) - 5} more" if len(not_in_items) > 5 else "")
+        sys.exit(f"{args.annotations}: records for {shown}, which {args.items} does not hold: listed as not_in_items "
+                 f"in the report, and not played")
+    if missing and not args.allow_missing:
+        shown = ", ".join(missing[:5]) + (f" and {len(missing) - 5} more" if len(missing) > 5 else "")
+        sys.exit(f"{args.annotations}: no record for {shown} ({len(missing)} of the {len(missing) + len(order)} claims "
+                 f"of {args.items} other than the thesis): listed as missing in the report; --allow-missing accepts that")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("annotations")
@@ -361,6 +449,13 @@ def main():
         case = go_load(case_path)
     except (OSError, ValueError) as e:
         sys.exit(f"{case_path}: {e}")
+    # The thesis's kind (D140 (d)): a case record that names none is of policy. A thesis of value or fact has no
+    # profile until the persuasion protocol (D087): no game is made of it (the game's profile needs the thesis's
+    # action), and no move is played (below).
+    case_thesis = case.get("thesis") if isinstance(case, dict) else None
+    kind = case_thesis.get("kind", "policy") if isinstance(case_thesis, dict) else "policy"
+    if kind not in ("policy", "value", "fact"):
+        sys.exit(f"{case_path}: its thesis's kind is {kind!r}, not policy, value or fact (D140)")
     # The game's claim is the thesis's conclusion, from the thesis's own record (E8 of the external findings of
     # 2026-12-05: a file with no such record was played as batch 2's thesis, the meat tax).
     th = ann.get(thesis_id)
@@ -375,6 +470,29 @@ def main():
     pins = {"annotation_sha256": sha256_file(args.annotations), "items_sha256": sha256_file(args.items),
             "case_sha256": sha256_file(case_path)}
     title = game_title(disc)
+    # A claim with no record is listed as missing and counted, not dropped from the order unseen (E8).
+    missing = [it["kialo_claim_id"] for it in items["items"]
+               if it["kialo_claim_id"] != thesis_id and it["kialo_claim_id"] not in ann]
+    # A record of a claim the items file does not hold is not played either: listed and refused, never ignored
+    # unseen (the external findings' E8: "require the expected assignments").
+    in_items = {it["kialo_claim_id"] for it in items["items"]}
+    not_in_items = sorted(c for c in ann if c not in in_items)
+    order = [it for it in items["items"] if it["kialo_claim_id"] != thesis_id and it["kialo_claim_id"] in ann]
+    if kind != "policy":
+        # D140 (d), D087: every claim is listed, what its annotation intended kept, and not played, counted apart
+        # (no_profile); so is each instance by the discussion. No game is made, so no export is written.
+        report = []
+        for it in order:
+            entry = intended_of(it["kialo_claim_id"], ann[it["kialo_claim_id"]],
+                                (it.get("kialo_parents") or [{}])[0].get("relation"))
+            entry.update({"played": "no: " + NO_PROFILE, "executed": None, "integration": "not_played", "no_profile": kind})
+            report.append(entry)
+        discussion = [{"claim": cid, "instance": ins.get("id"), "scheme": (ins.get("scheme") or {}).get("walton_id"),
+                       "played": False, "error": NO_PROFILE}
+                      for cid, a in ann.items() for ins in a.get("instances") or [] if ins.get("by") == "the discussion"]
+        summary = summarize(report, discussion, missing, not_in_items, pins, None, title, claim, None, None,
+                            no_profile={"count": len(report), "kind": kind, "why": NO_PROFILE})
+        return finish(args, summary, None, missing, not_in_items, order)
     st = call(base, "/api/games", {"title": title, "mode": "debate", "allow_other": True,
                                    "seats": [{"name": "Pro", "kind": "human"}, {"name": "Con", "kind": "human"}],
                                    "claim": claim, "concede_on_pass": False, "max_rounds": 0, "case": case})
@@ -509,15 +627,7 @@ def main():
 
     # The thesis's instances by the discussion go first: claims answer them (D096).
     play_discussion(thesis_id, th, "pro")
-    # A claim that answers a sibling played later waits for it (one more pass). A claim with no record is
-    # listed as missing and counted, not dropped from the order unseen (E8).
-    missing = [it["kialo_claim_id"] for it in items["items"]
-               if it["kialo_claim_id"] != thesis_id and it["kialo_claim_id"] not in ann]
-    # A record of a claim the items file does not hold is not played either: listed and refused, never ignored
-    # unseen (the external findings' E8: "require the expected assignments").
-    in_items = {it["kialo_claim_id"] for it in items["items"]}
-    not_in_items = sorted(c for c in ann if c not in in_items)
-    order = [it for it in items["items"] if it["kialo_claim_id"] != thesis_id and it["kialo_claim_id"] in ann]
+    # A claim that answers a sibling played later waits for it (one more pass).
     later = {}
     for n, it in enumerate(order):
         later[it["kialo_claim_id"]] = n
@@ -533,17 +643,9 @@ def main():
         wid = scheme.get("walton_id") or "none"
         rel = (it.get("kialo_parents") or [{}])[0].get("relation")
         side, pol = side_of(a, rel)
-        entry = {"claim": cid, "scheme": wid, "role": (a.get("role") or {}).get("kind")}
+        entry = intended_of(cid, a, rel)
         tgt0 = ((a.get("target") or {}).get("actual") or {})
-        # Format 2 (docs/annotation-records.md) names the target's instance;
-        # format 1's target is its claim's primary instance.
         tinst = tgt0.get("instance")
-        entry["intended"] = {"walton_id": wid, "wag_id": WALTON_TO_WAG.get(wid), "fit": scheme.get("fit"),
-                             "role": (a.get("role") or {}).get("kind"), "cq": (a.get("role") or {}).get("cq"),
-                             "polarity": pol, "target_claim": tgt0.get("claim"),
-                             "target_instance": tinst if isinstance(tinst, str) else ("unresolved" if tinst else None),
-                             "target_part": tgt0.get("part"), "target_formula": tgt0.get("formula"),
-                             "conclusion": (inst.get("conclusion") or {}).get("formula")}
         # Format 2 keeps unresolved targets as development material. They
         # authorize no executable target: do not normalize a marker as a
         # string, fall back to the parent's primary instance, or create a
@@ -851,45 +953,9 @@ def main():
             entry["annotation_preservation"] = annotation_preservation(
                 primary(annotation), source_items[entry["claim"]], annotation,
                 arg, actual_actions.get(entry["arg"]))
-    summary = {"game": gid, "title": title, "claim": claim, "claim_label": s["statements"].get(claim, {}).get("label"),
-               "played": sum(1 for e in report if not str(e.get("played", "")).startswith("no")),
-               "with_their_scheme": sum(1 for e in report if e.get("played") in ("cq", "statement", "new", "inference")),
-               "as_challenges": sum(1 for e in report if e.get("played") == "challenge"),
-               "with_other": sum(1 for e in report if e.get("played") in ("other", "other-new", "cq-other", "inference-other")),
-               "secondary_played": sum(1 for e in report for x in e.get("secondary") or [] if x.get("played")),
-               "not_played": sum(1 for e in report if str(e.get("played", "")).startswith("no")),
-               "missing": {"count": len(missing), "claims": missing},
-               **({"not_in_items": {"count": len(not_in_items), "claims": not_in_items}} if not_in_items else {}),
-               "integration": {k: sum(1 for e in report if e.get("integration") == k)
-                               for k in ("as_intended", "conclusion_changed", "fragment", "coverage_gap", "failed", "duplicate", "cascade", "not_played")},
-               "data_sha256": exp.get("data_sha256"),
-               **pins,
-               "annotation_preservation": {
-                   "scope": "primary played arguments only; identity is not source truth",
-                   "receipts": sum("annotation_preservation" in e for e in report),
-                   "all_recorded_formulas_equal": sum(e.get("annotation_preservation", {}).get("all_recorded_formulas_equal") is True for e in report),
-                   "changed_bindings": sum(bool(e.get("annotation_preservation", {}).get("binding_changes")) for e in report),
-                   "bindings_not_compared": sum(e.get("annotation_preservation", {}).get("bindings_compared") is False
-                                                for e in report),
-                   "changed_premises": sum(e.get("annotation_preservation", {}).get("premises", {}).get("equal") is False for e in report)},
-               "discussion": discussion,
-               "moves": report}
-    # Closed before a missing claim's exit, below.
-    if args.report:
-        with open(args.report, "w", encoding="utf-8") as fh:
-            json.dump(summary, fh, indent=1, ensure_ascii=False)
-    if args.export:
-        with open(args.export, "w", encoding="utf-8") as fh:
-            json.dump(exp, fh, ensure_ascii=False)
-    print(json.dumps({k: v for k, v in summary.items() if k != "moves"}, indent=1))
-    if not_in_items:
-        shown = ", ".join(not_in_items[:5]) + (f" and {len(not_in_items) - 5} more" if len(not_in_items) > 5 else "")
-        sys.exit(f"{args.annotations}: records for {shown}, which {args.items} does not hold: listed as not_in_items "
-                 f"in the report, and not played")
-    if missing and not args.allow_missing:
-        shown = ", ".join(missing[:5]) + (f" and {len(missing) - 5} more" if len(missing) > 5 else "")
-        sys.exit(f"{args.annotations}: no record for {shown} ({len(missing)} of the {len(missing) + len(order)} claims "
-                 f"of {args.items} other than the thesis): listed as missing in the report; --allow-missing accepts that")
+    summary = summarize(report, discussion, missing, not_in_items, pins, gid, title, claim,
+                        s["statements"].get(claim, {}).get("label"), exp.get("data_sha256"))
+    finish(args, summary, exp, missing, not_in_items, order)
 
 
 if __name__ == "__main__":
