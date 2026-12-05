@@ -65,9 +65,84 @@ def reference_constructed(K, G):
     return out
 
 
+def steps(*pairs):
+    return [{'node': n, 'answer': a} for n, a in pairs]
+
+
+# The key's version 2 (D148; the reviews of revision 3: A's key study, B E9, key E1 and E2; verifier V3): its
+# regression items, each with the path its record implies. Up to the outcome, every item but 13292.233 answers alike:
+# its inference argues (k0); it is the claim's own argument, or the larger argument of a fragment, not a step past an
+# attack's own argument (k0a); it rests on no source (k1); it concludes a verdict on an action (k17), by no weighing
+# (k18) and no finding out first (k18a); it says of no other course that it reaches the goal better (k18c, D089); it
+# turns on an outcome (k18b).
+TO_THE_OUTCOME = steps(('k0', 'yes'), ('k0a', 'no'), ('k1', 'no'), ('k17', 'yes'), ('k18', 'no'), ('k18a', 'no'),
+                       ('k18c', 'no'), ('k18b', 'yes'))
+# A harm the action prevents (k22 no, k26 yes), which neither frightens (k27) nor happens anyway (k28), and falls on
+# others, not on the one who acts (k28a, OC13): positive consequences. A's three readers took the prudential leaf.
+HARM_TO_OTHERS = TO_THE_OUTCOME + steps(('k22', 'no'), ('k26', 'yes'), ('k27', 'no'), ('k28', 'no'), ('k28a', 'no'))
+# A good the action brings about (k22), to no one in need (k23), not only possible (k24), argued from it alone (k25
+# no: a proposal with a purpose, guidelines §5 item 4) or from the agent's goal (k25 yes).
+GOOD_OUTCOME = TO_THE_OUTCOME + steps(('k22', 'yes'), ('k23', 'no'), ('k24', 'no'), ('k25', 'no'))
+FROM_THE_GOAL = TO_THE_OUTCOME + steps(('k22', 'yes'), ('k23', 'no'), ('k24', 'no'), ('k25', 'yes'))
+REGRESSION = {
+    # OC13 (A's .115, .45, .147, .194).
+    '13292.115': HARM_TO_OTHERS, '13292.45': HARM_TO_OTHERS, '13292.147': HARM_TO_OTHERS, '13292.194': HARM_TO_OTHERS,
+    # The unit (A's .11 and .233): a fragment's inference is the larger argument it states a premise of, 13292.118's
+    # practical reasoning; an attack whose own argument stops a step short is walked at the unsaid step, which is no
+    # bridge that walton.yml names (k0a yes, k0b no): other.
+    '13292.11': FROM_THE_GOAL,
+    '13292.233': steps(('k0', 'yes'), ('k0a', 'yes'), ('k0b', 'no')),
+    # D089 (V3's .104, .123, .190): another course, or an amended action, put forward with no comparison of means:
+    # argued by its own good outcome. All six readers of both reviews took better_means on .104 and .123.
+    '13292.104': GOOD_OUTCOME, '13292.123': GOOD_OUTCOME, '13292.190': GOOD_OUTCOME,
+    # The consequence route for a conclusion that is not about an action, beyond the nine: 13292.3 backs a premise
+    # good(X) by the end X serves (k17 no, k17a and k17b yes), which version 1 could not reach.
+    '13292.3': steps(('k0', 'yes'), ('k0a', 'no'), ('k1', 'no'), ('k17', 'no'), ('k17a', 'yes'), ('k17b', 'yes')),
+}
+
+
 class Key(unittest.TestCase):
     def setUp(self):
         self.K = A.load_key()
+
+    def test_version_2_states_its_unit(self):
+        self.assertEqual(self.K.get('version'), 2)
+        self.assertIn("the record's primary one: the step that reaches the claim's target", self.K['unit'])
+        self.assertIn('a secondary inference only when the task names it', self.K['unit'])
+
+    def test_the_regression_items_reach_the_reference_by_the_path_their_record_implies(self):
+        G = {it['kialo_claim_id']: it for it in A.read_json(os.path.join(B2, 'gold.json'))['items']}
+        for cid, path in REGRESSION.items():
+            with self.subTest(claim=cid):
+                leaf, why = A.walk(self.K, path)
+                self.assertIsNone(why, cid)
+                self.assertIn(A.primary_scheme(G[cid]), leaf)
+        # What each path reads in its record.
+        def own(cid):
+            return next(i for i in G[cid]['instances'] if i.get('primary'))
+        for cid in ('13292.115', '13292.45', '13292.147', '13292.194'):
+            # Positive consequences (33.1), which OC13 gives a harm averted for others, not the prudential form (33.4);
+            # a pro or an amended action, no attack (k0a).
+            self.assertEqual(own(cid)['scheme']['walton_id'], 'positive_consequences', cid)
+            self.assertTrue(G[cid]['role']['polarity'] == 'for' or G[cid]['role']['kind'] == 'action_amendment', cid)
+        # 13292.11 is a fragment backing 13292.118's premise; that argument is practical reasoning from the goal.
+        self.assertEqual((own('13292.11')['scheme']['fit'], G['13292.11']['role']['kind']), ('fragment', 'premise_backing'))
+        self.assertEqual(G['13292.11']['target']['actual']['instance'], '13292.118#1')
+        self.assertEqual(own('13292.118')['scheme']['walton_id'], 'practical_reasoning2')
+        # 13292.233 attacks a premise; its own argument (a secondary instance) concludes a premise of its Other step.
+        r, step = G['13292.233']['role'], own('13292.233')
+        self.assertEqual((r['polarity'], step['scheme']['walton_id'], step['scheme']['fit']), ('against', 'other', 'reconstructed'))
+        premises = {p['formula'] for p in step['premises']}
+        self.assertTrue(any(i['conclusion']['formula'] in premises for i in G['13292.233']['instances'] if not i.get('primary')))
+        for cid in ('13292.104', '13292.123', '13292.190'):
+            # An amended action or another course, which no instance says reaches the goal better (no better_means),
+            # argued by its own outcome: should_be_performed of an action that is not its target's.
+            self.assertEqual(G[cid]['role']['kind'], 'action_amendment', cid)
+            self.assertFalse([i for i in G[cid]['instances'] if i['scheme']['walton_id'] == 'better_means'], cid)
+            self.assertNotEqual(own(cid)['conclusion']['formula'], G[cid]['target']['actual']['formula'].lstrip('¬'), cid)
+        # 13292.3 backs a premise with an evaluation of a thing, not a verdict on an action.
+        self.assertEqual(G['13292.3']['role']['kind'], 'premise_backing')
+        self.assertTrue(own('13292.3')['conclusion']['formula'].startswith('good('))
 
     def test_every_reference_resolves_and_every_node_is_reached(self):
         N = self.K['nodes']
@@ -209,6 +284,12 @@ class TaskAndScore(unittest.TestCase):
             self.assertIn('The claim:', it['prompt'])
         self.assertIn('k0.', self.T['system'])
         self.assertEqual(self.T['reply_key'], 'scheme')
+
+    def test_the_task_carries_the_keys_unit(self):
+        # The key's version 2 states what its walk classifies; version 1's task asked for "the reason the claim
+        # itself gives", where the guidelines make primary the step that reaches the target (V3).
+        self.assertIn(' '.join(A.load_key()['unit'].split()), ' '.join(self.T['system'].split()))
+        self.assertNotIn('the reason the claim itself gives', self.T['system'])
 
     def test_prompts_of_another_folder_are_refused(self):
         P = dict(self.prompts, items=self.prompts['items'][:-1])
