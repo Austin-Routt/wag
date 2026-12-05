@@ -103,7 +103,9 @@ The report pins the files it was made from (annotation_sha256, items_sha256,
 case_sha256: the sha256 of each file's bytes). It lists every claim of the
 items file, other than the thesis, that has no record (`missing`, with its
 count). A replay with a missing claim writes its report and export, then exits
-with status 1, unless --allow-missing is given.
+with status 1, unless --allow-missing is given. A record of a claim the items
+file does not hold is listed (`not_in_items`) and always exits 1: it would
+otherwise be ignored unseen.
 """
 
 import argparse
@@ -511,6 +513,10 @@ def main():
     # listed as missing and counted, not dropped from the order unseen (E8).
     missing = [it["kialo_claim_id"] for it in items["items"]
                if it["kialo_claim_id"] != thesis_id and it["kialo_claim_id"] not in ann]
+    # A record of a claim the items file does not hold is not played either: listed and refused, never ignored
+    # unseen (the external findings' E8: "require the expected assignments").
+    in_items = {it["kialo_claim_id"] for it in items["items"]}
+    not_in_items = sorted(c for c in ann if c not in in_items)
     order = [it for it in items["items"] if it["kialo_claim_id"] != thesis_id and it["kialo_claim_id"] in ann]
     later = {}
     for n, it in enumerate(order):
@@ -853,6 +859,7 @@ def main():
                "secondary_played": sum(1 for e in report for x in e.get("secondary") or [] if x.get("played")),
                "not_played": sum(1 for e in report if str(e.get("played", "")).startswith("no")),
                "missing": {"count": len(missing), "claims": missing},
+               **({"not_in_items": {"count": len(not_in_items), "claims": not_in_items}} if not_in_items else {}),
                "integration": {k: sum(1 for e in report if e.get("integration") == k)
                                for k in ("as_intended", "conclusion_changed", "fragment", "coverage_gap", "failed", "duplicate", "cascade", "not_played")},
                "data_sha256": exp.get("data_sha256"),
@@ -875,6 +882,10 @@ def main():
         with open(args.export, "w", encoding="utf-8") as fh:
             json.dump(exp, fh, ensure_ascii=False)
     print(json.dumps({k: v for k, v in summary.items() if k != "moves"}, indent=1))
+    if not_in_items:
+        shown = ", ".join(not_in_items[:5]) + (f" and {len(not_in_items) - 5} more" if len(not_in_items) > 5 else "")
+        sys.exit(f"{args.annotations}: records for {shown}, which {args.items} does not hold: listed as not_in_items "
+                 f"in the report, and not played")
     if missing and not args.allow_missing:
         shown = ", ".join(missing[:5]) + (f" and {len(missing) - 5} more" if len(missing) > 5 else "")
         sys.exit(f"{args.annotations}: no record for {shown} ({len(missing)} of the {len(missing) + len(order)} claims "

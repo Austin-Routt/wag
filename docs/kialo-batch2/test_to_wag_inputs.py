@@ -136,6 +136,17 @@ class ReplayInputs(unittest.TestCase):
         self.assertIsNone(exited)
         self.assertEqual(again['missing'], report['missing'])
 
+    def test_a_record_of_a_claim_the_items_do_not_hold_is_refused(self):
+        stray = dict(pro(), kialo_claim_id='y.9')
+        report, export, calls, exited = self.replay({'items': [thesis(), pro(), stray]}, extra=['--allow-missing'])
+        self.assertEqual(exited, f"{self.paths['annotations.json']}: records for y.9, which {self.paths['items.json']} "
+                                 "does not hold: listed as not_in_items in the report, and not played")
+        self.assertEqual(report['not_in_items'], {'count': 1, 'claims': ['y.9']})
+        self.assertNotIn('y.9', [m.get('claim') for m in report['moves']])
+        clean, _, _, ok = self.replay({'items': [thesis(), pro()]}, extra=['--allow-missing'])
+        self.assertIsNone(ok)
+        self.assertNotIn('not_in_items', clean)
+
     def test_a_claim_with_a_record_is_not_missing(self):
         report, _, _, exited = self.replay({'items': [thesis(), pro()]})
         self.assertEqual(report['missing'], {'count': 2, 'claims': ['x.3', 'x.4']})
