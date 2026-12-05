@@ -46,25 +46,51 @@ func (r *Run) OwnRequest(id string) (system, prompt string) {
 // a run whose reviewer reads first: the reviewer's own reading of a claim is
 // the one the run holds, or else the one read, as the run reads it, from
 // reply, the text own gives for the claim's own-reading request (OwnRequest):
-// the reply relay.py serves the run when it is continued. The error names
-// every claim whose reading cannot be had, and why: no own (nil), no reply,
-// or a reply that is not an annotation of the claim. A run whose reviewer
-// does not read first needs none, and own is not consulted.
+// the reply relay.py serves the run when it is continued. The prompts of the
+// claims whose reading is had are returned in every case. The error, an
+// *OwnReadingsMissing, names every claim whose reading cannot be had, and
+// why: no own (nil), no reply, or a reply that is not a reading the run would
+// take. A run whose reviewer does not read first needs none, and own is not
+// consulted.
 func (r *Run) ReviewPromptsWith(onlyDisagreements bool, own func(id, system, prompt string) (reply string, err error)) (string, []ReviewPrompt, error) {
 	system, out, why := r.reviewPrompts(onlyDisagreements, own)
 	if len(why) > 0 {
-		claims := "claims"
-		if len(why) == 1 {
-			claims = "claim"
-		}
-		return system, out, fmt.Errorf("the reviewer's own reading cannot be had for %d %s it would review: %s", len(why), claims, strings.Join(why, "; "))
+		return system, out, &OwnReadingsMissing{Claims: why}
 	}
 	return system, out, nil
 }
 
+// LeftOut is a claim the review prompts leave out, and why.
+type LeftOut struct {
+	ID  string `json:"kialo_claim_id"`
+	Why string `json:"why"`
+}
+
+// OwnReadingsMissing is ReviewPromptsWith's error when the reviewer's own
+// reading of claims it would review cannot be had. Their prompts are not
+// known until the reading is, so they are left out: the run, continued, asks
+// for each reading again, and holds the claim unreviewed while it cannot be
+// had (K27). `wag-llm prompts --review --own` writes the prompts of the others
+// and lists these (docs/kialo-routes, wave1/API.md step 3; the run-through of
+// revision 3.1 by subagents, F16: one refused reading of 50 refused the whole
+// export).
+type OwnReadingsMissing struct{ Claims []LeftOut }
+
+func (e *OwnReadingsMissing) Error() string {
+	claims := "claims"
+	if len(e.Claims) == 1 {
+		claims = "claim"
+	}
+	why := make([]string, len(e.Claims))
+	for i, c := range e.Claims {
+		why[i] = c.ID + ": " + c.Why
+	}
+	return fmt.Sprintf("the reviewer's own reading cannot be had for %d %s it would review: %s", len(e.Claims), claims, strings.Join(why, "; "))
+}
+
 // reviewPrompts is the prompts of ReviewPrompts, each with its own reading
 // (from the run, or from own), and why the claims without one have none.
-func (r *Run) reviewPrompts(onlyDisagreements bool, own func(id, system, prompt string) (string, error)) (string, []ReviewPrompt, []string) {
+func (r *Run) reviewPrompts(onlyDisagreements bool, own func(id, system, prompt string) (string, error)) (string, []ReviewPrompt, []LeftOut) {
 	r.mu.Lock()
 	todo := r.reviewTodo(r.Settings.Items, onlyDisagreements)
 	held := map[string]Annotation{}
@@ -76,13 +102,13 @@ func (r *Run) reviewPrompts(onlyDisagreements bool, own func(id, system, prompt 
 	r.mu.Unlock()
 	// The readings the run does not hold, from their replies (outside the
 	// lock: own may read files).
-	var why []string
+	var why []LeftOut
 	for _, id := range todo {
 		if !r.Settings.OwnReading || held[id] != nil {
 			continue
 		}
 		if own == nil {
-			why = append(why, id+": the run holds no reading of it")
+			why = append(why, LeftOut{id, "the run holds no reading of it"})
 			continue
 		}
 		system, prompt := r.OwnRequest(id)
@@ -95,7 +121,7 @@ func (r *Run) reviewPrompts(onlyDisagreements bool, own func(id, system, prompt 
 			}
 			err = errors.New("its reply cannot be used: " + err.Error())
 		}
-		why = append(why, id+": "+err.Error())
+		why = append(why, LeftOut{id, err.Error()})
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()

@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -33,6 +34,7 @@ type reviewFile struct {
 	OwnReading   bool                    `json:"own_reading"`
 	OwnReplies   *fileRef                `json:"own_replies,omitempty"`
 	Items        []annotate.ReviewPrompt `json:"items"`
+	LeftOut      []annotate.LeftOut      `json:"left_out,omitempty"`
 }
 
 // fileRef names a file and its contents' sha256.
@@ -111,10 +113,16 @@ func prompts(args []string) error {
 // to the first-pass prompts. Continued, the run asks relay.py for that
 // reading and is served the same reply, then asks the review that the
 // exported prompt is. So a reply is taken only where relay.py would serve it
-// (relayReply), and the export is refused while a claim to review has no
-// reading. A run whose reviewer does not read first is exported with --no-own
-// only: its review is a diagnostic one. A run with no reviewer is exported as
-// it was.
+// (relayReply) and the run would take it. A claim to review whose reading
+// cannot be had from --own (no reply, or one the run would refuse) is left
+// out, and listed with why in the file's left_out and on stderr: the run,
+// continued, holds it unreviewed while its reading cannot be had (K27), and
+// a reading asked again is exported with the others (wave1/API.md, step 3;
+// the run-through of revision 3.1 by subagents, F16: one refused reading of
+// 50 refused the whole export). With no --own, a claim the run holds no
+// reading of refuses the export, which asks for --own. A run whose reviewer
+// does not read first is exported with --no-own only: its review is a
+// diagnostic one. A run with no reviewer is exported as it was.
 func reviewPrompts(dir string, all bool, out, own string, noOwn bool) error {
 	run, err := annotate.Open(dir, func(id, folder string) (*annotate.Dataset, error) {
 		if folder != "" {
@@ -169,17 +177,23 @@ func reviewPrompts(dir string, all bool, out, own string, noOwn bool) error {
 		}
 	}
 	system, items, err := run.ReviewPromptsWith(!all, source)
-	if err != nil {
-		if own == "" {
-			return fmt.Errorf("%v. %s writes its own reading of each claim before it sees the passes, and its review prompts show it: "+
-				"give it the first-pass prompts of these claims (`wag-llm prompts`), import its replies with import_replies.py, and pass them with --own OWN_REPLIES.json", err, who)
-		}
+	var missing *annotate.OwnReadingsMissing
+	switch {
+	case err == nil:
+	case own == "":
+		return fmt.Errorf("%v. %s writes its own reading of each claim before it sees the passes, and its review prompts show it: "+
+			"give it the first-pass prompts of these claims (`wag-llm prompts`), import its replies with import_replies.py, and pass them with --own OWN_REPLIES.json", err, who)
+	case !errors.As(err, &missing) || len(items) == 0:
 		return fmt.Errorf("%s: %v", own, err)
+	}
+	var leftOut []annotate.LeftOut
+	if missing != nil {
+		leftOut = missing.Claims
 	}
 	h := sha256.Sum256([]byte(system))
 	rf := reviewFile{Format: ReviewPromptsFormat, Dataset: run.Dataset.ID, Run: dir, System: system, SystemSHA256: hex.EncodeToString(h[:]),
 		Reply:      "Reply with exactly one JSON object per claim, in the reviewer's format the system prompt gives, with its kialo_claim_id, and nothing else.",
-		OwnReading: reads, OwnReplies: ref, Items: items}
+		OwnReading: reads, OwnReplies: ref, Items: items, LeftOut: leftOut}
 	if rf.Items == nil {
 		rf.Items = []annotate.ReviewPrompt{}
 	}
@@ -196,7 +210,20 @@ func reviewPrompts(dir string, all bool, out, own string, noOwn bool) error {
 		return err
 	}
 	fmt.Fprintf(os.Stderr, "%s: %d review prompts of run %s (system prompt sha256 %s)\n", out, len(rf.Items), dir, rf.SystemSHA256[:12])
+	noteLeftOut(leftOut)
 	return nil
+}
+
+// noteLeftOut says on stderr which claims the review prompts leave out, and
+// what to do: the run holds them until their reading is had (K27).
+func noteLeftOut(leftOut []annotate.LeftOut) {
+	if len(leftOut) == 0 {
+		return
+	}
+	fmt.Fprintf(os.Stderr, "left out, %d claim(s) whose own reading cannot be had (left_out in the file); the run, continued, holds each unreviewed (K27) until its reading is had: ask the reviewer again in a kit of these claims and import its replies with the others (wave1/API.md, step 3):\n", len(leftOut))
+	for _, c := range leftOut {
+		fmt.Fprintf(os.Stderr, "  %s: %s\n", c.ID, c.Why)
+	}
 }
 
 // relayReply reads a replies file of the reviewer's first pass (OWN_REPLIES.json,

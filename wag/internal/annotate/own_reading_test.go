@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -517,7 +518,7 @@ func TestAReviewWithoutOwnReadingIsAsBefore(t *testing.T) {
 // read is named, with why; one the run holds a reading of is not looked up.
 func TestReviewPromptsWithOwnReplies(t *testing.T) {
 	r, _, items := ownRun(t, filepath.Join(t.TempDir(), "run"))
-	_, _, err := r.ReviewPromptsWith(false, func(id, _, _ string) (string, error) {
+	_, had, err := r.ReviewPromptsWith(false, func(id, _, _ string) (string, error) {
 		switch id {
 		case items[0]:
 			return "", fmt.Errorf("no reply for %s", id)
@@ -529,6 +530,13 @@ func TestReviewPromptsWithOwnReplies(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "no reply for "+items[0]) || !strings.Contains(err.Error(), items[1]+": ") ||
 		!strings.Contains(err.Error(), "no instances") || strings.Contains(err.Error(), items[2]+":") {
 		t.Fatalf("the claims whose reading cannot be had: %v", err)
+	}
+	// The prompts of the claim whose reading is had come with the error, which lists the others (F16 of the
+	// run-through of revision 3.1: the export writes them, and leaves the others out).
+	var missing *OwnReadingsMissing
+	if !errors.As(err, &missing) || len(missing.Claims) != 2 || missing.Claims[0].ID != items[0] || missing.Claims[1].ID != items[1] ||
+		len(had) != 1 || had[0].ID != items[2] {
+		t.Fatalf("left out %+v; had %d prompts", missing, len(had))
 	}
 	if err := r.Review(context.Background(), []string{items[1]}, true); err != nil {
 		t.Fatal(err)

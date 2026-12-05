@@ -154,7 +154,10 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
         name: `import_replies.py … --name R` (its own reading, OWN.json).
      3. Export the review prompts: `wag-llm prompts --review RUN --own OWN.json --out review-prompts.json`. These
         are the very requests the API's reviewer would get, its own reading in each. OWN.json must hold R's replies
-        (its annotator's name), and a reading the run would refuse is not exported.
+        (its annotator's name), and a reading the run would refuse is not exported: its claim is left out, and listed
+        with why in the file's `left_out` and on stderr; the others are exported. An OWN.json that is not R's, not
+        the run's dataset or not the annotators' system prompt refuses the export, as does one that would leave out
+        every claim.
      4. Build the kits, have the reviewer answer, and import the replies (REVIEW.json).
      5. Continue the run without `--no-review`, with the reviewer's profile serving both files:
         `relay.py --reviewer R OWN.json REVIEW.json`.
