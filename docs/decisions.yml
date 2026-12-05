@@ -3914,7 +3914,7 @@ decisions:
       is listed, supplied (§2 item 3: "No premise may go unlisted because it is implicit"), its note beginning
       "implicit:" where the claim implies it (13292.192, draft 5; 13292.33, .182 and .198, draft 6, the
       owner's choice of the reading of exchange 3); a relation the claim does not imply stays unresolved (D102).
-    recorded: "The gold's drafts 5 and 6 (docs/kialo-batch2/recode_draft5.py, recode_draft6.py); the guidelines say it when their next gated change is made (§5 item 5)"
+    recorded: "The gold's drafts 5 and 6 (docs/kialo-batch2/recode_draft5.py, recode_draft6.py); the guidelines say it when their next gated change is made (§5 item 5); narrowed by D147 (2026-12-05): a bare assertion that attacks a premise concludes its own statement"
 
 - id: D139
   title: A thing judged by what it brings about
@@ -4379,9 +4379,13 @@ decisions:
       premise without one, and the replay plays it as a challenge of that
       premise. So §6 item 3 says so, the reference keeps its three records,
       and the earlier runs' codings stand: cal-1, cal-2 and change 1 coded
-      13292.135 and .137 as the reference does. A bare denial still concludes
-      the negation of what it denies (§4).
-    recorded: "docs/kialo-batch2/guidelines.md §6 item 3 (revision 3.1); the validators' rule for ordinary attacks follows it"
+      13292.135 and .137 as the reference does; on 13292.208 they did not:
+      all three coded an other, reconstructed step to the negation of a
+      premise of 13292.104. A bare assertion argues nothing, for its statement
+      or from it: 13292.33, which draws a consequence from what it states, is
+      an argument, as the reference codes it (the check of track A). A bare
+      denial still concludes the negation of what it denies (§4).
+    recorded: "docs/kialo-batch2/guidelines.md §6 item 3 (revision 3.1, track A and its check); the validators' rule for ordinary attacks is to follow it (revision 3.1, track B, W7)"
 
 - id: D148
   title: The scheme check is advisory until a validated version 2
