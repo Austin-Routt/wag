@@ -136,8 +136,9 @@ func TestReviewRoutesProbeCase(t *testing.T) {
 
 // Each rule on its own, on 13292.7 (and the thesis's secondary instance,
 // 13292.1#2, which is by the discussion): a premise's status, its citation,
-// a finding that every pass shares, a secondary instance's premises; and free
-// text, which never sends a claim.
+// a finding that every pass shares, a secondary instance's premises, a
+// narrative form two passes give otherwise (converge.py votes on it; a pass
+// that gives none casts no value); and free text, which never sends a claim.
 func TestReviewRoutingRules(t *testing.T) {
 	ds, err := Builtin()
 	if err != nil {
@@ -195,6 +196,23 @@ func TestReviewRoutingRules(t *testing.T) {
 					// 13292.1#2, by the discussion: its inferred premise cites
 					// 13292.108 in the gold; here another claim of the discussion.
 					premise(x, 1, 1)["cite"] = "13292.6"
+				}
+			}},
+		{name: "a narrative form two passes give otherwise", clean: true, routed: []string{"13292.7"},
+			a: func(id string, x Annotation) {
+				if id == "13292.7" {
+					x["narrative_form"] = "example"
+				}
+			},
+			b: func(id string, x Annotation) {
+				if id == "13292.7" {
+					x["narrative_form"] = "anecdote"
+				}
+			}},
+		{name: "a narrative form one pass leaves out", clean: true, routed: nil,
+			a: func(id string, x Annotation) {
+				if id == "13292.7" {
+					x["narrative_form"] = "none"
 				}
 			}},
 		{name: "free text only", clean: true, routed: nil,

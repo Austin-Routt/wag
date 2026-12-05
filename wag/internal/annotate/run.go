@@ -624,8 +624,9 @@ func (r *Run) disagrees(names []string, anns []Annotation) []string {
 // anns, read as disagrees reads them (docs/kialo-protocol.md, K25): the
 // fields of Fields they differ on; "premises" when two differ in an
 // instance's premises, each read as (role, formula, status, cite)
-// (premisesOf); "findings" when Go's own record checks find something in
-// any pass's record (check: R19 among them). Before revision 3 only the
+// (premisesOf); "narrative_form" when two give two narrative forms;
+// "findings" when Go's own record checks find something in any pass's
+// record (check: R19 among them). Before revision 3 only the
 // fields sent a claim, so a pass that made a premise "inferred" without its
 // citation was never reviewed (the review of revision 2, D E2). Free text is
 // not compared: that would send every claim (verifier D). Nothing: the
@@ -639,6 +640,18 @@ func (r *Run) routed(names []string, anns []Annotation) []string {
 	}
 	if len(ways) > 1 {
 		out = append(out, "premises")
+	}
+	// The narrative form (change 3), which converge.py votes on as its
+	// seventh field and the reviewer decides as a field: two passes that give
+	// two forms send the claim. A pass that gives none casts no value.
+	forms := map[string]bool{}
+	for _, a := range anns {
+		if f, ok := a["narrative_form"].(string); ok && f != "" {
+			forms[f] = true
+		}
+	}
+	if len(forms) > 1 {
+		out = append(out, "narrative_form")
 	}
 	for i, n := range names {
 		if len(r.check(n, anns[i])) > 0 {
