@@ -43,6 +43,8 @@ The second round of formalizing Kialo claims as Walton scheme instances, as the 
 - **One discussion.** All 50 claims come from one Kialo discussion. Nothing here shows how the schemes and guidelines carry over to other topics.
 - **Playing it.** The converter plays the result. Every move goes through the game's validation, including the scheme-fit rule (S9).
 
+**Change 3** (revision 3 of the Kialo package, 2026-12-05; `docs/kialo-protocol.md` K18). The case record names its thesis's kind (`"kind": "policy"`), so the gold pins the new case record, and the replay was made again from the same gold with a server built from commit 7edb089 (go1.24.7): `wag-report.json` differs only in its two pins (the gold's and the case record's), every row, count and verdict as before; `wag-game.json` only in its build, seed and times. `validate.py` checks the thesis by its kind, the narrative form and proposed atoms ("atom X is neither in the lexicon nor proposed"), and its OK line says so. `to_wag.py` plays no discussion whose thesis is of value or fact: every row is "not played", with the reason (`no_profile`, D087, D140 (d)), and the summary counts them apart (`test_to_wag_inputs.py`, cases NP1-NP5).
+
 ## Checking and replaying, from a clean checkout
 
 ```sh

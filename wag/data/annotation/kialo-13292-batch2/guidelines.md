@@ -379,6 +379,7 @@ Decisions D140 (d), D142 as amended, D133 and D138, and the Kialo protocol's K9 
    - When no atom fits, propose one: use it in your formulas and bindings, and add it to the item's `proposed_atoms`, an object from the atom to its English, for example `"proposed_atoms": {"food_less_affordable_for_poor": "food becomes less affordable for poor households"}`.
    - The atom is snake_case. Its English says what it stands for in this discussion, as the claims say it, with no opinion in it.
    - An atom that is neither in the lexicon nor proposed in the same item is refused by the checks; an atom the lexicon already holds is not proposed.
+   - Propose it in every item that uses it, its target's and its challenges' formulas included, even when another item proposed it already: each record is checked alone.
    - `proposed_atoms` is there only when the item proposes one ("No value", §4).
    - After all the passes, the adjudicator aligns the proposed atoms, one meaning to one atom. You do not.
 5. **The narrative form** (D133). Every item gives `narrative_form`, the form the claim's own text takes:

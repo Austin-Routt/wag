@@ -3712,7 +3712,7 @@ decisions:
       By WAG's own data: after the pilot, count the narrative forms in its
       records and the moves players could not make, and rank the story family
       among the other families by that count.
-    recorded: "Applied after the pilot (plan, stage 4)"
+    recorded: "Applied after the pilot (plan, stage 4). The field it counts, an item's narrative_form (story, anecdote, example or none), came with change 3 (revision 3 of the Kialo package, 2026-12-05): the guidelines §6 item 5, validate.py and the Go check, and converge.py's seventh voted field"
 
 - id: D134
   title: Any argument for a questioned premise answers the question (engine fix)
@@ -4053,7 +4053,7 @@ decisions:
       Such discussions enter the gold now; the replay marks those of value
       and fact not played until the persuasion protocol (D087) gives them a
       profile. The held-out discussions are drawn stratified by kind.
-    recorded: "docs/kialo-protocol.md, K2, K3 and K18: change 3 applies it before the pilot's first wave."
+    recorded: "docs/kialo-protocol.md, K2, K3 and K18. Applied by change 3 (revision 3 of the Kialo package, 2026-12-05): the case record's thesis.kind and formula (docs/annotation-records.md §3), R14 by kind and the declared contraries in R20 in validate.py and the Go check, the guidelines §6 items 2 and 3, and the replay, which plays no discussion of value or fact until D087's protocol (to_wag.py, no_profile); its gate run (D121) is wave 0's first step (K34)."
 
 - id: D141
   title: How new Kialo discussions are taken in, designated and annotated
@@ -4168,7 +4168,7 @@ decisions:
       This follows the literature's practice of a propositional layer made
       and validated apart from scheme annotation (Visser et al. 2021, pp.
       107, 109).
-    recorded: "docs/kialo-protocol.md (K11, K12, K25; amended 2026-12-05). To be applied with change 3 (K18), through a proposal."
+    recorded: "docs/kialo-protocol.md (K11, K12, K25; amended 2026-12-05). Applied by change 3 (revision 3 of the Kialo package, 2026-12-05): an item's proposed_atoms and the checks in validate.py and Go (an atom neither in the lexicon nor proposed is refused), the guidelines §6 item 4, the lexicon chain from the case record's atoms (tasks.py, lexicon.py), the alignment (tasks.py atoms-align, align.py) and converge.py --align; its gate run (D121) is wave 0's first step (K34)."
 
 - id: D143
   title: Who verifies the pilot's consensus, now that the models share their errors

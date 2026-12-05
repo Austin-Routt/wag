@@ -332,7 +332,7 @@ reported, nor is one whose record breaks the field contract (as `validate.py` do
 Since 2026-12-03 the Go check is `validate.py`'s check of an annotator's record: it checks the field
 contract first, with `validate.py`'s messages, and reports a malformed record with them alone; and
 besides the rules below it checks R2 (a role's question and a challenge's), R4, R7, R8, R9, R10 and
-R11, that every atom is the lexicon's, and that a challenge names a question of the game. On a record
+R11, that every atom is the lexicon's or proposed in its record (since change 3: "atom X is neither in the lexicon nor proposed"), and that a challenge names a question of the game. On a record
 that keeps the contract, some of its messages are worded otherwise. Before, a run's report counted as
 valid answers that `validate.py` refuses (the review of 3 December 2026, §5: an atom the lexicon
 lacks, a question R2 refuses, a note without its candidate pattern). `TestCheckInAgreesWithValidatePy`
@@ -355,7 +355,7 @@ as `1`, and an object's keys in sorted order, not in the file's (finding 6).
 | R13 | A target, and each `other_kialo_parents` entry that names a part (any part, the inference included), names an instance of its claim, and a formula of that instance in that part; a format-1 target names the primary instance's | yes |
 | R14 | An agent position is bound to an actor of the case, an action position to an action or an alias of one, and every action of an instance with an agent is its agent's; and the thesis's primary instance concludes `should_be_performed` of the case's thesis action (the guidelines §4; the Go check since 2026-11-29, D111). Since change 3 (D140 (d)): by the thesis's kind, the case record's formula for a thesis of value or fact (§3), whose atoms are the lexicon's, and a value's predicate `good`, `bad` or one `contraries` declares | yes (with a case record) |
 | R15 | An instance's context is one of the case's, and a claim's primary instance is in its target instance's context | yes (with a case record) |
-| R16 | Every field of §4–§8, each of its type; nulls only where §8 allows them, markers only where it allows them; no `re_parented`; `kialo_parent` and `kialo_relation` as `items.json` has them; a gold names its case and pins every input it is checked against | yes, since 2026-12-03, but a gold's case and pins (before, in part); an instance's `wag_id` is the game's scheme that plays its scheme, or null |
+| R16 | Every field of §4–§8, each of its type; nulls only where §8 allows them, markers only where it allows them; no `re_parented`; `kialo_parent` and `kialo_relation` as `items.json` has them; a gold names its case and pins every input it is checked against. Since change 3: `narrative_form`, where given, is one of `story`, `anecdote`, `example` and `none` (never null); `proposed_atoms`, where given, is a non-empty object from snake_case atoms (`\Z`) the lexicon lacks to a non-blank English | yes, since 2026-12-03, but a gold's case and pins (before, in part); an instance's `wag_id` is the game's scheme that plays its scheme, or null |
 | R17 | A `verified` item's revision and its claim's text are the ones verified, `by` is the owner, and it has no unresolved value | no |
 | R18 | An instance whose fit is `explicit` has every premise-role formula (`role: premise`) explicit; an assumption or exception may be supplied (guidelines §5 item 6; since D086 round 1's draft 2, 2026-11-27). The guidelines also ask that the text state the conclusion (since 2026-12-03, D135): that is the annotator's reading, which no check reads | yes |
 | R19 | An inferred premise cites (`cite`) another claim of the discussion, the one that says it: a claim `items.json` lists, of the batch or of a claim's context (its parents, ancestors, siblings and children) (guidelines §2 item 3; since the same draft; the context's claims since the independent review of that draft) | yes, since 2026-11-28 (the output format, guidelines §4, has `cite`; ChatGPT's patch 02 of exchange 2): the citation's type, that it names another claim, and that the dataset lists it; with no dataset, the first two |
@@ -564,7 +564,12 @@ itself was divided. Targets at it are compared as targets at any secondary insta
 and conclusion). It is part of the item's revision (§9), so a verification of the claim it is
 recorded at covers it, and a change to it makes that verification stale.
 
-**The replay.** `to_wag.py` plays an instance by the discussion as an argument for its conclusion,
+**The replay.** A discussion whose thesis is of value or fact is not played until the persuasion protocol gives
+it a profile (D087, D140 (d)): every move is reported "not played", with that reason, and counted apart. An
+instance by the discussion that concludes the declared contrary of an evaluation (R20, since change 3) is not
+played either, since the game meets a statement with its negation; none is in gold v1.
+
+`to_wag.py` plays an instance by the discussion as an argument for its conclusion,
 with its scheme, by the side that conclusion takes (the thesis's statement: Pro; its negation: Con):
 the thesis's before any claim, another claim's right after that claim's own move. Claims that target
 it are played at it. A fragment of it is played as before, supporting the premise it backs; since
