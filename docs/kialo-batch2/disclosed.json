@@ -1,0 +1,29 @@
+{
+ "format": "wag-disclosed/1",
+ "dataset": "kialo-13292-batch2",
+ "claims": [
+  "13292.1",
+  "13292.13",
+  "13292.7",
+  "13292.108",
+  "13292.115",
+  "13292.118",
+  "13292.127",
+  "13292.14",
+  "13292.61",
+  "13292.145",
+  "13292.11",
+  "13292.6",
+  "13292.12",
+  "13292.8",
+  "13292.46",
+  "13292.30",
+  "13292.182",
+  "13292.190",
+  "13292.194",
+  "13292.202",
+  "13292.204",
+  "13292.45"
+ ],
+ "why": "The guidelines name these claims by their ids, most with how they are coded (D096 and the decisions after it), and section 4's example codes 13292.7. An annotator who reads the guidelines has read their coding, so their votes tell nothing of how well a voter judges: the vote learns no rate from them, and the calibration scores them apart (docs/kialo-protocol.md K25, K26; the review of revision 2, A N1). The list is fixed here rather than read from the guidelines by pattern, so that an edit of the guidelines cannot change it unseen."
+}

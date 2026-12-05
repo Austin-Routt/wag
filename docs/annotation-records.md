@@ -141,7 +141,7 @@ The typing of predicate positions (which argument of a predicate is an agent and
 
 ```json
 {"format": "wag-case/1", "id": "kialo-13292", "discussion": "13292",
- "thesis": {"claim": "13292.1", "action": "tax_meat"},
+ "thesis": {"claim": "13292.1", "kind": "policy", "action": "tax_meat"},
  "default_context": "present",
  "contexts": [{"id": "present", "text": "…"}],
  "actors": [{"id": "governments", "text": "…"}],
@@ -174,6 +174,18 @@ The typing of predicate positions (which argument of a predicate is an agent and
 - The thesis's action is a declared action; its actor is the agent the case deliberates for. The
   thesis is a claim of the dataset, and every actor, action and alias an atom of its lexicon
   (checked when the dataset is read, and by `validate.py`).
+- **The thesis's kind** (since change 3, 2026-12-05; D140 (d)). `thesis.kind` is `policy`, `value` or
+  `fact`; a thesis with no kind is a policy, as every case record before change 3 is.
+  - `policy`: `{"claim", "kind": "policy", "action"}`. Its formula is `should_be_performed(<action>)`.
+  - `value`: `{"claim", "kind": "value", "formula"}`, an evaluative predicate over atoms of the
+    lexicon: `good(x)`, `bad(x)`, or a predicate that `contraries` pairs with its contrary.
+  - `fact`: `{"claim", "kind": "fact", "formula"}`, a proposition over atoms of the lexicon.
+
+  The thesis's `none` instance concludes that formula (R14). `contraries`, optional, lists pairs of
+  predicates, `[["reliable", "unreliable"]]`; `good` and `bad` are contraries whether listed or not.
+  Against an evaluation is its contrary or its negation, against a fact or a verdict its negation
+  (D138, D140 (d)). The replay plays no discussion of value or fact until the persuasion protocol
+  gives them a profile (D087): it marks their moves not played, and counts them apart.
 - **A dataset without a case record** (one made from a Kialo capture, say) is checked by the Go check
   without R14 and R15: there are no declared actors, actions or contexts to check against.
   (`validate.py`, batch 2's checker, needs one.) Its annotators are told
@@ -197,6 +209,8 @@ checked: no variable of any scheme is both an agent and an action.
 | `evidence` | yes | `status`; `urls`, a list (empty when it cites none) |
 | `challenges` | yes | §7 |
 | `notes` | yes | `text`; `candidate_pattern`, null when it names none |
+| `narrative_form` | no (not coded) | Since change 3 (D133): `story`, `anecdote`, `example` or `none`, the form the claim's own text takes (guidelines §6 item 5). Records before change 3, gold v1's among them, have none |
+| `proposed_atoms` | no (none proposed) | Since change 3 (D142, as amended): an object from each atom the record uses that the lexicon lacks to its English; there only when not empty. An atom outside the lexicon that the item does not propose is refused, and so is a proposed atom the lexicon holds or one with no English. The adjudicator aligns them after all passes (`docs/kialo-routes/align.py`) |
 | `adjudication` | in a gold | `changed_fields`, `reason`; `recoded`, each later change with its date, by whom and why |
 | `verified` | no (not verified) | §9 |
 
@@ -295,8 +309,13 @@ not stored.
   "YYYY-MM-DD", "item_rev": "<sha256>", "text_sha256": "<sha256>"}`. `by` is `owner`, who verifies
   the first gold (D086). It holds only while the item's revision and the claim's text are the ones
   verified: any later change to either makes the verification stale, and the check says so. A
-  verified item has no unresolved value. Until the owner verifies an item, it is development
-  material, not gold (D086).
+  verified item has no unresolved value. An item made by models and not verified by a person is
+  never called verified (D045, D145).
+- **Gold v1, the project reference** (D086 as amended, D145). Batch 2's 50 records are project
+  reference v1: made by models, adopted by the owner under D086 as amended, every item read whole by
+  a model other than its drafter, and one item, 13292.218, verified by the owner (`verified`). It is
+  the pilot's development reference, scored against within its scope (the six fields D137 votes on,
+  and the records the validators check); it is not an external benchmark.
 
 ## 10. The rules
 
@@ -334,13 +353,13 @@ as `1`, and an object's keys in sorted order, not in the file's (finding 6).
 |---|---|---|
 | R12 | Every instance has an id `<claim>#<n>` of its own claim, unique in the item and not retired (a retired id is the item's own); an annotator's record (one with no `adjudication`) lists its primary instance first, as `<claim>#1` | yes |
 | R13 | A target, and each `other_kialo_parents` entry that names a part (any part, the inference included), names an instance of its claim, and a formula of that instance in that part; a format-1 target names the primary instance's | yes |
-| R14 | An agent position is bound to an actor of the case, an action position to an action or an alias of one, and every action of an instance with an agent is its agent's; and the thesis's primary instance concludes `should_be_performed` of the case's thesis action (the guidelines §4; the Go check since 2026-11-29, D111) | yes (with a case record) |
+| R14 | An agent position is bound to an actor of the case, an action position to an action or an alias of one, and every action of an instance with an agent is its agent's; and the thesis's primary instance concludes `should_be_performed` of the case's thesis action (the guidelines §4; the Go check since 2026-11-29, D111). Since change 3 (D140 (d)): by the thesis's kind, the case record's formula for a thesis of value or fact (§3), whose atoms are the lexicon's, and a value's predicate `good`, `bad` or one `contraries` declares | yes (with a case record) |
 | R15 | An instance's context is one of the case's, and a claim's primary instance is in its target instance's context | yes (with a case record) |
 | R16 | Every field of §4–§8, each of its type; nulls only where §8 allows them, markers only where it allows them; no `re_parented`; `kialo_parent` and `kialo_relation` as `items.json` has them; a gold names its case and pins every input it is checked against | yes, since 2026-12-03, but a gold's case and pins (before, in part); an instance's `wag_id` is the game's scheme that plays its scheme, or null |
 | R17 | A `verified` item's revision and its claim's text are the ones verified, `by` is the owner, and it has no unresolved value | no |
 | R18 | An instance whose fit is `explicit` has every premise-role formula (`role: premise`) explicit; an assumption or exception may be supplied (guidelines §5 item 6; since D086 round 1's draft 2, 2026-11-27). The guidelines also ask that the text state the conclusion (since 2026-12-03, D135): that is the annotator's reading, which no check reads | yes |
 | R19 | An inferred premise cites (`cite`) another claim of the discussion, the one that says it: a claim `items.json` lists, of the batch or of a claim's context (its parents, ancestors, siblings and children) (guidelines §2 item 3; since the same draft; the context's claims since the independent review of that draft) | yes, since 2026-11-28 (the output format, guidelines §4, has `cite`; ChatGPT's patch 02 of exchange 2): the citation's type, that it names another claim, and that the dataset lists it; with no dataset, the first two |
-| R20 | An instance by the discussion (§13, D096) is not primary; its fit is `reconstructed`; no premise of it is `explicit`, and at least one is `inferred` (cited, R19); it concludes the statement of the claim it is recorded at (that claim's primary conclusion) or its negation; another item of the batch targets it (its own claim's target does not count). A premise of another instance that cites the claim it is recorded at may not take a formula that only the discussion's instance has: the reconstruction is not a claim, and cannot be cited (since D086 round 1's draft 3, 2026-11-27) | yes, since 2026-12-03 (before: not primary, fit, no explicit premise, the conclusion); the rules that read the whole file once every claim is annotated |
+| R20 | An instance by the discussion (§13, D096) is not primary; its fit is `reconstructed`; no premise of it is `explicit`, and at least one is `inferred` (cited, R19); it concludes the statement of the claim it is recorded at (that claim's primary conclusion) or its negation, or, for an evaluation, its declared contrary (since change 3, D140 (d)); another item of the batch targets it (its own claim's target does not count). A premise of another instance that cites the claim it is recorded at may not take a formula that only the discussion's instance has: the reconstruction is not a claim, and cannot be cited (since D086 round 1's draft 3, 2026-11-27) | yes, since 2026-12-03 (before: not primary, fit, no explicit premise, the conclusion); the rules that read the whole file once every claim is annotated |
 | R21 | In a gold, the English (`en`) of a formula that is one positive predicate over atoms of the lexicon, with a template in `walton.yml`, is that template filled with the atoms' lexicon texts, each in single quotes (guidelines §4: the English uses the `language` templates). A negation, a nested formula and a bare proposition are not checked, nor a file that is not a gold (since 2026-11-28: a template changed after a proposal's application, with the gold's English left as it was, passed every check once re-pinned) | no: the Go check reads no English |
 
 Rules that change in format 2:
@@ -553,3 +572,35 @@ that premise is on the board only in the argument it backs, a move at that premi
 (13292.135 and .137 deny what 13292.108 states) is made there. The report lists it apart from the
 claims' moves; the claims' counts are unchanged by it.
 
+## 14. A converged record: its target's instance and its status (D144, D145)
+
+**The target's instance** (D144). When several passes are converged into one record per claim
+(`docs/kialo-routes/converge.py`), each target is found again in the converged records, parents
+before children:
+1. a target at a primary instance is the converged record's primary instance;
+2. a target at a secondary instance, named by its id in the pass whose record it follows, is the
+   converged record's one instance with that instance's structure: its scheme, conclusion, premises
+   (each role and formula) and `by` (§11, `target_instance_v2`);
+3. failing that, and for a target written `{"unresolved": "not shown"}` or `"not yet annotated"`,
+   it is the one non-primary instance that holds the target's part with the target's formula;
+4. if none or several match, the reviewer decides; if it cannot, the target stays
+   `{"unresolved": "<why>"}` (D102, K27).
+
+The instance taken must hold the part and formula the target names. Further Kialo placements and
+challenges are found the same way. The conclusion alone never identifies an instance: two
+instances of one claim can share it (13292.1's two), and one statement can conclude several
+arguments with different premises (Walton and Gordon 2015, p. 520).
+
+**The status** (D145). Each field of a converged record has a status of independent parts:
+- its origin: `consensus` (the Bayesian vote, K25), `adjudicated` (by the model reviewer),
+  `unresolved` (K27) or `not voted`;
+- the formal checks: `validate.py`'s and Go's findings on the record, or none;
+- the replay: played, as intended, not Other, once the replay has run;
+- a check against a source: none in the pilot, unless a reference covers the field;
+- verification by a person: none in the pilot (D143).
+
+`converged.json` holds every record, with the drafter's values where a field is unresolved:
+the development view, read with `status.json` beside it. `release.json` holds only the records
+whose every voted field is `consensus` or `adjudicated` and that pass the checks, each with its
+statuses. A value made by models is called a consensus of models, or adjudicated by a model, never
+verified (D045).
