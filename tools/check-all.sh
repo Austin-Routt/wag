@@ -56,6 +56,7 @@ step test-flags python3 -I docs/kialo-batch2/test_flags.py
 step test-votes python3 -I docs/kialo-batch2/votes/test_consensus.py
 step test-routes python3 -I docs/kialo-routes/test_routes.py
 step test-ask-check python3 -I docs/kialo-routes/test_ask_check.py
+step test-converge python3 -I docs/kialo-routes/test_converge.py
 step test-to-wag-inputs python3 -I docs/kialo-batch2/test_to_wag_inputs.py
 step rebuild bash -c 'sh docs/scheme-registry/walton-clean/check/run.sh "$1" && python3 -B tools/check_d084_migration.py && python3 -B tools/check_d081_migration.py && { test -z "$(git status --porcelain)" || { echo "the tree changed:"; git status --porcelain; exit 1; }; }' rebuild "$upstream"
 
