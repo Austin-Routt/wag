@@ -86,6 +86,16 @@ The owner sends Part 2 only after the voter's reply to Part 1. The first pass is
 
 `python3 -I votes_from_md.py BALLOTS REPLY_1 REPLY_2 OUT` turns the two plain-text replies into a votes file. It writes the file only if it passes `check_votes.py`. A vote made this way counts as one made with the zip: same ballots, same texts, same package id.
 
+## The shared normaliser (5 December 2026)
+
+`fields.py` says when a value of the six fields is the gold's (`NORMALISER = 'wag-six-fields/1'`):
+- a target by its claim, without its instance (`13292.7#1` is `13292.7`), and its part;
+- None, `""`, `-` and `none` are no question;
+- any other value by its text, stripped;
+- a value equal to one of the gold's accepted readings (D115) counts as the gold's.
+
+These are the rules `consensus.py` has compared blind first passes by since version 3. It now takes them from `fields.py`, which it loads by its path, as the batch's scripts load `gojson.py`. The package carries `fields.py` beside it. The vote calibration loads the same file. Its first version had normalised targets its own way, and scored a voter's `13292.7#1` targets as wrong (the external findings' E5).
+
 ## Tests
 
 `test_consensus.py` runs in CI. Among its tests, it builds the real package and its two Markdown parts from this repository, and checks that Part 1 shows none of the drafter's reasons.

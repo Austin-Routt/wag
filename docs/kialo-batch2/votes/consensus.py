@@ -34,6 +34,25 @@ sys.dont_write_bytecode = True  # no __pycache__ beside check_votes.py: the tree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # check_votes.py beside it, also under python3 -I
 import check_votes  # noqa: E402
 
+
+# The six fields' normaliser, fields.py beside this file, loaded by its path as the batch's scripts load gojson.py
+# (case GJ1): not through sys.path or sys.modules, where another folder's copy may be; and without writing bytecode
+# into the checkout.
+def _load_fields():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        'wag_fields', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fields.py'))
+    module = importlib.util.module_from_spec(spec)
+    before, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = before
+    return module
+
+
+_fields = _load_fields()
+
 PRIOR_RIGHT = (2.0, 2.0)
 PRIOR_VOTER = (2.0, 1.0)          # Beta(a, b) for both the sensitivity and the specificity: better than random
 
@@ -180,16 +199,10 @@ def read_votes(ballots, folder, exclude=(), separate=False, by='model', package=
 
 
 def same_value(f, mine, gold, readings=()):
-    """Whether a first-pass value is the gold's (or an accepted reading's): a target by its claim and part, since the
-    blind pass shows no instance; "" and "-" are both "no question"."""
-    def norm(x):
-        if f == 'target':
-            return ('-',) if not isinstance(x, dict) or not x.get('claim') else \
-                (str(x['claim']).split('#')[0].strip(), str(x.get('part') or '').strip())
-        if f == 'cq':
-            return '' if x in (None, '', '-', 'none') else str(x).strip()
-        return None if x is None else str(x).strip()
-    return norm(mine) == norm(gold) or norm(mine) in [norm(r) for r in readings]
+    """Whether a first-pass value is the gold's (or an accepted reading's), by the six fields' normaliser (fields.py):
+    a target by its claim without its instance, and its part, since the blind pass shows no instance; None, "", "-"
+    and "none" are all "no question"."""
+    return _fields.same_value(f, mine, gold, readings)
 
 
 def contested_blind(values, own, providers, least=3):
