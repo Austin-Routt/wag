@@ -13,6 +13,9 @@ sends, and each claim's first-pass prompt. Both routes carry that text unchanged
 Every reply, from either route, is one JSON object per claim, as the API route asks; import_replies.py
 reads them back and relay.py replays them through `wag-llm annotate`, so all three routes end in
 the same run folder, parsed and checked by the same code.
+
+Each MANIFEST.json pins the system prompt and each claim's prompt by sha256 (system_sha256, prompt_sha256): the
+importer takes a reply only for the prompts of the kit it answered (revision 3; the review of revision 2, A E1).
 """
 import hashlib, json, os, re, shutil, sys, tempfile, zipfile
 
@@ -67,7 +70,8 @@ def manifest(folder, header):
             if f == 'MANIFEST.json':
                 continue
             p = os.path.join(d, f)
-            files[os.path.relpath(p, folder).replace(os.sep, '/')] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+            with open(p, 'rb') as fh:
+                files[os.path.relpath(p, folder).replace(os.sep, '/')] = hashlib.sha256(fh.read()).hexdigest()
     write(os.path.join(folder, 'MANIFEST.json'), json.dumps(dict(header, files=files), indent=1) + '\n')
 
 
@@ -153,6 +157,9 @@ def markdown(P, out, max_kb, per_part):
 Each reply must be one JSON object with its `kialo_claim_id` and `instances`. A claim answered twice differently is
 refused as ambiguous.
 
+**Read them back with this kit:** `import_replies.py … --kit` this folder. A reply is taken only for the prompts this
+kit carries, which `MANIFEST.json` pins: replies to a kit built from other prompts are refused.
+
 **How this route differs from the API route.**
 - The system prompt arrives as user messages.
 - Several claims come in one message.
@@ -171,7 +178,8 @@ The calibration kit measures what these differences cost.
 def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
-    P = json.load(open(argv[0], encoding='utf-8'))
+    with open(argv[0], encoding='utf-8') as f:
+        P = json.load(f)
     if P.get('format') not in ('wag-first-pass-prompts/1', 'wag-review-prompts/1', 'wag-task-prompts/1'):
         raise SystemExit('%s is not the output of `wag-llm prompts` (or of `--review`) or of tasks.py' % argv[0])
     if sha(P['system']) != P['system_sha256']:
