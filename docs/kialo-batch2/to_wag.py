@@ -9,7 +9,11 @@ The game is titled after the items file's discussion (its id and title, or its
 id alone). Its claim is the thesis, as the formula the thesis's record gives
 its conclusion (e.g. should_be_performed(tax_meat)): a file with no record of
 the thesis, or one with no conclusion formula, is refused. Then each annotated
-claim, top-down, is played as the move its annotation describes, by Pro or Con:
+claim, parents first, is played as the move its annotation describes, by Pro or
+Con. Parents first: each claim after the claim its target names, whatever the
+items' order; the next is the first claim, in the items' order, whose target is
+played or is no claim of the items, and a cycle is taken in the items' order
+(parents_first, below; R3.1). The moves:
 
   - an argument for or against a statement (independent pro/con, rebuttal,
     premise backing or attack, side effect): a move about that statement, with
@@ -68,7 +72,14 @@ Each claim's entry in the report keeps what the annotation intended
     was not played: only each claim's primary instance is played, and a
     secondary one that carries it. A row labelled conclusion_changed is never
     a cascade: its move is the first the replay tries, so nothing was
-    refused before it (case T24);
+    refused before it (case T24). Or it was played as a new argument because
+    its target, a claim other than the thesis, is not on the board (its record
+    held back, or the claim not played as an argument): the row names that
+    claim (`played_without_target`). Such a move is as intended only when the
+    statement it was about is the game's claim or its negation, which is on
+    the board anyway, and it concludes the one or the other; or when it is an
+    amendment or another course, an argument of its own (R3.1, V4-1; cases
+    O4-O7, H3);
   - not_played: an unresolved target, or a malformed one (a target instance,
     part or formula that is neither text, null nor {"unresolved": why}, which
     validate.py refuses); a clarification, a claim with no scheme and no
@@ -333,6 +344,30 @@ def all_equal(*checks):
     if any(c is False for c in checks):
         return False
     return None if any(c is None for c in checks) else True
+
+
+def parents_first(order, ann):
+    """The items in the order they are played: each claim after the claim its target names, whatever the items' order
+    (R3.1; the reviews of revision 3: A E8, and revision 2's C E10; the verifier V4's patch). The next claim is the
+    first one, in the items' order, whose target is played or is no claim of the items, so an order that is already
+    parents first is kept as it is, and a claim waits only for its own target; a cycle is taken in the items' order,
+    as converge.py's parents_first takes one. Before, a claim whose target came later was put off once, by its
+    position, so a claim that answered a claim put off was played before it, with no target: a visible cascade
+    (13292.233, with 13292.121 moved before its target), or a new argument counted as intended (13292.224, with
+    13292.218 moved before its target). converge.py's parents_first takes every claim that is ready at once, a
+    level at a time; this one takes one claim at a time, so a claim is played as near its place in the items as its
+    target allows."""
+    def target(it):  # as the replay reads it below
+        return str((((ann[it["kialo_claim_id"]].get("target") or {}).get("actual")) or {}).get("claim") or "")
+    ids = {it["kialo_claim_id"] for it in order}
+    pending, played, out = list(order), set(), []
+    while pending:
+        nxt = next((it for it in pending if target(it) not in ids or target(it) in played
+                    or target(it) == it["kialo_claim_id"]), pending[0])
+        out.append(nxt)
+        played.add(nxt["kialo_claim_id"])
+        pending.remove(nxt)
+    return out
 
 
 # D140 (d), change 3: a thesis of value or fact has no profile until the first persuasion protocol (D087).
@@ -636,15 +671,7 @@ def main():
 
     # The thesis's instances by the discussion go first: claims answer them (D096).
     play_discussion(thesis_id, th, "pro")
-    # A claim that answers a sibling played later waits for it (one more pass).
-    later = {}
-    for n, it in enumerate(order):
-        later[it["kialo_claim_id"]] = n
-    queue, deferred = [], []
-    for n, it in enumerate(order):
-        t = str((((ann[it["kialo_claim_id"]].get("target") or {}).get("actual")) or {}).get("claim") or "")
-        (deferred if later.get(t, -1) > n else queue).append(it)
-    for it in queue + deferred:
+    for it in parents_first(order, ann):
         cid = it["kialo_claim_id"]
         a = ann.get(cid)
         inst = primary(a)
@@ -894,6 +921,18 @@ def main():
             # statement or a new argument.
             intended_cq = entry["intended"]["role"] == "cq_answer" and str(cq or "").startswith("CQ:")
             entry["integration"] = "as_intended" if intended_cq == (how == "cq") else "failed"
+            # A new argument made because the claim's target (not the thesis) is not on the board is a cascade
+            # (R3.1; the verifier V4 of the reviews of revision 3, V4-1: 13292.224, whose target's record a release
+            # held back, backed nothing and was counted as intended). Two exceptions, as intended as before: the
+            # statement it was about is the game's claim or its negation, which is on the board anyway, and it
+            # concludes the one or the other (Walton and Gordon 2015, p. 520: the same statement can be the
+            # conclusion of more than one argument); or it is an amendment or another course, an argument of its own.
+            if how == "new" and tclaim and tclaim != thesis_id and not trec:
+                game = (norm(claim), "¬" + norm(claim))
+                lands = norm(tgt.get("formula")) in game and norm(entry["executed"].get("conclusion")) in game
+                if not lands and (a.get("role") or {}).get("kind") not in ("action_amendment", "alternative_means"):
+                    entry["integration"] = "cascade"
+                    entry["played_without_target"] = tclaim
         elif how == "inference-other":
             entry["integration"] = "as_intended" if wid == "other" else "coverage_gap" if not wag else "failed"
         elif how == "cq-other":
