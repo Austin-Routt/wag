@@ -2260,8 +2260,19 @@ decisions:
   blocks: [release]
   decider: owner
   priority: 3
-  status: open
-  docs: ["the owner's notes of 2026-11-22", "docs/decisions.yml D077", "docs/review-2026-11-22-stages.md"]
+  status: decided
+  docs: ["the owner's notes of 2026-11-22", "docs/decisions.yml D077", "docs/review-2026-11-22-stages.md", "wag-workspace verify/owner-2026-12-05/OWNER.md"]
+  decided:
+    date: "2026-12-05"
+    by: owner ("This D079 is not an issue right now. We are conducting research and require a high quality dataset. ... We need to focus on the research."; and "The practice os not to drop partipants names, its to use aliases with a key privately held in wag-workspace.", 2026-12-05; the workspace's verify/owner-2026-12-05/OWNER.md)
+    decision: >-
+      For WAG's research, terms of use gate nothing: capture, annotation,
+      the dataset and the training of research models go on, under fair use
+      as the owner holds (D077). Personal data: participants are not dropped
+      but given aliases, the key held privately in the workspace and never
+      in the public repository. Injected instructions: captured content
+      stays data, never instructions (D076).
+    recorded: "The intake protocol of D141 applies the aliases and their private key."
 
 - id: D080
   title: A licence for WAG's documents and data
@@ -3940,7 +3951,18 @@ decisions:
     drawn from what an act or a policy brings about is OC1's first case and
     a label it earns by a property it has is verbal_classification, with a
     catalogue sentence citing OC1. Both, and the round's notes, go with the
-    application (the workspace's DISPOSITIONS-v2c.md).
+    application (the workspace's DISPOSITIONS-v2c.md). The workspace's
+    literature (LITERATURE-2026-12-05.md, Part 1) supports the gap (Lumer
+    2022, p. 275), the candidate's form (Perelman, as Walton 1992, p. 167,
+    quotes him; Macagno and Walton 2018, as Lumer 2022, p. 275, n. 38,
+    reports it) and the line between an aim and a side effect (Lagnado and
+    Gerstenberg 2017; Walton 2015). It also uses "pragmatic argument" for
+    actions and runs it together with ends and means (van den Hoven 2017,
+    pp. 103, 107). So the developer recommends, at the application, naming
+    the candidate "evaluation from consequences (D139)", putting in the case
+    the test for an aim (whether the effect influenced the decision, Lagnado
+    and Gerstenberg 2017), and adding Macagno and Walton (2018) to the
+    workspace.
   category: annotation
   blocks: [annotation]
   decider: owner
@@ -3949,48 +3971,61 @@ decisions:
   docs: ["docs/proposals/D139.yml", "wag-workspace verify/catalogue-D139-2026-12-04 (the sources, quoted; the reviews of versions 1, 2 and 2b, the dispositions, and the earlier versions)", "wag-workspace verify/ethix-2026-11-27/STUDY-slice2-2026-12-04.md (the evidence)"]
 
 - id: D140
-  title: A thesis that evaluates a thing
+  title: A thesis that states no action, of value or of fact
   question: >-
     WAG's records and checks assume a thesis about an action. R14 requires a
     thesis to conclude should_be_performed of an action of the case; D138
     requires an attack to conclude the exact opposite of its target; the
     game's seventeen schemes conclude actions or propositions. A Kialo
-    discussion whose thesis evaluates a thing ("Has social media been good
-    for humanity?") fits none of them: its pros and cons conclude good(X) or
-    bad(X) (ends and means, the pragmatic argument of D139), a
-    classification (instance(O,G)), rule's evaluation_justified(E,C) or an
-    analogy's own claim. Should WAG
-    annotate and play such discussions, and if so, how does the thesis meet
-    its arguments? (a) The thesis concludes good(X); good and bad are
-    declared contraries, as D053 declares pairs; classifications, rule's
-    conclusions and analogies are given a way to meet it; R14 admits a
-    thesis with no
-    action; the game gains a profile for evaluative theses. (b) A bridge
-    from an evaluation to a verdict on keeping the thing, as D008's bridges
-    carry a possible consequence to the verdict: the thesis becomes
-    practical (keeping X should be performed), and R14 and D138 hold; the
-    guidelines' rule that binds A "to the action exactly as the thesis
-    states it" (§3, OC13) would need amending for a thesis that states none.
-    (c) Such discussions stay out of the gold and the game for now, read
-    only as development material with their Kialo context, without a case
-    record or targets checked by D138, by a reading protocol registered with
-    the test that uses them; a thesis that states an action on the thing,
-    such as a custom "that ought to be continued" (Walton 2006, p. 105), is
-    in scope already (OC1, OC13). The developer recommends (c): it changes
-    no check; R14 already requires every gold discussion's thesis to state
-    an action, and the developer proposes that stage 3's held-out
-    discussions be such (the workspace's
-    verify/kialo-request-2026-12-04/REQUEST.md). (b) would add an action the
-    thesis does not state, and for a thesis about the past ("has been good")
-    a verdict no one argued. (a) is the route if WAG is to play such
-    discussions, with a proposal of its own. D139's test waits for this
-    decision; under (c) it reads such a discussion as development material.
+    discussion whose thesis is of value ("Has social media been good for
+    humanity?") or of fact ("Is AGI even possible?") fits none of them: its
+    pros and cons conclude evaluations (ends and means, D139's candidate),
+    classifications (instance(O,G)), rule's evaluation_justified(E,C),
+    analogies' own claims or propositions. Five of the twelve Kialo
+    discussions WAG holds have such theses (2629, 13564, 27150, 50879,
+    58092). How does WAG annotate and play them? (a) The thesis concludes
+    its evaluation or proposition; good and bad are declared contraries, as
+    D053 declares pairs, and a thesis of fact meets its negation;
+    classifications, rule's conclusions and analogies are given a way to
+    meet it; R14 admits a thesis with no action; the game gains a profile
+    for such theses now. (b) A bridge from an evaluation to a verdict on
+    keeping the thing, as D008's bridges carry a possible consequence to the
+    verdict, so that the thesis stays practical; the guidelines' rule that
+    binds A "to the action exactly as the thesis states it" (§3, OC13) would
+    need amending for a thesis that states none. (c) Such discussions stay
+    out of the gold and the game for now, read only as development material
+    with their Kialo context. (d) (a) in the gold now, in the game later:
+    the case record names the thesis's kind (policy, value or fact) and its
+    formula; R14 asks for the formula of the kind; D138 meets an evaluation
+    with its declared contrary and a fact with its negation; such
+    discussions enter the gold, and the replay marks them not played until
+    the first persuasion protocol (D087) gives them a profile, as it marks
+    an unresolved relation (D102). The developer first recommended (c), and
+    now recommends (d), after the owner's question of 5 December and the
+    workspace's literature
+    (verify/catalogue-D139-2026-12-04/LITERATURE-2026-12-05.md, Part 2):
+    propositions of value and fact
+    "greatly outnumber propositions of policy" (Visser et al. 2021, p. 115);
+    argumentation resolves descriptive, evaluative and prescriptive
+    standpoints alike (van Eemeren 2025, p. 4); commitment holds for value
+    judgments as for facts (Walton and Krabbe 1995, p. 23); and the game WAG
+    has is a deliberation, which decides what to do (Walton 2014, p. 36;
+    Hitchcock, McBurney and Parsons 2001), while a thesis of value or fact
+    starts a conflict of opinions, the persuasion dialogue's, which D087
+    orders after the pilot. Keeping such discussions out of the gold would
+    bias every annotation objective toward the smaller class of
+    argumentation; keeping them out of the game until the persuasion
+    protocol is a matter of order. (b) stays a special case: a discussion
+    that argues about keeping or ending a practice is practical already
+    (Walton 2008, Informal Logic, p. 25), and OC1's first case codes it.
+    Under (d), D141's 20 held-out discussions are drawn across policy, value
+    and fact, stratified. D139's test waits for this decision.
   category: game
   blocks: [annotation, game]
   decider: owner
   priority: 2
   status: open
-  docs: ["docs/proposals/D139.yml (Not decided here)", "wag-workspace verify/catalogue-D139-2026-12-04/REVIEW-v2.md (E1) and REVIEW-v2b.md (E4, W4)", "wag-workspace verify/milestone-2026-12-03/DECISIONS.md §4 (a held-out Kialo discussion after EthiX)"]
+  docs: ["docs/proposals/D139.yml (Not decided here)", "wag-workspace verify/catalogue-D139-2026-12-04/REVIEW-v2.md (E1) and REVIEW-v2b.md (E4, W4)", "wag-workspace verify/milestone-2026-12-03/DECISIONS.md §4 (a held-out Kialo discussion after EthiX)", "wag-workspace verify/catalogue-D139-2026-12-04/LITERATURE-2026-12-05.md (Part 2)", "wag-workspace verify/owner-2026-12-05/OWNER.md"]
 
 - id: D141
   title: How new Kialo discussions are taken in, designated and annotated
@@ -4028,8 +4063,20 @@ decisions:
   blocks: [annotation]
   decider: owner
   priority: 1
-  status: open
+  status: decided
   docs: ["wag-workspace verify/kialo-intake-2026-12-04/REVIEW.md", "wag-workspace verify/kialo-intake-2026-12-04/INTAKE.json", "wag-workspace verify/kialo-request-2026-12-04/REQUEST.md", "docs/decisions.yml D129, D079, D124, D133", "wag-workspace verify/owner-2026-12-04/OWNER.md (the owner's question)"]
+  decided:
+    date: "2026-12-05"
+    by: owner ("Go with your recommendations for D141.", 2026-12-05; the workspace's verify/owner-2026-12-05/OWNER.md)
+    decision: >-
+      (1)(a): the seven discussions of 4 December are development material,
+      and the 20 held-out discussions D129 requires are drawn afresh by the
+      selection rule and sealed on arrival; the rule's criterion on the
+      thesis follows D140. (2): a protocol for many discussions is written,
+      reviewed independently and registered before wave 1 (67251, 31115,
+      14258). At intake, participants are given aliases, the key held
+      privately in the workspace (D079).
+    recorded: "The designation, in the workspace's verify/kialo-intake-2026-12-04; the protocol is to be written."
 
 - id: D052
   title: CI on the public repository
