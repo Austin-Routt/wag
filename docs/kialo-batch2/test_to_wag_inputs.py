@@ -1,6 +1,7 @@
 """The replay's inputs (E8 of the external findings of 2026-12-05): it requires the thesis's record, counts every
-claim of the items file, titles the game after the discussion and pins the files it read. A capturing transport
-stands in for the server: it accepts every move. The discussion here is made up for the tests.
+claim of the items file, titles the game after the discussion and pins the files it read; and the committed
+report is the replay of the gold, items.json and case.json beside it. A capturing transport stands in for the
+server: it accepts every move. The discussion here is made up for the tests.
 
 usage: python3 -I test_to_wag_inputs.py
 """
@@ -176,6 +177,21 @@ class ReplayInputs(unittest.TestCase):
             report, _, _, _ = self.replay({'items': [thesis(), pro()]}, extra=['--allow-missing', '--case', str(other)])
             self.assertEqual(report['case_sha256'], sha256(other))
         self.assertNotEqual(report['case_sha256'], self.hashes['case.json'])
+
+
+class CommittedReport(unittest.TestCase):
+    """wag-report.json is the replay of the gold and items.json beside it: a changed gold, items.json or case
+    record cannot sit beside an old report (E8: the report of 2026-12-03 predated gold v1)."""
+
+    def test_the_committed_report_is_of_the_committed_files(self):
+        report = json.loads((HERE / 'wag-report.json').read_text(encoding='utf-8'))
+        for key, name in (('annotation_sha256', 'gold.json'), ('items_sha256', 'items.json'), ('case_sha256', 'case.json')):
+            with self.subTest(file=name):
+                self.assertEqual(report.get(key), sha256(HERE / name),
+                                 f'wag-report.json was made from another {name}: replay the gold again '
+                                 '(README.md, "Checking and replaying, from a clean checkout")')
+        self.assertEqual(report['missing'], {'count': 0, 'claims': []})
+        self.assertEqual(report['title'], 'Kialo 13292, annotated: Should Governments Put A Tax On Meat?')
 
 
 if __name__ == '__main__':
