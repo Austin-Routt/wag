@@ -80,7 +80,9 @@ func members(t *testing.T, raw []byte) []string {
 }
 
 // ask writes each profile's replies file in the routes' format
-// (wag-route-replies/2, import_replies.py's output), member for member: each
+// (wag-route-replies/2), with the members import_replies.py wrote before
+// revision 3, member for member (revision 3's kit, answered_other_prompts and
+// each reply's source are the importer's alone; see routeReplies): each
 // reply raw, not parsed, with the sha256 of its text, the model the response
 // reports and the sha256 of the prompt it answered; the items not asked
 // (--limit) are missing. It prints a line for the profile, and records its
@@ -112,7 +114,7 @@ func TestAskWritesTheRoutesRepliesFile(t *testing.T) {
 	}
 	if want := []string{"format", "dataset", "system_sha256", "route", "pass", "annotator", "replies", "missing", "extra", "repeated",
 		"ambiguous", "echoes_refused", "unparsed"}; !reflect.DeepEqual(members(t, raw), want) {
-		t.Fatalf("members %v, want import_replies.py's %v", members(t, raw), want)
+		t.Fatalf("members %v, want %v", members(t, raw), want)
 	}
 	var doc map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &doc); err != nil {

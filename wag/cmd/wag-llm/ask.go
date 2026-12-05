@@ -56,9 +56,16 @@ type taskItem struct {
 }
 
 // routeReplies is a replies file of the routes (RouteRepliesFormat), with
-// its members in the order import_replies.py writes them. ask writes the
-// API route's, raw: the lists of what the importer refuses (extra,
-// repeated, ambiguous, echoes_refused, unparsed) stay empty.
+// the members import_replies.py wrote before revision 3, in its order. ask
+// writes the API route's, raw: the lists of what the importer refuses (extra,
+// repeated, ambiguous, echoes_refused, unparsed) stay empty. Since revision 3
+// the importer also writes the kit its replies answered ("kit"), the replies
+// that answered other prompts ("answered_other_prompts") and each reply's
+// "source" (kit-file, export or saved-page); an API reply answered the very
+// prompt it was sent, with no kit, so ask writes none of these. The readers
+// of ask's files (tasks.py, lexicon.py, align.py, ask_check.py) take a reply
+// by the sha256 of the prompt it answered; relay.py serves only imported
+// files, and refuses one with no "kit" member.
 type routeReplies struct {
 	Format        string            `json:"format"`
 	Dataset       string            `json:"dataset"`
