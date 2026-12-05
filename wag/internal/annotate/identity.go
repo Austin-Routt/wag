@@ -205,7 +205,7 @@ func (c *Collection) checkIdentity(a Annotation, d *Dataset, set map[string]Anno
 	if own == nil && len(insts) > 0 {
 		own, _ = insts[0].(map[string]any)
 	}
-	out = append(out, checkDiscussion(claim, insts, own)...)
+	out = append(out, checkDiscussionIn(claim, insts, own, cs)...)
 	// R14 (D111, since 2026-11-29): the thesis's primary instance concludes
 	// that the case's thesis action be done, as validate.py checks the gold:
 	// it is the conclusion the thesis's replies target (R16) and the
@@ -489,8 +489,17 @@ func sortedSet(m map[string]bool) []string {
 // (it rests on what claims of the discussion state), and it concludes the
 // claim's statement (its primary instance's conclusion) or its negation.
 // That an item targets it, and what a premise may cite it for, read the
-// whole file (checkDiscussionBatch).
+// whole file (checkDiscussionBatch). It reads no case record: good and bad
+// are the only contraries (checkDiscussionIn).
 func checkDiscussion(claim string, insts []any, own map[string]any) []string {
+	return checkDiscussionIn(claim, insts, own, nil)
+}
+
+// checkDiscussionIn is checkDiscussion with the case's contraries: against a
+// statement that is an evaluation, R20 accepts its contrary as it accepts its
+// negation (D138, D140 (d); change 3), so that an argument against good(x)
+// may conclude bad(x) or ¬good(x); a fact is met by its negation only.
+func checkDiscussionIn(claim string, insts []any, own map[string]any, cs *Case) []string {
 	var out []string
 	add := func(f string, x ...any) { out = append(out, fmt.Sprintf(f, x...)) }
 	conclusion := func(in map[string]any) string {
@@ -535,15 +544,19 @@ func checkDiscussion(claim string, insts []any, own map[string]any) []string {
 		if own != nil {
 			stmt = conclusion(own)
 		}
-		if stmt == "" || concl != stmt && concl != "¬"+stmt && stmt != "¬"+concl {
-			what, of := concl, stmt
+		against := cs.contrariesOf(stmt)
+		if stmt == "" || concl != stmt && concl != "¬"+stmt && stmt != "¬"+concl && !contains(against, concl) {
+			what, of, nor := concl, stmt, ""
 			if what == "" {
 				what = "nothing"
 			}
 			if of == "" {
 				of = "none"
 			}
-			add("R20 %s is by the discussion and concludes %s, neither %s's statement (%s) nor its negation: record it at the claim whose statement it argues", id, what, claim, of)
+			if len(against) > 0 {
+				nor = " nor its contrary (" + strings.Join(against, " or ") + ")"
+			}
+			add("R20 %s is by the discussion and concludes %s, neither %s's statement (%s) nor its negation%s: record it at the claim whose statement it argues", id, what, claim, of, nor)
 		}
 	}
 	return out

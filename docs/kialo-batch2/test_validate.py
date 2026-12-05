@@ -3097,5 +3097,105 @@ class ThesisKinds(unittest.TestCase):
                               f'of {kind})', errors)
 
 
+def against_the_thesis(kind, formula, files=None):
+    """kind_discussion(kind) (or files given) with a second argument by the discussion at its thesis (D096), coded
+    with Other: its first premise the first argument's, it concludes formula, and the con claim (lv.3, fx.3) is a
+    rebuttal of it at that conclusion, so that R20's reading of what the argument concludes is the only rule it
+    meets. The files, the thesis's claim and the argument's id."""
+    files = files or kind_discussion(kind)
+    first = files['case.json']['thesis']['claim']
+    thesis = record_of(files, first)
+    ins = {'id': first + '#3', 'primary': False, 'by': 'the discussion',
+           'scheme': {'walton_id': 'other', 'compendium': None, 'wag_id': None, 'fit': 'reconstructed', 'confidence': 0.5,
+                      'alternatives': []},
+           'bindings': {}, 'premises': [copy.deepcopy(thesis['instances'][1]['premises'][0])],
+           'conclusion': {'formula': formula, 'en': formula}}
+    thesis['instances'].append(ins)
+    con = record_of(files, first.split('.')[0] + '.3')
+    con['role'] = {'kind': 'rebuttal', 'confidence': 0.8, 'cq': None, 'polarity': 'against'}
+    con['target']['actual'] = {'claim': first, 'instance': ins['id'], 'part': 'conclusion', 'formula': formula}
+    return files, first, ins['id']
+
+
+class Contraries(unittest.TestCase):
+    """D138 and D140 (d) in change 3 (the build spec of revision 3, §1.7): where R20 accepts, as what an argument by the
+    discussion concludes, the statement of the claim it is recorded at or its negation, it accepts too the statement
+    with its predicate swapped for a contrary, when the statement is an evaluation (an evaluative predicate, not
+    negated): an argument against good(x) may conclude bad(x) or ¬good(x). good and bad are contraries whether declared
+    or not; the case may declare more. A fact is met by its negation only. Cases CN1-CN7."""
+
+    def r20(self, files):
+        code, errors, out = check_discussion(files)
+        self.assertNotIn('Traceback', out)
+        return code, [e for e in errors if ' R20 ' in e], errors, out
+
+    def test_cn1_the_contrary_of_a_value(self):
+        files, first, iid = against_the_thesis('value', 'bad(public_libraries)')
+        code, r20, errors, out = self.r20(files)
+        self.assertEqual((code, errors), (0, []), out)
+
+    def test_cn2_the_statement_and_its_negation_as_before(self):
+        for f in ('good(public_libraries)', '¬good(public_libraries)'):
+            with self.subTest(formula=f):
+                code, r20, errors, out = self.r20(against_the_thesis('value', f)[0])
+                self.assertEqual((code, errors), (0, []), out)
+
+    def test_cn3_what_is_not_against_an_evaluation(self):
+        # ¬bad(x) is not against good(x): both may hold. Nor is another thing's evaluation, or an undeclared predicate.
+        for f in ('¬bad(public_libraries)', 'bad(road_repairs_delayed)', 'harmful(public_libraries)'):
+            with self.subTest(formula=f):
+                files, first, iid = against_the_thesis('value', f)
+                code, r20, errors, out = self.r20(files)
+                self.assertEqual(code, 1, out)
+                self.assertEqual(errors, [f"{first}: R20 {iid} is by the discussion and concludes {f}, neither {first}'s "
+                                          "statement (good(public_libraries)) nor its negation nor its contrary "
+                                          "(bad(public_libraries)): record it at the claim whose statement it argues"], out)
+
+    def test_cn4_a_declared_contrary(self):
+        files, first, iid = against_the_thesis('value', 'harmful(public_libraries)')
+        files['case.json']['contraries'] = [['good', 'harmful']]
+        code, r20, errors, out = self.r20(files)
+        self.assertEqual((code, errors), (0, []), out)
+        files, first, iid = against_the_thesis('value', '¬bad(public_libraries)')
+        files['case.json']['contraries'] = [['good', 'harmful']]
+        code, r20, errors, out = self.r20(files)
+        self.assertEqual(errors, [f"{first}: R20 {iid} is by the discussion and concludes ¬bad(public_libraries), neither "
+                                  f"{first}'s statement (good(public_libraries)) nor its negation nor its contrary "
+                                  "(bad(public_libraries) or harmful(public_libraries)): record it at the claim whose "
+                                  "statement it argues"], out)
+
+    def test_cn5_a_fact_is_met_by_its_negation_only(self):
+        code, r20, errors, out = self.r20(against_the_thesis('fact', '¬causes(evening_screen_use,poor_sleep)')[0])
+        self.assertEqual((code, errors), (0, []), out)
+        for f in ('prevents(evening_screen_use,poor_sleep)', 'causes(poor_sleep,evening_screen_use)'):
+            with self.subTest(formula=f):
+                files, first, iid = against_the_thesis('fact', f)
+                code, r20, errors, out = self.r20(files)
+                self.assertEqual(errors, [f"{first}: R20 {iid} is by the discussion and concludes {f}, neither {first}'s "
+                                          "statement (causes(evening_screen_use,poor_sleep)) nor its negation: record it "
+                                          "at the claim whose statement it argues"], out)
+
+    def test_cn6_a_negated_evaluation_has_no_contrary(self):
+        # A thesis of fact may be a negated evaluation (KD8): ¬good(x) is met by good(x), its negation, not by bad(x),
+        # which both may hold with it.
+        files = kind_discussion('fact')
+        files['case.json']['thesis']['formula'] = '¬good(evening_screen_use)'
+        record_of(files, 'fx.1')['instances'][0]['conclusion']['formula'] = '¬good(evening_screen_use)'
+        for f, refused in (('good(evening_screen_use)', False), ('bad(evening_screen_use)', True)):
+            with self.subTest(formula=f):
+                g, first, iid = against_the_thesis('fact', f, copy.deepcopy(files))
+                code, r20, errors, out = self.r20(g)
+                mine = [e for e in r20 if e.startswith(f'{first}: R20 {iid} ')]
+                self.assertEqual(mine, [f"{first}: R20 {iid} is by the discussion and concludes {f}, neither {first}'s "
+                                        "statement (¬good(evening_screen_use)) nor its negation: record it at the claim "
+                                        "whose statement it argues"] if refused else [], out)
+
+    def test_cn7_gold_v1_unchanged(self):
+        # The policy gold's argument by the discussion concludes the thesis's statement, should_be_performed(tax_meat),
+        # which is no evaluation: its R20 reading is as before.
+        code, errors, out = run(copy.deepcopy(GOLD))
+        self.assertEqual((code, errors), (0, []), out)
+
+
 if __name__ == '__main__':
     unittest.main()

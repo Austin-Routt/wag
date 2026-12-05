@@ -690,6 +690,9 @@ func kindVariants() []kindVariant {
 	contraries := func(value any) func(map[string]any) {
 		return func(files map[string]any) { caseOf(files)["contraries"] = value }
 	}
+	against := func(f string) func(map[string]any) {
+		return func(files map[string]any) { againstTheThesis(files, f) }
+	}
 	concludes := func(claim, f string) func(map[string]any) {
 		return func(files map[string]any) {
 			recordIn(files, claim)["instances"].([]any)[0].(map[string]any)["conclusion"] = map[string]any{"formula": f, "en": f}
@@ -727,5 +730,129 @@ func kindVariants() []kindVariant {
 		}},
 		{"NF lv.3's narrative form is parable", "value", "lv.3", func(files map[string]any) { recordIn(files, "lv.3")["narrative_form"] = "parable" }},
 		{"NF fx.2's narrative form is null", "fact", "fx.2", func(files map[string]any) { recordIn(files, "fx.2")["narrative_form"] = nil }},
+		{"CN1 the contrary of a value", "value", "", against("bad(public_libraries)")},
+		{"CN2 a value's negation", "value", "", against("¬good(public_libraries)")},
+		{"CN3 not against a value: its contrary's negation", "value", "lv.1", against("¬bad(public_libraries)")},
+		{"CN3 not against a value: an undeclared predicate", "value", "lv.1", against("harmful(public_libraries)")},
+		{"CN4 a declared contrary", "value", "", func(files map[string]any) {
+			contraries([]any{[]any{"good", "harmful"}})(files)
+			againstTheThesis(files, "harmful(public_libraries)")
+		}},
+		{"CN4 two contraries", "value", "lv.1", func(files map[string]any) {
+			contraries([]any{[]any{"good", "harmful"}})(files)
+			againstTheThesis(files, "¬bad(public_libraries)")
+		}},
+		{"CN5 a fact's negation", "fact", "", against("¬causes(evening_screen_use,poor_sleep)")},
+		{"CN5 no contrary of a fact", "fact", "fx.1", against("prevents(evening_screen_use,poor_sleep)")},
+		{"CN6 a negated evaluation: another evaluation", "fact", "fx.1", func(files map[string]any) {
+			thesis("formula", "¬good(evening_screen_use)")(files)
+			concludes("fx.1", "¬good(evening_screen_use)")(files)
+			againstTheThesis(files, "bad(evening_screen_use)")
+		}},
+	}
+}
+
+// againstTheThesis is test_validate.py's against_the_thesis: a second
+// argument by the discussion at the thesis of a made-up discussion's files
+// (kindFiles), coded with Other, its first premise the first argument's,
+// concluding formula; the con claim (lv.3, fx.3) a rebuttal of it at that
+// conclusion. The thesis's claim and the argument's id.
+func againstTheThesis(files map[string]any, formula string) (string, string) {
+	first := files["case.json"].(map[string]any)["thesis"].(map[string]any)["claim"].(string)
+	rec := recordIn(files, first)
+	insts := rec["instances"].([]any)
+	premise := map[string]any{}
+	for k, v := range insts[1].(map[string]any)["premises"].([]any)[0].(map[string]any) {
+		premise[k] = v
+	}
+	id := first + "#3"
+	rec["instances"] = append(insts, map[string]any{"id": id, "primary": false, "by": "the discussion",
+		"scheme":   map[string]any{"walton_id": "other", "compendium": nil, "wag_id": nil, "fit": "reconstructed", "confidence": 0.5, "alternatives": []any{}},
+		"bindings": map[string]any{}, "premises": []any{premise}, "conclusion": map[string]any{"formula": formula, "en": formula}})
+	con := recordIn(files, strings.Split(first, ".")[0]+".3")
+	con["role"] = map[string]any{"kind": "rebuttal", "confidence": 0.8, "cq": nil, "polarity": "against"}
+	con["target"].(map[string]any)["actual"] = map[string]any{"claim": first, "instance": id, "part": "conclusion", "formula": formula}
+	return first, id
+}
+
+// Cases CN1-CN6 (test_validate.py): R20 accepts, as what an argument by the
+// discussion concludes, the statement of its claim, its negation, and, when
+// the statement is an evaluation (an evaluative predicate, not negated), the
+// statement with each of its predicate's contraries in its place (D138, D140
+// (d)). A fact is met by its negation only.
+func TestContraries(t *testing.T) {
+	findings := func(files map[string]any, claim string) []string {
+		t.Helper()
+		got, err := checkGo(t, files)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got[claim]
+	}
+	refused := func(id, f, claim, stmt, contraries string) []string {
+		nor := ""
+		if contraries != "" {
+			nor = " nor its contrary (" + contraries + ")"
+		}
+		return []string{"R20 " + id + " is by the discussion and concludes " + f + ", neither " + claim + "'s statement (" + stmt + ") nor its negation" + nor + ": record it at the claim whose statement it argues"}
+	}
+	for _, f := range []string{"bad(public_libraries)", "good(public_libraries)", "¬good(public_libraries)"} {
+		files := kindFiles("value")
+		first, _ := againstTheThesis(files, f)
+		if got := findings(files, first); len(got) > 0 {
+			t.Errorf("CN1, CN2: at good(public_libraries), %s: %q", f, got)
+		}
+	}
+	for _, f := range []string{"¬bad(public_libraries)", "bad(road_repairs_delayed)", "harmful(public_libraries)"} {
+		files := kindFiles("value")
+		first, id := againstTheThesis(files, f)
+		if got, want := findings(files, first), refused(id, f, first, "good(public_libraries)", "bad(public_libraries)"); !equalStrings(got, want) {
+			t.Errorf("CN3: %q, want %q", got, want)
+		}
+	}
+	files := kindFiles("value")
+	files["case.json"].(map[string]any)["contraries"] = []any{[]any{"good", "harmful"}}
+	if first, _ := againstTheThesis(files, "harmful(public_libraries)"); len(findings(files, first)) > 0 {
+		t.Errorf("CN4, a declared contrary: %q", findings(files, first))
+	}
+	files = kindFiles("value")
+	files["case.json"].(map[string]any)["contraries"] = []any{[]any{"good", "harmful"}}
+	first, id := againstTheThesis(files, "¬bad(public_libraries)")
+	if got, want := findings(files, first), refused(id, "¬bad(public_libraries)", first, "good(public_libraries)", "bad(public_libraries) or harmful(public_libraries)"); !equalStrings(got, want) {
+		t.Errorf("CN4, two contraries: %q, want %q", got, want)
+	}
+	files = kindFiles("fact")
+	if first, _ := againstTheThesis(files, "¬causes(evening_screen_use,poor_sleep)"); len(findings(files, first)) > 0 {
+		t.Errorf("CN5, a fact's negation: %q", findings(files, first))
+	}
+	for _, f := range []string{"prevents(evening_screen_use,poor_sleep)", "causes(poor_sleep,evening_screen_use)"} {
+		files := kindFiles("fact")
+		first, id := againstTheThesis(files, f)
+		if got, want := findings(files, first), refused(id, f, first, "causes(evening_screen_use,poor_sleep)", ""); !equalStrings(got, want) {
+			t.Errorf("CN5: %q, want %q", got, want)
+		}
+	}
+	// CN6: a negated evaluation, a thesis of fact (KD8), has no contrary.
+	for _, tc := range []struct {
+		f       string
+		refused bool
+	}{{"good(evening_screen_use)", false}, {"bad(evening_screen_use)", true}} {
+		files := kindFiles("fact")
+		files["case.json"].(map[string]any)["thesis"].(map[string]any)["formula"] = "¬good(evening_screen_use)"
+		recordIn(files, "fx.1")["instances"].([]any)[0].(map[string]any)["conclusion"] = map[string]any{"formula": "¬good(evening_screen_use)", "en": "x"}
+		first, id := againstTheThesis(files, tc.f)
+		var mine []string
+		for _, e := range findings(files, first) {
+			if strings.HasPrefix(e, "R20 "+id+" ") {
+				mine = append(mine, e)
+			}
+		}
+		var want []string
+		if tc.refused {
+			want = refused(id, tc.f, first, "¬good(evening_screen_use)", "")
+		}
+		if !equalStrings(mine, want) {
+			t.Errorf("CN6, %s: %q, want %q", tc.f, mine, want)
+		}
 	}
 }

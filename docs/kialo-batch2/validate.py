@@ -362,6 +362,16 @@ def thesis_formula_errors(f, kind):
                     'thesis of value (D140, K2)']
         names = atoms(f)
     return [f"the thesis's formula names {x}, which is not an atom of the lexicon" for x in names if x not in lex]
+
+def contraries_of(stmt):
+    """A statement's contraries, which R20 accepts against it as it accepts its negation (D138, D140 (d)): of an
+    evaluation, a formula of an evaluative predicate that is not negated, the same formula with each of its
+    predicate's contraries (CONTRARY) in its place, in order; none of any other formula, a fact's. stmt is written
+    without spaces."""
+    neg, p, args = parse(stmt)
+    if neg or p is None or not args or not stmt.startswith(p + '('):
+        return []
+    return [q + stmt[len(p):] for q in sorted(CONTRARY.get(p, ()))]
 INST = {}  # instance id -> (claim, instance)
 MALFORMED = set()  # format 2: items that break the field contract (R16)
 # Read whole (fullmatch, case SC23): Python's $ also matches before a final newline, where Go's does not.
@@ -1226,9 +1236,13 @@ if F2:
                 'claims of the discussion state')
         own = (primary(G[cid]) or {}).get('conclusion') or {}
         stmt, concl = nows(own.get('formula') or ''), nows((ins.get('conclusion') or {}).get('formula') or '')
-        if not stmt or concl not in (stmt, '¬' + stmt) and stmt != '¬' + concl:
+        # Against an evaluation, its contrary too (D138, D140 (d); change 3): an argument against good(x) may
+        # conclude bad(x) or ¬good(x). A fact is met by its negation only.
+        against = contraries_of(stmt)
+        if not stmt or concl not in (stmt, '¬' + stmt, *against) and stmt != '¬' + concl:
+            nor = f' nor its contrary ({" or ".join(against)})' if against else ''
             err(f'{cid}: R20 {iid} is by the discussion and concludes {concl or "nothing"}, neither {cid}\'s statement '
-                f'({stmt or "none"}) nor its negation: record it at the claim whose statement it argues')
+                f'({stmt or "none"}) nor its negation{nor}: record it at the claim whose statement it argues')
         # Another item's target: its own claim's does not count (RC19).
         if not targeted.get(iid, set()) - {cid}:
             err(f'{cid}: R20 {iid} is by the discussion, but no item targets it: a reconstruction is recorded for the '

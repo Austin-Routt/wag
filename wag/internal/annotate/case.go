@@ -245,6 +245,27 @@ func (c *Case) thesisFormula() string {
 	return c.formula
 }
 
+// contrariesOf is a statement's contraries, which R20 accepts against it as
+// it accepts its negation (D138, D140 (d)): of an evaluation, a formula of an
+// evaluative predicate that is not negated, the same formula with each of its
+// predicate's contraries; none of any other formula, a fact's. Without a
+// case, good and bad are contraries. stmt is written without spaces.
+func (c *Case) contrariesOf(stmt string) []string {
+	contrary := map[string][]string{"good": {"bad"}, "bad": {"good"}}
+	if c != nil && c.contrary != nil {
+		contrary = c.contrary
+	}
+	neg, p, args := parseFormula(stmt)
+	if neg || len(args) == 0 || !strings.HasPrefix(stmt, p+"(") {
+		return nil
+	}
+	var out []string
+	for _, q := range contrary[p] {
+		out = append(out, q+stmt[len(p):])
+	}
+	return out
+}
+
 // Canon is the action an atom names: itself, or the action it is an alias
 // of.
 func (c *Case) Canon(atom string) string {
