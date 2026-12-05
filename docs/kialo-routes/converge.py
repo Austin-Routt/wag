@@ -411,18 +411,21 @@ def read_alignment(path, run, lexicon, proposed=None):
 
 
 def merges(doc, proposed):
-    """W5: each decision of the alignment that maps proposals with distinct English to one atom, with its same_meaning
-    reason (align.py asks for one; the reviews of revision 3: A E7, B routes E5: one spelling for two meanings is
-    equivocation, Walton 1996, p. 41)."""
+    """W5: each decision of the alignment that maps proposals to an atom given proposals of distinct English, by that
+    decision or with others, with its same_meaning reason (align.py asks each such decision for one, reading the
+    proposals by the atom they are given, R3.1's integration; the reviews of revision 3: A E7, B routes E5: one
+    spelling for two meanings is equivocation, Walton 1996, p. 41)."""
+    ds = [d for d in doc.get('decisions') or [] if isinstance(d, dict) and isinstance(d.get('atoms'), list)]
+    given = collections.defaultdict(set)                 # the atom a decision gives -> every atom given it
+    for d in ds:
+        given[canonical(d.get('to'))] |= {a for a in d['atoms'] if isinstance(a, str)}
     out = []
-    for d in doc.get('decisions') or []:
-        if not isinstance(d, dict) or not isinstance(d.get('atoms'), list):
-            continue
-        atoms = {a for a in d['atoms'] if isinstance(a, str)}
+    for d in ds:
+        atoms = given[canonical(d.get('to'))]
         english = {canonical(p['english']): p['english'] for p in proposed if p['atom'] in atoms}
         if len(english) > 1:
-            out.append({'atoms': sorted(atoms), 'to': d.get('to'), 'english': [english[k] for k in sorted(english)],
-                        'same_meaning': d.get('same_meaning')})
+            out.append({'atoms': sorted(a for a in d['atoms'] if isinstance(a, str)), 'to': d.get('to'),
+                        'english': [english[k] for k in sorted(english)], 'same_meaning': d.get('same_meaning')})
     return out
 
 

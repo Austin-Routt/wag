@@ -150,6 +150,8 @@ def main(argv):
                          'another instrument' % (path, str(R.get('system_sha256'))[:12], tpath, str(T.get('system_sha256'))[:12]))
     # The passes are still those the task collected: the alignment covers exactly the atoms the run proposes.
     files = T['inputs']['run'].get('annotations') or {}
+    if 'task' in files:                       # ALIGN.json's inputs keep the passes' digests by name beside the task's
+        raise SystemExit('a pass is named "task", the name ALIGN.json\'s inputs give the task\'s digest: rename the pass')
     now = {n: tasks.sha_file(os.path.join(A['run'], 'annotations', tasks.file_name(n) + '.json')) for n in files}
     if now != files:
         raise SystemExit('the passes of %s changed since %s was made (%s): make the task again, and align them anew'

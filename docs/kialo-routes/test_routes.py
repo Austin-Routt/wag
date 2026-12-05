@@ -1502,6 +1502,13 @@ class AlignmentR31(unittest.TestCase):
         self.assertNotEqual(now, A['proposals'])
         self.assertIn({'pass': 'second', 'claim': '9.2', 'atom': 'canopy', 'english': 'shade from trees'}, now)
 
+    def test_a_pass_named_task_is_refused(self):
+        # R3.1's integration (Worker 2's note): ALIGN.json's inputs keep each pass's digest by its name beside the task's, so
+        # a pass named "task" would have had its digest written over by the task's. Before: taken, inputs["task"] the task's.
+        run = a_run(self.tmp, self.d, self.ap, {'first': {'9.2': {'shade': 'shade from trees'}}, 'task': {'9.2': {}}})
+        self.assertIn('a pass is named "task"', self.refused(run, [{'atoms': ['shade'], 'to': 'shade', 'why': 'its own'}],
+                                                             {'shade': 'shade from trees'}))
+
     def test_a_run_whose_passes_are_incomplete_is_refused(self):
         # V2's align_stale_on_continue.py. wave1/API.md runs the passes with --no-review, aligns, then runs "the same annotate
         # command again" for the review, which first asks again each claim that got no reply. added_record: the drafter's

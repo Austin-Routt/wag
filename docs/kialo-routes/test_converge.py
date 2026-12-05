@@ -1300,6 +1300,24 @@ class AlignmentMerges(Case):
         self.assertIn("riverside, shore -> riverside: 'the land along a river' | 'the land beside a river'; same meaning: both "
                       "name the land at the edge of a river", self.report)
 
+    def test_a_merge_spread_over_two_decisions(self):
+        # R3.1's integration (Worker 2's note): align.py reads a merge by the atom the proposals are given, so two
+        # decisions that each give bank one of its meanings need a reason each; converge.py listed merges by decision, and
+        # each decision alone gives one English. Before: [].
+        ps = passes()
+        ps['b1']['13292.7']['proposed_atoms'] = {'bank': 'the side of a river'}
+        ps['b2']['13292.7']['proposed_atoms'] = {'lender': 'a lender of money'}
+        run = self.make(ps, reviews=[])
+        decisions = [{'atoms': ['bank'], 'to': 'bank', 'why': 'its own', 'same_meaning': 'a bank, either way'},
+                     {'atoms': ['lender'], 'to': 'bank', 'why': 'a bank too'}]
+        al = AlignmentMadeFrom.alignment(self, run, ps, decisions, new_atoms={'bank': 'a bank'})
+        st, _ = self.converge(run, '--align', al)
+        both = ['a lender of money', 'the side of a river']
+        self.assertEqual(st['alignment']['merges'], [
+            {'atoms': ['bank'], 'to': 'bank', 'english': both, 'same_meaning': 'a bank, either way'},
+            {'atoms': ['lender'], 'to': 'bank', 'english': both, 'same_meaning': None}])
+        self.assertIn("lender -> bank: 'a lender of money' | 'the side of a river'; same meaning: no reason given", self.report)
+
 
 class ReleaseIsClosed(Case):
     """R1 (A E1; B E1, conv E1; V1's ReleaseIsClosed): the release holds every record that names a record held back,
