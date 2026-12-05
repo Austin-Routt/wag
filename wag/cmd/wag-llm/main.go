@@ -10,6 +10,7 @@
 //	wag-llm replay TRACE.jsonl [--data DIR] [--evidence DIR]
 //	wag-llm report DIR
 //	wag-llm annotate --model SPEC… [--reviewer NAME] --out DIR [--dataset ID|DIR] [--limit N]
+//	wag-llm ask (--model SPEC… | --models FILE) [--profiles NAME,…] --prompts TASK.json --out DIR [--limit N]
 //
 // A SPEC is a model profile on the command line,
 // [NAME=]PROVIDER:MODEL[,option=value…], for example
@@ -29,12 +30,19 @@
 // annotate has models annotate a dataset's claims (the built-in Kialo batch,
 // or a folder), and a reviewer model review their disagreements; the run's
 // folder holds everything. The dashboard does the same (wag-server, Annotate).
+// ask sends each item of a task's prompts (wag-task-prompts/1: a system
+// prompt, its sha256, one prompt per item) to each profile, one call per
+// item, and saves the raw replies as the routes' replies files
+// (wag-route-replies/2, the format of docs/kialo-routes/import_replies.py),
+// and every attempt in calls.jsonl; run again, it asks only the items not
+// answered.
 //
 // play and annotate have no limit by default (D046). --max-calls caps the
 // calls, retries included; --max-tokens and --max-cost refuse a call by an
 // estimate; --unlimited says no limit explicitly. Either way each invocation
 // counts its calls and the usage reported, and appends a line to budget.jsonl
-// in its output folder (docs/llm.md, "A run's budget").
+// in its output folder (docs/llm.md, "A run's budget"). ask takes no limit,
+// and records its budget the same way.
 package main
 
 import (
@@ -87,6 +95,8 @@ func main() {
 		err = annotateCmd(ctx, os.Args[2:])
 	case "prompts":
 		err = prompts(os.Args[2:])
+	case "ask":
+		err = ask(ctx, os.Args[2:])
 	default:
 		usage()
 	}
@@ -97,7 +107,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, `usage: wag-llm providers | models PROVIDER | ping --model SPEC | play … | replay TRACE.jsonl | report DIR | annotate … | prompts --dataset D [--out F]
+	fmt.Fprintln(os.Stderr, `usage: wag-llm providers | models PROVIDER | ping --model SPEC | play … | replay TRACE.jsonl | report DIR | annotate … | prompts --dataset D [--out F] | ask …
 (go doc ./cmd/wag-llm, or docs/llm.md)`)
 	os.Exit(2)
 }
