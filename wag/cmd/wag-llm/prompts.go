@@ -53,8 +53,8 @@ func prompts(args []string) error {
 	fs := flag.NewFlagSet("prompts", flag.ExitOnError)
 	dataset := fs.String("dataset", "kialo-13292-batch2", "a built-in dataset's ID, or a folder with items.json (and optionally guidelines.md, lexicon.json, case.json)")
 	out := fs.String("out", "", "the JSON file to write (default: standard output)")
-	review := fs.String("review", "", "a run's folder: write instead the review prompts the run would send now, for the claims whose annotations differ and are not yet reviewed")
-	reviewAll := fs.Bool("review-all", false, "with --review: every claim the run would review, not only those whose annotations differ")
+	review := fs.String("review", "", "a run's folder: write instead the review prompts the run would send now, for the claims routed to review (their annotations differ, or Go's checks find something) and not yet reviewed")
+	reviewAll := fs.Bool("review-all", false, "with --review: every claim the run would review, not only those routed to review")
 	_ = fs.Parse(args)
 	if *review != "" {
 		return reviewPrompts(*review, *reviewAll, *out)

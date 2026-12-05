@@ -575,6 +575,58 @@ func (r *Run) disagrees(names []string, anns []Annotation) []string {
 	return Disagrees(canon, sets...)
 }
 
+// routed says why the reviewer reviews a claim whose passes are names'
+// anns, read as disagrees reads them (docs/kialo-protocol.md, K25): the
+// fields of Fields they differ on; "premises" when two differ in an
+// instance's premises, each read as (role, formula, status, cite)
+// (premisesOf); "findings" when Go's own record checks find something in
+// any pass's record (check: R19 among them). Before revision 3 only the
+// fields sent a claim, so a pass that made a premise "inferred" without its
+// citation was never reviewed (the review of revision 2, D E2). Free text is
+// not compared: that would send every claim (verifier D). Nothing: the
+// passes agree, and the checks find nothing. Caller holds r.mu.
+func (r *Run) routed(names []string, anns []Annotation) []string {
+	out := r.disagrees(names, anns)
+	cs := r.Dataset.Case
+	ways := map[string]bool{}
+	for _, a := range anns {
+		ways[premisesOf(cs.Canonical(a, r.coll))] = true
+	}
+	if len(ways) > 1 {
+		out = append(out, "premises")
+	}
+	for i, n := range names {
+		if len(r.check(n, anns[i])) > 0 {
+			out = append(out, "findings")
+			break
+		}
+	}
+	return out
+}
+
+// reviewTodo is the claims of items the reviewer would review now, in their
+// order: annotated by enough annotators (toReview), not reviewed yet or
+// reviewed with an error, and, with onlyRouted and more than one annotator,
+// those routed to review (routed). Review asks these, and ReviewPrompts
+// exports these, so the routes carry what the API's reviewer is asked (K28).
+// Caller holds r.mu.
+func (r *Run) reviewTodo(items []string, onlyRouted bool) []string {
+	var todo []string
+	for _, id := range items {
+		names, anns := r.annotationsOf(id)
+		if len(names) < r.toReview() || r.reviews[id] != nil && r.reviews[id].Error == "" {
+			continue
+		}
+		// With one annotator there is nothing to disagree with: the
+		// reviewer checks every annotation.
+		if onlyRouted && len(r.Settings.Annotators) > 1 && len(r.routed(names, anns)) == 0 {
+			continue
+		}
+		todo = append(todo, id)
+	}
+	return todo
+}
+
 // logCall appends a call to calls.jsonl, with a review's letters, which say
 // whose annotation each letter labels. A line that cannot be written is
 // kept for the next start, and the run asks nothing new meanwhile.
@@ -1089,10 +1141,24 @@ func (r *Run) annotateOne(ctx context.Context, name string, c *llm.Client, syste
 	return nil, nil
 }
 
+// ReviewerStopped is what Review returns when its reviewer was stopped
+// before every claim was reviewed: a refused key or model, a quota or the
+// budget used up, or replies that keep failing (badRepliesStop). What it made
+// is kept, and the claims left are reviewed when the run is continued, as an
+// annotator that stopped leaves its claims to the next start (wag-llm
+// annotate then says why, as it does for an annotator, and goes on to the
+// report). Err says why.
+type ReviewerStopped struct{ Err error }
+
+func (e *ReviewerStopped) Error() string { return e.Err.Error() }
+func (e *ReviewerStopped) Unwrap() error { return e.Err }
+
 // Review has the reviewer review the annotations of the given claims (all
 // the run's if none) that at least two annotators annotated; with
-// onlyDisagreements, only those whose annotations differ on a field. It
-// skips claims it has reviewed.
+// onlyDisagreements, only those routed to review: whose annotations differ
+// on a field or in their premises, or that Go's checks find something in
+// (routed). It skips claims it has reviewed. A reviewer that was stopped is
+// ReviewerStopped.
 func (r *Run) Review(ctx context.Context, items []string, onlyDisagreements bool) (err error) {
 	rp := r.Settings.Reviewer
 	if rp == nil {
@@ -1114,20 +1180,8 @@ func (r *Run) Review(ctx context.Context, items []string, onlyDisagreements bool
 	}
 	key := "review:" + rp.Name
 	system := r.Dataset.ReviewerSystem()
-	var todo []string
 	r.mu.Lock()
-	for _, id := range items {
-		names, anns := r.annotationsOf(id)
-		if len(names) < r.toReview() || r.reviews[id] != nil && r.reviews[id].Error == "" {
-			continue
-		}
-		// With one annotator there is nothing to disagree with: the
-		// reviewer checks every annotation.
-		if onlyDisagreements && len(r.Settings.Annotators) > 1 && len(r.disagrees(names, anns)) == 0 {
-			continue
-		}
-		todo = append(todo, id)
-	}
+	todo := r.reviewTodo(items, onlyDisagreements)
 	p := r.progress[key]
 	p.Total, p.Running = len(r.reviews)+len(todo), true
 	r.mu.Unlock()
@@ -1179,10 +1233,10 @@ func (r *Run) Review(ctx context.Context, items []string, onlyDisagreements bool
 		r.recount()
 		r.mu.Unlock()
 		if e != nil && !e.Retryable() {
-			return err // a refused key or model, or a quota used up, will not pass on the next claim
+			return &ReviewerStopped{Err: err} // a refused key or model, or a quota used up, will not pass on the next claim
 		}
 		if bad >= badRepliesStop {
-			return fmt.Errorf("the reviewer %s was %s", rp.Name, badRepliesStopped(rv.Error))
+			return &ReviewerStopped{Err: fmt.Errorf("the reviewer %s was %s", rp.Name, badRepliesStopped(rv.Error))}
 		}
 	}
 	return nil

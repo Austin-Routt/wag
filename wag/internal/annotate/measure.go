@@ -1,6 +1,7 @@
 package annotate
 
 import (
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"sort"
@@ -240,6 +241,54 @@ func structure(in map[string]any) string {
 	sort.Strings(ps)
 	by, _ := in["by"].(string)
 	return signature(in) + "[" + strings.Join(ps, ";") + "]by=" + by
+}
+
+// premisesOf is how a record reasons, instance by instance: each instance
+// by its scheme and conclusion (signature) and who made it (by), with its
+// premises, assumptions and exceptions, each read as (role, formula, status,
+// cite), sorted; the instances sorted. Two passes whose Fields all agree can
+// still differ here: in a premise's status or citation, or in a secondary
+// instance, as an instance by the discussion is. K25 has a model other than
+// the drafter check them, so a claim whose passes differ here goes to the
+// reviewer (Run.routed; the review of revision 2, D E2, whose probe made
+// 13292.7's first premise "inferred" and was never reviewed). Free text (a
+// premise's English and note, the notes, why_not) is not read: every pass
+// words it otherwise, and comparing it would send every claim (verifier D).
+// A formula left {"unresolved": why} reads as Unresolved, whatever the why.
+func premisesOf(a Annotation) string {
+	text := func(v any) string {
+		if s, ok := v.(string); ok {
+			return s
+		}
+		if v == nil {
+			return ""
+		}
+		return jsonText(v)
+	}
+	insts, _ := a["instances"].([]any)
+	out := make([]string, 0, len(insts))
+	for _, x := range insts {
+		in, _ := x.(map[string]any)
+		pms, _ := in["premises"].([]any)
+		ps := make([]string, 0, len(pms))
+		for _, y := range pms {
+			pm, _ := y.(map[string]any)
+			f := Unresolved
+			if !isMarker(pm["formula"], "unresolved") {
+				f = text(pm["formula"])
+				if s, ok := pm["formula"].(string); ok {
+					f = compact(s)
+				}
+			}
+			p, _ := json.Marshal([]string{text(pm["role"]), f, text(pm["status"]), text(pm["cite"])})
+			ps = append(ps, string(p))
+		}
+		sort.Strings(ps)
+		one, _ := json.Marshal(map[string]any{"instance": signature(in), "by": text(in["by"]), "premises": ps})
+		out = append(out, string(one))
+	}
+	sort.Strings(out)
+	return strings.Join(out, "\n")
 }
 
 // signature is what an instance names: its scheme and its conclusion.
