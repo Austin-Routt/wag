@@ -349,17 +349,37 @@ CONTRARY = {'good': {'bad'}, 'bad': {'good'}}
 def thesis_formula_errors(f, kind):
     """R14 for the formula a thesis of value or fact states (D140 (d)), written without spaces: a value is an
     evaluative predicate (CONTRARY's) applied to atoms, written as it reads (no trailing comma, no space); a fact is
-    any formula but an evaluation, which is a value's; each names atoms of the lexicon."""
+    any formula but an evaluation, which is a value's; each names atoms of the lexicon.
+
+    By kind (R3.1; the reviews of revision 3: A E11, B change3 E2; verifier V3): a value evaluates a thing, an event or a
+    state that is not an action, so it names no action of the case, nor an alias of one (A's case 05); a fact is no
+    verdict on an action, so it is not should_be_performed, negated or not, whatever it is of (A's case 00, B's
+    policy-as-fact), since a verdict on an action is a thesis of policy, which states its action (D140 (d), K2); and a
+    fact is written as a value is, but for its predicate: an atom, or a predicate applied to atoms with no empty
+    argument, negated or not (A's cases 02 and 03). A negated evaluation is a fact (KD8)."""
     neg, p, args = parse(f)
     if kind == 'value':
         if neg or p not in CONTRARY or not args or f != f'{p}({",".join(args)})' or not all(ATOM_RE.fullmatch(a) for a in args):
             return [f'its thesis is of value, but its formula {f} is not an evaluative predicate (good, bad, or one its '
                     'contraries declare) applied to atoms (D140)']
+        for x in args:
+            if x in CANON:
+                what = 'an action of the case' if CANON[x] == x else f"an alias of the case's action {CANON[x]}"
+                return [f'its thesis is of value, but its formula {f} evaluates {x}, {what}: a value evaluates a thing, an '
+                        'event or a state that is not an action, and a verdict on an action is a thesis of policy (D140, K2)']
         names = args
     else:
         if not neg and p in CONTRARY:
             return [f'its thesis is of fact, but its formula {f} is an evaluation ({p} is an evaluative predicate): a '
                     'thesis of value (D140, K2)']
+        if p == 'should_be_performed':
+            return [f'its thesis is of fact, but its formula {f} is a verdict on an action (should_be_performed): a thesis '
+                    'of policy, which states its action (D140, K2)']
+        bare = f[1:] if neg else f
+        if not (ATOM_RE.fullmatch(bare) if p is None else
+                ATOM_RE.fullmatch(p) and args and bare == f'{p}({",".join(args)})' and all(ATOM_RE.fullmatch(a) for a in args)):
+            return [f'its thesis is of fact, but its formula {f} is not a proposition over atoms: an atom, or a predicate '
+                    'applied to atoms, negated or not (D140)']
         names = atoms(f)
     return [f"the thesis's formula names {x}, which is not an atom of the lexicon" for x in names if x not in lex]
 

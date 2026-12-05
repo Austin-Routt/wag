@@ -750,6 +750,19 @@ func kindVariants() []kindVariant {
 			concludes("fx.1", "¬good(evening_screen_use)")(files)
 			againstTheThesis(files, "bad(evening_screen_use)")
 		}},
+		// R14 by kind (R3.1; the reviews of revision 3: A E11, B change3 E2):
+		// KD12-KD14 of test_validate.py.
+		{"KD12 A's 00: a verdict on an action as a fact", "fact", "case.json", replacedBy(thesisAlone("fact", "should_be_performed(evening_screen_use)"))},
+		{"KD12 a negated verdict as a fact", "fact", "case.json", replacedBy(thesisAlone("fact", "¬should_be_performed(evening_screen_use)"))},
+		{"KD12 B's policy-as-fact", "policy", "case.json", replacedBy(policyAsFact())},
+		{"KD13 A's 02: a fact with no argument", "fact", "case.json", replacedBy(thesisAlone("fact", "causes()"))},
+		{"KD13 A's 03: a fact with a trailing comma", "fact", "case.json", replacedBy(thesisAlone("fact", "causes(evening_screen_use,)"))},
+		{"KD13 a fact over a formula", "fact", "case.json", replacedBy(thesisAlone("fact", "causes(evening_screen_use,causes(poor_sleep,evening_screen_use))"))},
+		{"KD13 A's 04: a fact over atoms", "fact", "", replacedBy(thesisAlone("fact", "causes(evening_screen_use,poor_sleep)"))},
+		{"KD13 an atom alone as a fact", "fact", "", replacedBy(thesisAlone("fact", "poor_sleep"))},
+		{"KD14 A's 05: a value of an action of the case", "value", "case.json", replacedBy(valueOfAnAction("public_libraries", nil))},
+		{"KD14 a value of an alias of an action", "value", "case.json", replacedBy(valueOfAnAction("fund_public_libraries", []any{"public_libraries"}))},
+		{"KD14 a declared action the value does not name", "value", "", replacedBy(valueOfAnAction("fund_public_libraries", nil))},
 	}
 }
 
@@ -854,6 +867,126 @@ func TestContraries(t *testing.T) {
 		}
 		if !equalStrings(mine, want) {
 			t.Errorf("CN6, %s: %q, want %q", tc.f, mine, want)
+		}
+	}
+}
+
+// replacedBy is a change to a made-up discussion's files (kindVariant) that
+// puts other's files in their place.
+func replacedBy(other map[string]any) func(files map[string]any) {
+	return func(files map[string]any) {
+		for k := range files {
+			delete(files, k)
+		}
+		for k, v := range other {
+			files[k] = v
+		}
+	}
+}
+
+// thesisAlone is test_validate.py's thesis_alone: Review A's fixture for a
+// thesis's kind (the reviews of revision 3, A E11: checks/change3.py's
+// thesis), kindFiles(kind) narrowed to its thesis, whose case record states
+// f and whose none instance, its only one, concludes it.
+func thesisAlone(kind, f string) map[string]any {
+	files := kindFiles(kind)
+	th := files["case.json"].(map[string]any)["thesis"].(map[string]any)
+	th["formula"] = f
+	first := th["claim"].(string)
+	items := files["items.json"].(map[string]any)
+	head := items["items"].([]any)[0].(map[string]any)
+	head["children"] = []any{}
+	items["items"] = []any{head}
+	rec := recordIn(files, first)
+	files["records.json"].(map[string]any)["items"] = []any{rec}
+	own := rec["instances"].([]any)[0].(map[string]any)
+	own["conclusion"] = map[string]any{"formula": f, "en": f}
+	rec["instances"] = []any{own}
+	delete(rec, "proposed_atoms")
+	rec["narrative_form"] = "none"
+	return files
+}
+
+// valueOfAnAction is Review A's case 05 (A E11): the value thesis
+// good(public_libraries) alone (thesisAlone), in a case that declares the
+// town an actor and action its action, with these aliases.
+func valueOfAnAction(action string, aliases []any) map[string]any {
+	files := thesisAlone("value", "good(public_libraries)")
+	lex := files["lexicon.json"].(map[string]any)
+	lex["town"], lex["fund_public_libraries"] = "the town", "the town funds its public libraries"
+	if aliases == nil {
+		aliases = []any{}
+	}
+	cs := files["case.json"].(map[string]any)
+	cs["actors"] = []any{map[string]any{"id": "town", "text": "The town."}}
+	cs["actions"] = []any{map[string]any{"id": action, "actor": "town", "aliases": aliases}}
+	return files
+}
+
+// policyAsFact is Review B's policy-as-fact (B change3 E2:
+// audit/change3/probe.py): the made-up policy discussion (policyFiles) with
+// its thesis relabelled a fact, should_be_performed of its action, and every
+// record unchanged.
+func policyAsFact() map[string]any {
+	files := policyFiles()
+	th := files["case.json"].(map[string]any)["thesis"].(map[string]any)
+	th["formula"] = "should_be_performed(" + th["action"].(string) + ")"
+	delete(th, "action")
+	th["kind"] = "fact"
+	return files
+}
+
+// Cases KD12-KD14 (test_validate.py): R14 by kind (R3.1; the reviews of
+// revision 3: A E11, B change3 E2; verifier V3). A thesis of fact is no
+// verdict on an action, should_be_performed negated or not, whatever its
+// argument (A's 00; B's policy-as-fact); it is an atom, or a predicate
+// applied to atoms, negated or not, with no empty argument (A's 02, 03);
+// and a value evaluates no action of the case, nor an alias of one (A's
+// 05). A negated evaluation stays a fact, by design (KD8).
+func TestThesisKindsByKind(t *testing.T) {
+	verdict := func(f string) string {
+		return "its thesis is of fact, but its formula " + f + " is a verdict on an action (should_be_performed): a thesis of policy, which states its action (D140, K2)"
+	}
+	notProposition := func(f string) string {
+		return "its thesis is of fact, but its formula " + f + " is not a proposition over atoms: an atom, or a predicate applied to atoms, negated or not (D140)"
+	}
+	ofAction := func(what string) string {
+		return "its thesis is of value, but its formula good(public_libraries) evaluates public_libraries, " + what + ": a value evaluates a thing, an event or a state that is not an action, and a verdict on an action is a thesis of policy (D140, K2)"
+	}
+	type refusal struct {
+		name  string
+		files map[string]any
+		want  string
+	}
+	cases := []refusal{
+		{"KD12 A's 00", thesisAlone("fact", "should_be_performed(evening_screen_use)"), verdict("should_be_performed(evening_screen_use)")},
+		{"KD12 negated", thesisAlone("fact", "¬should_be_performed(evening_screen_use)"), verdict("¬should_be_performed(evening_screen_use)")},
+		{"KD12 B's policy-as-fact", policyAsFact(), verdict("should_be_performed(open_library_sundays)")},
+		{"KD14 A's 05", valueOfAnAction("public_libraries", nil), ofAction("an action of the case")},
+		{"KD14 an alias", valueOfAnAction("fund_public_libraries", []any{"public_libraries"}), ofAction("an alias of the case's action fund_public_libraries")},
+	}
+	for _, f := range []string{"causes()", "causes(evening_screen_use,)", "causes(,poor_sleep)", "causes(evening_screen_use,,poor_sleep)",
+		"Causes(evening_screen_use,poor_sleep)", "causes(evening_screen_use,¬poor_sleep)",
+		"causes(evening_screen_use,causes(poor_sleep,evening_screen_use))", "causes(evening_screen_use",
+		"¬¬causes(evening_screen_use,poor_sleep)", "Poor_sleep"} {
+		cases = append(cases, refusal{"KD13 " + f, thesisAlone("fact", f), notProposition(f)})
+	}
+	for _, tc := range cases {
+		if _, err := checkGo(t, tc.files); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: %v, want %q", tc.name, err, tc.want)
+		}
+	}
+	// The controls: A's 04, its negation, an atom alone, a negated
+	// evaluation (KD8) and spaces as a fact; a declared action that the value
+	// does not name.
+	controls := map[string]map[string]any{"KD14 another action": valueOfAnAction("fund_public_libraries", nil)}
+	for _, f := range []string{"causes(evening_screen_use,poor_sleep)", "¬causes(evening_screen_use,poor_sleep)", "poor_sleep",
+		"¬good(evening_screen_use)", " causes( evening_screen_use , poor_sleep ) "} {
+		controls["KD13 "+f] = thesisAlone("fact", f)
+	}
+	for name, files := range controls {
+		if got, err := checkGo(t, files); err != nil || len(got) > 0 {
+			t.Errorf("%s: %v %q", name, err, got)
 		}
 	}
 }

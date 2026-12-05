@@ -2956,6 +2956,24 @@ def record_of(files, cid):
                 if i['kialo_claim_id'] == cid)
 
 
+def thesis_alone(kind, formula):
+    """Review A's fixture for a thesis's kind (the reviews of revision 3, A E11: checks/change3.py's thesis):
+    kind_discussion(kind) narrowed to its thesis, whose case record states formula and whose none instance, its only
+    one, concludes it."""
+    files = kind_discussion(kind)
+    first = files['case.json']['thesis']['claim']
+    files['case.json']['thesis']['formula'] = formula
+    files['items.json']['items'] = [files['items.json']['items'][0]]
+    files['items.json']['items'][0]['children'] = []
+    rec = record_of(files, first)
+    files['records.json']['items'] = [rec]
+    rec['instances'] = [rec['instances'][0]]
+    rec.pop('proposed_atoms', None)
+    rec['instances'][0]['conclusion'] = {'formula': formula, 'en': formula}
+    rec['narrative_form'] = 'none'
+    return files
+
+
 class ThesisKinds(unittest.TestCase):
     """D140 (d) in change 3 (K2, K11, K18; the build spec of revision 3, §1.7): the case record names its thesis's kind,
     policy (none is policy), value or fact. Policy states the action, and the thesis concludes should_be_performed of
@@ -3113,6 +3131,66 @@ class ThesisKinds(unittest.TestCase):
                 self.assertEqual(code, 1, out)
                 self.assertIn(f"{first}: R14 the thesis concludes {other}, not {want}, the case's thesis formula (a thesis "
                               f'of {kind})', errors)
+
+    # R14 by kind (R3.1; the reviews of revision 3: A E11, B change3 E2; verifier V3). Cases KD12-KD14.
+    def test_kd12_a_verdict_on_an_action_is_no_fact(self):
+        # A's case 00: should_be_performed under fact, of an atom that is no action of the case; negated too.
+        for f in ('should_be_performed(evening_screen_use)', '¬should_be_performed(evening_screen_use)'):
+            with self.subTest(formula=f):
+                self.fails(thesis_alone('fact', f), 'case.json: R14 ',
+                           f'its thesis is of fact, but its formula {f} is a verdict on an action (should_be_performed): '
+                           'a thesis of policy, which states its action (D140, K2)')
+        # B's policy-as-fact: the made-up policy's case record, its thesis relabelled fact, every record unchanged.
+        files = made_up_discussion()
+        th = files['case.json']['thesis']
+        th['formula'] = 'should_be_performed(%s)' % th.pop('action')
+        th['kind'] = 'fact'
+        self.fails(files, 'case.json: R14 ', 'its thesis is of fact, but its formula should_be_performed('
+                                             'open_library_sundays) is a verdict on an action (should_be_performed)')
+
+    def test_kd13_a_fact_is_a_proposition_over_atoms(self):
+        # A's cases 02 and 03, and their kin: the value branch's syntax, but for its evaluative predicate.
+        # The case record's error is this one; a record that concludes a malformed formula meets the atoms' rule too.
+        for f in ('causes()', 'causes(evening_screen_use,)', 'causes(,poor_sleep)', 'causes(evening_screen_use,,poor_sleep)',
+                  'Causes(evening_screen_use,poor_sleep)', 'causes(evening_screen_use,¬poor_sleep)',
+                  'causes(evening_screen_use,causes(poor_sleep,evening_screen_use))', 'causes(evening_screen_use',
+                  '¬¬causes(evening_screen_use,poor_sleep)', 'Poor_sleep'):
+            with self.subTest(formula=f):
+                code, errors, out = check_discussion(thesis_alone('fact', f))
+                self.assertEqual(code, 1, out)
+                self.assertEqual([e for e in errors if e.startswith('case.json')],
+                                 [f'case.json: R14 its thesis is of fact, but its formula {f} is not a proposition over '
+                                  'atoms: an atom, or a predicate applied to atoms, negated or not (D140)'], out)
+        # A's case 04 and KD8's: a predicate over atoms, negated or not, and an atom alone pass the case record; a
+        # negated evaluation is a fact by design (KD8).
+        for f in ('causes(evening_screen_use,poor_sleep)', '¬causes(evening_screen_use,poor_sleep)', 'poor_sleep',
+                  '¬good(evening_screen_use)', ' causes( evening_screen_use , poor_sleep ) '):
+            with self.subTest(formula=f):
+                code, errors, out = check_discussion(thesis_alone('fact', f))
+                self.assertEqual((code, errors), (0, []), out)
+
+    def test_kd14_a_value_does_not_evaluate_an_action_of_the_case(self):
+        # A's case 05: the value discussion's thesis, good(public_libraries), where the case declares public_libraries
+        # an action; and the same through an alias of it.
+        for action, aliases, what in (('public_libraries', [], 'an action of the case'),
+                                      ('fund_public_libraries', ['public_libraries'],
+                                       "an alias of the case's action fund_public_libraries")):
+            with self.subTest(action=action):
+                files = thesis_alone('value', 'good(public_libraries)')
+                files['lexicon.json'].update(town='the town', fund_public_libraries='the town funds its public libraries')
+                files['case.json'].update(actors=[{'id': 'town', 'text': 'The town.'}],
+                                          actions=[{'id': action, 'actor': 'town', 'aliases': aliases}])
+                self.fails(files, 'case.json: R14 ',
+                           f'its thesis is of value, but its formula good(public_libraries) evaluates public_libraries, '
+                           f'{what}: a value evaluates a thing, an event or a state that is not an action, and a verdict '
+                           'on an action is a thesis of policy (D140, K2)')
+        # Its control: a declared action the formula does not name.
+        files = thesis_alone('value', 'good(public_libraries)')
+        files['lexicon.json'].update(town='the town', fund_public_libraries='the town funds its public libraries')
+        files['case.json'].update(actors=[{'id': 'town', 'text': 'The town.'}],
+                                  actions=[{'id': 'fund_public_libraries', 'actor': 'town', 'aliases': []}])
+        code, errors, out = check_discussion(files)
+        self.assertEqual((code, errors), (0, []), out)
 
 
 def against_the_thesis(kind, formula, files=None):
