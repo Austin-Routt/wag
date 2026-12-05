@@ -4174,8 +4174,9 @@ decisions:
   title: Who verifies the pilot's consensus, now that the models share their errors
   question: >-
     The models that code and vote share their errors: on the same claims, a
-    plurality of three or five providers gains only 1 to 7 points over one
-    voter, and most of the error remains (the external findings' E5,
+    plurality of three or five providers gains only 1 to 8 points over one
+    voter (and nothing on the critical question where four providers coded),
+    and most of the error remains (the external findings' E5,
     rechecked in the workspace's verify/chatgpt-findings-2026-12-05/VERIFY.md).
     So their agreement cannot show how often it is wrong, and a 10% audit
     cannot calibrate it (the protocol review's W2). D137's vote assumes

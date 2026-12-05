@@ -172,8 +172,9 @@ The twelve discussions WAG holds:
 **K12. The lexicon comes from a pass that codes nothing, and is frozen before the coding passes** (D142, amended).
 - **Why.**
   - **Shared atoms.** Independent passes can be compared only on shared atoms. In the second vote, blind target
-    formulas that kept to the gold's lexicon matched the gold exactly 0.75 of the time, and a formula with any other
-    atom could not (version 1's review, W5 and appendix E).
+    formulas that kept to the gold's lexicon matched the gold exactly 0.78 of the time (87 of 111, with the project's
+    normaliser; 0.75 as version 1's review first read the targets), and a formula with any other atom could not
+    (version 1's review, W5 and appendix E; the calibration's version 2).
   - **Not from the drafter.** A lexicon drawn from the drafter's pass would carry the drafter's reading into the
     other passes, against the plan's "a lexicon not drawn from the gold" (version 1's review, E4; the external E3).
 - **How it is built,** each step by any route (K28), each by a model of a different provider, none of which codes
@@ -323,13 +324,20 @@ passes:
   external E5); the reviewer's whole-record reading does.
 
 **K26. The posterior is not taken at its word: consensus is calibrated before it is trusted.**
-- **The evidence** (the external E5, rechecked; the workspace's `verify/calibration-v2-2026-12-05/VOTE-CALIBRATION-v2.md`). On the second vote's blind passes, with
-  coverage held fixed and the project's normaliser, a plurality of three or five providers gains 1 to 7 points over
-  one voter:
-  - scheme: 0.80 → 0.83 on the 11 claims five providers coded, 0.62 → 0.64 on the 17 four coded;
-  - most of the error remains, because the models share it.
-
-  Version 1's "0.71 → 0.68" came from item difficulty and the mixing of panels, not from the panel's size.
+- **The evidence** (the external E5, rechecked; the workspace's
+  `verify/calibration-v2-2026-12-05/VOTE-CALIBRATION-v2.md`). On the second vote's blind passes, with coverage held
+  fixed and the project's normaliser:
+  - **On the 11 claims five providers coded,** a plurality of three or five gains 1 to 8 points over one voter on
+    each field (scheme 0.80 → 0.83).
+  - **On the 17 four coded,** three gain 2 to 7 points on scheme, role and target (scheme 0.62 → 0.64), and nothing on
+    the critical question (0.79 → 0.78).
+  - **No gain is clear of noise.** With 11 or 17 claims, each interval spans 0.35 to 0.45.
+  - **The models share their errors.** If five providers erred independently at one voter's rate, their plurality
+    would be right on at least 0.94 of the schemes. It is right on 0.83.
+- **Version 1's figures,** corrected:
+  - its "0.71 → 0.68" came from item difficulty and the mixing of panels, not from the panel's size;
+  - its "wrong about one time in five" mixed one time in twenty (five providers, 11 claims) with one time in three
+    (three providers, 17 claims).
 - **So consensus is calibrated, by models and tools, with no person** (D143):
   - **Against references people have already made:**
     - gold v1 on 13292: each status's error, field by field, on the 28 claims the guidelines do not name
@@ -375,8 +383,11 @@ passes:
 - **Each pass's record names its route,** with its provider, model and session.
 
 **K29. Speed comes from the routes in parallel, and from method, not from more voters.**
-- **More providers add little.** Three to five providers add 1 to 7 points over one on the same claims (K26). Three
-  providers are enough to find most contested fields.
+- **More providers add little, though not nothing.**
+  - On the same claims, three or five providers add 1 to 8 points over one, and five beat three by 1 to 4 points
+    where all five coded (K26).
+  - The protocol asks for at least three providers besides the drafter (K19). More add a little accuracy, at a
+    provider's cost each.
 - **The time that converges a dataset goes to:**
   - the reviewer's reading;
   - the calibration (K26);
