@@ -14,7 +14,7 @@ Every reply, from either route, is one JSON object per claim, as the API route a
 reads them back and relay.py replays them through `wag-llm annotate`, so all three routes end in
 the same run folder, parsed and checked by the same code.
 """
-import hashlib, json, os, re, sys, zipfile
+import hashlib, json, os, re, shutil, sys, tempfile, zipfile
 
 REPLY = ('Reply with exactly one JSON object per claim: the item in the guidelines\' output format '
          '(section 4, with the version 3 changes of section 5), with its kialo_claim_id, and nothing else. '
@@ -87,7 +87,8 @@ You annotate claims of a Kialo discussion as instances of Walton's argumentation
 `MANIFEST.json` pins every file by sha256. Its `system_sha256` is the system prompt's hash, as the API route's run
 records it.
 """.format(ds=P['dataset'], n=len(P['items']), reply=REPLY))
-    manifest(d, {'route': 'package', 'dataset': P['dataset'], 'system_sha256': P['system_sha256'], 'claims': [it['kialo_claim_id'] for it in P['items']]})
+    manifest(d, {'route': 'package', 'dataset': P['dataset'], 'system_sha256': P['system_sha256'], 'claims': [it['kialo_claim_id'] for it in P['items']],
+                 'prompt_sha256': {it['kialo_claim_id']: sha(it['prompt']) for it in P['items']}})
     z = os.path.join(out, 'package.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
         for dd, _, fs in os.walk(d):
@@ -134,8 +135,14 @@ def markdown(P, out, max_kb, per_part):
 - Each `CLAIMS` part holds claims, each with the prompt the API sends for it, unchanged.
 - {reply}
 
-**Save the replies.** Save the whole conversation, or every reply, as text. `import_replies.py` reads the ```json
-blocks.
+**Save the replies,** in one of three ways:
+- **Best: the chat service's export** of the conversation (a JSON file). Only the assistant's turns are read.
+- **One file per claim:** copy each reply into `replies/<kialo_claim_id>.json`.
+- **A saved page** of the whole conversation. It holds your own messages too, so any block that repeats this kit
+  (a claim, the worked example) is refused.
+
+Each reply must be one JSON object with its `kialo_claim_id` and `instances`. A claim answered twice differently is
+refused as ambiguous.
 
 **How this route differs from the API route.**
 - The system prompt arrives as user messages.
@@ -147,7 +154,8 @@ The calibration kit measures what these differences cost.
 `MANIFEST.json` pins every file by sha256.
 """.format(ds=P['dataset'], n=len(P['items']), files='\n'.join('- `%s`' % x for x in names), reply=REPLY))
     manifest(d, {'route': 'markdown', 'dataset': P['dataset'], 'system_sha256': P['system_sha256'], 'max_kb': max_kb,
-                 'system_parts': len(sysparts), 'claim_parts': len(groups), 'claims': [it['kialo_claim_id'] for it in P['items']]})
+                 'system_parts': len(sysparts), 'claim_parts': len(groups), 'claims': [it['kialo_claim_id'] for it in P['items']],
+                 'prompt_sha256': {it['kialo_claim_id']: sha(it['prompt']) for it in P['items']}})
     return d, sysparts, groups
 
 
@@ -162,8 +170,21 @@ def main(argv):
     max_kb = int(argv[argv.index('--max-kb') + 1]) if '--max-kb' in argv else 90
     per = int(argv[argv.index('--claims-per-part') + 1]) if '--claims-per-part' in argv else 8
     out = argv[1]
-    package(P, out)
-    d, sp, gp = markdown(P, out, max_kb, per)
+    if os.path.exists(out) and (not os.path.isdir(out) or os.listdir(out)):
+        raise SystemExit('%s exists and is not empty: each kit is built into a new, empty folder, so that no file of an '
+                         'earlier kit (an item, a reply) is shipped with it' % out)
+    parent = os.path.dirname(os.path.abspath(out))
+    os.makedirs(parent, exist_ok=True)
+    stage = tempfile.mkdtemp(prefix='.kit-staging-', dir=parent)
+    try:
+        package(P, stage)
+        d, sp, gp = markdown(P, stage, max_kb, per)
+        if os.path.isdir(out):
+            os.rmdir(out)
+        os.rename(stage, out)
+    except BaseException:
+        shutil.rmtree(stage, ignore_errors=True)
+        raise
     print('%s: package (%d claims) and Markdown (%d system parts, %d claim parts) for dataset %s' % (out, len(P['items']), len(sp), len(gp), P['dataset']))
 
 

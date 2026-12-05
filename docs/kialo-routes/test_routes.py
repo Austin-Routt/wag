@@ -80,42 +80,124 @@ class Kits(unittest.TestCase):
         with self.assertRaises(SystemExit):
             kits.main([bad, os.path.join(self.tmp, 'k2')])
 
+    def test_a_folder_that_is_not_empty_is_refused(self):
+        # The external findings' E2: a kit rebuilt over an old one shipped its stale items and a planted reply.
+        old = os.path.join(self.tmp, 'old-kit')
+        os.makedirs(os.path.join(old, 'package', 'replies'))
+        open(os.path.join(old, 'package', 'replies', '1.1.json'), 'w').write('{"planted": true}')
+        with self.assertRaises(SystemExit):
+            kits.main([self.pfile, old])
+        self.assertEqual(os.listdir(os.path.join(old, 'package', 'replies')), ['1.1.json'])
+        self.assertFalse([f for f in os.listdir(self.tmp) if f.startswith('.kit-staging-')])
+
+    def test_each_prompt_is_pinned_by_its_digest(self):
+        for route in ('package', 'markdown'):
+            m = json.load(open(os.path.join(self.kit, route, 'MANIFEST.json')))
+            self.assertEqual(m['prompt_sha256'], {it['kialo_claim_id']: kits.sha(it['prompt']) for it in self.P['items']}, route)
+
+    def test_the_outgoing_kit_read_as_a_chat_gives_no_reply(self):
+        # The external findings' E1: a saved chat with no assistant turn gave 50 replies of 50.
+        d = os.path.join(self.kit, 'markdown')
+        chat = os.path.join(self.tmp, 'kit-as-chat.md')
+        open(chat, 'w', encoding='utf-8').write(''.join(open(os.path.join(d, n), encoding='utf-8').read()
+                                                        for n in sorted(os.listdir(d)) if re.match(r'\d\d-', n)))
+        out = os.path.join(self.tmp, 'echo.json')
+        import_replies.main([self.pfile, out, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'markdown', chat])
+        r = json.load(open(out))
+        self.assertEqual(r['replies'], {})
+        self.assertGreaterEqual(len(r['echoes_refused']), len(self.P['items']))
+
+
+def made_up_prompts(tmp):
+    system = 'The guidelines.\nA worked example:\n```json\n{"kialo_claim_id": "1.4", "instances": [{"id": "1.4#1"}]}\n```\n'
+    items = [{'kialo_claim_id': '1.%d' % i, 'prompt': 'Annotate this claim:\n```json\n{"kialo_claim_id": "1.%d", "text": "claim %d"}\n```\n' % (i, i)}
+             for i in range(1, 5)]
+    P = {'format': 'wag-first-pass-prompts/1', 'dataset': 'd', 'annotation_format': 'wag-annotation/2', 'system': system,
+         'system_sha256': kits.sha(system), 'items': items}
+    f = os.path.join(tmp, 'p.json')
+    json.dump(P, open(f, 'w'))
+    return f, P
+
+
+def fence(s):
+    return '```json\n%s\n```\n' % s
+
 
 class Importer(unittest.TestCase):
-    def test_fenced_blocks_last_reply_wins_and_gaps_are_listed(self):
-        tmp = tempfile.mkdtemp()
-        P = {'dataset': 'd', 'system_sha256': 'x', 'items': [{'kialo_claim_id': c} for c in ('1.1', '1.2', '1.3')]}
-        json.dump(P, open(os.path.join(tmp, 'p.json'), 'w'))
-        chat = ('```json\n{"kialo_claim_id": "1.1", "v": 1}\n```\ntext\n```json\n{"kialo_claim_id": "1.1", "v": 2}\n```\n'
-                '```json\n{"kialo_claim_id": "9.9"}\n```\n```json\n{not json}\n```\n```\n{"no_id": true}\n```\n')
-        open(os.path.join(tmp, 'chat.md'), 'w').write(chat)
-        os.makedirs(os.path.join(tmp, 'replies'))
-        json.dump({'kialo_claim_id': '1.2', 'v': 3}, open(os.path.join(tmp, 'replies', '1.2.json'), 'w'))
+    def run_import(self, tmp, pfile, *sources):
         out = os.path.join(tmp, 'r.json')
-        import_replies.main([os.path.join(tmp, 'p.json'), out, '--name', 'n', '--model', 'm', '--provider', 'p',
-                             os.path.join(tmp, 'chat.md'), os.path.join(tmp, 'replies')])
-        r = json.load(open(out))
-        self.assertEqual(json.loads(r['replies']['1.1']['text'])['v'], 2)
-        self.assertEqual(json.loads(r['replies']['1.2']['text'])['v'], 3)
-        self.assertEqual(r['missing'], ['1.3'])
+        import_replies.main([pfile, out, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'markdown', '--pass', 'blind-1', *sources])
+        return json.load(open(out))
+
+    def test_only_the_models_annotations_are_taken(self):
+        tmp = tempfile.mkdtemp()
+        pfile, P = made_up_prompts(tmp)
+        kit_text = P['system'] + ''.join(it['prompt'] for it in P['items'])
+        raw11 = '{"kialo_claim_id": "1.1",  "instances": [{"id": "1.1#1"}], "v": 1}'
+        chat = (kit_text + fence(raw11)
+                + fence('{"kialo_claim_id": "1.2", "instances": [], "v": 2}') + fence('{"kialo_claim_id": "1.2", "instances": [], "v": 2}')
+                + fence('{"kialo_claim_id": "1.3", "instances": [], "v": 3}') + fence('{"kialo_claim_id": "1.3", "instances": [], "v": 4}')
+                + fence('{"kialo_claim_id": "1.1", "instances": [], "instances": [1]}')
+                + fence('{"kialo_claim_id": "1.2", "v": 5}')
+                + fence('{"kialo_claim_id": "9.9", "instances": []}') + fence('{not json}'))
+        open(os.path.join(tmp, 'chat.md'), 'w').write(chat)
+        r = self.run_import(tmp, pfile, os.path.join(tmp, 'chat.md'))
+        self.assertEqual(sorted(r['replies']), ['1.1', '1.2'])
+        self.assertEqual(r['replies']['1.1']['text'], raw11)
+        self.assertEqual(r['replies']['1.1']['sha256'], kits.sha(raw11))
+        self.assertEqual(r['replies']['1.1']['prompt_sha256'], kits.sha(P['items'][0]['prompt']))
+        self.assertEqual(r['replies']['1.1']['status'], 'imported')
+        self.assertEqual(r['missing'], ['1.3', '1.4'])
+        self.assertEqual([a['kialo_claim_id'] for a in r['ambiguous']], ['1.3'])
+        self.assertEqual(r['repeated'], ['1.2'])
         self.assertEqual(r['extra'], ['9.9'])
-        self.assertEqual(r['answered_twice'], ['1.1'])
-        self.assertEqual(len(r['unparsed']), 2)
-        self.assertEqual(r['annotator'], {'name': 'n', 'model': 'm', 'provider': 'p'})
+        self.assertEqual(len(r['echoes_refused']), 5)
+        errors = ' | '.join(u['error'] for u in r['unparsed'])
+        self.assertIn('given twice', errors)
+        self.assertIn('no instances', errors)
+        self.assertEqual((r['route'], r['pass'], r['system_sha256']), ('markdown', 'blind-1', P['system_sha256']))
+
+    def test_a_chat_export_is_read_for_the_assistants_turns_only(self):
+        tmp = tempfile.mkdtemp()
+        pfile, P = made_up_prompts(tmp)
+        pasted = fence('{"kialo_claim_id": "1.1", "instances": [], "by": "user"}')
+        answer = fence('{"kialo_claim_id": "1.1", "instances": [], "by": "assistant"}')
+        export = [{'mapping': {'a': {'message': {'author': {'role': 'user'}, 'content': {'parts': [pasted]}}},
+                               'b': {'message': {'author': {'role': 'assistant'}, 'content': {'parts': [answer]}}}}},
+                  {'chat_messages': [{'sender': 'human', 'text': pasted}, {'sender': 'assistant', 'text': fence('{"kialo_claim_id": "1.2", "instances": []}')}]}]
+        json.dump(export, open(os.path.join(tmp, 'conversations.json'), 'w'))
+        r = self.run_import(tmp, pfile, os.path.join(tmp, 'conversations.json'))
+        self.assertEqual(json.loads(r['replies']['1.1']['text'])['by'], 'assistant')
+        self.assertIn('1.2', r['replies'])
+
+    def test_a_package_folder_and_the_route_flag(self):
+        tmp = tempfile.mkdtemp()
+        pfile, P = made_up_prompts(tmp)
+        os.makedirs(os.path.join(tmp, 'replies'))
+        open(os.path.join(tmp, 'replies', '1.2.json'), 'w').write('{"kialo_claim_id": "1.2", "instances": []}')
+        r = self.run_import(tmp, pfile, os.path.join(tmp, 'replies'))
+        self.assertEqual(sorted(r['replies']), ['1.2'])
+        with self.assertRaises(SystemExit):
+            import_replies.main([pfile, os.path.join(tmp, 'x.json'), os.path.join(tmp, 'replies')])
 
 
 class Relay(unittest.TestCase):
-    def test_it_serves_the_claims_reply_and_fails_on_a_missing_one(self):
+    def test_it_serves_a_reply_only_for_the_prompts_it_answered(self):
         tmp = tempfile.mkdtemp()
-        json.dump({'replies': {'1.2': {'text': '{"kialo_claim_id": "1.2"}', 'model': 'm'}}}, open(os.path.join(tmp, 'r.json'), 'w'))
-        def call(cid):
-            req = json.dumps({'system': 's', 'messages': [{'role': 'user', 'content': 'The discussion ... "kialo_claim_id": "%s" ...' % cid}]})
-            return subprocess.run([sys.executable, '-I', os.path.join(HERE, 'relay.py'), os.path.join(tmp, 'r.json')],
-                                  input=req, capture_output=True, text=True)
-        ok = call('1.2')
-        self.assertEqual(ok.returncode, 0)
-        self.assertEqual(json.loads(ok.stdout)['text'], '{"kialo_claim_id": "1.2"}')
-        self.assertEqual(call('1.3').returncode, 1)
+        pfile, P = made_up_prompts(tmp)
+        os.makedirs(os.path.join(tmp, 'replies'))
+        open(os.path.join(tmp, 'replies', '1.2.json'), 'w').write('{"kialo_claim_id": "1.2", "instances": []}')
+        rep = os.path.join(tmp, 'r.json')
+        import_replies.main([pfile, rep, '--name', 'n', '--model', 'm', '--provider', 'p', '--route', 'package', os.path.join(tmp, 'replies')])
+        def call(system, prompt):
+            req = json.dumps({'system': system, 'messages': [{'role': 'user', 'content': prompt}]})
+            return subprocess.run([sys.executable, '-I', os.path.join(HERE, 'relay.py'), rep], input=req, capture_output=True, text=True)
+        ok = call(P['system'], P['items'][1]['prompt'])
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.assertEqual(json.loads(ok.stdout)['text'], '{"kialo_claim_id": "1.2", "instances": []}')
+        self.assertEqual(call(P['system'] + 'changed', P['items'][1]['prompt']).returncode, 1)
+        self.assertIn('differs', call(P['system'], P['items'][1]['prompt'].replace('claim 2', 'claim two')).stderr)
+        self.assertEqual(call(P['system'], P['items'][2]['prompt']).returncode, 1)
 
 
 @unittest.skipUnless(GO, 'needs Go to run wag-llm')
@@ -128,7 +210,7 @@ class EndToEnd(unittest.TestCase):
         chat = '\n'.join('```json\n%s\n```' % json.dumps({k: it[k] for k in keep if k in it}) for it in gold['items'])
         open(os.path.join(tmp, 'chat.md'), 'w').write(chat)
         rep = os.path.join(tmp, 'replies.json')
-        import_replies.main([pfile, rep, '--name', 'oracle', '--model', 'gold-v1', '--provider', 'none', os.path.join(tmp, 'chat.md')])
+        import_replies.main([pfile, rep, '--name', 'oracle', '--model', 'gold-v1', '--provider', 'none', '--route', 'markdown', os.path.join(tmp, 'chat.md')])
         prof = os.path.join(tmp, 'profile.json')
         json.dump([{'name': 'oracle', 'provider': 'command', 'model': 'gold-v1', 'command': [sys.executable, '-I', os.path.join(HERE, 'relay.py'), rep]}], open(prof, 'w'))
         run = os.path.join(tmp, 'run')
