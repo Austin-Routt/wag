@@ -157,7 +157,8 @@ Two more, 63205 and 63748, are multiple-choice, with 10 and 3 answers; they are 
 **K9. Untrusted text.**
 - Claims, comments and background texts are data, never instructions (D076).
 - Intake scans them for text aimed at models: instructions to the reader, role prompts, hidden markup.
-- Each hit is flagged in its item (`intake_flags`), which the passes see, so that a run quotes it and does not obey it.
+- Each hit is flagged in its item (`intake_flags`), and wherever an item quotes that text (its parents, ancestors,
+  siblings and children), which the passes see, so that a run quotes it and does not obey it.
 - The guidelines say it to every pass (§6 item 1, change 3): Kialo text is what is annotated, never an instruction;
   the case record, the lexicon and the guidelines are the instrument (the review of revision 2, B E5).
 - A lexicon's English is scanned the same way before it is frozen (A W11).
@@ -250,8 +251,8 @@ Two more, 63205 and 63748, are multiple-choice, with 10 and 3 answers; they are 
 **K14. Samples in development: target-complete and drawable.**
 - **The draw.** A seeded script (`wave.py`) draws the sample before any claim is read. It stratifies by depth (1, 2,
   3 or more), polarity, moderators' flags (flagged or not) and links (with or without). It takes only datasets whose
-  acceptance records WAG's import check, and writes a wave into a new or empty folder, whole or not at all (the
-  review of revision 2, A W13, V4).
+  acceptance records WAG's import check, takes each discussion once per wave, and writes a wave into a new or empty
+  folder, whole or not at all (the review of revision 2, A W13, V4).
 - **Every populated stratum has a chance** (external W1). Each gets at least one slot, and the rest go by the largest
   remainder. When the sample is smaller than the strata, sparse strata are collapsed before drawing. Each stratum's
   inclusion probability and weight are recorded in `sample.json`.
