@@ -3,7 +3,7 @@
  "id": "kialo-13292",
  "discussion": "13292",
  "title": "Should Governments Put A Tax On Meat?",
- "thesis": {"claim": "13292.1", "action": "tax_meat"},
+ "thesis": {"claim": "13292.1", "kind": "policy", "action": "tax_meat"},
  "default_context": "present",
  "contexts": [
   {"id": "present", "text": "Governments deciding now whether to put a tax on meat. The thesis names no country and no time, so the decision is any government's that would enact the tax. A claim about another country's or another policy's experience (an analogy's source case, a study) is evidence about this decision: an instance in this context whose formulas name that case."}

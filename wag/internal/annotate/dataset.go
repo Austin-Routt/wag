@@ -356,7 +356,8 @@ func load(fsys fs.FS, dir, source string) (*Dataset, error) {
 
 // checkCase checks the case record against the rest of the dataset, as
 // validate.py does: its thesis is a claim of the dataset, and its actors,
-// actions and aliases are atoms of the lexicon, when there is one.
+// actions and aliases, and the atoms of the formula a thesis of value or fact
+// states (D140 (d)), are atoms of the lexicon, when there is one.
 func (d *Dataset) checkCase() error {
 	c := d.Case
 	if c == nil {
@@ -391,6 +392,17 @@ func (d *Dataset) checkCase() error {
 		for _, k := range names {
 			if _, ok := lex[k]; !ok {
 				return fmt.Errorf("the %s %s is not an atom of the lexicon", atoms[k], k)
+			}
+		}
+	}
+	// The formula of a thesis of value or fact names atoms of the lexicon
+	// (D140 (d)), read as the atoms' rule reads a formula's.
+	if k := c.thesisKind(); k == "value" || k == "fact" {
+		if v := d.validatorData(); v.lexOK {
+			for _, x := range v.atomsOf(c.formula) {
+				if !v.lexicon[x] {
+					return fmt.Errorf("the thesis's formula names %s, which is not an atom of the lexicon", x)
+				}
 			}
 		}
 	}

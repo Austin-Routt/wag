@@ -28,7 +28,9 @@ import (
 //     primary instance, has its target's goal premise;
 //   - R11 (D075): a claim whose primary instance is an answer scheme is at an
 //     exception, or is a fragment that backs a premise;
-//   - every atom of its formulas and bindings is an atom of the lexicon;
+//   - every atom of its formulas and bindings is an atom of the lexicon, or
+//     one the record proposes with its English (D142, as amended; change 3),
+//     and no atom it proposes is the lexicon's;
 //   - a challenge names a question of the game, if any;
 //   - R2 for a role's question: at a target's premise or exception, a claim
 //     is a cq_answer exactly when a question of the target's scheme is about
@@ -562,11 +564,22 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 			fs = append(fs, s)
 		}
 	}
+	// An atom outside the lexicon is accepted only when this record proposes
+	// it, with its English (D142, as amended; change 3): a proposal is a
+	// record's own, so another record's does not admit it. A proposed atom is
+	// one the lexicon lacks. The field contract (shape.go) has checked the
+	// proposals' shape.
+	proposed, _ := a["proposed_atoms"].(map[string]any)
 	for _, f := range fs {
 		for _, x := range v.atomsOf(f) {
-			if v.lexOK && !v.lexicon[x] {
-				add("atom %s not in lexicon", x)
+			if _, ok := proposed[x]; v.lexOK && !v.lexicon[x] && !ok {
+				add("atom %s is neither in the lexicon nor proposed", x)
 			}
+		}
+	}
+	for _, x := range sortedKeys(proposed) {
+		if v.lexOK && v.lexicon[x] {
+			add("atom %s is proposed, but the lexicon has it: a record proposes only an atom the lexicon lacks (D142)", x)
 		}
 	}
 	for _, x := range challenges {

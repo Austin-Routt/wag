@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"sort"
 	"strings"
 
 	"github.com/yourorg/wag/data"
@@ -61,6 +62,13 @@ type Case struct {
 	actorOf  map[string]string // an action → its actor
 	actors   map[string]bool
 	contexts map[string]bool
+	// The thesis's kind, policy, value or fact (D140 (d); change 3), and,
+	// for one of value or fact, the formula it states, without spaces.
+	kind, formula string
+	// contrary is each evaluative predicate's contraries: good and bad, which
+	// are contraries whether declared or not, and the pairs the case
+	// declares (contraries).
+	contrary map[string][]string
 }
 
 // parseCase reads and checks a case record: its ids used once, every
@@ -116,10 +124,146 @@ func parseCase(b []byte) (*Case, error) {
 			c.canon[al] = x.ID
 		}
 	}
-	if c.actorOf[c.Thesis.Action] == "" {
-		return nil, fmt.Errorf("the thesis's action %q is not an action of the case", c.Thesis.Action)
+	if err := c.readKind(b); err != nil {
+		return nil, err
 	}
 	return &c, nil
+}
+
+// readKind reads the case's contraries and its thesis's kind and formula (D140
+// (d); K2; change 3), by their names as written, as validate.py reads the
+// case record. Contraries are pairs of two different predicates. A thesis
+// that names no kind is policy: it states its action, an action of the case,
+// and concludes should_be_performed of it. One of value or fact states its
+// formula and no action: a value's is an evaluative predicate (good, bad, or
+// one the case's contraries declare) applied to atoms, a fact's any formula
+// but an evaluation. Whether their atoms are the lexicon's is checkCase's,
+// which reads the lexicon.
+func (c *Case) readKind(b []byte) error {
+	var top, th map[string]json.RawMessage
+	if err := json.Unmarshal(b, &top); err != nil {
+		return err
+	}
+	if raw, ok := top["thesis"]; ok {
+		_ = json.Unmarshal(raw, &th) // null is none; another value failed the case's own reading
+	}
+	c.contrary = map[string][]string{"good": {"bad"}, "bad": {"good"}}
+	if raw, ok := top["contraries"]; ok {
+		var pairs [][]string
+		if json.Unmarshal(raw, &pairs) != nil || pairs == nil || !predicatePairs(pairs) {
+			return fmt.Errorf(`its contraries are not a list of pairs of two different predicates, as [["good", "bad"]] (D140)`)
+		}
+		for _, pq := range pairs {
+			c.addContrary(pq[0], pq[1])
+			c.addContrary(pq[1], pq[0])
+		}
+	}
+	c.kind = "policy"
+	if raw, ok := th["kind"]; ok {
+		var k any
+		_ = json.Unmarshal(raw, &k)
+		if s, _ := k.(string); s != "policy" && s != "value" && s != "fact" {
+			return fmt.Errorf("its thesis's kind is %s: policy, value or fact (none is policy; D140)", pyRepr(k))
+		}
+		c.kind = k.(string)
+	}
+	_, hasFormula := th["formula"]
+	_, hasAction := th["action"]
+	if c.kind == "policy" {
+		if hasFormula {
+			return fmt.Errorf("its thesis is of policy, whose formula is should_be_performed of its action: it gives no formula (D140)")
+		}
+		if c.actorOf[c.Thesis.Action] == "" {
+			return fmt.Errorf("the thesis's action %q is not an action of the case", c.Thesis.Action)
+		}
+		return nil
+	}
+	if hasAction {
+		return fmt.Errorf("its thesis is of %s, which states no action: it gives its formula, not an action (D140)", c.kind)
+	}
+	var f any
+	if raw, ok := th["formula"]; ok {
+		_ = json.Unmarshal(raw, &f)
+	}
+	if !pyIsText(f) {
+		return fmt.Errorf("its thesis is of %s, but it gives no formula (D140)", c.kind)
+	}
+	c.formula = compact(f.(string))
+	neg, p, args := parseFormula(c.formula)
+	if c.kind == "value" {
+		ok := !neg && len(c.contrary[p]) > 0 && len(args) > 0 && c.formula == p+"("+strings.Join(args, ",")+")"
+		for _, a := range args {
+			ok = ok && proposedAtom.MatchString(a)
+		}
+		if !ok {
+			return fmt.Errorf("its thesis is of value, but its formula %s is not an evaluative predicate (good, bad, or one its contraries declare) applied to atoms (D140)", c.formula)
+		}
+	} else if !neg && len(c.contrary[p]) > 0 {
+		return fmt.Errorf("its thesis is of fact, but its formula %s is an evaluation (%s is an evaluative predicate): a thesis of value (D140, K2)", c.formula, p)
+	}
+	return nil
+}
+
+// predicatePairs tells whether each of a case's contraries is a pair of two
+// different predicates, each written as an atom is.
+func predicatePairs(pairs [][]string) bool {
+	for _, pq := range pairs {
+		if len(pq) != 2 || pq[0] == pq[1] || !proposedAtom.MatchString(pq[0]) || !proposedAtom.MatchString(pq[1]) {
+			return false
+		}
+	}
+	return true
+}
+
+// addContrary records q as a contrary of p, once.
+func (c *Case) addContrary(p, q string) {
+	for _, x := range c.contrary[p] {
+		if x == q {
+			return
+		}
+	}
+	c.contrary[p] = append(c.contrary[p], q)
+	sort.Strings(c.contrary[p])
+}
+
+// thesisKind is the thesis's kind: policy, value or fact (D140 (d)); policy
+// for a case that names none.
+func (c *Case) thesisKind() string {
+	if c.kind == "" {
+		return "policy"
+	}
+	return c.kind
+}
+
+// thesisFormula is the formula the thesis's primary instance concludes (R14):
+// should_be_performed of the thesis's action for a thesis of policy, the
+// formula the case states for one of value or fact.
+func (c *Case) thesisFormula() string {
+	if c.thesisKind() == "policy" {
+		return "should_be_performed(" + c.Thesis.Action + ")"
+	}
+	return c.formula
+}
+
+// contrariesOf is a statement's contraries, which R20 accepts against it as
+// it accepts its negation (D138, D140 (d)): of an evaluation, a formula of an
+// evaluative predicate that is not negated, the same formula with each of its
+// predicate's contraries; none of any other formula, a fact's. Without a
+// case, good and bad are contraries. stmt is written without spaces.
+func (c *Case) contrariesOf(stmt string) []string {
+	contrary := map[string][]string{"good": {"bad"}, "bad": {"good"}}
+	if c != nil && c.contrary != nil {
+		contrary = c.contrary
+	}
+	neg, p, args := parseFormula(stmt)
+	if neg || len(args) == 0 || !strings.HasPrefix(stmt, p+"(") {
+		return nil
+	}
+	var out []string
+	for _, q := range contrary[p] {
+		out = append(out, q+stmt[len(p):])
+	}
+	return out
 }
 
 // Canon is the action an atom names: itself, or the action it is an alias

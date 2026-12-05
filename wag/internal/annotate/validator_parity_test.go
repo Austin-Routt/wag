@@ -471,6 +471,64 @@ func aimedDefects() []plantedDefect {
 		i["premises"] = append(ps, cp)
 		return true
 	})
+	// Change 3 (K18; the build spec of revision 3, §1.7): the narrative form
+	// (D133), each of the four given, which both accept, and values that are
+	// none of them.
+	add("narrative_form: each of the four forms", func(items map[string]map[string]any) bool {
+		for i, form := range []string{"story", "anecdote", "example", "none"} {
+			items[[]string{"13292.7", "13292.9", "13292.11", "13292.12"}[i]]["narrative_form"] = form
+		}
+		return true
+	})
+	add("narrative_form: none of the four", func(items map[string]map[string]any) bool {
+		items["13292.7"]["narrative_form"] = "parable"
+		items["13292.9"]["narrative_form"] = nil
+		items["13292.11"]["narrative_form"] = []any{"story"}
+		items["13292.12"]["narrative_form"] = "Story"
+		return true
+	})
+	// The proposed atoms (D142, as amended): 13292.36's
+	// food_security_decreased, an atom no other record names, renamed to one
+	// the lexicon lacks, and proposed with its English (both accept), not
+	// proposed, or proposed in another record; an atom the lexicon has,
+	// proposed; and proposals that break the field contract.
+	const newAtom, gloss = "food_supply_shrinks", "less food is available to the people who need it"
+	propose := func(items map[string]map[string]any, here bool) {
+		a := items["13292.36"]
+		for k, x := range a["instances"].([]any) {
+			if p, _ := x.(map[string]any)["primary"].(bool); p {
+				renameInRecord(a, k, "food_security_decreased", newAtom)
+			}
+		}
+		if here {
+			a["proposed_atoms"] = map[string]any{newAtom: gloss}
+		}
+	}
+	add("proposed_atoms: an atom the lexicon lacks, proposed with its English", func(items map[string]map[string]any) bool {
+		propose(items, true)
+		return true
+	})
+	add("proposed_atoms: an atom the lexicon lacks, not proposed", func(items map[string]map[string]any) bool {
+		propose(items, false)
+		return true
+	})
+	add("proposed_atoms: proposed in another record", func(items map[string]map[string]any) bool {
+		propose(items, false)
+		items["13292.7"]["proposed_atoms"] = map[string]any{newAtom: gloss}
+		return true
+	})
+	add("proposed_atoms: an atom the lexicon has", func(items map[string]map[string]any) bool {
+		propose(items, true)
+		items["13292.36"]["proposed_atoms"].(map[string]any)["tax_meat"] = "governments put a tax on meat"
+		return true
+	})
+	add("proposed_atoms: the field contract", func(items map[string]map[string]any) bool {
+		items["13292.7"]["proposed_atoms"] = map[string]any{}
+		items["13292.9"]["proposed_atoms"] = map[string]any{"Food_supply": gloss, newAtom + "\n": gloss}
+		items["13292.11"]["proposed_atoms"] = map[string]any{newAtom: " "}
+		items["13292.12"]["proposed_atoms"] = []any{newAtom}
+		return true
+	})
 	return out
 }
 
@@ -538,7 +596,7 @@ func TestRulesWithoutTheLexicon(t *testing.T) {
 	if got := c.CheckIn(b, &dd, set, 2); has(got, "atom ") {
 		t.Errorf("atoms checked without a lexicon: %v", got)
 	}
-	if got := c.CheckIn(b, d, set, 2); !has(got, "atom zz_unknown_atom not in lexicon") {
+	if got := c.CheckIn(b, d, set, 2); !has(got, "atom zz_unknown_atom is neither in the lexicon nor proposed") {
 		t.Errorf("atoms not checked with the lexicon: %v", got)
 	}
 }

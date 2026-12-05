@@ -2746,5 +2746,474 @@ class CaseLexicon(unittest.TestCase):
         self.assertIn(f'| lexicon atoms {len(LEX)} |', self.summary(r, p))
 
 
+class NarrativeForm(unittest.TestCase):
+    """Change 3's narrative-form field (D133, K18; the build spec of revision 3, §1.7): an item may say whether its
+    claim tells a story, an anecdote or an example, or none. It is optional, since gold v1 has none; when it is given,
+    it is one of the four (R16). Cases NF1-NF3."""
+
+    fails = Rules.fails
+    passes = Rules.passes
+
+    def test_nf1_each_form_is_accepted(self):
+        g = copy.deepcopy(GOLD)
+        for cid, form in zip(('13292.7', '13292.9', '13292.11', '13292.12'), ('story', 'anecdote', 'example', 'none')):
+            item(g, cid)['narrative_form'] = form
+        self.passes(g)
+
+    def test_nf2_another_value_is_refused(self):
+        for value in ('parable', 'Story', '', ' ', None, 5, ['story'], {'form': 'story'}):
+            with self.subTest(value=value):
+                g = copy.deepcopy(GOLD)
+                item(g, '13292.7')['narrative_form'] = value
+                self.fails(g, '13292.7', ['R16'], f'R16 narrative_form is {value!r}: story, anecdote, example or none (D133)')
+
+    def test_nf3_gold_v1_has_none(self):
+        self.assertFalse([it['kialo_claim_id'] for it in GOLD['items'] if 'narrative_form' in it])
+        self.passes(copy.deepcopy(GOLD))
+
+
+class ProposedAtoms(unittest.TestCase):
+    """D142 as amended, in change 3 (K12, K18; the build spec of revision 3, §1.7): a record proposes each atom it
+    uses that the lexicon lacks, with its English, in proposed_atoms, an object there only when it proposes one. Each
+    proposed atom is an atom (^[a-z][a-z0-9_]*\\Z), glossed, and not the lexicon's; an atom outside the lexicon is
+    accepted only when the same record proposes it. Cases PA1-PA6."""
+
+    fails = Rules.fails
+    passes = Rules.passes
+    NEW = 'food_supply_shrinks'
+    GLOSS = 'less food is available to the people who need it'
+
+    def planted(self, propose=True):
+        """The gold with 13292.36's food_security_decreased, an atom no other record names, renamed to an atom the
+        lexicon lacks, and proposed in 13292.36's record with its English unless propose is false."""
+        g = copy.deepcopy(GOLD)
+        it = item(g, '13292.36')
+        rename(it, primary(it), 'food_security_decreased', self.NEW)
+        if propose:
+            it['proposed_atoms'] = {self.NEW: self.GLOSS}
+        return g, it
+
+    def test_pa1_an_atom_proposed_with_its_english(self):
+        self.assertNotIn(self.NEW, LEX)
+        g, _ = self.planted()
+        self.passes(g)
+
+    def test_pa2_an_atom_neither_in_the_lexicon_nor_proposed(self):
+        g, _ = self.planted(propose=False)
+        self.fails(g, '13292.36', ['atom'], f'atom {self.NEW} is neither in the lexicon nor proposed')
+
+    def test_pa3_proposed_in_another_record(self):
+        # The same record: 13292.7's proposal does not admit the atom in 13292.36.
+        g, _ = self.planted(propose=False)
+        item(g, '13292.7')['proposed_atoms'] = {self.NEW: self.GLOSS}
+        self.fails(g, '13292.36', ['atom'], f'atom {self.NEW} is neither in the lexicon nor proposed')
+
+    def test_pa4_an_atom_the_lexicon_has(self):
+        g, it = self.planted()
+        it['proposed_atoms']['tax_meat'] = 'governments put a tax on meat'
+        self.fails(g, '13292.36', ['atom'], 'atom tax_meat is proposed, but the lexicon has it: a record proposes only '
+                                            'an atom the lexicon lacks (D142)')
+
+    def test_pa5_the_field_contract(self):
+        no_object = ('R16 proposed_atoms is not an object of the atoms the record proposes, each with its English, there '
+                     'only when it proposes one (D142)')
+        def not_atom(k):
+            return (f'R16 proposed_atoms names {k!r}, which is not an atom: a lower-case letter, then lower-case letters, '
+                    'digits or _ (D142)')
+        no_english = f'R16 proposed_atoms gives {self.NEW!r} no English: each proposed atom has its gloss (D142)'
+        cases = {
+            'empty': ({}, no_object), 'a list': ([self.NEW], no_object), 'a text': (self.NEW, no_object),
+            'null': (None, no_object),
+            'a capital': ({'Food_supply_shrinks': self.GLOSS}, not_atom('Food_supply_shrinks')),
+            'a digit first': ({'2nd_harvest_fails': self.GLOSS}, not_atom('2nd_harvest_fails')),
+            'an underscore first': ({'_food_supply': self.GLOSS}, not_atom('_food_supply')),
+            'a space': ({'food supply': self.GLOSS}, not_atom('food supply')),
+            'a hyphen': ({'food-supply': self.GLOSS}, not_atom('food-supply')),
+            'a formula': ({'shrinks(food_supply)': self.GLOSS}, not_atom('shrinks(food_supply)')),
+            'a final newline (\\Z)': ({self.NEW + '\n': self.GLOSS}, not_atom(self.NEW + '\n')),
+            'empty English': ({self.NEW: ''}, no_english), 'blank English': ({self.NEW: ' \t'}, no_english),
+            'null English': ({self.NEW: None}, no_english), 'English a number': ({self.NEW: 5}, no_english),
+            'English a list': ({self.NEW: [self.GLOSS]}, no_english),
+        }
+        for name, (value, text) in cases.items():
+            with self.subTest(name):
+                g, it = self.planted()
+                it['proposed_atoms'] = value
+                self.fails(g, '13292.36', ['R16'], text)
+
+    def test_pa6_gold_v1_proposes_none(self):
+        self.assertFalse([it['kialo_claim_id'] for it in GOLD['items'] if 'proposed_atoms' in it])
+
+
+def kind_discussion(kind):
+    """A small discussion made up for change 3's tests (its text is invented, not Kialo's), whose thesis is of value or
+    of fact (D140 (d); K2): its case record, lexicon, items.json and an annotator's records of its three claims, which
+    validate.py passes. Each thesis has the argument the discussion needs for it (D096), which concludes its statement,
+    and two replies. The value discussion's thesis is good(public_libraries): a fragment of its argument states the
+    means, and proposes child_literacy, an atom its lexicon lacks (D142, as amended); a rebuttal concludes the
+    contrary, bad(public_libraries). The fact discussion's thesis is causes(evening_screen_use,poor_sleep): its
+    argument is from correlation to cause, and its replies answer two of the book's questions about it.
+    TestKindsAgreeWithValidatePy, in Go, has the same discussions."""
+    p, items, recs = ('lv', {}, []) if kind == 'value' else ('fx', {}, [])
+    def pm(role, f, status='supplied', cite=None):
+        return dict({'role': role, 'formula': f, 'en': f, 'status': status}, **({'cite': cite} if cite else {}))
+    def scheme(wid, fit, confidence=0.8):
+        return {'walton_id': wid, 'compendium': None, 'wag_id': None, 'fit': fit, 'confidence': confidence,
+                'alternatives': []}
+    def none(cid, f):
+        return {'id': cid + '#1', 'primary': True, 'scheme': scheme('none', 'none', 0.9), 'bindings': {}, 'premises': [],
+                'conclusion': {'formula': f, 'en': f}}
+    def record(cid, text, instances, role, target, **more):
+        return dict({'kialo_claim_id': cid, 'literal': [text], 'instances': instances, 'role': role, 'target': target,
+                     'evidence': {'status': 'assertion', 'urls': []}, 'challenges': [],
+                     'notes': {'text': 'A made-up claim.', 'candidate_pattern': None}}, **more)
+    def role(kind_, polarity, cq=None):
+        return {'kind': kind_, 'confidence': 0.8, 'cq': cq, 'polarity': polarity}
+    def target(parent, relation, claim, instance, part, formula):
+        return {'kialo_parent': parent, 'kialo_relation': relation,
+                'actual': {'claim': claim, 'instance': instance, 'part': part, 'formula': formula}}
+    thesis_target = {'kialo_parent': None, 'kialo_relation': None, 'actual': None}
+    if kind == 'value':
+        thesis = 'good(public_libraries)'
+        text = {'lv.1': 'Public libraries are good for towns.',
+                'lv.2': "Every week the library's story hour teaches the town's children to read.",
+                'lv.3': 'The library takes money the town needs to repair its roads, and bad roads are bad for a town.'}
+        relation = {'lv.2': 'pro', 'lv.3': 'con'}
+        lexicon = {'public_libraries': "the town's public libraries",
+                   'road_repairs_delayed': "the town's road repairs are delayed"}
+        means = 'means_to_end(public_libraries,child_literacy)'
+        recs = [
+            record('lv.1', text['lv.1'], [none('lv.1', thesis), {
+                'id': 'lv.1#2', 'primary': False, 'by': 'the discussion', 'scheme': scheme('end_and_means_1', 'reconstructed', 0.6),
+                'bindings': {'X': 'public_libraries', 'Y': 'child_literacy'},
+                'premises': [pm('premise', means, 'inferred', 'lv.2'), pm('premise', 'good(child_literacy)'),
+                             pm('exception', 'means_bad_outweighs(public_libraries,child_literacy)')],
+                'conclusion': {'formula': thesis, 'en': thesis}}],
+                role('none', None), thesis_target, proposed_atoms={'child_literacy': "the town's children learn to read"}),
+            record('lv.2', text['lv.2'], [none('lv.2', means)], role('premise_backing', 'for'),
+                   target('lv.1', 'pro', 'lv.1', 'lv.1#2', 'premise', means), narrative_form='example',
+                   proposed_atoms={'child_literacy': "the town's children learn to read"}),
+            record('lv.3', text['lv.3'], [{
+                'id': 'lv.3#1', 'primary': True, 'scheme': scheme('end_and_means_bad', 'explicit'),
+                'bindings': {'X': 'public_libraries', 'Y': 'road_repairs_delayed'},
+                'premises': [pm('premise', 'means_to_end(public_libraries,road_repairs_delayed)', 'explicit'),
+                             pm('premise', 'bad(road_repairs_delayed)', 'explicit'),
+                             pm('exception', 'means_good_outweighs(public_libraries,road_repairs_delayed)')],
+                'conclusion': {'formula': 'bad(public_libraries)', 'en': 'bad(public_libraries)'}}],
+                role('rebuttal', 'against'), target('lv.1', 'con', 'lv.1', 'lv.1#1', 'conclusion', thesis),
+                narrative_form='none')]
+    else:
+        thesis = 'causes(evening_screen_use,poor_sleep)'
+        text = {'fx.1': 'Using screens in the evening causes poor sleep.',
+                'fx.2': 'Surveys find that people who use screens late at night sleep worse.',
+                'fx.3': 'Stress keeps people both awake and on their phones.'}
+        relation = {'fx.2': 'pro', 'fx.3': 'con'}
+        lexicon = {'evening_screen_use': 'people use screens in the evening', 'poor_sleep': 'people sleep poorly'}
+        corr, both = 'correlated(evening_screen_use,poor_sleep)', 'causes_both(evening_screen_use,poor_sleep)'
+        recs = [
+            record('fx.1', text['fx.1'], [none('fx.1', thesis), {
+                'id': 'fx.1#2', 'primary': False, 'by': 'the discussion', 'scheme': scheme('correlation_to_cause', 'reconstructed', 0.6),
+                'bindings': {'E1': 'evening_screen_use', 'E2': 'poor_sleep'},
+                'premises': [pm('premise', corr, 'inferred', 'fx.2'),
+                             pm('assumption', 'explanatory_theory(evening_screen_use,poor_sleep)'), pm('exception', both)],
+                'conclusion': {'formula': thesis, 'en': thesis}}], role('none', None), thesis_target),
+            record('fx.2', text['fx.2'], [none('fx.2', corr)], role('cq_answer', 'for', '29 CQ1'),
+                   target('fx.1', 'pro', 'fx.1', 'fx.1#2', 'premise', corr), narrative_form='none'),
+            record('fx.3', text['fx.3'], [none('fx.3', both)], role('cq_answer', 'against', '29 CQ3'),
+                   target('fx.1', 'con', 'fx.1', 'fx.1#2', 'exception', both))]
+    first = p + '.1'
+    case = {'format': 'wag-case/1', 'id': p + '-case', 'discussion': p, 'title': text[first],
+            'thesis': {'claim': first, 'kind': kind, 'formula': thesis}, 'default_context': 'present',
+            'contexts': [{'id': 'present', 'text': 'The discussion as it stands now.'}], 'actors': [], 'actions': []}
+    rest = [c for c in text if c != first]
+    items = {'discussion': {'id': p, 'title': text[first], 'thesis_claim_id': first, 'thesis': text[first]},
+             'items': [{'kialo_claim_id': first, 'depth': 0, 'text': text[first], 'kialo_parents': [], 'ancestors': [],
+                        'siblings': [], 'children': [{'claim_id': c, 'relation': relation[c], 'text': text[c]} for c in rest]}]
+             + [{'kialo_claim_id': c, 'depth': 1, 'text': text[c], 'kialo_parents': [{'claim_id': first, 'relation': relation[c]}],
+                 'ancestors': [{'claim_id': first, 'relation_of_child': relation[c], 'text': text[first]}],
+                 'siblings': [{'claim_id': s, 'relation': relation[s], 'text': text[s]} for s in rest if s != c],
+                 'children': []} for c in rest]}
+    ann = {'format': 'wag-annotation/2', 'annotator': 'model-x', 'case': case['id'], 'items': recs}
+    return {'case.json': case, 'lexicon.json': lexicon, 'items.json': items, 'records.json': ann}
+
+
+def check_discussion(files):
+    """validate.py on a made-up discussion's files (kind_discussion, made_up_discussion), written to a folder: its
+    exit status, its error lines and its whole output. The lexicon is the one beside the case record."""
+    with tempfile.TemporaryDirectory() as d:
+        for name, doc in files.items():
+            with open(os.path.join(d, 'records.json' if name == 'annotations.json' else name), 'w', encoding='utf-8') as fh:
+                json.dump(doc, fh, ensure_ascii=False, indent=1)
+        r = subprocess.run([sys.executable, '-I', '-B', os.path.join(DOC, 'validate.py'), os.path.join(d, 'records.json'),
+                            '--case', os.path.join(d, 'case.json'), '--items', os.path.join(d, 'items.json')],
+                           capture_output=True, text=True)
+    errors = [line for line in r.stdout.splitlines() if re.match(r'(lv|fx|lx)\.\d+: |case\.json: |items\.json: ', line)]
+    return r.returncode, errors, r.stdout + r.stderr
+
+
+def record_of(files, cid):
+    return next(i for i in files['records.json' if 'records.json' in files else 'annotations.json']['items']
+                if i['kialo_claim_id'] == cid)
+
+
+class ThesisKinds(unittest.TestCase):
+    """D140 (d) in change 3 (K2, K11, K18; the build spec of revision 3, §1.7): the case record names its thesis's kind,
+    policy (none is policy), value or fact. Policy states the action, and the thesis concludes should_be_performed of
+    it; value states its formula, an evaluative predicate (good, bad, or one the case's contraries declare) applied to
+    atoms of the lexicon; fact states a formula whose atoms are the lexicon's, not an evaluation. R14 asks the thesis's
+    primary instance, its none instance, to conclude the formula of its kind. Cases KD1-KD11."""
+
+    def passes(self, files):
+        code, errors, out = check_discussion(files)
+        self.assertEqual((code, errors), (0, []), out)
+        self.assertNotIn('Traceback', out)
+        return out
+
+    def fails(self, files, prefix, text):
+        """validate.py refuses the files, every error line starting with prefix, one containing text."""
+        code, errors, out = check_discussion(files)
+        self.assertEqual(code, 1, out)
+        self.assertNotIn('Traceback', out)
+        for e in errors:
+            self.assertTrue(e.startswith(prefix), f'unexpected error: {e}\n{out}')
+        self.assertTrue(any(text in e for e in errors), out)
+
+    def case_with(self, discussion, **thesis):
+        """kind_discussion(discussion) with its case record's thesis changed: each field given, set; KeyError, removed."""
+        files = kind_discussion(discussion)
+        th = files['case.json']['thesis']
+        for k, v in thesis.items():
+            if v is KeyError:
+                th.pop(k, None)
+            else:
+                th[k] = v
+        return files
+
+    def test_kd1_a_value_and_a_fact_discussion_pass(self):
+        for kind in ('value', 'fact'):
+            with self.subTest(kind=kind):
+                self.passes(kind_discussion(kind))
+
+    def test_kd2_no_kind_is_policy(self):
+        files = made_up_discussion()
+        self.assertNotIn('kind', files['case.json']['thesis'])
+        self.passes(files)
+        files['case.json']['thesis']['kind'] = 'policy'
+        self.passes(files)
+        # Batch 2's case record, with its kind named: the gold passes (its pin follows the case record).
+        case = copy.deepcopy(CASE)
+        case['thesis']['kind'] = 'policy'
+        code, errors, out = run(copy.deepcopy(GOLD), case)
+        self.assertEqual((code, errors), (0, []), out)
+
+    def test_kd3_a_kind_that_is_none_of_the_three(self):
+        for value in ('opinion', 'Value', '', None, 5, ['value']):
+            with self.subTest(kind=value):
+                self.fails(self.case_with('value', kind=value), 'case.json: R14 ',
+                           f"its thesis's kind is {value!r}: policy, value or fact (none is policy; D140)")
+
+    def test_kd4_each_kind_states_its_own_formula(self):
+        files = made_up_discussion()
+        files['case.json']['thesis']['formula'] = 'should_be_performed(open_library_sundays)'
+        self.fails(files, 'case.json: R14 ', 'its thesis is of policy, whose formula is should_be_performed of its action: '
+                                             'it gives no formula (D140)')
+        for kind in ('value', 'fact'):
+            with self.subTest(kind=kind):
+                self.fails(self.case_with(kind, action='open_library_sundays'), 'case.json: R14 ',
+                           f'its thesis is of {kind}, which states no action: it gives its formula, not an action (D140)')
+                for value in (KeyError, None, '', ' ', 5, ['good(public_libraries)']):
+                    self.fails(self.case_with(kind, formula=value), 'case.json: R14 ',
+                               f'its thesis is of {kind}, but it gives no formula (D140)')
+
+    def test_kd5_a_value_is_an_evaluative_predicate_applied_to_atoms(self):
+        not_value = ('its thesis is of value, but its formula {} is not an evaluative predicate (good, bad, or one its '
+                     'contraries declare) applied to atoms (D140)')
+        for f in ('¬good(public_libraries)', 'reliable(public_libraries)', 'should_be_performed(public_libraries)',
+                  'good(good(public_libraries))', 'good(Public_libraries)', 'good()', 'good', 'public_libraries',
+                  'good(public_libraries,)', 'good(X)'):
+            with self.subTest(formula=f):
+                self.fails(self.case_with('value', formula=f), 'case.json: R14 ', not_value.format(f))
+        self.fails(self.case_with('value', formula='good(public_parks)'), 'case.json: R14 ',
+                   "the thesis's formula names public_parks, which is not an atom of the lexicon")
+        # Written with spaces, it is the same formula.
+        self.passes(self.case_with('value', formula=' good( public_libraries ) '))
+
+    def test_kd6_declared_contraries_are_evaluative(self):
+        # reliable/unreliable declared: reliable(public_libraries) is a value thesis.
+        files = kind_discussion('value')
+        files['case.json']['contraries'] = [['reliable', 'unreliable']]
+        files['case.json']['thesis']['formula'] = 'reliable(public_libraries)'
+        thesis = record_of(files, 'lv.1')
+        thesis['instances'][0]['conclusion']['formula'] = 'reliable(public_libraries)'
+        own = thesis['instances'][1]
+        own['scheme'] = {'walton_id': 'other', 'compendium': None, 'wag_id': None, 'fit': 'reconstructed',
+                         'confidence': 0.5, 'alternatives': []}
+        own['bindings'] = {}
+        own['premises'] = own['premises'][:1]
+        own['conclusion'] = {'formula': 'reliable(public_libraries)', 'en': 'reliable(public_libraries)'}
+        record_of(files, 'lv.3')['target']['actual']['formula'] = 'reliable(public_libraries)'
+        self.passes(files)
+        # Undeclared, it is not.
+        del files['case.json']['contraries']
+        self.fails(files, 'case.json: R14 ', 'its formula reliable(public_libraries) is not an evaluative predicate')
+
+    def test_kd7_contraries_are_pairs_of_predicates(self):
+        for value in ('good,bad', None, [['good']], [['good', 'bad', 'neutral']], [['good', 'good']], [['good', 5]],
+                      [['Good', 'Bad']], [['good', 'bad'], 'reliable'], {'good': 'bad'}):
+            with self.subTest(contraries=value):
+                files = kind_discussion('value')
+                files['case.json']['contraries'] = value
+                self.fails(files, 'case.json: R14 ', 'its contraries are not a list of pairs of two different '
+                                                     'predicates, as [["good", "bad"]] (D140)')
+        files = kind_discussion('value')
+        files['case.json']['contraries'] = [['good', 'bad'], ['reliable', 'unreliable']]
+        self.passes(files)
+
+    def test_kd8_a_fact_is_a_formula_over_atoms_of_the_lexicon_not_an_evaluation(self):
+        self.fails(self.case_with('fact', formula='causes(evening_screen_use,daytime_naps)'), 'case.json: R14 ',
+                   "the thesis's formula names daytime_naps, which is not an atom of the lexicon")
+        for f, p in (('good(evening_screen_use)', 'good'), ('bad(poor_sleep)', 'bad')):
+            with self.subTest(formula=f):
+                self.fails(self.case_with('fact', formula=f), 'case.json: R14 ',
+                           f'its thesis is of fact, but its formula {f} is an evaluation ({p} is an evaluative predicate): '
+                           'a thesis of value (D140, K2)')
+        # A negated evaluation is no thesis of value; a fact may be negated, and a bare proposition.
+        for f in ('¬good(evening_screen_use)', '¬causes(evening_screen_use,poor_sleep)', 'poor_sleep'):
+            with self.subTest(formula=f):
+                code, errors, out = check_discussion(self.case_with('fact', formula=f))
+                self.assertFalse([e for e in errors if e.startswith('case.json')], out)
+                self.assertTrue(errors, out)  # the thesis's record concludes another formula (R14)
+
+    def test_kd10_a_thesis_that_is_not_an_object(self):
+        # Said, not a traceback (Go refuses it when it reads the case record).
+        for value in (['lv.1'], 'lv.1', 5):
+            with self.subTest(thesis=value):
+                files = kind_discussion('value')
+                files['case.json']['thesis'] = value
+                self.fails(files, 'case.json: R14 ', 'its thesis is not an object: its claim, its kind and its action or '
+                                                     'formula (D140)')
+
+    def test_kd11_an_action_or_claim_that_is_not_text(self):
+        # Said, not a traceback (before change 3, a list was hashed against the case's actions and claims).
+        files = made_up_discussion()
+        files['case.json']['thesis']['action'] = ['open_library_sundays']
+        self.fails(files, 'case.json: R14 ', "the thesis's action ['open_library_sundays'] is not an action of the case")
+        files = made_up_discussion()
+        files['case.json']['thesis']['claim'] = ['lx.1']
+        self.fails(files, 'case.json: R14 ', "the thesis ['lx.1'] is not a claim of the file")
+
+    def test_kd9_r14_the_thesis_concludes_the_formula_of_its_kind(self):
+        for kind, other, want in (('value', 'bad(public_libraries)', 'good(public_libraries)'),
+                                  ('fact', '¬causes(evening_screen_use,poor_sleep)', 'causes(evening_screen_use,poor_sleep)')):
+            with self.subTest(kind=kind):
+                files = kind_discussion(kind)
+                first = files['case.json']['thesis']['claim']
+                record_of(files, first)['instances'][0]['conclusion']['formula'] = other
+                code, errors, out = check_discussion(files)
+                self.assertEqual(code, 1, out)
+                self.assertIn(f"{first}: R14 the thesis concludes {other}, not {want}, the case's thesis formula (a thesis "
+                              f'of {kind})', errors)
+
+
+def against_the_thesis(kind, formula, files=None):
+    """kind_discussion(kind) (or files given) with a second argument by the discussion at its thesis (D096), coded
+    with Other: its first premise the first argument's, it concludes formula, and the con claim (lv.3, fx.3) is a
+    rebuttal of it at that conclusion, so that R20's reading of what the argument concludes is the only rule it
+    meets. The files, the thesis's claim and the argument's id."""
+    files = files or kind_discussion(kind)
+    first = files['case.json']['thesis']['claim']
+    thesis = record_of(files, first)
+    ins = {'id': first + '#3', 'primary': False, 'by': 'the discussion',
+           'scheme': {'walton_id': 'other', 'compendium': None, 'wag_id': None, 'fit': 'reconstructed', 'confidence': 0.5,
+                      'alternatives': []},
+           'bindings': {}, 'premises': [copy.deepcopy(thesis['instances'][1]['premises'][0])],
+           'conclusion': {'formula': formula, 'en': formula}}
+    thesis['instances'].append(ins)
+    con = record_of(files, first.split('.')[0] + '.3')
+    con['role'] = {'kind': 'rebuttal', 'confidence': 0.8, 'cq': None, 'polarity': 'against'}
+    con['target']['actual'] = {'claim': first, 'instance': ins['id'], 'part': 'conclusion', 'formula': formula}
+    return files, first, ins['id']
+
+
+class Contraries(unittest.TestCase):
+    """D138 and D140 (d) in change 3 (the build spec of revision 3, §1.7): where R20 accepts, as what an argument by the
+    discussion concludes, the statement of the claim it is recorded at or its negation, it accepts too the statement
+    with its predicate swapped for a contrary, when the statement is an evaluation (an evaluative predicate, not
+    negated): an argument against good(x) may conclude bad(x) or ¬good(x). good and bad are contraries whether declared
+    or not; the case may declare more. A fact is met by its negation only. Cases CN1-CN7."""
+
+    def r20(self, files):
+        code, errors, out = check_discussion(files)
+        self.assertNotIn('Traceback', out)
+        return code, [e for e in errors if ' R20 ' in e], errors, out
+
+    def test_cn1_the_contrary_of_a_value(self):
+        files, first, iid = against_the_thesis('value', 'bad(public_libraries)')
+        code, r20, errors, out = self.r20(files)
+        self.assertEqual((code, errors), (0, []), out)
+
+    def test_cn2_the_statement_and_its_negation_as_before(self):
+        for f in ('good(public_libraries)', '¬good(public_libraries)'):
+            with self.subTest(formula=f):
+                code, r20, errors, out = self.r20(against_the_thesis('value', f)[0])
+                self.assertEqual((code, errors), (0, []), out)
+
+    def test_cn3_what_is_not_against_an_evaluation(self):
+        # ¬bad(x) is not against good(x): both may hold. Nor is another thing's evaluation, or an undeclared predicate.
+        for f in ('¬bad(public_libraries)', 'bad(road_repairs_delayed)', 'harmful(public_libraries)'):
+            with self.subTest(formula=f):
+                files, first, iid = against_the_thesis('value', f)
+                code, r20, errors, out = self.r20(files)
+                self.assertEqual(code, 1, out)
+                self.assertEqual(errors, [f"{first}: R20 {iid} is by the discussion and concludes {f}, neither {first}'s "
+                                          "statement (good(public_libraries)) nor its negation nor its contrary "
+                                          "(bad(public_libraries)): record it at the claim whose statement it argues"], out)
+
+    def test_cn4_a_declared_contrary(self):
+        files, first, iid = against_the_thesis('value', 'harmful(public_libraries)')
+        files['case.json']['contraries'] = [['good', 'harmful']]
+        code, r20, errors, out = self.r20(files)
+        self.assertEqual((code, errors), (0, []), out)
+        files, first, iid = against_the_thesis('value', '¬bad(public_libraries)')
+        files['case.json']['contraries'] = [['good', 'harmful']]
+        code, r20, errors, out = self.r20(files)
+        self.assertEqual(errors, [f"{first}: R20 {iid} is by the discussion and concludes ¬bad(public_libraries), neither "
+                                  f"{first}'s statement (good(public_libraries)) nor its negation nor its contrary "
+                                  "(bad(public_libraries) or harmful(public_libraries)): record it at the claim whose "
+                                  "statement it argues"], out)
+
+    def test_cn5_a_fact_is_met_by_its_negation_only(self):
+        code, r20, errors, out = self.r20(against_the_thesis('fact', '¬causes(evening_screen_use,poor_sleep)')[0])
+        self.assertEqual((code, errors), (0, []), out)
+        for f in ('prevents(evening_screen_use,poor_sleep)', 'causes(poor_sleep,evening_screen_use)'):
+            with self.subTest(formula=f):
+                files, first, iid = against_the_thesis('fact', f)
+                code, r20, errors, out = self.r20(files)
+                self.assertEqual(errors, [f"{first}: R20 {iid} is by the discussion and concludes {f}, neither {first}'s "
+                                          "statement (causes(evening_screen_use,poor_sleep)) nor its negation: record it "
+                                          "at the claim whose statement it argues"], out)
+
+    def test_cn6_a_negated_evaluation_has_no_contrary(self):
+        # A thesis of fact may be a negated evaluation (KD8): ¬good(x) is met by good(x), its negation, not by bad(x),
+        # which both may hold with it.
+        files = kind_discussion('fact')
+        files['case.json']['thesis']['formula'] = '¬good(evening_screen_use)'
+        record_of(files, 'fx.1')['instances'][0]['conclusion']['formula'] = '¬good(evening_screen_use)'
+        for f, refused in (('good(evening_screen_use)', False), ('bad(evening_screen_use)', True)):
+            with self.subTest(formula=f):
+                g, first, iid = against_the_thesis('fact', f, copy.deepcopy(files))
+                code, r20, errors, out = self.r20(g)
+                mine = [e for e in r20 if e.startswith(f'{first}: R20 {iid} ')]
+                self.assertEqual(mine, [f"{first}: R20 {iid} is by the discussion and concludes {f}, neither {first}'s "
+                                        "statement (¬good(evening_screen_use)) nor its negation: record it at the claim "
+                                        "whose statement it argues"] if refused else [], out)
+
+    def test_cn7_gold_v1_unchanged(self):
+        # The policy gold's argument by the discussion concludes the thesis's statement, should_be_performed(tax_meat),
+        # which is no evaluation: its R20 reading is as before.
+        code, errors, out = run(copy.deepcopy(GOLD))
+        self.assertEqual((code, errors), (0, []), out)
+
+
 if __name__ == '__main__':
     unittest.main()
