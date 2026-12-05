@@ -2,7 +2,7 @@
 
     python3 -I docs/kialo-routes/test_ask_check.py
 """
-import hashlib, json, os, sys, tempfile, unittest
+import contextlib, hashlib, io, json, os, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -35,6 +35,34 @@ def path_to(K, scheme):
             else:
                 todo.append((nxt, q))
     return None
+
+
+def reference_constructed(K, G):
+    """Review B's reference-constructed replies (the reviews of revision 3: B key W1, audit/key/audit_key.py): for each
+    reference record, the key's largest family that holds its primary scheme, by the path B's walk of the key gives
+    it, and the first scheme of that family other than the reference's, where it has one. They agree by family on
+    every claim, and exactly only where the family holds the reference's scheme alone. {claim: (path, scheme)}"""
+    paths = {}
+
+    def visit(node, steps):
+        for a in ('yes', 'no'):
+            p = steps + [{'node': node, 'answer': a}]
+            nxt = K['nodes'][node]['if_' + a]
+            if isinstance(nxt, dict):
+                paths[node + '/' + a] = (p, nxt['schemes'])
+            else:
+                visit(nxt, p)
+    visit(K['start'], [])
+    ends = {}
+    for edge, (_, schemes) in paths.items():
+        for s in schemes:
+            ends.setdefault(s, []).append(edge)
+    out = {}
+    for it in G['items']:
+        s = A.primary_scheme(it)
+        path, family = paths[max(ends[s], key=lambda e: len(paths[e][1]))]
+        out[it['kialo_claim_id']] = (path, next((x for x in family if x != s), s))
+    return out
 
 
 class Key(unittest.TestCase):
@@ -112,17 +140,67 @@ class TaskAndScore(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def replies(self, answers):
-        """A replies file of the task, with a reply for each (claim, path, scheme)."""
+    def replies(self, answers, T=None):
+        """A replies file of the task (or of T), with a reply for each (claim, path, scheme)."""
+        T = T or self.T
         out = {}
         for cid, path, scheme in answers:
             text = json.dumps({'id': cid, 'path': path, 'scheme': scheme, 'why': '…'})
-            prompt = next(it['prompt'] for it in self.T['items'] if it['id'] == cid)
+            prompt = next(it['prompt'] for it in T['items'] if it['id'] == cid)
             out[cid] = {'text': text, 'sha256': sha(text), 'prompt_sha256': sha(prompt), 'origin': 'test', 'source': 'kit-file'}
-        R = {'format': 'wag-route-replies/2', 'dataset': self.T['dataset'], 'system_sha256': self.T['system_sha256'], 'replies': out}
+        R = {'format': 'wag-route-replies/2', 'dataset': T['dataset'], 'system_sha256': T['system_sha256'], 'replies': out}
         p = os.path.join(self.tmp, 'replies.json')
         A.write_json(p, R)
         return p
+
+    def score(self, task, rp, *more):
+        """ask_check.py score on the gold's records, with more arguments: its report and what it printed."""
+        out = os.path.join(self.tmp, 'report.json')
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            self.assertEqual(A.main(['score', task, rp, os.path.join(B2, 'gold.json'), *more, '--out', out]), 0)
+        return A.read_json(out), printed.getvalue()
+
+    # W8 (D148; the reviews of revision 3: A's key study, B E9, key W1; verifier V3): the scheme check is advisory. It
+    # routes nothing and sets no bound, and reports exact agreement beside family agreement, each of every claim
+    # assigned, a claim with no reply or an invalid reply included.
+    def test_w8_family_and_exact_agreement_reported_apart(self):
+        # B's fixture, every claim of the reference: it agrees by family on all 50 and exactly where the family holds
+        # the reference's scheme alone; on the key of revision 3, B found family 50 and exact 30.
+        task = os.path.join(self.tmp, 'task-all.json')
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(A.main(['task', B2, self.apf, '--out', task]), 0)
+        T = A.read_json(task)
+        G = A.read_json(os.path.join(B2, 'gold.json'))
+        made = reference_constructed(A.load_key(), G)
+        exact = sum(made[it['kialo_claim_id']][1] == A.primary_scheme(it) for it in G['items'])
+        self.assertEqual((len(made), exact), (50, 30))
+        rep, printed = self.score(task, self.replies([(c, p, s) for c, (p, s) in made.items()], T),
+                                  '--gold', os.path.join(B2, 'gold.json'))
+        want = {'assigned': 50, 'family': 50, 'exact': 30}
+        self.assertEqual(rep['agreement'], {'records': want, 'gold': want})
+        self.assertIn('with the records, of the 50 claims assigned: the family 50, the exact scheme 30', printed)
+        self.assertIn('with the gold, of the 50 claims assigned: the family 50, the exact scheme 30', printed)
+
+    def test_w8_every_claim_assigned_is_in_the_denominator(self):
+        # One reply agrees, one is invalid, one claim has no reply: 1 of 3, by family and exactly.
+        K = A.load_key()
+        G = {it['kialo_claim_id']: it for it in A.read_json(os.path.join(B2, 'gold.json'))['items']}
+        g7 = A.primary_scheme(G['13292.7'])
+        rp = self.replies([('13292.7', path_to(K, g7), g7), ('13292.3', path_to(K, 'sign')[:-1], 'sign')])
+        rep, printed = self.score(self.task, rp, '--gold', os.path.join(B2, 'gold.json'))
+        self.assertEqual(rep['counts'], {'agrees': 1, 'differs': 0, 'invalid': 1, 'no reply': 1, 'no record': 0})
+        want = {'assigned': 3, 'family': 1, 'exact': 1}
+        self.assertEqual(rep['agreement'], {'records': want, 'gold': want})
+        self.assertIn('with the records, of the 3 claims assigned: the family 1, the exact scheme 1', printed)
+
+    def test_w8_advisory_it_routes_nothing(self):
+        K = A.load_key()
+        rp = self.replies([('13292.2', path_to(K, 'expert_opinion'), 'expert_opinion')])
+        rep, printed = self.score(self.task, rp)
+        self.assertEqual(rep['advisory'], 'advisory (D148): routes nothing and sets no bound')
+        self.assertIn('advisory (D148): routes nothing and sets no bound', printed.splitlines())
+        self.assertNotIn('a claim for the reviewer', A.__doc__)
 
     def test_the_task_asks_no_annotation_and_carries_the_key(self):
         self.assertEqual({it['id'] for it in self.T['items']}, {'13292.7', '13292.2', '13292.3'})
