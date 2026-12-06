@@ -61,6 +61,12 @@ is no vote, never "adjudicated" with none, and not covered in the scoring (the r
 record without them was read as an explicit "none" and no question, and counted covered and right). The drafter's
 provider does not vote, and the sessions of one provider are one voter, joined by majority (D137).
 
+**Frozen vocabularies.** A lexicon.provenance.json beside the dataset is checked against
+the case and vocabulary bytes. Diagnostic ancestry or overlapping roles require a
+diagnostic run. Use --require-frozen-lexicon for a dataset built with lexicon.py.
+Legacy adopted datasets can run without a freezer receipt and record that limitation.
+With --review-all, the finalizer uses the alignment task's same completion check.
+
 **The posterior.** consensus.py's Bayesian Dawid-Skene combiner gives each field its posterior of being right. Its
 voters' rates and its share of right values are learnt only from the claims not disclosed: those the dataset's
 disclosed.json (wag-disclosed/1) does not list, or without one those the guidelines do not name among the run's own
@@ -175,7 +181,7 @@ ATOM = re.compile(r'[a-z][a-z0-9_]*\Z')
 FORMULA = re.compile(r'([a-z_][A-Za-z0-9_\-]*)\((.*)\)\Z', re.S)
 AGREE = ('target_formula', 'target_instance_v2', 'bindings', 'instances')   # agreement.py's fields that read atoms
 OPTIONS = ('--drafter', '--out', '--provider', '--items', '--accept', '--min-providers', '--min-train', '--align', '--gold')
-FLAGS = ('--diagnostic', '--review-all')
+FLAGS = ('--diagnostic', '--review-all', '--require-frozen-lexicon')
 # A record's free text (docs/annotation-records.md §4-§7: notes, why_not, en, label and note; a scheme's description;
 # english, a proposal's): what two passes of one coding differ in when one is the other's with its reasons reworded.
 FREE_TEXT = ('notes', 'why_not', 'en', 'label', 'note', 'english', 'description')
@@ -200,6 +206,7 @@ def load(name, path):
     return m
 
 
+lexicon_tools = load('lexicon_for_converge', os.path.join(HERE, 'lexicon.py'))
 ag = load('agreement_for_converge', os.path.join(B2, 'agreement.py'))
 cons = load('consensus_for_converge', os.path.join(B2, 'votes', 'consensus.py'))
 
@@ -1016,6 +1023,22 @@ def same_reading(R, G, r, conv):
     return same_target(R, G, r, conv) and cons.same_value('cq', ag.field_value('cq', R, G), ag.field_value('cq', r, conv))
 
 
+def joint_reference_readings(g, G):
+    """Judgeable readings for the exact-target/CQ score. A gap in the main reading can have a complete alternative."""
+    if g is None:
+        return []
+    target = g.get('target')
+    if not isinstance(target, dict):
+        return []
+    # accepted_readings projects the optional dictionary values with .get(). Preserve the distinction between
+    # an omitted CQ and a reference explicitly giving null before projecting the D115 alternatives.
+    entries = target.get('accepted')
+    alternatives = [a for a in entries if isinstance(a, dict) and 'cq' in a] if isinstance(entries, list) else []
+    views = ag.accepted_readings(dict(g, target=dict(target, accepted=alternatives)))
+    return [view for view in [g] + views if value('target', view, G) is not None
+            and value('cq', view, G) is not None and same_target(view, G, view, G)]
+
+
 def score(G, assigned, weight, status, conv, disclosed, thesis):
     """(the scoring, version 1's calibration table by field, origin and naming, that table weighted)."""
     cells, joint = {}, {}
@@ -1066,14 +1089,16 @@ def score(G, assigned, weight, status, conv, disclosed, thesis):
             k[3] += w
         if c in thesis:
             continue
+        readings = joint_reference_readings(g, G)
         for s in splits:
             j = joint.setdefault(s, {'n': 0, 'gaps': 0, 'right': 0, 'w': [0.0, 0.0]})
-            if g is None or value('target', g, G) is None:
+            if not readings:
                 j['gaps'] += 1
                 continue
             exact = ((fs.get('target') or {}).get('exact') or {}).get('origin', (fs.get('target') or {}).get('origin'))
             ok = r is not None and all((fs.get(f) or {}).get('origin') in SETTLED + (DIAGNOSTIC,) for f in ('target', 'cq')) \
-                and exact in SETTLED + (DIAGNOSTIC,) and any(same_reading(R, G, r, conv) for R in [g] + ag.accepted_readings(g))
+                and exact in SETTLED + (DIAGNOSTIC,) and value('cq', r, conv) is not None \
+                and any(same_reading(R, G, r, conv) for R in readings)
             j['n'] += 1
             j['right'] += ok
             j['w'][0] += w
@@ -1121,6 +1146,60 @@ def arguments(argv):
     if '--drafter' not in opts or '--out' not in opts:
         raise SystemExit(__doc__)
     return argv[0], opts, given, flags
+
+
+def frozen_lexicon_receipt(ds, provider, reviewer, required):
+    """Check the installed freezer receipt. An adopted legacy vocabulary may lack one."""
+    path = os.path.join(ds, 'lexicon.provenance.json')
+    if not os.path.isfile(path):
+        if required:
+            raise SystemExit('--require-frozen-lexicon requires lexicon.provenance.json in the dataset folder')
+        return {'status': 'no freezer receipt supplied'}, []
+    doc = read(path)
+    if not isinstance(doc, dict) or doc.get('format') != 'wag-lexicon-provenance/1':
+        raise SystemExit('unrecognized lexicon.provenance.json')
+    case = doc.get('case')
+    if not isinstance(case, dict) or case.get('sha256') != digest(os.path.join(ds, 'case.json')):
+        raise SystemExit('frozen case hash differs from lexicon.provenance.json')
+    if doc.get('lexicon_sha256') != digest(os.path.join(ds, 'lexicon.json')):
+        raise SystemExit('frozen vocabulary hash differs from lexicon.provenance.json')
+    task = doc.get('task')
+    bindings = task.get('inputs') if isinstance(task, dict) else None
+    if not isinstance(bindings, dict) or bindings.get('items.json') != digest(os.path.join(ds, 'items.json')):
+        raise SystemExit('frozen item collection hash differs from lexicon.provenance.json')
+    reasons = doc.get('diagnostic')
+    if not isinstance(reasons, list) or not all(isinstance(x, str) and x.strip() for x in reasons):
+        raise SystemExit('invalid diagnostic field in lexicon.provenance.json')
+    problems = ['diagnostic lexicon: ' + x for x in reasons]
+    roles = {}
+    for key, role in [('built_by', 'builder'), ('checked_by', 'checker'), ('from', 'final_author')]:
+        rec = doc.get(key)
+        if not isinstance(rec, dict):
+            raise SystemExit('missing ' + key + ' in lexicon.provenance.json')
+        roles[role] = rec.get('annotator')
+    verdict = doc['checked_by'].get('verdict')
+    task = doc['from'].get('pass')
+    if (verdict, task) not in [('accept', 'lexicon'), ('revise', 'lexicon-adjudicate')]:
+        raise SystemExit('inconsistent freezer verdict and producing pass in lexicon.provenance.json')
+    author = roles.pop('final_author')
+    if verdict == 'revise':
+        roles['adjudicator'] = author
+    elif lexicon_tools.provider_of(author) != lexicon_tools.provider_of(roles['builder']):
+        raise SystemExit('accepted lexicon has conflicting builder and final author')
+    problems.extend(lexicon_tools.provider_errors(list(roles.items())))
+    named = {role: lexicon_tools.provider_of(who) for role, who in roles.items()}
+    coders = {prov(p) for p in provider.values()}
+    for role in ('builder', 'checker'):
+        if named[role] in coders:
+            problems.append('lexicon ' + role + ' also codes this dataset (' + named[role] + ')')
+        if reviewer and named[role] == prov(reviewer):
+            problems.append('lexicon ' + role + ' is also the review provider (' + named[role] + ')')
+    if 'adjudicator' in named:
+        if named['adjudicator'] in coders:
+            problems.append('lexicon adjudicator also codes this dataset (' + named['adjudicator'] + ')')
+        if reviewer and named['adjudicator'] != prov(reviewer):
+            problems.append('lexicon adjudicator differs from the designated review provider')
+    return {'status': 'checked', 'sha256': digest(path), 'roles': named}, problems
 
 
 def main(argv):
@@ -1186,6 +1265,10 @@ def main(argv):
         if '--diagnostic' not in flags:
             raise SystemExit(why + ': refused; a --diagnostic run may, and releases nothing')
         diagnostic.append(why)
+    lexicon_receipt, lexicon_problems = frozen_lexicon_receipt(
+        ds, provider, rv_provider, '--require-frozen-lexicon' in flags)
+    for problem in lexicon_problems:
+        refused(problem)
     # Two providers' passes that are one, but for their free text (FREE_TEXT): a copy with its notes reworded is a copy
     # (the reviews of revision 3: B conv W1; verifier V1).
     identical = []
@@ -1229,6 +1312,9 @@ def main(argv):
             refused('--review-all: %d of the run\'s %d claims have no review with the reviewer\'s own reading before it (K34, '
                     'K25: wave 0 reviews every claim): %s' % (len(unreviewed), len(order), ', '.join(unreviewed[:10])
                                                               + (' and %d more' % (len(unreviewed) - 10) if len(unreviewed) > 10 else '')))
+        incomplete = lexicon_tools.tasks.incomplete(run, st, list(provider), sorted(wanted))
+        if incomplete:
+            refused('--review-all: incomplete coding passes: ' + '; '.join(incomplete))
         panel = sorted({prov(provider[n]) for n in A if prov(provider[n]) != prov(dp)})
         if len(panel) < 3:
             refused('--review-all: %d providers besides the drafter\'s annotated (%s), fewer than the three of wave 0\'s panel '
@@ -1474,7 +1560,7 @@ def main(argv):
             held[c] = ['validate.py on released.json: %s' % e for e in (rper.get(c) or rfile or ['it did not check the file'])]
     with open(os.path.join(out, 'release.json'), 'w', encoding='utf-8') as fh:
         json.dump({'format': 'wag-release/1', 'run': os.path.abspath(run), 'drafter': drafter, 'diagnostic': diagnostic,
-                   'formal_release': release_formal,
+                   'formal_release': release_formal, 'lexicon_receipt': lexicon_receipt,
                    'items': [dict(conv[c], status=status[c]) for c in released], 'held_back': held}, fh, ensure_ascii=False, indent=1)
 
     sources = reply_sources(st, set(order))
@@ -1492,7 +1578,7 @@ def main(argv):
               'review': {os.path.basename(p): sha(p) for p in (rp, op) if p and os.path.isfile(p)},
               'alignment': sha(opts.get('--align')), 'gold': sha(opts.get('--gold'))}
     meta = {'format': 'wag-converged-status/2', 'run': os.path.abspath(run), 'drafter': drafter, 'drafter_provider': dp,
-            'inputs': inputs, 'voters': sorted(votes), 'accept': accept, 'min_providers': least, 'min_train': min_train,
+            'inputs': inputs, 'lexicon_receipt': lexicon_receipt, 'voters': sorted(votes), 'accept': accept, 'min_providers': least, 'min_train': min_train,
             'training': {'units': len(train), 'units_voted_on': voted_train, 'of_units': len(units), 'enough': trained,
                          'share_right': round(rho[0] / sum(rho), 4)},
             'training_units': own_train,

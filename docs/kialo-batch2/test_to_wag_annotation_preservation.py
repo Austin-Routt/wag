@@ -110,6 +110,22 @@ class PreservationReceipt(unittest.TestCase):
         self.assertTrue(got['bindings_compared'])
         self.assertIn('P1', got['binding_changes'])
 
+    def test_summary_distinguishes_fallback_formula_changes_and_uncomparable_receipts(self):
+        rows = [
+            {'played': 'other-new', 'integration': 'coverage_gap',
+             'annotation_preservation': {'conclusion_equal': False}},
+            {'played': 'statement', 'integration': 'as_intended',
+             'annotation_preservation': {'conclusion_equal': True}},
+            {'played': 'inference', 'integration': 'as_intended',
+             'annotation_preservation': {'conclusion_equal': None}},
+            {'played': 'no: duplicate', 'integration': 'duplicate'},
+        ]
+        summary = m.summarize(rows, [], [], [], {}, '1', 'test', 'claim', 'in', '')
+        self.assertEqual(summary['integration']['conclusion_changed'], 0)
+        self.assertEqual(summary['annotation_preservation']['conclusion_formulas'],
+                         {'equal': 1, 'different': 1, 'uncomparable': 1})
+        self.assertEqual(summary['annotation_preservation']['receipts'], 3)
+
     def test_duplicate_premises_are_not_silently_discarded(self):
         self.instance['premises'].append(copy.deepcopy(self.instance['premises'][0]))
         got = self.receipt()

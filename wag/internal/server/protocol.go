@@ -25,6 +25,17 @@ import (
 // ProtocolVersion names the text protocol the prompt and the reply follow.
 const ProtocolVersion = "wag-protocol/2"
 
+// The prompt revision tracks exact wording within the same move protocol.
+// Revision 1 was written before new game requests recorded the revision.
+const (
+	OriginalPromptRevision = 1
+	currentPromptRevision  = 2
+)
+
+func (ss *Session) originalPrompt() bool {
+	return ss.Request != nil && ss.Request.PromptRevision <= OriginalPromptRevision
+}
+
 // Prompt limits: a large game (an imported Kialo discussion) is cut to the
 // arguments nearest the play. An ordinary game fits whole.
 const (
@@ -263,7 +274,11 @@ func (ss *Session) promptQuestions(w func(string, ...interface{}), st *State, sh
 			ti = append(ti, fmt.Sprintf("%s (%s)", id, sc.SemanticType))
 		}
 	}
-	w("Under each question: the statement an attack or a defence would argue for (filled in for you), and the schemes the NASCQ links to the question, with their semantic type (the kind of claim they support). Every question can also be answered with a thesis-independent scheme: %s.\n", strings.Join(ti, ", "))
+	if ss.originalPrompt() {
+		w("Under each question: the statement an attack or a defence would argue for (filled in for you), and the schemes the NASCQ links to the question, with their semantic type (the kind of claim they support). Every question can also be answered with a thesis-independent scheme: %s.\n", strings.Join(ti, ", "))
+	} else {
+		w("Under each question: the statement an attack or a defence would argue for (filled in for you), and the schemes the NASCQ links to the question, with their semantic type (the kind of claim they support). A question may also take a thesis-independent scheme: %s. Use Other only where the question permits it.\n", strings.Join(ti, ", "))
+	}
 	any := false
 	var challenges []string
 	for _, t := range promptTargetIDs(st, shown, me) {
@@ -291,6 +306,9 @@ func (ss *Session) promptQuestions(w func(string, ...interface{}), st *State, sh
 				l += "; can be asked alone"
 			} else {
 				l += "; cannot be asked alone: argue it"
+			}
+			if q.RefuseOther && !ss.originalPrompt() {
+				l += "; this question refuses Other"
 			}
 			l += fmt.Sprintf("\n    Q: %s%s\n    attack argues: %s\n    defence argues: %s", gs.QuestionAbout(o.CQ, t, o.Stmt), answerWords(q), o.AttackText, o.DefenceText)
 			if b := ss.backers(o.CQ, o.Schemes); b != "" {
@@ -384,7 +402,11 @@ func (ss *Session) promptStatements(w func(string, ...interface{}), st *State, s
 		}
 	}
 	w("\n### For or against a statement\nArgue for: {\"type\":\"support\",\"target_stmt_id\":\"s3\",\"scheme_id\":…,\"variable_bindings\":{…}}; against: the same with \"type\":\"attack\". ")
-	w("Any statement with a reference above ([s3], or [¬s3] for an opposite) can be argued for or against. %s conclude any statement: their answer part becomes the statement (or its opposite), filled in for you. The other schemes only where listed here, with the parts the statement fixes (leave those out):\n", strings.Join(any, ", "))
+	if ss.originalPrompt() {
+		w("Any statement with a reference above ([s3], or [¬s3] for an opposite) can be argued for or against. %s conclude any statement: their answer part becomes the statement (or its opposite), filled in for you. The other schemes only where listed here, with the parts the statement fixes (leave those out):\n", strings.Join(any, ", "))
+	} else {
+		w("Select a referenced statement ([s3], or [¬s3] for an opposite). These schemes have an answer part that is filled in for a legal target: %s. An argument for a restricted exception must use a scheme allowed by its question. The other schemes only where listed here, with the parts the statement fixes (leave those out):\n", strings.Join(any, ", "))
+	}
 	acts := gs.NASCQ.EnumerateStatementActions(gs.Bridge(), stmts)
 	extra := map[string][]string{}
 	for _, t := range acts {
@@ -485,7 +507,9 @@ func (ss *Session) promptSchemes(w func(string, ...interface{})) {
 		default:
 			w("\n%s — %s (%s, weight %.2f)", id, sc.Name, sc.SemanticType, sc.BaseWeight)
 		}
-		if sc.ThesisIndependent {
+		if sc.ThesisIndependent && sc.Free && !ss.originalPrompt() {
+			w(", can back an answer where the question permits Other")
+		} else if sc.ThesisIndependent {
 			w(", can back an answer to any question")
 		}
 		if sc.Comparison {

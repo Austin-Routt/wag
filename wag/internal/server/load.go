@@ -27,6 +27,8 @@ type Export struct {
 	History []game.Move     `json:"history"`
 	Import  *kialo.Report   `json:"import"`
 	Notes   []Note          `json:"notes,omitempty"`
+	// PromptRevision preserves the wording of an import without a request.
+	PromptRevision int `json:"prompt_revision,omitempty"`
 	// DataHash identifies the scheme data the game was played with (Data.Hash);
 	// "" in exports made before 2026-10-13, and in a legacy record's own.
 	DataHash string `json:"data_sha256,omitempty"`
@@ -93,7 +95,8 @@ func (e *Export) requestOf() *NewGameRequest {
 	c := e.Config
 	rounds, within, concede := c.MaxRounds, c.AnswerWithin, c.ConcedeOnPass
 	r := &NewGameRequest{Title: e.Title, Mode: c.Mode, Seats: e.Seats, Scoring: c.Scoring, MaxRounds: &rounds,
-		AnswerWithin: &within, ConcedeOnPass: &concede, Standard: c.Standard,
+		PromptRevision: e.PromptRevision,
+		AnswerWithin:   &within, ConcedeOnPass: &concede, Standard: c.Standard,
 		AllowOther: c.AllowOther, Moderated: c.Moderated, RequireEvidence: c.RequireEvidence} // AnyPremise: the default (an export without a request predates it)
 	if c.TargetScore > 0 {
 		t := c.TargetScore

@@ -673,6 +673,11 @@ func replay(ctx context.Context, args []string) error {
 		}
 	}
 	req := *start.Request
+	if req.PromptRevision == 0 {
+		// New games default to current wording. Regenerate an older trace
+		// with the exact wording in use before requests recorded a revision.
+		req.PromptRevision = server.OriginalPromptRevision
+	}
 	req.Seed = start.Seed
 	req.Seats = append([]server.Seat(nil), start.Seats...)
 	replays := map[string]*llm.Replay{}

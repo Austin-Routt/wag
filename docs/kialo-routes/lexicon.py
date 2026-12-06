@@ -367,6 +367,8 @@ def main(argv):
         raise SystemExit('the lexicon is refused: %s. The builder, the checker and the adjudicator are of distinct declared '
                          'providers (D143, K19): a check by the builder\'s own provider is not an independent check. A '
                          '--diagnostic freeze may, and its provenance says why' % '; '.join(diagnostic))
+    if '--diagnostic' in argv and not diagnostic:
+        diagnostic.append('operator selected diagnostic freeze')
     # The lexicon, and the case record that goes with it.
     if not isinstance(atoms, dict) or not atoms:
         raise SystemExit('the reply has no "atoms" map')

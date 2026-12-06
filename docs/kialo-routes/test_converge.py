@@ -954,6 +954,52 @@ class RunProfile(Case):
         self.assertEqual({c['review']['outcome'] for c in st['claims'].values()}, {'reviewed'})
         self.assertTrue(self.release['items'])
 
+    def test_completed_reviews_cannot_hide_a_missing_coding_reply(self):
+        ps = passes()
+        del ps['b2']['13292.13']
+        run = self.make(ps, reviews=self.every_claim(ps))
+        self.assertIn('incomplete coding passes', self.refused(run, '--review-all'))
+        status, _ = self.converge(run, '--review-all', '--diagnostic')
+        self.assertEqual(status['released'], 0)
+        # Answer-once runs may finish after a real response that did not yield a record.
+        config = os.path.join(run, 'run.json')
+        settings = read(config)
+        settings['settings']['answer_once'] = True
+        dump(settings, config)
+        with open(os.path.join(run, 'calls.jsonl'), 'w', encoding='utf-8') as stream:
+            stream.write(json.dumps({'role': 'annotator', 'name': 'b2', 'item': '13292.13',
+                                     'call': {'response': {'text': 'unable to code'}}}) + '\n')
+        self.assertFalse(self.converge(run, '--review-all')[0]['diagnostic'])
+
+    def test_freezer_ancestry_and_roles_are_checked_at_release(self):
+        ps = passes()
+        ds = copy_dataset(self.tmp)
+        run = self.make(ps, reviews=self.every_claim(ps), dataset_dir=ds)
+        path = os.path.join(ds, 'lexicon.provenance.json')
+        self.assertIn('requires lexicon.provenance.json', self.refused(run, '--require-frozen-lexicon'))
+        doc = {'format': 'wag-lexicon-provenance/1', 'diagnostic': [],
+               'task': {'inputs': {'items.json': sha(os.path.join(ds, 'items.json'))}},
+               'case': {'sha256': sha(os.path.join(ds, 'case.json'))},
+               'lexicon_sha256': sha(os.path.join(ds, 'lexicon.json')),
+               'from': {'pass': 'lexicon-adjudicate', 'annotator': {'provider': 'alibaba'}},
+               'built_by': {'annotator': {'provider': 'separate-builder'}},
+               'checked_by': {'verdict': 'revise', 'annotator': {'provider': 'separate-checker'}}}
+        dump(doc, path)
+        status, _ = self.converge(run, '--review-all', '--require-frozen-lexicon')
+        self.assertGreater(status['released'], 0)
+        self.assertEqual(self.release['lexicon_receipt']['sha256'], sha(path))
+        doc['diagnostic'] = ['builder was unverified']
+        dump(doc, path)
+        self.assertIn('diagnostic lexicon', self.refused(run, '--review-all'))
+        self.assertEqual(self.converge(run, '--review-all', '--diagnostic')[0]['released'], 0)
+        doc['diagnostic'] = []
+        doc['built_by']['annotator']['provider'] = 'OpenAI'
+        dump(doc, path)
+        self.assertIn('builder also codes', self.refused(run, '--review-all'))
+        doc['case']['sha256'] = '0' * 64
+        dump(doc, path)
+        self.assertIn('case hash differs', self.refused(run, '--diagnostic'))
+
     def test_a_run_with_no_reviewer(self):
         # Review A's fixture (checks.py, absent_reviewer): before, 41 released.
         run = self.make(passes(), reviewer=None)
@@ -1062,6 +1108,50 @@ class OneTargetMatcher(unittest.TestCase):
         self.assertEqual(scored(), (1, 1))
         records['13292.2']['instances'][1]['by'] = 'the discussion'
         self.assertEqual(scored(), (0, 0))
+
+
+class JointReferenceCoverage(unittest.TestCase):
+    def setUp(self):
+        self.cid = '13292.141'   # carries an admitted D115 alternative
+        self.gold = copy.deepcopy(GOLDS)
+        self.records = copy.deepcopy(BASE)
+        self.gold_row = self.gold[self.cid]
+        self.prediction = self.records[self.cid]
+        self.status = {self.cid: {'fields': {f: {'origin': 'adjudicated'} for f in ('target', 'cq')}}}
+
+    def counts(self):
+        scores = converge.score(self.gold, [self.cid], {self.cid: 2}, self.status, self.records, set(), set())[0]
+        cell = scores['joint']['all']
+        self.assertEqual(cell['weighted']['n'], 2 * cell['n'])
+        return cell['n'], cell['gaps'], cell['right']
+
+    def test_unjudgeable_reference_instance_is_a_gap(self):
+        self.gold_row['target'].pop('accepted')
+        self.gold_row['target']['actual']['instance'] = {'unresolved': 'secondary identity unknown'}
+        self.assertEqual(self.counts(), (0, 1, 0))
+
+    def test_a_complete_alternative_can_be_the_only_judgeable_reading(self):
+        alt = self.gold_row['target']['accepted'][0]
+        self.gold_row['target']['actual']['formula'] = {'unresolved': 'unknown'}
+        self.prediction['target']['actual'] = {k: alt[k] for k in ('claim', 'instance', 'formula', 'part')}
+        self.prediction['role']['cq'] = alt['cq']
+        self.assertEqual(self.counts(), (1, 0, 1))
+        del alt['cq']
+        self.assertEqual(self.counts(), (0, 1, 0))
+
+    def test_absent_cq_and_explicit_null_have_distinct_coverage(self):
+        self.gold_row['target'].pop('accepted')
+        self.gold_row['role']['cq'] = None
+        self.prediction['role']['cq'] = None
+        self.assertEqual(self.counts(), (1, 0, 1))
+        del self.prediction['role']['cq']
+        self.assertEqual(self.counts(), (1, 0, 0))
+        del self.gold_row['role']['cq']
+        self.assertEqual(self.counts(), (0, 1, 0))
+
+    def test_unknown_prediction_does_not_remove_a_judgeable_reference(self):
+        self.prediction['target']['actual']['instance'] = {'unresolved': 'unknown'}
+        self.assertEqual(self.counts(), (1, 0, 0))
 
 
 class SampleScoring(Case):

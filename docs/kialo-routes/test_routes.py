@@ -1237,6 +1237,18 @@ class LexiconChainR31(unittest.TestCase):
         prov = read_json(os.path.join(tmp, 'adjudicated.provenance.json'))
         self.assertEqual((prov['diagnostic'], prov['built_by']['annotator']['provider']), ([], 'anthropic'))
 
+    def test_explicit_diagnostic_is_preserved_for_a_qualifying_freeze(self):
+        tmp = scratch(self)
+        d, ap = discussion(tmp, 9)
+        lt = make_task(tmp, 'lexicon', d, ap)
+        lr = answer(tmp, lt, {'id': 'ds-9', 'atoms': ATOMS, 'notes': ''}, provider='anthropic')
+        ct = make_task(tmp, 'lexicon-check', d, ap, '--lexicon', lr)
+        cr = answer(tmp, ct, {'id': 'ds-9', 'verdict': 'accept', 'issues': []}, provider='openai')
+        out = os.path.join(tmp, 'lexicon.json')
+        quiet(lexicon.main, [lr, d, '--task', lt, '--checked-by', cr, '--out', out, '--diagnostic'])
+        receipt = read_json(os.path.join(tmp, 'lexicon.provenance.json'))
+        self.assertIn('operator selected diagnostic freeze', receipt['diagnostic'])
+
     def test_an_adjudication_decides_every_issue_the_check_listed(self):
         # V2's case d ("d_revise_no_decisions"), A E5 and B routes E2: an adjudication that decided none of the check's two
         # issues was frozen. K12 (kialo-protocol.md): the adjudication decides each of the check's points, "take" or "keep".

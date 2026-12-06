@@ -467,6 +467,10 @@ def summarize(report, discussion, missing, not_in_items, pins, game, title, clai
     """The report's summary, the rows (`moves`) last: what was played, counted by how, and what was not. The rows of a
     discussion with no profile (D140 (d), D087) are counted apart (`no_profile`), as unresolved relations are marked
     apart (D102)."""
+    # A coverage-gap or fallback argument can change its conclusion without
+    # receiving the narrower conclusion_changed integration classification.
+    receipts = [row["annotation_preservation"] for row in report if "annotation_preservation" in row]
+    conclusion_counts = Counter(receipt.get("conclusion_equal") for receipt in receipts)
     return {"game": game, "title": title, "claim": claim, "claim_label": claim_label,
             "played": sum(1 for e in report if not str(e.get("played", "")).startswith("no")),
             "with_their_scheme": sum(1 for e in report if e.get("played") in ("cq", "statement", "new", "inference")),
@@ -487,7 +491,9 @@ def summarize(report, discussion, missing, not_in_items, pins, game, title, clai
             **pins,
             "annotation_preservation": {
                 "scope": "primary played arguments only; identity is not source truth",
-                "receipts": sum("annotation_preservation" in e for e in report),
+                "receipts": len(receipts),
+                "conclusion_formulas": {"equal": conclusion_counts[True], "different": conclusion_counts[False],
+                                        "uncomparable": conclusion_counts[None]},
                 "all_recorded_formulas_equal": sum(e.get("annotation_preservation", {}).get("all_recorded_formulas_equal") is True for e in report),
                 "changed_bindings": sum(bool(e.get("annotation_preservation", {}).get("binding_changes")) for e in report),
                 "bindings_not_compared": sum(e.get("annotation_preservation", {}).get("bindings_compared") is False

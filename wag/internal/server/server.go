@@ -466,6 +466,9 @@ type NewGameRequest struct {
 	// Evidence names the game's record set in the server's evidence folder
 	// (docs/e1-evidence.md): an inquiry of two people or models only.
 	Evidence string `json:"evidence,omitempty"`
+	// PromptRevision pins the exact prompt wording in traces and exports. An
+	// absent revision in a saved request predates the revised CQ guidance.
+	PromptRevision int `json:"prompt_revision,omitempty"`
 }
 
 // withProfile is the request of a new game with its profile: the case
@@ -495,6 +498,9 @@ func (req NewGameRequest) withProfile() (NewGameRequest, error) {
 }
 
 func (req *NewGameRequest) config(contexts []game.Context) (game.GameConfig, error) {
+	if req.PromptRevision < 0 || req.PromptRevision > currentPromptRevision {
+		return game.GameConfig{}, fmt.Errorf("unsupported prompt revision %d", req.PromptRevision)
+	}
 	cfg, err := game.ModeConfig(req.Mode)
 	if err != nil {
 		return cfg, err
@@ -612,6 +618,9 @@ func (s *Server) handleGames(w http.ResponseWriter, r *http.Request) {
 		var req NewGameRequest
 		if !readJSON(w, r, &req) {
 			return
+		}
+		if req.PromptRevision == 0 {
+			req.PromptRevision = currentPromptRevision
 		}
 		req, err := req.withProfile()
 		if err != nil {
@@ -1196,6 +1205,10 @@ func (ss *Session) export(contexts []game.Context) map[string]interface{} {
 		// The time played so far, which the game clock counts: a resume
 		// counts this, not the time since the game was created.
 		"played_ns": now.Sub(ss.GS.StartedAt).Nanoseconds(),
+	}
+	if req == nil {
+		// A Kialo import starts without a NewGameRequest to pin its wording.
+		out["prompt_revision"] = currentPromptRevision
 	}
 	if ev := ss.GS.Evidence; ev != nil {
 		// The record set by name and hash, and the game's bundle: the record

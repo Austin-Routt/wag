@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -264,5 +265,58 @@ func TestReplyEnvelopeAndTraces(t *testing.T) {
 	}
 	if len(tr.AlternativeOutcomes) != 1 || !tr.AlternativeOutcomes[0].Legal || tr.ClaimBefore != "in" || tr.ClaimAfter != "out" {
 		t.Fatalf("alternatives %+v, claim %s → %s", tr.AlternativeOutcomes, tr.ClaimBefore, tr.ClaimAfter)
+	}
+}
+
+// The text protocol uses the same per-question restriction as the legal move list and S5.
+func TestPromptDescribesRestrictedOtherAnswer(t *testing.T) {
+	ts := newTestServer(t)
+	var st State
+	call(t, ts, "POST", "/api/games", NewGameRequest{Mode: "debate", AllowOther: true,
+		Seats: []Seat{{Name: "Pro", Kind: "llm"}, {Name: "Con", Kind: "llm"}}}, &st)
+	path := "/api/games/" + st.ID
+	bridge := nascq.ProposedAction{Type: "support", SchemeID: "AS:bridge_possible_good",
+		VariableBindings: map[string]string{"A": "review_labels", "G": "credible_labels"},
+		Declare:          []nascq.ActionDecl{{ID: "review_labels", Actor: "decider"}}}
+	mr := post(t, ts, path+"/move", map[string]interface{}{"action": bridge})
+	if mr.Result["accepted"] != true {
+		t.Fatalf("bridge: %v", mr.Result)
+	}
+	resp, err := direct.Get(ts.URL + path + "/prompt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prompt := string(body)
+	var opts []MoveOption
+	call(t, ts, "GET", path+"/moves?target=a1", nil, &opts)
+	seen := false
+	for _, opt := range opts {
+		if opt.CQ != "CQ:worth_finding_out_first" {
+			continue
+		}
+		seen = true
+		if strings.Contains(" "+strings.Join(opt.Schemes, " ")+" ", " AS:other ") {
+			t.Fatal("move list offers Other at the restricted CQ")
+		}
+	}
+	if !seen {
+		t.Fatal("no restricted CQ in move list")
+	}
+	if !strings.Contains(prompt, "CQ:worth_finding_out_first") || !strings.Contains(prompt, "this question refuses Other") || strings.Contains(prompt, "Every question can also be answered with a thesis-independent scheme:") {
+		t.Error("the prompt must qualify Other at the restricted question")
+	}
+	for _, line := range strings.Split(prompt, "\n") {
+		if strings.HasPrefix(line, "AS:other —") && strings.Contains(line, "any question") {
+			t.Error("scheme catalogue promises universal eligibility for Other")
+		}
+	}
+	denied := post(t, ts, path+"/move", map[string]interface{}{"action": nascq.ProposedAction{Type: "attack", TargetArgID: "a1", AnswersCQID: "CQ:worth_finding_out_first", SchemeID: "AS:other", VariableBindings: map[string]string{"P1": "check now", "C": "worth_finding_out_first(review_labels,credible_labels)"}}})
+	if denied.Result["accepted"] == true || !strings.Contains(fmt.Sprint(denied.Result["error"]), "refuses Other") {
+		t.Fatalf("expected S5 refusal: %v", denied.Result)
 	}
 }

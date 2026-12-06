@@ -14,6 +14,8 @@ Nothing else is needed: no tools, no function calling, no particular model. The 
 
 ## The prompt
 
+New game requests record `prompt_revision` in the trace and export. Revision 2 clarifies which questions allow `AS:other`. Revision 1 reproduces the original wording. When replaying a historical request without a revision, `wag-llm replay` selects revision 1. To recreate such a game by posting its saved moves, include `"prompt_revision": 1` in the new game request.
+
 The prompt is self-contained. In order, it gives:
 
 1. **Who you are.** Your side, the mode, the round, the scores.
