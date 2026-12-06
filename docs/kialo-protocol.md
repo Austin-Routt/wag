@@ -1,6 +1,7 @@
 # The Kialo protocol: taking in, sampling, annotating and converging many discussions
 
-**Status.** Version 3.1, 5 December 2026: a draft for the external reviewers, to iterate until the reviews converge
+**Status.** Version 3.1.2, 6 December 2026 (version 3.1 of 5 December, with D150 to D154 after wave 0's calibration
+and the independent review of 6 December): a draft for the external reviewers, to iterate until the reviews converge
 (the owner, 5 December: "we will iterate until converged"; "Go ahead and build revision 3."; "Based on your analysis,
 please close all remaining gaps."). From version 3.1 a round ends as D149 says. It is registered
 (process.md §5) before wave 1.
@@ -363,6 +364,11 @@ A model does not vote on what it drafted, and sessions of one provider are one v
 - Four code the claims: the drafter and three others.
 - The reviewer annotates nothing. It adjudicates the lexicon (K12) and the passes (K25).
 - Two more build and check the lexicon, and code nothing. These can be chat services, by the Markdown route.
+  - **A declared deviation (D150).** `converge.py` checks the lexicon's receipt against the run: a builder or checker
+    that also codes or reviews the run is refused. A run whose owner declared such an overlap before it (wave 0's
+    five providers) gives the declaration (`--deviations`); its release is then marked "declared deviation", with
+    the declaration's sha256 and each overlap it allowed, in `release.json` and `status.json`. Nothing else can be
+    declared away.
   `lexicon.py` refuses a lexicon whose builder, checker or adjudicator has no declared provider, or shares one with
   another of them (K12).
 
@@ -449,6 +455,10 @@ passes:
     (the review of revision 2: B E7, C E7, D E2). `converge.py --review-all` then refuses, outside `--diagnostic`, a
     run in which a claim has no review with the reviewer's own reading before it, or in which fewer than three
     providers besides the drafter's annotated (K19, K34; the reviews of revision 3: A E2, B W1).
+  - **In wave 1 too** (D152): the reviewer runs by the API at no cost in the owner's time, and wave 1 measures
+    what review adds on discussions the instrument was not built on. **From wave 2,** the claims routed to review
+    and a random share of the agreed claims, drawn by a registered seed; the share is set from wave 1's measure and
+    registered before wave 2.
   - **It reads first, then compares** (change 3). The reviewer writes its own reading of the claim, with the
     annotators' instrument, before it sees the passes, and its review shows it that reading beside theirs. Its own
     reading never votes. A run whose reviewer did not read first (`wag-llm annotate --no-own`, or a run made before
@@ -526,6 +536,12 @@ passes:
 - **Bounds and the stop rule** (version 1's review, E3).
   - **The bound.** Each field's bound is registered before wave 1, from the calibration kit's run through the whole
     loop (K34, wave 0).
+  - **The bounds as registered** (6 December 2026, from 13292's run through the whole loop; the workspace's
+    `kialo/wave0-run/BOUNDS-K26.md`). The consensus error on the 28 claims the guidelines do not name, and its
+    exact one-sided 95% upper bound, from one discussion: scheme 1 of 19 (bound 0.226), fit 0 of 19 (0.146), role
+    2 of 18 (0.310), polarity 0 of 26 (0.109), question 0 of 18 (0.153), target 1 of 15 (0.279).
+  - **Wave 1 does not rerun the calibration kit** (D152): every field of wave 1 goes to the reviewer, the rerun's
+    only consequence, and wave 1 runs the instrument and providers wave 0 calibrated. Wave 2 reruns it.
   - **Every wave reruns the calibration kit** with its own instrument and providers. A field whose consensus
     error there exceeds its registered bound goes to the reviewer wholesale, in that wave and the next (the review
     of revision 2, B E11: "passes its bound" read both ways).
@@ -699,6 +715,10 @@ revision of the annotation package"; the workspace's `verify/owner-2026-12-05/OW
   5. **Each field's bound registered** (K26), with its size.
   6. **For wave 1's samples** (31115, 14258): each case record checked by a model (K11), each lexicon built,
      checked, adjudicated and frozen (K12).
+- **Since 6 December** (D153, D154): wave 1 starts while 67251's loop and the seed folder's passes finish, by the
+  Markdown route for the four coders and the API for the reviewer; a fault they find is fixed before wave 1
+  converges. The catalogue's two defects (`division_generic`'s template; two templates with a space before their
+  bracket) are corrected by one change, through the gate, between wave 1 and wave 2.
 - **Wave 1:** the target-complete samples of 31115 and 14258 (K14), seed 20261205, every stratum with a slot:
   - 31115: 40 scored claims and 18 context items, with the thesis (59 items);
   - 14258: 40 scored claims and 36 context items, with the thesis (77 items).

@@ -1000,6 +1000,89 @@ class RunProfile(Case):
         dump(doc, path)
         self.assertIn('case hash differs', self.refused(run, '--diagnostic'))
 
+    def receipt(self, ds, builder='separate-builder', checker='separate-checker', diagnostic=()):
+        """A freezer receipt beside the dataset ds, its builder and checker of the providers given."""
+        doc = {'format': 'wag-lexicon-provenance/1', 'diagnostic': list(diagnostic),
+               'task': {'inputs': {'items.json': sha(os.path.join(ds, 'items.json'))}},
+               'case': {'sha256': sha(os.path.join(ds, 'case.json'))},
+               'lexicon_sha256': sha(os.path.join(ds, 'lexicon.json')),
+               'from': {'pass': 'lexicon-adjudicate', 'annotator': {'provider': 'alibaba'}},
+               'built_by': {'annotator': {'provider': builder}},
+               'checked_by': {'verdict': 'revise', 'annotator': {'provider': checker}}}
+        dump(doc, os.path.join(ds, 'lexicon.provenance.json'))
+        return doc
+
+    def deviations(self, *allows, **extra):
+        """A wag-declared-deviations/1 file allowing the overlaps given as (role, provider, overlap)."""
+        path = os.path.join(self.tmp, 'deviations%d.json' % len(os.listdir(self.tmp)))
+        dev = dict({'id': 'deviation 1', 'rule': 'K12', 'text': 'Five providers, not seven.', 'declared': '2026-12-05',
+                    'by': 'owner', 'allows': [{'role': r, 'provider': p, 'overlap': o} for r, p, o in allows]}, **extra)
+        dump({'format': 'wag-declared-deviations/1', 'deviations': [dev]}, path)
+        return path
+
+    def test_a_declared_deviation_releases_with_its_tier(self):
+        # D150: wave 0's deviation 1 has the lexicon's builder and checker code claims too. The receipt check refuses
+        # that (K12); the owner's declaration, given with --deviations, lets the release go ahead and says so.
+        ps = passes()
+        ds = copy_dataset(self.tmp)
+        run = self.make(ps, reviews=self.every_claim(ps), dataset_dir=ds)
+        self.receipt(ds, builder='OpenAI')
+        self.assertIn('builder also codes', self.refused(run, '--review-all'))
+        dev = self.deviations(('builder', 'openai', 'codes'))
+        status, _ = self.converge(run, '--review-all', '--deviations', dev)
+        self.assertGreater(status['released'], 0)
+        self.assertEqual((self.release['tier'], status['tier']), ('declared deviation', 'declared deviation'))
+        applied = self.release['deviations']['applied']
+        self.assertEqual([(a['role'], a['provider'], a['overlap'], a['deviation']) for a in applied],
+                         [('builder', 'openai', 'codes', 'deviation 1')])
+        self.assertEqual(self.release['deviations']['sha256'], sha(dev))
+        self.assertIn('DECLARED DEVIATION deviation 1', self.report)
+        # With no overlap, the same declaration applies nothing and the release is formal.
+        self.receipt(ds)
+        status, _ = self.converge(run, '--review-all', '--deviations', dev)
+        self.assertEqual((self.release['tier'], self.release['deviations']['applied']), ('formal', []))
+        status, _ = self.converge(run, '--review-all')
+        self.assertEqual((self.release['tier'], self.release['deviations']), ('formal', None))
+
+    def test_a_declaration_allows_only_the_overlaps_it_names(self):
+        ps = passes()
+        ds = copy_dataset(self.tmp)
+        run = self.make(ps, reviews=self.every_claim(ps), dataset_dir=ds)
+        self.receipt(ds, builder='OpenAI', checker='Mistral')
+        both = self.refused(run, '--review-all', '--deviations', self.deviations(('checker', 'openai', 'codes')))
+        self.assertIn('builder also codes', both)
+        self.assertIn('builder also codes', self.refused(run, '--review-all', '--deviations',
+                                                         self.deviations(('builder', 'openai', 'reviews'))))
+        status, _ = self.converge(run, '--review-all', '--deviations', self.deviations(('builder', 'openai', 'codes')))
+        self.assertEqual(self.release['tier'], 'declared deviation')
+
+    def test_a_declaration_cannot_excuse_what_is_not_a_role_overlap(self):
+        ps = passes()
+        ds = copy_dataset(self.tmp)
+        run = self.make(ps, reviews=self.every_claim(ps), dataset_dir=ds)
+        dev = self.deviations(('builder', 'openai', 'codes'))
+        doc = self.receipt(ds, builder='OpenAI', diagnostic=['builder was unverified'])
+        self.assertIn('diagnostic lexicon', self.refused(run, '--review-all', '--deviations', dev))
+        doc['diagnostic'] = []
+        doc['from']['annotator']['provider'] = 'Mistral'          # an adjudicator other than the reviewer
+        dump(doc, os.path.join(ds, 'lexicon.provenance.json'))
+        self.assertIn('differs from the designated review provider', self.refused(run, '--review-all', '--deviations', dev))
+        doc['from']['annotator']['provider'] = 'alibaba'
+        doc['case']['sha256'] = '0' * 64
+        dump(doc, os.path.join(ds, 'lexicon.provenance.json'))
+        self.assertIn('case hash differs', self.refused(run, '--review-all', '--deviations', dev))
+
+    def test_a_malformed_declaration_is_refused(self):
+        ps = passes()
+        run = self.make(ps, reviews=self.every_claim(ps))
+        bad = os.path.join(self.tmp, 'bad.json')
+        dump({'format': 'wag-declared-deviations/1', 'deviations': []}, bad)
+        self.assertIn('not a list of declared deviations', self.refused(run, '--review-all', '--deviations', bad))
+        self.assertIn('lacks one of', self.refused(run, '--review-all', '--deviations',
+                                                   self.deviations(('builder', 'openai', 'codes'), text=' ')))
+        self.assertIn('must list the overlaps', self.refused(run, '--review-all', '--deviations',
+                                                             self.deviations(('builder', 'openai', 'copies'))))
+
     def test_a_run_with_no_reviewer(self):
         # Review A's fixture (checks.py, absent_reviewer): before, 41 released.
         run = self.make(passes(), reviewer=None)

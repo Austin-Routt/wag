@@ -3,7 +3,8 @@ D144, D145).
 
     python3 -I converge.py RUN_DIR --drafter NAME --out OUT_DIR [--provider NAME=PROVIDER ...] [--items ITEMS_JSON]
                            [--accept 0.99] [--min-providers 3] [--min-train 50] [--align ALIGN_JSON]
-                           [--gold GOLD_JSON] [--review-all] [--diagnostic]
+                           [--gold GOLD_JSON] [--review-all] [--diagnostic] [--require-frozen-lexicon]
+                           [--deviations DEVIATIONS_JSON]
 
 RUN_DIR is a `wag-llm annotate` run with the drafter's and the other providers' passes in annotations/, made by any
 route (the API, or the package and Markdown routes through relay.py), and the reviewer's own readings and decisions in
@@ -66,6 +67,16 @@ the case and vocabulary bytes. Diagnostic ancestry or overlapping roles require 
 diagnostic run. Use --require-frozen-lexicon for a dataset built with lexicon.py.
 Legacy adopted datasets can run without a freezer receipt and record that limitation.
 With --review-all, the finalizer uses the alignment task's same completion check.
+
+**A declared deviation (D150).** K12 has the lexicon built and checked by providers that code nothing. A run whose
+owner declared, before it, a lexicon role that also codes or reviews (wave 0's deviation 1: five providers, not
+seven) gives the declaration with --deviations FILE (wag-declared-deviations/1): each deviation names its rule, its
+text, when and by whom it was declared, and the exact overlaps it allows, each a lexicon role (builder, checker or
+adjudicator), its provider and the overlap (codes or reviews). An overlap the receipt finds and a declaration allows
+is then not refused: the release says so (`tier`: "declared deviation", `deviations` with the file's sha256 and the
+overlaps applied), and status.json and the report say it too. Nothing else can be declared away: a diagnostic lexicon,
+a changed hash, an adjudicator other than the reviewer and roles the freezer itself refuses stay refused. A release
+with no deviation applied is `tier` "formal"; a --diagnostic run's is "diagnostic", and it releases nothing.
 
 **The posterior.** consensus.py's Bayesian Dawid-Skene combiner gives each field its posterior of being right. Its
 voters' rates and its share of right values are learnt only from the claims not disclosed: those the dataset's
@@ -180,7 +191,8 @@ DIAGNOSTIC = "adjudicated (diagnostic: the reviewer's provider annotated)"
 ATOM = re.compile(r'[a-z][a-z0-9_]*\Z')
 FORMULA = re.compile(r'([a-z_][A-Za-z0-9_\-]*)\((.*)\)\Z', re.S)
 AGREE = ('target_formula', 'target_instance_v2', 'bindings', 'instances')   # agreement.py's fields that read atoms
-OPTIONS = ('--drafter', '--out', '--provider', '--items', '--accept', '--min-providers', '--min-train', '--align', '--gold')
+OPTIONS = ('--drafter', '--out', '--provider', '--items', '--accept', '--min-providers', '--min-train', '--align', '--gold',
+           '--deviations')
 FLAGS = ('--diagnostic', '--review-all', '--require-frozen-lexicon')
 # A record's free text (docs/annotation-records.md §4-§7: notes, why_not, en, label and note; a scheme's description;
 # english, a proposal's): what two passes of one coding differ in when one is the other's with its reasons reworded.
@@ -1154,7 +1166,7 @@ def frozen_lexicon_receipt(ds, provider, reviewer, required):
     if not os.path.isfile(path):
         if required:
             raise SystemExit('--require-frozen-lexicon requires lexicon.provenance.json in the dataset folder')
-        return {'status': 'no freezer receipt supplied'}, []
+        return {'status': 'no freezer receipt supplied'}, [], []
     doc = read(path)
     if not isinstance(doc, dict) or doc.get('format') != 'wag-lexicon-provenance/1':
         raise SystemExit('unrecognized lexicon.provenance.json')
@@ -1189,17 +1201,59 @@ def frozen_lexicon_receipt(ds, provider, reviewer, required):
     problems.extend(lexicon_tools.provider_errors(list(roles.items())))
     named = {role: lexicon_tools.provider_of(who) for role, who in roles.items()}
     coders = {prov(p) for p in provider.values()}
+    overlaps = []      # the lexicon roles that also code or review this run: the only problems a declaration can allow
+
+    def overlap(role, kind, message):
+        problems.append(message)
+        overlaps.append({'role': role, 'provider': named[role], 'overlap': kind, 'problem': message})
     for role in ('builder', 'checker'):
         if named[role] in coders:
-            problems.append('lexicon ' + role + ' also codes this dataset (' + named[role] + ')')
+            overlap(role, 'codes', 'lexicon ' + role + ' also codes this dataset (' + named[role] + ')')
         if reviewer and named[role] == prov(reviewer):
-            problems.append('lexicon ' + role + ' is also the review provider (' + named[role] + ')')
+            overlap(role, 'reviews', 'lexicon ' + role + ' is also the review provider (' + named[role] + ')')
     if 'adjudicator' in named:
         if named['adjudicator'] in coders:
-            problems.append('lexicon adjudicator also codes this dataset (' + named['adjudicator'] + ')')
+            overlap('adjudicator', 'codes', 'lexicon adjudicator also codes this dataset (' + named['adjudicator'] + ')')
         if reviewer and named['adjudicator'] != prov(reviewer):
             problems.append('lexicon adjudicator differs from the designated review provider')
-    return {'status': 'checked', 'sha256': digest(path), 'roles': named}, problems
+    return {'status': 'checked', 'sha256': digest(path), 'roles': named}, problems, overlaps
+
+
+DEVIATION_KEYS = ('id', 'rule', 'text', 'declared', 'by')
+OVERLAP_ROLES, OVERLAP_KINDS = ('builder', 'checker', 'adjudicator'), ('codes', 'reviews')
+
+
+def read_deviations(path):
+    """A wag-declared-deviations/1 file (D150): {"format", "deviations": [{"id", "rule", "text", "declared", "by",
+    "allows": [{"role", "provider", "overlap"}]}]}, refused unless every member is given. None without --deviations."""
+    if path is None:
+        return None
+    try:
+        doc = read(path)
+    except (OSError, ValueError) as e:
+        raise SystemExit('--deviations %s: %s' % (path, getattr(e, 'strerror', None) or e))
+    devs = doc.get('deviations') if isinstance(doc, dict) else None
+    if not isinstance(doc, dict) or doc.get('format') != 'wag-declared-deviations/1' or not isinstance(devs, list) or not devs:
+        raise SystemExit('--deviations %s is not a list of declared deviations (wag-declared-deviations/1)' % path)
+    for i, d in enumerate(devs, 1):
+        if not isinstance(d, dict) or any(not isinstance(d.get(k), str) or not d[k].strip() for k in DEVIATION_KEYS):
+            raise SystemExit('--deviations %s: deviation %d lacks one of %s' % (path, i, ', '.join(DEVIATION_KEYS)))
+        allows = d.get('allows')
+        if not isinstance(allows, list) or not allows or any(
+                not isinstance(a, dict) or a.get('role') not in OVERLAP_ROLES or a.get('overlap') not in OVERLAP_KINDS
+                or not isinstance(a.get('provider'), str) or not a['provider'].strip() for a in allows):
+            raise SystemExit('--deviations %s: deviation %s must list the overlaps it allows, each a role (%s), its '
+                             'provider and the overlap (%s)' % (path, d['id'], ', '.join(OVERLAP_ROLES), ', '.join(OVERLAP_KINDS)))
+    return {'file': os.path.abspath(path), 'sha256': digest(path), 'deviations': devs}
+
+
+def allowed_by(declared, o):
+    """The id of the declared deviation that allows the overlap o, or None."""
+    for d in (declared or {}).get('deviations') or []:
+        for a in d['allows']:
+            if (a['role'], prov(a['provider']), a['overlap']) == (o['role'], o['provider'], o['overlap']):
+                return d['id']
+    return None
 
 
 def main(argv):
@@ -1265,10 +1319,14 @@ def main(argv):
         if '--diagnostic' not in flags:
             raise SystemExit(why + ': refused; a --diagnostic run may, and releases nothing')
         diagnostic.append(why)
-    lexicon_receipt, lexicon_problems = frozen_lexicon_receipt(
+    lexicon_receipt, lexicon_problems, overlaps = frozen_lexicon_receipt(
         ds, provider, rv_provider, '--require-frozen-lexicon' in flags)
+    declared = read_deviations(opts.get('--deviations'))
+    applied = [dict(o, deviation=allowed_by(declared, o)) for o in overlaps if allowed_by(declared, o)]
     for problem in lexicon_problems:
-        refused(problem)
+        if problem not in {o['problem'] for o in applied}:
+            refused(problem)
+    deviations = dict(declared, applied=applied) if declared else None
     # Two providers' passes that are one, but for their free text (FREE_TEXT): a copy with its notes reworded is a copy
     # (the reviews of revision 3: B conv W1; verifier V1).
     identical = []
@@ -1533,6 +1591,8 @@ def main(argv):
         out_ += [('a challenge\'s instance', claim_of(x.get('instance'))) for x in conv[c].get('challenges') or [] if isinstance(x, dict)]
         return [(w, n) for w, n in out_ if n in conv and n != c]
     release_formal = None
+    # The release's tier (D150): diagnostic, released under a declared deviation, or formal.
+    tier = 'diagnostic' if '--diagnostic' in flags else 'declared deviation' if applied else 'formal'
     while True:
         changed = True
         while changed:
@@ -1560,6 +1620,7 @@ def main(argv):
             held[c] = ['validate.py on released.json: %s' % e for e in (rper.get(c) or rfile or ['it did not check the file'])]
     with open(os.path.join(out, 'release.json'), 'w', encoding='utf-8') as fh:
         json.dump({'format': 'wag-release/1', 'run': os.path.abspath(run), 'drafter': drafter, 'diagnostic': diagnostic,
+                   'tier': tier, 'deviations': deviations,
                    'formal_release': release_formal, 'lexicon_receipt': lexicon_receipt,
                    'items': [dict(conv[c], status=status[c]) for c in released], 'held_back': held}, fh, ensure_ascii=False, indent=1)
 
@@ -1578,7 +1639,7 @@ def main(argv):
               'review': {os.path.basename(p): sha(p) for p in (rp, op) if p and os.path.isfile(p)},
               'alignment': sha(opts.get('--align')), 'gold': sha(opts.get('--gold'))}
     meta = {'format': 'wag-converged-status/2', 'run': os.path.abspath(run), 'drafter': drafter, 'drafter_provider': dp,
-            'inputs': inputs, 'lexicon_receipt': lexicon_receipt, 'voters': sorted(votes), 'accept': accept, 'min_providers': least, 'min_train': min_train,
+            'inputs': inputs, 'lexicon_receipt': lexicon_receipt, 'tier': tier, 'deviations': deviations, 'voters': sorted(votes), 'accept': accept, 'min_providers': least, 'min_train': min_train,
             'training': {'units': len(train), 'units_voted_on': voted_train, 'of_units': len(units), 'enough': trained,
                          'share_right': round(rho[0] / sum(rho), 4)},
             'training_units': own_train,
@@ -1593,6 +1654,8 @@ def main(argv):
     counts = collections.Counter((f, x['origin']) for s in status.values() for f, x in s['fields'].items())
     lines = ['converged %d claims of %d; drafter %s (%s); voting providers: %s' % (len(conv), len(order), drafter, dp, ', '.join(sorted(votes)) or 'none')]
     lines += ['DIAGNOSTIC: %s; nothing is released' % w for w in diagnostic]
+    lines += ['DECLARED DEVIATION %s: %s; released under it (tier "declared deviation", --deviations sha256 %s)'
+              % (o['deviation'], o['problem'], deviations['sha256'][:12]) for o in applied]
     lines.append('the fit learns from %d of %d units, those of the claims not disclosed (%d disclosed, from %s); %d of them have a vote'
                  % (len(train), len(units), len(disclosed), dfrom, voted_train))
     if not trained:
