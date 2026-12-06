@@ -336,6 +336,78 @@ class EditChain(unittest.TestCase):
         self.assertEqual(t['sufficient_correlation'], {('comp', '32.2 CQ3', 'assumption')})
 
 
+class CatalogueErrata(unittest.TestCase):
+    """The catalogue's two defects (D154, with D042), read as validate.py reads walton.yml. division_generic had
+    composition_generic's formulas, from the parts to the whole, where division runs from the whole to its parts
+    (Woods and Walton 1982, pp. 207-208; the compendium's 10.1). from_model's carry_out_act (A,X) and
+    abductive_backward's data_account (A1,D) had a space before the bracket, so parse read each as one atom: an
+    annotator who copied either as written named an atom the lexicon lacks (the reviews' P3)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.g = EditChain.table(None)
+
+    def formula(self, scheme, pred):
+        """The formula of a walton.yml scheme whose predicate, read without spaces, is pred."""
+        g = self.g
+        for k in ('premises', 'assumptions', 'exceptions', 'conclusions'):
+            for f in g['W'][scheme].get(k) or []:
+                if g['nows'](f).lstrip('¬').split('(')[0] == pred:
+                    return f
+        self.fail(f'{scheme} has no formula of {pred}')
+
+    def test_the_two_templates_parse_as_predicates_with_their_arguments(self):
+        g = self.g
+        for scheme, pred, binding in (('from_model', 'carry_out_act', {'A': 'gandhi', 'X': 'fasting'}),
+                                      ('abductive_backward', 'data_account', {'A1': 'drought', 'D': 'crop_failures'})):
+            f = self.formula(scheme, pred)
+            with self.subTest(scheme=scheme, formula=f):
+                self.assertEqual(g['parse'](f), (False, pred, list(binding)))
+                # As an annotator copies the template, its atoms are the values bound to its variables.
+                self.assertEqual(g['atoms'](g['subst'](f, binding)), list(binding.values()))
+
+    def test_every_formula_is_read_as_walton_yml_s_language_reads_it(self):
+        """Every formula of every scheme is a predicate with a template of its arity, a predicate of no argument,
+        or a statement variable: none is read as one atom."""
+        g = self.g
+        lang = g['WALTON'].get('language') or {}
+        bad = []
+        for s in g['WALTON']['argument_schemes']:
+            for k in ('premises', 'assumptions', 'exceptions', 'conclusions'):
+                for f in s.get(k) or []:
+                    neg, p, args = g['parse'](f)
+                    if p is not None:
+                        ok = f'{p}/{len(args)}' in lang
+                    else:
+                        ok = args[0] in g['NULLARY'] or re.fullmatch(r'[A-Z][A-Za-z0-9_]*', args[0]) is not None
+                    if not ok:
+                        bad.append(f'{s["id"]}: {f!r}')
+        self.assertEqual(bad, [])
+
+    def test_division_runs_from_the_whole_to_its_parts(self):
+        """Woods and Walton (1982, p. 208) give division as composition's elementary form reversed: the whole has
+        the property, so all its parts have it. Whether it holds turns on the property's divisional heredity
+        (p. 207), which the compendium's 10.1 CQ1 asks about: division's own assumption (D042)."""
+        g = self.g
+        div, comp = g['W']['division_generic'], g['W']['composition_generic']
+        lang = g['WALTON'].get('language') or {}
+
+        def n(fs):
+            return sorted(g['nows'](f) for f in fs or [])
+        roles = ('premises', 'assumptions', 'exceptions', 'conclusions')
+        self.assertNotEqual([n(div.get(k)) for k in roles], [n(comp.get(k)) for k in roles])
+        self.assertEqual(n(div['premises']), ['has_property(A,P)'])
+        self.assertEqual(n(div['conclusions']), ['all_parts_property(A,P)'])
+        self.assertEqual(n(div['premises']), n(comp['conclusions']))
+        self.assertEqual(n(div['conclusions']), n(comp['premises']))
+        self.assertEqual(n(div.get('assumptions')), ['divisionally_hereditary(A,P)'])
+        self.assertEqual(g['cq_pred']['division_generic'], {'divisionally_hereditary': {('comp', '10.1 CQ1', 'assumption')}})
+        # A premise's English is not a conclusion's: no template of its premises or assumption opens "Therefore".
+        for f in div['premises'] + div['assumptions']:
+            neg, p, args = g['parse'](f)
+            self.assertFalse(lang[f'{p}/{len(args)}'].lstrip().startswith('Therefore'), f)
+
+
 class Rules(unittest.TestCase):
     def fails(self, g, cid, rules, text, case=None, pin=True, items=None):
         """validate.py fails, on cid only, by the rules given, one error

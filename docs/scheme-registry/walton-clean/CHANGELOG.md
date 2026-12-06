@@ -1,6 +1,6 @@
 # walton.yml cleanup: changelog
 
-Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (2481 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): the same 111 schemes in the same order, 33 of them changed by the owner's decisions (`ad_baculum`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `danger`, `end_and_means_1`, `evidence_hypothesis_falsification`, `fear`, `from_example`, `group_2`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `waste`), and 19 added by them (`bad_outweighs_good`, `better_means`, `bridge_from_agent`, `bridge_from_continuing`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `end_and_means_bad`, `end_and_means_less_bad`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `harm_reduction`, `negative_consequences_modal`, `negative_consequences_reasoning`, `positive_consequences_modal`, `precedent_slippery_slope`, `sunk_costs_precommitment`, `whole_into_parts`); 130 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
+Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (2482 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): the same 111 schemes in the same order, 34 of them changed by the owner's decisions (`ad_baculum`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `danger`, `division_generic`, `end_and_means_1`, `evidence_hypothesis_falsification`, `fear`, `from_example`, `group_2`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `waste`), and 19 added by them (`bad_outweighs_good`, `better_means`, `bridge_from_agent`, `bridge_from_continuing`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `end_and_means_bad`, `end_and_means_less_bad`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `harm_reduction`, `negative_consequences_modal`, `negative_consequences_reasoning`, `positive_consequences_modal`, `precedent_slippery_slope`, `sunk_costs_precommitment`, `whole_into_parts`); 130 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
 
 ## Gate
 
@@ -29,16 +29,16 @@ WAG's own lint (`wag-cli --lint --data DIR`, with the cleaned file as `schemes/c
 
 | category | recorded edits | original lines touched |
 |---|---|---|
-| syntax | 12 | 12 |
+| syntax | 14 | 14 |
 | typo | 108 | 99 |
 | variable | 24 | 22 |
 | template | 46 | 44 |
 | repair — needs approval | 0 | 0 |
-| repair — owner decision | 175 | 149 |
+| repair — owner decision | 180 | 154 |
 | addition — owner decision | 355 | 38 |
-| **total** | **720** | **326** distinct lines (a line can carry edits of several categories) |
+| **total** | **727** | **332** distinct lines (a line can carry edits of several categories) |
 
-Unified diff against the original (`walton.diff`): 270 lines removed, 682 added. That is 264 lines changed in place, 6 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), 2 inserted (the templates `cannot_present_sametime/3` and `data_set/2`); 530 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
+Unified diff against the original (`walton.diff`): 275 lines removed, 688 added. That is 269 lines changed in place, 6 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), 2 inserted (the templates `cannot_present_sametime/3` and `data_set/2`); 535 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
 
 Typo edits by kind: predicate names (incl. 1 key deleted) 48, template words 26, sources 22, titles 7, scheme ids 4, other 1. The `popular_practise` rename also renames the scheme id (counted under predicate names).
 
@@ -75,6 +75,7 @@ These change what schemes say, add one, or apply an authorized vocabulary migrat
 | `bridge_from_agent`, `bridge_from_continuing` (new) | written for WAG: premises `should_do(P,A)` and `deliberating_agent(P,A)`; and `ought_to_continue(P,G)`, `continues_trying(A,G)` and `deliberating_agent(P,A)`, with the assumption `possible_bring_about(P,A)` and the exceptions `realize_more_effectively(P,G,A)` and `bad_outweighs(A,G)`; conclusion `should_be_performed(A)` (new templates) | 2026-11-26 | Decisions D063 and D093 (the same proposal). A conclusion that names an agent reaches the recommendation only when the decision is that agent's, a premise its arguer supports, for the exception D063's text names (an exception nobody raises would let an agent nobody checked pass); continuing binds to an action that continues the effort, a means for the goal, which practical reasoning's questions test. Not in the compendium. |
 | `finding_out_first` (new) | written for WAG: premises `settles_whether(I,A,G)`, `done_in_time(I,A)` and `worth_its_costs(I,A,G)`; conclusion `worth_finding_out_first(A,G)` (new templates) | 2026-11-26 | Decision D095 (3), taken by the owner (WAG's proposal D095, version 2, after an independent review). The answer scheme for the bridges' exception: it concludes the exception from the conditions of the owner's declaration under D053, that an investigation I would settle whether A brings about G, reliably enough, before the decision on A must be taken, at a cost and risk worth bearing, so that the game can tell a made-out answer from a bare claim of knowability. No premise makes the decision wait. After Walton, The New Dialectic (1998), p. 203, and Fundamentals of Critical Argumentation (2006), p. 85; not in the compendium. |
 | `cause_to_effect`, `cause_to_effect_modal` | exception `interference(E1)` → `interference(E1,E2)`; the template `interference/1` replaced by `interference/2`; `cause_to_effect`'s source names the book's entry 28 (p. 328) and the reference it prints | 2026-11-27 | Decisions D071 (2026-11-22) and D097 (2026-11-27), and D040 (WAG's proposal D040-D071-D097, version 2, after an independent review). A formula with the cause alone was shared by every causal step from that cause, and in Carneades an exception that holds undercuts every argument that lists it: an answer that blocked one effect blocked the steps to all the others. The exception names the effect it blocks; the template says that another causal factor in the case keeps, or would keep, the cause from bringing about the effect. |
+| `division_generic` | premise `all_parts_property(A,P)` → `has_property(A,P)`; conclusion `has_property(A,P)` → `all_parts_property(A,P)`; assumption `all_parts_has(A,P)` → `divisionally_hereditary(A,P)` (new template); the template `has_property/2` loses its "Therefore," | 2026-12-06 | Decision D042 (2026-11-22), applied with D154 (2026-12-06), which the owner decided after the reviews of wave 0 (WAG's proposal D042-D154). `division_generic` was a copy of `composition_generic`, from the parts to the whole, the registry's one tolerated error. Division runs from the whole to its parts (the compendium's 10.1, p. 317; its cited source, Woods and Walton 1982, pp. 206–208): composition's two statements the other way round (p. 208), with an assumption of its own, that the property passes from the whole to each of its parts (its divisional heredity, p. 207), which 10.1's question asks about. `has_property(A,P)` is now a premise as well as a conclusion, so its template no longer opens with a conclusion's "Therefore,". The new template is in our own words. |
 
 ## D081 repairs accepted after independent source review
 
@@ -284,6 +285,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **115** [insert after] · repair — owner decision · template for the analogy family's two-case form (D001, D028, D029), in our own words (used by: practical_analogy_negative)
   - before: _(none)_
   - after: `  difference_for/3: "%s and %s differ in a way that tells in favour of %s."`
+- **117** [insert after] · repair — owner decision · template for division's heredity assumption (D042), in our own words (used by: division_generic)
+  - before: _(none)_
+  - after: `  divisionally_hereditary/2: "If %s as a whole has property %s, each of its parts has it too."`
 - **118** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses do_obligator with 0 argument(s) and the template has 0 %s (used by: regulative_rule)
   - before: `  do_obligator: "One must not do what is prohibite -obligator-."`
   - after: `  do_obligator/0: "One must not do what is prohibite -obligator-."`
@@ -344,6 +348,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **164** [insert after] · repair — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: negative_consequences, negative_consequences_modal)
   - before: _(none)_
   - after: `  harm_discounted_by_bearer/2: "In deciding on action %s, the harm %s counts for less because of whom it would fall on."`
+- **169** · repair — owner decision · D042: has_property(A,P) is division's premise now as well as composition's conclusion, so its template drops the conclusion's 'Therefore,' (a premise whose template opens 'Therefore' reads as a conclusion; see the semantic concerns); the statement is unchanged (proposal D042-D154) (used by: composition_generic, division_generic)
+  - before: `  has_property/2: "Therefore, %s has property %s."`
+  - after: `  has_property/2: "%s has property %s."`
 - **185** [insert after] · repair — owner decision · template for practical reasoning's agent-scoped formulas and the answer schemes (D004, D005, D030, D064, D075, D088-D091), in our own words (used by: practical_inference)
   - before: _(none)_
   - after: `  incompatible_consequences/3: "For %s, %s would have consequences that work against %s."`
@@ -751,6 +758,12 @@ Format: **line** · category · reason, then the line before and after. An inser
   - before: `      - both_properties(A,P1,P2)`
   - after: `      - has_properties(A,P1,P2)`
 
+### from_model
+
+- **624** · syntax · D154: a space before '(': Carneades' term parser accepts it, but WAG's readers do not (validate.py's parse and Go's predicateCall, internal/annotate): they read the formula as one atom, which an annotator who copies the template as written names, an atom no lexicon has (the reviews' P3). Decided by the owner on 2026-12-06 (proposal D042-D154)
+  - before: `      - carry_out_act (A,X)`
+  - after: `      - carry_out_act(A,X)`
+
 ### practical_analogy_positive
 
 - **645** · typo · source: 'lnformal' (OCR l for I)
@@ -822,9 +835,18 @@ Format: **line** · category · reason, then the line before and after. An inser
 
 ### division_generic
 
+- **700** · repair — owner decision · D042: division runs from the whole to its parts, as the book's entry 10.1 (p. 317) and its cited source, Woods and Walton's Argument: The Logic of the Fallacies (1982, pp. 206-208), give it: the premise has_property(A,P), that the whole has the property, and the conclusion all_parts_property(A,P), that all its parts have it, composition's two statements the other way round (p. 208), where walton.yml had composition_generic's formulas. Decided under the owner's standing rule of 2026-11-22; applied by D154 (proposal D042-D154)
+  - before: `      - has_property(A,P)`
+  - after: `      - all_parts_property(A,P)`
 - **702** · typo · misspelled predicate
   - before: `      - all_parts_propert(A,P)`
   - after: `      - all_parts_property(A,P)`
+- **702** · repair — owner decision · D042: division runs from the whole to its parts, as the book's entry 10.1 (p. 317) and its cited source, Woods and Walton's Argument: The Logic of the Fallacies (1982, pp. 206-208), give it: the premise has_property(A,P), that the whole has the property, and the conclusion all_parts_property(A,P), that all its parts have it, composition's two statements the other way round (p. 208), where walton.yml had composition_generic's formulas. Decided under the owner's standing rule of 2026-11-22; applied by D154 (proposal D042-D154)
+  - before: `      - all_parts_property(A,P)`
+  - after: `      - has_property(A,P)`
+- **704** · repair — owner decision · D042: division's own assumption, that the property passes from the whole to each of its parts (its divisional heredity; Woods and Walton 1982, p. 207), which the book's 10.1 CQ1 asks about, where it had composition's all_parts_has(A,P), which restates composition's premise. Decided under the owner's standing rule of 2026-11-22; applied by D154 (proposal D042-D154)
+  - before: `     - all_parts_has(A,P)`
+  - after: `     - divisionally_hereditary(A,P)`
 
 ### whole_into_parts
 
@@ -1494,6 +1516,12 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **1148** · typo · source: 'Quaerterly'
   - before: `              American Philosophical Quaerterly 29 (1992), p. 386.`
   - after: `              American Philosophical Quarterly 29 (1992), p. 386.`
+
+### abductive_backward
+
+- **1187** · syntax · D154: a space before '(': Carneades' term parser accepts it, but WAG's readers do not (validate.py's parse and Go's predicateCall, internal/annotate): they read the formula as one atom, which an annotator who copies the template as written names, an atom no lexicon has (the reviews' P3). Decided by the owner on 2026-12-06 (proposal D042-D154)
+  - before: `      - data_account (A1,D)`
+  - after: `      - data_account(A1,D)`
 
 ### abductive_forward
 
@@ -2655,7 +2683,7 @@ With these 5 edits (`walton.proposals.yml`), the two schemes pass the validator 
 - `common_folk_ad_populum`: premise and conclusion look swapped. The premise `being_credible` reads "Therefore, you ought to take what I say as … more credible" and the conclusion `background` reads "The speaker is an ordinary person…". The scheme has no variables, so every instance is the same argument.
 - `common_folks_group_ad_populum`: the conclusion `accept_saying` is 0-ary, so every instance concludes the same statement.
 - `fear` (`prevent(Y)`) and `bias_ad_hominem` (`morally_bad(A)`): a premise has a "Therefore, …" template, so premise and conclusion may be swapped. (`from_example`'s, `both_properties`, was: D014 repaired it on 2026-12-04, proposal D014-D054.)
-- `division_generic` is a verbatim copy of `composition_generic` (parts → whole). Division should go from the whole to its parts; the category file A/2 has a `whole_into_parts` scheme.
+- `division_generic` was a verbatim copy of `composition_generic` (parts → whole), where division goes from the whole to its parts (the category file A/2 has a `whole_into_parts` scheme): D042 repaired it on 2026-12-06, applied with D154 (proposal D042-D154). `composition_generic` is unchanged: its assumption `all_parts_has(A,P)` restates its premise rather than the heredity its question (9.1's CQ1) asks about.
 - `opposition-normative`: the premise `receives_evaluation(A,X2)` and the conclusion `cannot_receive_evaluation(A,X2)` are about the same evaluation X2; the premise is presumably about X. The 3-place premise uses `cannot_present_sametime`, while the unused template `cannot_opposite_evaluation/3` ("If %s receives the evaluation %s. It cannot receive the opposite evaluation %s…") looks like the intended predicate. I added a `cannot_present_sametime/3` template worded like the /2 one, and did not change the formula.
 - The other opposition schemes (`opposition-descriptive_1/2/3`, `rhetorical_oppositions_descriptive`; book p. 317–318) have the content errors the audit lists (REPORT.md 3.5). I renamed their primed variables and changed nothing else; they were not checked against the book.
 - `evidence_hypothesis_falsification` concluded `¬A`, which restated its premise `event_false(A)`, and assumed `sufficient_correlation(A,H)`, where verification has `sufficient_correlation(H,A)`: D054 repaired both on 2026-12-04 (proposal D014-D054).
@@ -2710,7 +2738,7 @@ These 19 atoms stay 0-ary; only their language keys got `/0`. A 0-ary atom is on
 - Grammar and wording in templates (e.g. "you will a member", "There are evidence", "If %s than %s", "an typical"). Only misspelled words and OCR splits were fixed.
 - `common_folk_ad_populum` id, `do_obligator` name, `rule_can_waived` name: not misspellings.
 - Titles beginning "Argumentation From …" (`sacrifice`, `regulative_rule`), empty sources (`retroductive`, `cause_to_effect`, `defeasible_modus_ponens`, `verbal_classification`), and stray spaces in sources.
-- A space before `(` in `carry_out_act (A,X)` and `data_account (A1,D)`, and the double space in `-  vagueness_rejected(A)`: the parser accepts them.
+- The double space in `-  vagueness_rejected(A)`: the parser accepts it. (A space before `(` in `carry_out_act (A,X)` and `data_account (A1,D)`, which the parser accepts too, was left until D154 removed it on 2026-12-06: WAG's readers took each formula for one atom.)
 - The stray " s" in the `data_account/2` template, and the soft hyphen in "pp.429­448".
 - `langugage:` occurs only in the category file `B_source-based-arguments/1_…yml`, not in `walton.yml`.
 - Negated formulas have no `¬p/n` WAG templates (WAG lint warning, see Gate).

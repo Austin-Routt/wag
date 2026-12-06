@@ -444,6 +444,16 @@ def main(outdir):
       "every argument that lists it: an answer that blocked one effect blocked the steps to all the others. The "
       "exception names the effect it blocks; the template says that another causal factor in the case keeps, or "
       "would keep, the cause from bringing about the effect. |")
+    w("| `division_generic` | premise `all_parts_property(A,P)` → `has_property(A,P)`; conclusion `has_property(A,P)` → "
+      "`all_parts_property(A,P)`; assumption `all_parts_has(A,P)` → `divisionally_hereditary(A,P)` (new template); the "
+      "template `has_property/2` loses its \"Therefore,\" | 2026-12-06 | Decision D042 (2026-11-22), applied with D154 "
+      "(2026-12-06), which the owner decided after the reviews of wave 0 (WAG's proposal D042-D154). `division_generic` was "
+      "a copy of `composition_generic`, from the parts to the whole, the registry's one tolerated error. Division runs "
+      "from the whole to its parts (the compendium's 10.1, p. 317; its cited source, Woods and Walton 1982, pp. 206–208): "
+      "composition's two statements the other way round (p. 208), with an assumption of its own, that the property passes "
+      "from the whole to each of its parts (its divisional heredity, p. 207), which 10.1's question asks about. "
+      "`has_property(A,P)` is now a premise as well as a conclusion, so its template no longer opens with a conclusion's "
+      "\"Therefore,\". The new template is in our own words. |")
     w("")
 
     # ---- repairs list -------------------------------------------------------
@@ -631,8 +641,10 @@ CONCERNS = [
     "`fear` (`prevent(Y)`) and `bias_ad_hominem` (`morally_bad(A)`): a premise has a "
     "\"Therefore, …\" template, so premise and conclusion may be swapped. (`from_example`'s, `both_properties`, was: D014 "
     "repaired it on 2026-12-04, proposal D014-D054.)",
-    "`division_generic` is a verbatim copy of `composition_generic` (parts → whole). Division should go from the whole to its "
-    "parts; the category file A/2 has a `whole_into_parts` scheme.",
+    "`division_generic` was a verbatim copy of `composition_generic` (parts → whole), where division goes from the whole "
+    "to its parts (the category file A/2 has a `whole_into_parts` scheme): D042 repaired it on 2026-12-06, applied with "
+    "D154 (proposal D042-D154). `composition_generic` is unchanged: its assumption `all_parts_has(A,P)` restates its "
+    "premise rather than the heredity its question (9.1's CQ1) asks about.",
     "`opposition-normative`: the premise `receives_evaluation(A,X2)` and the conclusion `cannot_receive_evaluation(A,X2)` are "
     "about the same evaluation X2; the premise is presumably about X. The 3-place premise uses `cannot_present_sametime`, while the "
     "unused template `cannot_opposite_evaluation/3` (\"If %s receives the evaluation %s. It cannot receive the opposite "
@@ -702,8 +714,9 @@ LEFT = [
     "`common_folk_ad_populum` id, `do_obligator` name, `rule_can_waived` name: not misspellings.",
     "Titles beginning \"Argumentation From …\" (`sacrifice`, `regulative_rule`), empty sources (`retroductive`, `cause_to_effect`, "
     "`defeasible_modus_ponens`, `verbal_classification`), and stray spaces in sources.",
-    "A space before `(` in `carry_out_act (A,X)` and `data_account (A1,D)`, and the double space in `-  vagueness_rejected(A)`: "
-    "the parser accepts them.",
+    "The double space in `-  vagueness_rejected(A)`: the parser accepts it. (A space before `(` in `carry_out_act (A,X)` "
+    "and `data_account (A1,D)`, which the parser accepts too, was left until D154 removed it on 2026-12-06: WAG's readers "
+    "took each formula for one atom.)",
     "The stray \" s\" in the `data_account/2` template, and the soft hyphen in \"pp.429­448\".",
     "`langugage:` occurs only in the category file `B_source-based-arguments/1_…yml`, not in `walton.yml`.",
     "Negated formulas have no `¬p/n` WAG templates (WAG lint warning, see Gate).",

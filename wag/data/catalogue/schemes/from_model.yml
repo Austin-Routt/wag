@@ -19,7 +19,7 @@ formulas:
   variables: [A, B, X]
   premises:
   - prestigious_individual(A,B)
-  - carry_out_act (A,X)
+  - carry_out_act(A,X)
   - worth_imitated(X,B)
   conclusions:
   - should_do(B,X)
@@ -43,7 +43,7 @@ premise_map:
   status: generated
 - entry: "6.3"
   label: Premise 2
-  formulas: [{formula: 'carry_out_act (A,X)', locus: premise}]
+  formulas: [{formula: 'carry_out_act(A,X)', locus: premise}]
   status: generated
 - entry: "6.3"
   label: Premise 3

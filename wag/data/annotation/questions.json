@@ -22,7 +22,7 @@
   "practical_analogy_negative": {"book":[{"entry":"8.2","match":"partial"}]},
   "composition_generic": {"book":[{"entry":"9.1","match":"exact"}],"questions":[{"q":"9.1 CQ1","at":[["all_parts_has(A,P)","assumption"]]}]},
   "part_in_whole": {"book":[{"entry":"9.2","match":"exact"}]},
-  "division_generic": {"book":[{"entry":"10.1","match":"partial"}],"questions":[{"q":"10.1 CQ1","at":[["all_parts_has(A,P)","assumption"]]}]},
+  "division_generic": {"book":[{"entry":"10.1","match":"exact"}],"questions":[{"q":"10.1 CQ1","at":[["divisionally_hereditary(A,P)","assumption"]]}]},
   "whole_into_parts": {"book":[{"entry":"10.2","match":"partial"}]},
   "opposition-descriptive_1": {"book":[{"entry":"11.1a","match":"exact"}]},
   "opposition-descriptive_2": {"book":[{"entry":"11.1b","match":"exact"}]},

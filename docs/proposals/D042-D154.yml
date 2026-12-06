@@ -1,0 +1,129 @@
+# Proposal for decisions D042 and D154 (docs/decisions.md): argument from division runs from the whole to its
+# parts, and two formulas lose the space before their bracket. D042 was decided on 2026-11-22 under the owner's
+# standing rule and not applied; D154 (2026-12-06) applies it, with the two templates the reviews of wave 0 found,
+# by one change between wave 1 and wave 2, through this proposal and the gate (K17, D121). `wag-cli --proposal`
+# checks it and writes its view, D042-D154.md. How proposals work: process.md §5.
+#
+# Version 1 (2026-12-06): written, checked and applied together on a branch that is not merged. Before it is merged,
+# after wave 1, it has its independent review (process.md §5) and the gate reads the owner's run of it (the
+# workspace's REGISTER-C4.md). The sources were read in the workspace: Woods and Walton (1982), pp. 205-208, for
+# division and its heredity; Walton (1989), pp. 129-131, for composition; the compendium's 9.1 and 10.1 (Walton, Reed
+# and Macagno 2008, pp. 316-317). This file cites entry and page.
+
+decisions: [D042, D154]
+title: "Argument from division runs from the whole to its parts; two formulas lose the space before their bracket"
+applied: "2026-12-06, on the branch prepared for D154 and merged only after wave 1, its independent review and the gate, through walton-clean/tools/edits.py (CATALOGUE_ERRATA_D042_D154; D042 under the owner's standing rule of 2026-11-22, D154 on the owner's decision of 2026-12-06; version 1)"
+summary: |-
+  **What changes in division_generic (D042).** The scheme runs from the whole to its parts, as the compendium's
+  entry 10.1 (p. 317) prints it and as its cited source gives it (Woods and Walton 1982, pp. 206-208; walton.yml
+  cites the book as the compendium does, under Walton's name). Its premise is has_property(A,P), that the whole A
+  has the property P, and its conclusion all_parts_property(A,P), that all the parts of A have P: composition's two
+  statements the other way round, as the source's elementary forms of composition and division are (p. 208).
+  walton.yml had composition_generic's formulas, from the parts to the whole, the registry's one tolerated error.
+  Its assumption is its own, divisionally_hereditary(A,P): that P passes from A as a whole to each of its parts, the
+  property's divisional heredity (p. 207), which 10.1's question asks about and on which, with the nature of the
+  whole, the source says the form's soundness turns (p. 208). It replaces all_parts_has(A,P), composition's
+  assumption, which restates composition's premise and expressed no heredity (links.json's note said so). The new
+  template is in our own words.
+
+  **has_property/2's template.** has_property(A,P) is now a premise as well as composition's conclusion, so its
+  template drops the conclusion's opening "Therefore,": a premise whose template opens "Therefore" reads as a
+  conclusion (the CHANGELOG's semantic concerns), and the annotators write each premise's English from its
+  template. The statement is unchanged.
+
+  **Two formulas lose a space (D154).** from_model's carry_out_act (A,X) and abductive_backward's data_account
+  (A1,D) are written carry_out_act(A,X) and data_account(A1,D). Carneades' parser accepts the space; WAG's readers do
+  not: validate.py's parse and Go's predicateCall (internal/annotate) read each as one atom, so an annotator who
+  copied the template as written named an atom no lexicon has (the reviews' P3; wave 0's operator wrote both without
+  the space under its deviation 3).
+
+  **Why one change, after wave 1.** D154: the two defects are corrected by one change, through this proposal and
+  the gate, between wave 1 and wave 2, so that wave 1 runs on the instrument 13292 calibrated (K16). Neither scheme
+  was chosen in 13292's 250 readings.
+
+  **What it does not change.** composition_generic keeps its formulas and its link, as D042 says: its assumption
+  all_parts_has(A,P) still restates its premise rather than the compositional heredity 9.1's question asks about
+  (Walton 1989, pp. 130-131), a defect for a decision of its own. A choice the decided text leaves open is put to
+  the owner apart (process.md §3): the premise is D042's has_property(A,P), whose template loses its "Therefore,";
+  the other reading would take whole_is(A,P), whole_into_parts' "the whole has" (10.2), which leaves composition's
+  text alone but gives the whole's property two names in one pair of converse schemes. The game plays none of the
+  schemes, so its data do not change. The format-1 walton.yml (docs/kialo-batch2/format1/walton.yml), which the
+  format-1 gold and the two annotators' files are checked against, stays frozen. The scheme key (K26) puts
+  composition and division in one leaf, unchanged.
+effects:
+  - "walton.yml, through walton-clean/tools/edits.py, in a block of its own, CATALOGUE_ERRATA_D042_D154, with its CHANGELOG rows (tools/make_changelog.py: the owner's table, the semantic concerns, the list of what is left alone): divisionally_hereditary/2 is inserted after distress/1 (after line 117); has_property/2's template (line 169) loses its 'Therefore,'; division_generic's conclusion (line 700) becomes all_parts_property(A,P), its premise (line 702) has_property(A,P) and its assumption (line 704) divisionally_hereditary(A,P) (owner decisions); carry_out_act (A,X) (line 624) and data_account (A1,D) (line 1187) lose their space (syntax, D154). check/run.sh regenerates changes.json, CHANGELOG.md, walton.diff, walton.proposals.yml, clean-check.txt, proposals-check.txt and check/semantic-diff.txt; the cleaning's gate and the linters find nothing new. The annotation engine's copy, wag/data/annotation/walton.yml, is copied."
+  - "links.json: entry 10.1 links division_generic exactly (its premise and conclusion as printed; CQ1 at divisionally_hereditary(A,P)); 6.3's and 31.1's premise maps write the two formulas without the space. The file's _note logs the change."
+  - "The prompt's question map, wag/data/annotation/questions.json (wag-cli --questions; TestQuestionMapIsCurrent): 10.1 exact, its CQ1 at divisionally_hereditary(A,P). families.json: division's note in F05 no longer says that its formulas copy composition's."
+  - "The registry: walton.yml's 130 schemes are 130 distinct patterns, with no error; the gate's one allowance, the D042 debt, goes (tools/check-registry-result.py, its test tools/test_registry_gate.py, ci.yml's comment, process.md §7, the scheme registry's README)."
+  - "Catalogue (--catalogue-gen): division_generic's formulas, book link, premise map and question target regenerate; its partial-link discrepancy, generated and undecided, is dropped; F05's note follows. from_model's and abductive_backward's formulas and premise maps regenerate. The index's counts follow."
+  - "The register: D042 applied by this change, D154's record names it."
+  - "Tests that fail before and pass after: test_validate.py's CatalogueErrata (validate.py's parse of the two formulas and of every formula, division against composition); Go's TestInstrumentFormulasAreReadAsPredicates (internal/annotate), TestDivisionRunsFromTheWholeToItsParts and TestQuestionMapHoldsTheChecksTable's rows (internal/catalogue), TestD042DivisionRunsFromTheWholeToItsParts (internal/carneades, the frozen format-1 copy as a planted control); the registry gate's test."
+  - "The batch-2 gold (both copies) is re-pinned (validate.py --repin): walton.yml and links.json change, and no item codes division_generic, composition_generic, from_model or abductive_backward."
+  - "The instrument: the annotator's system prompt changes in walton.yml, questions.json and families.json only; the gate (D121) reads the owner's run of it before the change is merged (the workspace's REGISTER-C4.md)."
+schemes:
+  - id: division_generic
+    meta:
+      title: Argument From Division - Generic Division
+      source: |
+        Douglas Walton, Argument: The Logic of Fallacies, Toronto: McGraw-Hill Ryerson, 1982, pp.206-208.
+    variables: [A, P]
+    premises: ["has_property(A,P)"]
+    assumptions: ["divisionally_hereditary(A,P)"]
+    exceptions: []
+    conclusions: ["all_parts_property(A,P)"]
+language:
+  divisionally_hereditary/2: "If %s as a whole has property %s, each of its parts has it too."
+  has_property/2: "%s has property %s."
+questions:
+  division_generic:
+    - {id: 10.1/CQ1, asks: "Does property P pass from A as a whole to each of its parts?", target: "divisionally_hereditary(A,P)"}
+links:
+  - entry: "10.1"
+    id: division_generic
+    match: exact
+    reason: "Same title and source (Argument: The Logic of Fallacies 1982, pp. 206-208); since D042 (applied with D154, proposal D042-D154) it runs from the whole to its parts, as the book prints it: the premise that the whole has the property, the conclusion that all its parts have it, and an assumption of its own for CQ1, the property's divisional heredity."
+    premise_map:
+      - {compendium_label: "Premise", walton: [{formula: "has_property(A,P)", locus: premise}]}
+    conclusion_map: {walton: [{formula: "all_parts_property(A,P)", locus: conclusion}]}
+    cq_map:
+      - {cq: CQ1, note: "the question's term is divisional heredity, which the formula states; the parenthetical gloss printed with it describes the part-to-whole direction (it and 9.1's appear swapped)", walton: [{formula: "divisionally_hereditary(A,P)", locus: assumption}]}
+examples:
+  # --- division_generic: arguments ---------------------------------------------
+  - scheme: division_generic
+    title: A subsidized industry
+    invented: true
+    use: argument
+    text: "The meat industry is heavily subsidized, so every meat producer is heavily subsidized."
+    bindings:
+      A: the meat industry
+      P: being heavily subsidized
+    attacks:
+      - question: "10.1/CQ1"
+        text: "Subsidies to the industry as a whole go mostly to its largest firms; many small farms get none."
+      - question: "CQ:premise_acceptable"
+        target: "has_property(A,P)"
+        text: "Counted per tonne of meat, the industry's subsidies are smaller than those of most other farming."
+    note: "The whole's property is offered for each of its parts. The question presses whether a subsidy given to the industry is one each producer gets; the premise itself, that the industry as a whole is subsidized, can be challenged too, since no question targets it."
+  - scheme: division_generic
+    title: An irradiated shipment
+    invented: true
+    use: argument
+    text: "The whole shipment was irradiated before export, so every box in it was irradiated."
+    bindings:
+      A: the shipment
+      P: having been irradiated before export
+    attacks:
+      - question: "10.1/CQ1"
+        text: "The certificate covers the shipment by its paperwork; only the pallets on the top layer passed under the source."
+    note: "Here the property may well pass to the parts, so the argument is a fair one until the question is pressed: division is not a fallacy by its form alone (Woods and Walton 1982, p. 208)."
+  # --- near misses ---------------------------------------------------------------
+  - scheme: composition_generic
+    title: A low-salt meal (near miss)
+    invented: true
+    use: near-miss
+    near_miss_of: division_generic
+    text: "Every ingredient of this ready meal is low in salt, so the meal is low in salt."
+    bindings:
+      A: this ready meal
+      P: being low in salt
+    note: "From the parts to the whole: composition, 9.1, coded with composition_generic. Division runs the other way, from the whole's property to its parts'; before D042 walton.yml gave both schemes this direction."

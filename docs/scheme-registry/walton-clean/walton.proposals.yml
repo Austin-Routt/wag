@@ -132,6 +132,7 @@ language:
   difference_for/3: "%s and %s differ in a way that tells in favour of %s."
   dishonest/1: "%s is dishonest."
   distress/1: "Individual %s is in distress, is suffering."
+  divisionally_hereditary/2: "If %s as a whole has property %s, each of its parts has it too."
   do_obligator/1: "%s must not do what is prohibited -obligatory-."
   do_other/1: "Therefore, you should -ought to, practically speaking- bring about %s."
   done_in_time/2: "%s can be done before the decision on action %s must be taken."
@@ -190,7 +191,7 @@ language:
   has_conclusion/2: "Rule %s has conclusion %s."
   has_occurred/1: "An event %s has occurred."
   has_properties/3: "In this particular case, the individual %s has property %s and also property %s."
-  has_property/2: "Therefore, %s has property %s."
+  has_property/2: "%s has property %s."
   have_goal/1: "I have a goal %s."
   have_grounds_think/1: "Large majority have justified grounds to think %s is acceptable."
   help_needed/2: "All the %s ought to help all the %s. if it is in a situation needs help, and giving help would not be too costly."
@@ -687,7 +688,7 @@ argument_schemes:
       - should_do(B,X)
     premises:
       - prestigious_individual(A,B)
-      - carry_out_act (A,X)
+      - carry_out_act(A,X)
       - worth_imitated(X,B)
 
   - id: from_antimodel
@@ -769,11 +770,11 @@ argument_schemes:
              Douglas Walton, Argument: The Logic of Fallacies, Toronto: McGraw-Hill Ryerson, 1982, pp.206-208.
     variables: [A,P]
     conclusions:
-      - has_property(A,P)
-    premises:
       - all_parts_property(A,P)
+    premises:
+      - has_property(A,P)
     assumptions: 
-     - all_parts_has(A,P)
+     - divisionally_hereditary(A,P)
      
   - id: whole_into_parts
     meta:
@@ -1351,7 +1352,7 @@ argument_schemes:
       - plausible_hypothesis(A1)
     premises:
       - data_set(D,A)
-      - data_account (A1,D)
+      - data_account(A1,D)
     assumptions: 
      - sufficient_account(A1,D)
       

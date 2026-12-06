@@ -89,6 +89,10 @@ func TestQuestionMapHoldsTheChecksTable(t *testing.T) {
 		{"from_example", "6.1 CQ1", "has_properties(A,P1,P2)", "premise", false},
 		{"from_example", "6.1 CQ3", "typical_example(A)", "assumption", false},
 		{"evidence_hypothesis_falsification", "32.2 CQ3", "sufficient_correlation(H,A)", "assumption", false},
+		// D042 (applied with D154): division asks its own question, whether the property passes from the whole to
+		// its parts, at its own assumption; composition's question stays where it was.
+		{"division_generic", "10.1 CQ1", "divisionally_hereditary(A,P)", "assumption", false},
+		{"composition_generic", "9.1 CQ1", "all_parts_has(A,P)", "assumption", false},
 		{"positive_consequences", "CQ:likelihood", "brings_about(A,G)", "premise", true},
 		{"positive_consequences", "CQ:side_effect", "should_be_performed(A)", "conclusion", true},
 	} {
@@ -98,6 +102,9 @@ func TestQuestionMapHoldsTheChecksTable(t *testing.T) {
 	}
 	if sc := doc.Schemes["cause_to_effect"]; len(sc.Book) != 1 || sc.Book[0].Entry != "28" || sc.Book[0].Match != "exact" {
 		t.Errorf("cause_to_effect's entry: %+v", sc.Book)
+	}
+	if sc := doc.Schemes["division_generic"]; len(sc.Book) != 1 || sc.Book[0].Entry != "10.1" || sc.Book[0].Match != "exact" {
+		t.Errorf("division_generic's entry: %+v", sc.Book)
 	}
 	// A scheme with no question of the book or the game and no entry is left out.
 	for id, sc := range doc.Schemes {

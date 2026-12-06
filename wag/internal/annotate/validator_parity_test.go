@@ -7,11 +7,15 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
+	"regexp"
 	"runtime"
 	"sort"
 	"strings"
 	"sync"
 	"testing"
+
+	"gopkg.in/yaml.v2"
 )
 
 // The Go check against docs/kialo-batch2/validate.py on planted defects (the
@@ -633,6 +637,72 @@ func TestPyQuoteIsPythonsRepr(t *testing.T) {
 	} {
 		if got := pyQuote(tc.in); got != tc.want {
 			t.Errorf("pyQuote(%q) = %s, want %s", tc.in, got, tc.want)
+		}
+	}
+}
+
+// The instrument's formulas are read as walton.yml's language reads them (D154; the reviews' P3): each is a
+// predicate with a template of its arity, a predicate of no argument, or a statement variable. from_model's
+// carry_out_act (A,X) and abductive_backward's data_account (A1,D) had a space before their bracket, which
+// predicateCall, anchored as validate.py's parse is, read as one atom: an annotator who copied either template as
+// written named an atom the lexicon lacks. test_validate.py's CatalogueErrata reads the same file through
+// validate.py.
+func TestInstrumentFormulasAreReadAsPredicates(t *testing.T) {
+	d, _ := builtin(t)
+	var w struct {
+		Language map[string]any `yaml:"language"`
+		Schemes  []waltonScheme `yaml:"argument_schemes"`
+	}
+	if err := yaml.Unmarshal(d.WaltonYAML(), &w); err != nil {
+		t.Fatal(err)
+	}
+	statementVar := regexp.MustCompile(`^[A-Z][A-Za-z0-9_]*$`)
+	formulas := func(s waltonScheme) []string {
+		var out []string
+		for _, l := range [][]string{s.Premises, s.Assumptions, s.Exceptions, s.Conclusions} {
+			out = append(out, l...)
+		}
+		return out
+	}
+	byID := map[string]waltonScheme{}
+	for _, s := range w.Schemes {
+		byID[s.ID] = s
+		for _, f := range formulas(s) {
+			_, p, args := parseFormula(f)
+			key := fmt.Sprintf("%s/%d", p, len(args))
+			if p == "" {
+				key = args[0] + "/0"
+			}
+			if _, ok := w.Language[key]; !ok && !(p == "" && statementVar.MatchString(args[0])) {
+				t.Errorf("%s: %q is read as predicate %q of %q, which walton.yml's language does not have", s.ID, f, p, args)
+			}
+		}
+	}
+	// Each of the two, copied as written with its variables bound, names the atoms bound to them.
+	v := loadValidatorData(d)
+	for _, c := range []struct {
+		scheme, pred string
+		bind         map[string]string
+		want         []string
+	}{
+		{"from_model", "carry_out_act", map[string]string{"A": "gandhi", "X": "fasting"}, []string{"gandhi", "fasting"}},
+		{"abductive_backward", "data_account", map[string]string{"A1": "drought", "D": "crop_failures"}, []string{"drought", "crop_failures"}},
+	} {
+		f := ""
+		for _, x := range formulas(byID[c.scheme]) {
+			if strings.HasPrefix(compact(x), c.pred+"(") {
+				f = x
+			}
+		}
+		if f == "" {
+			t.Errorf("%s has no formula of %s", c.scheme, c.pred)
+			continue
+		}
+		if _, p, args := parseFormula(f); p != c.pred || len(args) != len(c.want) {
+			t.Errorf("%s: %q is read as predicate %q of %q", c.scheme, f, p, args)
+		}
+		if got := v.atomsOf(subst(f, c.bind)); !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: %q, its variables bound, names the atoms %q, want %q", c.scheme, f, got, c.want)
 		}
 	}
 }

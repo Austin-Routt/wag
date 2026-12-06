@@ -218,7 +218,7 @@
      "scheme": "division_generic",
      "relation": "counterpart",
      "compendium": "10.1",
-     "note": "whole to parts; walton.yml formulas copy composition_generic"
+     "note": "whole to parts"
     },
     {
      "scheme": "whole_into_parts",

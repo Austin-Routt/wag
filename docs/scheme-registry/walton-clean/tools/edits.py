@@ -1242,4 +1242,36 @@ EXAMPLE_FALSIFICATION_D014_D054 = [
     sub(1278, "sufficient_correlation(A,H)", "sufficient_correlation(H,A)", OWN, _D054, scheme="evidence_hypothesis_falsification"),
 ]
 
-OPS += OWNER_REPAIRS + ADDITIONS + ANALOGY + CONSEQUENCES + D084 + PRACTICAL + CONSEQUENCES_C3 + PRACTICAL_C4 + FINDING_OUT_D095 + CAUSAL_D097 + EXAMPLE_FALSIFICATION_D014_D054
+# ----------------------------------------------------------------------
+# 2026-12-06: division runs from the whole to its parts (D042, decided under the owner's standing rule of 2026-11-22),
+# and two formulas lose the space before their bracket (D154, decided by the owner on 2026-12-06, which applies both by
+# one change, between wave 1 and wave 2, through its proposal and the gate): proposal D042-D154.
+_D042 = ("D042: division runs from the whole to its parts, as the book's entry 10.1 (p. 317) and its cited source, Woods "
+         "and Walton's Argument: The Logic of the Fallacies (1982, pp. 206-208), give it: the premise has_property(A,P), "
+         "that the whole has the property, and the conclusion all_parts_property(A,P), that all its parts have it, "
+         "composition's two statements the other way round (p. 208), where walton.yml had composition_generic's formulas. "
+         "Decided under the owner's standing rule of 2026-11-22; applied by D154 (proposal D042-D154)")
+_D042H = ("D042: division's own assumption, that the property passes from the whole to each of its parts (its divisional "
+          "heredity; Woods and Walton 1982, p. 207), which the book's 10.1 CQ1 asks about, where it had composition's "
+          "all_parts_has(A,P), which restates composition's premise. Decided under the owner's standing rule of "
+          "2026-11-22; applied by D154 (proposal D042-D154)")
+_D042T = "template for division's heredity assumption (D042), in our own words"
+_D042P = ("D042: has_property(A,P) is division's premise now as well as composition's conclusion, so its template drops "
+          "the conclusion's 'Therefore,' (a premise whose template opens 'Therefore' reads as a conclusion; see the "
+          "semantic concerns); the statement is unchanged (proposal D042-D154)")
+_D154 = ("D154: a space before '(': Carneades' term parser accepts it, but WAG's readers do not (validate.py's parse and "
+         "Go's predicateCall, internal/annotate): they read the formula as one atom, which an annotator who copies the "
+         "template as written names, an atom no lexicon has (the reviews' P3). Decided by the owner on 2026-12-06 "
+         "(proposal D042-D154)")
+CATALOGUE_ERRATA_D042_D154 = [
+    insert(117, '  divisionally_hereditary/2: "If %s as a whole has property %s, each of its parts has it too."', OWN, _D042T),
+    dict(op="set", line=169, before='  has_property/2: "Therefore, %s has property %s."',
+         after='  has_property/2: "%s has property %s."', category=OWN, reason=_D042P),
+    sub(624, "carry_out_act (A,X)", "carry_out_act(A,X)", SYN, _D154, scheme="from_model"),
+    sub(700, "has_property(A,P)", "all_parts_property(A,P)", OWN, _D042, scheme="division_generic"),
+    sub(702, "all_parts_property(A,P)", "has_property(A,P)", OWN, _D042, scheme="division_generic"),
+    sub(704, "all_parts_has(A,P)", "divisionally_hereditary(A,P)", OWN, _D042H, scheme="division_generic"),
+    sub(1187, "data_account (A1,D)", "data_account(A1,D)", SYN, _D154, scheme="abductive_backward"),
+]
+
+OPS += OWNER_REPAIRS + ADDITIONS + ANALOGY + CONSEQUENCES + D084 + PRACTICAL + CONSEQUENCES_C3 + PRACTICAL_C4 + FINDING_OUT_D095 + CAUSAL_D097 + EXAMPLE_FALSIFICATION_D014_D054 + CATALOGUE_ERRATA_D042_D154

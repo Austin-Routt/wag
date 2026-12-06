@@ -3,7 +3,7 @@ walton-check walton.proposals.yml
 == 1. import ==
 strict YAML decode (unknown or duplicate keys): 0 error(s)
 stderr during import: ""
-schemes: 130, language keys: 459
+schemes: 130, language keys: 460
 
 == 2. Carneades validator ==
 before instantiation: 0 problem(s)
