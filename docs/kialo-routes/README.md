@@ -201,7 +201,8 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
 5. **Convergence:**
 
    ```
-   python3 -I converge.py RUN --drafter NAME --provider RELAY_NAME=PROVIDER … [--align ALIGN.json] [--review-all] [--diagnostic] --out CONVERGED
+   python3 -I converge.py RUN --drafter NAME --provider RELAY_NAME=PROVIDER … [--align ALIGN.json] [--review-all]
+                          [--require-frozen-lexicon] [--deviations DEVIATIONS.json] [--diagnostic] --out CONVERGED
    ```
 
    - **The vote** (K25): each field the drafter coded, voted by the other providers, joined by provider; the posterior
@@ -230,8 +231,18 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
      - two providers whose passes are identical, but for their free text, on more than half the claims;
      - reviews by a reviewer that did not read first, and a review of a claim without the reviewer's own reading:
        the run's `own_reading` flag is not enough;
-     - with `--review-all`, wave 0's run profile unmet: a claim with no review and its own reading before it, or
-       fewer than three providers besides the drafter's (K34).
+     - with `--review-all`, wave 0's run profile unmet: a claim with no review and its own reading before it, a coding
+       pass with a claim's record missing (the alignment task's own completeness check), or fewer than three providers
+       besides the drafter's (K34);
+     - a lexicon whose receipt (`lexicon.provenance.json` beside the dataset) does not match the dataset's case,
+       items and lexicon, says it was frozen with `--diagnostic`, or has a builder or checker that also codes or reviews
+       the run, or an adjudicator other than the reviewer (K12; `--require-frozen-lexicon` refuses a dataset with no
+       receipt).
+   - **`--deviations`** (D150) gives the owner's declaration of a lexicon role that also codes or reviews, declared
+     before the run (`wag-declared-deviations/1`: each deviation's rule, text, date, author and the exact overlaps it
+     allows). Those overlaps are then not refused: `release.json` and `status.json` say `tier` "declared deviation",
+     with the declaration's sha256 and each overlap applied, and the report says so. Nothing else can be declared away.
+     A release with none applied is `tier` "formal".
    - **`--diagnostic`** lets those runs through, says why in `status.json`, and releases nothing, whatever it finds.
    - **It writes:**
      - `converged.json`, every record (the development view);
