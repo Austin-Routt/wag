@@ -41,16 +41,31 @@ a review and the reviewer's own reading before it, or when fewer than three prov
 (K19; A E2: with no reviewer the fixture released 41; B W1).
 
 **An atom alignment (D142, as amended).** With --align, a wag-atom-alignment/1 file (align.py's) rewrites every
-pass's atoms, the reviewer's records' too, by its map before any value is read: in each formula and binding, and in
-each record's proposed atoms (an atom aligned to the lexicon's is proposed no more; a new one takes the alignment's
-English). The report gives each pass's agreement with the drafter where atoms enter (the target's formula and
-structural instance, the bindings and the instances), raw and aligned. The alignment lists the proposals it aligned
-("proposals": pass, claim, atom and English, R3.1 §1.1): converge.py collects them again from the passes it reads, as
-tasks.py does, and refuses an alignment made from other proposals, naming the added, removed and changed ones (A E7;
+pass's atoms, and the records the reviewer wrote whole (its reviews' "adjudicated"), by its map before any value is
+read: in each formula and binding, and in each record's proposed atoms (an atom aligned to the lexicon's is proposed
+no more; a new one takes the alignment's English). The reviewer's own readings are only checked (below): they are
+neither rewritten nor taken into a record. The report gives each pass's agreement with the drafter where atoms enter
+(the target's formula and structural instance, the bindings and the instances), raw and aligned. The alignment lists
+the proposals it aligned ("proposals": pass, claim, atom and English, R3.1 §1.1): converge.py collects them again
+from the passes and the reviewer's records it reads, with tasks.py's own collector (the reviewer's under the name
+review:NAME), and refuses an alignment made from other proposals, naming the added, removed and changed ones (A E7;
 B routes E4; V2: a claim answered after the alignment, or a pass imported after it, kept its spelling unaligned, or
-took another meaning's atom). A run whose passes propose an atom is refused without --align: align first. An empty
-alignment ("map": {}, "proposals": []) is a success. The report lists each decision that maps proposals with distinct
-English to one atom, with its same_meaning reason (W5; A E7, B routes E5).
+took another meaning's atom; the independent review of 6 December, E3: the reviewer's records were rewritten by a map
+made without their proposals, a reviewer's "bank", the side of a river, becoming the lender a pass had proposed). A
+run whose passes or reviewer's records propose an atom is refused without --align: align first. An empty alignment
+("map": {}, "proposals": []) is a success. The report lists each decision that maps proposals with distinct English
+to one atom, with its same_meaning reason (W5; A E7, B routes E5).
+
+**A deferred atom** (W6, W7 of the same review). The map is keyed by spelling, so proposals of one atom that mean
+different things cannot be aligned apart, and a merge's same_meaning may be any text ("They share an English word."
+was taken for the two senses of "bank"). The alignment may defer such an atom instead ("deferred": [{"atom", "why"}],
+optional: a file without it is read as before). It is refused unless each is one of its proposals, with a reason,
+neither aligned nor aligned to. No map rewrites a deferred atom, and a converged record that reads one, in a formula
+(its target's, a further placement's, an instance's premise or conclusion, a challenge's) or in a binding, is never
+released with a merged meaning: status.json says where it reads it (the claim's "deferred"), its target is unresolved
+where the target's formula reads it ("the atom X is deferred by the alignment: its senses differ"), and the record is
+held, and with it every record that names it. status.json's alignment and the report list each deferred atom with its
+English, its reason and the records that read it.
 
 **The votes.** For each claim and each of seven fields (scheme, fit, role, polarity, cq and target, read as
 ballots.py and agreement.py read them, and the narrative form, the item's narrative_form, D133): each other
@@ -149,12 +164,13 @@ the target"). Each field's value is then read from the final records (D E4).
 - `OUT_DIR/released.json`: release.json's records as a format-2 annotation file, without their statuses, for
   validate.py and the replay (to_wag.py).
 - `OUT_DIR/release.json` (wag-release/1): only the records whose every voted field is consensus or adjudicated,
-  whose formal is [] and whose targets are resolved, each with its statuses; none in a diagnostic run. The release is
-  closed (A E1; B E1, conv E1; V1: the fixture released 41 records, and validate.py found 13 errors among them): a
-  record that names a record held back (its target, a further placement, a challenge) is held too, until none does;
-  then validate.py checks released.json itself, and what it flags is held, again until nothing changes;
+  whose formal is [], whose targets are resolved and that read no deferred atom, each with its statuses; none in a
+  diagnostic run. The release is closed (A E1; B E1, conv E1; V1: the fixture released 41 records, and validate.py
+  found 13 errors among them): a record that names a record held back (its target, a further placement, a challenge)
+  is held too, until none does; then validate.py checks released.json itself, and what it flags is held, again until
+  nothing changes;
 - `OUT_DIR/report.txt`, which lists each record held and why, each pass's narrative-form coverage (change 3) and the
-  alignment's merges.
+  alignment's merges and deferred atoms.
 
 **With --gold** (the calibration kit on 13292, K26), the assigned claims are scored: sample.json's chosen claims
 where the dataset has one (never its context items), each weighted by one over its inclusion probability, else the
@@ -188,6 +204,7 @@ NO_PROVIDER = ('command', 'mock', '')
 NOT_SHOWN = ('not shown', 'not yet annotated')            # guidelines §2: a target instance the pass could not see
 SETTLED = ('consensus', 'adjudicated')
 DIAGNOSTIC = "adjudicated (diagnostic: the reviewer's provider annotated)"
+DEFERRED = 'the atom %s is deferred by the alignment: its senses differ'     # W6, W7: why a record that reads it is held
 ATOM = re.compile(r'[a-z][a-z0-9_]*\Z')
 FORMULA = re.compile(r'([a-z_][A-Za-z0-9_\-]*)\((.*)\)\Z', re.S)
 AGREE = ('target_formula', 'target_instance_v2', 'bindings', 'instances')   # agreement.py's fields that read atoms
@@ -345,24 +362,17 @@ def reasons_complete(rec):
 # --- An atom alignment (§1.5; D142, as amended) ---------------------------------------------------------------------
 
 def proposals(run, names=None):
-    """Every atom the passes NAMES of RUN propose (run.json's annotators, by default), as tasks.py's proposals collects
-    them for the alignment task (each record's proposed_atoms, change 3): [{"pass", "claim", "atom", "english"}], in the
-    passes' order. A pass with no file in annotations/ proposes nothing."""
+    """Every atom RUN's records propose, collected by tasks.py's proposals, as the alignment task collects them (each
+    record's proposed_atoms, change 3): the passes NAMES's (run.json's annotators, by default), and every record the
+    run's reviewer wrote whole in its reviews (a review's "adjudicated"), which --align rewrites as it rewrites the
+    passes', under the name review:NAME (the independent review of 6 December, E3): [{"pass", "claim", "atom",
+    "english"}]. A pass with no file in annotations/ proposes nothing."""
+    rj = read(os.path.join(run, 'run.json'))
+    st = rj.get('settings', rj) if isinstance(rj, dict) else {}
     if names is None:
-        rj = read(os.path.join(run, 'run.json'))
-        st = rj.get('settings', rj) if isinstance(rj, dict) else {}
         names = [p['name'] for p in st.get('annotators') or [] if isinstance(p, dict) and p.get('name')]
-    out = []
-    for n in names:
-        p = os.path.join(run, 'annotations', file_name(n) + '.json')
-        if not os.path.exists(p):
-            continue
-        doc = read(p)
-        for rec in (doc.get('items') if isinstance(doc, dict) else None) or []:
-            pa = rec.get('proposed_atoms') if isinstance(rec, dict) else None
-            for atom, english in (pa.items() if isinstance(pa, dict) else ()):
-                out.append({'pass': n, 'claim': rec.get('kialo_claim_id'), 'atom': atom, 'english': english})
-    return out
+    proposed, _ = lexicon_tools.tasks.proposals(run, names, lexicon_tools.tasks.reviewer_of(st))
+    return [{'pass': u['pass'], 'claim': u['claim'], 'atom': a, 'english': u['english']} for a, us in proposed.items() for u in us]
 
 
 def proposal_changes(made, now):
@@ -422,10 +432,27 @@ def read_alignment(path, run, lexicon, proposed=None):
     added, removed, changed = proposal_changes(made, proposed)
     if added or removed or changed:
         said = [('added', added), ('removed', removed), ('changed', changed)]
-        raise SystemExit('the alignment was made from other proposals: %s. The passes changed after %s was made: make the '
-                         'task again, and align them anew (tasks.py atoms-align, then align.py)'
+        raise SystemExit('the alignment was made from other proposals: %s. The passes, or the reviewer\'s records, changed '
+                         'after %s was made: make the task again, and align them anew (tasks.py atoms-align, then align.py)'
                          % ('; '.join('%s %s' % (w, ', '.join(xs[:10]) + (' and %d more' % (len(xs) - 10) if len(xs) > 10 else ''))
                                       for w, xs in said if xs), path))
+    # The atoms it deferred (W6, W7 of the independent review of 6 December), where it gives any: each a proposed atom,
+    # with its reason, that it neither aligns nor aligns others to.
+    deferred = doc.get('deferred') if doc.get('deferred') is not None else []
+    if not isinstance(deferred, list) or not all(isinstance(d, dict) and isinstance(d.get('atom'), str) and isinstance(d.get('why'), str)
+                                                 for d in deferred):
+        raise SystemExit('%s: its deferred is not a list of {"atom": ..., "why": ...}' % path)
+    for k, d in enumerate(deferred):
+        a = d['atom']
+        if not d['why'].strip():
+            raise SystemExit('%s: its deferral of %s gives no reason ("why")' % (path, a))
+        if a not in {p['atom'] for p in made}:
+            raise SystemExit('%s: it defers %s, which none of the proposals it aligned proposes' % (path, a))
+        if any(x['atom'] == a for x in deferred[:k]):
+            raise SystemExit('%s: it defers %s twice' % (path, a))
+        if a in m or a in m.values() or a in new:
+            raise SystemExit('%s: it defers %s, which its map also aligns, or aligns atoms to: an atom is aligned or deferred, '
+                             'not both' % (path, a))
     return m, new, doc
 
 
@@ -466,6 +493,32 @@ def align_formula(f, m):
         args.append(y)
         n += k
     return (neg + mm.group(1) + '(' + ','.join(args) + ')', n) if n else (f, 0)
+
+
+def deferred_reads(rec, deferred):
+    """Where a record reads an atom the alignment deferred (W6, W7 of the independent review of 6 December): {atom:
+    [where, ...]}, each place a formula or a binding that names it, found as align_record finds the atoms it rewrites
+    (every formula's atoms, nested terms included, and every binding; a record's proposed atoms are not read), and
+    written as its path in the record, such as target.actual.formula or instances[0].bindings.G."""
+    out = collections.defaultdict(list)
+
+    def walk(v, where, key):
+        if isinstance(v, dict):
+            for k, y in v.items():
+                if k == 'bindings' and isinstance(y, dict):
+                    for x, b in y.items():
+                        if isinstance(b, str) and b in deferred:
+                            out[b].append('%s.bindings.%s' % (where, x) if where else 'bindings.' + x)
+                elif k != 'proposed_atoms':
+                    walk(y, '%s.%s' % (where, k) if where else k, k)
+        elif isinstance(v, list):
+            for i, y in enumerate(v):
+                walk(y, '%s[%d]' % (where, i), key)
+        elif isinstance(v, str) and key == 'formula':
+            for a in sorted(set(atoms_of(v)) & set(deferred)):
+                out[a].append(where)
+    walk(rec, '', '')
+    return dict(out)
 
 
 def atoms_of(f):
@@ -1342,12 +1395,10 @@ def main(argv):
             raise SystemExit(why + ': two providers\' passes that are one are not independent votes (the review of revision 2, '
                              'A W3); refused: a --diagnostic run may, and releases nothing')
         diagnostic.append('identical passes: ' + why)
-    reviews = {}
-    rp = os.path.join(run, 'review', 'model-' + file_name(rv_name) + '.json') if rv_name else None
-    if rp and os.path.exists(rp):
-        for r in read(rp):
-            if isinstance(r, dict) and r.get('item'):
-                reviews[r['item']] = r
+    # The reviews, read as the alignment task reads them (tasks.py): --align rewrites the records they write whole, whose
+    # proposals the task collected beside the passes' (the independent review of 6 December, E3).
+    rp = lexicon_tools.tasks.review_file(run, rv_name) if rv_name else None
+    reviews = lexicon_tools.tasks.reviews(run, rv_name)
     # The reviewer writes its own reading of a claim before it reads the passes (change 3; K25). A run whose reviewer
     # did not (made before revision 3, or with wag-llm's --no-own) is refused, unless --diagnostic: then it releases
     # nothing. Nor is the flag enough (R3.1 §1.2): each claim reviewed must have its reading in review/own-NAME.json.
@@ -1378,16 +1429,21 @@ def main(argv):
             refused('--review-all: %d providers besides the drafter\'s annotated (%s), fewer than the three of wave 0\'s panel '
                     '(K19, K34)' % (len(panel), ', '.join(panel) or 'none'))
 
-    # The proposals of new atoms the passes made, as the alignment task collects them (R3.1 §1.1).
+    # The proposals of new atoms the passes made, and the reviewer's records, as the alignment task collects them (R3.1
+    # §1.1; the independent review of 6 December, E3: a record the reviewer wrote whole is rewritten by the alignment too).
     proposed = proposals(run)
     if proposed and '--align' not in opts:
-        raise SystemExit('the passes propose %d new atoms (%s): align them first (tasks.py atoms-align, then align.py; D142, as '
-                         'amended), and give the alignment with --align' % (len(proposed), ', '.join(sorted({str(p['atom']) for p in proposed}))))
+        label = lexicon_tools.tasks.review_pass(rv_name) if rv_name else None
+        who = ' and '.join(w for w, y in (('the passes', any(p['pass'] != label for p in proposed)),
+                                          ('the review', any(p['pass'] == label for p in proposed))) if y)
+        raise SystemExit('%s %s %d new atoms (%s): align them first (tasks.py atoms-align, then align.py; D142, as '
+                         'amended), and give the alignment with --align' % (who, 'proposes' if who == 'the review' else 'propose',
+                                                                             len(proposed), ', '.join(sorted({str(p['atom']) for p in proposed}))))
     if '--diagnostic' in flags and not diagnostic:
         diagnostic.append('the run is marked --diagnostic, and its records never enter a release (K19)')
 
     # An atom alignment, before any value is read (§1.5).
-    alignment = None
+    alignment, deferred = None, {}
     if '--align' in opts:
         try:
             lex = read(os.path.join(ds, 'lexicon.json'))
@@ -1408,11 +1464,17 @@ def main(argv):
                 reviews[c] = dict(r, adjudicated=adj)
                 rewritten['the reviewer'] += k
         aligned = agreement(A, drafter, order)
+        # The atoms it deferred, their proposals' senses differing (W6, W7): no map rewrites them, and each record that
+        # reads one is held below, with the claims it holds.
+        deferred = {d['atom']: d['why'].strip() for d in adoc.get('deferred') or []}
         alignment = {'file': os.path.abspath(opts['--align']),
                      'sha256': digest(opts['--align']),
                      'atoms_mapped': len(amap), 'new_atoms': sorted(new), 'decisions': len(adoc.get('decisions') or []),
                      'from': adoc.get('from'), 'inputs': adoc.get('inputs'), 'proposals': len(proposed), 'rewritten': rewritten,
                      'merges': merges(adoc, proposed),
+                     'deferred': [{'atom': a, 'why': w, 'english': sorted({canonical(p['english']): p['english'] for p in proposed
+                                                                            if p['atom'] == a}.values(), key=canonical),
+                                   'records': []} for a, w in deferred.items()],
                      'agreement': {n: {f: {'raw': raw[n][f], 'aligned': aligned[n][f]} for f in AGREE} for n in raw}}
 
     # The disclosed claims (§1.4): the claims an instrument shows by id or shows an annotation of.
@@ -1516,6 +1578,26 @@ def main(argv):
                 x['why'] += '; D144: ' + t['why']
             else:
                 x.update(origin='unresolved', why='D144: %s; listed for review (K27)' % t['why'])
+    # The atoms the alignment deferred (W6, W7 of the independent review of 6 December): a spelling whose proposals mean
+    # different things is aligned to no atom, and a record that reads one would be released with one meaning standing for
+    # the other. Each such record keeps it as written, says where it reads it (status.json's "deferred") and is held;
+    # its target is unresolved where the target's formula reads one. A field no atom enters (scheme, fit, role,
+    # polarity, question, narrative form) keeps its origin.
+    for cid in order:
+        reads = deferred_reads(conv[cid], deferred) if deferred and cid in conv else {}
+        if not reads:
+            continue
+        status[cid]['deferred'] = [{'atom': a, 'where': reads[a], 'why': DEFERRED % a} for a in sorted(reads)]
+        for d in alignment['deferred']:
+            if d['atom'] in reads:
+                d['records'].append(cid)
+        hit = '; '.join(DEFERRED % a for a in sorted(reads) if 'target.actual.formula' in reads[a])
+        x = status[cid]['fields']['target']
+        if hit and x.get('applicable', True):
+            if x['origin'] in ('not voted', 'unresolved'):
+                x['why'] += '; ' + hit
+            else:
+                x.update(origin='unresolved', why=hit)
     for cid, s in status.items():
         r = conv.get(cid)
         if moved.get(cid):
@@ -1567,6 +1649,7 @@ def main(argv):
         x = s['fields']['target']
         if x.get('applicable', True) and x['origin'] in SETTLED and x['exact']['origin'] not in SETTLED:
             why.append('target: its exact part (instance and formula) is %s' % x['exact']['origin'])
+        why += ['%s (%s)' % (d['why'], ', '.join(d['where'])) for d in s.get('deferred') or []]
         why += ['validate.py: %s' % e for e in s['formal']]
         why += ['%s: for review (D144)' % t['where'] for t in for_review if t['claim'] == cid]
         if s['review'].get('needs_human'):                        # K27, though the review escalated no field
@@ -1683,6 +1766,12 @@ def main(argv):
         lines += ['    %s -> %s: %s; same meaning: %s' % (', '.join(m_['atoms']), m_['to'], ' | '.join(repr(e) for e in m_['english']),
                                                        m_['same_meaning'] if m_['same_meaning'] else 'no reason given')
                   for m_ in alignment['merges']]
+        if alignment['deferred']:                             # W6, W7: a file without "deferred" reports as before
+            lines.append('  atoms the alignment deferred, their senses differing (W6, W7): %d; each record that reads one is held'
+                         % len(alignment['deferred']))
+            lines += ['    %s: %s; why: %s; read by %s' % (d['atom'], ' | '.join(repr(e) for e in d['english']), d['why'],
+                                                         ', '.join(d['records']) or 'no converged record')
+                      for d in alignment['deferred']]
     lines.append('targets for review (D144): %d' % len(for_review))
     lines += ['  %s, %s: %s' % (t['claim'], t['where'], t['why']) for t in for_review]
     lines.append('validate.py: %d of %d records with findings%s' % (sum(1 for c in conv if status[c]['formal']), len(conv),

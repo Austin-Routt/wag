@@ -190,19 +190,35 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
      record of a claim of the run that a continued run would ask again: any it lacks, unless the run is made with
      `--answer-once` and the pass's model replied to it (`calls.jsonl`). An alignment made earlier would miss the
      atoms the review's continued run adds.
-   - **No proposal, no task.** When no pass proposes an atom, it writes no task, says so and exits 0, and
-     `converge.py` runs without `--align`.
-   - **`align.py` refuses** an alignment that leaves a proposed atom out, aligns one twice, names an atom no pass
-     proposed, aligns in two steps, or gives a new atom no English. It refuses a reply to another system prompt than
-     the task's, passes changed since the task was made, and a pass named `task`, the name `ALIGN.json`'s `inputs`
-     give the task's digest.
+   - **The review's records too.** The task collects the atoms proposed by every record the reviewer wrote whole in
+     its reviews (a review's `adjudicated`, in `review/model-R.json`), beside the passes': `converge.py --align`
+     rewrites those records by the map, as it rewrites the passes'. Their proposals go by the name `review:R`, the
+     reviewer's own name in `wag-llm`'s progress, with the claim their review names, and the prompt shows them under
+     a letter of their own, after the passes'. A pass named `review:R` is refused. The reviewer's own readings are not
+     collected: `converge.py` checks that they are there, and neither rewrites them nor takes them into a record. The
+     task records the sha256 of the reviewer's file. So the task is made after the review: one made before misses
+     the review's proposals, and `converge.py` refuses an alignment that missed any. Before (the independent review of
+     6 December, E3), a reviewer's `bank`, the land beside a river, was rewritten as the financial institution a pass
+     had proposed, its proposal dropped, and a reviewer's atom no pass proposed was left unaligned.
+   - **No proposal, no task.** When no pass proposes an atom, nor any record of the review, it writes no task, says
+     so and exits 0, and `converge.py` runs without `--align`.
+   - **`align.py` refuses** an alignment that leaves a proposed atom out (neither aligned nor deferred), aligns one
+     twice, names an atom no pass proposed, aligns in two steps, or gives a new atom no English. It refuses a reply to
+     another system prompt than the task's, passes or reviews changed since the task was made, and a pass named
+     `task`, the name `ALIGN.json`'s `inputs` give the task's digest.
    - **A merge of different English says why.** Where the proposals aligned to one atom, by one decision or several,
      gave different English, each decision that aligns them gives `same_meaning`: why they mean one thing in this
      discussion. Without it, the alignment is refused: two meanings under one spelling cannot be aligned until their
-     records are corrected.
-   - **`ALIGN.json`** records the decisions as given, `same_meaning` included; `proposals`, every proposal it aligned
-     (its pass, claim, atom and English, sorted); and `inputs`, the sha256 of each pass's file by the pass's name, and
-     of the task as `task`.
+     records are corrected, and are deferred.
+   - **A spelling whose proposals mean different things is deferred.** The map is keyed by spelling, so such
+     proposals cannot be aligned apart, and `same_meaning` may say anything: "They share an English word." was taken
+     for the two senses of `bank` (the same review, W6 and W7). The reply defers the atom instead, in `deferred`, with
+     `why`, how its meanings differ: it is in no decision and in no map. `align.py` refuses a deferral with no reason,
+     of an atom no record proposes, of one twice, and of one that a decision aligns or aligns others to.
+   - **`ALIGN.json`** records the decisions as given, `same_meaning` included; `deferred`, where the reply defers an
+     atom; `proposals`, every proposal it aligned or deferred (its pass, claim, atom and English, sorted); and
+     `inputs`, the sha256 of each pass's file by the pass's name, of the reviewer's file as `review:R` (null before
+     the review), and of the task as `task`. A file without `deferred` is read as before.
 5. **Convergence:**
 
    ```
@@ -229,9 +245,16 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
      see, written unresolved as "not shown" or "not yet annotated" in any wording, goes through D144's third step. A
      target no single instance matches, and an instance a pass left unresolved for any other reason, is listed in
      `targets_for_review`, and its record is held.
-   - **It refuses** a pass, or a reviewer, whose provider is not named; a run whose passes propose an atom, without
-     `--align` ("align them first"); and an alignment that lists no proposals, or was made from other proposals than
-     the passes hold now, naming the added, removed and changed ones. Outside `--diagnostic`, it also refuses:
+   - **The alignment** rewrites the passes' atoms, and the records the reviewer wrote whole, by its map before any
+     value is read. A deferred atom is in no map: a record that reads one, in a formula or a binding, keeps it as
+     written and is held, and `status.json` says where it reads it (the claim's `deferred`). Its target is unresolved
+     where the target's formula reads one, "the atom X is deferred by the alignment: its senses differ", so that no
+     record is released with one meaning standing for another.
+   - **It refuses** a pass, or a reviewer, whose provider is not named; a run whose passes, or the reviewer's
+     records, propose an atom, without `--align` ("align them first"); and an alignment that lists no proposals, or
+     was made from other proposals than the passes and the reviewer's records hold now, naming the added, removed and
+     changed ones, or whose `deferred` is not one of its proposals with a reason, neither aligned nor aligned to.
+     Outside `--diagnostic`, it also refuses:
      - a reviewer of an annotating provider;
      - two providers whose passes are identical, but for their free text, on more than half the claims;
      - reviews by a reviewer that did not read first, and a review of a claim without the reviewer's own reading:
@@ -256,17 +279,18 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
        `reviewer_choice` and `parts`; each claim's `review` (its outcome, whether it has the reviewer's own reading,
        and why not, and whether the reviewer asked for a person) and `reasons_complete` (K22). For the run: `inputs`,
        the sha256 of each file it read, and of `converged.json` and `released.json`; each field's `training_units`;
-       each pass's `narrative_coverage`; and the alignment's `merges`, each with its `same_meaning`;
+       each pass's `narrative_coverage`; and the alignment's `merges`, each with its `same_meaning`, and its
+       `deferred` atoms, each with its English, its reason and the records that read it;
      - `release.json`, only the records whose every voted field is consensus or adjudicated, whose exact target is
-       settled, whose targets are resolved, whose reviewer asked for no person, and that pass the checks, each with
-       its statuses. The release is closed: a record that names a record held back is held too, and then `validate.py`
-       checks `released.json` and what it flags is held, until nothing changes. It lists each record held and why
-       (`held_back`), and the last check of `released.json` (`formal_release`);
+       settled, whose targets are resolved, whose reviewer asked for no person, that read no deferred atom, and that
+       pass the checks, each with its statuses. The release is closed: a record that names a record held back is held
+       too, and then `validate.py` checks `released.json` and what it flags is held, until nothing changes. It lists
+       each record held and why (`held_back`), and the last check of `released.json` (`formal_release`);
      - `released.json`, the released records as a format-2 annotation file, for `validate.py` and the replay
        (`to_wag.py --status`);
      - `report.txt`, with agreement raw and aligned, each provider's replies by source, each field's own training
-       units, each pass's narrative-form coverage, the alignment's merges with their reasons, and each record held and
-       why.
+       units, each pass's narrative-form coverage, the alignment's merges and deferred atoms with their reasons, and
+       each record held and why.
 6. **Calibration** (K26). The same steps on the calibration kit (13292), with `converge.py … --gold
    ../kialo-batch2/gold.json`. It scores the assigned claims only: `sample.json`'s chosen claims, never its context
    items, each weighted by one over its inclusion probability, else the run's items. A `sample.json` whose chosen
@@ -300,7 +324,7 @@ python3 -I ../kialo-batch2/agreement.py RUN/annotations/N.json ../kialo-batch2/g
 
 ## Tests
 
-- **`test_routes.py`** (65 tests) checks that:
+- **`test_routes.py`** (70 tests) checks that:
   - both kits carry the API's prompts unchanged, and pin each prompt by its digest; a kit is not built over an old
     one; the Markdown kit's README asks for the files pasted, not attached; each kit's READMEs say its task (an
     annotation, a review or a task of tasks.py) and what a reply holds;
@@ -331,9 +355,13 @@ python3 -I ../kialo-batch2/agreement.py RUN/annotations/N.json ../kialo-batch2/g
   - the alignment aligns every proposed atom once, to an atom with its English; its task is made only from a complete
     run, and none when no pass proposes an atom; it records the proposals it aligned; a merge of different English
     says why; a pass named `task` and a reply to another system prompt are refused;
+  - the alignment's task collects the proposals of the reviewer's records beside the passes', not its own readings',
+    and pins the reviewer's file; a pass named as the review's records is refused; a spelling whose senses differ is
+    deferred, with its reason, and a deferral without one, or of an atom no record proposes or a decision aligns, is
+    refused;
   - end to end, gold v1's own records, sent through the Markdown route and replayed, agree with the gold on every
     field.
-- **`test_converge.py`** (90 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
+- **`test_converge.py`** (95 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
   cases.
 - **`test_ask_check.py`** (17 tests) checks that the key, version 2, states its unit and reaches every scheme of
   `walton.yml`, and that the regression items reach the reference's scheme by the path their record implies; that a

@@ -92,12 +92,15 @@ def passes(names=tuple(PROVIDERS)):
     return out
 
 
-def proposals_of(ps):
-    """R3.1 §1.1: every atom the passes propose, as ALIGN.json lists the proposals it aligned: [{"pass", "claim",
-    "atom", "english"}], sorted."""
-    return sorted(({'pass': n, 'claim': c, 'atom': a, 'english': e} for n, recs in ps.items() for c, r in recs.items()
-                   if r is not None for a, e in (r.get('proposed_atoms') or {}).items()),
-                  key=lambda p: (p['pass'], p['claim'], p['atom']))
+def proposals_of(ps, reviews=(), reviewer='r'):
+    """R3.1 §1.1: every atom the passes propose, and the records the reviewer wrote whole in REVIEWS (under review:NAME,
+    as the alignment task collects them since the independent review of 6 December, E3), as ALIGN.json lists the
+    proposals it aligned: [{"pass", "claim", "atom", "english"}], sorted."""
+    out = [{'pass': n, 'claim': c, 'atom': a, 'english': e} for n, recs in ps.items() for c, r in recs.items()
+           if r is not None for a, e in (r.get('proposed_atoms') or {}).items()]
+    out += [{'pass': 'review:' + reviewer, 'claim': r['item'], 'atom': a, 'english': e} for r in reviews
+            if isinstance(r.get('adjudicated'), dict) for a, e in (r['adjudicated'].get('proposed_atoms') or {}).items()]
+    return sorted(out, key=lambda p: (p['pass'], p['claim'], p['atom']))
 
 
 def flip_role(r):
@@ -711,15 +714,15 @@ class Narrative(Case):
 class Alignment(Case):
     """B10, §1.5: an atom alignment applied before any value is read, agreement raw and aligned."""
 
-    def align(self, run, ps=None, **doc):
+    def align(self, run, ps=None, rv=(), **doc):
         """ALIGN.json as align.py writes it (R3.1 §1.1): its map, its decisions, and the proposals it aligned, by default
-        those of the passes ps."""
+        those of the passes ps and of the reviewer's records in its reviews rv (E3 of the review of 6 December)."""
         p = os.path.join(self.tmp, 'align.json')
         dump(dict({'format': 'wag-atom-alignment/1', 'dataset': 'kialo-13292-batch2', 'run': run,
                         'map': {'meat_industry_hurt': 'meat_industry_harmed'}, 'new_atoms': {},
                         'decisions': [{'atoms': ['meat_industry_hurt', 'meat_industry_harmed'], 'to': 'meat_industry_harmed',
                                        'why': 'one meaning'}],
-                        'proposals': proposals_of(ps or {}), 'inputs': {},
+                        'proposals': proposals_of(ps or {}, rv), 'inputs': {},
                         'from': {'replies': 'r.json', 'reply_sha256': '0' * 64, 'prompt_sha256': '1' * 64}}, **doc), p)
         return p
 
@@ -735,8 +738,9 @@ class Alignment(Case):
         rv = [{'item': '13292.9', 'reviewer': 'r', 'letters': {}, 'fields': {}, 'adjudicated': hurt(BASE['13292.9'])}]
         run = self.make(ps, reviews=rv)
         # Raw, 13292.12's target was left unresolved. Since R3.1 a run whose passes propose an atom is aligned first (§1.1).
+        # The reviewer's record proposes it too, and is rewritten by the map: the alignment lists its proposal (E3).
         self.assertIn('align them first', self.refused(run))
-        st, conv = self.converge(run, '--align', self.align(run, ps))
+        st, conv = self.converge(run, '--align', self.align(run, ps, rv))
         self.assertEqual(conv['13292.12']['target']['actual']['instance'], '13292.9#2')
         self.assertNotIn('meat_industry_hurt', json.dumps(conv['13292.9']))
         self.assertNotIn('proposed_atoms', conv['13292.9'])                     # the aligned atom is the lexicon's
@@ -1363,12 +1367,13 @@ class AlignmentMadeFrom(Case):
     proposals than the passes', naming them; a run whose passes propose an atom is aligned first; an empty alignment is
     a success."""
 
-    def alignment(self, run, ps, decisions, new_atoms=None, amap=None, **doc):
-        """ALIGN.json as align.py writes it since R3.1 (§1.1), made from the passes ps."""
+    def alignment(self, run, ps, decisions, new_atoms=None, amap=None, rv=(), **doc):
+        """ALIGN.json as align.py writes it since R3.1 (§1.1), made from the passes ps and the reviewer's records in its
+        reviews rv (E3 of the review of 6 December)."""
         p = os.path.join(self.tmp, 'align-%d.json' % len(os.listdir(self.tmp)))
         dump(dict({'format': 'wag-atom-alignment/1', 'dataset': 'kialo-13292-batch2', 'run': run,
                    'map': {a: d['to'] for d in decisions for a in d['atoms']} if amap is None else amap,
-                   'new_atoms': new_atoms or {}, 'decisions': decisions, 'proposals': proposals_of(ps),
+                   'new_atoms': new_atoms or {}, 'decisions': decisions, 'proposals': proposals_of(ps, rv),
                    'inputs': {n: '0' * 64 for n in ps}, 'from': {'replies': 'r.json', 'reply_sha256': '0' * 64, 'prompt_sha256': '1' * 64}},
                   **doc), p)
         return p
@@ -1598,6 +1603,169 @@ class NarrativeCoverage(Case):
                                                      'b3': {'given': 0, 'records': 49, 'claims': 50}})
         self.assertIn('narrative form given (change 3), by pass: drafter 0 of 50 records, b1 50 of 50 records, '
                       'b2 1 of 50 records, b3 0 of 49 records', self.report)
+
+
+# The independent review of 6 December (WAG-2026-12-06): E3, the reviewer's records rewritten by an alignment made
+# without their proposals; W6 and W7, one spelling's two senses merged by a map keyed by spelling. Each case failed on
+# a3e1d59, but test_a_file_without_deferred_works_as_before, which pins what does not change, and passed there too.
+
+def renamed(rec, old, new):
+    """REC with its atom OLD written NEW in each formula and binding, as a pass that wrote it so would have written
+    them; its free text as it was."""
+    def walk(v, key):
+        if isinstance(v, dict):
+            return {k: {x: new if b == old else b for x, b in y.items()} if k == 'bindings' and isinstance(y, dict) else walk(y, k)
+                    for k, y in v.items()}
+        if isinstance(v, list):
+            return [walk(y, key) for y in v]
+        if isinstance(v, str) and key == 'formula':
+            return re.sub(r'(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])' % re.escape(old), new, v)
+        return v
+    return walk(copy.deepcopy(rec), '')
+
+
+def reviewer_bank(atom='bank', english='land beside a river', claim='13292.2'):
+    """A review of 13292.2 whose record, written whole, proposes ATOM and reads it where the gold reads
+    climate_change_driven, which no other record reads."""
+    adj = renamed(BASE[claim], 'climate_change_driven', atom)
+    adj['proposed_atoms'] = {atom: english}
+    return [{'item': claim, 'reviewer': 'r', 'letters': {}, 'fields': {}, 'adjudicated': adj}]
+
+
+class AlignmentOfTheReview(Case):
+    """E3: converge.py --align rewrites the records the reviewer wrote whole by the alignment's map, but the alignment
+    task collected the passes' proposals only. converge.py now collects the reviewer's records' proposals too, as the
+    task does (under review:NAME), and refuses an alignment made without them."""
+
+    def test_an_alignment_made_without_the_reviewers_proposal(self):
+        # The review's case: b1 proposes bank, a financial institution; the reviewer's record of 13292.2 proposes bank,
+        # the land beside a river, and reads it. Before: the alignment made from b1's proposal alone (bank ->
+        # financial_institution) was taken, and rewrote the reviewer's bank as the lender, its proposal dropped.
+        ps = passes()
+        ps['b1']['13292.7']['proposed_atoms'] = {'bank': 'a financial institution'}
+        rv = reviewer_bank()
+        run = self.make(ps, reviews=rv)
+        coders = AlignmentMadeFrom.alignment(self, run, ps, [{'atoms': ['bank'], 'to': 'financial_institution', 'why': 'b1 says so'}],
+                                             new_atoms={'financial_institution': 'a financial institution'})
+        e = self.refused(run, '--align', coders)
+        self.assertIn("the alignment was made from other proposals: added review:r's 13292.2 bank ('land beside a river')", e)
+        self.assertIn('align them anew', e)
+        # Made from both, one spelling cannot be aligned apart: bank is deferred (W6, W7). The reviewer's record, taken
+        # whole, keeps its bank and its English, and is held.
+        both = AlignmentMadeFrom.alignment(self, run, ps, [], amap={}, rv=rv,
+                                           deferred=[{'atom': 'bank', 'why': 'b1 means a lender, the reviewer the side of a river'}])
+        st, conv = self.converge(run, '--align', both)
+        self.assertEqual((st['claims']['13292.2']['record'], st['alignment']['proposals']), ('reviewer', 2))
+        self.assertEqual(conv['13292.2']['proposed_atoms'], {'bank': 'land beside a river'})
+        self.assertNotIn('financial_institution', json.dumps(conv['13292.2']))
+        self.assertNotIn('13292.2', {r['kialo_claim_id'] for r in self.release['items']})
+
+    def test_a_reviewers_atom_that_no_pass_proposed(self):
+        # The review's second case: an atom only the reviewer's record proposes was left unaligned, with no check: the run
+        # converged without --align, and with an alignment of the passes' proposals. Before: both taken.
+        ps = passes()
+        rv = reviewer_bank('riverbank')
+        run = self.make(ps, reviews=rv)
+        self.assertIn('the review proposes 1 new atoms (riverbank): align them first', self.refused(run))
+        empty = AlignmentMadeFrom.alignment(self, run, ps, [], amap={})
+        self.assertIn("added review:r's 13292.2 riverbank ('land beside a river')", self.refused(run, '--align', empty))
+        al = AlignmentMadeFrom.alignment(self, run, ps, [{'atoms': ['riverbank'], 'to': 'riverbank', 'why': 'its own'}],
+                                         new_atoms={'riverbank': 'land beside a river'}, rv=rv)
+        st, conv = self.converge(run, '--align', al)
+        self.assertEqual((st['alignment']['proposals'], conv['13292.2']['proposed_atoms']), (1, {'riverbank': 'land beside a river'}))
+        self.assertEqual(st['alignment']['deferred'], [])                       # a file without "deferred" defers nothing
+
+
+class AlignmentDeferred(Case):
+    """W6, W7: the map is keyed by spelling, so one spelling's two senses could only be merged, and merges() took any
+    same_meaning ("They share an English word." for the two senses of bank). An alignment may defer the spelling: a
+    record that reads it is never released with a merged meaning."""
+
+    REASON = 'the atom bank is deferred by the alignment: its senses differ'
+    WHY = 'two passes mean the side of a river, two a lender of money'
+
+    def bank(self):
+        """Every pass writes significant_ghg_emissions as bank, in 13292.2's premises and bindings and in the target
+        formula of 13292.141, which names that premise; two passes gloss it as a river's side, two as a lender."""
+        ps = passes()
+        senses = {'drafter': 'the side of a river', 'b1': 'a lender of money', 'b2': 'the side of a river', 'b3': 'a lender of money'}
+        for n, recs in ps.items():
+            for c in ('13292.2', '13292.141'):
+                recs[c] = renamed(recs[c], 'significant_ghg_emissions', 'bank')
+                recs[c]['proposed_atoms'] = {'bank': senses[n]}
+        return ps
+
+    def test_the_records_that_read_a_deferred_atom_are_held(self):
+        # Before: "deferred" was not read; bank, in no map, stayed as written, every pass agreed on it, and both records
+        # were released with one spelling for two meanings.
+        st0, _ = self.converge(self.make(passes(), reviews=[]))
+        base = {r['kialo_claim_id'] for r in self.release['items']}
+        self.assertTrue({'13292.2', '13292.141'} <= base)
+        ps = self.bank()
+        run = self.make(ps, reviews=[])
+        st, conv = self.converge(run, '--align', AlignmentMadeFrom.alignment(self, run, ps, [], amap={},
+                                                                            deferred=[{'atom': 'bank', 'why': self.WHY}]))
+        # 13292.141's target formula reads it: its target is unresolved, with the reason, its exact part too.
+        c141, c2 = st['claims']['13292.141'], st['claims']['13292.2']
+        self.assertEqual((origin(c141['fields']['target']), c141['fields']['target']['why']), ('unresolved', self.REASON))
+        self.assertEqual(c141['fields']['target']['exact']['origin'], 'unresolved')
+        self.assertEqual([(d['atom'], d['why']) for d in c141['deferred']], [('bank', self.REASON)])
+        self.assertIn('target.actual.formula', c141['deferred'][0]['where'])
+        # 13292.2 reads it in its instances' premises and bindings; no field of its own reads an atom there.
+        self.assertEqual([d['atom'] for d in c2['deferred']], ['bank'])
+        self.assertIn('instances[1].premises[1].formula', c2['deferred'][0]['where'])
+        self.assertIn('instances[1].bindings.E2', c2['deferred'][0]['where'])
+        self.assertEqual({f: origin(x) for f, x in c2['fields'].items()},
+                         {f: origin(x) for f, x in st0['claims']['13292.2']['fields'].items()})
+        # The records keep the deferred atom as written, with their own English: no merged meaning, and none released.
+        self.assertEqual(conv['13292.2']['proposed_atoms'], {'bank': 'the side of a river'})
+        released = {r['kialo_claim_id'] for r in self.release['items']}
+        self.assertFalse({'13292.2', '13292.141'} & released)
+        self.assertTrue(released < base)
+        held = self.release['held_back']
+        self.assertIn('target is unresolved', held['13292.141'])
+        self.assertIn('%s (%s)' % (self.REASON, ', '.join(c141['deferred'][0]['where'])), held['13292.141'])
+        self.assertTrue(any(h.startswith(self.REASON + ' (instances[') for h in held['13292.2']))
+        # status.json's alignment and the report say why.
+        self.assertEqual(st['alignment']['deferred'], [{'atom': 'bank', 'why': self.WHY, 'english': ['a lender of money', 'the side of a river'],
+                                                        'records': ['13292.2', '13292.141']}])
+        self.assertIn("atoms the alignment deferred, their senses differing (W6, W7): 1; each record that reads one is held", self.report)
+        self.assertIn("bank: 'a lender of money' | 'the side of a river'; why: %s; read by 13292.2, 13292.141" % self.WHY, self.report)
+        self.assertIn('  held 13292.141: target is unresolved; %s (' % self.REASON, self.report)
+
+    def test_a_file_without_deferred_works_as_before(self):
+        # The same passes, aligned back to the lexicon's atom by a merge with its reason, in a file without "deferred":
+        # the run's records, statuses and release are those of the run with no proposal, as on a3e1d59, where this
+        # case passes too.
+        st0, conv0 = self.converge(self.make(passes(), reviews=[]))
+        release0 = self.release
+        ps = self.bank()
+        run = self.make(ps, reviews=[])
+        al = AlignmentMadeFrom.alignment(self, run, ps, [{'atoms': ['bank'], 'to': 'significant_ghg_emissions', 'why': 'the lexicon has it',
+                                                          'same_meaning': 'each is the emissions the claims call significant'}])
+        self.assertNotIn('deferred', read(al))
+        st, conv = self.converge(run, '--align', al)
+        self.assertEqual(conv, conv0)
+        self.assertEqual(st['claims'], st0['claims'])
+        self.assertEqual((self.release['items'], self.release['held_back']), (release0['items'], release0['held_back']))
+        self.assertNotIn('deferred', self.report)
+
+    def test_a_deferral_that_is_not_one(self):
+        # converge.py reads "deferred" as align.py writes it: each a proposed atom, with its reason, neither aligned nor
+        # aligned to.
+        ps = self.bank()
+        run = self.make(ps, reviews=[])
+        merge = [{'atoms': ['bank'], 'to': 'bank', 'why': 'one spelling', 'same_meaning': 'They share an English word.'}]
+        for decisions, deferred, why in (
+                ([], [{'atom': 'bank', 'why': ' '}], 'its deferral of bank gives no reason'),
+                ([], [{'atom': 'bank', 'why': self.WHY}, {'atom': 'river', 'why': self.WHY}], 'it defers river, which none of the proposals'),
+                ([], [{'atom': 'bank', 'why': self.WHY}] * 2, 'it defers bank twice'),
+                (merge, [{'atom': 'bank', 'why': self.WHY}], 'it defers bank, which its map also aligns'),
+                ([], {'bank': self.WHY}, 'its deferred is not a list')):
+            with self.subTest(why=why):
+                al = AlignmentMadeFrom.alignment(self, run, ps, decisions, new_atoms={'bank': 'a bank'} if decisions else None,
+                                                 deferred=deferred)
+                self.assertIn(why, self.refused(run, '--align', al))
 
 
 if __name__ == '__main__':

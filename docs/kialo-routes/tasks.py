@@ -24,13 +24,26 @@ frozen lexicon of DATASET_DIR. The passes are shown as letters. ANNOTATOR_PROMPT
 answered (run.json's annotator_system_prompt_sha256), and DATASET_DIR the run's (its pinned case.json, items.json and
 lexicon.json). `align.py` writes the alignment from the reply (wag-atom-alignment/1), and records the proposals it
 aligned and the sha256 of each pass's file it was made from.
+- **The review's records too** (the independent review of 6 December, E3): every record the reviewer wrote whole in
+  its reviews (a review's "adjudicated", in review/model-NAME.json), since converge.py --align rewrites those by the
+  alignment's map as it rewrites the passes'. Before, a reviewer's "bank", the side of a river, was rewritten as the
+  lender a pass had proposed, its proposal dropped, and a reviewer's atom no pass proposed was left unaligned. Its
+  proposals go by the name review:NAME, the reviewer's name in wag-llm's progress, which no annotator may take (a
+  pass so named is refused), with the claim its review names, and are shown under a letter of their own, after the
+  passes'. The reviewer's own readings are not collected: converge.py checks that they are there, and neither
+  rewrites them nor takes them into a record. The task records the sha256 of the reviewer's file, which align.py
+  refuses changed since. So the task is made after the review (K34), as the alignment is: converge.py refuses an
+  alignment made from other proposals than the run's records hold.
+- **A deferral** (W6 and W7 of the same review): the alignment is keyed by spelling, so proposals of one atom that
+  mean different things cannot be aligned apart. The task asks the aligner to defer such an atom, with its reason,
+  instead of merging them (`align.py` writes it in "deferred"), and converge.py holds every record that reads it.
 - **The run must be complete** (R3.1; the reviews of revision 3: A E7, B routes E4; verifier V2's
   align_stale_on_continue.py): each pass of run.json has its file, holding a record of every claim of the run that a
   continued run would ask again, which is any it lacks unless the run is made with answer once and the pass's model
   replied to it (calls.jsonl, as wag-llm reads it). A task made earlier would miss the atoms a continued run adds: the
   review's annotate command first asks again each claim that got no reply.
-- **No proposal, no task** (A E7.3): when no pass proposes an atom, there is nothing to align. It says so, writes no
-  task and exits 0, and converge.py runs without --align.
+- **No proposal, no task** (A E7.3): when no pass proposes an atom, nor any record of the review, there is nothing to
+  align. It says so, writes no task and exits 0, and converge.py runs without --align.
 
 **The files.**
 - **ANNOTATOR_PROMPTS.json** is what `wag-llm prompts --dataset DATASET_DIR` writes. Its system prompt (the
@@ -157,8 +170,9 @@ then whole, with every change you take: its thesis keeps its claim and its kind,
 
 You do not annotate claims in this task. Several annotators coded the discussion's claims independently, each with
 the lexicon that the prompt gives ("The lexicon:"). Where it lacked an atom, an annotator proposed one, with its
-English, in the record of the claim that needed it. Align the proposals: one meaning, one atom. The guidelines and resources below are for reference:
-follow their rules for atoms.
+English, in the record of the claim that needed it. A reviewer then wrote some claims' records whole, and its records
+may propose atoms too: they are shown beside the annotators', under a letter of their own. Align the proposals: one
+meaning, one atom. The guidelines and resources below are for reference: follow their rules for atoms.
 
 {rules}
 
@@ -168,14 +182,18 @@ Put the proposed atoms that mean one thing in this discussion in one decision, a
 A proposed atom whose meaning no other shares is a decision of its own: align it to itself when its name is good.
 Atoms that mean different things stay apart, however alike their names. Where the English the passes gave the atoms
 aligned to one atom differs, the decision says in "same_meaning" why they mean one thing in this discussion.
+A decision aligns an atom wherever it is proposed. Where the proposals of one atom mean different things (one
+record's "bank" is a lender, another's the side of a river), do not align it: defer it in "deferred", saying how its
+meanings differ. A deferred atom is in no decision, and the records that use it are held until they are corrected.
 
 Answer with exactly one JSON object, and nothing else:
 {{"id": "<the dataset id given>",
  "decisions": [{{"atoms": ["<proposed atom>", ...], "to": "<the atom they are aligned to>", "why": "...",
                 "same_meaning": "<why they mean one thing, where their English differs>"}}, ...],
- "new_atoms": {{"<an atom not in the lexicon>": "<its English>", ...}}}}
-Every proposed atom is in exactly one decision. Every "to" that is not an atom of the lexicon is in "new_atoms", with
-its English, and every atom of "new_atoms" is a "to".
+ "new_atoms": {{"<an atom not in the lexicon>": "<its English>", ...}},
+ "deferred": [{{"atom": "<a proposed atom whose proposals mean different things>", "why": "<how they differ>"}}, ...]}}
+Every proposed atom is in exactly one decision, or deferred. Every "to" that is not an atom of the lexicon is in
+"new_atoms", with its English, and every atom of "new_atoms" is a "to". Give "deferred" only when you defer an atom.
 
 """,
 }
@@ -508,20 +526,60 @@ def incomplete(run, st, names, claims):
     return why
 
 
-def proposals(run, names):
-    """Every atom the passes NAMES of RUN propose (each record's proposed_atoms, change 3), as each pass wrote it: the
-    pass, the claim whose record proposes it and the English it gave, in the passes' order; and the sha256 of each
-    pass's file."""
+def reviewer_of(st):
+    """The name of the reviewer run.json's settings ST give, or None."""
+    rv = st.get('reviewer') if isinstance(st.get('reviewer'), dict) else {}
+    return rv.get('name') or None
+
+
+def review_file(run, reviewer):
+    """The reviewer's reviews in RUN, as wag-llm names the file (run.go, reviewPath): review/model-NAME.json."""
+    return os.path.join(run, 'review', 'model-' + file_name(reviewer) + '.json')
+
+
+def reviews(run, reviewer):
+    """The reviews of RUN's reviewer REVIEWER (None: the run has none), by claim, as converge.py reads them: each review
+    that names its claim ("item"), the last of a claim's being its review; {} while there is no file."""
+    out = {}
+    p = review_file(run, reviewer) if reviewer else None
+    if p and os.path.exists(p):
+        for r in read_json(p):
+            if isinstance(r, dict) and r.get('item'):
+                out[r['item']] = r
+    return out
+
+
+def review_pass(reviewer):
+    """The name under which the records the reviewer REVIEWER wrote propose atoms, beside the passes' names: the
+    reviewer's own name in wag-llm's progress (run.go, progressKey), which no annotator may take (checkResultNames)."""
+    return 'review:' + reviewer
+
+
+def proposals(run, names, reviewer=None):
+    """Every atom RUN's records propose (each record's proposed_atoms, change 3), as each wrote it: the pass, the claim
+    whose record proposes it and the English it gave, in the passes' order; and the sha256 of each pass's file. The
+    records are the passes NAMES's and, with REVIEWER, every record the reviewer wrote whole in its reviews (a review's
+    "adjudicated"), under the name review:REVIEWER (review_pass) and the claim its review names: converge.py --align
+    rewrites those by the alignment's map as it rewrites the passes', so the alignment must have seen their proposals
+    (the independent review of 6 December, E3: a reviewer's "bank", the side of a river, was rewritten as the lender a
+    pass had proposed, and a reviewer's atom no pass proposed was left unaligned). The reviewer's own readings are not
+    among them: converge.py checks that they are there, and neither rewrites them nor takes them into a record."""
     proposed, files = {}, {}
     for n in names:
         p = os.path.join(run, 'annotations', file_name(n) + '.json')
         if not os.path.exists(p):
             continue
         files[n] = sha_file(p)
-        for rec in read_json(p).get('items') or []:
+        doc = read_json(p)
+        for rec in (doc.get('items') if isinstance(doc, dict) else None) or []:
             pa = rec.get('proposed_atoms') if isinstance(rec, dict) else None
             for atom, english in (pa.items() if isinstance(pa, dict) else ()):
                 proposed.setdefault(atom, []).append({'pass': n, 'claim': rec.get('kialo_claim_id'), 'english': english})
+    for c, r in reviews(run, reviewer).items():
+        rec = r.get('adjudicated')
+        pa = rec.get('proposed_atoms') if isinstance(rec, dict) else None
+        for atom, english in (pa.items() if isinstance(pa, dict) else ()):
+            proposed.setdefault(atom, []).append({'pass': review_pass(reviewer), 'claim': c, 'english': english})
     return proposed, files
 
 
@@ -540,38 +598,51 @@ def atoms_align(run, ddir, apf, AP, out):
     if drift:
         raise SystemExit('%s is not the folder of the run %s: its %s are not the ones the run pinned' % (ddir, run, ' and '.join(drift)))
     names = [a.get('name') for a in st.get('annotators') or [] if isinstance(a, dict) and a.get('name')]
+    reviewer = reviewer_of(st)
+    if reviewer and review_pass(reviewer) in names:
+        raise SystemExit('a pass of %s is named %s, the name under which the reviewer %s\'s records propose atoms (wag-llm '
+                         'gives the reviewer that name, and refuses it to an annotator): rename the pass'
+                         % (run, review_pass(reviewer), reviewer))
     # The run complete: its passes as a continued run would leave them (R3.1, W3).
     why = incomplete(run, st, names, st.get('items') or [it['kialo_claim_id'] for it in items])
     if why:
         raise SystemExit('the passes of %s are not complete: %s. The alignment covers every atom the run proposes: continue '
                          'the run (`wag-llm annotate` on its folder, the relay passes\' replies imported) until every pass is '
                          'complete, then make the task' % (run, '; '.join(why)))
-    proposed, files = proposals(run, names)
+    proposed, files = proposals(run, names, reviewer)
     if not proposed:
         # An empty alignment is a success (A E7.3): nothing to align, and converge.py runs without --align.
-        print('no pass of %s proposes an atom: there is nothing to align, so no task is written (%s), and converge.py runs '
-              'without --align' % (run, out))
+        print('no pass of %s%s proposes an atom: there is nothing to align, so no task is written (%s), and converge.py runs '
+              'without --align' % (run, ', nor any record of its review,' if reviewer else '', out))
         return 0
-    letter = {n: chr(ord('A') + i) for i, n in enumerate(n for n in names if n in files)}
+    # The passes are letters, and so is the review, after them, where its records propose an atom (E3).
+    reviewed = reviewer is not None and any(u['pass'] == review_pass(reviewer) for uses in proposed.values() for u in uses)
+    letter = {n: chr(ord('A') + i) for i, n in enumerate([n for n in names if n in files] + ([review_pass(reviewer)] if reviewed else []))}
     did = AP['dataset']
     inputs['prompts'] = {'sha256': sha_file(apf), 'dataset': did}
     inputs['run'] = {'dir': os.path.abspath(run), 'run.json': sha_file(os.path.join(run, 'run.json')), 'annotations': files}
+    if reviewer:
+        # The reviewer's reviews, by its name, as the passes' files are by theirs: align.py refuses them changed since.
+        inputs['run']['review'] = {reviewer: sha_file(review_file(run, reviewer))}
     shown = [{'atom': a, 'proposed': [{'pass': letter[u['pass']], 'claim': u['claim'], 'english': u['english']} for u in proposed[a]]}
              for a in sorted(proposed)]
     claims = {u['claim'] for uses in proposed.values() for u in uses}
-    prompt = ('The dataset: %s\n\nThe lexicon:\n```json\n%s\n```\n\nThe atoms the passes proposed, each with the English '
-              'each pass (a letter) gave it, and the claim whose record proposes it:\n```json\n%s\n```\n\nThe claims that '
-              'propose them, in the discussion\'s order:\n%s' % (did, dump(lex, sort_keys=True), dump(shown),
+    prompt = ('The dataset: %s\n\nThe lexicon:\n```json\n%s\n```\n\nThe atoms the passes%s proposed, each with the English '
+              'each %s (a letter) gave it, and the claim whose record proposes it:\n```json\n%s\n```\n\nThe claims that '
+              'propose them, in the discussion\'s order:\n%s' % (did, dump(lex, sort_keys=True), ' and the review' if reviewed else '',
+                                                              'pass or the review' if reviewed else 'pass', dump(shown),
                                                               claims_block([it for it in items if it['kialo_claim_id'] in claims])))
     system = task_system('atoms-align', AP['system'])
     P = {'format': FORMAT, 'task': 'atoms-align', 'dataset': did, 'system': system, 'system_sha256': sha(system),
-         'reply_key': 'decisions', 'reply': 'Answer with exactly one JSON object, with "id", "decisions" and "new_atoms", as the system prompt says, and nothing else.',
+         'reply_key': 'decisions', 'reply': 'Answer with exactly one JSON object, with "id", "decisions" and "new_atoms" (and '
+                                            '"deferred", if you defer an atom), as the system prompt says, and nothing else.',
          'reference_sha256': AP['system_sha256'], 'inputs': inputs,
          'align': {'run': os.path.abspath(run), 'lexicon': lex, 'proposed': proposed, 'passes': {L: n for n, L in letter.items()}},
          'items': [{'id': did, 'prompt': prompt}]}
     with open(out, 'w', encoding='utf-8') as f:
         json.dump(P, f, ensure_ascii=False, indent=1)
-    print('%s: the atoms-align task for %s, %d atoms proposed by %d passes' % (out, did, len(proposed), len(files)))
+    print('%s: the atoms-align task for %s, %d atoms proposed by %d passes%s' % (out, did, len(proposed), len(files),
+                                                                              ' and the review' if reviewed else ''))
     return 0
 
 

@@ -1918,5 +1918,153 @@ class KitTexts(unittest.TestCase):
         self.assertIn('\\n\\nThe lexicon:\\n```json', open(os.path.join(HERE, 'tasks.py'), encoding='utf-8').read())
 
 
+# The independent review of 6 December (WAG-2026-12-06): E3, the alignment task blind to the reviewer's records, which
+# converge.py rewrites by its map; W6 and W7, one spelling's two senses that the alignment could only merge. Each case
+# failed on a3e1d59.
+
+class ReviewersProposals(unittest.TestCase):
+    """E3: converge.py --align rewrites the records the reviewer wrote whole by the alignment's map, but the task
+    collected the passes' proposals only, so a reviewer's proposal never reached the aligner. The task collects them
+    beside the passes', under review:NAME, shows them under a letter of their own, and pins the reviewer's file by its
+    digest; align.py writes them among ALIGN.json's proposals, which converge.py collects the same."""
+
+    PASSES = {'drafter': {'9.2': {'shade_from_trees': 'trees give the street shade'}}, 'second': {'9.3': {'bank': 'a financial institution'}}}
+
+    def setUp(self):
+        self.align = importlib.import_module('align')
+        self.tmp = scratch(self)
+        self.d, self.ap = discussion(self.tmp, 9, lexicon=ATOMS)
+        self.run = a_run(self.tmp, self.d, self.ap, self.PASSES)
+        rj = read_json(os.path.join(self.run, 'run.json'))
+        rj['settings']['reviewer'] = {'name': 'R', 'provider': 'mistral'}
+        write_json(os.path.join(self.run, 'run.json'), rj)
+        # The review's case: the reviewer's record of 9.2, written whole, proposes bank for the land beside a river, where a
+        # pass proposed it for a financial institution, and riverbank, which no pass proposed; its review of 9.3 chose a
+        # pass and wrote no record. Its own reading of 9.2 proposes an atom too: converge.py checks the own readings, and
+        # neither rewrites nor takes them, so they are not collected.
+        self.reviews = write_json(os.path.join(self.run, 'review', 'model-R.json'), [
+            {'item': '9.2', 'reviewer': 'R', 'letters': {'A': 'drafter', 'B': 'second'}, 'fields': {},
+             'adjudicated': {'kialo_claim_id': '9.2', 'instances': [],
+                             'proposed_atoms': {'bank': 'land beside a river', 'riverbank': 'land beside a river'}}},
+            {'item': '9.3', 'reviewer': 'R', 'letters': {'A': 'drafter', 'B': 'second'}, 'fields': {'role': {'choice': 'B', 'annotator': 'second'}}}])
+        write_json(os.path.join(self.run, 'review', 'own-R.json'), {'format': 'wag-annotation/2', 'annotator': 'R', 'items': [
+            {'kialo_claim_id': '9.2', 'instances': [], 'proposed_atoms': {'own_reading_atom': 'never rewritten'}}]})
+
+    def test_the_task_shows_the_reviewers_proposals(self):
+        # Before: bank's proposals were the pass's alone, riverbank was in no proposal, and a map made from them rewrote the
+        # reviewer's bank as the financial institution.
+        T = read_json(make_task(self.tmp, 'atoms-align', self.run, self.d, self.ap))
+        P = T['align']['proposed']
+        self.assertEqual(P['bank'], [{'pass': 'second', 'claim': '9.3', 'english': 'a financial institution'},
+                                     {'pass': 'review:R', 'claim': '9.2', 'english': 'land beside a river'}])
+        self.assertEqual(P['riverbank'], [{'pass': 'review:R', 'claim': '9.2', 'english': 'land beside a river'}])
+        self.assertNotIn('own_reading_atom', P)
+        self.assertEqual(T['align']['passes'], {'A': 'drafter', 'B': 'second', 'C': 'review:R'})
+        self.assertEqual(T['inputs']['run']['review'], {'R': sha_file(self.reviews)})
+        prompt = T['items'][0]['prompt']
+        self.assertIn('The atoms the passes and the review proposed, each with the English each pass or the review (a letter)', prompt)
+        shown = json.loads(between(prompt, '```json', '```')[1])
+        self.assertEqual(shown[0], {'atom': 'bank', 'proposed': [{'pass': 'B', 'claim': '9.3', 'english': 'a financial institution'},
+                                                                 {'pass': 'C', 'claim': '9.2', 'english': 'land beside a river'}]})
+        self.assertNotIn('review:R', prompt)
+        self.assertIn('the annotators\', under a letter of their own', ' '.join(T['system'].split()))
+
+    def test_the_alignment_lists_them_and_converge_collects_the_same(self):
+        task = make_task(self.tmp, 'atoms-align', self.run, self.d, self.ap)
+        reply = {'id': 'ds-9', 'decisions': [{'atoms': ['shade_from_trees'], 'to': 'shade_from_trees', 'why': 'its own'},
+                                             {'atoms': ['riverbank'], 'to': 'riverbank', 'why': 'its own'}],
+                 'new_atoms': {'shade_from_trees': 'trees give the street shade', 'riverbank': 'land beside a river'},
+                 'deferred': [{'atom': 'bank', 'why': 'the pass means a financial institution, the review the land beside a river'}]}
+        rf = answer(self.tmp, task, reply)
+        out = os.path.join(self.tmp, 'align.json')
+        quiet(self.align.main, [rf, task, '--out', out])
+        A = read_json(out)
+        self.assertIn({'pass': 'review:R', 'claim': '9.2', 'atom': 'riverbank', 'english': 'land beside a river'}, A['proposals'])
+        self.assertEqual(A['inputs']['review:R'], sha_file(self.reviews))
+        self.assertEqual(converge.proposal_changes(A['proposals'], converge.proposals(self.run)), ([], [], []))
+        converge.read_alignment(out, self.run, ATOMS)                                    # made from the run's proposals: read
+        # The review changed after the task: align.py refuses its reply, and converge.py the alignment made before.
+        doc = read_json(self.reviews)
+        doc[1]['adjudicated'] = {'kialo_claim_id': '9.3', 'instances': [], 'proposed_atoms': {'shore': 'land beside a river'}}
+        write_json(self.reviews, doc)
+        with self.assertRaises(SystemExit) as e:
+            quiet(self.align.main, [rf, task, '--out', fresh(self.tmp, 'align') + '.json'])
+        self.assertIn('the review of %s changed since' % os.path.abspath(self.run), str(e.exception))
+        with self.assertRaises(SystemExit) as e:
+            converge.read_alignment(out, self.run, ATOMS)
+        self.assertIn("added review:R's 9.3 shore ('land beside a river')", str(e.exception))
+        self.assertIn('align them anew', str(e.exception))
+
+    def test_a_pass_named_as_the_reviews_records_is_refused(self):
+        # Their name, review:NAME, is the reviewer's in wag-llm's progress, which wag-llm refuses to an annotator.
+        run = a_run(fresh(self.tmp, 'named'), self.d, self.ap, dict(self.PASSES, **{'review:R': {}}))
+        rj = read_json(os.path.join(run, 'run.json'))
+        rj['settings']['reviewer'] = {'name': 'R', 'provider': 'mistral'}
+        write_json(os.path.join(run, 'run.json'), rj)
+        with self.assertRaises(SystemExit) as e:
+            make_task(self.tmp, 'atoms-align', run, self.d, self.ap)
+        self.assertIn('is named review:R, the name under which the reviewer R\'s records propose atoms', str(e.exception))
+
+
+class AlignmentDeferral(unittest.TestCase):
+    """W6, W7: decisions are keyed by spelling, so two passes' "bank", a lender and a river's side, could only be merged,
+    and any same_meaning was taken ("They share an English word."). The aligner may defer the spelling, with its reason:
+    it is in no decision and in no map, and converge.py holds every record that reads it."""
+
+    BANKS = {'one': {'9.2': {'bank': 'the side of a river', 'shade': 'shade from trees'}}, 'two': {'9.3': {'bank': 'a lender of money'}}}
+    SHADE = [{'atoms': ['shade'], 'to': 'shade', 'why': 'its own'}]
+    NEW = {'shade': 'shade from trees'}
+    WHY = 'one pass means the side of a river, the other a lender of money'
+
+    def setUp(self):
+        self.align = importlib.import_module('align')
+        self.tmp = scratch(self)
+        self.d, self.ap = discussion(self.tmp, 9, lexicon=ATOMS)
+        self.run = a_run(self.tmp, self.d, self.ap, self.BANKS)
+        self.task = make_task(self.tmp, 'atoms-align', self.run, self.d, self.ap)
+
+    def aligned(self, **reply):
+        """align.py's ALIGN.json from a reply that aligns shade, with REPLY's members."""
+        out = fresh(self.tmp, 'align') + '.json'
+        rf = answer(self.tmp, self.task, dict({'id': 'ds-9', 'decisions': self.SHADE, 'new_atoms': self.NEW}, **reply))
+        quiet(self.align.main, [rf, self.task, '--out', out])
+        return out
+
+    def test_a_spelling_whose_senses_differ_is_deferred(self):
+        # Before: a reply could only merge them ("bank is in no decision"), with any same_meaning.
+        T = read_json(self.task)
+        self.assertIn('do not align it: defer it in "deferred", saying how its meanings differ', ' '.join(T['system'].split()))
+        self.assertIn('"deferred"', T['reply'])
+        out = self.aligned(deferred=[{'atom': 'bank', 'why': ' %s ' % self.WHY}])
+        A = read_json(out)
+        self.assertEqual(A['deferred'], [{'atom': 'bank', 'why': self.WHY}])
+        self.assertEqual(A['map'], {'shade': 'shade'})
+        self.assertEqual(A['proposals'], proposals_of(self.run, list(self.BANKS)))
+        _, _, doc = converge.read_alignment(out, self.run, ATOMS)
+        self.assertEqual(doc['deferred'], A['deferred'])
+        # A reply without a deferral writes ALIGN.json as before, with no "deferred".
+        merge = self.SHADE + [{'atoms': ['bank'], 'to': 'bank', 'why': 'one spelling', 'same_meaning': 'They share an English word.'}]
+        self.assertNotIn('deferred', read_json(self.aligned(decisions=merge, new_atoms=dict(self.NEW, bank='a bank'))))
+
+    def test_a_deferral_without_its_reason_or_of_an_atom_not_deferrable(self):
+        merge = self.SHADE + [{'atoms': ['bank'], 'to': 'bank', 'why': 'one spelling', 'same_meaning': 'They share an English word.'}]
+        new = dict(self.NEW, bank='a bank')
+        for reply, why in (
+                ({'deferred': [{'atom': 'bank', 'why': '  '}]}, 'the deferral of bank gives no reason'),
+                ({'deferred': [{'atom': 'bank'}]}, 'the deferral of bank gives no reason'),
+                ({'decisions': merge, 'new_atoms': new, 'deferred': [{'atom': 'canopy', 'why': self.WHY}]},
+                 "'canopy' is deferred, but no record proposes it"),
+                ({'decisions': merge, 'new_atoms': new, 'deferred': [{'atom': 'bank', 'why': self.WHY}]},
+                 'bank is deferred and in a decision'),
+                ({'decisions': [{'atoms': ['shade'], 'to': 'bank', 'why': 'w'}], 'new_atoms': {'bank': 'a bank'},
+                  'deferred': [{'atom': 'bank', 'why': self.WHY}]}, 'atoms are aligned to bank, which is deferred'),
+                ({'deferred': [{'atom': 'bank', 'why': self.WHY}] * 2}, 'bank is deferred twice'),
+                ({'deferred': {'bank': self.WHY}}, 'the reply\'s "deferred" is not a list')):
+            with self.subTest(why=why):
+                with self.assertRaises(SystemExit) as e:
+                    self.aligned(**reply)
+                self.assertIn(why, str(e.exception))
+
+
 if __name__ == '__main__':
     unittest.main()
