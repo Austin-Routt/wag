@@ -333,7 +333,7 @@ python3 -I ../kialo-batch2/agreement.py RUN/annotations/N.json ../kialo-batch2/g
     says why; a pass named `task` and a reply to another system prompt are refused;
   - end to end, gold v1's own records, sent through the Markdown route and replayed, agree with the gold on every
     field.
-- **`test_converge.py`** (80 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
+- **`test_converge.py`** (90 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
   cases.
 - **`test_ask_check.py`** (17 tests) checks that the key, version 2, states its unit and reaches every scheme of
   `walton.yml`, and that the regression items reach the reference's scheme by the path their record implies; that a
