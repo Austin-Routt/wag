@@ -289,6 +289,12 @@ Two more, 63205 and 63748, are multiple-choice, with 10 and 3 answers; they are 
     its reason (`converge.py --align`). It refuses an alignment made from other proposals than the passes hold now,
     and a run whose passes propose an atom without one;
   - aligned atoms enter the lexicon for later waves by a recorded change.
+  - **The review's records too** (revision 3.1.2; the independent review of 6 December, E3): the alignment collects
+    the atoms the reviewer's adjudicated records propose, which `converge.py` rewrites like the passes', and is
+    made after the review (K34). An alignment made without them is refused.
+  - **An atom whose proposals mean different things is deferred,** with its reason, not merged (W6, W7): the map
+    is keyed by spelling, so it cannot align them apart. A target reading a deferred atom is unresolved, and every
+    record that reads it is held until it is corrected.
 - **The lexicon's gap,** the share of atoms the passes use outside it, is reported per wave (K30).
 
 ## 4. What is annotated
