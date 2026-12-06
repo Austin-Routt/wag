@@ -24,6 +24,11 @@ answered, not to whatever PROMPTS.json is given at import:
   - the kit's system_sha256 must be PROMPTS.json's, and the kit's prompt_sha256 of each claim the digest of that
     claim's prompt in PROMPTS.json. A kit of another system prompt is refused whole. A reply to a claim whose prompt
     in the kit is not PROMPTS.json's answered other prompts: it is refused, and listed in answered_other_prompts;
+  - the kit's dataset and task must be PROMPTS.json's, its task as kits.py names it (task_of); each kit's, when the
+    import reads several. A kit of another dataset or task is refused whole, and the refusal says what the kit and
+    PROMPTS.json each say. The kits were compared only with each other, so a kit of another dataset or task, of
+    PROMPTS.json's system prompt and claims' prompts, was imported as answering them (the independent review of
+    6 December, E2);
   - a reply with no kit is refused. Only --no-kit takes one, and the replies file then records "kit": null, so that
     a run can say so. A kit's own replies/ folder cannot be read with --no-kit, nor with --kit naming another kit.
 
@@ -249,6 +254,16 @@ def read_kit(m):
     return M, (M['system_sha256'], canonical(M['prompt_sha256'])), {'path': os.path.abspath(m), 'sha256': hashlib.sha256(raw).hexdigest(), 'route': M.get('route')}
 
 
+def task_of(doc):
+    """The task a prompts file is for, or a kit (its MANIFEST.json) is of, as kits.py names a kit's task: the "task" of a
+    task's prompts (wag-task-prompts/1: tasks.py's lexicon, lexicon-check, lexicon-adjudicate and atoms-align, and
+    ask_check.py's scheme-check), else "annotation". `wag-llm prompts`' first-pass prompts (which a reviewer's own reading
+    answers too) and its review prompts name no task, and kits.py names the kit of either "annotation": a review is told
+    from a first pass by its system prompt, which is compared too. A kit built before kits.py named its task (5 December)
+    is one of first-pass prompts, the only ones it took."""
+    return doc.get('task', 'annotation')
+
+
 def not_as_issued(M, m):
     """The files of the kit whose MANIFEST.json (M) is at m that are not as kits.py issued them: each file its files map
     pins, missing or of another sha256 (R3.1; the reviews of revision 3, A E4: an item edited after the kit was built, an
@@ -328,6 +343,15 @@ def main(argv):
         if (KM.get('dataset'), KM.get('task')) != (M.get('dataset'), M.get('task')):
             raise SystemExit('the kits %s and %s are of other datasets or tasks (%s, %s; %s, %s): import each kit\'s replies '
                              'apart' % (used[0][2]['path'], info['path'], M.get('dataset'), M.get('task'), KM.get('dataset'), KM.get('task')))
+    # Each kit is of PROMPTS.json's dataset and task (the independent review of 6 December, E2). The kits were compared
+    # with the first kit only, and each claim's prompt by its digest: a kit of another dataset or task, of PROMPTS.json's
+    # system prompt and claims' prompts, was imported as answering them, and its replies recorded as PROMPTS.json's dataset's.
+    for KM, _, info in used:
+        if (KM.get('dataset'), task_of(KM)) != (P.get('dataset'), task_of(P)):
+            raise SystemExit('the kit %s is of the dataset %s and the task %s, but %s is of the dataset %s and the task %s: its '
+                             'replies answered the prompts of another dataset or task, and are refused. Read them with the '
+                             'prompts the kit was built from' % (info['path'], KM.get('dataset'), task_of(KM), argv[0],
+                                                                 P.get('dataset'), task_of(P)))
     # The kit at hand is the kit as issued (R3.1; the reviews of revision 3, A E4).
     for path, KM in sorted({info['path']: KM for KM, _, info in used}.items()):
         changed = not_as_issued(KM, path)

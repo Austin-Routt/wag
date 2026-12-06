@@ -46,6 +46,11 @@ be kept there.
      import. The `replies/` folder, which the annotator fills, is not checked;
    - the kit's system prompt and each claim's prompt must be `prompts.json`'s. Otherwise the reply answered other
      prompts: it is refused, and listed in `answered_other_prompts`;
+   - the kit's dataset and task must be `prompts.json`'s, each kit's when one import reads several (the independent
+     review of 6 December, E2). The task is as `kits.py` names it: a first pass, a reviewer's own reading and a review
+     are the `annotation` task (a review is told from a first pass by its system prompt), and a task file's is the one
+     it names (`lexicon`, `lexicon-check`, `lexicon-adjudicate`, `atoms-align`, `scheme-check`). A kit of another
+     dataset or task refuses the import, which says what the kit says and what `prompts.json` says;
    - a reply with no kit is refused, unless `--no-kit`, which the replies file records as `"kit": null`;
    - each reply records who bound it to its kit (`bound_by`): `kit` for a kit's own `replies/` folder, `operator` for
      any other source.
@@ -295,7 +300,7 @@ python3 -I ../kialo-batch2/agreement.py RUN/annotations/N.json ../kialo-batch2/g
 
 ## Tests
 
-- **`test_routes.py`** (60 tests) checks that:
+- **`test_routes.py`** (65 tests) checks that:
   - both kits carry the API's prompts unchanged, and pin each prompt by its digest; a kit is not built over an old
     one; the Markdown kit's README asks for the files pasted, not attached; each kit's READMEs say its task (an
     annotation, a review or a task of tasks.py) and what a reply holds;
@@ -303,7 +308,8 @@ python3 -I ../kialo-batch2/agreement.py RUN/annotations/N.json ../kialo-batch2/g
     is reference only; the check and the adjudication name the lexicon they decide, the prompt's;
   - a reply is bound to the kit it answered: replies of a kit are refused for prompts made again, a kit whose issued
     files changed is refused, and a reply with no kit is refused unless the file says so; each reply says who bound
-    it, and which kit;
+    it, and which kit; a kit of another dataset or task than the prompts' is refused, alone or with others, while
+    kits of the prompts, one or several, and `--no-kit` import as before;
   - a claim asked again in a kit of its own (`kits.py --claims`) carries its prompt unchanged, and its reply joins
     the first kit's in one import, each bound to its kit; a kit of another system prompt, dataset or task is refused,
     and a claim answered in both kits differently is ambiguous;

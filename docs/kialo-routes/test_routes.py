@@ -1712,6 +1712,150 @@ class AskedAgain(unittest.TestCase):
         self.assertIn('other datasets or tasks', str(e.exception))
 
 
+def manifest_of(kit, route):
+    """The MANIFEST.json of KIT's ROUTE folder, as a replies file names it."""
+    return os.path.join(os.path.abspath(kit), route, 'MANIFEST.json')
+
+
+class KitOfThePrompts(unittest.TestCase):
+    """Each kit is a kit of the prompts the import is for: its dataset and its task are PROMPTS.json's (the independent
+    review of 6 December, E2). The importer compared each kit's dataset and task with the first kit's, and each claim's
+    prompt with the kit's by its digest, but never the kits with PROMPTS.json. With the made-up prompts and their kit,
+    prompts whose dataset alone was changed (to alternate_dataset) took a reply whose kit says dataset d, and recorded it
+    as alternate_dataset's; and a kit whose task alone was changed (to different_task) had its reply taken. No digest
+    could tell: the system prompt and every claim's prompt were the same."""
+
+    def two_kits(self, tmp):
+        """The made-up prompts and two kits of them, each with a reply in its replies/ folder: the first kit, and a kit of
+        a claim asked again (kits.py --claims), as AskedAgain makes them."""
+        pfile, P = made_up_prompts(tmp)
+        first, again = os.path.join(tmp, 'first'), os.path.join(tmp, 'again')
+        quiet(kits.main, [pfile, first])
+        quiet(kits.main, [pfile, again, '--claims', '1.2'])
+        r1, r2 = os.path.join(first, 'package', 'replies'), os.path.join(again, 'package', 'replies')
+        write_json(os.path.join(r1, '1.1.json'), {'kialo_claim_id': '1.1', 'instances': []})
+        write_json(os.path.join(r2, '1.2.json'), {'kialo_claim_id': '1.2', 'instances': []})
+        return pfile, P, first, again, r1, r2
+
+    def page(self, tmp, cid):
+        """A saved page of a chat, holding one reply: to the claim CID."""
+        path = os.path.join(tmp, 'chat-%s.md' % cid)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(fence('{"kialo_claim_id": "%s", "instances": []}' % cid))
+        return path
+
+    def refused(self, tmp, pfile, *args):
+        """Why the import of ARGS (the route, the kit and the sources) for the prompts PFILE is refused. A refused import
+        writes no replies file."""
+        out = os.path.join(tmp, 'refused-%d.json' % next(_fresh))
+        with self.assertRaises(SystemExit) as e:
+            imported(pfile, out, *args)
+        self.assertFalse(os.path.exists(out), 'the refused import wrote %s' % out)
+        return str(e.exception)
+
+    def import_saying(self, *argv):
+        """import_replies.py's replies file, and the line it printed: ARGV are its arguments after the annotator's."""
+        out, said = argv[1], io.StringIO()
+        with contextlib.redirect_stdout(said):
+            import_replies.main([argv[0], out, '--name', 'n', '--model', 'm', '--provider', 'p', *argv[2:]])
+        return read_json(out), said.getvalue()
+
+    def test_a_kit_of_another_dataset_than_the_prompts_is_refused(self):
+        tmp = scratch(self)
+        pfile, P, first, again, r1, r2 = self.two_kits(tmp)
+        # The prompts of another dataset, their system prompt and each claim's prompt unchanged: every digest is the kits'.
+        alt = write_json(os.path.join(tmp, 'alternate.json'), dict(P, dataset='alternate_dataset'))
+        for name, args, kit in (('a kit\'s own replies/ folder', ['--route', 'package', r1], manifest_of(first, 'package')),
+                                ('a saved page bound by --kit', ['--route', 'markdown', '--kit', first, self.page(tmp, '1.3')],
+                                 manifest_of(first, 'markdown')),
+                                ('two kits of one dataset', ['--route', 'package', r1, r2], manifest_of(first, 'package'))):
+            with self.subTest(name):
+                why = self.refused(tmp, alt, *args)
+                self.assertIn('the kit %s is of the dataset d and the task annotation' % kit, why)
+                self.assertIn('but %s is of the dataset alternate_dataset and the task annotation' % alt, why)
+        # Control: the prompts the kits were built from.
+        r = imported(pfile, os.path.join(tmp, 'r.json'), '--route', 'package', r1, r2)
+        self.assertEqual((r['dataset'], r['kit']['dataset'], sorted(r['replies'])), ('d', 'd', ['1.1', '1.2']))
+
+    def test_a_kit_of_another_task_than_the_prompts_is_refused(self):
+        tmp = scratch(self)
+        pfile, P = made_up_prompts(tmp)
+        # A kit of the same system prompt and claims' prompts, built for another task, which its MANIFEST.json names.
+        tasked = write_json(os.path.join(tmp, 'tasked.json'), dict(P, task='different_task'))
+        tkit = os.path.join(tmp, 'task-kit')
+        quiet(kits.main, [tasked, tkit])
+        m = manifest_of(tkit, 'package')
+        self.assertEqual(read_json(m)['task'], 'different_task')
+        rd = os.path.join(tkit, 'package', 'replies')
+        write_json(os.path.join(rd, '1.1.json'), {'kialo_claim_id': '1.1', 'instances': []})
+        # `wag-llm prompts`' first-pass prompts name no task: they are the annotation task, as kits.py names their kit's.
+        with self.subTest('a kit of another task, for first-pass prompts'):
+            why = self.refused(tmp, pfile, '--route', 'package', rd)
+            self.assertIn('the kit %s is of the dataset d and the task different_task' % m, why)
+            self.assertIn('but %s is of the dataset d and the task annotation' % pfile, why)
+        # A task of tasks.py names its own: the check's kit, for the adjudication's prompts. Made up with one system prompt
+        # for both, so that the task alone differs (tasks.py's own differ in their system prompts, compared too).
+        T = {'format': 'wag-task-prompts/1', 'task': 'lexicon-check', 'dataset': 'd', 'system': 'Check it.\n',
+             'system_sha256': kits.sha('Check it.\n'), 'reply_key': 'verdict', 'reply': 'Answer with one JSON object.',
+             'items': [{'id': 'd', 'prompt': 'The dataset: d\n'}]}
+        check = write_json(os.path.join(tmp, 'check.json'), T)
+        ckit = os.path.join(tmp, 'check-kit')
+        quiet(kits.main, [check, ckit])
+        crd = os.path.join(ckit, 'package', 'replies')
+        write_json(os.path.join(crd, 'd.json'), {'id': 'd', 'verdict': 'accept', 'issues': []})
+        adjudicate = write_json(os.path.join(tmp, 'adjudicate.json'), dict(T, task='lexicon-adjudicate'))
+        with self.subTest('a kit of one task of tasks.py, for the prompts of another'):
+            why = self.refused(tmp, adjudicate, '--route', 'package', crd)
+            self.assertIn('the kit %s is of the dataset d and the task lexicon-check' % manifest_of(ckit, 'package'), why)
+            self.assertIn('but %s is of the dataset d and the task lexicon-adjudicate' % adjudicate, why)
+        # Control: each kit with the prompts it was built from.
+        self.assertEqual(list(imported(tasked, os.path.join(tmp, 't.json'), '--route', 'package', rd)['replies']), ['1.1'])
+        self.assertEqual(list(imported(check, os.path.join(tmp, 'c.json'), '--route', 'package', crd)['replies']), ['d'])
+
+    def test_several_kits_of_the_prompts_are_imported_as_before(self):
+        tmp = scratch(self)
+        pfile, P, first, again, r1, r2 = self.two_kits(tmp)
+        pkg1, pkg2, md1 = manifest_of(first, 'package'), manifest_of(again, 'package'), manifest_of(first, 'markdown')
+        kit = lambda *ms: {'dataset': 'd', 'task': 'annotation', 'system_sha256': P['system_sha256'],
+                           'manifests': [{'path': m, 'sha256': sha_file(m), 'route': read_json(m)['route']} for m in ms]}
+        bound = lambda r: {c: (x['kit'], x['bound_by'], x['source']) for c, x in r['replies'].items()}
+        # Two kits, the first and one of a claim asked again, each by its own replies/ folder.
+        r, said = self.import_saying(pfile, os.path.join(tmp, 'two.json'), '--route', 'package', r1, r2)
+        self.assertEqual(r['kit'], kit(pkg1, pkg2))
+        self.assertEqual(bound(r), {'1.1': (pkg1, 'kit', 'kit-file'), '1.2': (pkg2, 'kit', 'kit-file')})
+        self.assertEqual((r['dataset'], r['missing'], r['answered_other_prompts']), ('d', ['1.3', '1.4'], []))
+        self.assertIn('2 replies imported, not yet validated, of 4 claims', said)
+        self.assertIn('bound to the 2 kits %s, %s' % (pkg1, pkg2), said)
+        # One kit by both of its routes: its replies/ folder, and a saved page read with --kit.
+        r, said = self.import_saying(pfile, os.path.join(tmp, 'routes.json'), '--route', 'markdown', '--kit', first, r1,
+                                     self.page(tmp, '1.3'))
+        self.assertEqual(r['kit'], kit(pkg1, md1))
+        self.assertEqual(bound(r), {'1.1': (pkg1, 'kit', 'kit-file'), '1.3': (md1, 'operator', 'saved-page')})
+        self.assertIn('bound to the 2 kits %s, %s' % (pkg1, md1), said)
+
+    def test_replies_read_with_no_kit_are_imported_as_before(self):
+        tmp = scratch(self)
+        pfile, P = made_up_prompts(tmp)
+        page = self.page(tmp, '1.1')
+        # No kit, nothing to compare: --no-kit takes a reply for prompts of any dataset or task, as before, and the replies
+        # file records "kit": null, so that a run can say so.
+        for name, Q in (('the prompts', P), ('another dataset', dict(P, dataset='alternate_dataset')),
+                        ('another task', dict(P, task='different_task'))):
+            q = write_json(os.path.join(tmp, 'q-%d.json' % next(_fresh)), Q)
+            r, said = self.import_saying(q, os.path.join(tmp, 'none.json'), '--route', 'markdown', '--no-kit', page)
+            self.assertEqual((r['kit'], r['dataset'], list(r['replies'])), (None, Q['dataset'], ['1.1']), name)
+            self.assertEqual({k: r['replies']['1.1'][k] for k in ('kit', 'bound_by', 'source')},
+                             {'kit': None, 'bound_by': 'operator', 'source': 'saved-page'}, name)
+            self.assertTrue(said.rstrip().endswith('; no kit (--no-kit)'), name)
+        # As before, a reply with no kit is refused without --no-kit, and --no-kit does not apply to a kit's replies/ folder.
+        self.assertIn('has no kit', self.refused(tmp, pfile, '--route', 'markdown', page))
+        kit = os.path.join(tmp, 'kit')
+        quiet(kits.main, [pfile, kit])
+        rd = os.path.join(kit, 'package', 'replies')
+        write_json(os.path.join(rd, '1.2.json'), {'kialo_claim_id': '1.2', 'instances': []})
+        self.assertIn('--no-kit does not apply', self.refused(tmp, pfile, '--route', 'package', '--no-kit', rd))
+
+
 class KitTexts(unittest.TestCase):
     """What a kit's READMEs and a task's system prompt say, by task (the run-through of revision 3.1 by subagents): every
     kit's README spoke of annotating claims whatever its task, and a review kit's told its reviewer to read no other
