@@ -23,3 +23,7 @@ Thumbs.db
 /wag/wag-server
 /wag/wag-llm
 /wag/runs/
+
+# Python bytecode
+__pycache__/
+*.pyc
