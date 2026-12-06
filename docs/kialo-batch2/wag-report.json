@@ -31,6 +31,11 @@
  "annotation_preservation": {
   "scope": "primary played arguments only; identity is not source truth",
   "receipts": 35,
+  "conclusion_formulas": {
+   "equal": 25,
+   "different": 6,
+   "uncomparable": 4
+  },
   "all_recorded_formulas_equal": 18,
   "changed_bindings": 1,
   "bindings_not_compared": 16,

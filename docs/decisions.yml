@@ -4455,6 +4455,161 @@ decisions:
       to a focused independent rerun of the candidate" (A).
     recorded: "docs/kialo-protocol.md K34 (version 3.1)"
 
+- id: D150
+  title: "A run whose owner declared a lexicon role that also codes releases under a declared deviation, and says so"
+  question: >-
+    converge.py now checks the lexicon's receipt against the run (the
+    independent review of 6 December, P2): K12 has the lexicon built and
+    checked by providers that code nothing, and a role that also codes
+    or reviews is refused. Wave 0 was declared before it with five
+    providers, not seven: DeepSeek built and Qwen checked the lexicons,
+    and both code. Can such a run release, and how is that marked?
+  category: project
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace kialo/wave0-run/THIRDPARTY-1-NOTES.md §4", "docs/kialo-protocol.md (K12)"]
+  decided:
+    date: "2026-12-06"
+    by: "owner (\"Yes, I agree with your recommendations. Please close all remaining gaps and provide the wave 1 when complete. However, I cannot use the api to access 3–4 companies. We have to use markdown for most of the other companies.\", 2026-12-06, on the developer's check of the independent review of 6 December and its answers to the owner's questions; the workspace's kialo/wave0-run/THIRDPARTY-1-NOTES.md and ANSWERS-2026-12-06.md)"
+    decision: >-
+      Yes, narrowly. A declaration file (wag-declared-deviations/1,
+      converge.py --deviations) names its rule, its text, when and by
+      whom it was declared, and the exact overlaps it allows (a lexicon
+      role, its provider, codes or reviews); those overlaps are then not
+      refused, and the release says so: its tier is "declared
+      deviation", with the file's sha256 and each overlap applied, in
+      release.json, status.json and the report. Nothing else can be
+      declared away: a diagnostic lexicon, a changed hash, an
+      adjudicator other than the reviewer, and the roles the freezer
+      itself refuses stay refused. A release with no deviation applied
+      is "formal". The independent review recommended "a documented
+      role-deviation tier" and a versioned release policy, and its patch
+      refused the declared deviation on all four frozen lexicons; the
+      owner's decision stands, and is carried in the files instead of
+      only in prose.
+    recorded: "docs/kialo-routes/converge.py (--deviations; revision 3.1.2); docs/kialo-protocol.md K12"
+
+- id: D151
+  title: "The calibration's held records stay unresolved"
+  question: >-
+    Wave 0 released 25 of 13292's 50 records and held 25: 21 because the
+    reviewer asked for a person, whom the pilot does not have (D143), 3
+    because the claim they answer is held, and 1 by a record rule.
+    Should more be spent to settle them?
+  category: project
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace kialo/wave0-run/CONVERGED-13292.md", "docs/kialo-protocol.md (K27)"]
+  decided:
+    date: "2026-12-06"
+    by: "owner (\"Yes, I agree with your recommendations. Please close all remaining gaps and provide the wave 1 when complete. However, I cannot use the api to access 3–4 companies. We have to use markdown for most of the other companies.\", 2026-12-06, on the developer's check of the independent review of 6 December and its answers to the owner's questions; the workspace's kialo/wave0-run/THIRDPARTY-1-NOTES.md and ANSWERS-2026-12-06.md)"
+    decision: >-
+      No. They stay held, as unresolved, with every reading kept and
+      each reason (K27, D102). No further run is made on 13292 in wave
+      0: its purpose was to calibrate the procedure, and it did (the
+      released records agree with project reference v1 on 96% of
+      records, the drafter alone on 80%; the held records hold 8 of the
+      drafter's 10 flawed records). A person may settle them when the
+      owner decides one is needed (D143, D045).
+    recorded: "the workspace's kialo/wave0-run/CONVERGED-13292.md"
+
+- id: D152
+  title: "Wave 1's reviewer reads every claim; the spot-check of agreed claims starts with wave 2"
+  question: >-
+    The owner agreed that from wave 1 the reviewer reads the claims
+    whose passes differ and a random share of the rest. Should wave 1 do
+    so, and must it rerun the calibration kit (K26)?
+  category: project
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace kialo/wave0-run/THIRDPARTY-1-NOTES.md §2", "docs/kialo-protocol.md (K25, K26)"]
+  decided:
+    date: "2026-12-06"
+    by: "owner (\"Yes, I agree with your recommendations. Please close all remaining gaps and provide the wave 1 when complete. However, I cannot use the api to access 3–4 companies. We have to use markdown for most of the other companies.\", 2026-12-06, on the developer's check of the independent review of 6 December and its answers to the owner's questions; the workspace's kialo/wave0-run/THIRDPARTY-1-NOTES.md and ANSWERS-2026-12-06.md, under the owner's standing instruction to make the decisions by logical inference, the calibration, the reviews and the workspace's literature)"
+    decision: >-
+      For wave 1 the reviewer reads every claim, as in wave 0 (K25).
+      Three reasons. (1) The reviewer runs by the API in the owner's
+      kits: reading every claim adds no work for the owner and about $11
+      for wave 1's 136 items. (2) Wave 1 measures what review adds on
+      discussions the instrument was not built on (the independent
+      review's "direct test of whether review helps"); on 13292 the
+      review changed one settled value in about 240 but sent three
+      unanimous claims to a person, so the share of agreed claims to
+      spot-check from wave 2 on is set from wave 1's measure, before
+      wave 2. (3) With every field read by the reviewer, K26's rerun of
+      the calibration kit in each wave, whose only consequence is to
+      send a field to the reviewer wholesale, is already met: wave 1
+      runs the instrument and providers that wave 0 calibrated days
+      before, so it does not rerun 13292. Wave 2, whose instrument
+      changes (D154), reruns it.
+    recorded: "docs/kialo-protocol.md K25, K26 (version 3.1.2)"
+
+- id: D153
+  title: "Wave 1 starts while wave 0's engineering pilot and the seed folder's passes finish"
+  question: >-
+    K34 orders wave 0's steps before wave 1: 67251 whole, then the
+    bounds, then wave 1. 67251's passes and the seed folder's are still
+    with the owner, and the owner asks for wave 1. Can wave 1 start, and
+    by which routes?
+  category: project
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace kialo/wave1-run/README.md", "docs/kialo-protocol.md (K34)"]
+  decided:
+    date: "2026-12-06"
+    by: "owner (\"Yes, I agree with your recommendations. Please close all remaining gaps and provide the wave 1 when complete. However, I cannot use the api to access 3–4 companies. We have to use markdown for most of the other companies.\", 2026-12-06, on the developer's check of the independent review of 6 December and its answers to the owner's questions; the workspace's kialo/wave0-run/THIRDPARTY-1-NOTES.md and ANSWERS-2026-12-06.md)"
+    decision: >-
+      Yes. The bounds come from the calibration kit alone (K26: "from
+      the calibration kit's run through the whole loop"), and they are
+      registered from 13292 (the workspace's
+      kialo/wave0-run/BOUNDS-K26.md). 67251 measures no accuracy (K34)
+      and the seed folder measures what the built lexicon costs; both
+      still run, alongside wave 1's passes, and a fault they find is
+      fixed before wave 1 converges. The routes are the Markdown route
+      for chatgpt, qwen, deepseek and meta and the API, in the owner's
+      kits, for the reviewer: the owner cannot give the pipeline API
+      access to the other providers.
+    recorded: "docs/kialo-protocol.md K34 (version 3.1.2); the workspace's kialo/wave0-run/README.md"
+
+- id: D154
+  title: "The catalogue's two defects are corrected between wave 1 and wave 2, through the gate"
+  question: >-
+    The reviews found two defects in the instrument's catalogue:
+    division_generic has composition_generic's template, and two
+    templates have a space before their bracket. When are they
+    corrected?
+  category: project
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace kialo/wave0-run/THIRDPARTY-1-NOTES.md §6", "docs/kialo-protocol.md (K16, K17)"]
+  decided:
+    date: "2026-12-06"
+    by: "owner (\"Yes, I agree with your recommendations. Please close all remaining gaps and provide the wave 1 when complete. However, I cannot use the api to access 3–4 companies. We have to use markdown for most of the other companies.\", 2026-12-06, on the developer's check of the independent review of 6 December and its answers to the owner's questions; the workspace's kialo/wave0-run/THIRDPARTY-1-NOTES.md and ANSWERS-2026-12-06.md, under the owner's standing instruction to make the decisions by logical inference, the calibration, the reviews and the workspace's literature)"
+    decision: >-
+      By one change, through its proposal and the gate (K17, D121),
+      between wave 1 and wave 2, not before wave 1: division_generic has
+      composition_generic's template (parts to whole; division runs from
+      the whole to its parts), and two templates have a space before
+      their bracket (abductive_backward's data_account (A1,D) and
+      from_model's carry_out_act (A,X); the reviews' P3). The owner
+      agreed to a gated correction before wave 1; it moves after it so
+      that wave 1 runs on the instrument 13292 calibrated (K16), the
+      very comparison wave 1 is for. Neither template was chosen in
+      13292's 250 readings, and the correction rule already writes the
+      two templates without the space wherever an answer copies them
+      (the run's deviation 3).
+    recorded: "the workspace's change proposal and gate kit (kialo/wave0-run/CATALOGUE-ERRATA.md); docs/kialo-protocol.md K34"
+
 - id: D052
   title: CI on the public repository
   question: Should every push to the public repository be checked automatically?
