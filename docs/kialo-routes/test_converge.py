@@ -1071,6 +1071,58 @@ class RunProfile(Case):
         self.assertEqual((status['claims'][c]['record'], status['claims'][c]['proxy_vote']['record']), ('reviewer', 'reviewer'))
         self.assertIn(c, [x['kialo_claim_id'] for x in self.release['items']])
 
+    def given_a_d102_reading(self, change=None):
+        """13292.8 given to a person: the drafter names a premise of 13292.115#1, so its relation is voted; b1 (letter
+        B) keeps project reference v1's reading, which leaves the relation open under D102, changed by CHANGE."""
+        ps = passes()
+        c = '13292.8'
+        ps['drafter'][c]['target']['actual']['formula'] = 'brings_about(tax_meat,reduced_unhealthy_meat_consumption)'
+        if change:
+            change(ps['b1'][c])
+        run = self.make(ps, reviews=self.given_to_a_person(ps, c))
+        vp, dev = self.proxy({c: ('B', 'it states a condition the premise presupposes, not the premise (D102)')})
+        status, _ = self.converge(run, '--review-all', '--deviations', dev, '--proxy-votes', vp)
+        return c, ps, status['claims'][c]
+
+    def test_a_proxy_vote_for_a_d102_reading_closes_the_claim_with_its_relation_open(self):
+        # D155, amended 7 December (31115.166): a reading that leaves its relation open under D102, as 13292.8's does in
+        # project reference v1, closes the claim with that relation open. Its role, question and target are closed with
+        # no value; the record is released as the reading has it. Before the amendment the claim stayed held: a record
+        # taken whole that leaves a field without a value leaves it unresolved (K27).
+        c, ps, s = self.given_a_d102_reading()
+        self.assertEqual((s['record'], s['proxy_vote']['relation']), ('b1', 'open (D102)'))
+        for f in ('role', 'cq', 'target'):
+            x = s['fields'][f]
+            self.assertEqual((origin(x), x.get('open'), x.get('value')), ('closed', 'D102', None), (f, x))
+            self.assertIn('its relation stays open under D102', x['why'])
+        self.assertTrue(all(origin(x) in ('consensus', 'closed', 'not voted') for x in s['fields'].values()), s['fields'])
+        self.assertEqual(s['fields']['target']['exact']['origin'], 'closed')
+        self.assertNotIn(c, self.release['held_back'])
+        released = {x['kialo_claim_id']: x for x in self.release['items']}
+        self.assertEqual(released[c]['target']['actual'], ps['b1'][c]['target']['actual'])
+        self.assertEqual((self.release['proxy_votes']['closed'], self.release['proxy_votes']['relation_open']), ([c], [c]))
+        self.assertIn('of them, 1 with the relation open under D102', self.report)
+
+    def test_a_proxy_vote_leaves_unresolved_what_is_not_d102(self):
+        # The amendment's guardrail: only D102's shape is closed open. A formula the pass could not look up ("not
+        # shown": the alignment's business, never D102), an unresolved instance, a relation that is not a backing of a
+        # premise, or a backing that names a question stays unresolved, and the claim held (K27).
+        def formula(why):
+            return lambda r: r['target']['actual'].update(formula={'unresolved': why})
+        for name, change in [('not shown', formula('13292.115 is Not   Shown in this package')),
+                             ('not yet annotated', formula('the parent is not yet annotated')),
+                             ('instance', lambda r: r['target']['actual'].update(instance={'unresolved': 'two readings remain'})),
+                             ('part', lambda r: r['target']['actual'].update(part='conclusion')),
+                             ('role', lambda r: r['role'].update(kind='premise_attack', polarity='against')),
+                             ('question', lambda r: r['role'].update(cq='CQ:likelihood'))]:
+            with self.subTest(name):
+                c, _, s = self.given_a_d102_reading(change)
+                self.assertNotIn('relation', s['proxy_vote'])
+                self.assertEqual(origin(s['fields']['role']), 'unresolved', s['fields']['role'])
+                self.assertFalse(any(x.get('open') for x in s['fields'].values()), s['fields'])
+                self.assertIn(c, self.release['held_back'])
+                self.assertEqual(self.release['proxy_votes']['relation_open'], [])
+
     def test_proxy_votes_are_refused_unless_declared_and_in_scope(self):
         ps = passes()
         c = '13292.13'

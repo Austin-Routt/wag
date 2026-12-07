@@ -103,7 +103,14 @@ The reading chosen is taken whole, no record being spliced (K27); every field it
 it is "closed", a settled origin, and the claim is no longer held for the review's request. The formal checks, the
 targets' check (D144) and the release's closure still apply, and the release is "declared deviation", with the proxy,
 its votes' sha256 and whether it voted blind in release.json, status.json and the report. A closed record is a
-consensus of models closed by a vote a person agreed to, never verified (D045, D145).
+consensus of models closed by a vote a person agreed to, never verified (D045, D145). A field the reading chosen
+leaves without a value stays unresolved (K27), with one exception (D155, amended 7 December): a reading that leaves
+its relation open under D102 closes the claim with that relation open. Its role, question and target are closed with
+no value and "open": "D102"; the record is released, the replay skips its target, and scoring leaves its relation
+out, as D102 does for 13292.8 and K41 for a drafter's record. D102's shape only (d102_open): a premise_backing with
+no question whose target names a claim, an instance and a premise, the premise's formula {"unresolved": why} for a
+reason of its own. A why that says the pass could not see the parent ("not shown", "not yet annotated") is a lookup
+the alignment never made, not D102; it, and an unresolved part or instance, stay unresolved.
 
 **The posterior.** consensus.py's Bayesian Dawid-Skene combiner gives each field its posterior of being right. Its
 voters' rates and its share of right values are learnt only from the claims not disclosed: those the dataset's
@@ -679,10 +686,32 @@ def partial(voted, cid, A, drafter, by):
                                               "splice into the drafter's record (K27): its choice is recorded" % who)
 
 
+OPEN_FIELDS = ('role', 'cq', 'target')       # the fields a relation left open under D102 leaves without a value
+OPEN_D102 = 'its relation stays open under D102: not played, not scored as a relation (D155, amended 7 December)'
+
+
+def d102_open(rec):
+    """Whether a record leaves its relation open under D102, as D155's amendment reads it: a premise_backing with no
+    question whose target names a claim, an instance and a premise, and leaves the premise's formula unresolved for a
+    reason of its own. A reason that says the pass could not see the parent's annotation ("not shown", "not yet
+    annotated") is a lookup the alignment never made, not D102; an unresolved part or instance is not D102 either."""
+    if not isinstance(rec, dict):
+        return False
+    role = rec.get('role') if isinstance(rec.get('role'), dict) else {}
+    t = rec.get('target') if isinstance(rec.get('target'), dict) else {}
+    a = t.get('actual') if isinstance(t.get('actual'), dict) else {}
+    named = all(isinstance(a.get(k), str) and a[k].strip() for k in ('claim', 'instance'))
+    f = a.get('formula')
+    return (role.get('kind') == 'premise_backing' and role.get('cq') is None and a.get('part') == 'premise' and named
+            and ag.is_marker(f, 'unresolved') and not not_shown(f['unresolved']))
+
+
 def closed_by_vote(voted, cid, A, rv, vote):
     """D155: a claim the review gave to a person, closed by the proxy's vote. The reading it chose (A to D, a pass by the
     review's letters; E, the review's own record) is taken whole; each field it does not keep as every provider gave
-    it is closed, and one it leaves without a value stays unresolved (K27). Returns as settle does."""
+    it is closed, and one it leaves without a value stays unresolved (K27), but where the reading leaves its relation
+    open under D102 (d102_open): then its role, question and target are closed open, with no value (D155, amended 7
+    December). Returns as settle does."""
     why = 'closed by the proxy vote for %s (D155): %s' % (vote['choice'], vote['reason'].strip())
     if vote['choice'] == 'E':
         rec, src = dict(rv['adjudicated'], kialo_claim_id=cid), 'reviewer'
@@ -691,10 +720,15 @@ def closed_by_vote(voted, cid, A, rv, vote):
     else:
         src = rv['letters'][vote['choice']]
         rec, fol = A[src][cid], src
+    opened = d102_open(rec)
     for f, x in voted.items():
         v = value(f, rec, {})
         if v is None:
-            if x['origin'] != 'not voted':
+            if x['origin'] == 'not voted':
+                continue
+            if opened and f in OPEN_FIELDS:
+                x.update(origin='closed', open='D102', why=why + '; ' + OPEN_D102)
+            else:
                 x.update(origin='unresolved', why='the reading the proxy chose leaves it without a value (K27)')
         elif x['origin'] == 'consensus' and cons.same_value(f, v, x['value']):
             continue
@@ -1682,6 +1716,8 @@ def main(argv):
         if vote is not None:
             status[cid]['proxy_vote'] = {'choice': vote['choice'], 'record': src, 'reason': vote['reason'].strip(),
                                          'proxy': proxy['proxy'], 'deviation': proxy['deviation'], 'blind': proxy['blind']}
+            if any(x.get('open') == 'D102' for x in fs.values()):
+                status[cid]['proxy_vote']['relation'] = 'open (D102)'    # D155, amended 7 December
         if parts:
             status[cid]['parts'] = parts
 
@@ -1693,6 +1729,7 @@ def main(argv):
             if x['origin'] == 'not voted':
                 x['why'] += '; D144: ' + t['why']
             else:
+                x.pop('open', None)                          # a target D144 cannot resolve is not open under D102
                 x.update(origin='unresolved', why='D144: %s; listed for review (K27)' % t['why'])
     # The atoms the alignment deferred (W6, W7 of the independent review of 6 December): a spelling whose proposals mean
     # different things is aligned to no atom, and a record that reads one would be released with one meaning standing for
@@ -1731,7 +1768,8 @@ def main(argv):
             o, why = x['origin'], 'as its claim and part (K25: the target is voted on them)'
             d = A[drafter].get(cid)
             if s.get('proxy_vote') and o in SETTLED:
-                o, why = 'closed', 'as the reading the proxy chose (D155)'
+                o, why = 'closed', 'as the reading the proxy chose (D155)' + (', its formula open under D102'
+                                                                              if x.get('open') == 'D102' else '')
             elif o == 'consensus' and (x.get('reviewer_choice') or {}).get('escalated'):
                 o, why = 'escalated', 'the reviewer asked for a person on the target, choosing %s: no person in the pilot ' \
                                       '(K27, D143)' % x['reviewer_choice']['annotator']
@@ -1795,8 +1833,9 @@ def main(argv):
     # The release's tier (D150): diagnostic, released under a declared deviation, or formal.
     closed_ = sorted(c for c, x in status.items() if x.get('proxy_vote'))
     tier = 'diagnostic' if '--diagnostic' in flags else 'declared deviation' if applied or closed_ else 'formal'
+    opened_ = [c for c in closed_ if status[c]['proxy_vote'].get('relation')]
     proxy_votes = dict({k: proxy[k] for k in ('file', 'sha256', 'proxy', 'agreed_by', 'blind', 'deviation')},
-                       closed=closed_) if proxy else None
+                       closed=closed_, relation_open=opened_) if proxy else None
     while True:
         changed = True
         while changed:
@@ -1866,6 +1905,9 @@ def main(argv):
                                                proxy['agreed_by'] or 'the owner', '' if proxy['blind'] else
                                                '; not blind: the proxy read the readings before voting',
                                                proxy['sha256'][:12]))
+        if opened_:
+            lines.append('  of them, %d with the relation open under D102, as the reading chosen leaves it (not played, not '
+                         'scored as a relation): %s' % (len(opened_), ', '.join(opened_)))
     lines.append('the fit learns from %d of %d units, those of the claims not disclosed (%d disclosed, from %s); %d of them have a vote'
                  % (len(train), len(units), len(disclosed), dfrom, voted_train))
     if not trained:

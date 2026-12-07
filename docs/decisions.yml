@@ -4623,7 +4623,7 @@ decisions:
   docs: ["wag-workspace kialo/wave1-run/HELD-31115.md (Part B)", "docs/kialo-protocol.md (K19, K27)", "docs/kialo-routes/converge.py (--proxy-votes)"]
   decided:
     date: "2026-12-07"
-    by: "owner (\"We need an amendment that enables a human agreed to proxy. The vote should close the claim issue.\", 2026-12-07, while the developer wrote the dossier of 31115's held claims; then, on the first proxy's session, \"I approved of their reading the document. It's fine.\", 2026-12-07)"
+    by: "owner (\"We need an amendment that enables a human agreed to proxy. The vote should close the claim issue.\", 2026-12-07, while the developer wrote the dossier of 31115's held claims; then, on the first proxy's session, \"I approved of their reading the document. It's fine.\", 2026-12-07); amended by the owner, 2026-12-07 (\"Choose (b): amend D155 by one sentence so a vote for a reading that leaves its relation open under D102 closes and releases the claim with that relation recorded as open (target skipped in replay; role, question, and target excluded from scoring).\" and \"Restrict this pass-through strictly to D102 open relations (where the parent record lacks a formula to target), not generic 'not shown' unresolved targets from blind passes.\", in the message that brought the proxy's second vote on 31115.353; wag-workspace kialo/wave1-run/PROXY-FOLLOWUP-31115.md, Part 2)"
     decision: >-
       A proxy closes it by vote. The proxy is one model of a provider with
       no other role in the run: not a pass's, the reviewer's, nor the
@@ -4650,8 +4650,25 @@ decisions:
       report. A closed record is a consensus of models closed by a vote a
       person agreed to, never verified by a person (D045, D145). It amends
       D143 (1) and K27, and adds the proxy to K19's roles. D151 is
-      unchanged.
-    recorded: "docs/kialo-routes/converge.py (--proxy-votes; the declaration's proxy) and test_converge.py; docs/kialo-protocol.md K19, K27; the workspace's kialo/wave1-run (the proxy's session, its votes and the declaration)"
+      unchanged. Amended on 7 December (31115.166): a vote for a reading
+      that leaves its relation open under D102 closes the claim with that
+      relation recorded as open. Its role, question and target are closed
+      with no value, the record is released, the replay skips its target,
+      and scoring leaves its relation out, as D102 does for 13292.8 in
+      project reference v1 and K41 for a drafter's record. Only D102's
+      shape is open: a premise_backing with no question whose target names
+      a claim, an instance and a premise, the premise's formula left
+      unresolved for a reason of its own. A formula the pass could not look
+      up ("not shown", "not yet annotated"), an unresolved part or
+      instance, or any other field left without a value stays unresolved
+      (K27). The owner's guardrail describes the open relation as one
+      "where the parent record lacks a formula to target", as at
+      31115.166. The check is D102's shape and reason, not the parent's
+      premises, because D102's own case, 13292.8, backs a parent that has
+      premises. A review that takes such a reading still holds its claim
+      (K27). The same rule there waits for the next gated change, once
+      13292's held claims are checked for any it would change.
+    recorded: "docs/kialo-routes/converge.py (--proxy-votes; the declaration's proxy) and test_converge.py; docs/kialo-protocol.md K19, K27; the workspace's kialo/wave1-run (the proxy's session, its votes and the declaration). The amendment: converge.py's d102_open and closed_by_vote, two tests (the open relation; the guardrail's six cases), K19 and K41, the routes README"
 
 - id: D052
   title: CI on the public repository

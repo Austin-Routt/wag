@@ -365,7 +365,9 @@ D139's guideline sentence and catalogue sentences wait for D139's own test, a ch
   record says so.
 - **The proxy (D155).** Where the reviewer itself gives a claim to a person (K27), a proxy closes it by vote: one model
   of a provider with no other role in the run, whose votes the owner agrees to before they count (`converge.py
-  --proxy-votes`, with the declaration in `--deviations`). Each vote chooses one recorded reading, taken whole.
+  --proxy-votes`, with the declaration in `--deviations`). Each vote chooses one recorded reading, taken whole. A
+  reading that leaves its relation open under D102 closes the claim with that relation open: not played, not scored
+  as a relation (amended 7 December). A formula "not shown" to the pass is not D102: it stays unresolved.
 
 A model does not vote on what it drafted, and sessions of one provider are one voter (D137).
 
@@ -838,7 +840,8 @@ then `validate.py` checks `released.json`, the same records as an annotation fil
 until nothing changes. `release.json` lists each record held back with why (`held_back`), and `validate.py`'s last
 check of `released.json` (`formal_release`). A field "not voted" (the thesis's relation, a relation the record leaves
 unresolved under D102, a narrative form not given) does not keep a record out: its status says so, and a consumer
-that needs the field reads it there. A dataset beyond development is made from `release.json` (the review of revision
+that needs the field reads it there. Nor does a relation a proxy's vote closes open under D102 (D155): it is "closed"
+with no value and marked open. A dataset beyond development is made from `release.json` (the review of revision
 2, D E11). A value made by models is called a consensus of models, or adjudicated by a model, never gold or verified;
 gold v1 is project reference v1 (D145).
 

@@ -278,7 +278,12 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
      vote's claim, its choice and its reason). A choice is a pass, by the review's letters A to D, or the review's own
      record, E, taken whole; its fields are closed. A vote on a claim the review did not give to a person, a choice
      that names no reading, a proxy of a provider with a role, or votes no declaration agrees to are refused. The
-     formal checks, D144 and the release's closure still apply, and the release is "declared deviation".
+     formal checks, D144 and the release's closure still apply, and the release is "declared deviation". A reading
+     whose relation is left open under D102 is closed with that relation open: its role, question and target are
+     closed with no value, the replay skips its target, and scoring leaves its relation out (D155, amended 7 December).
+     This holds only for D102's shape, a premise_backing with no question whose target names a claim, an instance and
+     a premise, the formula left open for a reason of its own. A formula "not shown" to the pass, or an unresolved part
+     or instance, stays unresolved.
    - **`--diagnostic`** lets those runs through, says why in `status.json`, and releases nothing, whatever it finds.
    - **It writes:**
      - `converged.json`, every record (the development view);
