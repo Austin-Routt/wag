@@ -615,7 +615,10 @@ arguments with different premises (Walton and Gordon 2015, p. 520).
 
 **The status** (D145). Each field of a converged record has a status of independent parts:
 - its origin: `consensus` (the Bayesian vote, K25), `adjudicated` (by the model reviewer),
-  `unresolved` (K27) or `not voted`;
+  `closed` (by the vote of a proxy the owner agreed to, on a claim the reviewer gave to a person:
+  D155), `unresolved` (K27) or `not voted`. A relation closed open under D102 is `closed` with no
+  value and `"open": "D102"`, kept only where the parent record lacks a formula to target (D155's
+  stricter guardrail), and the claim's `proxy_vote` says `"relation": "open (D102)"`;
 - the formal checks: `validate.py`'s findings on the record, or none (Go's record checks refuse the same
   records on every tested defect and send a claim to review, K25; `converge.py` does not run them);
 - the replay: played, as intended, not Other, once the replay has run;
@@ -653,8 +656,9 @@ Since revision 3.1 (`docs/kialo-protocol.md` K22, K25, K27, K41), `status.json`
 
 `converged.json` holds every record, with the drafter's values where a field is unresolved:
 the development view, read with `status.json` beside it. `release.json` (`wag-release/1`) holds
-only the records whose every voted field is `consensus` or `adjudicated`, whose exact target is
-settled, whose targets are resolved, whose reviewer asked for no person, and that pass the checks,
+only the records whose every voted field is `consensus`, `adjudicated` or `closed`, whose exact
+target is settled, whose targets are resolved, whose reviewer asked for no person (or whose claim a
+proxy's vote closed, D155), and that pass the checks,
 each with its statuses; a run marked diagnostic releases none. The release is closed: a record that
 names a record held back (its target, a further placement, a challenge's instance) is held too, and
 then `validate.py` checks `released.json`, the same records as an annotation file, and what it flags
