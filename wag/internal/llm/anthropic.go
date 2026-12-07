@@ -51,6 +51,38 @@ func newAnthropic(p Profile) (*Anthropic, error) {
 
 func (a *Anthropic) Name() string { return "anthropic" }
 
+// streams says whether a call is sent streamed: only one whose output limit the
+// SDK would not send without streaming, since it expects such a call to take more
+// than ten minutes (anthropic.CalculateNonStreamingTimeout: an hour for 128,000
+// tokens, so above 21,333). Every other call is sent as before, in one response.
+func streams(p anthropic.BetaMessageNewParams) bool {
+	_, err := anthropic.CalculateNonStreamingTimeout(int(p.MaxTokens), p.Model, nil)
+	return err != nil
+}
+
+// stream sends a call streamed and puts its events back together into the
+// message a call sent in one response returns (the SDK's Accumulate), so that
+// the rest of Complete reads both alike. A stream that ends before the message
+// does (no stop reason: the connection was cut) is an error, to be asked again,
+// not a short answer.
+func (a *Anthropic) stream(ctx context.Context, params anthropic.BetaMessageNewParams, httpResp **http.Response) (*anthropic.BetaMessage, error) {
+	s := a.client.Beta.Messages.NewStreaming(ctx, params, option.WithResponseInto(httpResp))
+	defer s.Close()
+	var msg anthropic.BetaMessage
+	for s.Next() {
+		if err := msg.Accumulate(s.Current()); err != nil {
+			return nil, &Error{Provider: "anthropic", Kind: KindNetwork, Message: "the stream did not read: " + err.Error(), Err: err}
+		}
+	}
+	if err := s.Err(); err != nil {
+		return nil, err
+	}
+	if msg.StopReason == "" {
+		return nil, &Error{Provider: "anthropic", Kind: KindNetwork, RequestID: msg.ID, Message: "the stream ended before the message did"}
+	}
+	return &msg, nil
+}
+
 func (a *Anthropic) Complete(ctx context.Context, req Request) (*Response, error) {
 	msgs := make([]anthropic.BetaMessageParam, 0, len(req.Messages))
 	for _, m := range req.Messages {
@@ -98,13 +130,23 @@ func (a *Anthropic) Complete(ctx context.Context, req Request) (*Response, error
 		params.TopK = anthropic.Int(int64(*req.TopK))
 	}
 	var httpResp *http.Response
-	resp, err := a.client.Beta.Messages.New(ctx, params, option.WithResponseInto(&httpResp))
+	var resp *anthropic.BetaMessage
+	var err error
+	streamed := streams(params)
+	if streamed {
+		resp, err = a.stream(ctx, params, &httpResp)
+	} else {
+		resp, err = a.client.Beta.Messages.New(ctx, params, option.WithResponseInto(&httpResp))
+	}
 	if err != nil {
 		var ae *anthropic.Error
 		if errors.As(err, &ae) {
 			e := &Error{Provider: "anthropic", Kind: kindOfStatus(ae.StatusCode), Status: ae.StatusCode, RequestID: ae.RequestID,
 				Message: truncate(err.Error(), 500), Err: err}
 			if ae.StatusCode == 529 { // overloaded
+				e.Kind = KindServer
+			}
+			if streamed && ae.StatusCode == http.StatusOK { // an error event after the call was taken (overloaded, api_error): the server's
 				e.Kind = KindServer
 			}
 			return nil, e

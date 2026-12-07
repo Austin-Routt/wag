@@ -119,10 +119,12 @@ func ProviderNames() []string {
 }
 
 // MaxAnthropicOutput is the largest output limit a Claude profile can ask
-// for: WAG sends Claude's calls without streaming, and the SDK refuses,
-// before sending it, a call it expects to take more than ten minutes, at an
-// hour for 128,000 tokens (anthropic.CalculateNonStreamingTimeout).
-const MaxAnthropicOutput = 21333
+// for: the most a Claude model writes in one answer. A call whose limit the
+// SDK would not send without streaming (above 21,333 tokens: it expects such a
+// call to take more than ten minutes, at an hour for 128,000 tokens;
+// anthropic.CalculateNonStreamingTimeout) is sent streamed; every other call is
+// sent in one response, as before.
+const MaxAnthropicOutput = 128000
 
 // Check reports what is wrong with the profile, before any call.
 func (p *Profile) Check() error {
@@ -161,8 +163,8 @@ func (p *Profile) Check() error {
 		return fmt.Errorf("profile %s: api_key_env is the name of an environment variable, not a key", p.Name)
 	}
 	if p.Provider == "anthropic" && p.MaxOutputTokens > MaxAnthropicOutput {
-		return fmt.Errorf("profile %s: max_output_tokens %d is more than %d, the most a Claude call sent without streaming can ask for "+
-			"(the SDK refuses a call it expects to take more than ten minutes, so every call would fail)", p.Name, p.MaxOutputTokens, MaxAnthropicOutput)
+		return fmt.Errorf("profile %s: max_output_tokens %d is more than %d, the most a Claude model writes in one answer",
+			p.Name, p.MaxOutputTokens, MaxAnthropicOutput)
 	}
 	switch p.ThinkingDisplay {
 	case "":

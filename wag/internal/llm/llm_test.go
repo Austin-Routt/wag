@@ -3,6 +3,8 @@ package llm
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -376,29 +378,122 @@ func TestThinkingDisplayProfiles(t *testing.T) {
 	}
 }
 
-// Claude's calls are sent without streaming, and the SDK refuses, before
-// sending it, a call whose output limit it expects to take more than ten
-// minutes (an hour for 128,000 tokens): every call of such a profile would
-// fail with no reply. The profile is refused instead, at its check.
+// A Claude profile may ask for up to the most a Claude model writes in one
+// answer. Its calls are sent in one response unless the SDK would not send their
+// output limit so (it expects such a call to take more than ten minutes, at an
+// hour for 128,000 tokens); those are streamed (TestAnthropicStreamsALargeOutputLimit).
 func TestAnthropicOutputLimitProfiles(t *testing.T) {
 	for _, tc := range []struct {
 		provider string
 		limit    int
 		ok       bool
-	}{{"anthropic", 0, true}, {"anthropic", 16000, true}, {"anthropic", MaxAnthropicOutput, true},
-		{"anthropic", MaxAnthropicOutput + 1, false}, {"anthropic", 32000, false},
+	}{{"anthropic", 0, true}, {"anthropic", 16000, true}, {"anthropic", 21333, true}, {"anthropic", 32000, true},
+		{"anthropic", MaxAnthropicOutput, true}, {"anthropic", MaxAnthropicOutput + 1, false},
 		{"mock", 32000, true}, {"command", 32000, true}, {"gemini", 32000, true}} {
 		p := Profile{Name: "p", Provider: tc.provider, Command: []string{"true"}, Params: Params{Model: "m", MaxOutputTokens: tc.limit}}
 		if err := p.Check(); (err == nil) != tc.ok {
 			t.Errorf("%s %d: %v", tc.provider, tc.limit, err)
 		}
 	}
-	// The bound is the SDK's own: the largest limit it sends without streaming.
-	if _, err := anthropic.CalculateNonStreamingTimeout(MaxAnthropicOutput, "claude-opus-5-5", nil); err != nil {
-		t.Errorf("the SDK refuses %d: %v", MaxAnthropicOutput, err)
+	// The bound between a call in one response and a streamed one is the SDK's own.
+	at := func(n int64) anthropic.BetaMessageNewParams {
+		return anthropic.BetaMessageNewParams{Model: "claude-opus-5-5", MaxTokens: n}
 	}
-	if _, err := anthropic.CalculateNonStreamingTimeout(MaxAnthropicOutput+1, "claude-opus-5-5", nil); err == nil {
-		t.Errorf("the SDK takes %d: the bound is not its own", MaxAnthropicOutput+1)
+	if streams(at(16000)) || streams(at(21333)) || !streams(at(21334)) || !streams(at(MaxAnthropicOutput)) {
+		t.Errorf("streamed: 16000 %v, 21333 %v, 21334 %v, %d %v", streams(at(16000)), streams(at(21333)), streams(at(21334)),
+			MaxAnthropicOutput, streams(at(MaxAnthropicOutput)))
+	}
+	if _, err := anthropic.CalculateNonStreamingTimeout(21333, "claude-opus-5-5", nil); err != nil {
+		t.Errorf("the SDK refuses 21333 without streaming: %v", err)
+	}
+}
+
+// A call whose output limit the SDK would not send in one response is streamed,
+// and its events are put back together into the answer, the reasoning, the stop
+// reason, the request id and the usage a call in one response gives; a call
+// under the bound is sent as before. A stream cut before its message ends is an
+// error asked again (a network one), not a short answer; an error event inside
+// the stream (overloaded) is the server's, asked again too.
+func TestAnthropicStreamsALargeOutputLimit(t *testing.T) {
+	start := `{"type":"message_start","message":{"id":"msg_s","type":"message","role":"assistant","model":"claude-test","content":[],` +
+		`"stop_reason":null,"usage":{"input_tokens":120,"output_tokens":1,"cache_creation_input_tokens":0,"cache_read_input_tokens":40000}}}`
+	whole := []string{start,
+		`{"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}}`,
+		`{"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"Align the "}}`,
+		`{"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"synonyms."}}`,
+		`{"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"sig"}}`,
+		`{"type":"content_block_stop","index":0}`,
+		`{"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}}`,
+		`{"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"{\"decisions\":"}}`,
+		`{"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"[]}"}}`,
+		`{"type":"content_block_stop","index":1}`,
+		`{"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null},"usage":{"output_tokens":30000}}`,
+		`{"type":"message_stop"}`}
+	var mu sync.Mutex
+	serve := whole
+	f := newFake(t, func(w http.ResponseWriter, n int) {
+		mu.Lock()
+		events := serve
+		mu.Unlock()
+		if events == nil {
+			w.Header().Set("Content-Type", "application/json")
+			io.WriteString(w, `{"id":"msg_1","type":"message","role":"assistant","model":"claude-test","content":[{"type":"text","text":"ok"}],`+
+				`"stop_reason":"end_turn","usage":{"input_tokens":3,"output_tokens":1}}`)
+			return
+		}
+		w.Header().Set("Content-Type", "text/event-stream")
+		w.Header().Set("Request-Id", "req_stream")
+		for _, e := range events {
+			var m map[string]any
+			_ = json.Unmarshal([]byte(e), &m)
+			fmt.Fprintf(w, "event: %s\ndata: %s\n\n", m["type"], e)
+		}
+	})
+	t.Setenv("WAG_TEST_ANTHROPIC_KEY", "sk-ant-test")
+	client := func(limit int) *Client {
+		c, err := NewClient(Profile{Name: "c", Provider: "anthropic", BaseURL: f.URL, APIKeyEnv: "WAG_TEST_ANTHROPIC_KEY", Retries: -1,
+			Params: Params{Model: "claude-test", MaxOutputTokens: limit, Effort: "high", ThinkingDisplay: "summarized"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return c
+	}
+	resp, err := client(64000).Complete(context.Background(), client(64000).Request("Sys", conversation()), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u := resp.Usage
+	if resp.Text != `{"decisions":[]}` || resp.Thinking != "Align the synonyms." || resp.FinishReason != "end_turn" ||
+		resp.RequestID != "req_stream" || resp.ResponseID != "msg_s" || resp.Model != "claude-test" ||
+		*u.InputTokens != 40120 || *u.CachedTokens != 40000 || *u.CacheWriteTokens != 0 || *u.OutputTokens != 30000 {
+		t.Fatalf("%+v usage %d in, %d read, %d written, %d out", resp, *u.InputTokens, *u.CachedTokens, *u.CacheWriteTokens, *u.OutputTokens)
+	}
+	if b := f.bodies[0]; b["stream"] != true || b["max_tokens"] != float64(64000) {
+		t.Fatalf("stream %v, max_tokens %v", b["stream"], b["max_tokens"])
+	}
+	// Under the bound: one response, as before.
+	mu.Lock()
+	serve = nil
+	mu.Unlock()
+	if resp, err := client(20000).Complete(context.Background(), client(20000).Request("Sys", conversation()), nil); err != nil || resp.Text != "ok" {
+		t.Fatalf("%v %+v", err, resp)
+	}
+	if b := f.bodies[1]; b["stream"] != nil || b["max_tokens"] != float64(20000) {
+		t.Fatalf("stream %v, max_tokens %v", b["stream"], b["max_tokens"])
+	}
+	// A stream cut before its message ends, and an error event inside it.
+	for _, tc := range []struct {
+		events []string
+		kind   string
+	}{{whole[:9], KindNetwork}, {[]string{start, `{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}`}, KindServer}} {
+		mu.Lock()
+		serve = tc.events
+		mu.Unlock()
+		_, err := client(64000).Complete(context.Background(), client(64000).Request("Sys", conversation()), nil)
+		var e *Error
+		if !errors.As(err, &e) || e.Kind != tc.kind || !e.Retryable() {
+			t.Errorf("%d events: %v (want a %s error, asked again)", len(tc.events), err, tc.kind)
+		}
 	}
 }
 
