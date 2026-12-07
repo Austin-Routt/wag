@@ -282,8 +282,10 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
      whose relation is left open under D102 is closed with that relation open: its role, question and target are
      closed with no value, the replay skips its target, and scoring leaves its relation out (D155, amended 7 December).
      This holds only for D102's shape, a premise_backing with no question whose target names a claim, an instance and
-     a premise, the formula left open for a reason of its own. A formula "not shown" to the pass, or an unresolved part
-     or instance, stays unresolved.
+     a premise, the formula left open for a reason of its own. It holds only where the parent record lacks a formula to
+     target (the target claim's converged record has no premise or assumption) and D144 resolves the target's
+     instance: the owner's stricter guardrail. A formula "not shown" to the pass, or an unresolved part or instance,
+     stays unresolved.
    - **`--diagnostic`** lets those runs through, says why in `status.json`, and releases nothing, whatever it finds.
    - **It writes:**
      - `converged.json`, every record (the development view);

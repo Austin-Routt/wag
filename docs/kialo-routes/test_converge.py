@@ -1071,24 +1071,33 @@ class RunProfile(Case):
         self.assertEqual((status['claims'][c]['record'], status['claims'][c]['proxy_vote']['record']), ('reviewer', 'reviewer'))
         self.assertIn(c, [x['kialo_claim_id'] for x in self.release['items']])
 
-    def given_a_d102_reading(self, change=None):
-        """13292.8 given to a person: the drafter names a premise of 13292.115#1, so its relation is voted; b1 (letter
-        B) keeps project reference v1's reading, which leaves the relation open under D102, changed by CHANGE."""
+    def given_a_d102_reading(self, c='13292.174', change=None):
+        """C given to a person, the drafter's relation resolved, so that it is voted; b1 (letter B) leaves its relation open
+        under D102, changed by CHANGE; the proxy votes B. 13292.174's b1 backs a premise of its Kialo parent 13292.13#1, a
+        bare assertion whose record has no premise; 13292.8's b1 is project reference v1's D102 reading, backing a premise
+        of 13292.115#1, which has premises (the drafter names one of them)."""
         ps = passes()
-        c = '13292.8'
-        ps['drafter'][c]['target']['actual']['formula'] = 'brings_about(tax_meat,reduced_unhealthy_meat_consumption)'
+        if c == '13292.8':
+            ps['drafter'][c]['target']['actual']['formula'] = 'brings_about(tax_meat,reduced_unhealthy_meat_consumption)'
+        else:
+            for n in ps:                       # numbered as a new record numbers it (R12), as the reviewer's are (fresh)
+                ps[n][c] = fresh({c: ps[n][c]})[c]
+            r = ps['b1'][c]
+            r['role'] = dict(r['role'], kind='premise_backing', polarity='for', cq=None)
+            r['target']['actual'] = {'claim': '13292.13', 'instance': '13292.13#1', 'part': 'premise', 'formula': {
+                'unresolved': 'the claim states a condition 13292.13 presupposes, which it states no premise for (D102)'}}
         if change:
             change(ps['b1'][c])
         run = self.make(ps, reviews=self.given_to_a_person(ps, c))
-        vp, dev = self.proxy({c: ('B', 'it states a condition the premise presupposes, not the premise (D102)')})
+        vp, dev = self.proxy({c: ('B', 'it states a condition the parent presupposes, not a premise of it (D102)')})
         status, _ = self.converge(run, '--review-all', '--deviations', dev, '--proxy-votes', vp)
         return c, ps, status['claims'][c]
 
     def test_a_proxy_vote_for_a_d102_reading_closes_the_claim_with_its_relation_open(self):
-        # D155, amended 7 December (31115.166): a reading that leaves its relation open under D102, as 13292.8's does in
-        # project reference v1, closes the claim with that relation open. Its role, question and target are closed with
-        # no value; the record is released as the reading has it. Before the amendment the claim stayed held: a record
-        # taken whole that leaves a field without a value leaves it unresolved (K27).
+        # D155, amended 7 December (31115.166): a reading that leaves its relation open under D102, where the parent record
+        # lacks a formula to target, closes the claim with that relation open. Its role, question and target are closed
+        # with no value; the record is released as the reading has it. Before the amendment the claim stayed held: a
+        # record taken whole that leaves a field without a value leaves it unresolved (K27).
         c, ps, s = self.given_a_d102_reading()
         self.assertEqual((s['record'], s['proxy_vote']['relation']), ('b1', 'open (D102)'))
         for f in ('role', 'cq', 'target'):
@@ -1103,20 +1112,34 @@ class RunProfile(Case):
         self.assertEqual((self.release['proxy_votes']['closed'], self.release['proxy_votes']['relation_open']), ([c], [c]))
         self.assertIn('of them, 1 with the relation open under D102', self.report)
 
+    def test_a_d102_reading_stays_unresolved_where_the_parent_has_a_premise_to_back(self):
+        # The owner's stricter guardrail (7 December): the relation stays open only "where the parent record lacks a
+        # formula to target". Project reference v1's own D102 reading, 13292.8's, backs 13292.115#1, which has premises:
+        # a vote for it leaves the relation unresolved, and the claim held (K27).
+        c, _, s = self.given_a_d102_reading('13292.8')
+        self.assertNotIn('relation', s['proxy_vote'])
+        for f in ('role', 'cq', 'target'):
+            x = s['fields'][f]
+            self.assertEqual((origin(x), x.get('open')), ('unresolved', None), (f, x))
+            self.assertIn('lacks a formula to target', x['why'])
+            self.assertIn('13292.115', x['why'])
+        self.assertIn(c, self.release['held_back'])
+        self.assertEqual(self.release['proxy_votes']['relation_open'], [])
+
     def test_a_proxy_vote_leaves_unresolved_what_is_not_d102(self):
         # The amendment's guardrail: only D102's shape is closed open. A formula the pass could not look up ("not
         # shown": the alignment's business, never D102), an unresolved instance, a relation that is not a backing of a
         # premise, or a backing that names a question stays unresolved, and the claim held (K27).
         def formula(why):
             return lambda r: r['target']['actual'].update(formula={'unresolved': why})
-        for name, change in [('not shown', formula('13292.115 is Not   Shown in this package')),
+        for name, change in [('not shown', formula('13292.13 is Not   Shown in this package')),
                              ('not yet annotated', formula('the parent is not yet annotated')),
                              ('instance', lambda r: r['target']['actual'].update(instance={'unresolved': 'two readings remain'})),
                              ('part', lambda r: r['target']['actual'].update(part='conclusion')),
                              ('role', lambda r: r['role'].update(kind='premise_attack', polarity='against')),
                              ('question', lambda r: r['role'].update(cq='CQ:likelihood'))]:
             with self.subTest(name):
-                c, _, s = self.given_a_d102_reading(change)
+                c, _, s = self.given_a_d102_reading(change=change)
                 self.assertNotIn('relation', s['proxy_vote'])
                 self.assertEqual(origin(s['fields']['role']), 'unresolved', s['fields']['role'])
                 self.assertFalse(any(x.get('open') for x in s['fields'].values()), s['fields'])

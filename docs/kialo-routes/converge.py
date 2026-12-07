@@ -110,7 +110,10 @@ no value and "open": "D102"; the record is released, the replay skips its target
 out, as D102 does for 13292.8 and K41 for a drafter's record. D102's shape only (d102_open): a premise_backing with
 no question whose target names a claim, an instance and a premise, the premise's formula {"unresolved": why} for a
 reason of its own. A why that says the pass could not see the parent ("not shown", "not yet annotated") is a lookup
-the alignment never made, not D102; it, and an unresolved part or instance, stay unresolved.
+the alignment never made, not D102; it, and an unresolved part or instance, stay unresolved. The owner's stricter
+guardrail (7 December): the relation stays open only where the parent record lacks a formula to target, so no
+instance of the target claim's converged record has a premise (or assumption) formula, and where D144 resolves the
+target's instance (open_refused); otherwise the reading leaves its relation unresolved (K27).
 
 **The posterior.** consensus.py's Bayesian Dawid-Skene combiner gives each field its posterior of being right. Its
 voters' rates and its share of right values are learnt only from the claims not disclosed: those the dataset's
@@ -704,6 +707,26 @@ def d102_open(rec):
     f = a.get('formula')
     return (role.get('kind') == 'premise_backing' and role.get('cq') is None and a.get('part') == 'premise' and named
             and ag.is_marker(f, 'unresolved') and not not_shown(f['unresolved']))
+
+
+def open_refused(cid, conv, failed):
+    """Why a relation that a proxy's vote closed open under D102 is not kept open, or None where it is. That happens
+    when D144 did not resolve its target (FAILED: the claims whose target it lists for review), or when the parent's
+    converged record has a premise formula the claim could back. The owner's stricter guardrail (7 December) keeps
+    the relation open only "where the parent record lacks a formula to target"."""
+    if cid in failed:
+        return "D144 does not resolve the target of the relation the reading leaves open, so it stays unresolved (K27)"
+    a = ((conv.get(cid) or {}).get('target') or {}).get('actual') or {}
+    parent = conv.get(a.get('claim'))
+    if parent is None:
+        return 'the converged dataset has no record of %s, the claim its open relation backs (K27)' % a.get('claim')
+    named = sorted({f for i in instances(parent) for f in formulas(i, 'premise')})
+    if named:
+        return ('D155 (amended 7 December, the stricter guardrail): a relation stays open only where the parent record '
+                'lacks a formula to target, and the converged %s has %d premise formula%s it could back (%s), so the '
+                'reading leaves its relation unresolved (K27)' % (a['claim'], len(named), '' if len(named) == 1 else 's',
+                                                                  ', '.join(named[:3]) + (', ...' if len(named) > 3 else '')))
+    return None
 
 
 def closed_by_vote(voted, cid, A, rv, vote):
@@ -1731,6 +1754,21 @@ def main(argv):
             else:
                 x.pop('open', None)                          # a target D144 cannot resolve is not open under D102
                 x.update(origin='unresolved', why='D144: %s; listed for review (K27)' % t['why'])
+    # D155's open relation, the owner's stricter guardrail (7 December): kept open only where D144 resolves the target
+    # and the parent record lacks a formula to target; else each field the reading leaves without a value is
+    # unresolved (K27), and the claim is held.
+    failed = {t['claim'] for t in for_review if t['where'] == 'its target'}
+    for cid, s in status.items():
+        fs_ = s.get('fields') or {}
+        if not any(x.get('open') == 'D102' for x in fs_.values()):
+            continue
+        why = open_refused(cid, conv, failed)
+        if why:
+            for f in OPEN_FIELDS:
+                x = fs_.get(f) or {}
+                if x.pop('open', None) == 'D102':
+                    x.update(origin='unresolved', why=why)
+            s['proxy_vote'].pop('relation', None)
     # The atoms the alignment deferred (W6, W7 of the independent review of 6 December): a spelling whose proposals mean
     # different things is aligned to no atom, and a record that reads one would be released with one meaning standing for
     # the other. Each such record keeps it as written, says where it reads it (status.json's "deferred") and is held;
