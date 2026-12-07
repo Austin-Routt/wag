@@ -223,7 +223,8 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
 
    ```
    python3 -I converge.py RUN --drafter NAME --provider RELAY_NAME=PROVIDER … [--align ALIGN.json] [--review-all]
-                          [--require-frozen-lexicon] [--deviations DEVIATIONS.json] [--diagnostic] --out CONVERGED
+                          [--require-frozen-lexicon] [--deviations DEVIATIONS.json] [--proxy-votes VOTES.json]
+                          [--diagnostic] --out CONVERGED
    ```
 
    - **The vote** (K25): each field the drafter coded, voted by the other providers, joined by provider; the posterior
@@ -271,6 +272,13 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
      allows). Those overlaps are then not refused: `release.json` and `status.json` say `tier` "declared deviation",
      with the declaration's sha256 and each overlap applied, and the report says so. Nothing else can be declared away.
      A release with none applied is `tier` "formal".
+   - **`--proxy-votes`** (D155) closes the claims the review gave to a person (K27) by the votes of a proxy the owner
+     agreed to: one model of a provider with no other role in the run. The declaration in `--deviations` names the
+     proxy's provider and the votes file's sha256 (`wag-proxy-votes/1`: the proxy, whether it voted blind, and each
+     vote's claim, its choice and its reason). A choice is a pass, by the review's letters A to D, or the review's own
+     record, E, taken whole; its fields are closed. A vote on a claim the review did not give to a person, a choice
+     that names no reading, a proxy of a provider with a role, or votes no declaration agrees to are refused. The
+     formal checks, D144 and the release's closure still apply, and the release is "declared deviation".
    - **`--diagnostic`** lets those runs through, says why in `status.json`, and releases nothing, whatever it finds.
    - **It writes:**
      - `converged.json`, every record (the development view);

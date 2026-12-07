@@ -363,6 +363,9 @@ D139's guideline sentence and catalogue sentences wait for D139's own test, a ch
   B E3).
 - **No person** has a task in the pilot (D143). Where D137 gives a field to a person, the reviewer takes it, and the
   record says so.
+- **The proxy (D155).** Where the reviewer itself gives a claim to a person (K27), a proxy closes it by vote: one model
+  of a provider with no other role in the run, whose votes the owner agrees to before they count (`converge.py
+  --proxy-votes`, with the declaration in `--deviations`). Each vote chooses one recorded reading, taken whole.
 
 A model does not vote on what it drafted, and sessions of one provider are one voter (D137).
 
@@ -580,7 +583,7 @@ passes:
 **K27. What cannot be resolved stays unresolved,** with its reason, and is not guessed (D102):
 - a field the reviewer could not settle;
 - a review that asked for a person: it settles no contested field, and its record is held from release, even where
-  it escalated no field (no person in the pilot, D143);
+  it escalated no field (no person in the pilot, D143), unless a proxy vote the owner agreed to closes it (D155);
 - a review that failed;
 - a field a partial or mixed review decided against the drafter's value: no record is spliced from two passes, so the
   reviewer's choice is recorded beside the field, and the field stays unresolved (the review of revision 2, D E1);

@@ -93,6 +93,18 @@ overlaps applied), and status.json and the report say it too. Nothing else can b
 a changed hash, an adjudicator other than the reviewer and roles the freezer itself refuses stay refused. A release
 with no deviation applied is `tier` "formal"; a --diagnostic run's is "diagnostic", and it releases nothing.
 
+**A proxy vote (D155).** A claim the review gave to a person (K27) has no one to close it in the pilot (D143). With
+--proxy-votes FILE (wag-proxy-votes/1) a proxy closes it: one model, of a provider with no other role in the run (not
+a pass's, the reviewer's, nor the lexicon builder's, checker's or adjudicator's), whose votes the owner, a person,
+agreed to before they count. The agreement is a declared deviation in --deviations whose `proxy` names the proxy's
+provider and the votes file's sha256; votes without it are refused. Each vote names a claim the review gave to a
+person, the reading it chooses (A to D, a pass by the review's letters, or E, the review's own record) and a reason.
+The reading chosen is taken whole, no record being spliced (K27); every field it does not keep as every provider gave
+it is "closed", a settled origin, and the claim is no longer held for the review's request. The formal checks, the
+targets' check (D144) and the release's closure still apply, and the release is "declared deviation", with the proxy,
+its votes' sha256 and whether it voted blind in release.json, status.json and the report. A closed record is a
+consensus of models closed by a vote a person agreed to, never verified (D045, D145).
+
 **The posterior.** consensus.py's Bayesian Dawid-Skene combiner gives each field its posterior of being right. Its
 voters' rates and its share of right values are learnt only from the claims not disclosed: those the dataset's
 disclosed.json (wag-disclosed/1) does not list, or without one those the guidelines do not name among the run's own
@@ -202,14 +214,14 @@ DECIDES = {'scheme': ('scheme',), 'fit': ('fit',), 'role': ('role', 'cq'), 'cq':
 PARTS = ('premises', 'evidence', 'instances')
 NO_PROVIDER = ('command', 'mock', '')
 NOT_SHOWN = ('not shown', 'not yet annotated')            # guidelines §2: a target instance the pass could not see
-SETTLED = ('consensus', 'adjudicated')
+SETTLED = ('consensus', 'adjudicated', 'closed')              # closed: by a proxy vote (D155)
 DIAGNOSTIC = "adjudicated (diagnostic: the reviewer's provider annotated)"
 DEFERRED = 'the atom %s is deferred by the alignment: its senses differ'     # W6, W7: why a record that reads it is held
 ATOM = re.compile(r'[a-z][a-z0-9_]*\Z')
 FORMULA = re.compile(r'([a-z_][A-Za-z0-9_\-]*)\((.*)\)\Z', re.S)
 AGREE = ('target_formula', 'target_instance_v2', 'bindings', 'instances')   # agreement.py's fields that read atoms
 OPTIONS = ('--drafter', '--out', '--provider', '--items', '--accept', '--min-providers', '--min-train', '--align', '--gold',
-           '--deviations')
+           '--deviations', '--proxy-votes')
 FLAGS = ('--diagnostic', '--review-all', '--require-frozen-lexicon')
 # A record's free text (docs/annotation-records.md §4-§7: notes, why_not, en, label and note; a scheme's description;
 # english, a proposal's): what two passes of one coding differ in when one is the other's with its reasons reworded.
@@ -667,9 +679,34 @@ def partial(voted, cid, A, drafter, by):
                                               "splice into the drafter's record (K27): its choice is recorded" % who)
 
 
-def settle(cid, fs, A, drafter, rv):
-    """A claim's record and its fields' statuses after the reviewer's decisions (fs, changed in place). Returns (the
-    record or None, its source, the pass its targets follow)."""
+def closed_by_vote(voted, cid, A, rv, vote):
+    """D155: a claim the review gave to a person, closed by the proxy's vote. The reading it chose (A to D, a pass by the
+    review's letters; E, the review's own record) is taken whole; each field it does not keep as every provider gave
+    it is closed, and one it leaves without a value stays unresolved (K27). Returns as settle does."""
+    why = 'closed by the proxy vote for %s (D155): %s' % (vote['choice'], vote['reason'].strip())
+    if vote['choice'] == 'E':
+        rec, src = dict(rv['adjudicated'], kialo_claim_id=cid), 'reviewer'
+        by, _ = decisions(rv)
+        fol = by.get('target') if by.get('target') in A else None
+    else:
+        src = rv['letters'][vote['choice']]
+        rec, fol = A[src][cid], src
+    for f, x in voted.items():
+        v = value(f, rec, {})
+        if v is None:
+            if x['origin'] != 'not voted':
+                x.update(origin='unresolved', why='the reading the proxy chose leaves it without a value (K27)')
+        elif x['origin'] == 'consensus' and cons.same_value(f, v, x['value']):
+            continue
+        else:
+            x.update(origin='closed', why=why)
+    return rec, src, fol
+
+
+def settle(cid, fs, A, drafter, rv, vote=None):
+    """A claim's record and its fields' statuses after the reviewer's decisions (fs, changed in place); a claim the
+    review gave to a person and a proxy voted on is closed by the vote (D155). Returns (the record or None, its source,
+    the pass its targets follow)."""
     voted = {f: x for f, x in fs.items() if x.get('applicable', True)}
     d = A[drafter].get(cid)
 
@@ -683,6 +720,8 @@ def settle(cid, fs, A, drafter, rv):
     if rv.get('error'):
         return unsettled('the review failed: %s' % rv['error'])
     if rv.get('needs_human'):
+        if vote is not None:
+            return closed_by_vote(voted, cid, A, rv, vote)
         return unsettled('the reviewer asked for a person')
     by, names = decisions(rv)
     adj = rv.get('adjudicated')
@@ -1291,8 +1330,17 @@ def read_deviations(path):
     for i, d in enumerate(devs, 1):
         if not isinstance(d, dict) or any(not isinstance(d.get(k), str) or not d[k].strip() for k in DEVIATION_KEYS):
             raise SystemExit('--deviations %s: deviation %d lacks one of %s' % (path, i, ', '.join(DEVIATION_KEYS)))
+        if 'proxy' in d:                                       # D155: the owner agrees to a proxy and its votes
+            px = d['proxy']
+            if not isinstance(px, dict) or any(not isinstance(px.get(k), str) or not px[k].strip() for k in ('provider', 'votes_sha256')) \
+                    or not re.fullmatch(r'[0-9a-f]{64}', px['votes_sha256']):
+                raise SystemExit('--deviations %s: deviation %s declares a proxy (D155): it names the proxy\'s provider and '
+                                 'the sha256 of the votes the owner agreed to (votes_sha256)' % (path, d['id']))
+            if 'allows' not in d:
+                d['allows'] = []
+                continue
         allows = d.get('allows')
-        if not isinstance(allows, list) or not allows or any(
+        if not isinstance(allows, list) or (not allows and 'proxy' not in d) or any(
                 not isinstance(a, dict) or a.get('role') not in OVERLAP_ROLES or a.get('overlap') not in OVERLAP_KINDS
                 or not isinstance(a.get('provider'), str) or not a['provider'].strip() for a in allows):
             raise SystemExit('--deviations %s: deviation %s must list the overlaps it allows, each a role (%s), its '
@@ -1307,6 +1355,45 @@ def allowed_by(declared, o):
             if (a['role'], prov(a['provider']), a['overlap']) == (o['role'], o['provider'], o['overlap']):
                 return d['id']
     return None
+
+
+PROXY_FORMAT = 'wag-proxy-votes/1'
+
+
+def read_proxy_votes(path, declared, dataset):
+    """A wag-proxy-votes/1 file (D155): {"format", "dataset", "proxy": {"provider", "model"}, "agreed_by", "blind",
+    "votes": [{"claim", "choice": A to E, "reason"}]}, taken only with the owner's declaration of the proxy in
+    --deviations naming its provider and this file's sha256. None without --proxy-votes."""
+    if path is None:
+        return None
+    try:
+        doc = read(path)
+    except (OSError, ValueError) as e:
+        raise SystemExit('--proxy-votes %s: %s' % (path, getattr(e, 'strerror', None) or e))
+    if not isinstance(doc, dict) or doc.get('format') != PROXY_FORMAT or not isinstance(doc.get('votes'), list) or not doc['votes']:
+        raise SystemExit('--proxy-votes %s is not a list of proxy votes (%s)' % (path, PROXY_FORMAT))
+    px = doc.get('proxy') if isinstance(doc.get('proxy'), dict) else {}
+    if any(not isinstance(px.get(k), str) or not px[k].strip() for k in ('provider', 'model')):
+        raise SystemExit('--proxy-votes %s: its proxy names no provider and model' % path)
+    if dataset is not None and str(doc.get('dataset')) != str(dataset):
+        raise SystemExit('--proxy-votes %s votes on dataset %s, not the run\'s %s' % (path, doc.get('dataset'), dataset))
+    sha = digest(path)
+    decl = [d for d in (declared or {}).get('deviations') or [] if isinstance(d.get('proxy'), dict)
+            and d['proxy']['votes_sha256'] == sha and prov(d['proxy']['provider']) == prov(px['provider'])]
+    if not decl:
+        raise SystemExit('--proxy-votes %s: no declaration in --deviations agrees to this proxy (%s) and these votes (sha256 %s): '
+                         'the owner agrees to the proxy and its votes before they count (D155)' % (path, px['provider'], sha[:12]))
+    votes = {}
+    for i, v in enumerate(doc['votes'], 1):
+        choice = str(v.get('choice', '')).strip().upper() if isinstance(v, dict) else ''
+        if not isinstance(v, dict) or not isinstance(v.get('claim'), str) or choice not in ('A', 'B', 'C', 'D', 'E') \
+                or not isinstance(v.get('reason'), str) or not v['reason'].strip():
+            raise SystemExit('--proxy-votes %s: vote %d needs a claim, a choice from A to E and a reason' % (path, i))
+        if v['claim'] in votes:
+            raise SystemExit('--proxy-votes %s: %s is voted twice' % (path, v['claim']))
+        votes[v['claim']] = dict(v, choice=choice)
+    return {'file': os.path.abspath(path), 'sha256': sha, 'proxy': {'provider': px['provider'], 'model': px['model']},
+            'agreed_by': doc.get('agreed_by'), 'blind': doc.get('blind') is True, 'deviation': decl[0]['id'], 'votes': votes}
 
 
 def main(argv):
@@ -1407,6 +1494,31 @@ def main(argv):
     op = os.path.join(run, 'review', 'own-' + file_name(rv_name) + '.json') if rv_name else None
     reviewed = [c for c in order if c in reviews and not reviews[c].get('error')]
     own = own_readings(op, order, items_doc, ds) if op else dict.fromkeys(order, 'the run has no reviewer')
+    # A proxy vote (D155): the owner's declared proxy closes the claims the review gave to a person. Its provider has no
+    # other role in the run, and each vote names such a claim and one of its readings.
+    proxy = read_proxy_votes(opts.get('--proxy-votes'), declared, st.get('dataset'))
+    if proxy:
+        p_ = prov(proxy['proxy']['provider'])
+        roles_ = sorted(set(['%s (%s)' % (n, x) for n, x in provider.items() if prov(x) == p_]
+                            + (['the reviewer %s (%s)' % (rv_name, rv_provider)] if rv_name and prov(rv_provider) == p_ else [])
+                            + ['the lexicon %s (%s)' % (r, x) for r, x in (lexicon_receipt.get('roles') or {}).items()
+                               if isinstance(x, str) and prov(x) == p_]))
+        if roles_:
+            raise SystemExit('--proxy-votes: the proxy\'s provider %s has a role in the run (%s): a proxy is of a provider '
+                             'with no other role (D155)' % (proxy['proxy']['provider'], ', '.join(roles_)))
+        for c, v in proxy['votes'].items():
+            r = reviews.get(c)
+            if c not in order:
+                raise SystemExit('--proxy-votes: %s is not a claim of the run' % c)
+            if not r or r.get('error') or not r.get('needs_human'):
+                raise SystemExit('--proxy-votes: the review did not give %s to a person, so it is not voted (D155)' % c)
+            letters = r.get('letters') if isinstance(r.get('letters'), dict) else {}
+            if v['choice'] == 'E':
+                adj = r.get('adjudicated')
+                if not (isinstance(adj, dict) and isinstance(adj.get('instances'), list) and adj['instances']):
+                    raise SystemExit('--proxy-votes: %s votes E, but the review wrote no complete record of it' % c)
+            elif letters.get(v['choice']) not in A or c not in A[letters[v['choice']]]:
+                raise SystemExit('--proxy-votes: %s votes %s, which names no reading of it' % (c, v['choice']))
     lacking = [c for c in reviewed if own[c]]
     if lacking:
         refused('the reviewer %s reviewed %d claims without its own reading of them, written before the review (K25, change 3; '
@@ -1549,7 +1661,8 @@ def main(argv):
                         'only %d providers voted, fewer than %d' % (len(vs), least) if len(vs) < least else
                         'a provider rejects it' if not all(vs.values()) else 'its posterior is below %s' % accept)
         rv_c = reviews.get(cid)
-        rec, src, fol = settle(cid, fs, A, drafter, rv_c)
+        vote = (proxy or {}).get('votes', {}).get(cid)
+        rec, src, fol = settle(cid, fs, A, drafter, rv_c, vote)
         for x in fs.values():
             if x['origin'] == 'contested':                         # every path settles it; kept in case one does not
                 x.update(origin='unresolved', why='not settled (K27)')
@@ -1566,6 +1679,9 @@ def main(argv):
             continue
         conv[cid], source[cid], follow[cid] = copy.deepcopy(rec), src, fol
         status[cid] = {'record': src, 'fields': fs, 'review': review}
+        if vote is not None:
+            status[cid]['proxy_vote'] = {'choice': vote['choice'], 'record': src, 'reason': vote['reason'].strip(),
+                                         'proxy': proxy['proxy'], 'deviation': proxy['deviation'], 'blind': proxy['blind']}
         if parts:
             status[cid]['parts'] = parts
 
@@ -1614,7 +1730,9 @@ def main(argv):
         if x.get('applicable', True):
             o, why = x['origin'], 'as its claim and part (K25: the target is voted on them)'
             d = A[drafter].get(cid)
-            if o == 'consensus' and (x.get('reviewer_choice') or {}).get('escalated'):
+            if s.get('proxy_vote') and o in SETTLED:
+                o, why = 'closed', 'as the reading the proxy chose (D155)'
+            elif o == 'consensus' and (x.get('reviewer_choice') or {}).get('escalated'):
                 o, why = 'escalated', 'the reviewer asked for a person on the target, choosing %s: no person in the pilot ' \
                                       '(K27, D143)' % x['reviewer_choice']['annotator']
             elif o == 'consensus' and r is not None and d is not None and s['record'] != drafter \
@@ -1652,7 +1770,7 @@ def main(argv):
         why += ['%s (%s)' % (d['why'], ', '.join(d['where'])) for d in s.get('deferred') or []]
         why += ['validate.py: %s' % e for e in s['formal']]
         why += ['%s: for review (D144)' % t['where'] for t in for_review if t['claim'] == cid]
-        if s['review'].get('needs_human'):                        # K27, though the review escalated no field
+        if s['review'].get('needs_human') and not s.get('proxy_vote'):   # K27, unless a proxy vote closed it (D155)
             why.append('the reviewer asked for a person (K27; no person in the pilot, D143)')
         if file_findings:
             why.append('validate.py found errors in the file: ' + '; '.join(file_findings[:3]))
@@ -1675,7 +1793,10 @@ def main(argv):
         return [(w, n) for w, n in out_ if n in conv and n != c]
     release_formal = None
     # The release's tier (D150): diagnostic, released under a declared deviation, or formal.
-    tier = 'diagnostic' if '--diagnostic' in flags else 'declared deviation' if applied else 'formal'
+    closed_ = sorted(c for c, x in status.items() if x.get('proxy_vote'))
+    tier = 'diagnostic' if '--diagnostic' in flags else 'declared deviation' if applied or closed_ else 'formal'
+    proxy_votes = dict({k: proxy[k] for k in ('file', 'sha256', 'proxy', 'agreed_by', 'blind', 'deviation')},
+                       closed=closed_) if proxy else None
     while True:
         changed = True
         while changed:
@@ -1703,7 +1824,7 @@ def main(argv):
             held[c] = ['validate.py on released.json: %s' % e for e in (rper.get(c) or rfile or ['it did not check the file'])]
     with open(os.path.join(out, 'release.json'), 'w', encoding='utf-8') as fh:
         json.dump({'format': 'wag-release/1', 'run': os.path.abspath(run), 'drafter': drafter, 'diagnostic': diagnostic,
-                   'tier': tier, 'deviations': deviations,
+                   'tier': tier, 'deviations': deviations, 'proxy_votes': proxy_votes,
                    'formal_release': release_formal, 'lexicon_receipt': lexicon_receipt,
                    'items': [dict(conv[c], status=status[c]) for c in released], 'held_back': held}, fh, ensure_ascii=False, indent=1)
 
@@ -1722,7 +1843,7 @@ def main(argv):
               'review': {os.path.basename(p): sha(p) for p in (rp, op) if p and os.path.isfile(p)},
               'alignment': sha(opts.get('--align')), 'gold': sha(opts.get('--gold'))}
     meta = {'format': 'wag-converged-status/2', 'run': os.path.abspath(run), 'drafter': drafter, 'drafter_provider': dp,
-            'inputs': inputs, 'lexicon_receipt': lexicon_receipt, 'tier': tier, 'deviations': deviations, 'voters': sorted(votes), 'accept': accept, 'min_providers': least, 'min_train': min_train,
+            'inputs': inputs, 'lexicon_receipt': lexicon_receipt, 'tier': tier, 'deviations': deviations, 'proxy_votes': proxy_votes, 'voters': sorted(votes), 'accept': accept, 'min_providers': least, 'min_train': min_train,
             'training': {'units': len(train), 'units_voted_on': voted_train, 'of_units': len(units), 'enough': trained,
                          'share_right': round(rho[0] / sum(rho), 4)},
             'training_units': own_train,
@@ -1739,6 +1860,12 @@ def main(argv):
     lines += ['DIAGNOSTIC: %s; nothing is released' % w for w in diagnostic]
     lines += ['DECLARED DEVIATION %s: %s; released under it (tier "declared deviation", --deviations sha256 %s)'
               % (o['deviation'], o['problem'], deviations['sha256'][:12]) for o in applied]
+    if proxy:
+        lines.append('PROXY VOTE %s (D155): %d claims the review gave to a person closed by the vote of %s (%s), agreed to by '
+                     '%s%s; votes sha256 %s' % (proxy['deviation'], len(closed_), proxy['proxy']['provider'], proxy['proxy']['model'],
+                                               proxy['agreed_by'] or 'the owner', '' if proxy['blind'] else
+                                               '; not blind: the proxy read the readings before voting',
+                                               proxy['sha256'][:12]))
     lines.append('the fit learns from %d of %d units, those of the claims not disclosed (%d disclosed, from %s); %d of them have a vote'
                  % (len(train), len(units), len(disclosed), dfrom, voted_train))
     if not trained:

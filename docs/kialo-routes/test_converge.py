@@ -1024,6 +1024,74 @@ class RunProfile(Case):
         dump({'format': 'wag-declared-deviations/1', 'deviations': [dev]}, path)
         return path
 
+    def proxy(self, votes, provider='mistral', sha_=None, **extra):
+        """A wag-proxy-votes/1 file of VOTES ({claim: (choice, reason)}) by a proxy of PROVIDER, and the owner's
+        declaration of it (D155), naming its provider and the file's sha256 (or SHA_)."""
+        vp = os.path.join(self.tmp, 'votes%d.json' % len(os.listdir(self.tmp)))
+        dump(dict({'format': 'wag-proxy-votes/1', 'proxy': {'provider': provider, 'model': 'a model'}, 'agreed_by': 'owner',
+                   'blind': False, 'votes': [{'claim': c, 'choice': ch, 'reason': why} for c, (ch, why) in votes.items()]},
+                  **extra), vp)
+        return vp, self.deviations(rule='D155', proxy={'provider': provider, 'votes_sha256': sha_ or sha(vp)})
+
+    def given_to_a_person(self, ps, c, **review):
+        """Every claim reviewed, C by a review that asked for a person (K27), its letters naming two passes."""
+        return self.every_claim(ps, but=(c,)) + [dict({'item': c, 'reviewer': 'r', 'needs_human': True,
+                                                       'letters': {'A': 'drafter', 'B': 'b1'},
+                                                       'fields': whole(c, 'drafter', 'A'), 'notes': 'check it'}, **review)]
+
+    def test_a_proxy_vote_closes_a_claim_the_review_gave_to_a_person(self):
+        # D155: a claim the review gave to a person is held (K27: no person in the pilot); the proxy the owner declared
+        # closes it by choosing one of its readings, taken whole, and the release says so.
+        ps = passes()
+        c = '13292.13'
+        run = self.make(ps, reviews=self.given_to_a_person(ps, c))
+        self.converge(run, '--review-all')
+        self.assertIn('the reviewer asked for a person (K27; no person in the pilot, D143)', self.release['held_back'][c])
+        vp, dev = self.proxy({c: ('B', 'the reading the guidelines give')})
+        status, _ = self.converge(run, '--review-all', '--deviations', dev, '--proxy-votes', vp)
+        s = status['claims'][c]
+        self.assertEqual((s['proxy_vote']['choice'], s['proxy_vote']['record'], s['record']), ('B', 'b1', 'b1'))
+        self.assertEqual(s['proxy_vote']['reason'], 'the reading the guidelines give')
+        self.assertNotIn(c, self.release['held_back'])
+        self.assertIn(c, [x['kialo_claim_id'] for x in self.release['items']])
+        self.assertTrue(all(origin(x) in ('consensus', 'closed', 'not voted') for x in s['fields'].values()), s['fields'])
+        self.assertEqual(s['fields']['target']['exact']['origin'], 'closed')
+        self.assertEqual((self.release['tier'], self.release['proxy_votes']['closed'], self.release['proxy_votes']['blind']),
+                         ('declared deviation', [c], False))
+        self.assertEqual(status['proxy_votes']['sha256'], sha(vp))
+        self.assertIn('PROXY VOTE deviation 1 (D155): 1 claims the review gave to a person closed by the vote of mistral', self.report)
+        self.assertIn('not blind', self.report)
+
+    def test_a_proxy_vote_may_choose_the_reviews_own_record(self):
+        ps = passes()
+        c = '13292.13'
+        run = self.make(ps, reviews=self.given_to_a_person(ps, c, adjudicated=copy.deepcopy(ps['drafter'][c])))
+        vp, dev = self.proxy({c: ('E', "the review's own record")})
+        status, _ = self.converge(run, '--review-all', '--deviations', dev, '--proxy-votes', vp)
+        self.assertEqual((status['claims'][c]['record'], status['claims'][c]['proxy_vote']['record']), ('reviewer', 'reviewer'))
+        self.assertIn(c, [x['kialo_claim_id'] for x in self.release['items']])
+
+    def test_proxy_votes_are_refused_unless_declared_and_in_scope(self):
+        ps = passes()
+        c = '13292.13'
+        run = self.make(ps, reviews=self.given_to_a_person(ps, c))
+        vp, dev = self.proxy({c: ('B', 'why')})
+        self.assertIn('no declaration in --deviations agrees to this proxy', self.refused(run, '--review-all', '--proxy-votes', vp))
+        _, other = self.proxy({c: ('B', 'why')}, sha_='0' * 64)
+        self.assertIn('no declaration in --deviations agrees to this proxy',
+                      self.refused(run, '--review-all', '--deviations', other, '--proxy-votes', vp))
+        for votes, provider, why in [({c: ('B', 'why')}, 'gemini', 'has a role in the run'),
+                                     ({c: ('B', 'why')}, 'alibaba', 'has a role in the run'),
+                                     ({'13292.1': ('A', 'why')}, 'mistral', 'the review did not give 13292.1 to a person'),
+                                     ({c: ('C', 'why')}, 'mistral', 'names no reading of it'),
+                                     ({c: ('E', 'why')}, 'mistral', 'wrote no complete record of it'),
+                                     ({c: ('B', ' ')}, 'mistral', 'needs a claim, a choice from A to E and a reason'),
+                                     ({c: ('F', 'why')}, 'mistral', 'needs a claim, a choice from A to E and a reason')]:
+            vp, dev = self.proxy(votes, provider=provider)
+            self.assertIn(why, self.refused(run, '--review-all', '--deviations', dev, '--proxy-votes', vp))
+        bad = self.deviations(rule='D155', proxy={'provider': 'mistral', 'votes_sha256': 'not a digest'})
+        self.assertIn('declares a proxy (D155)', self.refused(run, '--review-all', '--deviations', bad))
+
     def test_a_declared_deviation_releases_with_its_tier(self):
         # D150: wave 0's deviation 1 has the lexicon's builder and checker code claims too. The receipt check refuses
         # that (K12); the owner's declaration, given with --deviations, lets the release go ahead and says so.
