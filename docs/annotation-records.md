@@ -654,6 +654,16 @@ Since revision 3.1 (`docs/kialo-protocol.md` K22, K25, K27, K41), `status.json`
   English, by it or with other decisions, with the atoms, the atom given, the English and its
   `same_meaning`.
 
+Since 8 December 2026, a voted field says which value its `posterior` and `votes` are of. Both are
+of the value the combiner scored, the drafter's: each vote accepts or rejects it. Where the field's
+final `value` is another, because the record the review took or the reading a proxy's vote chose
+gives another value or none, `posterior_of`, right after the `posterior`, names the drafter's value
+they are of. The values are compared as the votes compare them: a target by its claim and part,
+since its instance and formula have their own origin (`exact`). On 31115.182 the scheme the proxy's
+vote closed, `expert_opinion`, stood beside the posterior 0.0033 of the drafter's `other`, which all
+three voters had rejected, and read as `expert_opinion`'s. A field without `posterior_of` has the
+value its posterior and votes are of.
+
 `converged.json` holds every record, with the drafter's values where a field is unresolved:
 the development view, read with `status.json` beside it. `release.json` (`wag-release/1`) holds
 only the records whose every voted field is `consensus`, `adjudicated` or `closed`, whose exact

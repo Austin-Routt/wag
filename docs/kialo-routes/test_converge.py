@@ -309,6 +309,44 @@ class Reviews(Case):
         self.assertNotIn('13292.135', conv)
         self.assertEqual(st['claims']['13292.135']['record'], 'none')
 
+    def test_the_posterior_names_the_value_it_is_of(self):
+        # The posterior and the votes are of the drafter's value, the one the combiner scored. Where the record taken
+        # gives another value, or none, posterior_of names the drafter's beside the posterior; where the field keeps the
+        # drafter's value, as the votes compare it, there is none. Before: b2's "rebuttal", adjudicated, stood beside
+        # the posterior of the drafter's premise_attack, as 31115.182's expert_opinion stood beside 0.0033, the
+        # posterior of the drafter's other.
+        ps = passes()
+        for n in ('b2', 'b3'):
+            flip_role(ps[n]['13292.13'])
+        adj = copy.deepcopy(BASE['13292.2'])
+        adj['target']['actual']['formula'] = {'unresolved': 'The relation cannot be determined.'}
+        rv = [{'item': '13292.13', 'reviewer': 'r', 'letters': {'B': 'b2'}, 'fields': whole('13292.13', 'b2')},
+              {'item': '13292.2', 'reviewer': 'r', 'letters': {}, 'fields': {}, 'adjudicated': adj}]
+        st, _ = self.converge(self.make(ps, reviews=rv))
+        f = st['claims']['13292.13']['fields']
+        for k, final, drafted in (('role', 'rebuttal', 'premise_attack'), ('polarity', 'for', 'against')):
+            x = f[k]
+            self.assertEqual((origin(x), x['value'], x['posterior_of']), ('adjudicated', final, drafted), k)
+            self.assertEqual(x['votes'], {'deepseek': 'reject', 'gemini': 'reject', 'openai': 'accept'}, k)
+            self.assertEqual(list(x).index('posterior_of'), list(x).index('posterior') + 1, k)
+        self.assertEqual({k for k, x in f.items() if 'posterior_of' in x}, {'role', 'polarity'})
+        # A record that leaves the relation open (D102): no value, the posterior the drafter's.
+        f = st['claims']['13292.2']['fields']
+        drafter = ps['drafter']
+        for k in ('target', 'role', 'cq'):
+            self.assertEqual((origin(f[k]), f[k]['value'], f[k]['posterior_of']),
+                             ('unresolved', None, converge.value(k, drafter['13292.2'], drafter)), k)
+        self.assertEqual(f['target']['posterior_of']['formula'], BASE['13292.2']['target']['actual']['formula'])
+        self.assertNotIn('posterior_of', f['polarity'])
+        # Every field of a claim whose fields keep the drafter's values: consensus, or unresolved by a partial review.
+        rv = [{'item': '13292.13', 'reviewer': 'r', 'letters': {'A': 'drafter', 'B': 'b2'},
+               'fields': {'role': {'choice': 'B', 'annotator': 'b2', 'why': 'the guidelines'}}}]
+        st, _ = self.converge(self.make(ps, reviews=rv))
+        f = st['claims']['13292.13']['fields']
+        self.assertEqual((origin(f['role']), f['role']['reviewer_choice']['value']), ('unresolved', 'rebuttal'))
+        self.assertFalse([(c, k) for c, s in st['claims'].items() for k, x in s['fields'].items()
+                          if 'posterior_of' in x])
+
 
 class Polarity(unittest.TestCase):
     """B2: D102 leaves the polarity voted (A E3; C E5; D E6)."""
@@ -1071,6 +1109,26 @@ class RunProfile(Case):
         self.assertEqual((status['claims'][c]['record'], status['claims'][c]['proxy_vote']['record']), ('reviewer', 'reviewer'))
         self.assertIn(c, [x['kialo_claim_id'] for x in self.release['items']])
 
+    def test_a_closed_value_is_not_given_the_drafters_posterior(self):
+        # 31115.182: the drafter's scheme "other", which all three voters rejected, scored 0.0033; the proxy's vote
+        # closed the claim with another reading, and status.json showed its scheme, expert_opinion, beside 0.0033, read
+        # as the closed value's probability. The posterior stays the drafter's value's, and says so: posterior_of.
+        ps = passes()
+        c = '13292.13'
+        next(i for i in ps['drafter'][c]['instances'] if i['primary'])['scheme']['walton_id'] = 'other'
+        run = self.make(ps, reviews=self.given_to_a_person(ps, c))
+        vp, dev = self.proxy({c: ('B', 'no scheme of the catalogue: the reading the guidelines give')})
+        status, _ = self.converge(run, '--review-all', '--deviations', dev, '--proxy-votes', vp)
+        f = status['claims'][c]['fields']
+        x = f['scheme']
+        self.assertEqual((origin(x), x['value'], x['posterior_of']), ('closed', 'none', 'other'))
+        self.assertEqual(set(x['votes'].values()), {'reject'})
+        self.assertLess(x['posterior'], 0.5)
+        self.assertEqual(list(x).index('posterior_of'), list(x).index('posterior') + 1)
+        self.assertEqual({k for k, y in f.items() if 'posterior_of' in y}, {'scheme'})   # the others are the drafter's
+        released = next(r for r in self.release['items'] if r['kialo_claim_id'] == c)
+        self.assertEqual(released['status']['fields']['scheme']['posterior_of'], 'other')
+
     def given_a_d102_reading(self, c='13292.174', change=None):
         """C given to a person, the drafter's relation resolved, so that it is voted; b1 (letter B) leaves its relation open
         under D102, changed by CHANGE; the proxy votes B. 13292.174's b1 backs a premise of its Kialo parent 13292.13#1, a
@@ -1104,6 +1162,7 @@ class RunProfile(Case):
             x = s['fields'][f]
             self.assertEqual((origin(x), x.get('open'), x.get('value')), ('closed', 'D102', None), (f, x))
             self.assertIn('its relation stays open under D102', x['why'])
+            self.assertEqual(x['posterior_of'], converge.value(f, ps['drafter'][c], ps['drafter']), f)   # not none's
         self.assertTrue(all(origin(x) in ('consensus', 'closed', 'not voted') for x in s['fields'].values()), s['fields'])
         self.assertEqual(s['fields']['target']['exact']['origin'], 'closed')
         self.assertNotIn(c, self.release['held_back'])
@@ -1479,6 +1538,7 @@ class ReviewKept(Case):
         x = st['claims']['13292.7']['fields']['target']
         self.assertEqual(conv['13292.7']['target']['actual']['instance'], '13292.1#2')
         self.assertEqual((origin(x), x['exact']['origin']), ('consensus', 'adjudicated'))
+        self.assertNotIn('posterior_of', x)            # its posterior is of its claim and part, the drafter's
 
     def test_a_mixed_reviews_premises_and_evidence(self):
         # Review B's control (mixed_structured_field_review): the reviewer chooses b1's evidence and b2's premises for

@@ -170,10 +170,15 @@ the target"). Each field's value is then read from the final records (D E4).
 **What it writes:**
 - `OUT_DIR/converged.json`: the development view, a format-2 annotation file, every claim's record, the drafter's
   values where a field is unresolved;
-- `OUT_DIR/status.json` (wag-converged-status/2): each field's origin (consensus, adjudicated, unresolved or not
-  voted; D145), value, posterior, votes and why; each record's formal (validate.py's findings on it in
+- `OUT_DIR/status.json` (wag-converged-status/2): each field's origin (consensus, adjudicated, closed, unresolved or
+  not voted; D145), value, posterior, votes and why; each record's formal (validate.py's findings on it in
   converged.json), replay (null until the replay fills it), source_checked and person_verified (false: D143); the
   targets for review, the training, the disclosed claims, the providers, and each relay pass's replies by source.
+  The posterior and the votes are of the value the combiner scored, the drafter's. Where a field's final value is
+  another (the review's record, a proxy vote's reading, or no value), posterior_of, beside the posterior, names the
+  value they are of, compared as the votes compare it (a target by its claim and part): 31115.182's scheme, closed
+  as expert_opinion by a proxy's vote, stood beside the posterior 0.0033 of the drafter's other, which all three
+  voters had rejected, and read as expert_opinion's.
   Since R3.1 (§1.3; V1's list for wave 0's record):
   - inputs: the sha256 of items.json, case.json and lexicon.json, of each annotation file (each pass's, and
     converged.json and released.json, which the replay reads), of each review file, of the alignment and of --gold;
@@ -837,6 +842,24 @@ def kept(fs, rv, src, A, cid):
             parts[k] = {'reviewer_choice': dict({'annotator': who or 'none'}, **({'escalated': True} if escalated else {})),
                         'record': src or 'none'}
     return parts
+
+
+def posterior_of(f, x, scored):
+    """A voted field's status (x, changed in place) once its final value is read: where that value is not the one the
+    combiner scored (scored, the drafter's, which each vote accepts or rejects), posterior_of, put right after the
+    posterior, names the value the posterior and the votes are of. Compared as the votes compare them (consensus.py's
+    normaliser: a target by its claim and part, its instance and formula having their own origin, exact); a field left
+    without a value is never the value scored. 31115.182's scheme, closed as expert_opinion by a proxy's vote, stood
+    beside the posterior 0.0033 of the drafter's other, which all three voters had rejected."""
+    v = x.get('value')
+    if 'posterior' not in x or v is not None and cons.same_value(f, v, scored):
+        return
+    items = list(x.items())
+    x.clear()
+    for k, y in items:
+        x[k] = y
+        if k == 'posterior':
+            x['posterior_of'] = scored
 
 
 # --- Targets (B3, D144) ----------------------------------------------------------------------------------------------
@@ -1798,6 +1821,7 @@ def main(argv):
                 x['origin'] = DIAGNOSTIC
             if x.get('applicable', True) and x['origin'] != 'not voted':
                 x['value'] = value(f, r, conv)
+                posterior_of(f, x, dval.get((cid, f)))             # the value the posterior and votes are of
             x['status'] = x['origin']                              # version 1's name of it, for its readers
         # The target's exact part (its instance and formula): the field is voted on its claim and part (K25), so a
         # consensus there says nothing of an instance the reviewer escalated or changed (B E2, conv E3).
