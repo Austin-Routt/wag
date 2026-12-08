@@ -692,7 +692,8 @@ its bar is met on the held-out test. A "finalised" catalogue entry or game profi
 | Argumentation research | A versioned codebook; every record's provenance and statuses (K41); the disagreements and accepted readings, kept; the weighted samples (K14) | A research question registered before the held-out test (K31), answered on the held-out discussions with each record's status and D143's limit stated, and robust to the alternative readings and to leaving out the unresolved records (the owner's keystone, version 1's review N2; the review of revision 2, A W7) |
 | Scheme and question classifiers | Converged labels, with their statuses and agreement | Trained on development items only; evaluated once on the held-out samples, by whole discussion, per class; better than the registered baselines (K30) |
 | Reasoning data for models | Converged records with complete public reasons (K22) | A registered number of development records whose fields are all "consensus" or "adjudicated" (K41), the held-out kept apart for evaluation |
-| Meta-argumentation | The meta layer of every discussion (K10) | Its own scheme, proposed after the pilot (plan, stage 4) |
+| Meta-argumentation | Every judgment's recorded procedure (votes, rules, the review, proxies) and K22's reasons | WAG's own judgments carry public, challengeable reasons (D158): the stage-4 trial does better than K22's notes at matched cost |
+| Platform discourse | The meta layer of every discussion (K10) | Its own study, proposed after the pilot (plan, stage 4) |
 | Story schemes | The narrative-form field (K18, D133) | After the pilot, the count ranks the story family among the others (D133) |
 
 ## 11. Waves

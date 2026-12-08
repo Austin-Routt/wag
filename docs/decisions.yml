@@ -4690,3 +4690,87 @@ decisions:
       and check, the registry check, the gold's validation and the
       walton.yml rebuild on every push and pull request.
     recorded: ".github/workflows/ci.yml; docs/process.md §7"
+
+- id: D156
+  title: "Wave 0 and wave 1 go on with change 3, against its gate's refusal"
+  question: >-
+    Change 3's gate refused it in scheme: 3 losses against a threshold of 1,
+    all attributed to change 3 (D121; K34: "Go on only if change 3 is
+    kept"). Do the waves wait for a revised change 3, registered and run
+    once, or go on with the instrument as built?
+  category: project
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace kialo/wave0-run/README.md (Received, 6 December)", "wag-workspace verify/ethix-2026-11-27/pilot/results-change3-2026-12-06/", "wag-workspace verify/response-2026-12-07/RESPONSE.md §11.2 (O6)"]
+  decided:
+    date: "2026-12-06"
+    by: "owner (\"It's critical we use what we have to get annotations and progress the system from there.\", 2026-12-06, after the gate's refusal; entered in the register on 2026-12-08 under the owner's \"Based on your analysis, proceed to close all remaining gaps before building a final kit to finalize.\")"
+    decision: >-
+      Go on. Wave 0 and wave 1 use revision 3.1.1's instrument, change 3
+      included, against the gate's refusal. This is the owner's decision,
+      not a deviation declared under D150, which declares only a run's roles
+      and closures. Every result made with the instrument says that its gate
+      refused change 3, and wave 0's calibration (K26) reports the gate's
+      three scheme losses (13292.6, .12, .218) beside its own. The next gated
+      change is tested against this instrument as its baseline.
+    recorded: "wag-workspace kialo/wave0-run/README.md (declared 2026-12-06, before any of wave 0's work); entered here 2026-12-08"
+
+- id: D157
+  title: "A proxy reads each claim blind before it votes, and a draft's confidence is kept apart from the value chosen"
+  question: >-
+    D155's first proxy read the whole dossier of 31115's held claims before
+    voting, so its votes are not blind, and status.json kept the draft's
+    posterior beside the value a vote chose (31115.182: 0.0033, the
+    combiner's posterior for the draft's "other", beside expert_opinion).
+    How do later proxy rounds work?
+  category: project
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace verify/response-2026-12-07/RESPONSE.md §11.2 (O5)", "docs/kialo-routes/converge.py", "D155"]
+  decided:
+    date: "2026-12-08"
+    by: "owner (\"Based on your analysis, proceed to close all remaining gaps before building a final kit to finalize.\", 2026-12-08, on the developer's recommendation O5, after the independent review of 7 December, B5)"
+    decision: >-
+      From 14258 on, a proxy first gives its own reading of each claim it
+      will vote on, from the claim and its frozen parent, before it sees any
+      recorded reading; that first reading is kept. It then sees the
+      validated readings, aligned and anonymous as letters, and votes or
+      abstains, with its reasons; an abstained claim stays held. Its first
+      reading is reported beside its vote. A status names the value a stored
+      posterior belongs to whenever the final value differs from it. 31115's
+      release stays as released: its proxy's votes are declared not blind
+      (D155). Release volume is not an objective of a proxy round.
+    recorded: "docs/kialo-routes/converge.py (the posterior's value named); the proxy round's kit, when 14258's held claims are known"
+
+- id: D158
+  title: "Meta-argumentation is done when WAG gives challengeable reasons for its own judgments"
+  question: >-
+    K33's row for meta-argumentation names the meta layer of every
+    discussion (Kialo's comments, edits, moves and flags, K10) and a future
+    scheme. Is that the keystone's test?
+  category: project
+  blocks: [annotation]
+  decider: owner
+  priority: 2
+  status: decided
+  docs: ["wag-workspace verify/response-2026-12-07/RESPONSE.md §4", "docs/evidence-theory-review.md", "docs/kialo-protocol.md (K33)"]
+  decided:
+    date: "2026-12-08"
+    by: "owner (\"Based on your analysis, proceed to close all remaining gaps before building a final kit to finalize.\", 2026-12-08, on the developer's correction of its report of 7 December and the four reviews of it)"
+    decision: >-
+      No. The keystone is WAG's public, challengeable reasons for its own
+      judgments: a scheme choice, a target, a rule's outcome, a release. Each
+      reason names its object and version, gives grounds a critic can check
+      (a quoted span, a rule, a premise's status), a rival and the question
+      that decides between them, what would defeat it, and which procedure
+      actually decided (a vote, a rule, the engine's inference, an analyst).
+      It is done when the stage-4 trial shows such reasons do better than
+      K22's notes at matched cost. A discussion's own meta layer is a
+      separate row, a study of platform discourse. Arguments in a debate
+      about other arguments (undercutters, the meta-dialectical schemes)
+      belong to the schemes' keystone.
+    recorded: "docs/kialo-protocol.md (K33)"
