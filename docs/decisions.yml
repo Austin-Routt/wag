@@ -4774,3 +4774,32 @@ decisions:
       about other arguments (undercutters, the meta-dialectical schemes)
       belong to the schemes' keystone.
     recorded: "docs/kialo-protocol.md (K33)"
+
+- id: D159
+  title: The combiner's share of right values, per field and partially pooled
+  question: >-
+    K25's combiner (docs/kialo-routes/converge.py) uses one share of right
+    values for all seven voted fields, but each voter's error rates per
+    field. On 31115, where the voters reject the draft's scheme, role,
+    question and target often, the pooled share is 0.722; for polarity,
+    which the voters almost never reject, that share implies wrong values
+    that only "voters accept wrong polarities" can supply, so three accepting
+    voters reach 0.8373, and fit 0.9754, below 0.99. On 13292 (pooled share
+    0.914) polarity reaches 0.9983. This is the model as designed, not a bug
+    (a Gibbs sampler of the same model gives 0.860 and 0.969). Proposal: each
+    field its own share, pooled toward the common one, rho_f ~ Beta(kappa m,
+    kappa (1 - m)) with kappa fixed in advance (10 to 20). In a scratch run
+    with kappa 10: on 31115 fit 0.9976 and polarity 0.9992, consensus fields
+    170 to 265, and the 19 claims every voter accepts in every field
+    all-consensus (now none); on 13292 nothing changes. Fully separate shares
+    (Beta(2,2)) are worse: 13292's target falls to 0.9888. Adopting it
+    amends K25, needs a combiner version in status.json and K26's
+    calibration on 13292's reference first, and would converge 31115 again
+    (its proxy votes stay for the claims still held). Decide before 14258's
+    convergence.
+  category: project
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: open
+  docs: ["docs/kialo-routes/converge.py", "docs/kialo-protocol.md (K25, K26)", "wag-workspace verify/combiner-2026-12-08/"]
