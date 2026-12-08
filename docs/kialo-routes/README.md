@@ -291,7 +291,8 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
      - `converged.json`, every record (the development view);
      - `status.json`, each field's status in its parts (D145): its origin, the formal checks (`validate.py` on
        `converged.json`), the replay, a source check and a person's verification; the target's `exact`, and
-       `reviewer_choice` and `parts`; each claim's `review` (its outcome, whether it has the reviewer's own reading,
+       `reviewer_choice` and `parts`; where a field's value is not the drafter's, the value its posterior and votes
+       are of (`posterior_of`); each claim's `review` (its outcome, whether it has the reviewer's own reading,
        and why not, and whether the reviewer asked for a person) and `reasons_complete` (K22). For the run: `inputs`,
        the sha256 of each file it read, and of `converged.json` and `released.json`; each field's `training_units`;
        each pass's `narrative_coverage`; and the alignment's `merges`, each with its `same_meaning`, and its

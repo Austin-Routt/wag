@@ -827,11 +827,12 @@ examples is settled (D079).
 
 The narrative form (D133) has the same status as the six fields. The target's exact part has an origin of its own
 (`exact`), and a field keeps the reviewer's choice where the reviewer escalated it or chose another annotator than the
-record taken (`reviewer_choice`; K25). Each claim's status also says how it was reviewed (`review`): its outcome
-(reviewed, not reviewed or failed), whether it has the reviewer's own reading, and why not, and whether the reviewer
-asked for a person; and whether the record's public reasons are complete (`reasons_complete`, K22). `status.json`
-records the sha256 of every file its figures rest on (`inputs`), and each field's own training units
-(`training_units`, K25).
+record taken (`reviewer_choice`; K25). A field's posterior and votes are of the drafter's value: where its value is
+another, the review's or a proxy vote's, or none, the status names the value they are of (`posterior_of`). Each
+claim's status also says how it was reviewed (`review`): its outcome (reviewed, not reviewed or failed), whether it
+has the reviewer's own reading, and why not, and whether the reviewer asked for a person; and whether the record's
+public reasons are complete (`reasons_complete`, K22). `status.json` records the sha256 of every file its figures rest
+on (`inputs`), and each field's own training units (`training_units`, K25).
 
 A formal check is not a check against the source, and is reported apart. `converged.json` is the development view:
 every record, with the drafter's values where a field is unresolved, read with `status.json`. `release.json` holds only
