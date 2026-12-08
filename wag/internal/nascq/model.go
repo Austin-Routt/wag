@@ -387,10 +387,12 @@ type ValidatedAction struct {
 	// target: the adapter binds it to the answer (S2 does not require it).
 	AnswerVariable string `json:"answer_variable,omitempty"`
 
-	// Fixed holds, for a direct move or a move about a statement made with a
-	// scheme that has no answer variable, the values (terms) that the
-	// variables of the scheme's conclusion take for it to conclude the
-	// statement the move is about (S9). The mover need not give them.
+	// Fixed holds the values (terms) that the variables of the scheme's
+	// conclusion take for its argument to conclude the statement the move
+	// concludes (S9): for a move made with a scheme that has no answer
+	// variable, and for one whose answer variable is under a function symbol
+	// of its conclusion when the statement has the conclusion's form (sign's
+	// B = x, concluding true_in_situation(x)). The mover need not give them.
 	Fixed map[string]string `json:"fixed,omitempty"`
 
 	// Bridge is retained for decoding historical moves. New moves never

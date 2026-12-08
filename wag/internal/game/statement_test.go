@@ -4,10 +4,132 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/yourorg/wag/data"
+	"github.com/yourorg/wag/internal/carneades"
 	"github.com/yourorg/wag/internal/nascq"
 
 	caes "github.com/carneades/carneades-4/src/engine/caes"
 )
+
+// The forest case of the check of 2026-12-08, on the shipped data: sign
+// concludes true_in_situation(B). Argued about a statement of that form, the
+// claim true_in_situation(large_fortress_below_this_terrain), its B is the
+// statement's argument, as when the argument is made with no target (S9
+// unifies, as it does for the schemes without an answer variable): the
+// argument keeps the catalogue's premises, B is recorded as the fortress,
+// and sign's question about the correlation is asked at
+// strong_correlation(A,B) with that B. B used to be the whole claim: the
+// premises were indicated_true(true_in_situation(...),A) and
+// strong_correlation(A,true_in_situation(...)), the question asked at the
+// catalogue's formula was refused (S8), and a B the mover gave was dropped
+// unseen. Now it must agree. The claim's opposite has another form: B is
+// still the whole of it (the fold). The templates say what the claim fixes.
+func TestSignAboutAStatementOfItsForm(t *testing.T) {
+	const (
+		finding = "mountain_forest_cleared_burned_and_salted_or_sulfured"
+		fort    = "large_fortress_below_this_terrain"
+		claim   = "true_in_situation(" + fort + ")"
+	)
+	catalogue := "finding_true(" + finding + ") indicated_true(" + fort + "," + finding + ") strong_correlation(" + finding + "," + fort + ")"
+	newGame := func(t *testing.T) *GameState {
+		t.Helper()
+		ad, err := carneades.NewAdapterFromYAML(data.CoreYAML)
+		if err != nil {
+			t.Fatal(err)
+		}
+		n, err := nascq.LoadFromBytes(data.SchemesJSON, data.CQsJSON, data.EdgesJSON)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfg := DefaultGameConfig()
+		cfg.MaxTurns, cfg.Objective, cfg.Claim, cfg.ConcedeOnPass = 0, ObjectiveClaim, claim, false
+		gs := NewGame(cfg, ad, n, []string{"Pro", "Con"})
+		if gs.Claim != claim {
+			t.Fatalf("the claim is %q", gs.Claim)
+		}
+		return gs
+	}
+	premises := func(gs *GameState, id string) string {
+		var out []string
+		for _, p := range gs.Adapter.Graph.Arguments[id].Premises {
+			out = append(out, p.Stmt.Id)
+		}
+		return strings.Join(out, " ")
+	}
+	recorded := func(gs *GameState) string { return gs.MoveHistory[len(gs.MoveHistory)-1].Action.VariableBindings["B"] }
+	sign := func(typ, target string, b map[string]string) nascq.ProposedAction {
+		return nascq.ProposedAction{Type: typ, SchemeID: "AS:sign", TargetStmtID: target, VariableBindings: b}
+	}
+	for _, c := range []struct {
+		name string
+		move nascq.ProposedAction
+	}{
+		{"with no target", sign("support", "", vb("A", finding, "B", fort))},
+		{"about the claim", sign("support", claim, vb("A", finding, "B", fort))},
+		{"about the claim, B left out", sign("support", claim, vb("A", finding))},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			gs := newGame(t)
+			a1 := play(t, gs, c.move)
+			if got := premises(gs, a1); gs.Adapter.Graph.Arguments[a1].Conclusion.Id != claim || got != catalogue {
+				t.Fatalf("%s concludes %s from %s", a1, gs.Adapter.Graph.Arguments[a1].Conclusion.Id, got)
+			}
+			if b := recorded(gs); b != fort {
+				t.Fatalf("B is recorded as %q", b)
+			}
+			play(t, gs, nascq.ProposedAction{Type: "question", AnswersCQID: "CQ:correlation", TargetArgID: a1,
+				TargetPremiseID: "strong_correlation(" + finding + "," + fort + ")"})
+			if q := gs.Questions; len(q) != 1 || q[0].LocusStmtID != "strong_correlation("+finding+","+fort+")" {
+				t.Fatalf("questions: %+v", q)
+			}
+		})
+	}
+	t.Run("about the claim, another B", func(t *testing.T) {
+		gs := newGame(t)
+		r, err := gs.ExecuteTurn(sign("support", claim, vb("A", finding, "B", "some_unrelated_condition")))
+		if err != nil || r.Accepted || !strings.HasPrefix(r.Error, "S9: ") ||
+			!strings.Contains(r.Error, `makes B `+fort+`, not "some_unrelated_condition" (leave B out`) {
+			t.Fatalf("%+v, %v", r, err)
+		}
+		if n, m := len(gs.Adapter.Graph.Arguments), gs.MoveHistory[len(gs.MoveHistory)-1]; n != 0 || len(m.ArgIDs) != 0 || m.Rejection != r.Error {
+			t.Fatalf("the refused move left %d arguments, recorded as %+v", n, m)
+		}
+	})
+	t.Run("a defence of its conclusion", func(t *testing.T) {
+		gs := newGame(t)
+		a1 := play(t, gs, sign("support", "", vb("A", finding, "B", fort)))
+		play(t, gs, nascq.ProposedAction{Type: "question", AnswersCQID: "CQ:other_event", TargetArgID: a1})
+		a2 := play(t, gs, nascq.ProposedAction{Type: "support", SchemeID: "AS:sign", TargetArgID: a1, VariableBindings: vb("A", "old_maps_show_walls")})
+		if got := premises(gs, a2); got != "finding_true(old_maps_show_walls) indicated_true("+fort+",old_maps_show_walls) strong_correlation(old_maps_show_walls,"+fort+")" {
+			t.Fatalf("the defence of %s's conclusion argues from %s", a1, got)
+		}
+	})
+	t.Run("against the claim", func(t *testing.T) {
+		gs := newGame(t)
+		play(t, gs, sign("support", claim, vb("A", finding)))
+		a2 := play(t, gs, sign("attack", claim, vb("A", "no_rubble_found")))
+		if c, got := gs.Adapter.Graph.Arguments[a2].Conclusion.Id, premises(gs, a2); c != "¬"+claim ||
+			got != "finding_true(no_rubble_found) indicated_true(not("+claim+"),no_rubble_found) strong_correlation(no_rubble_found,not("+claim+"))" {
+			t.Fatalf("against the claim: %s from %s", c, got)
+		}
+		if b := recorded(gs); b != "¬"+claim {
+			t.Fatalf("B is recorded as %q", b)
+		}
+	})
+	t.Run("the templates", func(t *testing.T) {
+		gs := newGame(t)
+		fixed := map[string]map[string]string{}
+		for _, tmpl := range gs.NASCQ.EnumerateStatementActions(gs.Bridge(), []string{claim}) {
+			fixed[tmpl.Type+" "+tmpl.SchemeID] = tmpl.Fixed
+		}
+		for key, want := range map[string]string{"support AS:sign": fort, "attack AS:sign": "", "support AS:expert_opinion": ""} {
+			f, ok := fixed[key]
+			if !ok || f["B"] != want || (want == "") != (len(f) == 0) {
+				t.Errorf("%s: offered %v, fixed %v; want B = %q", key, ok, f, want)
+			}
+		}
+	})
+}
 
 // Any statement on the board can be argued for or against, as the claim can,
 // with a scheme that can conclude it (S9).

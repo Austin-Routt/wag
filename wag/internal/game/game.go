@@ -619,3 +619,10 @@ func (b *graphBridge) Statement(stmtID string) nascq.StatementInfo {
 func (b *graphBridge) Fits(schemeID, stmtID string, given map[string]string) (map[string]string, error) {
 	return b.gs.Adapter.Fits(schemeID, stmtID, given)
 }
+
+// AnswerFits returns the values a scheme's conclusion variables take, its
+// answer variable's among them, when the answer variable is bound to a
+// statement by unification (see carneades.Adapter.AnswerFits).
+func (b *graphBridge) AnswerFits(schemeID, answerVar, stmtID string, given map[string]string) (map[string]string, error) {
+	return b.gs.Adapter.AnswerFits(schemeID, answerVar, stmtID, given)
+}

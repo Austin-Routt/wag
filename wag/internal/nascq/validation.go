@@ -62,6 +62,19 @@ type GraphQuerier interface {
 	// it can: its conclusion does not unify with the statement, or a value
 	// the mover gave (given) differs from the one the statement fixes.
 	Fits(schemeID, stmtID string, given map[string]string) (map[string]string, error)
+
+	// AnswerFits is Fits for a scheme with an answer variable (answerVar)
+	// whose argument concludes the statement stmtID. It returns nil when the
+	// variable is bound to the whole statement: the scheme concludes the
+	// variable itself, or a one-place predicate of it whose form the
+	// statement does not have. It returns the unifier's values when the
+	// variable is under a function symbol of the conclusion and the statement
+	// has the conclusion's form (sign's true_in_situation(B) concluding
+	// true_in_situation(x): B = x), or an error saying why no argument of
+	// the scheme can conclude the statement: a value the mover gave (given)
+	// differs from the one the statement fixes, or the statement is of
+	// neither kind.
+	AnswerFits(schemeID, answerVar, stmtID string, given map[string]string) (map[string]string, error)
 }
 
 // StatementInfo is what a move about a statement needs to know of it.
@@ -426,16 +439,23 @@ func (n *NASCQ) RefusingQuestionOf(argID string, graph GraphQuerier) string {
 // scheme would conclude, so the scheme must be able to conclude that
 // statement. The user-defined scheme and the schemes with an answer variable
 // can conclude any statement: the answer variable is bound to it (an expert
-// can assert anything). Any other scheme fits if its conclusion unifies with
-// the statement; the unification fixes the values of its conclusion's
-// variables (va.Fixed), which the mover need not give. Practical reasoning,
-// which concludes should_be_performed(A), can thus argue for
-// should_be_performed(carbon_tax), with A = carbon_tax, but not for
-// possible(carbon_tax).
+// can assert anything), by unification where the statement has the form of
+// a conclusion that has the variable under a function symbol (bindAnswer).
+// Any other scheme fits if its conclusion unifies with the statement; the
+// unification fixes the values of its conclusion's variables (va.Fixed),
+// which the mover need not give. Practical reasoning, which concludes
+// should_be_performed(A), can thus argue for should_be_performed(carbon_tax),
+// with A = carbon_tax, but not for possible(carbon_tax).
 //
 // An answer to a critical question is checked by fitAnswer.
 func (n *NASCQ) fit(va *ValidatedAction, scheme *ASNode, graph GraphQuerier) error {
-	if scheme.Free || scheme.AnswerVariable != "" {
+	if scheme.Free {
+		return nil
+	}
+	if scheme.AnswerVariable != "" {
+		if what, err := n.bindAnswer(va, scheme, graph); err != nil {
+			return fmt.Errorf("S9: %s cannot conclude %s: %v", scheme.Name, what, err)
+		}
 		return nil
 	}
 	stmt, what := n.concluded(va, graph)
@@ -466,9 +486,15 @@ func (n *NASCQ) fit(va *ValidatedAction, scheme *ASNode, graph GraphQuerier) err
 // that inference. A different conclusion requires a distinct, typed scheme
 // whose premises actually establish it. The schemes with an answer
 // variable conclude any answer: the answer is in their premises (the expert
-// asserts the answer itself).
+// asserts the answer itself), bound as bindAnswer says.
 func (n *NASCQ) fitAnswer(va *ValidatedAction, scheme *ASNode, graph GraphQuerier) error {
-	if scheme.Free || scheme.AnswerVariable != "" {
+	if scheme.Free {
+		return nil
+	}
+	if scheme.AnswerVariable != "" {
+		if what, err := n.bindAnswer(va, scheme, graph); err != nil {
+			return fmt.Errorf("S9: as the answer, %s concludes %s: %v", scheme.Name, what, err)
+		}
 		return nil
 	}
 	stmt, what := n.concluded(va, graph)
@@ -488,6 +514,42 @@ func (n *NASCQ) fitAnswer(va *ValidatedAction, scheme *ASNode, graph GraphQuerie
 	}
 	va.Fixed = fixed
 	return nil
+}
+
+// bindAnswer performs S9 for a scheme with an answer variable, which can
+// conclude any statement: the variable is bound to the statement the move's
+// argument concludes (concluded). Where the variable is under a function
+// symbol of the scheme's conclusion and the statement has the conclusion's
+// form, it is bound by unification, as fit binds the variables of the other
+// schemes (GraphQuerier.AnswerFits): sign, which concludes
+// true_in_situation(B), argues for true_in_situation(x) with B = x, which
+// va.Fixed records, so that its premises are its scheme's
+// (indicated_true(x,A), strong_correlation(A,x)), as without a target, and a
+// B the mover gives must be x. Otherwise the adapter binds it to the whole
+// statement, whatever the mover gives, and va.Fixed stays empty. It returns
+// the description of the statement, for messages.
+func (n *NASCQ) bindAnswer(va *ValidatedAction, scheme *ASNode, graph GraphQuerier) (string, error) {
+	stmt, what := n.concluded(va, graph)
+	if stmt == "" {
+		return what, nil // the inference's failure, or the opposite of one of several positions
+	}
+	fixed, err := graph.AnswerFits(scheme.CarneadesID, scheme.AnswerVariable, stmt, va.VariableBindings)
+	if err != nil {
+		return what, err
+	}
+	va.Fixed = fixed
+	return what, nil
+}
+
+// fixes returns the values the variables of the scheme's conclusion take for
+// an argument of it to conclude stmt (S9), with the mover's values given:
+// GraphQuerier.Fits, or AnswerFits for a scheme with an answer variable (nil
+// where that variable is bound to the whole statement).
+func fixes(s *ASNode, stmt string, given map[string]string, graph GraphQuerier) (map[string]string, error) {
+	if s.AnswerVariable != "" {
+		return graph.AnswerFits(s.CarneadesID, s.AnswerVariable, stmt, given)
+	}
+	return graph.Fits(s.CarneadesID, stmt, given)
 }
 
 // concluded returns the statement that the argument of a direct move, or of

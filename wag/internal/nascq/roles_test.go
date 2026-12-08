@@ -96,6 +96,9 @@ func (rolesGraph) Statement(stmtID string) StatementInfo {
 func (rolesGraph) Fits(schemeID, stmtID string, given map[string]string) (map[string]string, error) {
 	return map[string]string{}, nil
 }
+func (rolesGraph) AnswerFits(schemeID, answerVar, stmtID string, given map[string]string) (map[string]string, error) {
+	return nil, nil // bound to the whole statement
+}
 
 func loadRoles(t *testing.T, mutate ...func(*NASCQ)) *NASCQ {
 	t.Helper()

@@ -52,7 +52,13 @@ critical question, must be able to conclude the statement, or its opposite:
 
 - Other, and the schemes whose conclusion is a statement variable (expert
   opinion, position to know, sign, analogy), conclude any statement. The
-  variable is bound to it.
+  variable is bound to it. Sign concludes a predicate of its variable,
+  `true_in_situation(B)`: about a statement of that form, such as
+  `true_in_situation(large_fortress)`, B is bound by unification, as below
+  (B = large fortress), so the argument has the premises it has without a
+  target, and the player may not give another B (since 2026-12-08; B was
+  the whole statement before). About a statement of any other form, B is
+  that statement.
 - Any other scheme fits a statement its conclusion unifies with, and the
   statement fixes the variables of its conclusion:
   - practical reasoning or positive consequences can argue for

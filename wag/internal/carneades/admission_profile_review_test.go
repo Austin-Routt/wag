@@ -86,6 +86,126 @@ func TestReviewRuntimeAnswerRetainsItsFold(t *testing.T) {
 	}
 }
 
+// The check of 2026-12-08: an answer whose scheme concludes a predicate of
+// its answer variable (holds_in(B) here, as sign's true_in_situation(B)),
+// answering a statement of that form, holds_in(p), takes the variable's
+// value from the statement by unification: B = p, so the argument is an
+// instance of its scheme, with its scheme's premise about p (sign_of(s,p)),
+// and is not folded. It used to bind B to the whole statement, with the
+// premise sign_of(s,holds_in(p)) and the conclusion holds_in(p) folded in
+// for holds_in(holds_in(p)). A value given for B must agree, or nothing is
+// made. The opposing answer, ¬holds_in(p), has another form: it is folded as
+// before (TestReviewRuntimeAnswerRetainsItsFold for a bare statement).
+func TestRuntimeAnswerOfItsSchemesFormIsUnifiedNotFolded(t *testing.T) {
+	load := func(t *testing.T) *Adapter {
+		t.Helper()
+		a, err := NewAdapterFromYAML([]byte(answerTheory + answerStatements + "assumptions: [\"sign_of(s,p)\"]\n"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return a
+	}
+	sign := func(b map[string]string, positive bool) Answer {
+		return Answer{Owner: "player", SchemeID: "sign", Bindings: b, AnswerVariable: "B",
+			Locus: LocusStatement, LocusStmtID: "holds_in(p)", Positive: positive, Weight: 1}
+	}
+	for name, b := range map[string]map[string]string{
+		"B left out": {"A": "s"},
+		"B given":    {"A": "s", "B": "p"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			a := load(t)
+			ids, err := a.AnswerQuestion(sign(b, true))
+			if err != nil || len(ids) != 1 {
+				t.Fatalf("ids=%v err=%v", ids, err)
+			}
+			arg := a.Graph.Arguments[ids[0]]
+			if got := strings.Join(arg.Parameters, ","); got != "s,p" || arg.Conclusion.Id != "holds_in(p)" ||
+				len(arg.Premises) != 1 || arg.Premises[0].Stmt.Id != "sign_of(s,p)" {
+				t.Fatalf("parameters %s, premises %v, conclusion %s", got, arg.Premises, arg.Conclusion.Id)
+			}
+			if _, marked := arg.Metadata[AnswerKey]; marked {
+				t.Fatalf("an instance of its scheme is marked as a folded answer: %v", arg.Metadata)
+			}
+			if err := a.Admit(); err != nil {
+				t.Fatal(err)
+			}
+			labels, err := a.Evaluate()
+			if err != nil || labels[arg.Conclusion] != caes.In {
+				t.Fatalf("label=%v error=%v", labels[arg.Conclusion], err)
+			}
+		})
+	}
+	t.Run("another B", func(t *testing.T) {
+		a := load(t)
+		n := len(a.Graph.Arguments)
+		ids, err := a.AnswerQuestion(sign(map[string]string{"A": "s", "B": "q"}, true))
+		if err == nil || !strings.Contains(err.Error(), `makes B p, not "q" (leave B out`) || len(ids) != 0 || len(a.Graph.Arguments) != n {
+			t.Fatalf("ids=%v err=%v, %d arguments (were %d)", ids, err, len(a.Graph.Arguments), n)
+		}
+	})
+	t.Run("the opposing answer is folded", func(t *testing.T) {
+		a := load(t)
+		ids, err := a.AnswerQuestion(sign(map[string]string{"A": "s"}, false))
+		if err != nil || len(ids) != 1 {
+			t.Fatalf("ids=%v err=%v", ids, err)
+		}
+		arg := a.Graph.Arguments[ids[0]]
+		if got := strings.Join(arg.Parameters, ","); got != "s,not(holds_in(p))" || arg.Conclusion.Id != "¬holds_in(p)" || arg.Metadata[AnswerKey] != "B" {
+			t.Fatalf("parameters %s, conclusion %s, metadata %v", got, arg.Conclusion.Id, arg.Metadata)
+		}
+		if err := a.Admit(); err != nil {
+			t.Fatalf("the folded answer is refused: %v", err)
+		}
+	})
+}
+
+// AnswerFits is general, not sign's: an answer variable under a function
+// symbol is bound by unification wherever the statement has the
+// conclusion's form, with the conclusion's other variables, in any place
+// (related(A, B)), and a value given for any of them must agree; a one-place
+// predicate of it (holds_in(B)) is folded for a statement of another form;
+// the bare variable (S) is always the whole statement, whatever is given;
+// and a statement the conclusion neither unifies with nor folds into is
+// refused, by AnswerQuestion too, before anything is made.
+func TestAnswerFitsBindsAnAnswerVariableUnderAFunctionSymbol(t *testing.T) {
+	a, err := NewAdapterFromYAML([]byte(answerTheory + answerStatements))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		scheme, v, stmt string
+		given           map[string]string
+		want, err       string // want: the values fixed, "V=x" sorted and joined by ","
+	}{
+		{"expert", "S", "p", nil, "", ""},
+		{"expert", "S", "holds_in(p)", map[string]string{"S": "q"}, "", ""},
+		{"sign", "B", "p", nil, "", ""},
+		{"sign", "B", "¬holds_in(p)", nil, "", ""},
+		{"sign", "B", "holds_in(p)", nil, "B=p", ""},
+		{"sign", "B", "holds_in(p)", map[string]string{"A": "anything", "B": "p"}, "B=p", ""},
+		{"sign", "B", "holds_in(p)", map[string]string{"B": "q"}, "", `makes B p, not "q" (leave B out`},
+		{"pair", "B", "related(s,p)", nil, "A=s,B=p", ""},
+		{"pair", "B", "related(s,p)", map[string]string{"A": "t"}, "", `makes A s, not "t" (leave A out`},
+		{"pair", "B", "p", nil, "", "its conclusion has the form related(A,B)"},
+	} {
+		fixed, err := a.AnswerFits(c.scheme, c.v, c.stmt, c.given)
+		var got []string
+		for _, k := range SortedKeys(fixed) {
+			got = append(got, k+"="+fixed[k])
+		}
+		if strings.Join(got, ",") != c.want || (err == nil) != (c.err == "") || err != nil && !strings.Contains(err.Error(), c.err) {
+			t.Errorf("AnswerFits(%s, %s, %s, %v) = %v, %v; want %q, %q", c.scheme, c.v, c.stmt, c.given, fixed, err, c.want, c.err)
+		}
+	}
+	n := len(a.Graph.Arguments)
+	ids, err := a.AnswerQuestion(Answer{Owner: "player", SchemeID: "pair", Bindings: map[string]string{"A": "s"}, AnswerVariable: "B",
+		Locus: LocusStatement, LocusStmtID: "p", Positive: true, Weight: 1})
+	if err == nil || len(ids) != 0 || len(a.Graph.Arguments) != n {
+		t.Fatalf("pair answering p: ids=%v err=%v, %d arguments (were %d)", ids, err, len(a.Graph.Arguments), n)
+	}
+}
+
 // An issue scheme is an instruction to construct opposition. CheckContext
 // examines its private closure; labelling the untouched graph must not ignore
 // the opposition that check just relied on.

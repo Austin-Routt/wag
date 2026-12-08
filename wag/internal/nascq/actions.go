@@ -189,7 +189,10 @@ func (n *NASCQ) canAnswer(t ActionTemplate, graph GraphQuerier) bool {
 
 // answerFixed returns the values an answer from the template must give the
 // variables of its backing scheme's conclusion (S9, fitAnswer): when the
-// scheme concludes the answer's form, the answer fixes them.
+// scheme concludes the answer's form, the answer fixes them. An answer
+// variable is the game's to bind when the move is made (Bound; S9's
+// bindAnswer unifies it where the answer has the form of a conclusion that
+// has it under a function symbol).
 func (n *NASCQ) answerFixed(t ActionTemplate, graph GraphQuerier) map[string]string {
 	s := n.Schemes[t.SchemeID]
 	if t.Type == "question" || s == nil || s.Free || s.AnswerVariable != "" {
@@ -274,8 +277,9 @@ func (n *NASCQ) answerTemplates(argID string, cq *CQNode, locus Locus, stmtID st
 // given statements: for each statement, an argument for it and one against
 // it with every scheme that can conclude it, or its opposite (S9 of
 // Validate): Other and the schemes with an answer variable conclude any
-// statement; another scheme only one its conclusion unifies with, and the
-// template carries the values that fixes.
+// statement; another scheme only one its conclusion unifies with. The
+// template carries the values the statement fixes, an answer variable's
+// too where it is bound by unification (bindAnswer).
 func (n *NASCQ) EnumerateStatementActions(graph GraphQuerier, stmtIDs []string) []ActionTemplate {
 	var actions []ActionTemplate
 	for _, stmtID := range stmtIDs {
@@ -307,15 +311,17 @@ func (n *NASCQ) EnumerateStatementActions(graph GraphQuerier, stmtIDs []string) 
 					continue
 				}
 				var fixed map[string]string
-				if !s.Free && s.AnswerVariable == "" {
-					if concl == "" {
+				if !s.Free {
+					if concl == "" && s.AnswerVariable == "" {
 						continue
 					}
-					f, err := graph.Fits(s.CarneadesID, concl, nil)
-					if err != nil {
-						continue
+					if concl != "" {
+						f, err := fixes(s, concl, nil, graph)
+						if err != nil {
+							continue
+						}
+						fixed = f
 					}
-					fixed = f
 				}
 				actions = append(actions, ActionTemplate{
 					Type:                 typ,

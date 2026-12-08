@@ -24,17 +24,95 @@ const LocusStatement = "statement"
 func (a *Adapter) Fits(schemeID, stmtID string, given map[string]string) (map[string]string, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	scheme, c, err := a.conclusionOf(schemeID)
+	if err != nil {
+		return nil, err
+	}
+	fixed, err := unifier(scheme, c, stmtID)
+	if err != nil {
+		return nil, err
+	}
+	if err := agrees(scheme, stmtID, fixed, given); err != nil {
+		return nil, err
+	}
+	return fixed, nil
+}
+
+// AnswerFits is Fits for a scheme with an answer variable, answerVar (the
+// NASCQ scheme's answer_variable), whose argument answers with the statement
+// stmtID (AnswerQuestion). The answer variable is bound to the answer. It
+// is the whole statement when the scheme concludes the variable itself (S
+// of expert opinion), and when its conclusion is a one-place predicate of
+// the variable whose form the statement does not have (sign's
+// true_in_situation(B), answering possible(x)): the argument then concludes
+// the statement in its scheme's conclusion's stead (answerForm). AnswerFits
+// returns nil, and no error, for these, whatever given says. But when the
+// variable is under a function symbol of the conclusion and the statement
+// has the conclusion's form, the variable is bound by unification, as Fits
+// binds a scheme's variables: sign answering true_in_situation(x) takes
+// B = x, so that its premises are its scheme's about x (indicated_true(x,A),
+// strong_correlation(A,x)), not about true_in_situation(x). AnswerFits then
+// returns the values the unification fixes, and fails, as Fits does, if a
+// value in given differs from one of them. It fails too for a statement the
+// conclusion neither unifies with nor can be folded into.
+func (a *Adapter) AnswerFits(schemeID, answerVar, stmtID string, given map[string]string) (map[string]string, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.answerFits(schemeID, answerVar, stmtID, given)
+}
+
+// answerFits is AnswerFits.
+//
+// IMPORTANT: Caller must hold a.mu.
+func (a *Adapter) answerFits(schemeID, answerVar, stmtID string, given map[string]string) (map[string]string, error) {
+	scheme, c, err := a.conclusionOf(schemeID)
+	if err != nil {
+		// Not a scheme of one readable conclusion (the lint's to report):
+		// bound to the whole answer, as before unification, and the
+		// argument's own construction says what is wrong with it.
+		return nil, nil
+	}
+	if v, ok := c.(terms.Variable); ok && v.Name == answerVar {
+		return nil, nil // the scheme concludes its answer variable
+	}
+	fixed, err := unifier(scheme, c, stmtID)
+	if err == nil && fixed[answerVar] != "" {
+		if err := agrees(scheme, stmtID, fixed, given); err != nil {
+			return nil, err
+		}
+		return fixed, nil
+	}
+	if foldsInto(c, answerVar) {
+		return nil, nil // the statement has another form: it is the answer variable's value
+	}
+	if err == nil {
+		err = fmt.Errorf("its conclusion %s does not bind %s", scheme.Conclusions[0], answerVar)
+	}
+	return nil, err
+}
+
+// conclusionOf returns the scheme schemeID and its one conclusion, as a term.
+//
+// IMPORTANT: Caller must hold a.mu.
+func (a *Adapter) conclusionOf(schemeID string) (*caes.Scheme, terms.Term, error) {
 	scheme := a.schemeMap[schemeID]
 	if scheme == nil {
-		return nil, fmt.Errorf("scheme %q is not in the theory", schemeID)
+		return nil, nil, fmt.Errorf("scheme %q is not in the theory", schemeID)
 	}
 	if len(scheme.Conclusions) != 1 {
-		return nil, fmt.Errorf("scheme %s has %d conclusions", schemeID, len(scheme.Conclusions))
+		return nil, nil, fmt.Errorf("scheme %s has %d conclusions", schemeID, len(scheme.Conclusions))
 	}
 	c, ok := terms.ReadString(scheme.Conclusions[0])
 	if !ok {
-		return nil, fmt.Errorf("the conclusion %q of scheme %s does not parse", scheme.Conclusions[0], schemeID)
+		return nil, nil, fmt.Errorf("the conclusion %q of scheme %s does not parse", scheme.Conclusions[0], schemeID)
 	}
+	return scheme, c, nil
+}
+
+// unifier returns the values (terms) that the scheme's variables in its
+// conclusion c take when c unifies with the statement stmtID, or why they
+// do not unify.
+func unifier(scheme *caes.Scheme, c terms.Term, stmtID string) (map[string]string, error) {
 	s, ok := terms.ReadString(stmtID)
 	if !ok {
 		return nil, fmt.Errorf("%s is not a formula", stmtID)
@@ -50,12 +128,40 @@ func (a *Adapter) Fits(schemeID, stmtID string, given map[string]string) (map[st
 			continue // not in the conclusion
 		}
 		fixed[v] = t.String()
-		if g := strings.TrimSpace(given[v]); g != "" && g != fixed[v] && SanitizeBinding(g) != fixed[v] {
-			return nil, fmt.Errorf("concluding %s makes %s %s, not %q (leave %s out: the statement fixes it)",
-				stmtID, v, fixed[v], g, v)
-		}
 	}
 	return fixed, nil
+}
+
+// agrees checks the values a mover gave (given) against the ones concluding
+// the statement stmtID fixes, as they are or as atoms (SanitizeBinding), in
+// the order of the scheme's variables.
+func agrees(scheme *caes.Scheme, stmtID string, fixed, given map[string]string) error {
+	for _, v := range scheme.Variables {
+		f, ok := fixed[v]
+		if !ok {
+			continue
+		}
+		if g := strings.TrimSpace(given[v]); g != "" && g != f && SanitizeBinding(g) != f {
+			return fmt.Errorf("concluding %s makes %s %s, not %q (leave %s out: the statement fixes it)",
+				stmtID, v, f, g, v)
+		}
+	}
+	return nil
+}
+
+// foldsInto reports whether an answer of a scheme whose conclusion is c,
+// answerVar its answer variable, can conclude a statement of another form,
+// the variable bound to the whole statement: c is a one-place predicate of
+// the variable that is not a negation (true_in_situation(B)). It is the
+// shape answerForm admits, besides the variable itself, and the game's lint
+// requires of an answer variable's conclusion.
+func foldsInto(c terms.Term, answerVar string) bool {
+	cc, ok := c.(terms.Compound)
+	if !ok || len(cc.Args) != 1 || IsNegationFunctor(cc.Functor) {
+		return false
+	}
+	v, ok := cc.Args[0].(terms.Variable)
+	return ok && v.Name == answerVar
 }
 
 // StatementUse says whether the statement stmtID is in the graph, whether it
