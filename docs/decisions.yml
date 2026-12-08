@@ -4803,3 +4803,61 @@ decisions:
   priority: 1
   status: open
   docs: ["docs/kialo-routes/converge.py", "docs/kialo-protocol.md (K25, K26)", "wag-workspace verify/combiner-2026-12-08/"]
+- id: D160
+  title: A ground filed under a policy or evaluative parent, or a bare assertion
+  question: >-
+    On 14258 Claude's review asked for a person on 66 of 77 claims, and 42 of
+    its requests turn on one question the guidelines leave open: a claim that
+    states only a ground or a verdict (animal testing is necessary for
+    medical progress), filed as a con of a policy thesis (animal testing
+    should be banned) or under an evaluative parent. Section 4 and D147 code a
+    bare assertion, a claim that argues nothing for its proposition or from
+    it, as none concluding its own statement; section 3 and D117 code a claim
+    by what its content argues read with its parent, supplying what that
+    reading needs (OC13 for a policy). The review: the same choice applies
+    to every bare evaluative pro of a policy thesis, so it should be settled
+    once. The independent OpenAI review of the same 77 claims coded none on
+    27 and Claude's records on 29; the two agree on 69 of 77. Proposal: a
+    claim whose content is the negation of its target, or of a premise of
+    its target, is a bare assertion (D147). A claim that offers a ground its
+    target does not state, filed as a reason for or against it, is coded for
+    what it argues with its parent: the argument its parent's form calls for
+    (a policy: the consequence and practical schemes, OC13; an evaluation:
+    classification or the value schemes), its linking premise supplied and
+    marked as supplied, so that a critic can question it rather than meet a
+    straw man (Walton 2015, Goal-based Reasoning for Argumentation, on
+    implicit premises revealed by schemes). It is none only when it adds no
+    ground: it restates or qualifies its parent. Decide before 14258's proxy
+    round, whose proxy is given the rule.
+  category: annotation
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: open
+  docs: ["docs/kialo-batch2/guidelines.md (sections 3, 4, 6 item 3)", "docs/decisions.yml (D111, D117, D147)", "wag-workspace verify/round9-2026-12-08/"]
+- id: D161
+  title: A claim reviewed and voted on after its parent, shown the parent's record
+  question: >-
+    A claim's role and target depend on how its parent is coded, but the
+    review reads each claim alone, with its parent's text and not its
+    parent's record. On 14258, 30 of the review's 66 requests for a person are
+    conditional on a parent's coding (check how 14258.4 is coded: if its
+    first instance is a consequence argument, the role is a question's
+    answer; if it is a bare assertion, an independent con). On 31115 the
+    review wrote 31115.345 and .353 each alone, and they disagree on what
+    .345 concludes. The independent review of 8 December found the same from
+    the other side: two reviewers' shards of 14258, each checked alone,
+    failed 15 checks of the whole discussion when joined, 13 of them targets
+    that changed with the parent's chosen reading. Proposal: (1) now, 14258's
+    proxy round (D157) goes in the tree's order, each claim shown the reading
+    its parent's vote chose; (2) for wave 2, a gated change: the review runs
+    in the tree's order, each claim shown its parent's converged record, and
+    a claim whose parent's record changes is resolved again (D144) and
+    reviewed again. Validating the assembled discussion after every change
+    of a parent stays as converge.py does it.
+  category: project
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: open
+  docs: ["docs/kialo-routes/converge.py (D144)", "docs/decisions.yml (D157)", "wag-workspace kialo/wave1-run/RESULT-31115.md", "wag-workspace verify/round9-2026-12-08/"]
