@@ -4801,8 +4801,20 @@ decisions:
   blocks: [annotation]
   decider: owner
   priority: 1
-  status: open
+  status: decided
   docs: ["docs/kialo-routes/converge.py", "docs/kialo-protocol.md (K25, K26)", "wag-workspace verify/combiner-2026-12-08/"]
+  decided:
+    date: "2026-12-08"
+    by: "owner (answer to the developer's question of 8 December after Claude kit 10: \"Keep today's method (Recommended)\")"
+    decision: >-
+      Not for wave 1. 13292, 31115 and 14258 keep K25's pooled share, so
+      that wave 1 has one instrument. On 14258 the proposal is fragile: with
+      kappa 10 polarity reaches consensus on 69 claims and fit loses its 12;
+      with kappa 20 polarity stays at 0.76. For wave 2, a share per field
+      with kappa estimated from the data, not fixed, registered before its
+      run.
+    recorded: "wag-workspace verify/round9-2026-12-08/analysis/d159-on-14258.txt; 14258 converged with K25 as registered"
+
 - id: D160
   title: A ground filed under a policy or evaluative parent, or a bare assertion
   question: >-
@@ -4833,8 +4845,20 @@ decisions:
   blocks: [annotation]
   decider: owner
   priority: 1
-  status: open
+  status: decided
   docs: ["docs/kialo-batch2/guidelines.md (sections 3, 4, 6 item 3)", "docs/decisions.yml (D111, D117, D147)", "wag-workspace verify/round9-2026-12-08/"]
+  decided:
+    date: "2026-12-08"
+    by: "owner (answer to the developer's question of 8 December after Claude kit 10: \"Code it as an argument (Recommended)\")"
+    decision: >-
+      As proposed. A claim whose content is the negation of its target, or
+      of a premise of its target, is a bare assertion (D147). A claim that
+      offers a ground its target does not state, filed as a reason for or
+      against it, is coded for what it argues with its parent, its linking
+      premise supplied and marked as supplied; it is none only when it adds
+      no ground.
+    recorded: "Applied first by 14258's proxy round, whose proxy is given the rule; the guidelines' text (sections 3, 4, 6 item 3) takes it in the next gated change, between wave 1 and wave 2 (D154), not during wave 1"
+
 - id: D161
   title: A claim reviewed and voted on after its parent, shown the parent's record
   question: >-
@@ -4859,5 +4883,17 @@ decisions:
   blocks: [annotation]
   decider: owner
   priority: 1
-  status: open
+  status: decided
   docs: ["docs/kialo-routes/converge.py (D144)", "docs/decisions.yml (D157)", "wag-workspace kialo/wave1-run/RESULT-31115.md", "wag-workspace verify/round9-2026-12-08/"]
+  decided:
+    date: "2026-12-08"
+    by: "owner (answer to the developer's question of 8 December after Claude kit 10: \"Yes, top-down (Recommended)\")"
+    decision: >-
+      As proposed. 14258's proxy round goes in the tree's order: its blind
+      first readings and its ballot list each claim after its parent, and a
+      claim's vote takes the parent's reading to be the one the proxy chose
+      for the parent. For wave 2, a gated change: the review runs in the
+      tree's order, each claim shown its parent's converged record, and a
+      claim whose parent's record changes is resolved again (D144) and
+      reviewed again.
+    recorded: "14258's proxy kit (wag-workspace kialo/wave1-run/proxy-14258/); the review's change for wave 2 with D154's gated change"
