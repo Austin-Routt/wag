@@ -806,6 +806,20 @@ what was right (N2; the workspace's record is corrected). `test_gj1` removes its
 child no longer puts the batch folder on `sys.path`, which nothing there needs since GJ1 (N5). Recorded as
 limits, not mended (W3 and part of W2): see §1 of `annotation-records.md`.
 
+**A bare denial's question (2026-12-08).** The replay plays a bare denial as a challenge of the premise
+it denies. It asked the first question the game lists alone at that premise, whatever question the
+annotation names (`role.cq`), and labelled every challenge the game took `as_intended`: 31115.345, coded
+as the answer to `CQ:evidence`, was played with `CQ:likelihood`, which the game lists first there, though
+it asks `CQ:evidence` there too. A changed question is reported as a changed conclusion is: a label of its
+own, `question_changed`, the row giving both questions (`question_change`). Written with the code and the
+tests (`test_to_wag_other_reporting.py`):
+
+| Case | Setup | Expected |
+|---|---|---|
+| T29 | A bare denial coded as the answer to `CQ:evidence`, at a premise where the game asks `CQ:likelihood` and then `CQ:evidence` alone; and one that names no question (a premise attack) | The first asks `CQ:evidence`, `as_intended`; the second asks `CQ:likelihood`, the first listed, `as_intended`, as before |
+| T30 | The same denial where the game takes `CQ:evidence` there only with an argument, or does not list it, or lists no question there; and one that names a question the game does not have (`28 CQ1`) | It asks the first question listed, or the generic challenge (`CQ:premise_acceptable`) when none is listed; taken, `question_changed`, with both questions; the summary counts the label, and the row is in neither `as_intended` nor `as_intended_not_other` |
+| T31 | A challenge the game refuses (Q2, or another refusal), asking the annotation's question or another | `duplicate` or `failed`, as before: the question is compared only on a challenge the game took |
+
 ## 7. Out of this plan
 
 Batch 2 recoded under the guidelines' version 4 (plan §4, item 2), other discussions and the probe set

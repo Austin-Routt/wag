@@ -180,6 +180,109 @@ func TestGameFlow(t *testing.T) {
 	}
 }
 
+// The sentence of a statement at issue names, on each side, the strongest
+// argument in force that concludes that position, with the weight the engine
+// gave it. A question about a premise concludes its opposite: it is against
+// the premise and for the opposite, before it is answered and after (it stays
+// in force). The sentence read the question on the other statement's list,
+// with the presumption weight of the game's settings: against the opposite,
+// and missing from the premise's sentence.
+func TestExplainQuestionedPresumedPremise(t *testing.T) {
+	ts := newTestServer(t)
+	var st State
+	call(t, ts, "POST", "/api/games", NewGameRequest{Mode: "cq", Seats: []Seat{{Name: "Alice", Kind: "human"}, {Name: "Bob", Kind: "human"}}, AllowOther: true}, &st)
+	pr := nascq.ProposedAction{Type: "support", SchemeID: "AS:practical_reasoning", Text: "Tax carbon to cut emissions.",
+		VariableBindings: map[string]string{"A": "carbon tax", "S1": "status quo", "S2": "lower emissions", "G": "clean air", "V": "health"},
+		Declare:          []nascq.ActionDecl{{ID: "carbon tax", Actor: "decider"}}}
+	mr := post(t, ts, "/api/games/"+st.ID+"/move", map[string]interface{}{"action": pr})
+	const premise = "possible_bring_about(decider,carbon_tax)"
+	p := mr.State.Statements[premise]
+	if mr.Result["accepted"] != true || p == nil || p.Issue != "" || len(p.Presumed) != 1 ||
+		p.Explain != "Presumed: it holds until someone attacks or questions it." {
+		t.Fatalf("before the question: %+v", p)
+	}
+
+	q := nascq.ProposedAction{Type: "question", AnswersCQID: "CQ:possibility", TargetArgID: "a1"}
+	mr = post(t, ts, "/api/games/"+st.ID+"/move", map[string]interface{}{"action": q})
+	p = mr.State.Statements[premise]
+	if mr.Result["accepted"] != true || p == nil || len(p.Questions) != 1 || mr.State.Statements[p.Opposite] == nil {
+		t.Fatalf("question: %+v, %+v", mr.Result, p)
+	}
+	qid, neg := p.Questions[0], mr.State.Statements[p.Opposite]
+	if a := mr.State.Arguments[qid]; a == nil || a.Conclusion != neg.ID || !a.InForce || a.AnsweredBy != "" {
+		t.Errorf("the question %s: %+v", qid, a)
+	}
+	for _, c := range []struct{ stmt, got, want string }{
+		{"the premise", p.Explain, "At issue under PE: for it presumption (0.01), against it question " + qid + " (0.01); a tie: neither side wins."},
+		{"its opposite", neg.Explain, "At issue under PE: for it question " + qid + " (0.01), against it presumption (0.01); a tie: neither side wins."},
+	} {
+		if c.got != c.want {
+			t.Errorf("after the question, %s: %q, want %q", c.stmt, c.got, c.want)
+		}
+	}
+	if p.Label != "out" || neg.Label != "out" {
+		t.Errorf("after the question: %s %s, %s %s", p.ID, p.Label, neg.ID, neg.Label)
+	}
+
+	d := nascq.ProposedAction{Type: "support", AnswersCQID: "CQ:possibility", TargetArgID: "a1", SchemeID: nascq.OtherSchemeID,
+		VariableBindings: map[string]string{"P1": "Parliament has a majority for it."}}
+	mr = post(t, ts, "/api/games/"+st.ID+"/move", map[string]interface{}{"action": d})
+	p, neg = mr.State.Statements[premise], mr.State.Statements[neg.ID]
+	if mr.Result["accepted"] != true || p == nil || neg == nil || len(p.Pro) != 1 || len(mr.State.Questions) != 0 {
+		t.Fatalf("answer: %+v, %+v", mr.Result, p)
+	}
+	ans := p.Pro[0]
+	if a := mr.State.Arguments[qid]; a == nil || !a.InForce || a.AnsweredBy != ans {
+		t.Errorf("the question %s, answered by %s: %+v", qid, ans, a)
+	}
+	for _, c := range []struct{ stmt, got, want string }{
+		{"the premise", p.Explain, "At issue under PE: for it " + ans + " (0.50), against it question " + qid + " (0.01); it wins."},
+		{"its opposite", neg.Explain, "At issue under PE: for it question " + qid + " (0.01), against it " + ans + " (0.50); it does not win."},
+	} {
+		if c.got != c.want {
+			t.Errorf("after the answer, %s: %q, want %q", c.stmt, c.got, c.want)
+		}
+	}
+}
+
+// A bridge's entry premise is not presumed: a modal argument supports it
+// (D008). Questioned, nothing is in force for it, and the question, which
+// concludes its opposite, makes that opposite win. The opposite's sentence
+// read "for it nothing in force, against it question aN; it wins".
+func TestExplainQuestionedBridgeEntryPremise(t *testing.T) {
+	ts := newTestServer(t)
+	var st State
+	call(t, ts, "POST", "/api/games", NewGameRequest{Mode: "cq", Seats: []Seat{{Name: "Alice", Kind: "human"}, {Name: "Bob", Kind: "human"}}, AllowOther: true}, &st)
+	b := nascq.ProposedAction{Type: "support", SchemeID: "AS:bridge_possible_good",
+		VariableBindings: map[string]string{"A": "tax meat", "G": "demand falls"}, Declare: []nascq.ActionDecl{{ID: "tax meat", Actor: "decider"}}}
+	mr := post(t, ts, "/api/games/"+st.ID+"/move", map[string]interface{}{"action": b})
+	const entry = "may_be_worth_performing(tax_meat,demand_falls)"
+	if p := mr.State.Statements[entry]; mr.Result["accepted"] != true || p == nil || len(p.Presumed) != 0 {
+		t.Fatalf("the bridge: %+v, its entry premise %+v", mr.Result, p)
+	}
+	q := nascq.ProposedAction{Type: "question", AnswersCQID: nascq.CQPremiseAcceptable, TargetArgID: "a1", TargetPremiseID: entry}
+	mr = post(t, ts, "/api/games/"+st.ID+"/move", map[string]interface{}{"action": q})
+	p := mr.State.Statements[entry]
+	if mr.Result["accepted"] != true || p == nil || len(p.Questions) != 1 || mr.State.Statements[p.Opposite] == nil {
+		t.Fatalf("question: %+v, %+v", mr.Result, p)
+	}
+	qid, neg := p.Questions[0], mr.State.Statements[p.Opposite]
+	if a := mr.State.Arguments[qid]; a == nil || a.Conclusion != neg.ID || !a.InForce {
+		t.Errorf("the question %s: %+v", qid, a)
+	}
+	if p.Label != "out" || neg.Label != "in" {
+		t.Errorf("%s %s, %s %s", p.ID, p.Label, neg.ID, neg.Label)
+	}
+	for _, c := range []struct{ stmt, got, want string }{
+		{"the premise", p.Explain, "At issue under PE: for it nothing in force, against it question " + qid + " (0.01); it does not win."},
+		{"its opposite", neg.Explain, "At issue under PE: for it question " + qid + " (0.01), against it nothing in force; it wins."},
+	} {
+		if c.got != c.want {
+			t.Errorf("%s: %q, want %q", c.stmt, c.got, c.want)
+		}
+	}
+}
+
 // moveReply is the answer to a move; post decodes each into a fresh one.
 type moveReply struct {
 	Result map[string]interface{}

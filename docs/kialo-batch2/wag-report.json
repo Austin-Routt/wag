@@ -17,6 +17,7 @@
  "integration": {
   "as_intended": 27,
   "conclusion_changed": 1,
+  "question_changed": 0,
   "fragment": 4,
   "coverage_gap": 6,
   "failed": 1,
