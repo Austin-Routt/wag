@@ -34,8 +34,12 @@ type Answer struct {
 	Positive    bool   // true: answer in the target's favour (defence); false: attack
 
 	// AnswerVariable, if not empty, is the scheme variable that states its
-	// conclusion; it is bound to the answer (whatever Bindings says), so the
-	// premises are about the answer.
+	// conclusion; it is bound to the answer, so the premises are about the
+	// answer: to the whole answer (whatever Bindings says), or, where it is
+	// under a function symbol of the scheme's conclusion and the answer has
+	// the conclusion's form, by unification (AnswerFits: sign answering
+	// true_in_situation(x) takes B = x), and a value Bindings gives must
+	// then agree.
 	AnswerVariable string
 
 	// Fixed are values of scheme variables that are terms already, used as
@@ -139,11 +143,28 @@ func (a *Adapter) AnswerQuestion(ans Answer) ([]string, error) {
 	for k, v := range ans.Fixed {
 		bindings[k], termVars[k] = v, true
 	}
+	folded := false
 	if ans.AnswerVariable != "" {
-		bindings[ans.AnswerVariable], termVars[ans.AnswerVariable] = StatementTerm(concl.Id), true
+		// An answer whose scheme concludes a predicate of the answer variable
+		// (sign: true_in_situation(B)), answering a statement of that form,
+		// takes the variable's value from the statement, as a direct move
+		// takes the values its statement fixes: the argument is an instance
+		// of its scheme, with its scheme's premises about that value. Any
+		// other answer binds the variable to the whole answer.
+		fixed, err := a.answerFits(ans.SchemeID, ans.AnswerVariable, concl.Id, ans.Bindings)
+		if err != nil {
+			return nil, fmt.Errorf("%s cannot answer with %s: %v", ans.SchemeID, concl.Id, err)
+		}
+		for k, v := range fixed {
+			bindings[k], termVars[k] = v, true
+		}
+		if fixed == nil {
+			bindings[ans.AnswerVariable], termVars[ans.AnswerVariable] = StatementTerm(concl.Id), true
+			folded = true
+		}
 	}
 	ids, err := a.addSchemeArgument(ans.Owner, ans.SchemeID, bindings, termVars, concl, ans.Weight)
-	if ans.AnswerVariable != "" && len(ids) > 0 {
+	if folded && len(ids) > 0 {
 		// It concludes the claim it answers, which its scheme may conclude a
 		// predicate of: admission folds it because it is an answer (answerForm).
 		if arg := a.Graph.Arguments[ids[0]]; arg != nil && arg.Metadata != nil {

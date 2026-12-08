@@ -15,6 +15,9 @@ import (
 type mockGraph struct {
 	arguments map[string]string   // argID → carneadesSchemeID
 	premises  map[string][]string // argID → []premiseStmtID
+	// answerForm, if set, is the predicate the mock's schemes with an answer
+	// variable conclude of it (AnswerFits): sign's true_in_situation(B).
+	answerForm string
 }
 
 func (m *mockGraph) ArgumentExists(argID string) bool {
@@ -101,6 +104,22 @@ func (m *mockGraph) Fits(schemeID, stmtID string, given map[string]string) (map[
 		return map[string]string{"A": strings.TrimSuffix(a, ")")}, nil
 	}
 	return nil, fmt.Errorf("its conclusion does not unify with %s", stmtID)
+}
+
+// AnswerFits mimics the adapter: a scheme with an answer variable concludes
+// the variable itself, or answerForm of it, so a statement answerForm(x)
+// binds the variable to x, and the mover's value must be x; any other
+// statement is the variable's value as a whole (nil).
+func (m *mockGraph) AnswerFits(schemeID, answerVar, stmtID string, given map[string]string) (map[string]string, error) {
+	x, ok := strings.CutPrefix(stmtID, m.answerForm+"(")
+	if m.answerForm == "" || !ok || !strings.HasSuffix(x, ")") {
+		return nil, nil
+	}
+	x = strings.TrimSuffix(x, ")")
+	if g := strings.TrimSpace(given[answerVar]); g != "" && g != x {
+		return nil, fmt.Errorf("concluding %s makes %s %s, not %q (leave %s out: the statement fixes it)", stmtID, answerVar, x, g, answerVar)
+	}
+	return map[string]string{answerVar: x}, nil
 }
 
 func newMockGraph() *mockGraph {
@@ -781,5 +800,74 @@ func TestValidateCaesAttackTypeNegativeDirection(t *testing.T) {
 	if result.CaesAttackType != "undercutter" {
 		t.Errorf("CaesAttackType = %q, want %q (from CQ:expert_credibility negative_answer_type)",
 			result.CaesAttackType, "undercutter")
+	}
+}
+
+// S9 binds an answer variable that its scheme's conclusion has under a
+// function symbol (sign's true_in_situation(B)) by unification where the
+// statement the move concludes has that form (bindAnswer), as it binds the
+// variables of the other schemes: the values are the move's Fixed, which S2
+// does not ask for and S6 fills in, and a value the mover gives must agree.
+// So for a move about a statement (fit) and for an answer to a critical
+// question (fitAnswer). A statement of another form leaves the variable to
+// the adapter, bound to the whole statement as before: no Fixed, and the
+// mover's value unchecked. Before the check of 2026-12-08, S9 bound no answer
+// variable, and sign's B was the whole statement true_in_situation(x).
+func TestS9BindsAnAnswerVariableUnderAFunctionSymbol(t *testing.T) {
+	n := loadValNASCQ(t)
+	g := newMockGraph()
+	g.answerForm = "c" // the mock's answer schemes conclude c(Proposition); a2 concludes c(a2)
+	about := func(typ string, b map[string]string) ProposedAction {
+		return ProposedAction{Type: typ, SchemeID: "AS:analogy", TargetStmtID: "c(a2)", VariableBindings: b}
+	}
+	va, err := n.Validate(about("support", map[string]string{"Case1": "x", "Case2": "y"}), g)
+	if err != nil || va.Fixed["Proposition"] != "a2" || va.AnswerVariable != "Proposition" || va.InstConclusion != "a2 is true in y" {
+		t.Fatalf("about c(a2): %+v, %v", va, err)
+	}
+	if _, err := n.Validate(about("support", map[string]string{"Case1": "x", "Case2": "y", "Proposition": "a2"}), g); err != nil {
+		t.Fatalf("with the value the statement fixes: %v", err)
+	}
+	_, err = n.Validate(about("support", map[string]string{"Case1": "x", "Case2": "y", "Proposition": "a1"}), g)
+	if err == nil || !strings.HasPrefix(err.Error(), "S9: Argument from Analogy cannot conclude c(a2): ") ||
+		!strings.Contains(err.Error(), `makes Proposition a2, not "a1" (leave Proposition out`) {
+		t.Fatalf("with another value: %v", err)
+	}
+	// Against c(a2): ¬c(a2) has another form.
+	va, err = n.Validate(about("attack", map[string]string{"Case1": "x", "Case2": "y", "Proposition": "a1"}), g)
+	if err != nil || va.Fixed != nil {
+		t.Fatalf("against c(a2): %+v, %v", va, err)
+	}
+
+	// An answer: a defence of a1's conclusion, should_be_performed(a1),
+	// against the other goals.
+	g.answerForm = "should_be_performed"
+	answer := func(b map[string]string) ProposedAction {
+		return ProposedAction{Type: "support", TargetArgID: "a1", AnswersCQID: "CQ:other_goals", SchemeID: "AS:expert_opinion", VariableBindings: b}
+	}
+	va, err = n.Validate(answer(map[string]string{"Expert": "e", "Domain": "d"}), g)
+	if err != nil || va.Fixed["Proposition"] != "a1" || va.Locus.Kind != LocusConclusion {
+		t.Fatalf("the answer: %+v, %v", va, err)
+	}
+	_, err = n.Validate(answer(map[string]string{"Expert": "e", "Domain": "d", "Proposition": "a2"}), g)
+	if err == nil || !strings.HasPrefix(err.Error(), "S9: as the answer, Argument from Expert Opinion concludes should_be_performed(a1): ") ||
+		!strings.Contains(err.Error(), "leave Proposition out") {
+		t.Fatalf("the answer with another value: %v", err)
+	}
+
+	// The templates say what S9 fixes: the move about c(a2) for it, and
+	// nothing against it.
+	g.answerForm = "c"
+	seen := 0
+	for _, tmpl := range n.EnumerateStatementActions(g, []string{"c(a2)"}) {
+		if tmpl.SchemeID != "AS:analogy" {
+			continue
+		}
+		seen++
+		if want := map[string]string{"support": "a2", "attack": ""}[tmpl.Type]; tmpl.Fixed["Proposition"] != want || (want == "") != (tmpl.Fixed == nil) {
+			t.Errorf("the %s template fixes %v", tmpl.Type, tmpl.Fixed)
+		}
+	}
+	if seen != 2 {
+		t.Errorf("%d templates of analogy about c(a2), want one for and one against", seen)
 	}
 }

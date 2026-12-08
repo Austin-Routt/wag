@@ -519,7 +519,9 @@ func (gs *GameState) applyAction(
 			for k, x := range va.Fixed {
 				b[k] = x
 			}
-			if v != "" {
+			// An answer variable is bound to the whole answer unless S9 fixed
+			// it by unification (sign's B, about true_in_situation(x), is x).
+			if _, unified := va.Fixed[v]; v != "" && !unified {
 				b[v] = gs.Adapter.Graph.Arguments[argIDs[0]].Conclusion.Id
 			}
 			va.VariableBindings = b
