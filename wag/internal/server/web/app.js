@@ -700,8 +700,12 @@ function renderBoard() {
   const modbtns = G.config.moderated && ui.moderator && !G.over && !G.inspect ? `<div class="badges"><span class="small muted">Moderator:</span>
       <button class="small" data-decide="accepted">Accept</button><button class="small" data-decide="rejected">Reject</button><button class="small" data-decide="undecided">Clear</button></div>` : '';
   const opp = G.statements[s.opposite];
+  // A question about a premise concludes the premise's opposite: it is against
+  // the statement it asks about, and for that statement's opposite. It stays in
+  // force once answered, so answered_by, not in_force, says it was answered.
   const forIds = s.pro, againstIds = opp ? opp.pro : [];
-  const qs = s.questions.map(qid => { const q = G.arguments[qid]; return `<div class="argcard con"><div class="head"><span class="scheme">Question</span> by ${esc(q.owner)} ${q.in_force ? '' : '· answered'}</div><div class="small">${esc(questionTextFor(qid))}</div></div>`; }).join('');
+  const forQs = opp ? opp.questions : [], againstQs = s.questions;
+  const qcards = (qids, side) => qids.map(qid => { const q = G.arguments[qid]; return q ? `<div class="argcard ${side}"><div class="head"><span class="scheme">Question</span> by ${esc(q.owner)} ${q.answered_by ? '· answered' : ''}</div><div class="small">${esc(questionTextFor(qid))}</div></div>` : ''; }).join('');
   const parents = s.premise_of.map(a => `<li>premise of <button class="link" data-focus="${esc(G.arguments[a]?.conclusion)}">${esc(argTitle(a))}</button>: ${esc(short(stmtText(G.arguments[a]?.conclusion), 80))}</li>`).join('');
   const exOf = s.exception_of.map(a => `<li>exception of <button class="link" data-focus="${esc(G.arguments[a]?.conclusion)}">${esc(argTitle(a))}</button></li>`).join('');
   b.innerHTML = `<div class="crumbs">${crumbs}</div>
@@ -714,8 +718,8 @@ function renderBoard() {
       ${parents || exOf ? `<ul class="parents">${parents}${exOf}</ul>` : ''}
     </div>
     <div class="columns">
-      <div><div class="col-head pro">For it (${forIds.length})</div>${forIds.map(a => argCard(a, 'pro')).join('') || '<div class="empty">No argument for it yet.</div>'}</div>
-      <div><div class="col-head con">Against it (${againstIds.length + s.questions.length})</div>${againstIds.map(a => argCard(a, 'con')).join('')}${qs}${againstIds.length + s.questions.length ? '' : '<div class="empty">Nothing against it yet.</div>'}</div>
+      <div><div class="col-head pro">For it (${forIds.length + forQs.length})</div>${forIds.map(a => argCard(a, 'pro')).join('') + qcards(forQs, 'pro') || '<div class="empty">No argument for it yet.</div>'}</div>
+      <div><div class="col-head con">Against it (${againstIds.length + againstQs.length})</div>${againstIds.map(a => argCard(a, 'con')).join('')}${qcards(againstQs, 'con')}${againstIds.length + againstQs.length ? '' : '<div class="empty">Nothing against it yet.</div>'}</div>
     </div>`;
   b.onclick = boardClick;
 }

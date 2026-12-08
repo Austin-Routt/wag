@@ -164,6 +164,7 @@ type ArgState struct {
 	BaseWeight float64  `json:"base_weight"` // the weight it was made with
 	InForce    bool     `json:"in_force"`
 	WhyOut     string   `json:"why_out,omitempty"`
+	AnsweredBy string   `json:"answered_by,omitempty"` // for a question: the argument that answered it (it stays in force once answered)
 	Conclusion string   `json:"conclusion"`
 	Premises   []string `json:"premises"`
 	Exceptions []string `json:"exceptions,omitempty"`
@@ -336,11 +337,20 @@ func (s *Session) buildState() *State {
 			madeBy[id] = i
 		}
 	}
+	// The argument that answered each question, by the question's argument.
+	answeredBy := map[string]string{}
+	for _, q := range gs.Questions {
+		if !q.Open() {
+			answeredBy[q.ArgID] = q.AnsweredBy
+		}
+	}
 
+	nodes := map[string]*caes.Statement{} // each statement shown, as the graph has it
 	stmt := func(x *caes.Statement) *StmtState {
 		if ss, ok := st.Statements[x.Id]; ok {
 			return ss
 		}
+		nodes[x.Id] = x
 		ss := &StmtState{ID: x.Id, Text: gs.Say(x.Id), Label: labelName(x.Label), Pro: []string{}, Con: []string{},
 			Questions: []string{}, PremiseOf: []string{}, ExceptionOf: []string{}, Presumed: []string{}}
 		if x.Issue != nil {
@@ -379,7 +389,8 @@ func (s *Session) buildState() *State {
 			continue
 		case carneades.RoleQuestion:
 			st.Arguments[id] = &ArgState{ID: id, Owner: ownerOf(arg), Role: role, Scheme: "question", SchemeName: "Question",
-				Weight: arg.Weight, InForce: arg.Weight > 0, Conclusion: arg.Conclusion.Id, Premises: []string{}, CQs: []CQOnArg{}, Move: idx(madeBy, id)}
+				Weight: arg.Weight, InForce: arg.Weight > 0, AnsweredBy: answeredBy[id], Conclusion: arg.Conclusion.Id, Premises: []string{},
+				CQs: []CQOnArg{}, Move: idx(madeBy, id)}
 			if pos := opposite(arg.Conclusion); pos != nil && !arg.Conclusion.IsUndercutter {
 				stmt(pos).Questions = append(stmt(pos).Questions, id)
 			}
@@ -530,8 +541,8 @@ func (s *Session) buildState() *State {
 	}
 
 	// Explanations of the labels.
-	for _, ss := range st.Statements {
-		ss.Explain = explain(gs, st, ss)
+	for id, ss := range st.Statements {
+		ss.Explain = explain(gs, ss, nodes[id])
 	}
 
 	// Roots: the claim, then conclusions that are nobody's premise. A claim
@@ -728,56 +739,48 @@ func stmtMoves(gs *game.GameState, stmtID string) *StmtMoves {
 	return sm
 }
 
-// explain says in a sentence why a statement has its label.
-func explain(gs *game.GameState, st *State, ss *StmtState) string {
+// explain says in a sentence why a statement has its label; x is the
+// statement as the graph has it.
+func explain(gs *game.GameState, ss *StmtState, x *caes.Statement) string {
 	switch ss.Decision {
 	case carneades.DecisionAccepted:
 		return "Accepted by the moderator."
 	case carneades.DecisionRejected:
 		return "Rejected by the moderator."
 	}
+	if ss.Issue != "" {
+		// Each side is the strongest argument in force that concludes that
+		// position, whatever its role: a player's argument, a presumption,
+		// a question (which concludes the opposite of the premise it asks
+		// about, or the undercutter of the argument whose inference it asks
+		// about) or an exception's argument (which concludes an undercutter).
+		var opp *caes.Statement
+		if x != nil {
+			opp = opposite(x)
+		}
+		pro, wp, forIt := strongestInForce(x)
+		con, wc, againstIt := strongestInForce(opp)
+		side := func(name string, w float64, found bool) string {
+			if !found {
+				return "nothing in force"
+			}
+			return fmt.Sprintf("%s (%.2f)", name, w)
+		}
+		verdict := map[string]string{"in": "it wins", "out": "it does not win", "undecided": "undecided"}[ss.Label]
+		if ss.Label == "out" && forIt && againstIt && wp == wc {
+			verdict = "a tie: neither side wins"
+		}
+		return fmt.Sprintf("At issue under %s: for it %s, against it %s; %s.", ss.Standard, side(pro, wp, forIt), side(con, wc, againstIt), verdict)
+	}
+	// best is the strongest of the arguments in force among args.
 	best := func(args []string) (string, float64) {
 		id, w := "", 0.0
 		for _, a := range args {
-			if as := st.Arguments[a]; as != nil && as.Weight > w {
-				id, w = a, as.Weight
+			if arg := gs.Adapter.Graph.Arguments[a]; arg != nil && inForce(arg) && (id == "" || arg.Weight > w) {
+				id, w = a, arg.Weight
 			}
 		}
 		return id, w
-	}
-	if ss.Issue != "" {
-		pro, wp := best(ss.Pro)
-		opp := st.Statements[ss.Opposite]
-		con, wc := "", 0.0
-		if opp != nil {
-			con, wc = best(opp.Pro)
-		}
-		if wp == 0 && len(ss.Presumed) > 0 {
-			wp = gs.Config.EffectivePresumptionWeight()
-			pro = "presumption"
-		}
-		if wc == 0 && opp != nil && len(opp.Presumed) > 0 {
-			wc = gs.Config.EffectivePresumptionWeight()
-			con = "presumption"
-		}
-		if opp != nil {
-			for _, q := range opp.Questions {
-				if wc < gs.Config.EffectivePresumptionWeight() {
-					wc, con = gs.Config.EffectivePresumptionWeight(), "question "+q
-				}
-			}
-		}
-		side := func(id string, w float64) string {
-			if id == "" {
-				return "nothing in force"
-			}
-			return fmt.Sprintf("%s (%.2f)", id, w)
-		}
-		verdict := map[string]string{"in": "it wins", "out": "it does not win", "undecided": "undecided"}[ss.Label]
-		if ss.Label == "out" && wp > 0 && wp == wc {
-			verdict = "a tie: neither side wins"
-		}
-		return fmt.Sprintf("At issue under %s: for it %s, against it %s; %s.", ss.Standard, side(pro, wp), side(con, wc), verdict)
 	}
 	switch ss.Label {
 	case "in":
@@ -815,6 +818,62 @@ func whyOut(gs *game.GameState, arg *caes.Argument) string {
 		return "premise not In: " + strings.Join(out, "; ")
 	}
 	return ""
+}
+
+// inForce reports whether an argument is in force on the board as last
+// evaluated: each of its premises is In, and its undercutter, if it has one,
+// is Out (one that is In, or still undecided, leaves it no weight).
+func inForce(arg *caes.Argument) bool {
+	if u := arg.Undercutter; u != nil && u.Label != caes.Out {
+		return false
+	}
+	for _, p := range arg.Premises {
+		if p.Stmt == nil || p.Stmt.Label != caes.In {
+			return false
+		}
+	}
+	return true
+}
+
+// strongestInForce names the strongest argument in force that concludes the
+// statement, whatever its role, and gives its evaluated weight; found is
+// false when none is in force. Of arguments of equal weight, the first made
+// is named.
+func strongestInForce(s *caes.Statement) (name string, weight float64, found bool) {
+	if s == nil {
+		return "", 0, false
+	}
+	byID := map[string]*caes.Argument{}
+	var ids []string
+	for _, arg := range s.Args {
+		if arg != nil && inForce(arg) {
+			byID[arg.Id] = arg
+			ids = append(ids, arg.Id)
+		}
+	}
+	carneades.SortArgumentIDs(ids)
+	for _, id := range ids {
+		if arg := byID[id]; !found || arg.Weight > weight {
+			name, weight, found = sideName(arg), arg.Weight, true
+		}
+	}
+	return name, weight, found
+}
+
+// sideName is how the sentence of a statement at issue names an argument on
+// one of its sides: a presumption as such (the board lists no presumption as
+// an argument), a question or an exception's argument by its role and id, any
+// other argument by its id.
+func sideName(arg *caes.Argument) string {
+	switch carneades.ArgumentRole(arg) {
+	case carneades.RolePresumption:
+		return "presumption"
+	case carneades.RoleQuestion:
+		return "question " + arg.Id
+	case carneades.RoleException:
+		return "exception " + arg.Id
+	}
+	return arg.Id
 }
 
 func opposite(s *caes.Statement) *caes.Statement {

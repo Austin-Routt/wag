@@ -1,7 +1,9 @@
 """The replay's label for a claim coded Other: cases T1-T9 (d086-first-gold.md §6; ChatGPT's patch 03; T8
 after step 1's planted defects, T9 after its independent review); and for a changed conclusion, cases
 T10-T19 with T6 corrected (F3 of the external review of exchange 3, ChatGPT's patch 01 with the check's
-changes). A capturing transport stands in for the server: the tests read labels only. It concludes as the
+changes); and for a bare denial's question, cases T29-T31 (a challenge asks the question its annotation
+names; another question is question_changed). A capturing transport stands in for the server: the tests
+read labels only. It concludes as the
 engine does: a move about a statement or a premise, that formula or its negation; an answer at an
 exception, the exception for an attack and its negation for a defence; a new argument, the formula given."""
 import contextlib, importlib.util, io, json, sys, tempfile, unittest
@@ -16,13 +18,15 @@ class OtherReporting(unittest.TestCase):
 
     def route(self, wid='other', role='premise_attack', polarity='against', cq=None, refuse_cq=False, new_statement=False, conclusion_kind="matched", lose_reply=False, part='premise', new_conclusion='new_statement',
               conclusion=None, parent_wid='negative_consequences', parent_concludes=None, board=None, cq_error='S-test: scripted CQ refusal',
-              target_formula=None, thesis_formula=None):
+              target_formula=None, thesis_formula=None, moves=None):
         # conclusion: the reply's annotated conclusion, given (T21, T22); parent_wid: the parent's scheme (one the
         # game lacks plays it with Other, T24); parent_concludes: the formula the parent's argument concludes in
         # place of its annotated one (T22); board: with it, a move about a statement that is neither the thesis,
         # an argument's conclusion nor one of these is refused (S7), as the game refuses it (T22); cq_error: the
         # refusal of a scripted CQ route (T24); target_formula, thesis_formula: the reply's target formula and the
-        # thesis's conclusion as written (T25). Every call is kept in self.calls.
+        # thesis's conclusion as written (T25); moves: the options the game lists at an argument
+        # (/api/games/{id}/moves?target=...), each a dict as MoveOption is (T29-T31; else none is listed).
+        # Every call is kept in self.calls.
         claim = 'should_be_performed(tax_meat)'
         premise = 'brings_about(tax_meat,starvation_from_reduced_meat_access)'
 
@@ -53,6 +57,8 @@ class OtherReporting(unittest.TestCase):
                 return {'schemes': [{'id': 'AS:negative_consequences', 'carneades_id': 'negative_consequences'}, {'id': 'AS:other', 'carneades_id': 'other', 'optional': True}]}
             if path.endswith('/export'):
                 return {'data_sha256': 'capturing-transport-only'}
+            if moves is not None and '/moves?target=' in path:
+                return moves
             if path.endswith('/move'):
                 action = body['action']
                 actions.append(action)
@@ -502,6 +508,76 @@ class OtherReporting(unittest.TestCase):
         self.assertEqual(result['played'], 'cq')
         self.assertNotIn('fallback_after', result)
         self.assertEqual(result['integration'], 'conclusion_changed')
+
+    # The questions the game asks alone at the reply's target premise, in the order it lists them, and one it
+    # takes only as an answer there (T29-T31).
+    PREMISE = 'brings_about(tax_meat,starvation_from_reduced_meat_access)'
+
+    def options(self, *cqs, answer_only=()):
+        return ([{'cq': c, 'locus': 'premise', 'stmt': self.PREMISE, 'question': True} for c in cqs] +
+                [{'cq': c, 'locus': 'premise', 'stmt': self.PREMISE, 'question': False} for c in answer_only])
+
+    def challenge(self, actions):
+        asked = [a for a in actions if a.get('type') == 'question']
+        self.assertEqual(len(asked), 1, actions)
+        self.assertEqual(asked[0]['target_premise_id'], self.PREMISE)
+        return asked[0]['answers_cq_id']
+
+    def test_t29_a_bare_denial_asks_the_question_its_annotation_names(self):
+        # Case T29 (31115.345): a bare denial coded as the answer to CQ:evidence, at a premise where the game lists
+        # CQ:likelihood first and CQ:evidence after it. The replay asked the first question listed, and graded any
+        # challenge taken as intended; it asks the annotation's question where the game asks it there.
+        result, actions = self.route(wid='none', role='cq_answer', cq='CQ:evidence',
+                                     moves=self.options('CQ:likelihood', 'CQ:evidence'))
+        self.assertEqual(self.challenge(actions), 'CQ:evidence')
+        self.assertEqual((result['played'], result['executed']['cq'], result['integration']),
+                         ('challenge', 'CQ:evidence', 'as_intended'))
+        self.assertNotIn('question_change', result)
+        # A bare denial that names no question (a premise attack) asks the first question listed, as intended.
+        result, actions = self.route(wid='none', moves=self.options('CQ:likelihood', 'CQ:evidence'))
+        self.assertIsNone(result['intended']['cq'])
+        self.assertEqual(self.challenge(actions), 'CQ:likelihood')
+        self.assertEqual(result['integration'], 'as_intended')
+        self.assertNotIn('question_change', result)
+
+    def test_t30_a_challenge_with_another_question_is_question_changed(self):
+        # Case T30: the game does not ask the annotation's question alone at that premise (it lists it only as an
+        # answer, or not at all): the challenge asks the first question listed, or the generic challenge when the
+        # game lists none; taken, the row is question_changed, with both questions, never as intended.
+        for listed, played in ((self.options('CQ:likelihood', answer_only=('CQ:evidence',)), 'CQ:likelihood'),
+                               (self.options('CQ:likelihood'), 'CQ:likelihood'),
+                               ([], 'CQ:premise_acceptable')):
+            with self.subTest(listed=[(o['cq'], o['question']) for o in listed]):
+                result, actions = self.route(wid='none', role='cq_answer', cq='CQ:evidence', moves=listed)
+                self.assertEqual(self.challenge(actions), played)
+                self.assertEqual((result['played'], result['executed']['cq']), ('challenge', played))
+                self.assertEqual(result['integration'], 'question_changed')
+                self.assertEqual(result['question_change'], {'annotated': 'CQ:evidence', 'executed': played})
+                self.assertNotIn('conclusion_preserved', result)  # a challenge makes no argument (T17)
+                # The summary counts the label (one not among its keys would vanish from the counts); the move
+                # is not as intended, with a scheme or without.
+                self.assertEqual((self.summary['question_changed'], self.summary['as_intended']), (1, 1))  # the parent
+                self.assertEqual(self.report['as_intended_not_other'], 1)
+        # A question the annotation names that is not the game's (a book's question): the same.
+        result, actions = self.route(wid='none', role='cq_answer', cq='28 CQ1', moves=self.options('CQ:likelihood'))
+        self.assertEqual(self.challenge(actions), 'CQ:likelihood')
+        self.assertEqual((result['integration'], result['question_change']),
+                         ('question_changed', {'annotated': '28 CQ1', 'executed': 'CQ:likelihood'}))
+
+    def test_t31_a_refused_challenge_keeps_its_label(self):
+        # Case T31: a challenge the game refuses is labelled by the refusal, whatever question it asked: a
+        # duplicate (Q2) or failed, as before; the question is compared only on a challenge the game took.
+        for error, label in (('Q2: CQ:likelihood has already been raised about a1', 'duplicate'),
+                             ('S-test: scripted CQ refusal', 'failed')):
+            for cq, listed in (('CQ:evidence', self.options('CQ:likelihood')), ('CQ:likelihood', self.options('CQ:likelihood'))):
+                with self.subTest(error=error, named=cq):
+                    result, actions = self.route(wid='none', role='cq_answer', cq=cq, moves=listed, refuse_cq=True,
+                                                 cq_error=error)
+                    self.assertEqual(self.challenge(actions), 'CQ:likelihood')
+                    self.assertTrue(result['played'].startswith('no: challenge: '), result['played'])
+                    self.assertEqual(result['integration'], label)
+                    self.assertNotIn('question_change', result)
+                    self.assertEqual(self.summary['question_changed'], 0)
 
 
 if __name__ == '__main__':

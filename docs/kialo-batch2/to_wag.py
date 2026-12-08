@@ -43,8 +43,10 @@ Each claim's entry in the report keeps what the annotation intended
 
   - as_intended: played with its scheme, in the role the annotation gives,
     its argument concluding the annotation's own conclusion (or, for a bare
-    denial, as the challenge the guidelines prescribe; for an inference
-    target, as an undercutter of its argument);
+    denial, as the challenge the guidelines prescribe, asking the question
+    its annotation names, or any question the game asks alone at that
+    premise when it names none; for an inference target, as an undercutter
+    of its argument);
   - conclusion_changed: played as intended in scheme and role, but its
     argument concludes another formula than the annotation's conclusion: the
     game took the move with another proposition (cases T6, T10, T13, T16). The
@@ -53,6 +55,15 @@ Each claim's entry in the report keeps what the annotation intended
     question, or arguing for the statement, is credited with that statement,
     whatever the claim itself concludes (13292.224 and .233). The row gives
     both formulas (`conclusion_change`);
+  - question_changed: a bare denial whose annotation names a question
+    (role.cq), played as a challenge the game took, but with another
+    question: the game does not ask the named one alone at that premise,
+    so the replay asked the first question it asks alone there (the
+    generic challenge if it lists none). The named question is asked
+    wherever the game asks it alone there (before, the first question the
+    game listed was asked, and any challenge taken was as intended:
+    31115.345, which names CQ:evidence, was played with CQ:likelihood).
+    The row gives both questions (`question_change`);
   - coverage_gap: its scheme is not one the game has, so it was played with
     Other: the game lacks the scheme, the annotation is not at fault;
   - fragment: the claim states a premise of its target's argument (fit
@@ -486,7 +497,8 @@ def summarize(report, discussion, missing, not_in_items, pins, game, title, clai
             "missing": {"count": len(missing), "claims": missing},
             **({"not_in_items": {"count": len(not_in_items), "claims": not_in_items}} if not_in_items else {}),
             "integration": {k: sum(1 for e in report if e.get("integration") == k)
-                            for k in ("as_intended", "conclusion_changed", "fragment", "coverage_gap", "failed", "duplicate", "cascade", "not_played")},
+                            for k in ("as_intended", "conclusion_changed", "question_changed", "fragment", "coverage_gap", "failed",
+                                      "duplicate", "cascade", "not_played")},
             "data_sha256": data_sha256,
             **pins,
             "annotation_preservation": {
@@ -807,13 +819,15 @@ def main():
             trec = back["trec"]
         if wid == "none" and side == "con" and str(tgt0.get("part", "")).startswith("premise") and trec:
             # A bare denial of a premise is a challenge (audit P5): the
-            # premise's author must argue for it.
+            # premise's author must argue for it. It asks the question its
+            # annotation names, where the game asks that one alone at the
+            # premise; else the first question the game asks alone there (the
+            # generic challenge if it lists none), and the question changed.
             arg, f = trec["arg"], compact(tgt0.get("formula"))
-            cq = "CQ:premise_acceptable"
-            for o in call(base, f"/api/games/{gid}/moves?target={arg}") or []:
-                if isinstance(o, dict) and o.get("locus") == "premise" and o.get("stmt") == f and o.get("question"):
-                    cq = o["cq"]
-                    break
+            named = entry["intended"]["cq"]
+            asked = [o["cq"] for o in call(base, f"/api/games/{gid}/moves?target={arg}") or []
+                     if isinstance(o, dict) and o.get("locus") == "premise" and o.get("stmt") == f and o.get("question")]
+            cq = named if named in asked else asked[0] if asked else "CQ:premise_acceptable"
             r = move(side, {"type": "question", "target_arg_id": arg, "answers_cq_id": cq, "target_premise_id": f},
                      f"Kialo {cid}: a bare denial, played as a challenge")
             res = r.get("result") or {}
@@ -823,6 +837,11 @@ def main():
             err = str(res.get("error") or "")
             entry["integration"] = ("as_intended" if res.get("accepted") else "duplicate" if err.startswith("Q2")
                                     else "cascade" if played_with_other(str(tgt0["claim"])) else "failed")
+            if entry["integration"] == "as_intended" and named and cq != named:
+                # Taken, but asking another question than the annotation's: not as intended, as a move that
+                # concludes another formula is not (conclusion_changed); the row gives both questions.
+                entry["integration"] = "question_changed"
+                entry["question_change"] = {"annotated": named, "executed": cq}
             report.append(entry)
             continue
         if side is None or wid == "none":
