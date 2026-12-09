@@ -20,8 +20,17 @@ importer takes a reply only for the prompts of the kit it answered (revision 3; 
 --claims builds the kit of some of PROMPTS.json's claims only, their prompts unchanged: for a claim asked again, such
 as the reviewer's own reading that `wag-llm prompts --review --own` left out. import_replies.py reads its replies with
 the first kit's in one import, each bound to its own kit (the run-through of revision 3.1 by subagents, F17).
+
+--tree ITEMS.json puts the claims in the tree's order (D161): depth first from the thesis, each claim after its main
+parent (its first Kialo parent) and before its children, siblings in items.json's order (a claim whose main parent is
+not in items.json starts a tree of its own, in that order), so that a chat holds a parent before its children; with
+--claims, the claims named, in that order. Each MANIFEST.json then says so ("order": the rule, and items.json's path
+and sha256). Without it the claims keep PROMPTS.json's order, and the kit is as before.
 """
-import hashlib, json, os, re, shutil, sys, tempfile, zipfile
+import collections, hashlib, json, os, re, shutil, sys, tempfile, zipfile
+
+TREE = ('depth first from the thesis: each claim after its main parent (its first Kialo parent) and before its children, '
+        'siblings in items.json\'s order')
 
 REPLY = ('Reply with exactly one JSON object per claim: the item in the guidelines\' output format '
          '(section 4, with the changes of sections 5 and 6), with its kialo_claim_id, and nothing else. '
@@ -86,6 +95,38 @@ def kind(P):
             'system': 'the guidelines and their resources', 'shows': '', 'holds': 'its `kialo_claim_id` and `instances`'}
 
 
+def tree_order(path):
+    """The claims of ITEMS.json (PATH) in the tree's order (--tree; D161): depth first from the thesis by each claim's
+    main link, its first Kialo parent; a claim whose main parent is not an item starts a tree of its own; children and
+    roots in items.json's order. Returns ({claim: its place}, {"by", "items_json", "items_json_sha256"})."""
+    with open(path, 'rb') as fh:
+        raw = fh.read()
+    try:
+        doc = json.loads(raw.decode('utf-8'))
+        items = [it['kialo_claim_id'] for it in doc['items']]
+        main = {it['kialo_claim_id']: next((p.get('claim_id') for p in it.get('kialo_parents') or [] if isinstance(p, dict)), None)
+                for it in doc['items']}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise SystemExit('--tree %s is not an items.json: {"items": [{"kialo_claim_id", "kialo_parents"}, ...]}' % path)
+    children = collections.defaultdict(list)
+    for c in items:
+        if main[c] in main and main[c] != c:
+            children[main[c]].append(c)
+    roots = [c for c in items if main[c] not in main or main[c] == c]
+    order, seen = [], set()
+    for r in roots + items:                       # the roots, then any claim a cycle of main links left out
+        stack = [r]
+        while stack:
+            c = stack.pop()
+            if c in seen:
+                continue
+            seen.add(c)
+            order.append(c)
+            stack.extend(reversed(children[c]))
+    return ({c: k for k, c in enumerate(order)},
+            {'by': TREE, 'items_json': os.path.abspath(path), 'items_json_sha256': hashlib.sha256(raw).hexdigest()})
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
@@ -104,7 +145,7 @@ def manifest(folder, header):
     write(os.path.join(folder, 'MANIFEST.json'), json.dumps(dict(header, files=files), indent=1) + '\n')
 
 
-def package(P, out):
+def package(P, out, order=None):
     d = os.path.join(out, 'package')
     write(os.path.join(d, 'SYSTEM.md'), P['system'])
     for i, it in enumerate(P['items'], 1):
@@ -131,7 +172,8 @@ def package(P, out):
 records it.
 """.format(ds=P['dataset'], n=len(P['items']), reply=reply_of(P), **dict(k, unit=k['one'] if len(P['items']) == 1 else k['unit'])))
     manifest(d, {'route': 'package', 'task': P.get('task', 'annotation'), 'dataset': P['dataset'], 'system_sha256': P['system_sha256'],
-                 'claims': [ident(it) for it in P['items']], 'prompt_sha256': {ident(it): sha(it['prompt']) for it in P['items']}})
+                 'claims': [ident(it) for it in P['items']], 'prompt_sha256': {ident(it): sha(it['prompt']) for it in P['items']},
+                 **({'order': order} if order else {})})
     z = os.path.join(out, 'package.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
         for dd, _, fs in os.walk(d):
@@ -141,7 +183,7 @@ records it.
     return d
 
 
-def markdown(P, out, max_kb, per_part):
+def markdown(P, out, max_kb, per_part, order=None):
     d = os.path.join(out, 'markdown')
     sysparts = chunks(P['system'], max_kb * 1024 - 400)
     names = []
@@ -207,7 +249,7 @@ The calibration kit measures what these differences cost.
            **dict(k, unit=k['one'] if len(P['items']) == 1 else k['unit'])))
     manifest(d, {'route': 'markdown', 'task': P.get('task', 'annotation'), 'dataset': P['dataset'], 'system_sha256': P['system_sha256'], 'max_kb': max_kb,
                  'system_parts': len(sysparts), 'claim_parts': len(groups), 'claims': [ident(it) for it in P['items']],
-                 'prompt_sha256': {ident(it): sha(it['prompt']) for it in P['items']}})
+                 'prompt_sha256': {ident(it): sha(it['prompt']) for it in P['items']}, **({'order': order} if order else {})})
     return d, sysparts, groups
 
 
@@ -227,6 +269,16 @@ def main(argv):
         if not want or unknown:
             raise SystemExit('--claims names %s, which %s does not hold' % (', '.join(unknown) or 'no claim', argv[0]))
         P = dict(P, items=[it for it in P['items'] if ident(it) in set(want)])
+    order = None
+    if '--tree' in argv:
+        k = argv.index('--tree')
+        if k + 1 >= len(argv):
+            raise SystemExit('--tree takes the items.json of the claims (ITEMS.json)')
+        place, order = tree_order(argv[k + 1])
+        unknown = [ident(it) for it in P['items'] if ident(it) not in place]
+        if unknown:
+            raise SystemExit('--tree orders the claims of %s, and %s holds %s, which it does not' % (argv[k + 1], argv[0], ', '.join(unknown[:5])))
+        P = dict(P, items=sorted(P['items'], key=lambda it: place[ident(it)]))
     max_kb = int(argv[argv.index('--max-kb') + 1]) if '--max-kb' in argv else 90
     per = int(argv[argv.index('--claims-per-part') + 1]) if '--claims-per-part' in argv else 8
     out = argv[1]
@@ -237,8 +289,8 @@ def main(argv):
     os.makedirs(parent, exist_ok=True)
     stage = tempfile.mkdtemp(prefix='.kit-staging-', dir=parent)
     try:
-        package(P, stage)
-        d, sp, gp = markdown(P, stage, max_kb, per)
+        package(P, stage, order)
+        d, sp, gp = markdown(P, stage, max_kb, per, order)
         if os.path.isdir(out):
             os.rmdir(out)
         os.rename(stage, out)

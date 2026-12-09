@@ -2066,5 +2066,191 @@ class AlignmentDeferral(unittest.TestCase):
                 self.assertIn(why, str(e.exception))
 
 
+# The review in the tree's order (D161): the kits in the tree's order, the levels and the parents file.
+
+def a_tree(tmp):
+    """A discussion of six claims, items.json in Kialo's order (by depth): 1.1, the thesis; 1.2 and 1.3 under it; 1.4 under
+    1.2; 1.5 under 1.3, with a second link to 1.2; 1.6 under 1.4."""
+    parents = {'1.1': [], '1.2': ['1.1'], '1.3': ['1.1'], '1.4': ['1.2'], '1.5': ['1.3', '1.2'], '1.6': ['1.4']}
+    depth = {'1.1': 0, '1.2': 1, '1.3': 1, '1.4': 2, '1.5': 2, '1.6': 3}
+    items = [{'kialo_claim_id': c, 'depth': depth[c], 'text': 'claim ' + c,
+              'kialo_parents': [{'claim_id': p, 'relation': 'pro' if k == 0 else 'con'} for k, p in enumerate(ps)]}
+             for c, ps in parents.items()]
+    return write_json(os.path.join(tmp, 'items.json'), {'discussion': {'id': '1', 'thesis_claim_id': '1.1'}, 'items': items})
+
+
+def tree_prompts(tmp):
+    """First-pass prompts of a_tree's claims, in items.json's order."""
+    system = 'The guidelines.\n'
+    items = [{'kialo_claim_id': c, 'prompt': 'Annotate this claim:\n```json\n{"kialo_claim_id": "%s"}\n```\n' % c}
+             for c in ('1.1', '1.2', '1.3', '1.4', '1.5', '1.6')]
+    return write_json(os.path.join(tmp, 'p.json'), {'format': 'wag-first-pass-prompts/1', 'dataset': 'd', 'annotation_format': 'wag-annotation/2',
+                                                    'system': system, 'system_sha256': kits.sha(system), 'items': items})
+
+
+class TreeKits(unittest.TestCase):
+    """kits.py --tree (D161): the claims depth first from the thesis, a parent before its children, siblings in items.json's
+    order, so that a chat holds a parent before its children; --claims keeps that order; the manifests record it. Without
+    it, the kit is as before."""
+
+    def test_a_parent_precedes_its_children(self):
+        tmp = scratch(self)
+        items, pfile = a_tree(tmp), tree_prompts(tmp)
+        kit = fresh(tmp, 'kit')
+        quiet(kits.main, [pfile, kit, '--tree', items])
+        tree = ['1.1', '1.2', '1.4', '1.6', '1.3', '1.5']
+        for route in ('package', 'markdown'):
+            m = read_json(os.path.join(kit, route, 'MANIFEST.json'))
+            self.assertEqual(m['claims'], tree, route)
+            self.assertEqual(m['order'], {'by': kits.TREE, 'items_json': os.path.abspath(items), 'items_json_sha256': sha_file(items)})
+        self.assertEqual(sorted(os.listdir(os.path.join(kit, 'package', 'items'))), ['%03d-%s.md' % (k, c) for k, c in enumerate(tree, 1)])
+        chat = ''.join(file_bytes(os.path.join(kit, 'markdown', n)).decode('utf-8')
+                       for n in sorted(os.listdir(os.path.join(kit, 'markdown'))) if '-CLAIMS-' in n)
+        self.assertEqual(re.findall(r'<<<CLAIM (\S+)', chat), tree)
+        # --claims keeps the tree's order, whatever the order it names them in.
+        some = fresh(tmp, 'some')
+        quiet(kits.main, [pfile, some, '--claims', '1.5,1.6,1.2', '--tree', items])
+        self.assertEqual(read_json(os.path.join(some, 'package', 'MANIFEST.json'))['claims'], ['1.2', '1.6', '1.5'])
+        # A claim the items do not hold is refused.
+        other = write_json(os.path.join(tmp, 'other.json'), dict(read_json(items), items=read_json(items)['items'][:5]))
+        with self.assertRaises(SystemExit) as e:
+            quiet(kits.main, [pfile, fresh(tmp, 'bad'), '--tree', other])
+        self.assertIn('1.6', str(e.exception))
+
+    def test_the_default_order_is_unchanged(self):
+        tmp = scratch(self)
+        pfile = tree_prompts(tmp)
+        P = read_json(pfile)
+        kit = fresh(tmp, 'kit')
+        quiet(kits.main, [pfile, kit])
+        for route in ('package', 'markdown'):
+            m = read_json(os.path.join(kit, route, 'MANIFEST.json'))
+            self.assertEqual(m['claims'], [it['kialo_claim_id'] for it in P['items']])
+            self.assertNotIn('order', m)
+
+
+def parents_tool():
+    return importlib.import_module('parents')
+
+
+class ParentsLevels(unittest.TestCase):
+    """parents.py levels (D161): the claims level by level, by depth, in items.json's order within a level."""
+
+    def run_levels(self, *args):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            parents_tool().main(['levels', *args])
+        return buf.getvalue()
+
+    def test_the_levels(self):
+        tmp = scratch(self)
+        items = a_tree(tmp)
+        self.assertEqual(self.run_levels(items), '1.1\n1.2,1.3\n1.4,1.5\n1.6\n')
+        self.assertEqual(self.run_levels(items, '--only', '1.6,1.2,1.3'), '1.2,1.3\n1.6\n')
+        with open(os.path.join(tmp, 'ids.txt'), 'w', encoding='utf-8') as fh:
+            fh.write('1.5\n1.4 1.1\n')
+        self.assertEqual(self.run_levels(items, '--only', '@' + os.path.join(tmp, 'ids.txt')), '1.1\n1.4,1.5\n')
+        doc = json.loads(self.run_levels(items, '--json'))
+        self.assertEqual(doc['format'], 'wag-tree-levels/1')
+        self.assertEqual(doc['items_json']['sha256'], sha_file(items))
+        self.assertEqual(doc['levels'], [{'depth': 0, 'claims': ['1.1']}, {'depth': 1, 'claims': ['1.2', '1.3']},
+                                         {'depth': 2, 'claims': ['1.4', '1.5']}, {'depth': 3, 'claims': ['1.6']}])
+
+    def test_a_depth_is_read_or_derived_and_checked(self):
+        tmp = scratch(self)
+        doc = read_json(a_tree(tmp))
+        for it in doc['items']:
+            if it['kialo_claim_id'] in ('1.4', '1.6'):
+                del it['depth']                              # derived from the main parent
+        items = write_json(os.path.join(tmp, 'derived.json'), doc)
+        self.assertEqual(self.run_levels(items), '1.1\n1.2,1.3\n1.4,1.5\n1.6\n')
+        doc['items'][5]['depth'] = 2                         # 1.6 under 1.4 (depth 2) cannot be at depth 2
+        bad = write_json(os.path.join(tmp, 'bad.json'), doc)
+        with self.assertRaises(SystemExit) as e:
+            self.run_levels(bad)
+        self.assertIn('1.6: its depth is 2, but its main parent 1.4 is at depth 2', str(e.exception))
+        with self.assertRaises(SystemExit):
+            self.run_levels(items, '--only', '1.9')
+
+
+class ParentsBuild(unittest.TestCase):
+    """parents.py build (D161): the parents file of some claims from a convergence: a parent released or settled gives its
+    converged record, one held for a reason of its own gives the reasons, one of the base release its released record,
+    and any other is held."""
+
+    def convergence(self, tmp, items, released, held, base_release=None):
+        """A convergence folder as converge.py writes one: converged.json of every claim of a_tree but 1.6, release.json
+        releasing RELEASED and holding HELD ({claim: reasons}), status.json naming items.json and BASE_RELEASE."""
+        d = os.path.join(tmp, 'conv')
+        recs = {c: {'kialo_claim_id': c, 'instances': [{'id': c + '#1', 'primary': True}], 'notes': {'text': 'the record of ' + c},
+                    'role': {'kind': 'support', 'confidence': 0.85}} for c in ('1.1', '1.2', '1.3', '1.4', '1.5')}
+        write_json(os.path.join(d, 'converged.json'), {'format': 'wag-annotation/2', 'annotator': 'converged', 'items': list(recs.values())})
+        write_json(os.path.join(d, 'release.json'), {'format': 'wag-release/1', 'items': [dict(recs[c], status={}) for c in released],
+                                                     'held_back': held})
+        write_json(os.path.join(d, 'status.json'), dict({'format': 'wag-converged-status/2', 'inputs': {'items.json': sha_file(items)},
+                                                         'claims': {c: {'record': 'drafter'} for c in recs}},
+                                                        **({'base_release': base_release} if base_release else {})))
+        return d, recs
+
+    def build(self, *args):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return parents_tool().main(['build', *args])
+
+    def test_the_parents_of_a_level(self):
+        tmp = scratch(self)
+        items = a_tree(tmp)
+        held = {'1.3': ['its target 1.1' + converge.CLOSURE_HELD],             # settled: held by the closure alone
+                '1.4': ['role is unresolved', 'the reviewer asked for a person (K27; no person in the pilot, D143)']}
+        conv, recs = self.convergence(tmp, items, ['1.1', '1.2', '1.5'], held)
+        out = os.path.join(tmp, 'parents.json')
+        self.build(conv, items, '--claims', '1.4,1.5,1.6', '--out', out)
+        doc = read_json(out)
+        self.assertEqual(doc['format'], 'wag-review-parents/1')
+        self.assertEqual(doc['parents'], {'1.2': {'record': recs['1.2']}, '1.3': {'record': recs['1.3']},
+                                          '1.4': {'held': 'role is unresolved; the reviewer asked for a person (K27; no person in the pilot, D143)'}})
+        src = doc['source']
+        self.assertEqual(src['claims'], ['1.4', '1.5', '1.6'])
+        self.assertEqual(src['items_json'], {'path': os.path.abspath(items), 'sha256': sha_file(items)})
+        self.assertEqual(src['convergence'], {'dir': os.path.abspath(conv), **{f: sha_file(os.path.join(conv, f))
+                                                                              for f in ('converged.json', 'release.json', 'status.json')}})
+        # The record shown is the one converge.py compares a review's digest with: converged.json's.
+        self.assertEqual(converge.record_digest(doc['parents']['1.2']['record']), converge.record_digest(recs['1.2']))
+        # The thesis's level: no parent; and with no convergence yet, every parent is held.
+        self.build('-', items, '--claims', '1.1', '--out', out)
+        self.assertEqual(read_json(out)['parents'], {})
+        self.build('-', items, '--claims', '1.2,1.3', '--out', out)
+        self.assertEqual(list(read_json(out)['parents']), ['1.1'])
+        self.assertIn('held', read_json(out)['parents']['1.1'])
+
+    def test_the_base_release_and_what_is_refused(self):
+        tmp = scratch(self)
+        items = a_tree(tmp)
+        base = os.path.join(tmp, 'base')
+        rec = {'kialo_claim_id': '1.1', 'instances': [{'id': '1.1#1', 'primary': True}], 'notes': {'text': 'released in wave 1'}}
+        write_json(os.path.join(base, 'released.json'), {'format': 'wag-annotation/2', 'annotator': 'released', 'items': [rec]})
+        write_json(os.path.join(base, 'release.json'), {'format': 'wag-release/1', 'tier': 'formal', 'diagnostic': [],
+                                                        'items': [dict(rec, status={})], 'held_back': {}})
+        out = os.path.join(tmp, 'parents.json')
+        # Run claims 1.2 and 1.3, against the base release of 1.1, before any convergence of the run.
+        self.build('-', items, '--claims', '1.2,1.3', '--base-release', base, '--out', out)
+        doc = read_json(out)
+        self.assertEqual(doc['parents'], {'1.1': {'record': rec}})
+        self.assertEqual(doc['source']['base_release'], {'dir': os.path.abspath(base), 'released.json': sha_file(os.path.join(base, 'released.json')),
+                                                         'release.json': sha_file(os.path.join(base, 'release.json'))})
+        # A convergence made against a base release needs it here too; one of another items.json is refused.
+        b = {'dir': base, 'released.json': sha_file(os.path.join(base, 'released.json')), 'release.json': sha_file(os.path.join(base, 'release.json'))}
+        conv, _ = self.convergence(tmp, items, ['1.2'], {}, base_release=b)
+        with self.assertRaises(SystemExit) as e:
+            self.build(conv, items, '--claims', '1.4', '--out', out)
+        self.assertIn('--base-release', str(e.exception))
+        self.build(conv, items, '--claims', '1.4', '--base-release', base, '--out', out)
+        other = write_json(os.path.join(tmp, 'other-items.json'), dict(read_json(items), note='another'))
+        with self.assertRaises(SystemExit) as e:
+            self.build(conv, other, '--claims', '1.4', '--base-release', base, '--out', out)
+        self.assertIn('another items.json', str(e.exception))
+        with self.assertRaises(SystemExit):
+            self.build(conv, items, '--claims', '1.9', '--out', out)
+
+
 if __name__ == '__main__':
     unittest.main()
