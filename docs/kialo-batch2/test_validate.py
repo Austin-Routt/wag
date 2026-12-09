@@ -10,6 +10,7 @@ test needs one, a copy of case.json, the gold's pin following it), runs
 validate.py on it, and checks that the rule reports it and nothing else
 does; the gold itself must pass, and so must the format-1 gold kept beside it.
 """
+import ast
 import copy
 import hashlib
 import json
@@ -1070,6 +1071,20 @@ class Rules(unittest.TestCase):
         # (Its challenges name the modal questions, which the categorical
         # scheme is not asked: R2 says so too.)
         self.fails(g, '13292.174', ['negative_consequences', 'R2'], 'negative_consequences premises differ from walton.yml')
+
+    def test_premises_that_differ_are_listed_in_order(self):
+        """The premises that differ from walton.yml are listed sorted, so that the message is the same on every run: a
+        set prints in an order that hash randomization changes from run to run, and -I ignores PYTHONHASHSEED."""
+        g = copy.deepcopy(GOLD)
+        ins = next(x for x in item(g, '13292.174')['instances'] if x['scheme']['walton_id'] == 'negative_consequences_modal')
+        ins['scheme'].update(walton_id='negative_consequences', wag_id='AS:negative_consequences')
+        code, errors, out = run(g)
+        said = [e.split('premises differ from walton.yml: ', 1)[1] for e in errors if 'premises differ from walton.yml: ' in e]
+        self.assertEqual(len(said), 1, out)
+        listed = ast.literal_eval(said[0])
+        self.assertIsInstance(listed, list, said[0])
+        self.assertGreater(len(listed), 1, said[0])
+        self.assertEqual(listed, sorted(set(listed)), said[0])
 
     def test_r13_the_wrong_conclusion(self):
         g = copy.deepcopy(GOLD)
