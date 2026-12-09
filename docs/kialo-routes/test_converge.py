@@ -2054,5 +2054,138 @@ class AlignmentDeferred(Case):
                 self.assertIn(why, self.refused(run, '--align', al))
 
 
+class ReviewAgain(Case):
+    """D161 (the owner, 8 December): a claim reviewed shown its parents' records (its review's parents_shown: each
+    parent's record digest, or "held") is held to be reviewed again when a parent's converged record is now another, or
+    a parent shown "held" is settled now; a review shown the records the parents have is not held, and a run whose
+    reviews show no parents writes as before."""
+
+    def reviewed(self, ps, shown):
+        """Every claim reviewed (the drafter's record taken whole), CLAIM's review showing SHOWN ({claim: claim's shown})."""
+        return [dict({'item': c, 'reviewer': 'r', 'letters': {'A': 'drafter'}, 'fields': whole(c, 'drafter', 'A')},
+                     **({'parents_shown': shown[c]} if c in shown else {})) for c in ps['drafter']]
+
+    def test_a_parent_record_that_changed_holds_its_child_and_one_that_did_not_holds_nothing(self):
+        ps = fresh_passes()
+        # 13292.14's one Kialo parent is 13292.13 (its main link); its record as this convergence converges it:
+        st, conv = self.converge(self.make(ps, reviews=self.reviewed(ps, {})), '--review-all')
+        self.assertNotIn('review_again', st)
+        self.assertNotIn('(D161)', self.report)
+        self.assertIn('13292.14', {r['kialo_claim_id'] for r in self.release['items']})
+        now = converge.record_digest(conv['13292.13'])
+        # The review was shown the record the parent has now: nothing is held for it.
+        st, conv = self.converge(self.make(ps, reviews=self.reviewed(ps, {'13292.14': {'13292.13': now}})), '--review-all')
+        self.assertEqual(st['review_again'], [])
+        self.assertIn('13292.14', {r['kialo_claim_id'] for r in self.release['items']})
+        self.assertIn('to review again (D161): 0', self.report)
+        # It was shown another record of the parent: held, listed and counted.
+        before = '0' * 64
+        st, conv = self.converge(self.make(ps, reviews=self.reviewed(ps, {'13292.14': {'13292.13': before}})), '--review-all')
+        self.assertEqual(st['review_again'], [{'claim': '13292.14', 'parents': [{'parent': '13292.13', 'shown': before, 'now': now,
+                                                                                  'settled': True}]}])
+        self.assertIn(converge.REVIEW_AGAIN, self.release['held_back']['13292.14'])
+        self.assertEqual(converge.REVIEW_AGAIN, 'D161: reviewed against a parent record that has since changed; review again')
+        self.assertIn('to review again (D161): 1', self.report)
+        self.assertIn('  13292.14: 13292.13 shown 000000000000, now %s' % now[:12], self.report)
+        # The digest is of the record converged.json holds, which parents.py shows the child's review.
+        held = {r['kialo_claim_id']: r for r in read(os.path.join(self.out, 'converged.json'))['items']}
+        self.assertEqual(converge.record_digest(held['13292.13']), now)
+
+    def test_a_parent_shown_not_settled_that_is_settled_now(self):
+        ps = fresh_passes()
+        # 13292.33's main link is to 13292.7, which this convergence settles: a review shown it "held" is reviewed again.
+        st, _ = self.converge(self.make(ps, reviews=self.reviewed(ps, {'13292.33': {'13292.7': 'held'}})), '--review-all')
+        self.assertEqual([x['claim'] for x in st['review_again']], ['13292.33'])
+        self.assertIn(converge.REVIEW_AGAIN, self.release['held_back']['13292.33'])
+        # 13292.7 not settled (its review asked for a person): the review shown it "held" stands, and the child is held only
+        # by the release's closure, for its target.
+        reviews = self.reviewed(ps, {'13292.33': {'13292.7': 'held'}})
+        for r in reviews:
+            if r['item'] == '13292.7':
+                r['needs_human'] = True
+        st, _ = self.converge(self.make(ps, reviews=reviews), '--review-all')
+        self.assertEqual(st['review_again'], [])
+        self.assertEqual(self.release['held_back']['13292.33'], ['its target 13292.7' + converge.CLOSURE_HELD])
+        self.assertTrue(converge.settled_by(self.release['held_back']['13292.33']))
+        self.assertFalse(converge.settled_by(self.release['held_back']['13292.7']))
+
+
+class BaseRelease(Case):
+    """A run on some claims of a discussion, against an earlier release of it (--base-release; 14258's 22 held claims,
+    re-coded in wave 2): the release's records are fixed targets of D144 and records of the assembled discussion that
+    validate.py checks; they are never voted on, reviewed or released again; a run claim the release released is
+    refused; the outputs name the release and how many targets resolved into it."""
+    FIXED = ('13292.1', '13292.7', '13292.13')         # the thesis, and two of its children
+    OWN = ('13292.33', '13292.14')                     # children of 13292.7 and of 13292.13
+
+    def base_release(self, claims=FIXED):
+        """An earlier convergence's released.json and release.json, releasing CLAIMS' records (in items.json's order)."""
+        d = os.path.join(self.tmp, 'base-%d' % len(os.listdir(self.tmp)))
+        os.makedirs(d)
+        recs = [copy.deepcopy(FRESH[c]) for c in BASE if c in claims]
+        dump(dict(HEAD, annotator='released', items=recs), os.path.join(d, 'released.json'))
+        dump({'format': 'wag-release/1', 'run': os.path.join(self.tmp, 'wave-1-run'), 'drafter': 'drafter', 'diagnostic': [],
+              'tier': 'formal', 'items': [dict(r, status={'record': 'drafter'}) for r in recs], 'held_back': {}},
+             os.path.join(d, 'release.json'))
+        return d
+
+    def run_of(self, claims):
+        """A run whose passes coded CLAIMS alone (`wag-llm annotate --only`), each claim reviewed, the drafter's record taken."""
+        ps = {n: collections.OrderedDict((c, recs[c]) for c in recs if c in claims) for n, recs in fresh_passes().items()}
+        rv = [{'item': c, 'reviewer': 'r', 'letters': {'A': 'drafter'}, 'fields': whole(c, 'drafter', 'A')} for c in claims]
+        return self.make(ps, reviews=rv, items=claims)
+
+    def test_a_run_of_two_claims_resolves_its_targets_in_the_base_release(self):
+        base = self.base_release()
+        run = self.run_of(self.OWN)
+        # Without the base release the two records' targets have no converged record: both are held for review.
+        st, _ = self.converge(run, '--review-all')
+        self.assertEqual(sorted(t['claim'] for t in st['targets_for_review']), sorted(self.OWN))
+        self.assertEqual(self.release['items'], [])
+        st, conv = self.converge(run, '--review-all', '--base-release', base)
+        self.assertEqual(st['targets_for_review'], [])
+        self.assertEqual(sorted(conv), sorted(self.OWN))
+        self.assertEqual(conv['13292.33']['target']['actual']['instance'], '13292.7#1')
+        self.assertEqual(conv['13292.14']['target']['actual']['instance'], '13292.13#1')
+        # Released: the run's records, and nothing of the base release again.
+        self.assertEqual(sorted(r['kialo_claim_id'] for r in self.release['items']), sorted(self.OWN))
+        self.assertEqual(sorted(r['kialo_claim_id'] for r in self.released['items']), sorted(self.OWN))
+        self.assertEqual(self.release['held_back'], {})
+        named = {'dir': os.path.abspath(base), 'released.json': sha(os.path.join(base, 'released.json')),
+                 'release.json': sha(os.path.join(base, 'release.json')), 'records': 3, 'targets_resolved_into_it': 2}
+        self.assertEqual(st['base_release'], named)
+        self.assertEqual(self.release['base_release'], named)
+        self.assertIn('base release %s (released.json sha256 %s, release.json sha256 %s): 3 records, fixed; 2 targets of the run\'s '
+                      'records resolved into it (D144)' % (named['dir'], named['released.json'][:12], named['release.json'][:12]), self.report)
+        self.assertEqual(sorted(st['claims']), sorted(self.OWN))      # the base's records are not voted on or reviewed
+        # The base release's files are as they were.
+        self.assertEqual(sha(os.path.join(base, 'released.json')), named['released.json'])
+
+    def test_a_run_claim_the_base_release_released_is_refused(self):
+        base = self.base_release()
+        run = self.run_of(('13292.7', '13292.33'))
+        why = self.refused(run, '--base-release', base)
+        self.assertIn('releases 13292.7, a claim of this run', why)
+        # A base release that is not one release's pair of files, or a diagnostic one, is refused too.
+        bad = self.base_release()
+        rel = read(os.path.join(bad, 'release.json'))
+        dump(dict(rel, items=rel['items'][:2]), os.path.join(bad, 'release.json'))
+        self.assertIn('not one release', self.refused(self.run_of(self.OWN), '--base-release', bad))
+        dump(dict(rel, tier='diagnostic', diagnostic=['a diagnostic run'], items=[]), os.path.join(bad, 'release.json'))
+        self.assertIn('diagnostic', self.refused(self.run_of(self.OWN), '--base-release', bad))
+
+    def test_a_sample_is_scored_on_the_runs_own_claims(self):
+        base = self.base_release()
+        sample = {'chosen': list(self.OWN) + ['13292.9'], 'stratum_of_chosen': {c: 's' for c in list(self.OWN) + ['13292.9']},
+                  'inclusion_probability': {'s': 0.5}}
+        ds = copy_dataset(self.tmp, sample_json=sample)
+        ps = {n: collections.OrderedDict((c, recs[c]) for c in recs if c in self.OWN) for n, recs in fresh_passes().items()}
+        rv = [{'item': c, 'reviewer': 'r', 'letters': {'A': 'drafter'}, 'fields': whole(c, 'drafter', 'A')} for c in self.OWN]
+        run = self.make(ps, reviews=rv, items=self.OWN, dataset_dir=ds)
+        st, _ = self.converge(run, '--review-all', '--base-release', base, '--gold', os.path.join(B2, 'gold.json'))
+        self.assertEqual(st['scoring']['assigned']['claims'], 2)
+        self.assertIn("of them, the run's own claims (--base-release)", st['scoring']['assigned']['from'])
+
+
 if __name__ == '__main__':
     unittest.main()

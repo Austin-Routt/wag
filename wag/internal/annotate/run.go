@@ -86,6 +86,15 @@ type Settings struct {
 	// made before revision 3, or with wag-llm annotate --no-own (diagnostic),
 	// has none: its reviewer reads the passes alone, as it did.
 	OwnReading bool `json:"own_reading,omitempty"`
+	// ShowParents: the review goes in the tree's order (D161), each claim
+	// shown the settled record of each of its Kialo parents, from a parents
+	// file the review is given (UseParents; wag-llm annotate --parents), and
+	// each review records what it was shown (Review.ParentsShown). The
+	// reviewer's system prompt then says what those blocks are. It is set
+	// when the run is made, and kept for its life, so that a continued run
+	// and the exported review prompts send the same text; a run made without
+	// it sends the prompts it sent before.
+	ShowParents bool `json:"show_parents,omitempty"`
 }
 
 // Progress is how far one annotator, or the reviewer, has got.
@@ -123,6 +132,12 @@ type Review struct {
 	Notes       string                 `json:"notes,omitempty"`
 	Error       string                 `json:"error,omitempty"`
 	Raw         string                 `json:"raw,omitempty"` // the reply, when it could not be read
+	// ParentsShown, in a run that shows the reviewer each claim's Kialo
+	// parents (Settings.ShowParents; D161), is what the review showed of each
+	// parent: the sha256 of the parent's record's canonical JSON
+	// (RecordDigest), or ParentHeld. It is {} for a claim with no parent, and
+	// absent in a run made without them.
+	ParentsShown *map[string]string `json:"parents_shown,omitempty"`
 }
 
 // Verdict is a person's judgement of one claim's annotations.
@@ -188,6 +203,9 @@ type Run struct {
 	// ownOnDisk: the claims whose reading review/own-NAME.json holds.
 	own       map[string]Annotation
 	ownOnDisk map[string]bool
+	// parents is the parents file this process's reviews show (UseParents;
+	// Settings.ShowParents), nil when none is given.
+	parents *Parents
 }
 
 var unsafe = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
@@ -676,12 +694,21 @@ func (r *Run) routed(names []string, anns []Annotation) []string {
 // reviewed with an error, and, with onlyRouted and more than one annotator,
 // those routed to review (routed). Review asks these, and ReviewPrompts
 // exports these, so the routes carry what the API's reviewer is asked (K28).
+// In a run that shows the reviewer each claim's Kialo parents (D161), a claim
+// reviewed against other records of its parents than the parents file given
+// now shows is reviewed again, routed or not (reviewAgain).
 // Caller holds r.mu.
 func (r *Run) reviewTodo(items []string, onlyRouted bool) []string {
 	var todo []string
 	for _, id := range items {
 		names, anns := r.annotationsOf(id)
-		if len(names) < r.toReview() || r.reviews[id] != nil && r.reviews[id].Error == "" {
+		if len(names) < r.toReview() {
+			continue
+		}
+		if rv := r.reviews[id]; rv != nil && rv.Error == "" {
+			if r.reviewAgain(id, rv) {
+				todo = append(todo, id)
+			}
 			continue
 		}
 		// With one annotator there is nothing to disagree with: the
@@ -694,11 +721,117 @@ func (r *Run) reviewTodo(items []string, onlyRouted bool) []string {
 	return todo
 }
 
+// UseParents gives the run the parents file its reviews show in this process
+// (D161; wag-llm annotate and prompts --review --parents). Only a run made to
+// show them (Settings.ShowParents) takes one, and each parent the file names
+// must be a claim of the run's dataset.
+func (r *Run) UseParents(p *Parents) error {
+	if !r.Settings.ShowParents {
+		return fmt.Errorf("the run was made without showing its reviewer each claim's Kialo parents (D161), and its review prompts show none: " +
+			"a parents file does not apply to it (make a new run with --parents)")
+	}
+	var unknown []string
+	for id := range p.Entries {
+		if r.Dataset.Item(id) == nil {
+			unknown = append(unknown, id)
+		}
+	}
+	if len(unknown) > 0 {
+		sort.Strings(unknown)
+		return fmt.Errorf("%s names %s, not a claim of the dataset %s", p.Path, strings.Join(unknown, ", "), r.Dataset.ID)
+	}
+	r.mu.Lock()
+	r.parents = p
+	r.mu.Unlock()
+	return nil
+}
+
+// reviewerSystem is the reviewer's system prompt as the run sends it, with
+// the sentence on the parents' blocks in a run that shows them
+// (Settings.ShowParents).
+func (r *Run) reviewerSystem() string { return r.Dataset.ReviewerSystemShowing(r.Settings.ShowParents) }
+
+// shownFor is what the review of the item shows of its Kialo parents: those
+// the parents file names, in a run that shows them (D161); none otherwise.
+// Caller holds r.mu.
+func (r *Run) shownFor(it *Item) []ParentShown {
+	if !r.Settings.ShowParents || r.parents == nil {
+		return nil
+	}
+	shown, _ := r.parents.For(it)
+	return shown
+}
+
+// reviewAgain says whether the claim's review was made against other records
+// of its Kialo parents than the parents file given now shows (D161), as
+// converge.py holds it to be reviewed again: the file gives a parent's record
+// whose digest is not the one the review recorded (the record changed, or the
+// parent shown not settled is settled now), or a parent the review did not
+// show. A parent the file gives as not settled is no reason: the review would
+// show less. A claim whose parents the file does not all name is not reviewed
+// again. Caller holds r.mu.
+func (r *Run) reviewAgain(id string, rv *Review) bool {
+	if !r.Settings.ShowParents || r.parents == nil {
+		return false
+	}
+	shown, missing := r.parents.For(r.Dataset.Item(id))
+	if len(missing) > 0 {
+		return false
+	}
+	var was map[string]string
+	if rv.ParentsShown != nil {
+		was = *rv.ParentsShown
+	}
+	for p, now := range shownDigests(shown) {
+		if then, ok := was[p]; !ok || now != ParentHeld && now != then {
+			return true
+		}
+	}
+	return false
+}
+
+// parentsCover refuses, in a run that shows the reviewer each claim's Kialo
+// parents (D161), to review the claims of todo without a parents file, or
+// with one that does not name every Kialo parent of each: their prompts would
+// not show what the run's reviewer is told they show. Caller holds r.mu.
+func (r *Run) parentsCover(todo []string) error {
+	if !r.Settings.ShowParents {
+		return nil
+	}
+	if r.parents == nil {
+		return fmt.Errorf("the run shows its reviewer the record of each Kialo parent of a claim it reviews (D161): give the parents file " +
+			"of the claims to review (--parents; docs/kialo-routes/parents.py build)")
+	}
+	var lack []string
+	for _, id := range todo {
+		if _, missing := r.parents.For(r.Dataset.Item(id)); len(missing) > 0 {
+			lack = append(lack, id+" ("+strings.Join(missing, ", ")+")")
+		}
+	}
+	if len(lack) == 0 {
+		return nil
+	}
+	more := ""
+	if len(lack) > 10 {
+		lack, more = lack[:10], fmt.Sprintf(" and %d more", len(lack)-10)
+	}
+	return fmt.Errorf("the parents file %s does not name every Kialo parent of the claims the review would ask: %s%s. Build it for these "+
+		"claims (parents.py build --claims), or review only the claims it was built for (--only)", r.parents.Path, strings.Join(lack, "; "), more)
+}
+
 // logCall appends a call to calls.jsonl, with a review's letters, which say
 // whose annotation each letter labels. A line that cannot be written is
 // kept for the next start, and the run asks nothing new meanwhile.
 func (r *Run) logCall(role, name, item string, attempt int, a llm.Attempt, letters map[string]string) {
-	r.logLine(role, name, item, attempt, a, letters, false)
+	r.logLine(role, name, item, attempt, a, letters, false, nil)
+}
+
+// logReview logs a call for a review: the reviewer's line with its letters
+// and, in a run that shows the claim's Kialo parents (D161), what it showed
+// of each (Review.ParentsShown), which a review taken back from calls.jsonl
+// keeps (recoverFromLog).
+func (r *Run) logReview(name, item string, a llm.Attempt, letters map[string]string, shown *map[string]string) {
+	r.logLine("reviewer", name, item, 1, a, letters, false, shown)
 }
 
 // logOwnCall logs a call for the reviewer's own reading of a claim: the
@@ -706,16 +839,19 @@ func (r *Run) logCall(role, name, item string, attempt int, a llm.Attempt, lette
 // "own_reading" and with no letters, so that no reader of the log takes it
 // for a review, nor for an annotation by an annotator of the same name.
 func (r *Run) logOwnCall(name, item string, attempt int, a llm.Attempt) {
-	r.logLine("reviewer", name, item, attempt, a, nil, true)
+	r.logLine("reviewer", name, item, attempt, a, nil, true, nil)
 }
 
-func (r *Run) logLine(role, name, item string, attempt int, a llm.Attempt, letters map[string]string, own bool) {
+func (r *Run) logLine(role, name, item string, attempt int, a llm.Attempt, letters map[string]string, own bool, shown *map[string]string) {
 	row := map[string]any{"format": "wag-annotation-call/1", "role": role, "name": name, "item": item, "attempt": attempt, "call": a}
 	if letters != nil {
 		row["letters"] = letters
 	}
 	if own {
 		row["own_reading"] = true
+	}
+	if shown != nil {
+		row["parents_shown"] = *shown
 	}
 	if a.Response != nil && !utf8.ValidString(a.Response.Text) {
 		// JSON replaces the bytes that are not UTF-8; the reply as it came
@@ -1544,8 +1680,12 @@ func (r *Run) recoverOwnFromLog() {
 // (routed). It skips claims it has reviewed. In a run whose reviewer reads
 // first (Settings.OwnReading) it goes in two steps: the reviewer's own
 // reading of every one of those claims it has none of (readFirst), then each
-// review, whose prompt shows that reading before the passes. A reviewer that
-// was stopped is ReviewerStopped.
+// review, whose prompt shows that reading before the passes. In a run that
+// shows the reviewer each claim's Kialo parents (Settings.ShowParents; D161)
+// it needs the parents file (UseParents), which must name every Kialo parent
+// of each claim it would ask, and it reviews again a claim reviewed against
+// other parents' records than the file shows now (reviewAgain). A reviewer
+// that was stopped is ReviewerStopped.
 func (r *Run) Review(ctx context.Context, items []string, onlyDisagreements bool) (err error) {
 	rp := r.Settings.Reviewer
 	if rp == nil {
@@ -1557,6 +1697,20 @@ func (r *Run) Review(ctx context.Context, items []string, onlyDisagreements bool
 	if c == nil {
 		return fmt.Errorf("no model client for the reviewer %s: connect its service in Models", rp.Name)
 	}
+	if r.Settings.ShowParents {
+		// D161: every claim the review would ask is shown each of its Kialo
+		// parents, or the review asks nothing.
+		list := items
+		if len(list) == 0 {
+			list = r.Settings.Items
+		}
+		r.mu.Lock()
+		perr := r.parentsCover(r.reviewTodo(list, onlyDisagreements))
+		r.mu.Unlock()
+		if perr != nil {
+			return perr
+		}
+	}
 	ctx, err = r.begin(ctx, "reviewing")
 	if err != nil {
 		return err
@@ -1566,7 +1720,7 @@ func (r *Run) Review(ctx context.Context, items []string, onlyDisagreements bool
 		items = r.Settings.Items
 	}
 	key := "review:" + rp.Name
-	system := r.Dataset.ReviewerSystem()
+	system := r.reviewerSystem()
 	r.mu.Lock()
 	todo := r.reviewTodo(items, onlyDisagreements)
 	p := r.progress[key]
@@ -1595,6 +1749,7 @@ func (r *Run) Review(ctx context.Context, items []string, onlyDisagreements bool
 			anns[n] = r.anns[n][id]
 		}
 		own := r.own[id]
+		shown := r.shownFor(r.Dataset.Item(id))
 		p.Current = id
 		r.mu.Unlock()
 		if r.Settings.OwnReading && own == nil {
@@ -1603,7 +1758,7 @@ func (r *Run) Review(ctx context.Context, items []string, onlyDisagreements bool
 		if !r.Settings.OwnReading {
 			own = nil // a reviewer that does not read first is shown none
 		}
-		rv, err := r.reviewOne(ctx, rp.Name, c, system, r.Dataset.Item(id), names, anns, own)
+		rv, err := r.reviewOne(ctx, rp.Name, c, system, r.Dataset.Item(id), names, anns, own, shown)
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
@@ -1670,16 +1825,21 @@ func (r *Run) annotationsOf(id string) ([]string, []Annotation) {
 }
 
 // reviewOne asks the reviewer about one claim, showing it its own reading of
-// the claim first when it has one (own; Settings.OwnReading). A reply it
-// cannot read is recorded in the review's Error; the error returned is the
-// call's.
-func (r *Run) reviewOne(ctx context.Context, name string, c *llm.Client, system string, it *Item, names []string, anns map[string]Annotation, own Annotation) (*Review, error) {
+// the claim first when it has one (own; Settings.OwnReading), and before it
+// the claim's Kialo parents in a run that shows them (shown; D161), which the
+// review records (ParentsShown). A reply it cannot read is recorded in the
+// review's Error; the error returned is the call's.
+func (r *Run) reviewOne(ctx context.Context, name string, c *llm.Client, system string, it *Item, names []string, anns map[string]Annotation, own Annotation, shown []ParentShown) (*Review, error) {
 	rv := &Review{Item: it.ID, Reviewer: name, Letters: map[string]string{}}
 	for i, n := range names {
 		rv.Letters[string(Letters[i])] = n
 	}
-	resp, err := r.call(ctx, c, c.Request(system, []llm.Message{{Role: "user", Content: r.Dataset.ReviewerPrompt(it, names, anns, own)}}),
-		func(a llm.Attempt) { r.logCall("reviewer", name, it.ID, 1, a, rv.Letters) })
+	if r.Settings.ShowParents {
+		m := shownDigests(shown)
+		rv.ParentsShown = &m
+	}
+	resp, err := r.call(ctx, c, c.Request(system, []llm.Message{{Role: "user", Content: r.Dataset.ReviewerPromptShowing(it, names, anns, own, shown)}}),
+		func(a llm.Attempt) { r.logReview(name, it.ID, a, rv.Letters, rv.ParentsShown) })
 	if err != nil {
 		rv.Error = err.Error()
 		return rv, err
