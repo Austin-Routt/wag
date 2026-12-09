@@ -224,7 +224,7 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
    ```
    python3 -I converge.py RUN --drafter NAME --provider RELAY_NAME=PROVIDER … [--align ALIGN.json] [--review-all]
                           [--require-frozen-lexicon] [--deviations DEVIATIONS.json] [--proxy-votes VOTES.json]
-                          [--diagnostic] --out CONVERGED
+                          [--base-release DIR] [--diagnostic] --out CONVERGED
    ```
 
    - **The vote** (K25): each field the drafter coded, voted by the other providers, joined by provider; the posterior
@@ -343,9 +343,60 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
 python3 -I ../kialo-batch2/agreement.py RUN/annotations/N.json ../kialo-batch2/gold.json
 ```
 
+## The review in the tree's order (D161)
+
+From wave 2, a claim is reviewed after its Kialo parents, shown their settled records (the owner, 8 December). The
+first passes are unchanged: they stay independent.
+
+1. **Make the run with `--parents FILE`** (with `--no-review` on the package and Markdown routes). The run then shows
+   its reviewer each claim's parents, for its life, and the reviewer's system prompt says what those blocks are. A run
+   made without it sends the prompts it sent before.
+2. **List the levels:** `python3 -I parents.py levels D/items.json`. Each line is one level, by depth, its claims
+   comma-separated in Kialo's order (`--json` gives the depths too).
+3. **For each level, from the thesis down:**
+   - build its parents file from the last convergence:
+     `python3 -I parents.py build CONVERGED ITEMS.json --claims LEVEL --out PARENTS.json` (`-` for no convergence yet,
+     as for the thesis). A parent released, or held by the release's closure alone, gives its converged record; a
+     parent held for a reason of its own gives the reasons; any other is held;
+   - review the level: `wag-llm annotate … --parents PARENTS.json --only LEVEL`, or on a chat,
+     `wag-llm prompts --review RUN --own OWN.json --parents PARENTS.json --only LEVEL`, its kit, the replies, and the
+     run continued with the same `--parents` and `--only`. Each prompt shows, after the claim, the record of its main
+     link and of each second link, or why that parent is not settled;
+   - converge the run (without `--review-all` until the last level).
+4. **Each review records what it was shown:** `parents_shown` in review/model-R.json and calls.jsonl, each parent's
+   record digest or "held". The digest is the sha256 of the record's canonical JSON: sorted members, the separators
+   "," and ":", no ASCII escapes, in UTF-8 (converge.py's `canonical`, Go's `CanonicalJSON`).
+5. **A claim to review again:** `converge.py` holds a claim whose parent's converged record is now another, or whose
+   parent shown "held" is settled now: "D161: reviewed against a parent record that has since changed; review again".
+   status.json lists it under `review_again`, and the report counts it. Build the parents file of those claims, and
+   review them again: the run asks again a claim reviewed against other records than the file shows.
+
+- The run refuses a review with no parents file, and one whose file does not name every Kialo parent of a claim it
+  would review.
+- `--only` takes `ID,ID,…` or `@FILE`, a file of ids separated by commas or white space, such as a saved level line.
+- `kits.py PROMPTS OUT --tree ITEMS.json` puts the kit's claims depth first from the thesis, each parent before its
+  children, siblings in items.json's order, so that a chat holds a parent before its children. `--claims` keeps that
+  order, and the manifests record it.
+
+## A run on some claims, against an earlier release
+
+14258 was released at 55 of 77 claims in wave 1. Its 22 held claims are coded again in wave 2, and their parents are
+records of that release.
+
+- `wag-llm annotate --only IDS --dataset D …` makes a run of those claims alone. The dataset folder stays as it is, so
+  the frozen lexicon's receipt still holds.
+- `parents.py build … --base-release WAVE1` gives a parent the release released its record there.
+- `converge.py RUN … --base-release WAVE1` reads the earlier convergence's released.json and release.json. Its records
+  are fixed: they are D144's targets and records of the assembled discussion, which validate.py checks. They are never
+  voted on, reviewed, released again or rewritten, and a run claim they release is refused.
+- The run's own claims are those its passes coded. `--review-all`'s checks, the incomplete-passes check and the scoring
+  apply to them alone.
+- status.json, release.json and the report name the base release, by its folder and the sha256 of its two files, and
+  say how many targets resolved into it. released.json holds the run's records only: read it with the base release's.
+
 ## Tests
 
-- **`test_routes.py`** (70 tests) checks that:
+- **`test_routes.py`** (76 tests) checks that:
   - both kits carry the API's prompts unchanged, and pin each prompt by its digest; a kit is not built over an old
     one; the Markdown kit's README asks for the files pasted, not attached; each kit's READMEs say its task (an
     annotation, a review or a task of tasks.py) and what a reply holds;
@@ -381,9 +432,13 @@ python3 -I ../kialo-batch2/agreement.py RUN/annotations/N.json ../kialo-batch2/g
     deferred, with its reason, and a deferral without one, or of an atom no record proposes or a decision aligns, is
     refused;
   - end to end, gold v1's own records, sent through the Markdown route and replayed, agree with the gold on every
-    field.
-- **`test_converge.py`** (95 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
-  cases.
+    field;
+  - a kit in the tree's order (`--tree`) holds each parent before its children, `--claims` keeps that order, and the
+    default order is unchanged; `parents.py` gives the levels by depth, and builds a level's parents file from a
+    convergence and a base release, refusing a convergence of another items.json or base release.
+- **`test_converge.py`** (111 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
+  cases, D161's review again (a parent record changed, or a parent shown "held" settled now) and a run against a base
+  release.
 - **`test_ask_check.py`** (17 tests) checks that the key, version 2, states its unit and reaches every scheme of
   `walton.yml`, and that the regression items reach the reference's scheme by the path their record implies; that a
   reply's path and scheme are checked and scored; and that the score is advisory, with family and exact agreement
