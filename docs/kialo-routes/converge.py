@@ -4,7 +4,7 @@ D144, D145).
     python3 -I converge.py RUN_DIR --drafter NAME --out OUT_DIR [--provider NAME=PROVIDER ...] [--items ITEMS_JSON]
                            [--accept 0.99] [--min-providers 3] [--min-train 50] [--align ALIGN_JSON]
                            [--gold GOLD_JSON] [--review-all] [--diagnostic] [--require-frozen-lexicon]
-                           [--deviations DEVIATIONS_JSON]
+                           [--deviations DEVIATIONS_JSON] [--proxy-votes VOTES_JSON] [--base-release DIR]
 
 RUN_DIR is a `wag-llm annotate` run with the drafter's and the other providers' passes in annotations/, made by any
 route (the API, or the package and Markdown routes through relay.py), and the reviewer's own readings and decisions in
@@ -172,6 +172,26 @@ The instance chosen must have the named part with that formula. A record follows
 pass its target decision names (ReviewerSystem: "a target's instance is named as in the annotation you follow for
 the target"). Each field's value is then read from the final records (D E4).
 
+**The review in the tree's order (D161, the owner, 8 December).** A run made with `wag-llm annotate --parents` shows its
+reviewer each claim's Kialo parents, from a parents file (parents.py build), and each review records what it was
+shown (review/model-NAME.json's parents_shown): each parent's record by the sha256 of its canonical JSON (canonical:
+sorted members, the separators ',' and ':', no ASCII escapes, UTF-8; record_digest), or "held". A reviewed claim
+whose review shows a parent whose converged record in this convergence is now another (the record converged.json
+holds, before the release's closure, as parents.py writes it; a base release's record), or a parent shown "held" that
+is now settled (released but for the release's closure, settled_by), is held with the reason "D161: reviewed against
+a parent record that has since changed; review again". status.json lists each under review_again, with the parents
+that changed, and the report counts them; the run, given the parents file of the new records, reviews them again. A
+claim whose review records no parents_shown is unaffected, and a run with none writes as before.
+
+**A run against an earlier release (--base-release DIR).** DIR holds an earlier convergence of the same dataset, its
+released.json and release.json (14258's wave-1 release, 55 of 77). Its released records are fixed: they are targets
+for D144 and records of the assembled discussion that validate.py checks, and they are never voted on, reviewed,
+released again or rewritten. The run's own claims are those its passes coded (run.json's items: `wag-llm annotate
+--only`, the claims the release held back), and the run is refused if any of them is released there; --review-all's
+checks, the incomplete-passes check and the scoring apply to them alone. status.json, release.json and the report
+name the base release (its folder and the sha256 of its two files) and how many targets resolved into it, and
+released.json holds the run's records only.
+
 **What it writes:**
 - `OUT_DIR/converged.json`: the development view, a format-2 annotation file, every claim's record, the drafter's
   values where a field is unresolved;
@@ -243,7 +263,7 @@ ATOM = re.compile(r'[a-z][a-z0-9_]*\Z')
 FORMULA = re.compile(r'([a-z_][A-Za-z0-9_\-]*)\((.*)\)\Z', re.S)
 AGREE = ('target_formula', 'target_instance_v2', 'bindings', 'instances')   # agreement.py's fields that read atoms
 OPTIONS = ('--drafter', '--out', '--provider', '--items', '--accept', '--min-providers', '--min-train', '--align', '--gold',
-           '--deviations', '--proxy-votes')
+           '--deviations', '--proxy-votes', '--base-release')
 FLAGS = ('--diagnostic', '--review-all', '--require-frozen-lexicon')
 # A record's free text (docs/annotation-records.md §4-§7: notes, why_not, en, label and note; a scheme's description;
 # english, a proposal's): what two passes of one coding differ in when one is the other's with its reasons reworded.
@@ -260,6 +280,11 @@ ABSENT_CHALLENGE = re.compile(r"R10 the challenge .* names the instance '(\S+)',
 WHOLE_FILE = re.compile(r"R20 \S+ is by the discussion, but no item targets it|R20 .* cites \S+, but only the discussion's "
                         r"instance of \S+ has it")
 NO_THESIS = re.compile(r"case\.json: R14 the thesis .* is not a claim of the file\Z")   # a file of some claims only
+# The release's closure holds a record for what it names (CLOSURE_HELD), then for validate.py's findings on released.json
+# (RELEASED_CHECK): a record held only so is settled, the record converge.py would release before the closure (D161).
+CLOSURE_HELD = ' is held back: a release holds what its records name'
+RELEASED_CHECK = 'validate.py on released.json: '
+REVIEW_AGAIN = 'D161: reviewed against a parent record that has since changed; review again'
 
 
 def load(name, path):
@@ -294,7 +319,23 @@ def prov(p):
 
 
 def canonical(x):
+    """A value's canonical JSON, defined once for Python and Go (wag/internal/annotate, CanonicalJSON): sorted members,
+    the separators ',' and ':', no ASCII escapes; its UTF-8 is what a record's digest is of (record_digest)."""
     return json.dumps(x, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+
+
+def record_digest(rec):
+    """The sha256 of a record's canonical JSON, in UTF-8: what a review made in the tree's order records of each parent
+    record it was shown (D161: review/model-NAME.json's parents_shown, wag-llm's RecordDigest)."""
+    return hashlib.sha256(canonical(rec).encode('utf-8')).hexdigest()
+
+
+def settled_by(reasons):
+    """Whether a record release.json holds back for REASONS (its held_back) is held only by the release's closure: for a
+    record it names that is held back, or for validate.py's findings on released.json. Such a record is settled, the
+    record converge.py would release before the closure (D161); parents.py shows it to its children's review."""
+    return bool(reasons) and all(isinstance(r, str) and (r.endswith(CLOSURE_HELD) or r.startswith(RELEASED_CHECK))
+                                 for r in reasons)
 
 
 def instances(rec):
@@ -970,12 +1011,14 @@ def parents_first(order, conv):
 EXACT = ('part', 'instance', 'formula')    # a further placement's exact target (docs/annotation-records.md §6)
 
 
-def resolve_targets(order, conv, source, follow, A):
+def resolve_targets(order, conv, source, follow, A, fixed=None):
     """D144 on every converged record, changed in place: (the targets for review, {claim: how each was resolved},
     the further placements kept as Kialo facts). A further placement D144 cannot resolve does not hold its record
     (D162, the owner, 9 December): its exact target is dropped, its claim_id and relation (and the role, question
-    and polarity it gives) kept, and what was dropped is listed with why."""
+    and polarity it gives) kept, and what was dropped is listed with why. FIXED, an earlier release's records
+    (--base-release), are targets too, and are never resolved or changed themselves."""
     review, moved, second = [], collections.defaultdict(list), []
+    look = {**fixed, **conv} if fixed else conv
     for cid in parents_first(order, conv):
         rec, who = conv[cid], follow.get(cid)
         t = rec.get('target') if isinstance(rec.get('target'), dict) else {}
@@ -986,7 +1029,7 @@ def resolve_targets(order, conv, source, follow, A):
                     if isinstance(o, dict) and o.get('claim_id') and 'part' in o]
         for where, e, key in entries:
             tc, ref = e[key], e.get('instance')
-            new, how, why = resolve(tc, ref, e.get('part'), e.get('formula'), who, conv, source, A)
+            new, how, why = resolve(tc, ref, e.get('part'), e.get('formula'), who, look, source, A)
             if why and key == 'claim_id':                                    # a further placement (D162)
                 dropped = {k: e.pop(k) for k in EXACT if k in e}
                 second.append({'claim': cid, 'where': where, 'target_claim': tc, 'dropped': dropped, 'why': 'D144: ' + why})
@@ -1014,7 +1057,7 @@ def resolve_targets(order, conv, source, follow, A):
                     review.append({'claim': cid, 'where': where, 'target_claim': a.get('claim'), 'was': ref,
                                    'why': 'it names the instance its target named, which is unresolved'})
                 continue
-            new, how, why = resolve(ref.rsplit('#', 1)[0], ref, None, c.get('formula'), who, conv, source, A)
+            new, how, why = resolve(ref.rsplit('#', 1)[0], ref, None, c.get('formula'), who, look, source, A)
             if why:
                 review.append({'claim': cid, 'where': where, 'target_claim': ref.rsplit('#', 1)[0], 'was': ref, 'why': why})
             elif how != 'kept':
@@ -1044,15 +1087,26 @@ def release_view(rec, held):
 
 # --- The formal check, the sources, the sample -----------------------------------------------------------------------
 
-def formal_check(path, ids, items_doc, ds):
+def formal_check(path, ids, items_doc, ds, fixed=None):
     """validate.py on converged.json, with the dataset's case record and lexicon, and its items narrowed to the claims
     that have a record (status.json says which have none). ({claim: [finding]}, [findings of the file], whether it
-    checked the records)."""
+    checked the records). FIXED, an earlier release's records (--base-release), are checked with the file's, as the
+    discussion assembled: a finding on one of them is the file's."""
     tmp = tempfile.mkdtemp(prefix='converge-formal-')
     try:
+        if fixed:
+            doc = read(path)
+            mine = {r.get('kialo_claim_id'): r for r in doc.get('items') or [] if isinstance(r, dict)}
+            both = [mine.get(it.get('kialo_claim_id')) or fixed.get(it.get('kialo_claim_id')) for it in items_doc['items']]
+            assembled = os.path.join(tmp, 'assembled.json')      # in items.json's order, as validate.py reads a file
+            with open(assembled, 'w', encoding='utf-8') as fh:
+                json.dump(dict(doc, items=[r for r in both if r is not None]), fh, ensure_ascii=False)
+            path, ids_ = assembled, set(ids) | set(fixed)
+        else:
+            ids_ = ids
         ip = os.path.join(tmp, 'items.json')
         with open(ip, 'w', encoding='utf-8') as fh:
-            json.dump(dict(items_doc, items=[it for it in items_doc['items'] if it.get('kialo_claim_id') in ids]), fh, ensure_ascii=False)
+            json.dump(dict(items_doc, items=[it for it in items_doc['items'] if it.get('kialo_claim_id') in ids_]), fh, ensure_ascii=False)
         p = subprocess.run([sys.executable, '-I', os.path.join(B2, 'validate.py'), path, '--case', os.path.join(ds, 'case.json'),
                             '--lexicon', os.path.join(ds, 'lexicon.json'), '--items', ip], capture_output=True, text=True)
     finally:
@@ -1141,7 +1195,10 @@ def own_readings(path, order, items_doc, ds):
     full = [c for c in order if isinstance((recs.get(c) or {}).get('instances'), list) and recs[c]['instances']]
     per, rest, checked = formal_check(path, set(recs), items_doc, ds) if full else ({}, [], True)
     whole = set(order) <= set(recs)
-    rest = [e for e in rest if whole or not NO_THESIS.match(e)]
+    # A run on some claims of a discussion (`wag-llm annotate --only`; --base-release) may not hold its thesis: the file
+    # of its readings never does, and that is not a reading's finding.
+    has_thesis = any(not it.get('kialo_parents') and it.get('kialo_claim_id') in set(order) for it in items_doc['items'])
+    rest = [e for e in rest if whole and has_thesis or not NO_THESIS.match(e)]
     out = {}
     for c in order:
         r = recs.get(c)
@@ -1474,6 +1531,49 @@ def allowed_by(declared, o):
     return None
 
 
+def read_base_release(path, items, dataset):
+    """--base-release DIR: an earlier convergence of the same dataset, its released.json and release.json, whose released
+    records are fixed for this run (a run on some claims of a discussion, against an earlier release). Refused unless
+    the two files are one release's (each released record is release.json's, without its status), it is not a
+    diagnostic one, each record is a claim of ITEMS (items.json's) given once, and the run release.json names, where
+    it can be read, is of the dataset DATASET. Returns the release's folder, the sha256 of its two files and its records
+    by claim."""
+    def refuse(why):
+        raise SystemExit('--base-release %s: %s' % (path, why))
+    try:
+        released, release = read(os.path.join(path, 'released.json')), read(os.path.join(path, 'release.json'))
+    except (OSError, ValueError) as e:
+        refuse('%s (the folder of an earlier convergence, with its released.json and release.json)' % (getattr(e, 'strerror', None) or e))
+    if not isinstance(release, dict) or release.get('format') != 'wag-release/1' or not isinstance(release.get('items'), list):
+        refuse('its release.json is not a release (wag-release/1)')
+    if release.get('diagnostic') or release.get('tier') == 'diagnostic':
+        refuse('it is a diagnostic convergence, which releases nothing')
+    recs = released.get('items') if isinstance(released, dict) else None
+    if not isinstance(recs, list) or not all(isinstance(r, dict) and isinstance(r.get('kialo_claim_id'), str) for r in recs):
+        refuse('its released.json is not an annotation file of records')
+    ids = [r['kialo_claim_id'] for r in recs]
+    twice = sorted(c for c, k in collections.Counter(ids).items() if k > 1)
+    if twice:
+        refuse('its released.json gives %s twice' % ', '.join(twice))
+    view = [{k: v for k, v in r.items() if k != 'status'} for r in release['items'] if isinstance(r, dict)]
+    if canonical(view) != canonical(recs):
+        refuse('its released.json is not its release.json\'s records: they are not one release')
+    other = [c for c in ids if c not in items]
+    if other:
+        refuse('%s %s not claims of this dataset\'s items.json' % (', '.join(other[:5]), 'is' if len(other) == 1 else 'are'))
+    rj = os.path.join(release['run'], 'run.json') if isinstance(release.get('run'), str) and release['run'] else None
+    if dataset is not None and rj and os.path.isfile(rj):
+        try:
+            made = read(rj)
+        except (OSError, ValueError):
+            made = None
+        st = made.get('settings', made) if isinstance(made, dict) else {}
+        if isinstance(st, dict) and st.get('dataset') is not None and str(st.get('dataset')) != str(dataset):
+            refuse('it was converged from a run of the dataset %s, not this run\'s %s' % (st.get('dataset'), dataset))
+    return {'dir': os.path.abspath(path), 'released.json': digest(os.path.join(path, 'released.json')),
+            'release.json': digest(os.path.join(path, 'release.json')), 'records': {r['kialo_claim_id']: r for r in recs}}
+
+
 PROXY_FORMAT = 'wag-proxy-votes/1'
 
 
@@ -1563,6 +1663,19 @@ def main(argv):
     wanted = set(st.get('items') or [it['kialo_claim_id'] for it in items])
     order = [it['kialo_claim_id'] for it in items if it['kialo_claim_id'] in wanted]
     thesis = {it['kialo_claim_id'] for it in items if not it.get('kialo_parents')}
+    # A run on some claims of a discussion, against an earlier release of it (--base-release): the release's records are
+    # fixed (targets, and records of the assembled discussion), and the run's own claims, those its passes coded
+    # (run.json's items: `wag-llm annotate --only`), are none of them.
+    base_rel = read_base_release(opts['--base-release'], {it['kialo_claim_id'] for it in items}, st.get('dataset')) \
+        if '--base-release' in opts else None
+    fixed = base_rel['records'] if base_rel else None
+    if base_rel:
+        again = [c for c in order if c in fixed]
+        if again:
+            raise SystemExit('--base-release %s releases %s, %s of this run: a run against an earlier release codes only claims that '
+                             'release does not release; its records are fixed, never coded, voted on, reviewed or released again'
+                             % (base_rel['dir'], ', '.join(again[:10]) + (' and %d more' % (len(again) - 10) if len(again) > 10 else ''),
+                                'a claim' if len(again) == 1 else 'claims'))
     A = {}
     for n in provider:
         p = os.path.join(run, 'annotations', file_name(n) + '.json')
@@ -1805,7 +1918,21 @@ def main(argv):
             status[cid]['parts'] = parts
 
     # Targets (D144), then each field's value from the final records (D E4).
-    for_review, moved, second_links = resolve_targets(order, conv, source, follow, A)
+    for_review, moved, second_links = resolve_targets(order, conv, source, follow, A, fixed)
+    if base_rel:
+        # The targets of the run's records that name a record of the base release and that D144 resolved there.
+        unresolved = {(t['claim'], t['where']) for t in for_review} | {(x['claim'], x['where']) for x in second_links}
+        into = 0
+        for cid in order:
+            if cid not in conv:
+                continue
+            t = conv[cid].get('target') if isinstance(conv[cid].get('target'), dict) else {}
+            a = t.get('actual') if isinstance(t.get('actual'), dict) else {}
+            named_ = [('its target', a.get('claim'))] + [('its target in %s' % o.get('claim_id'), o.get('claim_id')) for o in further(conv[cid])]
+            named_ += [('its challenge %d' % (k + 1), claim_of(x.get('instance'))) for k, x in enumerate(conv[cid].get('challenges') or [])
+                       if isinstance(x, dict)]
+            into += sum(1 for w, n in named_ if n in fixed and (cid, w) not in unresolved)
+        base_rel['targets_resolved_into_it'] = into
     for t in for_review:
         x = status[t['claim']]['fields']['target']
         if t['where'] == 'its target' and x.get('applicable', True):
@@ -1822,7 +1949,7 @@ def main(argv):
         fs_ = s.get('fields') or {}
         if not any(x.get('open') == 'D102' for x in fs_.values()):
             continue
-        why = open_refused(cid, conv, failed)
+        why = open_refused(cid, {**fixed, **conv} if fixed else conv, failed)
         if why:
             for f in OPEN_FIELDS:
                 x = fs_.get(f) or {}
@@ -1886,7 +2013,7 @@ def main(argv):
     cpath = os.path.join(out, 'converged.json')
     with open(cpath, 'w', encoding='utf-8') as fh:
         json.dump(doc, fh, ensure_ascii=False, indent=1)
-    per, file_findings, checked = formal_check(cpath, set(conv), items_doc, ds)
+    per, file_findings, checked = formal_check(cpath, set(conv), items_doc, ds, fixed)
     for cid, s in status.items():
         s['formal'] = (per.get(cid, []) if checked else ['validate.py did not check the records: ' + '; '.join(file_findings)]) \
             if cid in conv else None
@@ -1916,6 +2043,31 @@ def main(argv):
         if why:
             held[cid] = why
 
+    # The review in the tree's order (D161): a claim reviewed shown its parents' records (its review's parents_shown,
+    # each parent's record digest or "held") is held to be reviewed again when a parent's record is now another, or a
+    # parent shown not settled is settled now: released but for the release's closure. A base release's records are
+    # settled. Parents before children, so that a parent held to be reviewed again is not settled for its children. A
+    # run whose reviews show no parents writes as before.
+    shows_parents = any(isinstance(r.get('parents_shown'), dict) for r in reviews.values() if isinstance(r, dict))
+    review_again = []
+    if shows_parents:
+        look = {**fixed, **conv} if fixed else conv
+        for cid in parents_first(order, conv):
+            rv_c = reviews.get(cid)
+            shown = rv_c.get('parents_shown') if isinstance(rv_c, dict) and not rv_c.get('error') else None
+            if not isinstance(shown, dict):
+                continue
+            changed = []
+            for p, was in sorted(shown.items()):
+                now = record_digest(look[p]) if p in look else None
+                settled = p in (fixed or {}) or p in conv and p not in held
+                if was == 'held' and settled or was != 'held' and was != now:
+                    changed.append({'parent': p, 'shown': was, 'now': now if now is not None else 'no record',
+                                    'settled': settled})
+            if changed:
+                held.setdefault(cid, []).append(REVIEW_AGAIN)
+                review_again.append({'claim': cid, 'parents': changed})
+
     # The release is closed (the reviews of revision 3: A E1; B E1, conv E1; verifier V1). A record that names a record
     # held back, as its target or a challenge's instance, is held too, until none does. A further placement whose claim
     # is held back does not hold it (D162): the release keeps it as a Kialo fact, its exact target dropped. Then
@@ -1943,7 +2095,7 @@ def main(argv):
                 if cid in conv and cid not in held:
                     gone = sorted({'%s %s' % (w, n) for w, n in named(cid) if n in held})
                     if gone:
-                        held[cid] = ['%s is held back: a release holds what its records name' % g for g in gone]
+                        held[cid] = [g + CLOSURE_HELD for g in gone]
                         changed = True
         released = [c for c in order if c in conv and c not in held]
         view = {c: release_view(conv[c], held) for c in released}
@@ -1954,23 +2106,26 @@ def main(argv):
             json.dump(rel, fh, ensure_ascii=False, indent=1)
         if not released:
             break
-        rper, rfile, rchecked = formal_check(os.path.join(out, 'released.json'), set(released), items_doc, ds)
+        rper, rfile, rchecked = formal_check(os.path.join(out, 'released.json'), set(released), items_doc, ds, fixed)
         release_formal = {'checked': rchecked, 'file': rfile, 'records': {c: rper[c] for c in sorted(rper)}}
         flagged = [c for c in released if rper.get(c)] if rchecked and not rfile else released
         if not flagged:
             break
         for c in flagged:
-            held[c] = ['validate.py on released.json: %s' % e for e in (rper.get(c) or rfile or ['it did not check the file'])]
+            held[c] = [RELEASED_CHECK + e for e in (rper.get(c) or rfile or ['it did not check the file'])]
     second_held = [{'claim': c, 'where': 'its target in %s' % o.get('claim_id'), 'target_claim': o.get('claim_id'),
                     'dropped': {k: o[k] for k in EXACT if k in o}, 'why': 'its claim %s is held back' % o.get('claim_id')}
                    for c in released for o in further(conv[c]) if o.get('claim_id') in held and any(k in o for k in EXACT)]
     second_rel = [x for x in second_links if x['claim'] in set(released)] + second_held
+    # The base release, named by its folder and the sha256 of its two files (a run without one writes as before).
+    based = {'base_release': dict({k: base_rel[k] for k in ('dir', 'released.json', 'release.json')}, records=len(base_rel['records']),
+                                  targets_resolved_into_it=base_rel['targets_resolved_into_it'])} if base_rel else {}
     with open(os.path.join(out, 'release.json'), 'w', encoding='utf-8') as fh:
         json.dump({'format': 'wag-release/1', 'run': os.path.abspath(run), 'drafter': drafter, 'diagnostic': diagnostic,
                    'tier': tier, 'deviations': deviations, 'proxy_votes': proxy_votes,
                    'formal_release': release_formal, 'lexicon_receipt': lexicon_receipt,
                    'items': [dict(view[c], status=status[c]) for c in released], 'held_back': held,
-                   **({'second_links': second_rel} if second_rel else {})}, fh, ensure_ascii=False, indent=1)
+                   **({'second_links': second_rel} if second_rel else {}), **based}, fh, ensure_ascii=False, indent=1)
 
     sources = reply_sources(st, set(order))
     # Each pass's narrative-form coverage (change 3; D133): the run's claims whose record gives a form, "none" included.
@@ -1999,6 +2154,9 @@ def main(argv):
             'sources': sources, 'alignment': alignment, 'claims': status}
     if second_links or second_held:                    # D162: a run without such a placement writes as before
         meta['second_links_for_review'] = second_links + second_held
+    if shows_parents:                                  # D161: a run whose reviews show no parents writes as before
+        meta['review_again'] = review_again
+    meta.update(based)
 
     # The report, and the calibration against a gold.
     counts = collections.Counter((f, x['origin']) for s in status.values() for f, x in s['fields'].items())
@@ -2048,8 +2206,16 @@ def main(argv):
             lines += ['    %s: %s; why: %s; read by %s' % (d['atom'], ' | '.join(repr(e) for e in d['english']), d['why'],
                                                          ', '.join(d['records']) or 'no converged record')
                       for d in alignment['deferred']]
+    if base_rel:
+        lines.append('base release %s (released.json sha256 %s, release.json sha256 %s): %d records, fixed; %d targets of the run\'s '
+                     'records resolved into it (D144)' % (base_rel['dir'], base_rel['released.json'][:12], base_rel['release.json'][:12],
+                                                          len(base_rel['records']), base_rel['targets_resolved_into_it']))
     lines.append('targets for review (D144): %d' % len(for_review))
     lines += ['  %s, %s: %s' % (t['claim'], t['where'], t['why']) for t in for_review]
+    if shows_parents:
+        lines.append('reviewed against a parent record that has since changed, to review again (D161): %d' % len(review_again))
+        lines += ['  %s: %s' % (x['claim'], '; '.join('%s shown %s, now %s' % (p['parent'], p['shown'][:12], p['now'][:12])
+                                                   for p in x['parents'])) for x in review_again]
     if second_links or second_held:
         lines.append('further placements kept as Kialo facts, their exact targets for review (D162): %d'
                      % len(second_links + second_held))
@@ -2065,6 +2231,9 @@ def main(argv):
         sp = os.path.join(ds, 'sample.json')
         assigned, weight, how = read_sample(sp, {it['kialo_claim_id'] for it in items}) if os.path.exists(sp) \
             else (list(order), dict.fromkeys(order, 1.0), "the run's items, each of weight 1")
+        if base_rel:                       # a run against an earlier release is scored on its own claims
+            assigned = [c for c in assigned if c in set(order)]
+            how += "; of them, the run's own claims (--base-release)"
         meta['scoring'], meta['calibration'], meta['calibration_weighted'] = score(G, assigned, weight, status, conv, disclosed, thesis)
         meta['scoring']['assigned'] = {'claims': len(assigned), 'from': how}
         lines.append('against the gold: %d assigned claims, %s; normaliser %s' % (len(assigned), how, meta['scoring']['normaliser']))
