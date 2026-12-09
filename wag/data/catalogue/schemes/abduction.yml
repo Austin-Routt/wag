@@ -8,11 +8,13 @@
 # change it only as a decision says. Every other item has a status,
 # game.status too; set it when you draft, verify or dispute.
 id: abduction
-name: abduction
+name: Abductive Argumentation Scheme - Generic Abduction
 tier: 2
 walton:
   id: abduction
-  title: ""
+  title: Abductive Argumentation Scheme - Generic Abduction
+  source: Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation
+    Schemes. Cambridge University Press, p. 329.
 formulas:
   variables: [S, T, H]
   premises:
@@ -30,8 +32,11 @@ book:
   parent: "31"
   match: partial
   cqs_printed_under: "31.2"
-  note: 'Generic abduction from upstream Carneades (no meta block): an observation
-    explained by a theory containing the hypothesis.'
+  note: 'Generic abduction from upstream Carneades: an observation explained by a
+    theory containing the hypothesis. It had no meta block until D154''s change 4
+    (2026-12-09) gave it one: the title "Abductive Argumentation Scheme - Generic
+    Abduction", which tells it from abductive_backward, and a source citing this entry''s
+    page.'
   status: generated
 families:
 - family: F14
@@ -102,8 +107,10 @@ discrepancies:
 - kind: partial-link
   about: "31.1"
   detail: 'walton.yml formalizes compendium 31.1 only in part: Generic abduction from
-    upstream Carneades (no meta block): an observation explained by a theory containing
-    the hypothesis.'
+    upstream Carneades: an observation explained by a theory containing the hypothesis.
+    It had no meta block until D154''s change 4 (2026-12-09) gave it one: the title
+    "Abductive Argumentation Scheme - Generic Abduction", which tells it from abductive_backward,
+    and a source citing this entry''s page.'
   decision: ""
   status: generated
 classification:

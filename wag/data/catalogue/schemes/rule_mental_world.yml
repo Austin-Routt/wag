@@ -8,11 +8,11 @@
 # change it only as a decision says. Every other item has a status,
 # game.status too; set it when you draft, verify or dispute.
 id: rule_mental_world
-name: rule_mental_world
+name: Argument For Constitutive Rule Claims - Mental World Premise
 tier: 2
 walton:
   id: rule_mental_world
-  title: ""
+  title: Argument For Constitutive Rule Claims - Mental World Premise
   source: 'Wayne Grennan, Informal Logic, Montreal: McGill-Queen''s University Press,
     1997, p. 196.'
 formulas:
@@ -30,8 +30,9 @@ book:
   pages: "342"
   parent: "54"
   match: exact
-  note: Content and source (Grennan 1997, p. 196) match 54.3; walton.yml has an empty
-    title.
+  note: Content and source (Grennan 1997, p. 196) match 54.3; its title, empty until
+    D154's change 4 (2026-12-09), names 54.3 as its siblings' titles name 54.1 and
+    54.2.
   status: generated
 families:
 - family: F07
