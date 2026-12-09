@@ -832,9 +832,12 @@
                Stuttgart-Bad Cannstatt: Frommann-Holzboog, 1992, p.306.
      variables: [A,B]
      conclusions:
-@@ -812,30 +898,30 @@
+@@ -810,32 +896,32 @@
+ 
+   - id:  verbal_classification_vagueness
      meta: 
-       title: Argument From Definition to Verbal Classification 
+-      title: Argument From Definition to Verbal Classification 
++      title: Argument From Vagueness of a Verbal Classification
        source: >
 -                Douglas Walton, Argumentation Schmes for Presumptive Reasoning. 
 +                Douglas Walton, Argumentation Schemes for Presumptive Reasoning. 
@@ -1503,7 +1506,8 @@
  
    - id: rule_mental_world 
      meta:
-       title: 
+-      title: 
++      title: Argument For Constitutive Rule Claims - Mental World Premise
        source: >
 -             Wayrw Grennan, Informal Logic, Montreal: McGill-Queen's University Press, 1997, p. 196.
 +             Wayne Grennan, Informal Logic, Montreal: McGill-Queen's University Press, 1997, p. 196.
@@ -1519,7 +1523,7 @@
      meta:
        title: Argument For An Exceptional Case
        source: >
-@@ -1696,7 +1894,7 @@
+@@ -1696,11 +1894,16 @@
               J.L. Pollock, "Defeasible Reasoning." Cognitive Science 11 (1987), pp. 481-518.
      variables: [P,M]
      conclusions:
@@ -1528,7 +1532,16 @@
      premises:
        - recalls(P,M)
        - believe_it(M)
-@@ -1716,14 +1914,14 @@
+   - id: abduction
++    meta:
++      title: Abductive Argumentation Scheme - Generic Abduction
++      source: >
++              Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008).
++              Argumentation Schemes. Cambridge University Press, p. 329.
+     variables: [S,T,H]
+     conclusions: [H]
+     premises:
+@@ -1716,14 +1919,14 @@
        source: >
          Douglas Walton, Fundamentals of Critical Argumentation,
          Cambridge University Press, New York 2006, p. 96-97.
@@ -1549,7 +1562,7 @@
  
    - id: appearance
      meta:
-@@ -1738,6 +1936,10 @@
+@@ -1738,6 +1941,10 @@
    - id: cause_to_effect
      meta:
        title: Argument from Cause to Effect
@@ -1560,7 +1573,7 @@
      variables: [E1,E2]
      conclusions:
        - will_occur(E2)
-@@ -1745,7 +1947,22 @@
+@@ -1745,7 +1952,22 @@
        - has_occurred(E1)
        - causes(E1,E2)
      exceptions:
@@ -1584,7 +1597,7 @@
  
    - id: correlation_to_cause
      meta:
-@@ -1894,6 +2111,26 @@
+@@ -1894,6 +2116,26 @@
      premises:
        - brings_about(A,G)
        - bad(G)
@@ -1611,7 +1624,7 @@
        
    - id: position_to_know
      meta:
-@@ -1923,6 +2160,147 @@
+@@ -1923,6 +2165,147 @@
      premises:
        - brings_about(A,G)
        - good(G)
@@ -1759,7 +1772,7 @@
  
    - id: practical_reasoning1
      meta:
-@@ -1932,10 +2310,11 @@
+@@ -1932,10 +2315,11 @@
          Practical reasoning as presumptive argumentation using action
          based alternating transition systems. Artificial Intelligence 171,
          10-15 (2007), 855–874.
@@ -1772,7 +1785,7 @@
        - current_circumstances(S1)
        - would_bring_about(A,S1,S2)
        - would_be_realized(G,S2)
-@@ -1943,12 +2322,13 @@
+@@ -1943,12 +2327,13 @@
      assumptions:
        - legitimate_value(V)
        - worthy_goal(G)
@@ -1791,7 +1804,7 @@
  
    - id: practical_reasoning2
      meta:
-@@ -1956,24 +2336,42 @@
+@@ -1956,24 +2341,42 @@
        source: >
          Walton, Douglas (2015). Goal-Based Reasoning for Argumentation. 
          Cambridge University Press.
@@ -1842,9 +1855,12 @@
      meta:
        title: Argument From Exception to a Rule
        source: >
-@@ -1994,10 +2392,10 @@
+@@ -1992,21 +2395,21 @@
+ 
+   - id: slippery_slope_base_case
      meta:
-       title: Slippery Slope Argument
+-      title: Slippery Slope Argument
++      title: Slippery Slope Argument - Base Case
        source: >
 -        Douglas Walton, Slippery Slope Arguments, Vale Press, Newport News, 1999, pp. 93, 95.
 +        Douglas Walton, Slippery Slope Arguments, Vale Press, Newport News, 1992, pp. 93, 95.
@@ -1855,16 +1871,18 @@
      premises:
        - would_realize(A,E)
        - horrible_costs(E)
-@@ -2006,7 +2404,7 @@
+ 
+   - id: slippery_slope_inductive_step
      meta:
-       title: Slippery Slope Argument
+-      title: Slippery Slope Argument
++      title: Slippery Slope Argument - Inductive Step
        source: >
 -        Douglas Walton, Slippery Slope Arguments, Vale Press, Newport News, 1999, pp. 93, 95.
 +        Douglas Walton, Slippery Slope Arguments, Vale Press, Newport News, 1992, pp. 93, 95.
      variables: [E1,E2]
      conclusions:
        - horrible_costs(E1)
-@@ -2031,6 +2429,21 @@
+@@ -2031,6 +2434,21 @@
      exceptions:
        - future_losses_outweigh(A)
          

@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/yourorg/wag/data"
+	"gopkg.in/yaml.v2"
 )
 
 // The built-in dataset is a copy of docs/kialo-batch2 and of the cleaned
@@ -31,6 +32,60 @@ func TestBuiltinIsTheDocsCopy(t *testing.T) {
 		}
 		if !bytes.Equal(a, b) {
 			t.Errorf("wag/data/%s differs from %s: copy it again", emb, doc)
+		}
+	}
+}
+
+// Every scheme of the annotators' walton.yml has a title, and no two share one (D154's change 4; the workspace's
+// CATALOGUE-ERRATA.md, sections 10 and 11). A title reaches the annotator's system prompt and every menu of schemes,
+// where a scheme with none, or with another's, shows its id alone: verbal_classification_vagueness had
+// definition_to_verbal_classification's title, rule_mental_world an empty one, abduction no meta block, and
+// slippery_slope_base_case and slippery_slope_inductive_step one title for both. Titles are compared as a reader
+// tells them apart: blanks collapsed, case and a closing full stop ignored.
+func TestBuiltinSchemesHaveTitlesOfTheirOwn(t *testing.T) {
+	b, err := data.Annotation.ReadFile("annotation/walton.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var w struct {
+		Schemes []struct {
+			ID   string `yaml:"id"`
+			Meta struct {
+				Title string `yaml:"title"`
+			} `yaml:"meta"`
+		} `yaml:"argument_schemes"`
+	}
+	if err := yaml.Unmarshal(b, &w); err != nil {
+		t.Fatal(err)
+	}
+	if len(w.Schemes) == 0 {
+		t.Fatal("the annotators' walton.yml has no schemes")
+	}
+	titles, seen := map[string]string{}, map[string]string{}
+	for _, s := range w.Schemes {
+		title := strings.Join(strings.Fields(s.Meta.Title), " ")
+		titles[s.ID] = title
+		if title == "" {
+			t.Errorf("%s has no title", s.ID)
+			continue
+		}
+		key := strings.ToLower(strings.TrimSuffix(title, "."))
+		if other, ok := seen[key]; ok {
+			t.Errorf("%s and %s share the title %q", other, s.ID, title)
+			continue
+		}
+		seen[key] = s.ID
+	}
+	// The four corrected, each its scheme's own: its compendium entry's name (links.json) in its siblings' form.
+	for id, want := range map[string]string{
+		"verbal_classification_vagueness": "Argument From Vagueness of a Verbal Classification",
+		"rule_mental_world":               "Argument For Constitutive Rule Claims - Mental World Premise",
+		"abduction":                       "Abductive Argumentation Scheme - Generic Abduction",
+		"slippery_slope_base_case":        "Slippery Slope Argument - Base Case",
+		"slippery_slope_inductive_step":   "Slippery Slope Argument - Inductive Step",
+	} {
+		if titles[id] != want {
+			t.Errorf("%s's title is %q, want %q", id, titles[id], want)
 		}
 	}
 }

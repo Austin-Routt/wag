@@ -902,7 +902,7 @@ argument_schemes:
 
   - id:  verbal_classification_vagueness
     meta: 
-      title: Argument From Definition to Verbal Classification 
+      title: Argument From Vagueness of a Verbal Classification
       source: >
                 Douglas Walton, Argumentation Schemes for Presumptive Reasoning. 
                 Mahwah, NJ.: Erlbaum, 1996, pp.102-103.       
@@ -1807,7 +1807,7 @@ argument_schemes:
 
   - id: rule_mental_world 
     meta:
-      title: 
+      title: Argument For Constitutive Rule Claims - Mental World Premise
       source: >
              Wayne Grennan, Informal Logic, Montreal: McGill-Queen's University Press, 1997, p. 196.
     variables: [W,D,L]
@@ -1905,6 +1905,11 @@ argument_schemes:
       - recalls(P,M)
       - believe_it(M)
   - id: abduction
+    meta:
+      title: Abductive Argumentation Scheme - Generic Abduction
+      source: >
+              Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008).
+              Argumentation Schemes. Cambridge University Press, p. 329.
     variables: [S,T,H]
     conclusions: [H]
     premises:
@@ -2396,7 +2401,7 @@ argument_schemes:
 
   - id: slippery_slope_base_case
     meta:
-      title: Slippery Slope Argument
+      title: Slippery Slope Argument - Base Case
       source: >
         Douglas Walton, Slippery Slope Arguments, Vale Press, Newport News, 1992, pp. 93, 95.
     variables: [A,E]
@@ -2408,7 +2413,7 @@ argument_schemes:
 
   - id: slippery_slope_inductive_step
     meta:
-      title: Slippery Slope Argument
+      title: Slippery Slope Argument - Inductive Step
       source: >
         Douglas Walton, Slippery Slope Arguments, Vale Press, Newport News, 1992, pp. 93, 95.
     variables: [E1,E2]

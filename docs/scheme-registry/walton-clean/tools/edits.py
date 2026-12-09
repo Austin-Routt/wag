@@ -1274,4 +1274,51 @@ CATALOGUE_ERRATA_D042_D154 = [
     sub(1187, "data_account (A1,D)", "data_account(A1,D)", SYN, _D154, scheme="abductive_backward"),
 ]
 
-OPS += OWNER_REPAIRS + ADDITIONS + ANALOGY + CONSEQUENCES + D084 + PRACTICAL + CONSEQUENCES_C3 + PRACTICAL_C4 + FINDING_OUT_D095 + CAUSAL_D097 + EXAMPLE_FALSIFICATION_D014_D054 + CATALOGUE_ERRATA_D042_D154
+# ----------------------------------------------------------------------
+# 2026-12-09: four title defects, corrected by the same change (D154's, change 4, between wave 1 and wave 2; the
+# workspace's CATALOGUE-ERRATA.md, sections 10 and 11). A title reaches the annotator's system prompt and every menu of
+# schemes, where a scheme whose title is another's, empty, missing or shared shows its id alone. Each scheme gets its
+# own: its compendium entry's name (links.json) in the form its siblings' titles take. Typo edits, as the cleaning's
+# title repairs were (opposition-descriptive_3's, line 734): no formula changes.
+_D154T = ("; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's "
+          "system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)")
+_ABD = ("title missing: abduction, upstream Carneades' generic abduction (an observation S, a theory T that explains S "
+        "and contains the hypothesis H; a more coherent explanation of S its exception), had no meta block, so a reader "
+        "saw its id alone, and it shares its one book link, the compendium's 31.1 (p. 329, partial), with "
+        "abductive_backward ('Abductive Argumentation Scheme - Backward Argumentation Scheme'). Its title takes its "
+        "family's form (31, Abductive Argumentation Scheme) and names it the generic abduction, as links.json and "
+        "families.json describe it; its source cites 31.1's page, as the Carneades example it comes from "
+        "(carneades-4/examples/AGs/YAML/abduction.yml, 'Abduction Argumentation Scheme') cites the book" + _D154T)
+_SS = ("title shared: slippery_slope_base_case and slippery_slope_inductive_step, the two halves of upstream Carneades' "
+       "recursive encoding of the slippery slope argument (the compendium's 49, which cites the same pages of Walton "
+       "1992), were both 'Slippery Slope Argument', so a reader could not tell them apart; each keeps that title and "
+       "names its half: ")
+TITLES_D154 = [
+    dict(op="set", line=813, before="      title: Argument From Definition to Verbal Classification ",
+         after="      title: Argument From Vagueness of a Verbal Classification", category=TYPO,
+         reason="title of definition_to_verbal_classification (the compendium's 15) on the scheme of 16, the argument "
+                "from vagueness of a verbal classification, as its source (Walton 1996, pp. 102-103) and its sibling "
+                "verbal_classification_arbitrariness (17, 'Argument From Arbitrariness of a Verbal Classification') "
+                "name it" + _D154T, scheme="verbal_classification_vagueness"),
+    dict(op="set", line=1606, before="      title: ",
+         after="      title: Argument For Constitutive Rule Claims - Mental World Premise", category=TYPO,
+         reason="title empty: the scheme is the compendium's 54.3, the Mental World Premise of 54, the Argument For "
+                "Constitutive-Rule Claims (its source: Grennan 1997, p. 196), named as its siblings "
+                "rule_physical_world_1 and rule_physical_world_2 name 54.1 and 54.2" + _D154T,
+         scheme="rule_mental_world"),
+] + [insert(1703, text, TYPO, _ABD, scheme="abduction") for text in [
+    "    meta:",
+    "      title: Abductive Argumentation Scheme - Generic Abduction",
+    "      source: >",
+    "              Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008).",
+    "              Argumentation Schemes. Cambridge University Press, p. 329.",
+]] + [
+    sub(1995, "Slippery Slope Argument", "Slippery Slope Argument - Base Case", TYPO,
+        _SS + "the base case, from an action that would realize an event with horrible costs to not performing it"
+        + _D154T, scheme="slippery_slope_base_case"),
+    sub(2007, "Slippery Slope Argument", "Slippery Slope Argument - Inductive Step", TYPO,
+        _SS + "the inductive step, which carries horrible costs back along a causal link" + _D154T,
+        scheme="slippery_slope_inductive_step"),
+]
+
+OPS += OWNER_REPAIRS + ADDITIONS + ANALOGY + CONSEQUENCES + D084 + PRACTICAL + CONSEQUENCES_C3 + PRACTICAL_C4 + FINDING_OUT_D095 + CAUSAL_D097 + EXAMPLE_FALSIFICATION_D014_D054 + CATALOGUE_ERRATA_D042_D154 + TITLES_D154

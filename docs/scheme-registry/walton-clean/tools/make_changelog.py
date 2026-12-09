@@ -201,7 +201,7 @@ def main(outdir):
     w(f"Unified diff against the original (`walton.diff`): {minus} lines removed, {plus} added. That is "
       f"{minus - ndel} lines changed in place, {ndel} deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, "
       f"`both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), {nins} inserted (the templates `cannot_present_sametime/3` "
-      f"and `data_set/2`); {nadd} of the recorded edits are authorized decisions "
+      f"and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); {nadd} of the recorded edits are authorized decisions "
       "(including the D081 conclusion move, below).")
     w("")
     kinds = collections.Counter()
@@ -682,8 +682,14 @@ CONCERNS = [
     "`waste` now uses `possible(X)`, whose existing template reads \"Action %s is possible.\", though X is a goal. "
     "`practical_reasoning2`'s `possible(G)` had the same mismatch until 2026-11-24, when it became "
     "`possible_goal(G)` (D088); the deleted `posible/1` read \"%s is possible.\".",
-    "Titles: `verbal_classification_vagueness` has the title of `definition_to_verbal_classification`; `rule_mental_world` has "
-    "an empty title; `slippery_slope_base_case` and `slippery_slope_inductive_step` share a title; `abduction` has no `meta`.",
+    "Titles: `verbal_classification_vagueness` had the title of `definition_to_verbal_classification`, `rule_mental_world` "
+    "an empty title, `slippery_slope_base_case` and `slippery_slope_inductive_step` one title for both, and `abduction` no "
+    "`meta`. The same change as D042's repaired them on 2026-12-09 (D154's change 4; typo edits, above): a title reaches "
+    "the annotator's system prompt and every menu of schemes. `verbal_classification_vagueness` is \"Argument From "
+    "Vagueness of a Verbal Classification\" (16), `rule_mental_world` \"Argument For Constitutive Rule Claims - Mental "
+    "World Premise\" (54.3), `abduction` \"Abductive Argumentation Scheme - Generic Abduction\", with a source citing "
+    "31.1's page (p. 329), which it shares with `abductive_backward`, and the slippery slope's two halves \"Slippery "
+    "Slope Argument - Base Case\" and \"Slippery Slope Argument - Inductive Step\".",
 ]
 
 ZERO_ARY = [

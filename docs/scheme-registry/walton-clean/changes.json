@@ -2904,6 +2904,17 @@
   "reason": "source: 'rmd' (OCR for 'und')"
  },
  {
+  "line": 813,
+  "change": "edit",
+  "scheme": "verbal_classification_vagueness",
+  "scheme_after": "verbal_classification_vagueness",
+  "category": "typo",
+  "needs_owner_approval": false,
+  "before": "      title: Argument From Definition to Verbal Classification ",
+  "after": "      title: Argument From Vagueness of a Verbal Classification",
+  "reason": "title of definition_to_verbal_classification (the compendium's 15) on the scheme of 16, the argument from vagueness of a verbal classification, as its source (Walton 1996, pp. 102-103) and its sibling verbal_classification_arbitrariness (17, 'Argument From Arbitrariness of a Verbal Classification') name it; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)"
+ },
+ {
   "line": 815,
   "change": "edit",
   "scheme": "verbal_classification_vagueness",
@@ -5280,6 +5291,17 @@
   "reason": "no space after '-': YAML reads a string where a list is expected"
  },
  {
+  "line": 1606,
+  "change": "edit",
+  "scheme": "rule_mental_world",
+  "scheme_after": "rule_mental_world",
+  "category": "typo",
+  "needs_owner_approval": false,
+  "before": "      title: ",
+  "after": "      title: Argument For Constitutive Rule Claims - Mental World Premise",
+  "reason": "title empty: the scheme is the compendium's 54.3, the Mental World Premise of 54, the Argument For Constitutive-Rule Claims (its source: Grennan 1997, p. 196), named as its siblings rule_physical_world_1 and rule_physical_world_2 name 54.1 and 54.2; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)"
+ },
+ {
   "line": 1608,
   "change": "edit",
   "scheme": "rule_mental_world",
@@ -5311,6 +5333,61 @@
   "before": "      - reasonable_belive(M)",
   "after": "      - reasonable_believe(M)",
   "reason": "misspelled predicate"
+ },
+ {
+  "line": 1703,
+  "change": "insert after",
+  "scheme": "abduction",
+  "scheme_after": "abduction",
+  "category": "typo",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    meta:",
+  "reason": "title missing: abduction, upstream Carneades' generic abduction (an observation S, a theory T that explains S and contains the hypothesis H; a more coherent explanation of S its exception), had no meta block, so a reader saw its id alone, and it shares its one book link, the compendium's 31.1 (p. 329, partial), with abductive_backward ('Abductive Argumentation Scheme - Backward Argumentation Scheme'). Its title takes its family's form (31, Abductive Argumentation Scheme) and names it the generic abduction, as links.json and families.json describe it; its source cites 31.1's page, as the Carneades example it comes from (carneades-4/examples/AGs/YAML/abduction.yml, 'Abduction Argumentation Scheme') cites the book; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)"
+ },
+ {
+  "line": 1703,
+  "change": "insert after",
+  "scheme": "abduction",
+  "scheme_after": "abduction",
+  "category": "typo",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      title: Abductive Argumentation Scheme - Generic Abduction",
+  "reason": "title missing: abduction, upstream Carneades' generic abduction (an observation S, a theory T that explains S and contains the hypothesis H; a more coherent explanation of S its exception), had no meta block, so a reader saw its id alone, and it shares its one book link, the compendium's 31.1 (p. 329, partial), with abductive_backward ('Abductive Argumentation Scheme - Backward Argumentation Scheme'). Its title takes its family's form (31, Abductive Argumentation Scheme) and names it the generic abduction, as links.json and families.json describe it; its source cites 31.1's page, as the Carneades example it comes from (carneades-4/examples/AGs/YAML/abduction.yml, 'Abduction Argumentation Scheme') cites the book; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)"
+ },
+ {
+  "line": 1703,
+  "change": "insert after",
+  "scheme": "abduction",
+  "scheme_after": "abduction",
+  "category": "typo",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      source: >",
+  "reason": "title missing: abduction, upstream Carneades' generic abduction (an observation S, a theory T that explains S and contains the hypothesis H; a more coherent explanation of S its exception), had no meta block, so a reader saw its id alone, and it shares its one book link, the compendium's 31.1 (p. 329, partial), with abductive_backward ('Abductive Argumentation Scheme - Backward Argumentation Scheme'). Its title takes its family's form (31, Abductive Argumentation Scheme) and names it the generic abduction, as links.json and families.json describe it; its source cites 31.1's page, as the Carneades example it comes from (carneades-4/examples/AGs/YAML/abduction.yml, 'Abduction Argumentation Scheme') cites the book; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)"
+ },
+ {
+  "line": 1703,
+  "change": "insert after",
+  "scheme": "abduction",
+  "scheme_after": "abduction",
+  "category": "typo",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "              Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008).",
+  "reason": "title missing: abduction, upstream Carneades' generic abduction (an observation S, a theory T that explains S and contains the hypothesis H; a more coherent explanation of S its exception), had no meta block, so a reader saw its id alone, and it shares its one book link, the compendium's 31.1 (p. 329, partial), with abductive_backward ('Abductive Argumentation Scheme - Backward Argumentation Scheme'). Its title takes its family's form (31, Abductive Argumentation Scheme) and names it the generic abduction, as links.json and families.json describe it; its source cites 31.1's page, as the Carneades example it comes from (carneades-4/examples/AGs/YAML/abduction.yml, 'Abduction Argumentation Scheme') cites the book; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)"
+ },
+ {
+  "line": 1703,
+  "change": "insert after",
+  "scheme": "abduction",
+  "scheme_after": "abduction",
+  "category": "typo",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "              Argumentation Schemes. Cambridge University Press, p. 329.",
+  "reason": "title missing: abduction, upstream Carneades' generic abduction (an observation S, a theory T that explains S and contains the hypothesis H; a more coherent explanation of S its exception), had no meta block, so a reader saw its id alone, and it shares its one book link, the compendium's 31.1 (p. 329, partial), with abductive_backward ('Abductive Argumentation Scheme - Backward Argumentation Scheme'). Its title takes its family's form (31, Abductive Argumentation Scheme) and names it the generic abduction, as links.json and families.json describe it; its source cites 31.1's page, as the Carneades example it comes from (carneades-4/examples/AGs/YAML/abduction.yml, 'Abduction Argumentation Scheme') cites the book; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)"
  },
  {
   "line": 1719,
@@ -7799,6 +7876,17 @@
   "reason": "scheme id 'exeption'"
  },
  {
+  "line": 1995,
+  "change": "edit",
+  "scheme": "slippery_slope_base_case",
+  "scheme_after": "slippery_slope_base_case",
+  "category": "typo",
+  "needs_owner_approval": false,
+  "before": "      title: Slippery Slope Argument",
+  "after": "      title: Slippery Slope Argument - Base Case",
+  "reason": "title shared: slippery_slope_base_case and slippery_slope_inductive_step, the two halves of upstream Carneades' recursive encoding of the slippery slope argument (the compendium's 49, which cites the same pages of Walton 1992), were both 'Slippery Slope Argument', so a reader could not tell them apart; each keeps that title and names its half: the base case, from an action that would realize an event with horrible costs to not performing it; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)"
+ },
+ {
   "line": 1997,
   "change": "edit",
   "scheme": "slippery_slope_base_case",
@@ -7819,6 +7907,17 @@
   "before": "      - negative_consequences(A)",
   "after": "      - ¬should_be_performed(A)",
   "reason": "the conclusion is used by no other scheme, so a slippery slope never meets the consequence and practical reasoning schemes' should_be_performed(A); the book's conclusion (49) is that A should not be brought about"
+ },
+ {
+  "line": 2007,
+  "change": "edit",
+  "scheme": "slippery_slope_inductive_step",
+  "scheme_after": "slippery_slope_inductive_step",
+  "category": "typo",
+  "needs_owner_approval": false,
+  "before": "      title: Slippery Slope Argument",
+  "after": "      title: Slippery Slope Argument - Inductive Step",
+  "reason": "title shared: slippery_slope_base_case and slippery_slope_inductive_step, the two halves of upstream Carneades' recursive encoding of the slippery slope argument (the compendium's 49, which cites the same pages of Walton 1992), were both 'Slippery Slope Argument', so a reader could not tell them apart; each keeps that title and names its half: the inductive step, which carries horrible costs back along a causal link; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)"
  },
  {
   "line": 2009,

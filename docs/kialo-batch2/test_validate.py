@@ -407,6 +407,25 @@ class CatalogueErrata(unittest.TestCase):
             neg, p, args = g['parse'](f)
             self.assertFalse(lang[f'{p}/{len(args)}'].lstrip().startswith('Therefore'), f)
 
+    def test_every_scheme_has_a_title_of_its_own(self):
+        """A title reaches the annotator's system prompt and every menu of schemes (D154's change 4; the workspace's
+        CATALOGUE-ERRATA.md, sections 10 and 11): verbal_classification_vagueness had
+        definition_to_verbal_classification's title, rule_mental_world an empty one, abduction no meta block, and
+        slippery_slope_base_case and slippery_slope_inductive_step one title for both. Compared as a reader tells
+        titles apart: blanks collapsed, case and a closing full stop ignored. Go's TestBuiltinSchemesHaveTitlesOfTheirOwn
+        reads the annotators' copy, which TestBuiltinIsTheDocsCopy keeps equal to this file."""
+        seen, bad = {}, []
+        for s in self.g['WALTON']['argument_schemes']:
+            title = ' '.join(str((s.get('meta') or {}).get('title') or '').split())
+            if not title:
+                bad.append(f'{s["id"]}: no title')
+                continue
+            key = title.lower().rstrip('.')
+            if key in seen:
+                bad.append(f'{seen[key]} and {s["id"]} share {title!r}')
+            seen.setdefault(key, s['id'])
+        self.assertEqual(bad, [])
+
 
 class Rules(unittest.TestCase):
     def fails(self, g, cid, rules, text, case=None, pin=True, items=None):

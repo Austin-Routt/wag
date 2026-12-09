@@ -1,6 +1,6 @@
 # walton.yml cleanup: changelog
 
-Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (2482 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): the same 111 schemes in the same order, 34 of them changed by the owner's decisions (`ad_baculum`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `danger`, `division_generic`, `end_and_means_1`, `evidence_hypothesis_falsification`, `fear`, `from_example`, `group_2`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `waste`), and 19 added by them (`bad_outweighs_good`, `better_means`, `bridge_from_agent`, `bridge_from_continuing`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `end_and_means_bad`, `end_and_means_less_bad`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `harm_reduction`, `negative_consequences_modal`, `negative_consequences_reasoning`, `positive_consequences_modal`, `precedent_slippery_slope`, `sunk_costs_precommitment`, `whole_into_parts`); 130 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
+Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (2487 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): the same 111 schemes in the same order, 34 of them changed by the owner's decisions (`ad_baculum`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `danger`, `division_generic`, `end_and_means_1`, `evidence_hypothesis_falsification`, `fear`, `from_example`, `group_2`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `waste`), and 19 added by them (`bad_outweighs_good`, `better_means`, `bridge_from_agent`, `bridge_from_continuing`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `end_and_means_bad`, `end_and_means_less_bad`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `harm_reduction`, `negative_consequences_modal`, `negative_consequences_reasoning`, `positive_consequences_modal`, `precedent_slippery_slope`, `sunk_costs_precommitment`, `whole_into_parts`); 130 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
 
 ## Gate
 
@@ -30,17 +30,17 @@ WAG's own lint (`wag-cli --lint --data DIR`, with the cleaned file as `schemes/c
 | category | recorded edits | original lines touched |
 |---|---|---|
 | syntax | 14 | 14 |
-| typo | 108 | 99 |
+| typo | 117 | 104 |
 | variable | 24 | 22 |
 | template | 46 | 44 |
 | repair — needs approval | 0 | 0 |
 | repair — owner decision | 180 | 154 |
 | addition — owner decision | 355 | 38 |
-| **total** | **727** | **332** distinct lines (a line can carry edits of several categories) |
+| **total** | **736** | **337** distinct lines (a line can carry edits of several categories) |
 
-Unified diff against the original (`walton.diff`): 275 lines removed, 688 added. That is 269 lines changed in place, 6 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), 2 inserted (the templates `cannot_present_sametime/3` and `data_set/2`); 535 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
+Unified diff against the original (`walton.diff`): 279 lines removed, 697 added. That is 273 lines changed in place, 6 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), 7 inserted (the templates `cannot_present_sametime/3` and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); 535 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
 
-Typo edits by kind: predicate names (incl. 1 key deleted) 48, template words 26, sources 22, titles 7, scheme ids 4, other 1. The `popular_practise` rename also renames the scheme id (counted under predicate names).
+Typo edits by kind: predicate names (incl. 1 key deleted) 48, template words 26, sources 22, titles 16, scheme ids 4, other 1. The `popular_practise` rename also renames the scheme id (counted under predicate names).
 
 ## Changes decided by the owner
 
@@ -1003,6 +1003,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 
 ### verbal_classification_vagueness
 
+- **813** · typo · title of definition_to_verbal_classification (the compendium's 15) on the scheme of 16, the argument from vagueness of a verbal classification, as its source (Walton 1996, pp. 102-103) and its sibling verbal_classification_arbitrariness (17, 'Argument From Arbitrariness of a Verbal Classification') name it; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)
+  - before: `      title: Argument From Definition to Verbal Classification `
+  - after: `      title: Argument From Vagueness of a Verbal Classification`
 - **815** · typo · source: 'Schmes'
   - before: `                Douglas Walton, Argumentation Schmes for Presumptive Reasoning. `
   - after: `                Douglas Walton, Argumentation Schemes for Presumptive Reasoning. `
@@ -1783,6 +1786,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 
 ### rule_mental_world
 
+- **1606** · typo · title empty: the scheme is the compendium's 54.3, the Mental World Premise of 54, the Argument For Constitutive-Rule Claims (its source: Grennan 1997, p. 196), named as its siblings rule_physical_world_1 and rule_physical_world_2 name 54.1 and 54.2; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)
+  - before: `      title: `
+  - after: `      title: Argument For Constitutive Rule Claims - Mental World Premise`
 - **1608** · typo · source: 'Wayrw' (OCR; cf. line 1635 'Wayne Grennan')
   - before: `             Wayrw Grennan, Informal Logic, Montreal: McGill-Queen's University Press, 1997, p. 196.`
   - after: `             Wayne Grennan, Informal Logic, Montreal: McGill-Queen's University Press, 1997, p. 196.`
@@ -1798,6 +1804,24 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **1699** · typo · misspelled predicate
   - before: `      - reasonable_belive(M)`
   - after: `      - reasonable_believe(M)`
+
+### abduction
+
+- **1703** [insert after] · typo · title missing: abduction, upstream Carneades' generic abduction (an observation S, a theory T that explains S and contains the hypothesis H; a more coherent explanation of S its exception), had no meta block, so a reader saw its id alone, and it shares its one book link, the compendium's 31.1 (p. 329, partial), with abductive_backward ('Abductive Argumentation Scheme - Backward Argumentation Scheme'). Its title takes its family's form (31, Abductive Argumentation Scheme) and names it the generic abduction, as links.json and families.json describe it; its source cites 31.1's page, as the Carneades example it comes from (carneades-4/examples/AGs/YAML/abduction.yml, 'Abduction Argumentation Scheme') cites the book; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)
+  - before: _(none)_
+  - after: `    meta:`
+- **1703** [insert after] · typo · title missing: abduction, upstream Carneades' generic abduction (an observation S, a theory T that explains S and contains the hypothesis H; a more coherent explanation of S its exception), had no meta block, so a reader saw its id alone, and it shares its one book link, the compendium's 31.1 (p. 329, partial), with abductive_backward ('Abductive Argumentation Scheme - Backward Argumentation Scheme'). Its title takes its family's form (31, Abductive Argumentation Scheme) and names it the generic abduction, as links.json and families.json describe it; its source cites 31.1's page, as the Carneades example it comes from (carneades-4/examples/AGs/YAML/abduction.yml, 'Abduction Argumentation Scheme') cites the book; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)
+  - before: _(none)_
+  - after: `      title: Abductive Argumentation Scheme - Generic Abduction`
+- **1703** [insert after] · typo · title missing: abduction, upstream Carneades' generic abduction (an observation S, a theory T that explains S and contains the hypothesis H; a more coherent explanation of S its exception), had no meta block, so a reader saw its id alone, and it shares its one book link, the compendium's 31.1 (p. 329, partial), with abductive_backward ('Abductive Argumentation Scheme - Backward Argumentation Scheme'). Its title takes its family's form (31, Abductive Argumentation Scheme) and names it the generic abduction, as links.json and families.json describe it; its source cites 31.1's page, as the Carneades example it comes from (carneades-4/examples/AGs/YAML/abduction.yml, 'Abduction Argumentation Scheme') cites the book; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)
+  - before: _(none)_
+  - after: `      source: >`
+- **1703** [insert after] · typo · title missing: abduction, upstream Carneades' generic abduction (an observation S, a theory T that explains S and contains the hypothesis H; a more coherent explanation of S its exception), had no meta block, so a reader saw its id alone, and it shares its one book link, the compendium's 31.1 (p. 329, partial), with abductive_backward ('Abductive Argumentation Scheme - Backward Argumentation Scheme'). Its title takes its family's form (31, Abductive Argumentation Scheme) and names it the generic abduction, as links.json and families.json describe it; its source cites 31.1's page, as the Carneades example it comes from (carneades-4/examples/AGs/YAML/abduction.yml, 'Abduction Argumentation Scheme') cites the book; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)
+  - before: _(none)_
+  - after: `              Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008).`
+- **1703** [insert after] · typo · title missing: abduction, upstream Carneades' generic abduction (an observation S, a theory T that explains S and contains the hypothesis H; a more coherent explanation of S its exception), had no meta block, so a reader saw its id alone, and it shares its one book link, the compendium's 31.1 (p. 329, partial), with abductive_backward ('Abductive Argumentation Scheme - Backward Argumentation Scheme'). Its title takes its family's form (31, Abductive Argumentation Scheme) and names it the generic abduction, as links.json and families.json describe it; its source cites 31.1's page, as the Carneades example it comes from (carneades-4/examples/AGs/YAML/abduction.yml, 'Abduction Argumentation Scheme') cites the book; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)
+  - before: _(none)_
+  - after: `              Argumentation Schemes. Cambridge University Press, p. 329.`
 
 ### analogy
 
@@ -2603,6 +2627,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 
 ### slippery_slope_base_case
 
+- **1995** · typo · title shared: slippery_slope_base_case and slippery_slope_inductive_step, the two halves of upstream Carneades' recursive encoding of the slippery slope argument (the compendium's 49, which cites the same pages of Walton 1992), were both 'Slippery Slope Argument', so a reader could not tell them apart; each keeps that title and names its half: the base case, from an action that would realize an event with horrible costs to not performing it; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)
+  - before: `      title: Slippery Slope Argument`
+  - after: `      title: Slippery Slope Argument - Base Case`
 - **1997** · repair — owner decision · the book's compendium cites these pages (49, pp. 93, 95) as 1992, as do walton.yml's three other citations of the same book, and booksellers' listings date the Vale Press edition 1992; the book's ch. 4 (p. 114) cites p. 93 for gradualism as 'Walton, 1999', which the book's reference list (not checked) may give as another work
   - before: `        Douglas Walton, Slippery Slope Arguments, Vale Press, Newport News, 1999, pp. 93, 95.`
   - after: `        Douglas Walton, Slippery Slope Arguments, Vale Press, Newport News, 1992, pp. 93, 95.`
@@ -2612,6 +2639,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 
 ### slippery_slope_inductive_step
 
+- **2007** · typo · title shared: slippery_slope_base_case and slippery_slope_inductive_step, the two halves of upstream Carneades' recursive encoding of the slippery slope argument (the compendium's 49, which cites the same pages of Walton 1992), were both 'Slippery Slope Argument', so a reader could not tell them apart; each keeps that title and names its half: the inductive step, which carries horrible costs back along a causal link; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)
+  - before: `      title: Slippery Slope Argument`
+  - after: `      title: Slippery Slope Argument - Inductive Step`
 - **2009** · repair — owner decision · the book's compendium cites these pages (49, pp. 93, 95) as 1992, as do walton.yml's three other citations of the same book, and booksellers' listings date the Vale Press edition 1992; the book's ch. 4 (p. 114) cites p. 93 for gradualism as 'Walton, 1999', which the book's reference list (not checked) may give as another work
   - before: `        Douglas Walton, Slippery Slope Arguments, Vale Press, Newport News, 1999, pp. 93, 95.`
   - after: `        Douglas Walton, Slippery Slope Arguments, Vale Press, Newport News, 1992, pp. 93, 95.`
@@ -2698,7 +2728,7 @@ With these 5 edits (`walton.proposals.yml`), the two schemes pass the validator 
 - Templates I fitted to the formula as used, where the original template suggests the formula may have lost an argument: `strongly_occur(X)` (template had the consequences C too; since D055, on 2026-10-23, the formula is `strongly_occur(X,C)`), `cited_bad_consequences(X)` (the consequences; C occurs in `assert_bad(X,C)`), `excuse` in `regulative_rule` (template had the agent; `excuse/1` is taken by `plea_for_excuse`).
 - `biased/1` had two templates. The loaded one, "Arguer %s is biased.", is kept so loading is unchanged. It is also used for witnesses and sources (`credible_source`, `witness_testimony`), where upstream's deleted "%s is biased." fits better.
 - `waste` now uses `possible(X)`, whose existing template reads "Action %s is possible.", though X is a goal. `practical_reasoning2`'s `possible(G)` had the same mismatch until 2026-11-24, when it became `possible_goal(G)` (D088); the deleted `posible/1` read "%s is possible.".
-- Titles: `verbal_classification_vagueness` has the title of `definition_to_verbal_classification`; `rule_mental_world` has an empty title; `slippery_slope_base_case` and `slippery_slope_inductive_step` share a title; `abduction` has no `meta`.
+- Titles: `verbal_classification_vagueness` had the title of `definition_to_verbal_classification`, `rule_mental_world` an empty title, `slippery_slope_base_case` and `slippery_slope_inductive_step` one title for both, and `abduction` no `meta`. The same change as D042's repaired them on 2026-12-09 (D154's change 4; typo edits, above): a title reaches the annotator's system prompt and every menu of schemes. `verbal_classification_vagueness` is "Argument From Vagueness of a Verbal Classification" (16), `rule_mental_world` "Argument For Constitutive Rule Claims - Mental World Premise" (54.3), `abduction` "Abductive Argumentation Scheme - Generic Abduction", with a source citing 31.1's page (p. 329), which it shares with `abductive_backward`, and the slippery slope's two halves "Slippery Slope Argument - Base Case" and "Slippery Slope Argument - Inductive Step".
 
 ### 0-ary atoms
 
