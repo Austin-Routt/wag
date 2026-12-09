@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/yourorg/wag/internal/annotate"
 	"github.com/yourorg/wag/internal/llm"
@@ -23,7 +24,12 @@ import (
 // 3), unless the run is made with --no-own, a diagnostic run. Everything goes
 // in the run's folder (--out; its README.txt says what each file is). Run it
 // again on the same folder to continue: annotated claims are skipped. The
-// dashboard (wag-server, Annotate) makes the same folders.
+// dashboard (wag-server, Annotate) makes the same folders. --only restricts
+// the invocation to some claims (a new run is made of them alone), and
+// --parents (D161) shows the reviewer, for each claim it reviews, the settled
+// record of each of its Kialo parents from a parents file
+// (docs/kialo-routes/parents.py), so that the review goes in the tree's
+// order, level by level; each review records what it was shown.
 func annotateCmd(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("annotate", flag.ExitOnError)
 	specs, file := profilesFlags(fs)
@@ -37,10 +43,26 @@ func annotateCmd(ctx context.Context, args []string) error {
 	all := fs.Bool("review-all", false, "with --reviewer: review every claim two annotators annotated, not only those routed to review")
 	noReview := fs.Bool("no-review", false, "do not review in this invocation: a run whose reviewer answers by the package or Markdown route (relay.py) is reviewed when it is continued, after `wag-llm prompts --review --own` and the reviewer's replies")
 	noOwn := fs.Bool("no-own", false, "with --reviewer, for a new run: the reviewer does not write its own reading of each claim before it sees the passes, and reviews from the passes alone (a diagnostic run, not the protocol's reviewer)")
+	parentsFile := fs.String("parents", "", "a parents file (wag-review-parents/1, docs/kialo-routes/parents.py): the reviewer is shown, for each claim it reviews, the settled record of each of its Kialo parents, or why the parent is not settled (D161). A new run made with it shows them for its life, and each review of it needs one")
+	onlySpec := fs.String("only", "", "only these claims: ID,ID,… or @FILE (ids separated by commas or white space). A new run is made of these claims alone; a continued run annotates and reviews only these in this invocation")
 	limits := addBudgetFlags(fs)
 	_ = fs.Parse(args)
 	if *out == "" {
 		return fmt.Errorf("annotate needs --out")
+	}
+	var only []string
+	if *onlySpec != "" {
+		var err error
+		if only, err = onlyClaims(*onlySpec); err != nil {
+			return err
+		}
+	}
+	var parents *annotate.Parents
+	if *parentsFile != "" {
+		var err error
+		if parents, err = annotate.ReadParents(*parentsFile); err != nil {
+			return err
+		}
 	}
 	ps, err := llm.ProfilesFrom(*file, *specs)
 	if err != nil {
@@ -141,10 +163,42 @@ func annotateCmd(ctx context.Context, args []string) error {
 		if *limit > 0 && *limit < len(items) {
 			items = items[:*limit]
 		}
+		if only != nil {
+			// A run of some claims of the dataset (D161; a re-coding against an
+			// earlier release): its claims are these, in the dataset's order,
+			// and the dataset's folder is read as it is.
+			if *limit > 0 {
+				return fmt.Errorf("--only and --limit: give one")
+			}
+			if items, err = claimsOf(only, d.IDs(), "the dataset "+d.ID); err != nil {
+				return err
+			}
+		}
+		if parents != nil && rev == nil {
+			return fmt.Errorf("--parents shows the reviewer each claim's Kialo parents (D161): it needs --reviewer")
+		}
 		if run, err = annotate.New(*out, d, annotate.Settings{Annotators: ann, Reviewer: rev, Items: items, IndependentFirstPass: *independent,
-			AnswerOnce: *answerOnce, OwnReading: rev != nil && !*noOwn}, nil); err != nil {
+			AnswerOnce: *answerOnce, OwnReading: rev != nil && !*noOwn, ShowParents: parents != nil}, nil); err != nil {
 			return err
 		}
+	}
+	if parents != nil {
+		if err := run.UseParents(parents); err != nil {
+			return err
+		}
+	}
+	// --only: this invocation annotates and reviews these claims of the run
+	// alone, in the run's order (nil: every claim).
+	var items []string
+	if only != nil {
+		var err error
+		if items, err = claimsOf(only, run.Settings.Items, "the run"); err != nil {
+			return err
+		}
+	}
+	if rp := run.Settings.Reviewer; rp != nil && !*noReview && run.Settings.ShowParents && parents == nil {
+		return fmt.Errorf("the run shows its reviewer the record of each Kialo parent of a claim it reviews (D161): give the parents file of the " +
+			"claims it reviews now with --parents (docs/kialo-routes/parents.py build), and those claims with --only; or annotate alone with --no-review")
 	}
 	// The run calls its annotators and reviewer, as profiled now: a continued
 	// run, those saved in it, whatever this invocation's --annotators.
@@ -166,9 +220,13 @@ func annotateCmd(ctx context.Context, args []string) error {
 			return err
 		}
 	}
-	fmt.Printf("Annotating %d claims of %s with %d annotators; the files are in %s.\n", len(run.Settings.Items), run.Dataset.Name,
+	n := len(run.Settings.Items)
+	if items != nil {
+		n = len(items)
+	}
+	fmt.Printf("Annotating %d claims of %s with %d annotators; the files are in %s.\n", n, run.Dataset.Name,
 		len(run.Settings.Annotators), run.Dir)
-	if err := run.Annotate(ctx, nil); err != nil {
+	if err := run.Annotate(ctx, items); err != nil {
 		return unsavedNote(run, err)
 	}
 	// An annotator that stopped before the end (a quota used up, a refused
@@ -198,7 +256,10 @@ func annotateCmd(ctx context.Context, args []string) error {
 		} else {
 			fmt.Printf("Reviewing with %s, from the passes alone: a run made before revision 3, or with --no-own (diagnostic).\n", rp.Name)
 		}
-		if err := run.Review(ctx, nil, !*all); err != nil {
+		if parents != nil {
+			fmt.Printf("Each claim reviewed is shown its Kialo parents from %s (D161).\n", parents.Path)
+		}
+		if err := run.Review(ctx, items, !*all); err != nil {
 			// A reviewer that stopped before the end (a quota or the budget
 			// used up, a refused key, replies that keep failing) says why, as
 			// an annotator that stopped does, and the command goes on to its
@@ -232,6 +293,58 @@ func annotateCmd(ctx context.Context, args []string) error {
 	b, _ := json.Marshal(rep.Verdicts)
 	fmt.Printf("Report: %s (verdicts %s)\n", filepath.Join(run.Dir, "report.json"), b)
 	return ctx.Err()
+}
+
+// onlyClaims reads --only: ID,ID,… or @FILE, a file of ids separated by
+// commas or white space (as docs/kialo-routes/parents.py writes a level). An
+// id given twice, or none, is refused.
+func onlyClaims(spec string) ([]string, error) {
+	text := spec
+	if name, ok := strings.CutPrefix(spec, "@"); ok {
+		b, err := os.ReadFile(name)
+		if err != nil {
+			return nil, fmt.Errorf("--only: %v", err)
+		}
+		text = string(b)
+	}
+	ids := strings.FieldsFunc(text, func(c rune) bool { return c == ',' || unicode.IsSpace(c) })
+	if len(ids) == 0 {
+		return nil, fmt.Errorf("--only %s names no claim", spec)
+	}
+	seen := map[string]bool{}
+	for _, id := range ids {
+		if seen[id] {
+			return nil, fmt.Errorf("--only names %s twice", id)
+		}
+		seen[id] = true
+	}
+	return ids, nil
+}
+
+// claimsOf returns the claims of among that ids names, in among's order; an
+// id that is not one of them (of what, as the error says) is refused.
+func claimsOf(ids, among []string, what string) ([]string, error) {
+	want := map[string]bool{}
+	for _, id := range ids {
+		want[id] = true
+	}
+	var out []string
+	for _, id := range among {
+		if want[id] {
+			out = append(out, id)
+			delete(want, id)
+		}
+	}
+	if len(want) > 0 {
+		var unknown []string
+		for _, id := range ids {
+			if want[id] {
+				unknown = append(unknown, id)
+			}
+		}
+		return nil, fmt.Errorf("--only names %s, not a claim of %s", strings.Join(unknown, ", "), what)
+	}
+	return out, nil
 }
 
 // unsavedNote tries once more to write what the run could not write, and

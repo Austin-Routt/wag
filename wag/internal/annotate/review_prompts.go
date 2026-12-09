@@ -7,11 +7,14 @@ import (
 )
 
 // ReviewPrompt is one claim's review as the run would ask for it: the prompt,
-// and whose annotation each letter labels.
+// and whose annotation each letter labels; in a run that shows the reviewer
+// each claim's Kialo parents (D161), what it shows of each (as
+// Review.ParentsShown records it).
 type ReviewPrompt struct {
-	ID      string            `json:"kialo_claim_id"`
-	Prompt  string            `json:"prompt"`
-	Letters map[string]string `json:"letters"`
+	ID           string             `json:"kialo_claim_id"`
+	Prompt       string             `json:"prompt"`
+	Letters      map[string]string  `json:"letters"`
+	ParentsShown *map[string]string `json:"parents_shown,omitempty"`
 }
 
 // ReviewPrompts returns the reviewer's system prompt and, for each claim the
@@ -25,8 +28,12 @@ type ReviewPrompt struct {
 // (Settings.OwnReading), a prompt shows the reviewer's own reading of its
 // claim, and a claim the run holds no reading of is left out: its prompt is
 // not known until the reading is (ReviewPromptsWith).
+//
+// In a run that shows the reviewer each claim's Kialo parents (D161) the
+// prompts need the parents file (UseParents): without one, or with one that
+// does not name every parent of a claim to review, there are none.
 func (r *Run) ReviewPrompts(onlyDisagreements bool) (string, []ReviewPrompt) {
-	system, out, _ := r.reviewPrompts(onlyDisagreements, nil)
+	system, out, _, _ := r.reviewPrompts(nil, onlyDisagreements, nil)
 	return system, out
 }
 
@@ -53,7 +60,22 @@ func (r *Run) OwnRequest(id string) (system, prompt string) {
 // take. A run whose reviewer does not read first needs none, and own is not
 // consulted.
 func (r *Run) ReviewPromptsWith(onlyDisagreements bool, own func(id, system, prompt string) (reply string, err error)) (string, []ReviewPrompt, error) {
-	system, out, why := r.reviewPrompts(onlyDisagreements, own)
+	return r.ReviewPromptsOf(nil, onlyDisagreements, own)
+}
+
+// ReviewPromptsOf is ReviewPromptsWith for the claims of items only (nil:
+// every claim of the run), in the order given (`wag-llm prompts --review
+// --only`). In a run that shows the reviewer each claim's Kialo parents
+// (Settings.ShowParents; D161) the prompts show those the parents file names
+// (UseParents), and a claim reviewed against other records of them than the
+// file shows now is exported again (reviewAgain); without the file, or with
+// one that does not name every Kialo parent of a claim to review, the error
+// says so and no prompt is returned.
+func (r *Run) ReviewPromptsOf(items []string, onlyDisagreements bool, own func(id, system, prompt string) (reply string, err error)) (string, []ReviewPrompt, error) {
+	system, out, why, err := r.reviewPrompts(items, onlyDisagreements, own)
+	if err != nil {
+		return system, nil, err
+	}
 	if len(why) > 0 {
 		return system, out, &OwnReadingsMissing{Claims: why}
 	}
@@ -88,11 +110,21 @@ func (e *OwnReadingsMissing) Error() string {
 	return fmt.Sprintf("the reviewer's own reading cannot be had for %d %s it would review: %s", len(e.Claims), claims, strings.Join(why, "; "))
 }
 
-// reviewPrompts is the prompts of ReviewPrompts, each with its own reading
-// (from the run, or from own), and why the claims without one have none.
-func (r *Run) reviewPrompts(onlyDisagreements bool, own func(id, system, prompt string) (string, error)) (string, []ReviewPrompt, []LeftOut) {
+// reviewPrompts is the prompts of ReviewPrompts for the claims of items (nil:
+// every claim of the run), each with its own reading (from the run, or from
+// own), and why the claims without one have none; the error, a run that
+// shows the reviewer each claim's parents and has not the parents file of
+// every claim to review (parentsCover).
+func (r *Run) reviewPrompts(items []string, onlyDisagreements bool, own func(id, system, prompt string) (string, error)) (string, []ReviewPrompt, []LeftOut, error) {
+	if items == nil {
+		items = r.Settings.Items
+	}
 	r.mu.Lock()
-	todo := r.reviewTodo(r.Settings.Items, onlyDisagreements)
+	todo := r.reviewTodo(items, onlyDisagreements)
+	if err := r.parentsCover(todo); err != nil {
+		r.mu.Unlock()
+		return r.reviewerSystem(), nil, nil, err
+	}
 	held := map[string]Annotation{}
 	for _, id := range todo {
 		if a := r.own[id]; a != nil && r.Settings.OwnReading {
@@ -137,7 +169,14 @@ func (r *Run) reviewPrompts(onlyDisagreements bool, own func(id, system, prompt 
 			byName[n] = r.anns[n][id]
 			letters[string(Letters[i])] = n
 		}
-		out = append(out, ReviewPrompt{ID: id, Prompt: r.Dataset.ReviewerPrompt(r.Dataset.Item(id), names, byName, held[id]), Letters: letters})
+		it := r.Dataset.Item(id)
+		shown := r.shownFor(it)
+		rp := ReviewPrompt{ID: id, Prompt: r.Dataset.ReviewerPromptShowing(it, names, byName, held[id], shown), Letters: letters}
+		if r.Settings.ShowParents {
+			m := shownDigests(shown)
+			rp.ParentsShown = &m
+		}
+		out = append(out, rp)
 	}
-	return r.Dataset.ReviewerSystem(), out, why
+	return r.reviewerSystem(), out, why, nil
 }

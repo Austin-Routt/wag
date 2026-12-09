@@ -305,11 +305,12 @@ func (r *Run) recoverFromLog() {
 	sc.Buffer(make([]byte, 0, 1<<20), 256<<20)
 	for sc.Scan() {
 		var row struct { // a call line, without the request (the long part)
-			Role    string            `json:"role"`
-			Name    string            `json:"name"`
-			Item    string            `json:"item"`
-			Letters map[string]string `json:"letters"`
-			Reply   string            `json:"reply_base64"`
+			Role    string             `json:"role"`
+			Name    string             `json:"name"`
+			Item    string             `json:"item"`
+			Letters map[string]string  `json:"letters"`
+			Shown   *map[string]string `json:"parents_shown"` // a review's parents, in a run that shows them (D161)
+			Reply   string             `json:"reply_base64"`
 			Call    struct {
 				Error    json.RawMessage `json:"error"`
 				Response *llm.Response   `json:"response"`
@@ -335,7 +336,7 @@ func (r *Run) recoverFromLog() {
 				anns[row.Name][row.Item] = a
 			}
 		case row.Role == "reviewer" && r.Settings.Reviewer != nil && row.Name == r.Settings.Reviewer.Name && len(row.Letters) > 0:
-			rv := &Review{Item: row.Item, Reviewer: row.Name, Letters: row.Letters}
+			rv := &Review{Item: row.Item, Reviewer: row.Name, Letters: row.Letters, ParentsShown: row.Shown}
 			if readReview(rv, row.Call.Response.Text) == nil {
 				thesisTarget(rv.Adjudicated, r.Dataset.thesisID())
 				reviews[row.Item] = rv

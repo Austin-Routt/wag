@@ -33,6 +33,8 @@ type reviewFile struct {
 	Reply        string                  `json:"reply"`
 	OwnReading   bool                    `json:"own_reading"`
 	OwnReplies   *fileRef                `json:"own_replies,omitempty"`
+	Parents      *fileRef                `json:"parents,omitempty"` // the parents file the prompts show (--parents; D161)
+	Only         []string                `json:"only,omitempty"`    // the claims the export was restricted to (--only)
 	Items        []annotate.ReviewPrompt `json:"items"`
 	LeftOut      []annotate.LeftOut      `json:"left_out,omitempty"`
 }
@@ -71,9 +73,14 @@ func prompts(args []string) error {
 	reviewAll := fs.Bool("review-all", false, "with --review: every claim the run would review, not only those routed to review")
 	own := fs.String("own", "", "with --review: the reviewer's replies to the first-pass prompts of `wag-llm prompts` (OWN_REPLIES.json, a replies file of import_replies.py, imported under the reviewer's name): its own reading of each claim it will review, which the review prompts show")
 	noOwn := fs.Bool("no-own", false, "with --review: export the review prompts of a run whose reviewer does not read first (made with `wag-llm annotate --no-own`, or before revision 3), which show no own reading: a diagnostic review")
+	parents := fs.String("parents", "", "with --review, for a run made with `wag-llm annotate --parents` (D161): the parents file (docs/kialo-routes/parents.py) whose records of each claim's Kialo parents the prompts show, as the run, continued with it, shows them")
+	only := fs.String("only", "", "with --review: only these claims of the run, ID,ID,… or @FILE (ids separated by commas or white space)")
 	_ = fs.Parse(args)
 	if *review != "" {
-		return reviewPrompts(*review, *reviewAll, *out, *own, *noOwn)
+		return reviewPrompts(*review, *reviewAll, *out, *own, *noOwn, *parents, *only)
+	}
+	if *parents != "" || *only != "" {
+		return fmt.Errorf("--parents and --only are for --review RUN")
 	}
 	d, err := findDataset(*dataset)
 	if err != nil {
@@ -123,7 +130,13 @@ func prompts(args []string) error {
 // reading of refuses the export, which asks for --own. A run whose reviewer
 // does not read first is exported with --no-own only: its review is a
 // diagnostic one. A run with no reviewer is exported as it was.
-func reviewPrompts(dir string, all bool, out, own string, noOwn bool) error {
+//
+// A run made with `wag-llm annotate --parents` (D161) shows its reviewer each
+// claim's Kialo parents: its prompts are exported with --parents, the parents
+// file the run is continued with, and show what the run will send; a claim
+// reviewed against other records of its parents than the file shows is
+// exported again. --only restricts the export to some claims of the run.
+func reviewPrompts(dir string, all bool, out, own string, noOwn bool, parentsFile, onlySpec string) error {
 	run, err := annotate.Open(dir, func(id, folder string) (*annotate.Dataset, error) {
 		if folder != "" {
 			return annotate.FromDir(folder)
@@ -152,6 +165,35 @@ func reviewPrompts(dir string, all bool, out, own string, noOwn bool) error {
 		return fmt.Errorf("%s does not write its own reading of each claim before it sees the passes (a run made before revision 3, or with "+
 			"`wag-llm annotate --no-own`): its review is a diagnostic one, so its prompts are exported with --no-own only", who)
 	}
+	// D161: the prompts of a run that shows the reviewer each claim's parents
+	// show those of the parents file the run is continued with.
+	var parentsRef *fileRef
+	switch {
+	case parentsFile != "" && !run.Settings.ShowParents:
+		return fmt.Errorf("the run %s was made without --parents: its review prompts show no claim's Kialo parents (D161), so --parents does not apply", dir)
+	case parentsFile == "" && run.Settings.ShowParents:
+		return fmt.Errorf("the run %s shows its reviewer the record of each Kialo parent of a claim it reviews (D161): give the parents file the run is "+
+			"continued with (--parents; docs/kialo-routes/parents.py build), so that the prompts are the ones it will send", dir)
+	case parentsFile != "":
+		p, err := annotate.ReadParents(parentsFile)
+		if err != nil {
+			return err
+		}
+		if err := run.UseParents(p); err != nil {
+			return err
+		}
+		parentsRef = &fileRef{Path: parentsFile, SHA256: p.SHA256}
+	}
+	var only []string
+	if onlySpec != "" {
+		ids, err := onlyClaims(onlySpec)
+		if err != nil {
+			return err
+		}
+		if only, err = claimsOf(ids, run.Settings.Items, "the run "+dir); err != nil {
+			return err
+		}
+	}
 	var source func(id, system, prompt string) (string, error)
 	var ref *fileRef
 	if own != "" {
@@ -176,10 +218,12 @@ func reviewPrompts(dir string, all bool, out, own string, noOwn bool) error {
 			return text, nil
 		}
 	}
-	system, items, err := run.ReviewPromptsWith(!all, source)
+	system, items, err := run.ReviewPromptsOf(only, !all, source)
 	var missing *annotate.OwnReadingsMissing
 	switch {
 	case err == nil:
+	case !errors.As(err, &missing):
+		return err // the parents file (D161)
 	case own == "":
 		return fmt.Errorf("%v. %s writes its own reading of each claim before it sees the passes, and its review prompts show it: "+
 			"give it the first-pass prompts of these claims (`wag-llm prompts`), import its replies with import_replies.py, and pass them with --own OWN_REPLIES.json", err, who)
@@ -193,7 +237,7 @@ func reviewPrompts(dir string, all bool, out, own string, noOwn bool) error {
 	h := sha256.Sum256([]byte(system))
 	rf := reviewFile{Format: ReviewPromptsFormat, Dataset: run.Dataset.ID, Run: dir, System: system, SystemSHA256: hex.EncodeToString(h[:]),
 		Reply:      "Reply with exactly one JSON object per claim, in the reviewer's format the system prompt gives, with its kialo_claim_id, and nothing else.",
-		OwnReading: reads, OwnReplies: ref, Items: items, LeftOut: leftOut}
+		OwnReading: reads, OwnReplies: ref, Parents: parentsRef, Only: only, Items: items, LeftOut: leftOut}
 	if rf.Items == nil {
 		rf.Items = []annotate.ReviewPrompt{}
 	}
