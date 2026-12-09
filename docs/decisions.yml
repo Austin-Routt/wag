@@ -4608,7 +4608,7 @@ decisions:
       13292's 250 readings, and the correction rule already writes the
       two templates without the space wherever an answer copies them
       (the run's deviation 3).
-    recorded: "the workspace's change proposal and gate kit (kialo/wave0-run/CATALOGUE-ERRATA.md); docs/kialo-protocol.md K34; the change: docs/proposals/D042-D154.yml, walton.yml through edits.py (CATALOGUE_ERRATA_D042_D154: division_generic by D042, and carry_out_act(A,X) and data_account(A1,D) written without the space), merged after wave 1 once its gate (the workspace's REGISTER-C4.md) has read the owner's run"
+    recorded: "the workspace's change proposal and gate kit (kialo/wave0-run/CATALOGUE-ERRATA.md); docs/kialo-protocol.md K34; the change: docs/proposals/D042-D154.yml, walton.yml through edits.py (CATALOGUE_ERRATA_D042_D154: division_generic by D042, and carry_out_act(A,X) and data_account(A1,D) written without the space), merged after wave 1 once its gate (the workspace's REGISTER-C4.md) has read the owner's run. Since 9 December, change 4 is prepared on branch change4-wave2 (from fa63b2b, 27755d8 merged, not rebased, so that the commit the gate checks descends from it), and it also carries the catalogue errata's defects 3 to 6 (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11; walton.yml through edits.py, TITLES_D154: verbal_classification_vagueness's title, rule_mental_world's empty title, abduction's missing meta block and title, and the one title slippery_slope_base_case and slippery_slope_inductive_step shared) and D160's text in the guidelines (sections 3 and 6 item 3). Both change the annotator's system prompt, which is then no longer the kit's (9fe47ca6), so the kit is built again from the branch and its registration amended before the run (CATALOGUE-ERRATA.md §8)"
 - id: D155
   title: "A claim the review gives to a person is closed by the vote of a proxy the owner agrees to"
   question: >-
@@ -4863,7 +4863,7 @@ decisions:
       (D154). A vote can only choose among the readings it is given, so a
       rule applied at the vote to readings made before it removes readings
       and writes none.
-    recorded: "Applied by 14258's first proxy round (deviation 4: 18 of 77 released), then withdrawn from wave 1 on 9 December (wag-workspace kialo/wave1-run/RESULT-14258.md, its correction; check/14258-whatif-ceiling.txt). The guidelines' text (sections 3, 4, 6 item 3) takes it in the next gated change (D154), before wave 2 codes anything"
+    recorded: "Applied by 14258's first proxy round (deviation 4: 18 of 77 released), then withdrawn from wave 1 on 9 December (wag-workspace kialo/wave1-run/RESULT-14258.md, its correction; check/14258-whatif-ceiling.txt). The guidelines' text (sections 3, 4, 6 item 3) takes it in the next gated change (D154), before wave 2 codes anything. The text entered the guidelines in change 4, on branch change4-wave2 (docs/kialo-batch2/guidelines.md and the annotator's built-in copy): section 3, a ground under a policy or an evaluation, and section 6 item 3, where a claim that offers a ground its target does not state is no bare assertion, and a reply to a ground coded as an argument"
 
 - id: D161
   title: A claim reviewed and voted on after its parent, shown the parent's record
