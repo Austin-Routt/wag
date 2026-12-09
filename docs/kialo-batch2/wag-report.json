@@ -3,19 +3,19 @@
  "title": "Kialo 13292, annotated: Should Governments Put A Tax On Meat?",
  "claim": "should_be_performed(tax_meat)",
  "claim_label": "out",
- "played": 39,
+ "played": 40,
  "with_their_scheme": 19,
  "as_challenges": 4,
- "with_other": 16,
+ "with_other": 17,
  "as_intended_not_other": 22,
  "secondary_played": 3,
- "not_played": 10,
+ "not_played": 9,
  "missing": {
   "count": 0,
   "claims": []
  },
  "integration": {
-  "as_intended": 27,
+  "as_intended": 28,
   "conclusion_changed": 1,
   "question_changed": 0,
   "fragment": 4,
@@ -23,7 +23,7 @@
   "failed": 1,
   "duplicate": 1,
   "cascade": 7,
-  "not_played": 2
+  "not_played": 1
  },
  "data_sha256": "a0352a9944190d8b",
  "annotation_sha256": "5e96963e23647cf8c79b6abfa768e85ad412c517000f85e24bfe406bd6068b8d",
@@ -31,16 +31,16 @@
  "case_sha256": "89c477cb96cba28f4df3291ccd368a4e02181b403dec565b91a988dbb87094d9",
  "annotation_preservation": {
   "scope": "primary played arguments only; identity is not source truth",
-  "receipts": 35,
+  "receipts": 36,
   "conclusion_formulas": {
    "equal": 25,
-   "different": 6,
+   "different": 7,
    "uncomparable": 4
   },
   "all_recorded_formulas_equal": 18,
   "changed_bindings": 1,
-  "bindings_not_compared": 16,
-  "changed_premises": 17
+  "bindings_not_compared": 17,
+  "changed_premises": 18
  },
  "discussion": [
   {
@@ -784,7 +784,11 @@
     "target_stmt": null,
     "type": "attack",
     "arg": "a48",
-    "conclusion": "too_slight(tax_meat,food_less_affordable_for_poor)"
+    "conclusion": "too_slight(tax_meat,food_less_affordable_for_poor)",
+    "formula_of": {
+     "text_317ea929b1c28c98": "means_to_end(change_food_consumption_pattern,avoid_meat_tax_burden)",
+     "text_fe9ce47e3bad8905": "easy_to_achieve(change_food_consumption_pattern)"
+    }
    },
    "integration": "as_intended",
    "conclusion_preserved": true,
@@ -838,11 +842,15 @@
      "scheme": "AS:other",
      "bindings": {
       "C": "too_slight(tax_meat,food_less_affordable_for_poor)",
-      "P1": "The additional burden of a meat tax could be as small as having to change one's food consumption pattern."
+      "P1": "brings_about(tax_meat,food_less_affordable_for_poor)",
+      "P2": "means_to_end(change_food_consumption_pattern,avoid_meat_tax_burden)",
+      "P3": "easy_to_achieve(change_food_consumption_pattern)"
      },
      "conclusion": "too_slight(tax_meat,food_less_affordable_for_poor)",
      "premises": [
-      "text_ea604fc7e94866a0"
+      "brings_about(tax_meat,food_less_affordable_for_poor)",
+      "text_317ea929b1c28c98",
+      "text_fe9ce47e3bad8905"
      ],
      "exceptions": []
     },
@@ -852,12 +860,12 @@
     "premises": {
      "equal": false,
      "missing": [
-      "brings_about(tax_meat,food_less_affordable_for_poor)",
       "easy_to_achieve(change_food_consumption_pattern)",
       "means_to_end(change_food_consumption_pattern,avoid_meat_tax_burden)"
      ],
      "added": [
-      "text_ea604fc7e94866a0"
+      "text_317ea929b1c28c98",
+      "text_fe9ce47e3bad8905"
      ]
     },
     "exceptions": {
@@ -886,7 +894,7 @@
     "conclusion": "¬brings_about(tax_meat,food_less_affordable_for_poor)"
    },
    "played": "cq-other",
-   "arg": "a50",
+   "arg": "a51",
    "executed": {
     "how": "cq-other",
     "scheme_id": "AS:other",
@@ -894,8 +902,13 @@
     "target_arg": "a14",
     "target_stmt": null,
     "type": "attack",
-    "arg": "a50",
-    "conclusion": "¬brings_about(tax_meat,food_less_affordable_for_poor)"
+    "arg": "a51",
+    "conclusion": "¬brings_about(tax_meat,food_less_affordable_for_poor)",
+    "formula_of": {
+     "text_07f35af16d7a2f72": "other_protein_cheaper_than_meat",
+     "text_0cb76efa7b62b611": "burdened_would_switch_to_other_protein",
+     "text_f2724fbb0d2a3144": "means_to_end(switch_to_other_protein,avoid_meat_tax_burden)"
+    }
    },
    "integration": "as_intended",
    "conclusion_preserved": true,
@@ -945,15 +958,19 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a50",
+     "argument": "a51",
      "scheme": "AS:other",
      "bindings": {
       "C": "¬brings_about(tax_meat,food_less_affordable_for_poor)",
-      "P1": "Other sources of protein are currently cheaper than meat. They provide alternatives that avoid the burden the meat tax adds."
+      "P1": "other_protein_cheaper_than_meat",
+      "P2": "means_to_end(switch_to_other_protein,avoid_meat_tax_burden)",
+      "P3": "burdened_would_switch_to_other_protein"
      },
      "conclusion": "¬brings_about(tax_meat,food_less_affordable_for_poor)",
      "premises": [
-      "text_25808906782a6c36"
+      "text_07f35af16d7a2f72",
+      "text_f2724fbb0d2a3144",
+      "text_0cb76efa7b62b611"
      ],
      "exceptions": []
     },
@@ -968,7 +985,9 @@
       "other_protein_cheaper_than_meat"
      ],
      "added": [
-      "text_25808906782a6c36"
+      "text_07f35af16d7a2f72",
+      "text_0cb76efa7b62b611",
+      "text_f2724fbb0d2a3144"
      ]
     },
     "exceptions": {
@@ -997,7 +1016,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a52",
+   "arg": "a55",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:negative_consequences",
@@ -1005,7 +1024,7 @@
     "target_arg": null,
     "target_stmt": "¬should_be_performed(tax_meat)",
     "type": "support",
-    "arg": "a52",
+    "arg": "a55",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "integration": "as_intended",
@@ -1078,7 +1097,7 @@
      ]
     },
     "executed": {
-     "argument": "a52",
+     "argument": "a55",
      "scheme": "AS:negative_consequences",
      "bindings": {
       "A": "tax_meat",
@@ -1129,7 +1148,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a58",
+   "arg": "a61",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:negative_consequences",
@@ -1137,7 +1156,7 @@
     "target_arg": null,
     "target_stmt": "¬should_be_performed(tax_meat)",
     "type": "support",
-    "arg": "a58",
+    "arg": "a61",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "integration": "as_intended",
@@ -1207,7 +1226,7 @@
      ]
     },
     "executed": {
-     "argument": "a58",
+     "argument": "a61",
      "scheme": "AS:negative_consequences",
      "bindings": {
       "A": "tax_meat",
@@ -1258,7 +1277,7 @@
     "conclusion": "bad_outweighs(tax_meat,environmental_harm_from_meat_reduced)"
    },
    "played": "cq",
-   "arg": "a64",
+   "arg": "a67",
    "executed": {
     "how": "cq",
     "scheme_id": "AS:bad_outweighs_good",
@@ -1266,7 +1285,7 @@
     "target_arg": "a1",
     "target_stmt": null,
     "type": "attack",
-    "arg": "a64",
+    "arg": "a67",
     "conclusion": "bad_outweighs(tax_meat,environmental_harm_from_meat_reduced)"
    },
    "integration": "as_intended",
@@ -1321,7 +1340,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a64",
+     "argument": "a67",
      "scheme": "AS:bad_outweighs_good",
      "bindings": {
       "A": "tax_meat",
@@ -1370,7 +1389,7 @@
     "conclusion": "would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption)"
    },
    "played": "other-new",
-   "arg": "a68",
+   "arg": "a71",
    "executed": {
     "how": "other-new",
     "scheme_id": "AS:other",
@@ -1378,8 +1397,12 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a68",
-    "conclusion": "text_c3464ef3d35371f7"
+    "arg": "a71",
+    "conclusion": "text_c3464ef3d35371f7",
+    "formula_of": {
+     "text_83513a1adc12dbd9": "causes(higher_meat_price,reduced_meat_consumption)",
+     "text_c0654a30b570b90a": "causes(tax_meat,higher_meat_price)"
+    }
    },
    "integration": "coverage_gap",
    "conclusion_preserved": null,
@@ -1425,15 +1448,17 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a68",
+     "argument": "a71",
      "scheme": "AS:other",
      "bindings": {
       "C": "Performing 'governments put a tax on meat' in 'meat production and consumption are bad for the environment' would bring about 'less meat is demanded and consumed (and so less is produced)'.",
-      "P1": "Tariffs decrease the consumption of goods. A meat tax would likewise help decrease meat consumption, because of the higher price."
+      "P1": "causes(tax_meat,higher_meat_price)",
+      "P2": "causes(higher_meat_price,reduced_meat_consumption)"
      },
      "conclusion": "text_c3464ef3d35371f7",
      "premises": [
-      "text_26a863f01290a13e"
+      "text_c0654a30b570b90a",
+      "text_83513a1adc12dbd9"
      ],
      "exceptions": []
     },
@@ -1447,7 +1472,8 @@
       "causes(tax_meat,higher_meat_price)"
      ],
      "added": [
-      "text_26a863f01290a13e"
+      "text_83513a1adc12dbd9",
+      "text_c0654a30b570b90a"
      ]
     },
     "exceptions": {
@@ -1476,7 +1502,7 @@
     "conclusion": "would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption)"
    },
    "played": "other-new",
-   "arg": "a70",
+   "arg": "a74",
    "executed": {
     "how": "other-new",
     "scheme_id": "AS:other",
@@ -1484,8 +1510,13 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a70",
-    "conclusion": "text_c3464ef3d35371f7"
+    "arg": "a74",
+    "conclusion": "text_c3464ef3d35371f7",
+    "formula_of": {
+     "text_238085c06ad1f76e": "similar_to(tobacco_tax_case,meat_tax_case)",
+     "text_740bfea2a96647aa": "in_case(tobacco_tax_reduced_tobacco_consumption,tobacco_tax_case)",
+     "text_c197fb87d79600e8": "corresponds(tobacco_tax_reduced_tobacco_consumption,would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption))"
+    }
    },
    "fallback_after": [
     "new: S2: missing variable binding(s): [A C]"
@@ -1553,15 +1584,19 @@
      ]
     },
     "executed": {
-     "argument": "a70",
+     "argument": "a74",
      "scheme": "AS:other",
      "bindings": {
       "C": "Performing 'governments put a tax on meat' in 'meat production and consumption are bad for the environment' would bring about 'less meat is demanded and consumed (and so less is produced)'.",
-      "P1": "A tax on tobacco significantly reduced tobacco consumption."
+      "P1": "similar_to(tobacco_tax_case,meat_tax_case)",
+      "P2": "in_case(tobacco_tax_reduced_tobacco_consumption,tobacco_tax_case)",
+      "P3": "corresponds(tobacco_tax_reduced_tobacco_consumption,would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption))"
      },
      "conclusion": "text_c3464ef3d35371f7",
      "premises": [
-      "text_cf2d85669aac011a"
+      "text_238085c06ad1f76e",
+      "text_740bfea2a96647aa",
+      "text_c197fb87d79600e8"
      ],
      "exceptions": []
     },
@@ -1576,7 +1611,9 @@
       "similar_to(tobacco_tax_case,meat_tax_case)"
      ],
      "added": [
-      "text_cf2d85669aac011a"
+      "text_238085c06ad1f76e",
+      "text_740bfea2a96647aa",
+      "text_c197fb87d79600e8"
      ]
     },
     "exceptions": {
@@ -1607,7 +1644,7 @@
     "conclusion": "should_be_performed(tax_meat_and_fund_synthetic_meat_research)"
    },
    "played": "new",
-   "arg": "a72",
+   "arg": "a78",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -1615,7 +1652,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a72",
+    "arg": "a78",
     "conclusion": "should_be_performed(tax_meat_and_fund_synthetic_meat_research)"
    },
    "integration": "as_intended",
@@ -1684,7 +1721,7 @@
      ]
     },
     "executed": {
-     "argument": "a72",
+     "argument": "a78",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "tax_meat_and_fund_synthetic_meat_research",
@@ -1735,7 +1772,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a78",
+   "arg": "a84",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:bridge_possible_harm",
@@ -1743,7 +1780,7 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "attack",
-    "arg": "a78",
+    "arg": "a84",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "secondary": [
@@ -1753,7 +1790,7 @@
      "wag_id": "AS:negative_consequences_modal",
      "premise": "may_be_unwise_to_perform(tax_meat,more_dangerous_meat_production)",
      "played": true,
-     "arg": "a81"
+     "arg": "a87"
     }
    ],
    "integration": "as_intended",
@@ -1808,7 +1845,7 @@
      ]
     },
     "executed": {
-     "argument": "a78",
+     "argument": "a84",
      "scheme": "AS:bridge_possible_harm",
      "bindings": {
       "A": "tax_meat",
@@ -1857,7 +1894,7 @@
     "conclusion": "should_be_performed(regulate_animal_farming_industry)"
    },
    "played": "new",
-   "arg": "a87",
+   "arg": "a93",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -1865,7 +1902,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a87",
+    "arg": "a93",
     "conclusion": "should_be_performed(regulate_animal_farming_industry)"
    },
    "integration": "as_intended",
@@ -1938,7 +1975,7 @@
      ]
     },
     "executed": {
-     "argument": "a87",
+     "argument": "a93",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "regulate_animal_farming_industry",
@@ -2017,7 +2054,7 @@
     "conclusion": null
    },
    "played": "other",
-   "arg": "a94",
+   "arg": "a100",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -2025,7 +2062,7 @@
     "target_arg": null,
     "target_stmt": "would_be_realized(meat_price_reflects_real_costs,higher_meat_price)",
     "type": "support",
-    "arg": "a94",
+    "arg": "a100",
     "conclusion": "would_be_realized(meat_price_reflects_real_costs,higher_meat_price)"
    },
    "integration": "fragment",
@@ -2083,15 +2120,15 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a94",
+     "argument": "a100",
      "scheme": "AS:other",
      "bindings": {
       "C": "would_be_realized(meat_price_reflects_real_costs,higher_meat_price)",
-      "P1": "A meat tax would factor externalities into the price of meat, such as the costs to society of climate change caused by meat's greenhouse gas emissions, its water pollution and its infectious disease risks."
+      "P1": "current_circumstances(meat_price_below_real_costs)"
      },
      "conclusion": "would_be_realized(meat_price_reflects_real_costs,higher_meat_price)",
      "premises": [
-      "text_b18e4ccfcdbf1dd3"
+      "current_circumstances(meat_price_below_real_costs)"
      ],
      "exceptions": []
     },
@@ -2101,12 +2138,9 @@
     "premises": {
      "equal": false,
      "missing": [
-      "current_circumstances(meat_price_below_real_costs)",
       "would_be_realized(meat_price_reflects_real_costs,higher_meat_price)"
      ],
-     "added": [
-      "text_b18e4ccfcdbf1dd3"
-     ]
+     "added": []
     },
     "exceptions": {
      "equal": true,
@@ -2134,7 +2168,7 @@
     "conclusion": null
    },
    "played": "other",
-   "arg": "a96",
+   "arg": "a101",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -2142,7 +2176,7 @@
     "target_arg": null,
     "target_stmt": "current_circumstances(meat_price_below_real_costs)",
     "type": "support",
-    "arg": "a96",
+    "arg": "a101",
     "conclusion": "current_circumstances(meat_price_below_real_costs)"
    },
    "integration": "fragment",
@@ -2194,7 +2228,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a96",
+     "argument": "a101",
      "scheme": "AS:other",
      "bindings": {
       "C": "current_circumstances(meat_price_below_real_costs)",
@@ -2244,7 +2278,7 @@
     "conclusion": "good_outweighs(tax_meat,tax_revenue_reduced)"
    },
    "played": "cq",
-   "arg": "a98",
+   "arg": "a103",
    "executed": {
     "how": "cq",
     "scheme_id": "AS:good_outweighs_bad",
@@ -2252,7 +2286,7 @@
     "target_arg": "a23",
     "target_stmt": null,
     "type": "attack",
-    "arg": "a98",
+    "arg": "a103",
     "conclusion": "good_outweighs(tax_meat,tax_revenue_reduced)"
    },
    "integration": "as_intended",
@@ -2308,7 +2342,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a98",
+     "argument": "a103",
      "scheme": "AS:good_outweighs_bad",
      "bindings": {
       "A": "tax_meat",
@@ -2357,7 +2391,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a102",
+   "arg": "a107",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:bridge_possible_harm",
@@ -2365,7 +2399,7 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "attack",
-    "arg": "a102",
+    "arg": "a107",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "secondary": [
@@ -2375,7 +2409,7 @@
      "wag_id": "AS:negative_consequences_modal",
      "premise": "may_be_unwise_to_perform(tax_meat,unhealthy_meat_underconsumption)",
      "played": true,
-     "arg": "a105"
+     "arg": "a110"
     }
    ],
    "integration": "as_intended",
@@ -2430,7 +2464,7 @@
      ]
     },
     "executed": {
-     "argument": "a102",
+     "argument": "a107",
      "scheme": "AS:bridge_possible_harm",
      "bindings": {
       "A": "tax_meat",
@@ -2535,7 +2569,7 @@
     "conclusion": "instance(meat_production,environmentally_harmful_activity)"
    },
    "played": "other",
-   "arg": "a112",
+   "arg": "a117",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -2543,8 +2577,12 @@
     "target_arg": null,
     "target_stmt": "current_circumstances(meat_production_and_consumption_harm_environment)",
     "type": "support",
-    "arg": "a112",
-    "conclusion": "current_circumstances(meat_production_and_consumption_harm_environment)"
+    "arg": "a117",
+    "conclusion": "current_circumstances(meat_production_and_consumption_harm_environment)",
+    "formula_of": {
+     "text_6d9bdbdb9f5eb7c3": "subclass(significant_ghg_source,environmentally_harmful_activity)",
+     "text_b72e544cb256126f": "instance(meat_production,significant_ghg_source)"
+    }
    },
    "integration": "coverage_gap",
    "conclusion_preserved": false,
@@ -2594,15 +2632,17 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a112",
+     "argument": "a117",
      "scheme": "AS:other",
      "bindings": {
       "C": "current_circumstances(meat_production_and_consumption_harm_environment)",
-      "P1": "Meat production creates significant greenhouse gas emissions. These emissions contribute to climate change."
+      "P1": "instance(meat_production,significant_ghg_source)",
+      "P2": "subclass(significant_ghg_source,environmentally_harmful_activity)"
      },
      "conclusion": "current_circumstances(meat_production_and_consumption_harm_environment)",
      "premises": [
-      "text_858c4585313d546a"
+      "text_b72e544cb256126f",
+      "text_6d9bdbdb9f5eb7c3"
      ],
      "exceptions": []
     },
@@ -2616,7 +2656,8 @@
       "subclass(significant_ghg_source,environmentally_harmful_activity)"
      ],
      "added": [
-      "text_858c4585313d546a"
+      "text_6d9bdbdb9f5eb7c3",
+      "text_b72e544cb256126f"
      ]
     },
     "exceptions": {
@@ -2645,7 +2686,7 @@
     "conclusion": null
    },
    "played": "other",
-   "arg": "a114",
+   "arg": "a120",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -2653,8 +2694,11 @@
     "target_arg": null,
     "target_stmt": "would_be_realized(environmental_harm_from_meat_reduced,reduced_meat_consumption)",
     "type": "support",
-    "arg": "a114",
-    "conclusion": "would_be_realized(environmental_harm_from_meat_reduced,reduced_meat_consumption)"
+    "arg": "a120",
+    "conclusion": "would_be_realized(environmental_harm_from_meat_reduced,reduced_meat_consumption)",
+    "formula_of": {
+     "text_82eaa9e69341d25c": "would_be_realized(deforestation_slowed,reduced_meat_consumption)"
+    }
    },
    "integration": "fragment",
    "conclusion_preserved": null,
@@ -2704,15 +2748,15 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a114",
+     "argument": "a120",
      "scheme": "AS:other",
      "bindings": {
       "C": "would_be_realized(environmental_harm_from_meat_reduced,reduced_meat_consumption)",
-      "P1": "Reduced demand for meat would slow or reverse the process of deforestation."
+      "P1": "would_be_realized(deforestation_slowed,reduced_meat_consumption)"
      },
      "conclusion": "would_be_realized(environmental_harm_from_meat_reduced,reduced_meat_consumption)",
      "premises": [
-      "text_fbe8dd72900fc8e8"
+      "text_82eaa9e69341d25c"
      ],
      "exceptions": []
     },
@@ -2725,7 +2769,7 @@
       "would_be_realized(deforestation_slowed,reduced_meat_consumption)"
      ],
      "added": [
-      "text_fbe8dd72900fc8e8"
+      "text_82eaa9e69341d25c"
      ]
     },
     "exceptions": {
@@ -2775,7 +2819,7 @@
     "conclusion": "instance(meat_production,environmentally_harmful_activity)"
    },
    "played": "other",
-   "arg": "a116",
+   "arg": "a122",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -2783,8 +2827,12 @@
     "target_arg": null,
     "target_stmt": "current_circumstances(meat_production_and_consumption_harm_environment)",
     "type": "support",
-    "arg": "a116",
-    "conclusion": "current_circumstances(meat_production_and_consumption_harm_environment)"
+    "arg": "a122",
+    "conclusion": "current_circumstances(meat_production_and_consumption_harm_environment)",
+    "formula_of": {
+     "text_918da76807edc42e": "instance(meat_production,soil_devastating_activity)",
+     "text_e658cf8ec4b844db": "subclass(soil_devastating_activity,environmentally_harmful_activity)"
+    }
    },
    "integration": "coverage_gap",
    "conclusion_preserved": false,
@@ -2834,15 +2882,17 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a116",
+     "argument": "a122",
      "scheme": "AS:other",
      "bindings": {
       "C": "current_circumstances(meat_production_and_consumption_harm_environment)",
-      "P1": "Global soil health is being devastated by grain and soy monocultures. Those monocultures are used to feed most of the animals currently raised for food."
+      "P1": "instance(meat_production,soil_devastating_activity)",
+      "P2": "subclass(soil_devastating_activity,environmentally_harmful_activity)"
      },
      "conclusion": "current_circumstances(meat_production_and_consumption_harm_environment)",
      "premises": [
-      "text_f5ecbe8c0a81da00"
+      "text_918da76807edc42e",
+      "text_e658cf8ec4b844db"
      ],
      "exceptions": []
     },
@@ -2856,7 +2906,8 @@
       "subclass(soil_devastating_activity,environmentally_harmful_activity)"
      ],
      "added": [
-      "text_f5ecbe8c0a81da00"
+      "text_918da76807edc42e",
+      "text_e658cf8ec4b844db"
      ]
     },
     "exceptions": {
@@ -2911,7 +2962,7 @@
     "conclusion": "evaluation_justified(beef_warrants_higher_tax,tax_beef_more_than_wild_game)"
    },
    "played": "other-new",
-   "arg": "a118",
+   "arg": "a125",
    "executed": {
     "how": "other-new",
     "scheme_id": "AS:other",
@@ -2919,8 +2970,12 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a118",
-    "conclusion": "text_83170f5d76133e77"
+    "arg": "a125",
+    "conclusion": "text_83170f5d76133e77",
+    "formula_of": {
+     "text_91815e763b28c3ff": "evaluation(beef_impact_far_greater,beef_warrants_higher_tax,tax_beef_more_than_wild_game)",
+     "text_d67ee5e4cfa4e0e7": "case(beef_impact_far_greater)"
+    }
    },
    "integration": "coverage_gap",
    "conclusion_preserved": null,
@@ -2972,15 +3027,17 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a118",
+     "argument": "a125",
      "scheme": "AS:other",
      "bindings": {
       "C": "Therefore, evaluation 'a higher tax rate on beef is justified' is justified/conduct 'beef is taxed at a higher rate than wild game such as venison' is required.",
-      "P1": "The meat tax should be linked directly to environmental impact. For example, beef production releases five times the greenhouse gas emissions of the average of other meats and requires 28 times more land, 11 times more water and six times as much reactive nitrogen. So beef should be taxed more highl"
+      "P1": "evaluation(beef_impact_far_greater,beef_warrants_higher_tax,tax_beef_more_than_wild_game)",
+      "P2": "case(beef_impact_far_greater)"
      },
      "conclusion": "text_83170f5d76133e77",
      "premises": [
-      "text_92382290c82cbb8e"
+      "text_91815e763b28c3ff",
+      "text_d67ee5e4cfa4e0e7"
      ],
      "exceptions": []
     },
@@ -2994,7 +3051,8 @@
       "evaluation(beef_impact_far_greater,beef_warrants_higher_tax,tax_beef_more_than_wild_game)"
      ],
      "added": [
-      "text_92382290c82cbb8e"
+      "text_91815e763b28c3ff",
+      "text_d67ee5e4cfa4e0e7"
      ]
     },
     "exceptions": {
@@ -3022,9 +3080,112 @@
     "target_formula": "would_be_realized(deforestation_slowed,reduced_meat_consumption)",
     "conclusion": "¬would_be_realized(deforestation_slowed,reduced_meat_consumption)"
    },
-   "played": "no: other: S7: statement \"would_be_realized(deforestation_slowed,reduced_meat_consumption)\" is not on the board",
-   "executed": null,
-   "integration": "not_played"
+   "played": "other",
+   "arg": "a128",
+   "executed": {
+    "how": "other",
+    "scheme_id": "AS:other",
+    "cq": null,
+    "target_arg": null,
+    "target_stmt": "text_82eaa9e69341d25c",
+    "type": "attack",
+    "arg": "a128",
+    "conclusion": "¬text_82eaa9e69341d25c",
+    "formula_of": {
+     "text_6b58fc664b4e651d": "causes(crop_production_increased,deforestation_for_cropland)",
+     "text_82eaa9e69341d25c": "would_be_realized(deforestation_slowed,reduced_meat_consumption)",
+     "text_a8f23e452d87009d": "causes(reduced_meat_consumption,crop_production_increased)",
+     "text_b924a1cc1de3d3cd": "cropland_clearing_offsets_spared_pasture"
+    }
+   },
+   "integration": "as_intended",
+   "conclusion_preserved": true,
+   "annotation_preservation": {
+    "scope": "recorded binding and formula identity; not source entailment or truth",
+    "instance": "13292.192#3",
+    "source_claim": {
+     "id": "13292.192",
+     "text": "Deforestation may still occur for crop production, and declining demand of meat would require increasing crop production to balance supply and demand.",
+     "literal": [
+      "Deforestation may still occur for crop production.",
+      "Declining demand for meat would require increasing crop production to balance supply and demand."
+     ],
+     "evidence": {
+      "status": "assertion",
+      "urls": []
+     }
+    },
+    "annotated": {
+     "bindings": {},
+     "conclusion": {
+      "formula": "¬would_be_realized(deforestation_slowed,reduced_meat_consumption)",
+      "en": "'deforestation is slowed or reversed' would not be realized in 'less meat is demanded and consumed (and so less is produced)'."
+     },
+     "premises": [
+      {
+       "role": "premise",
+       "formula": "causes(reduced_meat_consumption,crop_production_increased)",
+       "en": "Event 'less meat is demanded and consumed (and so less is produced)' causes event 'crop production increases'.",
+       "status": "explicit",
+       "note": "\"declining demand of meat would require increasing crop production\""
+      },
+      {
+       "role": "premise",
+       "formula": "causes(crop_production_increased,deforestation_for_cropland)",
+       "en": "Event 'crop production increases' causes event 'forests are cleared for crop production'.",
+       "status": "explicit",
+       "note": "\"Deforestation may still occur for crop production\""
+      },
+      {
+       "role": "premise",
+       "formula": "cropland_clearing_offsets_spared_pasture",
+       "en": "The forest cleared for the added crops matches or exceeds the forest that less demand for meat spares.",
+       "status": "supplied",
+       "note": "needed for the conclusion, not stated: that some forest is cleared for crops does not by itself contradict that deforestation slows; 13292.200 replies at this premise"
+      }
+     ],
+     "exceptions": []
+    },
+    "executed": {
+     "argument": "a128",
+     "scheme": "AS:other",
+     "bindings": {
+      "C": "¬text_82eaa9e69341d25c",
+      "P1": "causes(reduced_meat_consumption,crop_production_increased)",
+      "P2": "causes(crop_production_increased,deforestation_for_cropland)",
+      "P3": "cropland_clearing_offsets_spared_pasture"
+     },
+     "conclusion": "¬text_82eaa9e69341d25c",
+     "premises": [
+      "text_a8f23e452d87009d",
+      "text_6b58fc664b4e651d",
+      "text_b924a1cc1de3d3cd"
+     ],
+     "exceptions": []
+    },
+    "bindings_compared": false,
+    "binding_changes": null,
+    "conclusion_equal": false,
+    "premises": {
+     "equal": false,
+     "missing": [
+      "causes(crop_production_increased,deforestation_for_cropland)",
+      "causes(reduced_meat_consumption,crop_production_increased)",
+      "cropland_clearing_offsets_spared_pasture"
+     ],
+     "added": [
+      "text_6b58fc664b4e651d",
+      "text_a8f23e452d87009d",
+      "text_b924a1cc1de3d3cd"
+     ]
+    },
+    "exceptions": {
+     "equal": true,
+     "missing": [],
+     "added": []
+    },
+    "all_recorded_formulas_equal": false
+   }
   },
   {
    "claim": "13292.3",
@@ -3044,7 +3205,7 @@
     "conclusion": "good(reduced_unhealthy_meat_consumption)"
    },
    "played": "other",
-   "arg": "a120",
+   "arg": "a132",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -3052,8 +3213,12 @@
     "target_arg": null,
     "target_stmt": "good(reduced_unhealthy_meat_consumption)",
     "type": "support",
-    "arg": "a120",
-    "conclusion": "good(reduced_unhealthy_meat_consumption)"
+    "arg": "a132",
+    "conclusion": "good(reduced_unhealthy_meat_consumption)",
+    "formula_of": {
+     "text_65e4c4c518e77426": "good(reduced_health_care_costs)",
+     "text_b635b40f8eb1acd2": "means_to_end(reduced_unhealthy_meat_consumption,reduced_health_care_costs)"
+    }
    },
    "integration": "coverage_gap",
    "conclusion_preserved": true,
@@ -3109,15 +3274,17 @@
      ]
     },
     "executed": {
-     "argument": "a120",
+     "argument": "a132",
      "scheme": "AS:other",
      "bindings": {
       "C": "good(reduced_unhealthy_meat_consumption)",
-      "P1": "Curbing meat consumption would reduce health care costs."
+      "P1": "means_to_end(reduced_unhealthy_meat_consumption,reduced_health_care_costs)",
+      "P2": "good(reduced_health_care_costs)"
      },
      "conclusion": "good(reduced_unhealthy_meat_consumption)",
      "premises": [
-      "text_a3ef6eda6563d204"
+      "text_b635b40f8eb1acd2",
+      "text_65e4c4c518e77426"
      ],
      "exceptions": []
     },
@@ -3131,7 +3298,8 @@
       "means_to_end(reduced_unhealthy_meat_consumption,reduced_health_care_costs)"
      ],
      "added": [
-      "text_a3ef6eda6563d204"
+      "text_65e4c4c518e77426",
+      "text_b635b40f8eb1acd2"
      ]
     },
     "exceptions": {
@@ -3162,7 +3330,7 @@
     "conclusion": "should_be_performed(tax_meat)"
    },
    "played": "other",
-   "arg": "a122",
+   "arg": "a135",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -3170,8 +3338,13 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "support",
-    "arg": "a122",
-    "conclusion": "should_be_performed(tax_meat)"
+    "arg": "a135",
+    "conclusion": "should_be_performed(tax_meat)",
+    "formula_of": {
+     "text_24f408a81b89f24e": "corresponds(tax_damaging_activity,tax_meat)",
+     "text_7e2630b577a713d2": "right_to_do(eco_damaging_business_case,tax_damaging_activity)",
+     "text_e3a2a86e29bf2edb": "similar_to(eco_damaging_business_case,meat_production_case)"
+    }
    },
    "integration": "coverage_gap",
    "conclusion_preserved": true,
@@ -3239,15 +3412,19 @@
      ]
     },
     "executed": {
-     "argument": "a122",
+     "argument": "a135",
      "scheme": "AS:other",
      "bindings": {
       "C": "should_be_performed(tax_meat)",
-      "P1": "Elsewhere, governments have put taxes on ecologically damaging businesses, for example carbon taxes and oil taxes."
+      "P1": "right_to_do(eco_damaging_business_case,tax_damaging_activity)",
+      "P2": "similar_to(eco_damaging_business_case,meat_production_case)",
+      "P3": "corresponds(tax_damaging_activity,tax_meat)"
      },
      "conclusion": "should_be_performed(tax_meat)",
      "premises": [
-      "text_c4e034bc63f6bcc7"
+      "text_7e2630b577a713d2",
+      "text_e3a2a86e29bf2edb",
+      "text_24f408a81b89f24e"
      ],
      "exceptions": []
     },
@@ -3262,7 +3439,9 @@
       "similar_to(eco_damaging_business_case,meat_production_case)"
      ],
      "added": [
-      "text_c4e034bc63f6bcc7"
+      "text_24f408a81b89f24e",
+      "text_7e2630b577a713d2",
+      "text_e3a2a86e29bf2edb"
      ]
     },
     "exceptions": {
@@ -3314,7 +3493,7 @@
     "conclusion": "should_be_performed(ration_meat_via_carbon_budgets)"
    },
    "played": "new",
-   "arg": "a124",
+   "arg": "a139",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -3322,7 +3501,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a124",
+    "arg": "a139",
     "conclusion": "should_be_performed(ration_meat_via_carbon_budgets)"
    },
    "integration": "as_intended",
@@ -3394,7 +3573,7 @@
      ]
     },
     "executed": {
-     "argument": "a124",
+     "argument": "a139",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "ration_meat_via_carbon_budgets",
@@ -3466,7 +3645,7 @@
     "conclusion": "should_be_performed(tax_only_highest_emitting_meats)"
    },
    "played": "new",
-   "arg": "a130",
+   "arg": "a145",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -3474,7 +3653,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a130",
+    "arg": "a145",
     "conclusion": "should_be_performed(tax_only_highest_emitting_meats)"
    },
    "integration": "as_intended",
@@ -3548,7 +3727,7 @@
      ]
     },
     "executed": {
-     "argument": "a130",
+     "argument": "a145",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "tax_only_highest_emitting_meats",
@@ -3662,7 +3841,7 @@
     "conclusion": "¬brings_about(tax_meat,starvation_from_reduced_meat_access)"
    },
    "played": "other",
-   "arg": "a136",
+   "arg": "a151",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -3670,8 +3849,13 @@
     "target_arg": null,
     "target_stmt": "brings_about(tax_meat,starvation_from_reduced_meat_access)",
     "type": "attack",
-    "arg": "a136",
-    "conclusion": "¬brings_about(tax_meat,starvation_from_reduced_meat_access)"
+    "arg": "a151",
+    "conclusion": "¬brings_about(tax_meat,starvation_from_reduced_meat_access)",
+    "formula_of": {
+     "text_b6a7b533115d3463": "at_risk_people_eat_little_meat",
+     "text_cf1f0ec3b617b2ac": "meat_tax_leaves_staple_prices",
+     "text_e71f68f89feb81e5": "at_risk_diets_are_staples"
+    }
    },
    "integration": "as_intended",
    "conclusion_preserved": true,
@@ -3724,15 +3908,19 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a136",
+     "argument": "a151",
      "scheme": "AS:other",
      "bindings": {
       "C": "¬brings_about(tax_meat,starvation_from_reduced_meat_access)",
-      "P1": "In places where people would starve because of higher food costs, meat is eaten rarely or not at all, since it is mostly unaffordable to them. Diets there consist mainly, or only, of maize, flour or rice."
+      "P1": "at_risk_people_eat_little_meat",
+      "P2": "at_risk_diets_are_staples",
+      "P3": "meat_tax_leaves_staple_prices"
      },
      "conclusion": "¬brings_about(tax_meat,starvation_from_reduced_meat_access)",
      "premises": [
-      "text_b57255e00e0338b6"
+      "text_b6a7b533115d3463",
+      "text_e71f68f89feb81e5",
+      "text_cf1f0ec3b617b2ac"
      ],
      "exceptions": []
     },
@@ -3747,7 +3935,9 @@
       "meat_tax_leaves_staple_prices"
      ],
      "added": [
-      "text_b57255e00e0338b6"
+      "text_b6a7b533115d3463",
+      "text_cf1f0ec3b617b2ac",
+      "text_e71f68f89feb81e5"
      ]
     },
     "exceptions": {
@@ -3779,7 +3969,7 @@
    "executed": {
     "how": "challenge",
     "cq": "CQ:likelihood",
-    "target_arg": "a87",
+    "target_arg": "a93",
     "premise": "brings_about(regulate_animal_farming_industry,meat_problems_resolved)",
     "accepted": true,
     "error": null
@@ -3804,7 +3994,7 @@
     "conclusion": "external_ghg_costs_highest_for_animal_products"
    },
    "played": "statement",
-   "arg": "a139",
+   "arg": "a156",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:expert_opinion",
@@ -3812,7 +4002,7 @@
     "target_arg": null,
     "target_stmt": "current_circumstances(meat_price_below_real_costs)",
     "type": "support",
-    "arg": "a139",
+    "arg": "a156",
     "conclusion": "current_circumstances(meat_price_below_real_costs)"
    },
    "integration": "conclusion_changed",
@@ -3895,7 +4085,7 @@
      ]
     },
     "executed": {
-     "argument": "a139",
+     "argument": "a156",
      "scheme": "AS:expert_opinion",
      "bindings": {
       "D": "external costs of food",
@@ -3965,16 +4155,20 @@
     "conclusion": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)"
    },
    "played": "cq-other",
-   "arg": "a146",
+   "arg": "a163",
    "executed": {
     "how": "cq-other",
     "scheme_id": "AS:other",
     "cq": "CQ:modal_likelihood",
-    "target_arg": "a105",
+    "target_arg": "a110",
     "target_stmt": null,
     "type": "attack",
-    "arg": "a146",
-    "conclusion": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)"
+    "arg": "a163",
+    "conclusion": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)",
+    "formula_of": {
+     "text_7bda9e849a21daf3": "brings_about(tax_meat,reduced_meat_consumption)",
+     "text_b3c79f5816712325": "meat_reduction_improves_health"
+    }
    },
    "integration": "as_intended",
    "conclusion_preserved": true,
@@ -4022,15 +4216,17 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a146",
+     "argument": "a163",
      "scheme": "AS:other",
      "bindings": {
       "C": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)",
-      "P1": "Meta-analyses and reviews of studies and trials have shown again and again that meat reduction and vegetarianism result not in worse health but in better health, lower mortality and longer lifespans. This holds especially when high intakes of red and/or processed meat are reduced."
+      "P1": "brings_about(tax_meat,reduced_meat_consumption)",
+      "P2": "meat_reduction_improves_health"
      },
      "conclusion": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)",
      "premises": [
-      "text_aa993ce9962f810a"
+      "text_7bda9e849a21daf3",
+      "text_b3c79f5816712325"
      ],
      "exceptions": []
     },
@@ -4044,7 +4240,8 @@
       "meat_reduction_improves_health"
      ],
      "added": [
-      "text_aa993ce9962f810a"
+      "text_7bda9e849a21daf3",
+      "text_b3c79f5816712325"
      ]
     },
     "exceptions": {
@@ -4073,7 +4270,7 @@
     "conclusion": "should_be_performed(tax_meat_with_accompanying_measures)"
    },
    "played": "new",
-   "arg": "a148",
+   "arg": "a166",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -4081,7 +4278,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a148",
+    "arg": "a166",
     "conclusion": "should_be_performed(tax_meat_with_accompanying_measures)"
    },
    "integration": "as_intended",
@@ -4151,7 +4348,7 @@
      ]
     },
     "executed": {
-     "argument": "a148",
+     "argument": "a166",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "tax_meat_with_accompanying_measures",
@@ -4202,7 +4399,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "other",
-   "arg": "a154",
+   "arg": "a172",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -4210,8 +4407,12 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "attack",
-    "arg": "a154",
-    "conclusion": "¬should_be_performed(tax_meat)"
+    "arg": "a172",
+    "conclusion": "¬should_be_performed(tax_meat)",
+    "formula_of": {
+     "text_57e47ae88cb56d8c": "tax_meat_involves_state_in_meat_eating",
+     "text_6cd4d1bcf67f7910": "evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)"
+    }
    },
    "integration": "as_intended",
    "conclusion_preserved": true,
@@ -4255,15 +4456,17 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a154",
+     "argument": "a172",
      "scheme": "AS:other",
      "bindings": {
       "C": "¬should_be_performed(tax_meat)",
-      "P1": "Eating meat is a personal choice. Individuals are at liberty to do as they wish, and the state should have nothing to do with it."
+      "P1": "evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)",
+      "P2": "tax_meat_involves_state_in_meat_eating"
      },
      "conclusion": "¬should_be_performed(tax_meat)",
      "premises": [
-      "text_b95b58e1c87b989f"
+      "text_6cd4d1bcf67f7910",
+      "text_57e47ae88cb56d8c"
      ],
      "exceptions": []
     },
@@ -4277,7 +4480,8 @@
       "tax_meat_involves_state_in_meat_eating"
      ],
      "added": [
-      "text_b95b58e1c87b989f"
+      "text_57e47ae88cb56d8c",
+      "text_6cd4d1bcf67f7910"
      ]
     },
     "exceptions": {
@@ -4327,7 +4531,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a156",
+   "arg": "a175",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:negative_consequences",
@@ -4335,7 +4539,7 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "attack",
-    "arg": "a156",
+    "arg": "a175",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "integration": "as_intended",
@@ -4406,7 +4610,7 @@
      ]
     },
     "executed": {
-     "argument": "a156",
+     "argument": "a175",
      "scheme": "AS:negative_consequences",
      "bindings": {
       "A": "tax_meat",
@@ -4457,7 +4661,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a162",
+   "arg": "a181",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:negative_consequences",
@@ -4465,7 +4669,7 @@
     "target_arg": null,
     "target_stmt": "¬should_be_performed(tax_meat)",
     "type": "support",
-    "arg": "a162",
+    "arg": "a181",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "integration": "as_intended",
@@ -4537,7 +4741,7 @@
      ]
     },
     "executed": {
-     "argument": "a162",
+     "argument": "a181",
      "scheme": "AS:negative_consequences",
      "bindings": {
       "A": "tax_meat",
@@ -4588,7 +4792,7 @@
     "conclusion": "should_be_performed(abolish_meat_subsidies)"
    },
    "played": "new",
-   "arg": "a168",
+   "arg": "a187",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -4596,7 +4800,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a168",
+    "arg": "a187",
     "conclusion": "should_be_performed(abolish_meat_subsidies)"
    },
    "integration": "as_intended",
@@ -4668,7 +4872,7 @@
      ]
     },
     "executed": {
-     "argument": "a168",
+     "argument": "a187",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "abolish_meat_subsidies",

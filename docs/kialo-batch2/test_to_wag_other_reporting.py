@@ -2,11 +2,13 @@
 after step 1's planted defects, T9 after its independent review); and for a changed conclusion, cases
 T10-T19 with T6 corrected (F3 of the external review of exchange 3, ChatGPT's patch 01 with the check's
 changes); and for a bare denial's question, cases T29-T31 (a challenge asks the question its annotation
-names; another question is question_changed). A capturing transport stands in for the server: the tests
+names; another question is question_changed); and for a move at a premise of a claim played with Other, cases
+T32-T36 (S7: the premise as the game keys Other's free text; their stand-in, Engine, keys it as the game does). A
+capturing transport stands in for the server: the tests
 read labels only. It concludes as the
 engine does: a move about a statement or a premise, that formula or its negation; an answer at an
 exception, the exception for an attack and its negation for a defence; a new argument, the formula given."""
-import contextlib, importlib.util, io, json, sys, tempfile, unittest
+import contextlib, copy, hashlib, importlib.util, io, json, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 sys.dont_write_bytecode = True  # no __pycache__ beside to_wag.py: the tree stays clean
@@ -578,6 +580,252 @@ class OtherReporting(unittest.TestCase):
                     self.assertEqual(result['integration'], label)
                     self.assertNotIn('question_change', result)
                     self.assertEqual(self.summary['question_changed'], 0)
+
+
+def free_key(text):
+    """The id the game gives free text that is no statement of the board (FreeStatementID, carneades/free.go): text_ and
+    the first 16 hex digits of the sha1 of its words, lowercased, spaces collapsed, a final period dropped."""
+    words = ' '.join(text.split()).lower()
+    return 'text_' + hashlib.sha1((words[:-1] if words.endswith('.') else words).encode()).hexdigest()[:16]
+
+
+class Engine:
+    """A stand-in for the server that keys statements as the game does: an argument made with Other has free-text
+    premises, each the statement whose id is its text if the board has one, else free_key(text) (addFreeArgument); a
+    move about a statement names one on the board (else S7), and a question or an answer at a premise names a premise
+    of its argument (else S8). An answer at an exception concludes the exception the question is about (exceptions:
+    question -> formula) for an attack, its negation for a defence; an argument of a scheme of the game has the
+    premises official gives that scheme."""
+    SCHEMES = {'schemes': [{'id': 'AS:negative_consequences', 'carneades_id': 'negative_consequences'},
+                           {'id': 'AS:other', 'carneades_id': 'other', 'optional': True}]}
+
+    def __init__(self, claim, exceptions=None, official=None):
+        self.claim, self.exceptions, self.official = claim, exceptions or {}, official or {}
+        self.statements, self.arguments, self.history, self.moves, self.active = {claim}, {}, [], [], 'Pro'
+
+    def free(self, text):
+        t = text.strip()
+        return t if t in self.statements else free_key(t)
+
+    @staticmethod
+    def opposite(x):
+        return x[1:] if x.startswith('¬') else '¬' + x
+
+    def refusal(self, act):
+        """Why the game refuses the move, or None."""
+        if act.get('target_stmt_id') and act['target_stmt_id'] not in self.statements:
+            return 'S7: statement "%s" is not on the board' % act['target_stmt_id']
+        if act.get('target_arg_id'):
+            arg = self.arguments.get(act['target_arg_id'])
+            if arg is None:
+                return 'S7: target argument "%s" not found in graph' % act['target_arg_id']
+            if act.get('target_premise_id') and act['target_premise_id'] not in arg['premises']:
+                return 'S8: premise "%s" not found in argument "%s"' % (act['target_premise_id'], act['target_arg_id'])
+        return None
+
+    def conclusion(self, act):
+        if act.get('target_stmt_id') or act.get('target_premise_id'):
+            x = act.get('target_stmt_id') or act['target_premise_id']
+            return x if act['type'] == 'support' else self.opposite(x)
+        if act.get('attack_type') == 'undercutter':
+            return 'undercut(%s)' % act['target_arg_id']
+        if act.get('answers_cq_id'):
+            e = self.exceptions[act['answers_cq_id']]
+            return e if act['type'] == 'attack' else self.opposite(e)
+        return self.free(act['variable_bindings']['C']) if act['scheme_id'] == 'AS:other' else 'new_statement'
+
+    def __call__(self, base, path, body=None):
+        if path == '/api/meta':
+            return self.SCHEMES
+        if path.endswith('/export'):
+            return {'data_sha256': 'engine-stand-in', 'history': self.history}
+        if '/moves?' in path:
+            return []
+        if not path.endswith('/move'):
+            return {'id': 'test', 'active': self.active, 'arguments': self.arguments,
+                    'statements': {s: {'label': 'out'} for s in self.statements}}
+        act = copy.deepcopy(body['action'])
+        self.moves.append(act)
+        if act['type'] != 'abstain':
+            why = self.refusal(act)
+            if why:
+                return {'result': {'accepted': False, 'error': why}}
+        self.active = 'Con' if self.active == 'Pro' else 'Pro'
+        if act['type'] in ('abstain', 'question'):
+            return {'result': {'accepted': True}}
+        concl = self.conclusion(act)
+        if act['scheme_id'] == 'AS:other':
+            texts = [act['variable_bindings'].get('P%d' % i, '') for i in range(1, 7)]
+            premises = [self.free(t) for t in texts if t.strip()]
+            if concl in premises:
+                return {'result': {'accepted': False, 'error': 'the premise %r is the conclusion itself' % concl}}
+        else:
+            premises = list(self.official.get(act['scheme_id'], []))
+        aid = 'a%d' % (len(self.arguments) + 1)
+        self.arguments[aid] = {'id': aid, 'scheme': act['scheme_id'], 'conclusion': concl, 'premises': premises}
+        self.statements.update([concl] + premises)
+        self.history.append({'Action': act, 'ArgIDs': [aid]})
+        return {'result': {'accepted': True, 'arg_ids': [aid]}}
+
+
+class OtherPremisesOnTheBoard(unittest.TestCase):
+    """S7 (14258's replay, 9 December): a move at a premise of a claim played with Other named the premise's formula,
+    but the game keys Other's free-text premises by a hash of their words, and refused it: "S7: statement ... is not
+    on the board". Cases T32-T36: the move names the id the game gave the premise, read from the argument the claim's
+    move made."""
+    CLAIM = 'should_be_performed(ban_animal_testing)'
+    CONSEQUENCE = 'brings_about(ban_animal_testing,hindered_medical_development)'
+    EXCEPTION = 'good_outweighs(ban_animal_testing,hindered_medical_development)'
+    BENEFIT = 'human_benefit_outweighs_harm_to_animals'
+    APPLIES = 'past_balance_applies_to_proposed_ban'
+
+    @staticmethod
+    def record(cid, wid, conclusion, premises=(), role=None, target=None, fit='reconstructed'):
+        rec = {'kialo_claim_id': cid, 'literal': ['The words of %s.' % cid],
+               'instances': [{'id': cid + '#1', 'primary': True, 'scheme': {'walton_id': wid, 'fit': fit},
+                              'bindings': {}, 'conclusion': {'formula': conclusion, 'en': 'The conclusion of %s.' % cid},
+                              'premises': [{'role': 'premise', 'formula': f, 'status': 'supplied'} for f in premises]}]}
+        if role:
+            kind, polarity, cq = role
+            rec['role'] = {'kind': kind, 'polarity': polarity, 'cq': cq}
+        if target:
+            claim, part, formula = target
+            rec['target'] = {'actual': {'claim': claim, 'instance': claim + '#1', 'part': part, 'formula': formula}}
+        return rec
+
+    def discussion(self, *claims):
+        """The thesis; 4, a consequence argument against it; 12, coded Other, answering CQ:good_outweighs at its
+        exception from two premises (as 14258.4 and 14258.12); and the claims given."""
+        return [self.record('thesis', 'none', self.CLAIM),
+                self.record('4', 'negative_consequences', '¬' + self.CLAIM, [self.CONSEQUENCE],
+                            ('independent_con', 'against', None), ('thesis', 'conclusion', self.CLAIM)),
+                self.record('12', 'other', '¬' + self.EXCEPTION, [self.BENEFIT, self.APPLIES],
+                            ('cq_answer', 'for', 'CQ:good_outweighs'), ('4', 'exception', self.EXCEPTION))] + list(claims)
+
+    def replay(self, records):
+        self.engine = Engine(self.CLAIM, exceptions={'CQ:good_outweighs': self.EXCEPTION},
+                             official={'AS:negative_consequences': [self.CONSEQUENCE]})
+        items = {'discussion': {'thesis_claim_id': 'thesis'},
+                 'items': [{'kialo_claim_id': r['kialo_claim_id'], 'text': 'Synthetic routing fixture', 'kialo_parents': []}
+                           for r in records]}
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            for n, v in [('annotations.json', {'items': records}), ('items.json', items), ('case.json', {})]:
+                (p / n).write_text(json.dumps(v))
+            argv = ['to_wag.py', str(p / 'annotations.json'), str(p / 'items.json'), 'http://capture',
+                    '--report', str(p / 'report.json')]
+            replay.WALTON_TO_WAG.clear()
+            with mock.patch.object(replay, 'call', self.engine), mock.patch.object(sys, 'argv', argv), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                replay.main()
+            report = json.loads((p / 'report.json').read_text())
+        return report, {r['claim']: r for r in report['moves']}
+
+    def moves_of(self, cid):
+        return [m for m in self.engine.moves if m.get('text') == 'The words of %s.' % cid or
+                m.get('type') == 'question' and cid == 'deny']
+
+    def test_t32_a_move_at_a_premise_of_a_claim_played_with_other(self):
+        # Case T32 (14258.1453 and .11 at 14258.12's premise): 12's move with Other binds its record's premises, which
+        # the game keys by their words; a premise attack and a premise backing, coded Other, are made about the
+        # premise as the game keyed it, and are as intended: each concludes the premise, or its negation, compared as
+        # the formula it stands for. The game refuses the premise's formula itself (S7), as it did before.
+        attack = self.record('1453', 'other', '¬' + self.BENEFIT, ['number_animals_harmed_exceeds_humans_helped'],
+                             ('premise_attack', 'against', None), ('12', 'premise', self.BENEFIT))
+        backing = self.record('11', 'other', self.BENEFIT, ['lifesaving_drugs_from_animal_tests'],
+                              ('premise_backing', 'for', None), ('12', 'premise', self.BENEFIT))
+        report, rows = self.replay(self.discussion(attack, backing))
+        key = free_key(self.BENEFIT)
+        self.assertIn('S7', self.engine.refusal({'type': 'attack', 'target_stmt_id': self.BENEFIT}))
+        for cid, kind, concluded in (('1453', 'attack', '¬' + key), ('11', 'support', key)):
+            with self.subTest(claim=cid):
+                row = rows[cid]
+                self.assertEqual([(m['type'], m['target_stmt_id']) for m in self.moves_of(cid)], [(kind, key)],
+                                 row['played'])
+                self.assertEqual((row['played'], row['integration'], row['conclusion_preserved']),
+                                 ('other', 'as_intended', True))
+                self.assertEqual((row['executed']['target_stmt'], row['executed']['conclusion']), (key, concluded))
+                self.assertEqual(row['executed']['formula_of'][key], self.BENEFIT)
+        self.assertEqual(report['integration']['as_intended'], 4)  # 4, 12, 1453 and 11
+        parent = self.moves_of('12')[-1]
+        self.assertEqual(parent['variable_bindings'], {'P1': self.BENEFIT, 'P2': self.APPLIES})
+        self.assertEqual((rows['12']['played'], rows['12']['integration']), ('cq-other', 'as_intended'))
+        self.assertEqual(self.engine.arguments[rows['12']['arg']]['premises'], [key, free_key(self.APPLIES)])
+        self.assertEqual(rows['12']['executed']['formula_of'], {key: self.BENEFIT, free_key(self.APPLIES): self.APPLIES})
+
+    def test_t33_a_bare_denial_of_such_a_premise_is_its_challenge(self):
+        # Case T33: a bare denial of 12's premise asks its question about the premise as 12's argument has it.
+        deny = self.record('deny', 'none', None, (), ('premise_attack', 'against', None), ('12', 'premise', self.APPLIES))
+        deny['instances'][0]['scheme']['fit'] = 'none'
+        report, rows = self.replay(self.discussion(deny))
+        asked = [m for m in self.engine.moves if m['type'] == 'question']
+        self.assertEqual([(m['target_arg_id'], m['target_premise_id']) for m in asked],
+                         [(rows['12']['arg'], free_key(self.APPLIES))])
+        row = rows['deny']
+        self.assertEqual((row['played'], row['integration']), ('challenge', 'as_intended'))
+        self.assertEqual(row['executed']['formula_of'], {free_key(self.APPLIES): self.APPLIES})
+
+    def test_t34_another_premise_of_a_fragment(self):
+        # Case T34 (13292.192 at 13292.6's premise; RC15 in the game): a fragment backs 4's premise with Other, its
+        # other premise its own; the backed premise is not among its premises (it is the move's conclusion), and a
+        # move at its other premise is made at the fragment's own argument, about that premise as the game keyed it.
+        slowed = 'would_be_realized(deforestation_slowed,reduced_meat_consumption)'
+        frag = self.record('frag', 'negative_consequences', None, [self.CONSEQUENCE, slowed],
+                           ('premise_backing', 'for', None), ('4', 'premise', self.CONSEQUENCE), fit='fragment')
+        attack = self.record('192', 'other', '¬' + slowed, ['cropland_clearing_offsets_spared_pasture'],
+                             ('premise_attack', 'against', None), ('frag', 'premise', slowed))
+        report, rows = self.replay(self.discussion(frag, attack))
+        self.assertEqual(self.moves_of('frag')[-1]['variable_bindings'], {'P1': slowed})
+        self.assertEqual((rows['frag']['played'], rows['frag']['integration']), ('other', 'fragment'))
+        self.assertEqual(self.moves_of('192')[-1]['target_stmt_id'], free_key(slowed))
+        self.assertEqual(free_key(slowed), self.engine.arguments[rows['frag']['arg']]['premises'][0])
+        self.assertEqual((rows['192']['played'], rows['192']['integration']), ('other', 'as_intended'))
+
+    def test_t35_a_claim_at_its_conclusion_and_a_premise_already_on_the_board(self):
+        # Case T35: a claim at the conclusion of 11, which was played about 12's premise, is a move about that
+        # statement, as the game keyed it: compared as its formula, it concludes what the claim's record concludes,
+        # so it is not taken for an argument of its own (a new one). And a premise the board already has as its
+        # formula (12's record naming 4's consequence) is that statement: the game keeps its id, and a move at it
+        # names the formula.
+        backing = self.record('11', 'other', self.BENEFIT, ['lifesaving_drugs_from_animal_tests'],
+                              ('premise_backing', 'for', None), ('12', 'premise', self.BENEFIT))
+        pro = self.record('pro', 'other', self.BENEFIT, ['the_benefit_is_measured'],
+                          ('independent_pro', 'for', None), ('11', 'conclusion', self.BENEFIT))
+        records = self.discussion(backing, pro)
+        records[2]['instances'][0]['premises'].append({'role': 'premise', 'formula': self.CONSEQUENCE, 'status': 'supplied'})
+        attack = self.record('denies', 'other', '¬' + self.CONSEQUENCE, ['research_moves_to_alternatives'],
+                             ('premise_attack', 'against', None), ('12', 'premise', self.CONSEQUENCE))
+        report, rows = self.replay(records + [attack])
+        key = free_key(self.BENEFIT)
+        self.assertEqual((rows['11']['played'], (rows['11']['executed'] or {}).get('conclusion')), ('other', key))
+        self.assertEqual(self.moves_of('pro')[-1].get('target_stmt_id'), key, rows['pro']['played'])
+        self.assertEqual((rows['pro']['played'], rows['pro']['integration'], rows['pro']['executed']['conclusion']),
+                         ('other', 'as_intended', key))
+        self.assertEqual(self.engine.arguments[rows['12']['arg']]['premises'], [key, free_key(self.APPLIES), self.CONSEQUENCE])
+        self.assertNotIn(self.CONSEQUENCE, rows['12']['executed']['formula_of'].values())
+        self.assertEqual(self.moves_of('denies')[-1]['target_stmt_id'], self.CONSEQUENCE)
+        self.assertEqual((rows['denies']['played'], rows['denies']['integration']), ('other', 'as_intended'))
+
+    def test_t36_the_premises_and_their_ids(self):
+        # Case T36: an Other move binds the record's premises and assumptions, at most six, each once, without the
+        # move's target or conclusion or their negations, else the claim's words; and the ids the game gave them are
+        # read from its argument, position by position, for the formulas only.
+        inst = {'premises': [{'role': 'premise', 'formula': 'p'}, {'role': 'assumption', 'formula': 'q( a , b )'},
+                             {'role': 'exception', 'formula': 'e'}, {'role': 'premise', 'formula': 'not(t)'},
+                             {'role': 'premise', 'formula': '¬t'}, {'role': 'premise', 'formula': 'p'}]}
+        self.assertEqual(replay.other_premises(inst, 'Words.', ('t',)), {'P1': 'p', 'P2': 'q(a,b)'})
+        self.assertEqual(replay.other_premises(inst, 'Words.', ('¬t', None)), {'P1': 'p', 'P2': 'q(a,b)'})
+        self.assertEqual(replay.other_premises(inst, 'Words.', ()), {'P1': 'p', 'P2': 'q(a,b)', 'P3': 'not(t)'})
+        self.assertEqual(replay.other_premises({'premises': []}, 'Words.', ()), {'P1': 'Words.'})
+        many = {'premises': [{'role': 'premise', 'formula': 'p%d' % i} for i in range(8)]}
+        self.assertEqual(len(replay.other_premises(many, 'Words.', ())), 6)
+        act = {'scheme_id': 'AS:other', 'variable_bindings': {'P1': 'p', 'P2': 'not(t)'}}
+        self.assertEqual(replay.free_keys(inst, act, {'premises': ['text_1', 'text_2']}), {'p': 'text_1', '¬t': 'text_2'})
+        self.assertEqual(replay.free_keys(inst, act, {'premises': ['text_1']}), {})  # not the move's premises
+        self.assertEqual(replay.free_keys(inst, dict(act, scheme_id='AS:negative_consequences'),
+                                          {'premises': ['p', 'not(t)']}), {})
+        words = {'scheme_id': 'AS:other', 'variable_bindings': {'P1': 'Words.', 'C': 'A conclusion.'}}
+        self.assertEqual(replay.free_keys(inst, words, {'premises': ['text_3']}), {})
 
 
 if __name__ == '__main__':

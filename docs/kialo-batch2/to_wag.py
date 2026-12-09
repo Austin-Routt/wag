@@ -32,10 +32,21 @@ played or is no claim of the items, and a cycle is taken in the items' order
     instance then play against it;
   - a fragment, a clarification, or a claim with no scheme: not played.
 
-A move the game rejects is retried with Other (the claim's literal text as
-its premise), and the report says why. When the same side moves twice, the
-other passes. The game's export (--export) can be loaded in the browser
-("Load an exported game") to look at the annotated discussion.
+A move the game rejects is retried with Other, and the report says why. When
+the same side moves twice, the other passes. The game's export (--export) can
+be loaded in the browser ("Load an exported game") to look at the annotated
+discussion.
+
+A move with Other binds the record's premise formulas as its premises (P1 ...
+P6; the claim's literal text where the record has none). Other's premises are
+free text, which the game keys by a hash of its words (text_...,
+carneades/free.go), unless the text already is a statement's id. So a move at
+a premise of a claim played with Other names the id the game gave that premise,
+read from the argument the claim's move made (before, it named the formula, and
+the game refused it: "S7: statement ... is not on the board"; cases T32-T36),
+the replay compares such a statement as the formula it stands for, and the row
+names the free-text statements its move named or made, with their formulas
+(`executed.formula_of`).
 
 Each claim's entry in the report keeps what the annotation intended
 (`intended`: scheme, role, target, question) apart from what was played
@@ -107,16 +118,18 @@ with not(...) as ¬ (T9, T21). Not compared: a challenge, which makes no
 argument; a move at an inference, an undercutter or an answer through a
 question whose locus is the argument, which concludes undercut(<its target>)
 (T19); and a new Other argument, which concludes the statement the game makes
-from the claim's English (null, T20).
+from the claim's English (null, T20). A free-text statement a move with Other
+made of a record's formula is compared as that formula (T32).
 
 Each played primary argument also has an `annotation_preservation` receipt:
 the source claim, annotated bindings and premise provenance beside the actual
 bindings, premise and exception formulas and conclusion. This reports structural
-changes even when the conclusion survives (for example, replacing several Other
-premises by the literal claim). Missing comparison data is unknown, but an
-argument with no exceptions is sent without the field, so that is none; and one
-known difference makes the whole receipt unequal. The bindings of an argument
-played with the game's Other (the claim's text as C and P1) are not compared,
+changes even when the conclusion survives (for example, Other's premises: free
+text, text_..., not the recorded formulas, or the literal claim). Missing
+comparison data is unknown, but an argument with no exceptions is sent without
+the field, so that is none; and one known difference makes the whole receipt
+unequal. The bindings of an argument played with the game's Other (its premises
+as P1 ... P6, and a new argument's conclusion's words as C) are not compared,
 and are counted apart. The receipt
 does not certify source entailment, change the old integration labels, or assess
 whether a recorded transformation is justified. Secondary and discussion
@@ -317,6 +330,49 @@ def compact(formula):
     return re.sub("[" + re.escape(GO_SPACE) + "]+", "", formula or "")
 
 
+OTHER_MAX_PREMISES = 6   # the game's Other scheme has P1 ... P6 (wag/internal/nascq/other.go)
+
+
+def other_premises(inst, literal, exclude=()):
+    """An Other move's premises: the record's premises and assumptions, each as its compact formula, in their order (at
+    most the game's six), so that they are on the board for a move at one of them (free_keys); the claim's words where
+    the record has none. A premise that is the move's own target or conclusion, or its negation (a fragment states the
+    premise it backs), is left out: the game refuses an argument whose premise is its conclusion. Before (14258's
+    replay, 9 December), every Other move bound the claim's words alone, so no premise of a claim played with Other was
+    on the board."""
+    skip = {norm(x) for x in exclude if x}
+    skip |= {x[1:] if x.startswith("¬") else "¬" + x for x in skip}
+    out, seen = [], set()
+    for q in (inst or {}).get("premises") or []:
+        f = compact((q or {}).get("formula")) if isinstance((q or {}).get("formula"), str) else ""
+        if f and (q.get("role") or "premise") in ("premise", "assumption") and norm(f) not in seen | skip:
+            out.append(f)
+            seen.add(norm(f))
+    return {"P%d" % (i + 1): f for i, f in enumerate(out[:OTHER_MAX_PREMISES])} or {"P1": literal}
+
+
+def free_keys(inst, act, argument):
+    """The ids the game gave the record's premise formulas a move made with its Other bound (other_premises), by
+    formula: {formula: id}. Other's premises are free text, and the game keys free text by a hash of its words (text_
+    and 16 hex digits: FreeStatementID, wag/internal/carneades/free.go) unless the text already is the id of a
+    statement of the board, which it then reuses: a premise bound as its formula is on the board as text_..., not as
+    that formula. The ids are read from the argument the move made, whose premises are the move's P1 ... P6 in their
+    order (addFreeArgument). Empty for a move with another scheme, or an argument that does not show its premises.
+    Before (S7, 14258's replay, 9 December), a move at such a premise named its formula, which is no statement of the
+    board, and the game refused it: "S7: statement ... is not on the board"."""
+    if not isinstance(act, dict) or act.get("scheme_id") != "AS:other" or not isinstance(argument, dict):
+        return {}
+    bindings = act.get("variable_bindings") or {}
+    bound = [bindings["P%d" % i] for i in range(1, OTHER_MAX_PREMISES + 1)
+             if isinstance(bindings.get("P%d" % i), str) and bindings["P%d" % i].strip(GO_SPACE)]
+    ids = argument.get("premises")
+    if not isinstance(ids, list) or len(ids) != len(bound):
+        return {}
+    recorded = {compact(q.get("formula")) for q in (inst or {}).get("premises") or []
+                if isinstance(q, dict) and isinstance(q.get("formula"), str)}
+    return {norm(f): i for f, i in zip(bound, ids) if f in recorded and isinstance(i, str)}
+
+
 def norm(formula):
     """A formula as the replay compares it: without the whitespace Go's strings.Fields removes
     (GO_SPACE; case T21: a tab, U+00A0 or U+3000 is no difference, as validate.py and agreement.py
@@ -343,8 +399,9 @@ def annotation_preservation(instance, source, annotation, argument, action):
     This compares recorded formulas and bindings, not their truth or semantic
     equivalence. In particular, an answer-variable scheme can change asserts(S)
     when its answer is fixed by the target. Other can preserve the conclusion
-    while replacing several annotated premises by the claim's literal text.
-    Neither change is visible from conclusion_preserved alone.
+    while its premises are free text: the annotated formulas as the game keys
+    text (text_...), which it does not read as formulas, or the claim's literal
+    text. Neither change is visible from conclusion_preserved alone.
     """
     expected = [p for p in instance.get("premises") or []
                 if p.get("role") in ("premise", "assumption")]
@@ -365,9 +422,9 @@ def annotation_preservation(instance, source, annotation, argument, action):
 
     expected_bindings = instance.get("bindings") or {}
     actual_bindings = action.get("variable_bindings") if isinstance(action, dict) else None
-    # The game's Other plays the claim's text as its conclusion and premise (C, P1), whatever the annotated
-    # instance binds (an Other instance binds nothing), so its bindings are not compared (finding 2): counted
-    # apart, not as changed.
+    # The game's Other plays free text as its premises (P1 ... P6: the record's premise formulas, or the claim's
+    # text) and as a new argument's conclusion (C), whatever the annotated instance binds (an Other instance binds
+    # nothing), so its bindings are not compared (finding 2): counted apart, not as changed.
     bindings_compared = argument.get("scheme") != "AS:other"
     # The converter sends atoms with underscores displayed as spaces (words).
     # Keep both raw maps. Ignore only that presentation difference when flagging.
@@ -634,6 +691,45 @@ def main():
     report = []
     discussion = []  # D096: the instances by the discussion, played apart from the claims' moves
     backs = {}  # a claim played as a fragment -> {"formula": the premise it backs, "trec": the argument that has it}
+    formula_of = {}  # a free-text statement an Other move made of a record's formula (free_keys) -> that formula
+
+    def formula_view(sid):
+        """A statement id of the board as the formula the replay put it there for: a free-text statement an Other move
+        made of a record's formula (free_keys) as that formula, its negation as the formula's; any other id as it
+        is. The replay compares formulas through it."""
+        if not isinstance(sid, str):
+            return sid
+        neg = sid.startswith("¬")
+        f = formula_of.get(sid[1:] if neg else sid)
+        if f is None:
+            return sid
+        return (f[1:] if f.startswith("¬") else "¬" + f) if neg else f
+
+    def board_id(formula, rec):
+        """The id a formula has on the board where the move of a played claim (rec) put it there as free text: a
+        premise its Other move bound (free_keys), or the statement its argument concludes, or that statement's
+        negation; else the formula itself, compact (T25)."""
+        f = compact(formula)
+        key = ((rec or {}).get("keys") or {}).get(norm(f))
+        if key:
+            return key
+        c = (rec or {}).get("conclusion")
+        if isinstance(c, str) and formula_view(c) != c:
+            v, n = norm(formula_view(c)), norm(f)
+            if n == v:
+                return c
+            if n == "¬" + v or v == "¬" + n:
+                return c[1:] if c.startswith("¬") else "¬" + c
+        return f
+
+    def formula_of_ids(*ids):
+        """The formula each free-text statement among ids is for (formula_view), for a row: {id: formula}."""
+        out = {}
+        for x in ids:
+            k = x[1:] if isinstance(x, str) and x.startswith("¬") else x
+            if isinstance(k, str) and k in formula_of:
+                out[k] = formula_of[k]
+        return dict(sorted(out.items()))
 
     def state():
         return call(base, f"/api/games/{gid}")
@@ -717,6 +813,7 @@ def main():
                                                "nor its negation (R20)")
             else:
                 who = side if not against else ("con" if side == "pro" else "pro")
+                target = board_id(target, played.get(owner))  # the claim's statement as its move put it on the board
                 act = {"type": kind, "target_stmt_id": target, "scheme_id": wag2,
                        "variable_bindings": {k: words(v) for k, v in (ins.get("bindings") or {}).items()},
                        "text": (ins.get("conclusion") or {}).get("en") or conc}
@@ -740,7 +837,8 @@ def main():
 
     def played_with_other(claim_id):
         """Whether the claim was played with Other where its annotation
-        meant a scheme: its premises are not on the board."""
+        meant a scheme: its premises are on the board as free text, if at
+        all (free_keys), and its exceptions are not."""
         for e in report:
             if e["claim"] == claim_id:
                 return e.get("played") in ("other", "other-new", "inference-other") and e.get("integration") != "fragment"
@@ -812,8 +910,9 @@ def main():
         # A claim played as a fragment supports the premise it backs: on the
         # board that formula is a premise of the argument it backs, and the
         # conclusion of the fragment's own Other argument. A move at that
-        # premise of the fragment is made at the argument it backs (RC14); the
-        # fragment's other premises are not on the board (RC15).
+        # premise of the fragment is made at the argument it backs (RC14); one
+        # at another premise of the fragment, at the fragment's own argument,
+        # where its Other move put that premise as free text (RC15, free_keys).
         back = backs.get(str(tgt0.get("claim") or ""))
         if back and str(tgt0.get("part", "")).startswith("premise") and norm(tgt0.get("formula")) == back["formula"]:
             trec = back["trec"]
@@ -823,7 +922,8 @@ def main():
             # annotation names, where the game asks that one alone at the
             # premise; else the first question the game asks alone there (the
             # generic challenge if it lists none), and the question changed.
-            arg, f = trec["arg"], compact(tgt0.get("formula"))
+            # The premise as its argument has it (board_id: free text, where it was played with Other).
+            arg, f = trec["arg"], board_id(tgt0.get("formula"), trec)
             named = entry["intended"]["cq"]
             asked = [o["cq"] for o in call(base, f"/api/games/{gid}/moves?target={arg}") or []
                      if isinstance(o, dict) and o.get("locus") == "premise" and o.get("stmt") == f and o.get("question")]
@@ -834,6 +934,9 @@ def main():
             entry["played"] = "challenge" if res.get("accepted") else "no: challenge: " + str(res.get("error"))
             entry["executed"] = {"how": "challenge", "cq": cq, "target_arg": arg, "premise": f, "accepted": bool(res.get("accepted")),
                                  "error": res.get("error")}
+            keyed = formula_of_ids(f)  # the premise's formula, where the game keyed it as free text
+            if keyed:
+                entry["executed"]["formula_of"] = keyed
             err = str(res.get("error") or "")
             entry["integration"] = ("as_intended" if res.get("accepted") else "duplicate" if err.startswith("Q2")
                                     else "cascade" if played_with_other(str(tgt0["claim"])) else "failed")
@@ -851,21 +954,25 @@ def main():
             continue
         tgt = ((a.get("target") or {}).get("actual") or {})
         tclaim, tpart = str(tgt.get("claim") or ""), str(tgt.get("part") or "conclusion")
-        # The statement the move is about.
-        stmt, changed_target = None, False
+        # The statement the move is about: as the replay compares it (stmt, a formula), and its id on the board (sid:
+        # where its target's move put it there as free text, the id the game gave it, free_keys; else the formula).
+        stmt, sid, changed_target = None, None, False
         if tclaim == thesis_id and tpart.startswith("conclusion"):
             stmt = claim
         elif trec:
             if tpart.startswith("conclusion"):
-                stmt = trec["conclusion"]
+                sid = trec["conclusion"]
+                stmt = formula_view(sid)
                 changed = None if secondary_target else conclusion_changed(tclaim)
                 if changed:
                     # T22: the move is about the target's annotated conclusion, not the formula its
                     # argument concludes; where the game refuses it (S7), a cascade (below).
-                    stmt, changed_target = changed["conclusion_change"]["annotated"], True
+                    stmt, sid, changed_target = changed["conclusion_change"]["annotated"], None, True
             elif tpart.startswith("premise") or tpart.startswith("exception"):
                 f = tgt.get("formula") or (tpart.split(":", 1)[1].strip() if ":" in tpart else "")
                 stmt = compact(f) or None
+                sid = board_id(stmt, trec) if stmt else None
+        sid = sid or stmt
         literal = " ".join(a.get("literal") or [it["text"]])[:300]
         wag = WALTON_TO_WAG.get(wid)
         bindings = {k: words(v) for k, v in (inst.get("bindings") or {}).items()}
@@ -891,23 +998,25 @@ def main():
             # The premise it backs is on the board in the argument it backs, whether or not the
             # fragment's own move is accepted (RC20): a move at it is made there (RC14).
             backs[cid] = {"formula": norm(stmt), "trec": trec}
+        # A move with Other binds the record's premises (other_premises), but not the statement it is about.
+        own = other_premises(inst, literal, (stmt, tgt.get("formula") if isinstance(tgt.get("formula"), str) else None, conc))
         if (a.get("role") or {}).get("kind") == "cq_answer" and wag and cq and str(cq).startswith("CQ:") and trec:
             act = {"type": "attack" if pol == "against" else "support", "target_arg_id": trec["arg"],
                    "answers_cq_id": cq, "scheme_id": wag, "variable_bindings": bindings, "text": literal}
             if tpart.startswith("premise"):
                 f = tgt.get("formula") or (tpart.split(":", 1)[1] if ":" in tpart else "")
                 if f:
-                    act["target_premise_id"] = compact(f)
+                    act["target_premise_id"] = board_id(f, trec)
             actions.append(("cq", act))
         elif (a.get("role") or {}).get("kind") == "cq_answer" and wid == "other" and cq and str(cq).startswith("CQ:") and trec:
             # An answer coded with Other is played through its question too,
             # with Other: the game refuses it where the question refuses Other.
             act = {"type": "attack" if pol == "against" else "support", "target_arg_id": trec["arg"],
-                   "answers_cq_id": cq, "scheme_id": "AS:other", "variable_bindings": {"P1": literal}, "text": literal}
+                   "answers_cq_id": cq, "scheme_id": "AS:other", "variable_bindings": dict(own), "text": literal}
             if tpart.startswith("premise"):
                 f = tgt.get("formula") or (tpart.split(":", 1)[1] if ":" in tpart else "")
                 if f:
-                    act["target_premise_id"] = compact(f)
+                    act["target_premise_id"] = board_id(f, trec)
             actions.append(("cq-other", act))
         if tpart == "inference":
             # An inference is an argument, not an independent statement.
@@ -931,7 +1040,7 @@ def main():
                     # with Other, as a rejected move is retried with Other.
                     actions.append(("cq-other", {"type": "attack" if pol == "against" else "support",
                                                  "target_arg_id": trec["arg"], "answers_cq_id": cq,
-                                                 "scheme_id": "AS:other", "variable_bindings": {"P1": literal},
+                                                 "scheme_id": "AS:other", "variable_bindings": dict(own),
                                                  "text": literal}))
                 if not actions:
                     # No question of the game to answer: the game lacks it, so the
@@ -950,23 +1059,23 @@ def main():
                         "variable_bindings": bindings, "text": literal}))
                 actions.append(("inference-other", {"type": "attack", "attack_type": "undercutter",
                     "target_arg_id": trec["arg"], "scheme_id": "AS:other",
-                    "variable_bindings": {"P1": literal}, "text": literal}))
+                    "variable_bindings": dict(own), "text": literal}))
             else:
                 entry["played"] = "no: an inference target requires a CQ answer or an undercutter against that argument"
                 entry["executed"], entry["integration"] = None, "failed"
                 report.append(entry)
                 continue
         if tpart != "inference" and stmt and wag:
-            actions.append(("statement", {"type": kind, "target_stmt_id": stmt, "scheme_id": wag,
+            actions.append(("statement", {"type": kind, "target_stmt_id": sid, "scheme_id": wag,
                                           "variable_bindings": bindings, "text": literal}))
         if tpart != "inference" and stmt:
-            actions.append(("other", {"type": kind, "target_stmt_id": stmt, "scheme_id": "AS:other",
-                                      "variable_bindings": {"P1": literal}, "text": literal}))
+            actions.append(("other", {"type": kind, "target_stmt_id": sid, "scheme_id": "AS:other",
+                                      "variable_bindings": dict(own), "text": literal}))
         if tpart != "inference" and not stmt:
             if wag:
                 actions.append(("new", {"type": "support", "scheme_id": wag, "variable_bindings": bindings, "text": literal}))
             actions.append(("other-new", {"type": "support", "scheme_id": "AS:other", "text": literal,
-                                          "variable_bindings": {"P1": literal, "C": conc_en}}))
+                                          "variable_bindings": dict(own, C=conc_en)}))
         comparison = COMPARISON.get(inst.get("comparison"))
         for how, act in actions:
             if comparison and wag and act.get("scheme_id") == wag:
@@ -985,6 +1094,11 @@ def main():
                 s = state()
                 concl = s["arguments"][arg]["conclusion"] if arg in s["arguments"] else None
                 played[cid] = {"arg": arg, "conclusion": concl}
+                # The premises a move with Other bound, as the game keyed them, for the moves at them (S7).
+                keys = free_keys(inst, act, s["arguments"].get(arg))
+                if keys:
+                    played[cid]["keys"] = keys
+                    formula_of.update((k, f) for f, k in keys.items() if k != f)
                 played_inst[inst.get("id") or cid] = played[cid]
                 entry["played"] = how
                 entry["arg"] = arg
@@ -993,6 +1107,10 @@ def main():
                                      "type": act.get("type"), "arg": arg, "conclusion": concl}
                 if act.get("attack_type"):
                     entry["executed"]["attack_type"] = act["attack_type"]
+                # The free-text statements the move named or made, by the formula each is for (free_keys).
+                keyed = formula_of_ids(act.get("target_stmt_id"), act.get("target_premise_id"), concl, *keys.values())
+                if keyed:
+                    entry["executed"]["formula_of"] = keyed
                 break
             errors.append(f"{how}: {res.get('error')}")
         else:
@@ -1052,14 +1170,17 @@ def main():
         # (carneades/answers.go), and a statement can fix a conclusion
         # variable (the retry above leaves it out). An undercutter of an
         # inference (OC18) concludes undercut(its argument) by design, and a
-        # challenge makes no argument: neither is compared.
+        # challenge makes no argument: neither is compared. A free-text statement
+        # an Other move made of a record's formula is compared as that formula
+        # (formula_view): a move at a premise of a claim played with Other
+        # concludes it, or its negation.
         if how == "other-new":
             # A new Other argument concludes the statement the game makes from
             # the claim's English (its C), not a formula: not compared (T20).
             entry["conclusion_preserved"] = None
         elif how in ("cq", "statement", "new", "other", "cq-other") and tpart != "inference":
             expected = norm(entry["intended"].get("conclusion"))
-            actual = norm((entry.get("executed") or {}).get("conclusion"))
+            actual = norm(formula_view((entry.get("executed") or {}).get("conclusion")))
             entry["conclusion_preserved"] = (expected == actual) if expected and actual else None
             if entry["integration"] == "as_intended" and not (expected and actual):
                 entry["integration"] = "failed"  # nothing to compare (T7, T8, T12)

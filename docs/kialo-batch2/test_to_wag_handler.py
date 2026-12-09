@@ -183,10 +183,12 @@ class Handler(unittest.TestCase):
             if t == '13292.218':
                 # V4-1: 13292.224 backs a premise of 13292.218; with 13292.218 held back, its new argument backs
                 # nothing on the board. It was counted as intended, and "as intended and not Other" rose from 22 to 23.
+                # As intended, as many as in the whole replay: 28 since 13292.192 is played at 13292.6's premise as
+                # the game keys Other's premises (S7; 27 before).
                 m = rows['13292.224']
                 self.assertEqual((m['played'], m['integration'], m.get('played_without_target')),
                                  ('new', 'cascade', '13292.218'))
-                self.assertEqual((rep['integration']['as_intended'], rep['as_intended_not_other']), (27, 22))
+                self.assertEqual((rep['integration']['as_intended'], rep['as_intended_not_other']), (28, 22))
         # What stays as intended, as V4 found it: four amendments, and four moves about the claim or its negation.
         self.assertEqual(kept, {('13292.115', '13292.121', 'lands'), ('13292.7', '13292.180', 'lands'),
                                 ('13292.7', '13292.36', 'lands'), ('13292.7', '13292.56', 'lands'),
