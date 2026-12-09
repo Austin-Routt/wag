@@ -1906,3 +1906,75 @@ func TestEditedStopsAtTheSchemesOwnFormula(t *testing.T) {
 		}
 	}
 }
+
+// TestDivisionRunsFromTheWholeToItsParts: division_generic had composition_generic's formulas, from the parts to the
+// whole, the registry's one tolerated error (D042). Woods and Walton (1982, p. 208) give division as composition's
+// elementary form reversed: the whole has the property, so all its parts have it; whether that holds turns on the
+// property's divisional heredity (p. 207), which the compendium's 10.1 CQ1 asks about. Division takes composition's
+// two statements the other way round, with a heredity assumption of its own (D042, applied with D154), and its link to
+// 10.1 is exact.
+func TestDivisionRunsFromTheWholeToItsParts(t *testing.T) {
+	s := sources(t)
+	div, ok1 := s.scheme("division_generic")
+	comp, ok2 := s.scheme("composition_generic")
+	if !ok1 || !ok2 {
+		t.Fatal("walton.yml has no division_generic or composition_generic")
+	}
+	same := true
+	for _, l := range Loci {
+		if strings.Join(div.role(l), " ") != strings.Join(comp.role(l), " ") {
+			same = false
+		}
+	}
+	if same {
+		t.Fatalf("division_generic has composition_generic's formulas: %+v", div)
+	}
+	for _, c := range []struct {
+		what      string
+		got, want []string
+	}{
+		{"premises", div.Premises, []string{"has_property(A,P)"}},
+		{"conclusions", div.Conclusions, []string{"all_parts_property(A,P)"}},
+		{"assumptions", div.Assumptions, []string{"divisionally_hereditary(A,P)"}},
+		{"premises, composition's conclusions", div.Premises, comp.Conclusions},
+		{"conclusions, composition's premises", div.Conclusions, comp.Premises},
+	} {
+		if strings.Join(c.got, " ") != strings.Join(c.want, " ") {
+			t.Errorf("division_generic's %s: %v, want %v", c.what, c.got, c.want)
+		}
+	}
+	// A premise's or an assumption's English is not a conclusion's: none opens "Therefore".
+	for _, f := range append(append([]string{}, div.Premises...), div.Assumptions...) {
+		tm, err := parseFormula(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		key := fmt.Sprintf("%s/%d", tm.name, len(tm.args))
+		if tmpl, ok := s.Language[key]; !ok || strings.HasPrefix(strings.TrimSpace(tmpl), "Therefore") {
+			t.Errorf("division_generic's %s: template %s is %q", f, key, tmpl)
+		}
+	}
+	found := false
+	for _, e := range s.Links {
+		if e.Number != "10.1" {
+			continue
+		}
+		for _, l := range e.Links {
+			if l.ID != "division_generic" {
+				continue
+			}
+			found = true
+			if l.Match != "exact" {
+				t.Errorf("10.1 links division_generic %s", l.Match)
+			}
+			for _, r := range l.CQMap {
+				if r.CQ == "CQ1" && (len(r.Walton) != 1 || r.Walton[0] != (FormulaLocus{"divisionally_hereditary(A,P)", "assumption"})) {
+					t.Errorf("10.1's CQ1 maps to %+v", r.Walton)
+				}
+			}
+		}
+	}
+	if !found {
+		t.Error("links.json does not link 10.1 to division_generic")
+	}
+}

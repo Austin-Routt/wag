@@ -1103,7 +1103,7 @@ decisions:
       Rewrite division to run from the whole to the parts (has_property(A,P)
       to all_parts_property(A,P)), with its own heredity assumption;
       composition stays as it is. The registry's tolerated error goes.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/proposals/D042-D154.yml (version 1, checked; its independent review comes before the change is merged), applied by the change D154 makes, after wave 1: walton.yml through edits.py (CATALOGUE_ERRATA_D042_D154), division_generic's premise has_property(A,P), conclusion all_parts_property(A,P) and assumption divisionally_hereditary(A,P) (a new template), has_property/2's template without its 'Therefore,'; links.json's 10.1 exact; the catalogue entry; the prompt's question map; families.json's note; the registry gate's allowance removed (tools/check-registry-result.py). Not changed: composition_generic, whose assumption all_parts_has(A,P) restates its premise rather than the heredity 9.1's CQ1 asks about"
 
 - id: D043
   title: Book text in the public repository
@@ -4608,7 +4608,7 @@ decisions:
       13292's 250 readings, and the correction rule already writes the
       two templates without the space wherever an answer copies them
       (the run's deviation 3).
-    recorded: "the workspace's change proposal and gate kit (kialo/wave0-run/CATALOGUE-ERRATA.md); docs/kialo-protocol.md K34"
+    recorded: "the workspace's change proposal and gate kit (kialo/wave0-run/CATALOGUE-ERRATA.md); docs/kialo-protocol.md K34; the change: docs/proposals/D042-D154.yml, walton.yml through edits.py (CATALOGUE_ERRATA_D042_D154: division_generic by D042, and carry_out_act(A,X) and data_account(A1,D) written without the space), merged after wave 1 once its gate (the workspace's REGISTER-C4.md) has read the owner's run"
 - id: D155
   title: "A claim the review gives to a person is closed by the vote of a proxy the owner agrees to"
   question: >-

@@ -4,6 +4,7 @@ moral_justification_ad_populum_excuse    conclusions  [] -> ['morally_acceptable
 appeal_to_vanity_ad_populum              conclusions  ['carry_out_action(X)'] -> ['should_be_performed(X)']
 from_example                             premises     ['both_properties(A,P1,P2)'] -> ['has_properties(A,P1,P2)']
 from_example                             conclusions  ['has_properties(A,P1,P2)'] -> ['usually_properties(P1,P2)']
+from_model                               premises     ['prestigious_individual(A,B)', 'carry_out_act (A,X)', 'worth_imitated(X,B)'] -> ['prestigious_individual(A,B)', 'carry_out_act(A,X)', 'worth_imitated(X,B)']
 practical_analogy_positive               variables    ['A1', 'A2', 'X'] -> ['A1', 'A2', 'X1', 'X2']
 practical_analogy_positive               premises     ['right_to_do(A1,X)', 'similar_to(A1,A2)'] -> ['right_to_do(A1,X1)', 'similar_to(A1,A2)', 'corresponds(X1,X2)']
 practical_analogy_positive               exceptions   [] -> ['difference_against(A1,A2,X2)']
@@ -13,6 +14,9 @@ practical_analogy_negative               premises     ['wrong_to_do(A1,X)', 'sim
 practical_analogy_negative               exceptions   [] -> ['difference_for(A1,A2,X2)']
 practical_analogy_negative               conclusions  ['carry_out_wrong(A2,X)'] -> ['¬should_be_performed(X2)']
 part_in_whole                            variables    ['Y', 'X', 'P'] -> ['Y', 'X', 'A']
+division_generic                         premises     ['all_parts_property(A,P)'] -> ['has_property(A,P)']
+division_generic                         assumptions  ['all_parts_has(A,P)'] -> ['divisionally_hereditary(A,P)']
+division_generic                         conclusions  ['has_property(A,P)'] -> ['all_parts_property(A,P)']
 rhetorical_oppositions_normative         premises     ['if_treatment_required(X,A,A2,X)', 'treatment_required(X,A)'] -> ['if_treatment_required(X,A,A2,X2)', 'treatment_required(X,A)']
 verbal_classification_vagueness          variables    ['A', 'P'] -> ['A', 'F']
 verbal_classification_arbitrariness      premises     ['arbitrary_defined_property(A,F)', 'needed_nonarbitrary((A,F)', 'arbitrary_property(F,A)'] -> ['arbitrary_defined_property(A,F)', 'needed_nonarbitrary(A,F)', 'arbitrary_property(F,A)']
@@ -41,6 +45,7 @@ two_person_practical                     exceptions   ['alternative_means(A,X)',
 two_person_practical                     conclusions  ['should_carry_out(A,Y)'] -> ['should_do(A,Y)']
 waste                                    assumptions  ['possible(X)'] -> ['possible_goal(X)']
 waste                                    exceptions   [] -> ['reassessment_against_continuing(A,X)']
+abductive_backward                       premises     ['data_set(D,A)', 'data_account (A1,D)'] -> ['data_set(D,A)', 'data_account(A1,D)']
 evidence_hypothesis_falsification        assumptions  ['sufficient_correlation(A,H)'] -> ['sufficient_correlation(H,A)']
 evidence_hypothesis_falsification        conclusions  ['¬A'] -> ['¬H']
 negative_consequences_prudential         assumptions  ['strongly_occur(X)'] -> ['strongly_occur(X,C)']
@@ -70,9 +75,9 @@ practical_reasoning2                     premises     ['current_circumstances(S1
 practical_reasoning2                     assumptions  ['possible(A)', 'possible(G)'] -> ['possible_bring_about(P,A)', 'possible_goal(G)']
 practical_reasoning2                     exceptions   ['bring_about_more_effectively(S2,A)', 'realize_more_effectively(G,A)', 'intervening_actions(A,G)', 'side_effects(A,S1)', 'incompatible_goal(G)'] -> ['bring_about_more_effectively(P,S2,A)', 'realize_more_effectively(P,G,A)', 'intervening_actions(A,G)', 'bad_outweighs(A,G)', 'incompatible_goal(P,G)']
 slippery_slope_base_case                 conclusions  ['negative_consequences(A)'] -> ['¬should_be_performed(A)']
-72 scheme-level difference(s) after renames
+77 scheme-level difference(s) after renames
 added by the owner's decision (not compared): whole_into_parts, end_and_means_bad, end_and_means_less_bad, bridge_from_agent, bridge_from_continuing, full_slippery_slope, precedent_slippery_slope, cause_to_effect_modal, negative_consequences_reasoning, bad_outweighs_good, good_outweighs_bad, positive_consequences_modal, negative_consequences_modal, bridge_from_possible_good, bridge_from_possible_harm, harm_reduction, finding_out_first, better_means, sunk_costs_precommitment
-language: 392 -> 458 keys; keys only in clean: 102, only in original: 35, same key with a changed template: 34
+language: 392 -> 459 keys; keys only in clean: 103, only in original: 35, same key with a changed template: 35
   +  accept_all_steps/2 'Opinion runs so that whoever comes to accept one case in the series from %s to %s will be carried on to accept the next.'
   +  accept_saying/0 'Therefore, you should accept what I say.'
   +  acceptable_action/2 'For %s, %s is an acceptable thing to do.'
@@ -99,6 +104,7 @@ language: 392 -> 458 keys; keys only in clean: 102, only in original: 35, same k
   +  deliberating_agent/2 'It falls to %s to decide whether to go ahead with %s.'
   +  difference_against/3 '%s and %s differ in a way that tells against %s.'
   +  difference_for/3 '%s and %s differ in a way that tells in favour of %s.'
+  +  divisionally_hereditary/2 'If %s as a whole has property %s, each of its parts has it too.'
   +  do_obligator/0 'One must not do what is prohibited -obligatory-.'
   +  done_in_time/2 '%s can be done before the decision on action %s must be taken.'
   +  excuse/0 'The agent has an adequate excuse or an overriding duty.'
@@ -221,6 +227,7 @@ language: 392 -> 458 keys; keys only in clean: 102, only in original: 35, same k
   ~  easy_to_achieve/1 '%s is easy to achive.' -> '%s is easy to achieve.'
   ~  favor/1 'If %s is generally accepted as truei that gives a reason in favor of %s.' -> 'If %s is generally accepted as true that gives a reason in favor of it.'
   ~  good_group/2 'Everybody who is good, or who represen ts a group %s with good qualities, accepts policy %s.' -> 'Everybody who is good, or who represents a group %s with good qualities, accepts policy %s.'
+  ~  has_property/2 'Therefore, %s has property %s.' -> '%s has property %s.'
   ~  initial_commitment/2 '%s has claimed or indicated that he is committed to proposition %s. Generally, or by vinue of what he has said in the past.' -> '%s has claimed or indicated that he is committed to proposition %s. Generally, or by virtue of what he has said in the past.'
   ~  is_a/2 '% is %s.' -> '%s is %s.'
   ~  misleading/1 'Appearence of the objects looking like it could be classified under %s is misleading for some reasons.' -> 'Appearance of the objects looking like it could be classified under %s is misleading for some reasons.'

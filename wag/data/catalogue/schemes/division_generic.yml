@@ -18,45 +18,47 @@ walton:
 formulas:
   variables: [A, P]
   premises:
-  - all_parts_property(A,P)
-  assumptions:
-  - all_parts_has(A,P)
-  conclusions:
   - has_property(A,P)
+  assumptions:
+  - divisionally_hereditary(A,P)
+  conclusions:
+  - all_parts_property(A,P)
 book:
 - entry: "10.1"
   title: Generic Division
   pages: "317"
   parent: "10"
-  match: partial
-  note: 'Same title and source (Argument: The Logic of Fallacies 1982, pp. 206-208),
-    but the formulas are a copy of composition_generic: parts to whole, not whole
-    to parts.'
+  match: exact
+  note: 'Same title and source (Argument: The Logic of Fallacies 1982, pp. 206-208);
+    since D042 (applied with D154, proposal D042-D154) it runs from the whole to its
+    parts, as the book prints it: the premise that the whole has the property, the
+    conclusion that all its parts have it, and an assumption of its own for CQ1, the
+    property''s divisional heredity.'
   status: generated
 families:
 - family: F05
   name: Composition and division (part-whole)
   relation: counterpart
-  note: whole to parts; walton.yml formulas copy composition_generic
+  note: whole to parts
   status: generated
 premise_map:
 - entry: "10.1"
   label: Premise
-  formulas: [{formula: 'has_property(A,P)', locus: conclusion}]
-  note: this formula is the CONCLUSION in walton.yml
+  formulas: [{formula: 'has_property(A,P)', locus: premise}]
   status: generated
 - entry: "10.1"
   label: Conclusion
-  formulas: [{formula: 'all_parts_property(A,P)', locus: premise}]
-  note: this formula is the PREMISE in walton.yml
+  formulas: [{formula: 'all_parts_property(A,P)', locus: conclusion}]
   status: generated
 critical_questions:
 - id: 10.1/CQ1
   book:
     entry: "10.1"
     label: CQ1
-  targets: [{formula: 'all_parts_has(A,P)', locus: assumption}]
-  note: the assumption restates the premise; divisional heredity is not expressed
+  targets: [{formula: 'divisionally_hereditary(A,P)', locus: assumption}]
+  note: the question's term is divisional heredity, which the formula states; the
+    parenthetical gloss printed with it describes the part-to-whole direction (it
+    and 9.1's appear swapped)
   paraphrase: ""
   answer: ""
   status: generated
@@ -74,14 +76,7 @@ contrasts:
   text: ""
   status: todo
 examples: []
-discrepancies:
-- kind: partial-link
-  about: "10.1"
-  detail: 'walton.yml formalizes compendium 10.1 only in part: Same title and source
-    (Argument: The Logic of Fallacies 1982, pp. 206-208), but the formulas are a copy
-    of composition_generic: parts to whole, not whole to parts.'
-  decision: ""
-  status: generated
+discrepancies: []
 classification:
   source: ""
   reasoning: ""
