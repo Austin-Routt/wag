@@ -288,6 +288,9 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
      target (the target claim's converged record has no premise or assumption) and D144 resolves the target's
      instance: the owner's stricter guardrail. A formula "not shown" to the pass, or an unresolved part or instance,
      stays unresolved.
+   - **`--open-by-review`** (from change 4, wave 2 on) applies the same rule, under the same guardrail, where the review
+     takes a reading whose relation is open under D102: the register deferred it for reviews "for the next gated
+     change". It changes no claim of waves 0 and 1 (13292.8 stays held; 14258.1421 stays released).
    - **`--diagnostic`** lets those runs through, says why in `status.json`, and releases nothing, whatever it finds.
    - **It writes:**
      - `converged.json`, every record (the development view);

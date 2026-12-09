@@ -3914,7 +3914,7 @@ decisions:
       is listed, supplied (§2 item 3: "No premise may go unlisted because it is implicit"), its note beginning
       "implicit:" where the claim implies it (13292.192, draft 5; 13292.33, .182 and .198, draft 6, the
       owner's choice of the reading of exchange 3); a relation the claim does not imply stays unresolved (D102).
-    recorded: "The gold's drafts 5 and 6 (docs/kialo-batch2/recode_draft5.py, recode_draft6.py); the guidelines say it when their next gated change is made (§5 item 5); narrowed by D147 (2026-12-05): a bare assertion that attacks a premise concludes its own statement"
+    recorded: "The gold's drafts 5 and 6 (docs/kialo-batch2/recode_draft5.py, recode_draft6.py); the guidelines say it since change 3 (§6 item 3: \"A reply concludes against or for its target exactly (D138, now for every kind)\"), the gated change that followed it; narrowed by D147 (2026-12-05): a bare assertion that attacks a premise concludes its own statement"
 
 - id: D139
   title: A thing judged by what it brings about
@@ -4672,7 +4672,7 @@ decisions:
       reading still holds its claim (K27). The same rule there waits for
       the next gated change, once 13292's held claims are checked for any
       it would change.
-    recorded: "docs/kialo-routes/converge.py (--proxy-votes; the declaration's proxy) and test_converge.py; docs/kialo-protocol.md K19, K27; the workspace's kialo/wave1-run (the proxy's session, its votes and the declaration). The amendment: converge.py's d102_open, closed_by_vote and open_refused (the stricter guardrail), three tests (the open relation; a parent with premises; the guardrail's six cases), K19 and K41, the routes README"
+    recorded: "docs/kialo-routes/converge.py (--proxy-votes; the declaration's proxy) and test_converge.py; docs/kialo-protocol.md K19, K27; the workspace's kialo/wave1-run (the proxy's session, its votes and the declaration). The amendment: converge.py's d102_open, closed_by_vote and open_refused (the stricter guardrail), three tests (the open relation; a parent with premises; the guardrail's six cases), K19 and K41, the routes README; for reviews, converge.py --open-by-review from change 4 (wave 2 on), checked on 13292 and wave 1: it changes no claim (13292.8 stays held, its parent having premises; 14258.1421 stays released, its parent having none)"
 
 - id: D052
   title: CI on the public repository

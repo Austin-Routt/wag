@@ -93,6 +93,14 @@ overlaps applied), and status.json and the report say it too. Nothing else can b
 a changed hash, an adjudicator other than the reviewer and roles the freezer itself refuses stay refused. A release
 with no deviation applied is `tier` "formal"; a --diagnostic run's is "diagnostic", and it releases nothing.
 
+**D155's rule for reviews (--open-by-review, from change 4).** The register deferred D155's rule for a reading whose
+relation is open under D102 "for the next gated change" where the review, not a proxy, takes the reading. With
+--open-by-review (wave 2 on), a review that takes such a reading closes its role, question and target open ("open":
+"D102", the status's review "relation": "open (D102)"), under the same stricter guardrail as a vote: open only where
+D144 resolves the target and the parent record lacks a formula to target; else unresolved, and the claim held (K27).
+Without the flag (waves 0 and 1) a review leaves such fields as before. On the runs of waves 0 and 1 it changes no
+claim: 13292.8's parent has premises, so it stays held; 14258.1421's parent has none, so it stays released.
+
 **A proxy vote (D155).** A claim the review gave to a person (K27) has no one to close it in the pilot (D143). With
 --proxy-votes FILE (wag-proxy-votes/1) a proxy closes it: one model, of a provider with no other role in the run (not
 a pass's, the reviewer's, nor the lexicon builder's, checker's or adjudicator's), whose votes the owner, a person,
@@ -264,7 +272,7 @@ FORMULA = re.compile(r'([a-z_][A-Za-z0-9_\-]*)\((.*)\)\Z', re.S)
 AGREE = ('target_formula', 'target_instance_v2', 'bindings', 'instances')   # agreement.py's fields that read atoms
 OPTIONS = ('--drafter', '--out', '--provider', '--items', '--accept', '--min-providers', '--min-train', '--align', '--gold',
            '--deviations', '--proxy-votes', '--base-release')
-FLAGS = ('--diagnostic', '--review-all', '--require-frozen-lexicon')
+FLAGS = ('--diagnostic', '--review-all', '--require-frozen-lexicon', '--open-by-review')
 # A record's free text (docs/annotation-records.md §4-§7: notes, why_not, en, label and note; a scheme's description;
 # english, a proposal's): what two passes of one coding differ in when one is the other's with its reasons reworded.
 FREE_TEXT = ('notes', 'why_not', 'en', 'label', 'note', 'english', 'description')
@@ -744,6 +752,8 @@ def partial(voted, cid, A, drafter, by):
 
 OPEN_FIELDS = ('role', 'cq', 'target')       # the fields a relation left open under D102 leaves without a value
 OPEN_D102 = 'its relation stays open under D102: not played, not scored as a relation (D155, amended 7 December)'
+OPEN_REVIEW = ('the review takes a record whose relation is open under D102, so its relation stays open: not played, not '
+               'scored as a relation (D155\'s rule for reviews, from change 4: --open-by-review)')
 
 
 def d102_open(rec):
@@ -1893,6 +1903,19 @@ def main(argv):
         rv_c = reviews.get(cid)
         vote = (proxy or {}).get('votes', {}).get(cid)
         rec, src, fol = settle(cid, fs, A, drafter, rv_c, vote)
+        opened_by_review = False
+        if ('--open-by-review' in flags and vote is None and rv_c and not rv_c.get('error') and not rv_c.get('needs_human')
+                and rec is not None and d102_open(rec)):
+            # D155's rule for a reading whose relation is open under D102, applied to the review from change 4 (the register
+            # deferred it "for the next gated change"): the review's record leaves the relation open, so role, question and
+            # target are closed open where the record gives no value; the owner's guardrail below then keeps it open only where
+            # D144 resolves the target and the parent record lacks a formula to target (K27).
+            for f in OPEN_FIELDS:
+                x = fs.get(f)
+                if x is not None and x.get('applicable', True) and value(f, rec, {}) is None:
+                    x.update(origin='not voted' if x['origin'] == 'not voted' else 'adjudicated', open='D102',
+                             why=x.get('why', '') + '; ' + OPEN_REVIEW if x.get('why') else OPEN_REVIEW)
+                    opened_by_review = True
         for x in fs.values():
             if x['origin'] == 'contested':                         # every path settles it; kept in case one does not
                 x.update(origin='unresolved', why='not settled (K27)')
@@ -1902,6 +1925,8 @@ def main(argv):
             review['why_no_own_reading'] = own[cid]
         if review['outcome'] == 'reviewed' and rv_c.get('needs_human'):
             review['needs_human'] = True
+        if opened_by_review:
+            review['relation'] = 'open (D102)'                     # D155's rule for reviews (--open-by-review)
         parts = kept(fs, rv_c, src, A, cid)
         if rec is None:
             status[cid] = {'record': 'none', 'why': 'the drafter has no record of it, and no review gives a complete one',
@@ -1955,7 +1980,8 @@ def main(argv):
                 x = fs_.get(f) or {}
                 if x.pop('open', None) == 'D102':
                     x.update(origin='unresolved', why=why)
-            s['proxy_vote'].pop('relation', None)
+            (s.get('proxy_vote') or {}).pop('relation', None)
+            (s.get('review') or {}).pop('relation', None)
     # The atoms the alignment deferred (W6, W7 of the independent review of 6 December): a spelling whose proposals mean
     # different things is aligned to no atom, and a record that reads one would be released with one meaning standing for
     # the other. Each such record keeps it as written, says where it reads it (status.json's "deferred") and is held;

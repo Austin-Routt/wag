@@ -1201,6 +1201,53 @@ class RunProfile(Case):
         self.assertIn(c, self.release['held_back'])
         self.assertEqual(self.release['proxy_votes']['relation_open'], [])
 
+    def reviewed_d102_reading(self, c, *flags):
+        """As given_a_d102_reading, but no person is asked: the review itself takes b1's reading of C whole (letter B)."""
+        ps = passes()
+        if c == '13292.8':
+            ps['drafter'][c]['target']['actual']['formula'] = 'brings_about(tax_meat,reduced_unhealthy_meat_consumption)'
+        else:
+            for n in ps:
+                ps[n][c] = fresh({c: ps[n][c]})[c]
+            r = ps['b1'][c]
+            r['role'] = dict(r['role'], kind='premise_backing', polarity='for', cq=None)
+            r['target']['actual'] = {'claim': '13292.13', 'instance': '13292.13#1', 'part': 'premise', 'formula': {
+                'unresolved': 'the claim states a condition 13292.13 presupposes, which it states no premise for (D102)'}}
+        review = {'item': c, 'reviewer': 'r', 'letters': {'A': 'drafter', 'B': 'b1'}, 'fields': whole(c, 'b1', 'B'),
+                  'notes': 'it states a condition the parent presupposes (D102)'}
+        run = self.make(ps, reviews=self.every_claim(ps, but=(c,)) + [review])
+        status, _ = self.converge(run, '--review-all', *flags)
+        return status['claims'][c]
+
+    def test_a_review_of_a_d102_reading_keeps_the_relation_open_with_open_by_review(self):
+        # D155's rule, deferred for reviews "for the next gated change" (change 4, wave 2): with --open-by-review, a review
+        # that takes a reading whose relation is open under D102, where the parent record lacks a formula to target,
+        # releases the claim with that relation open. Without the flag (waves 0 and 1) the review leaves it unresolved.
+        c = '13292.174'
+        s = self.reviewed_d102_reading(c)
+        self.assertIn(c, self.release['held_back'])
+        self.assertEqual(origin(s['fields']['target']), 'unresolved')
+        s = self.reviewed_d102_reading(c, '--open-by-review')
+        self.assertEqual((s['record'], s['review'].get('relation')), ('b1', 'open (D102)'))
+        for f in ('role', 'cq', 'target'):
+            x = s['fields'][f]
+            self.assertEqual(x.get('open'), 'D102', (f, x))
+            self.assertIn(origin(x), ('adjudicated', 'not voted'), (f, x))
+            self.assertIn("D155's rule for reviews", x['why'])
+        self.assertNotIn(c, self.release['held_back'])
+
+    def test_a_review_of_a_d102_reading_stays_held_where_the_parent_has_a_premise_to_back(self):
+        # The owner's stricter guardrail holds for reviews too: 13292.8 backs 13292.115#1, which has premises, so with
+        # --open-by-review its relation is unresolved and the claim held (K27), as a proxy's vote for it would leave it.
+        c = '13292.8'
+        s = self.reviewed_d102_reading(c, '--open-by-review')
+        self.assertNotIn('relation', s['review'])
+        for f in ('role', 'cq', 'target'):
+            x = s['fields'][f]
+            self.assertEqual((origin(x), x.get('open')), ('unresolved', None), (f, x))
+            self.assertIn('lacks a formula to target', x['why'])
+        self.assertIn(c, self.release['held_back'])
+
     def test_a_proxy_vote_leaves_unresolved_what_is_not_d102(self):
         # The amendment's guardrail: only D102's shape is closed open. A formula the pass could not look up ("not
         # shown": the alignment's business, never D102), an unresolved instance, a relation that is not a backing of a
