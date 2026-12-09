@@ -472,6 +472,12 @@ passes:
     what review adds on discussions the instrument was not built on. **From wave 2,** the claims routed to review
     and a random share of the agreed claims, drawn by a registered seed; the share is set from wave 1's measure and
     registered before wave 2.
+    - **Wave 1's measure** (`report.json`'s disagreements): the passes differed on 58 of 31115's 59 items and 76
+      of 14258's 77. The one item of each with no difference was its thesis, which the case fixes and the reviewer
+      did not read. So every claim besides the theses was routed, and no agreed claim was left to sample.
+    - **Registered for wave 2** (9 December): every claim is reviewed, a share of 100%, so `--review-all` as in
+      waves 0 and 1, with no seed. With four passes this costs nothing more than routing does. The registration is
+      the workspace's `kialo/wave2/WAVE2-PLAN.md`, section 3.3.
   - **It reads first, then compares** (change 3). The reviewer writes its own reading of the claim, with the
     annotators' instrument, before it sees the passes, and its review shows it that reading beside theirs. Its own
     reading never votes. A run whose reviewer did not read first (`wag-llm annotate --no-own`, or a run made before
