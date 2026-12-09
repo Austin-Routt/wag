@@ -92,6 +92,19 @@ def passes(names=tuple(PROVIDERS)):
     return out
 
 
+def fresh_passes(names=tuple(PROVIDERS)):
+    """passes(), made from FRESH: the records as a new record numbers its instances, so that no record fails R12 (gold
+    v1 keeps the ids its history gave nine records, and 13292.121 is held for it in passes())."""
+    out = {}
+    for k, n in enumerate(names):
+        recs = copy.deepcopy(FRESH)
+        for r in recs.values():
+            r['notes'] = dict(r.get('notes') or {}, text=((r.get('notes') or {}).get('text') or '') + ' [' + n + ']')
+            r['role']['confidence'] = round(r['role']['confidence'] - 0.01 * k, 2)
+        out[n] = recs
+    return out
+
+
 def proposals_of(ps, reviews=(), reviewer='r'):
     """R3.1 §1.1: every atom the passes propose, and the records the reviewer wrote whole in REVIEWS (under review:NAME,
     as the alignment task collects them since the independent review of 6 December, E3), as ALIGN.json lists the
@@ -720,13 +733,13 @@ class Release(Case):
             s = r['status']
             self.assertEqual(s['formal'], [])
             self.assertTrue(all(origin(x) in ('consensus', 'adjudicated') for x in s['fields'].values() if origin(x) != 'not voted'), c)
-            self.assertEqual({k: v for k, v in r.items() if k != 'status'}, conv[c])
+            self.assertEqual({k: v for k, v in r.items() if k != 'status'}, converge.release_view(conv[c], self.release['held_back']))
         self.assertEqual(len(got) + len(self.release['held_back']), len(conv))
         # released.json: the same records, a format-2 annotation file, for validate.py and the replay
         rel = self.released
         self.assertEqual(rel['format'], 'wag-annotation/2')
         self.assertEqual([r['kialo_claim_id'] for r in rel['items']], [r['kialo_claim_id'] for r in self.release['items']])
-        self.assertEqual({r['kialo_claim_id']: r for r in rel['items']}, {c: conv[c] for c in got})
+        self.assertEqual({r['kialo_claim_id']: r for r in rel['items']}, {c: converge.release_view(conv[c], self.release['held_back']) for c in got})
 
 
 class Narrative(Case):
@@ -831,9 +844,12 @@ def sha(path):
 
 
 def named_by(rec):
-    """The claims a record names: its target, its further placements, its challenges' instances (V1's names)."""
+    """The claims a record names: its target, its further placements' exact targets, its challenges' instances (V1's
+    names). A further placement kept as a Kialo fact, its claim_id and relation without an exact target, names no
+    record of the release (D162)."""
     tg = rec.get('target') or {}
-    out = {(tg.get('actual') or {}).get('claim')} | {o.get('claim_id') for o in tg.get('other_kialo_parents') or []}
+    out = {(tg.get('actual') or {}).get('claim')} | {o.get('claim_id') for o in tg.get('other_kialo_parents') or []
+                                                     if set(converge.EXACT) & set(o)}
     out |= {c['instance'].rsplit('#', 1)[0] for c in rec.get('challenges') or [] if isinstance(c.get('instance'), str)}
     return out - {None, rec['kialo_claim_id']}
 
@@ -1736,6 +1752,73 @@ class ReleaseIsClosed(Case):
         for c in ('13292.2', '13292.4', '13292.135', '13292.137'):
             self.assertNotIn(c, keep, c)
         self.assertEqual(self.validate_released().returncode, 0)
+
+
+class SecondParentLinks(Case):
+    """D162 (the owner, 9 December; 14258): a claim filed under two Kialo parents is released on its main link. A further
+    placement D144 cannot resolve, or whose claim is held back, keeps its claim_id and relation, its exact target
+    dropped and listed for review; before, it held the whole record."""
+
+    def validate_released(self):
+        keep = {r['kialo_claim_id'] for r in self.released['items']}
+        items = read(os.path.join(B2, 'items.json'))
+        ip = os.path.join(self.tmp, 'released-items.json')
+        dump(dict(items, items=[i for i in items['items'] if i['kialo_claim_id'] in keep]), ip)
+        return subprocess.run([sys.executable, '-I', os.path.join(B2, 'validate.py'), os.path.join(self.out, 'released.json'),
+                               '--case', os.path.join(B2, 'case.json'), '--lexicon', os.path.join(B2, 'lexicon.json'),
+                               '--items', ip], capture_output=True, text=True)
+
+    def test_a_run_without_such_a_placement_writes_as_before(self):
+        st, conv = self.converge(self.make(fresh_passes(), reviews=[]))
+        self.assertNotIn('second_links_for_review', st)
+        self.assertNotIn('second_links', self.release)
+        self.assertNotIn('(D162)', self.report)
+        self.assertTrue(set(converge.EXACT) <= set(conv['13292.180']['target']['other_kialo_parents'][0]))
+        self.assertEqual({r['kialo_claim_id']: r for r in self.released['items']}, {c: conv[c] for c in conv})
+
+    def test_a_further_placement_d144_cannot_resolve_is_kept_as_a_kialo_fact(self):
+        # 13292.180's second placement names a formula 13292.121's record does not have. Before: listed for review
+        # (D144) and the record held, though its argument and its main link were sound.
+        ps = fresh_passes()
+        for n in ps:
+            ps[n]['13292.180']['target']['other_kialo_parents'][0]['formula'] = 'not_a_formula_of_13292_121'
+        st, conv = self.converge(self.make(ps, reviews=[]))
+        o = conv['13292.180']['target']['other_kialo_parents'][0]
+        self.assertEqual(o['claim_id'], '13292.121')
+        self.assertEqual(set(converge.EXACT) & set(o), set())
+        self.assertNotIn('13292.180', [t['claim'] for t in st['targets_for_review']])
+        self.assertEqual([(x['claim'], x['target_claim']) for x in st['second_links_for_review']], [('13292.180', '13292.121')])
+        self.assertEqual(st['second_links_for_review'][0]['dropped']['formula'], 'not_a_formula_of_13292_121')
+        self.assertTrue(st['second_links_for_review'][0]['why'].startswith('D144: '))
+        self.assertIn('kept as a Kialo fact (D162)', [t['how'] for t in st['claims']['13292.180']['targets']])
+        self.assertIn('13292.180', {r['kialo_claim_id'] for r in self.release['items']})
+        self.assertEqual([x['claim'] for x in self.release['second_links']], ['13292.180'])
+        self.assertIn('  13292.180, its target in 13292.121: D144: ', self.report)
+        self.assertEqual(self.validate_released().returncode, 0)
+
+    def test_a_held_second_parent_does_not_hold_the_claim(self):
+        # 13292.121 held for a contested role alone, as 13292.108 is in ReleaseIsClosed. Before: 13292.180 was held with
+        # it ("its further placement 13292.121 is held back"), though its main link is to another parent.
+        ps = fresh_passes()
+        for n in ('b1', 'b2', 'b3'):
+            ps[n]['13292.121']['role']['kind'] = 'clarification'
+        st, conv = self.converge(self.make(ps, reviews=[]))
+        keep = {r['kialo_claim_id'] for r in self.release['items']}
+        self.assertNotIn('13292.121', keep)
+        self.assertIn('13292.180', keep)
+        rec = next(r for r in self.released['items'] if r['kialo_claim_id'] == '13292.180')
+        o = rec['target']['other_kialo_parents'][0]
+        self.assertEqual((o['claim_id'], set(converge.EXACT) & set(o)), ('13292.121', set()))
+        # converged.json keeps the exact target: only the release drops it, and says so.
+        self.assertTrue(set(converge.EXACT) <= set(conv['13292.180']['target']['other_kialo_parents'][0]))
+        self.assertEqual([(x['claim'], x['why']) for x in self.release['second_links']],
+                         [('13292.180', 'its claim 13292.121 is held back')])
+        self.assertEqual(st['second_links_for_review'], self.release['second_links'])
+        # A record whose main link names the held claim is still held (13292.233, 13292.235).
+        for c in ('13292.233', '13292.235'):
+            self.assertNotIn(c, keep, c)
+        p = self.validate_released()
+        self.assertEqual(p.returncode, 0, p.stdout[-600:])
 
 
 class DiagnosticReleasesNothing(Case):

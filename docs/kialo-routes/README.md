@@ -245,7 +245,9 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
    - **Targets** are found in the converged records by the inference's structure (D144). An instance a pass could not
      see, written unresolved as "not shown" or "not yet annotated" in any wording, goes through D144's third step. A
      target no single instance matches, and an instance a pass left unresolved for any other reason, is listed in
-     `targets_for_review`, and its record is held.
+     `targets_for_review`, and its record is held. A further placement (a claim's second Kialo parent) is the
+     exception (D162): one D144 cannot resolve keeps its `claim_id` and `relation`, its exact target is dropped and
+     listed in `second_links_for_review`, and its record is not held for it.
    - **The alignment** rewrites the passes' atoms, and the records the reviewer wrote whole, by its map before any
      value is read. A deferred atom is in no map: a record that reads one, in a formula or a binding, keeps it as
      written and is held, and `status.json` says where it reads it (the claim's `deferred`). Its target is unresolved
@@ -299,9 +301,12 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
        `deferred` atoms, each with its English, its reason and the records that read it;
      - `release.json`, only the records whose every voted field is consensus or adjudicated, whose exact target is
        settled, whose targets are resolved, whose reviewer asked for no person, that read no deferred atom, and that
-       pass the checks, each with its statuses. The release is closed: a record that names a record held back is held
-       too, and then `validate.py` checks `released.json` and what it flags is held, until nothing changes. It lists
-       each record held and why (`held_back`), and the last check of `released.json` (`formal_release`);
+       pass the checks, each with its statuses. The release is closed: a record that names a record held back, as its
+       target or a challenge's instance, is held too, and then `validate.py` checks `released.json` and what it flags
+       is held, until nothing changes. A further placement whose claim is held back does not hold its record (D162):
+       the release keeps it as a Kialo fact, its exact target dropped. It lists each record held and why
+       (`held_back`), each further placement so kept (`second_links`), and the last check of `released.json`
+       (`formal_release`);
      - `released.json`, the released records as a format-2 annotation file, for `validate.py` and the replay
        (`to_wag.py --status`);
      - `report.txt`, with agreement raw and aligned, each provider's replies by source, each field's own training

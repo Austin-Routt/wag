@@ -4849,15 +4849,21 @@ decisions:
   docs: ["docs/kialo-batch2/guidelines.md (sections 3, 4, 6 item 3)", "docs/decisions.yml (D111, D117, D147)", "wag-workspace verify/round9-2026-12-08/"]
   decided:
     date: "2026-12-08"
-    by: "owner (answer to the developer's question of 8 December after Claude kit 10: \"Code it as an argument (Recommended)\")"
+    by: "owner (answer to the developer's question of 8 December after Claude kit 10: \"Code it as an argument (Recommended)\"); its scope amended by the owner, 2026-12-09 (\"Yes to both.\", to the developer's questions after 14258's first proxy round: \"Does D160 start in wave 2? 14258 would stay on wave 1's rules, like 31115.\" and D162's)"
     decision: >-
       As proposed. A claim whose content is the negation of its target, or
       of a premise of its target, is a bare assertion (D147). A claim that
       offers a ground its target does not state, filed as a reason for or
       against it, is coded for what it argues with its parent, its linking
       premise supplied and marked as supplied; it is none only when it adds
-      no ground.
-    recorded: "Applied first by 14258's proxy round, whose proxy is given the rule; the guidelines' text (sections 3, 4, 6 item 3) takes it in the next gated change, between wave 1 and wave 2 (D154), not during wave 1"
+      no ground. Amended on 9 December: D160 starts in wave 2. It is not
+      applied to wave 1's readings, which were made before it: 14258's
+      proxy votes under wave 1's guidelines, as 31115's did, since the
+      instrument stays fixed during a wave (K16) and changes between waves
+      (D154). A vote can only choose among the readings it is given, so a
+      rule applied at the vote to readings made before it removes readings
+      and writes none.
+    recorded: "Applied by 14258's first proxy round (deviation 4: 18 of 77 released), then withdrawn from wave 1 on 9 December (wag-workspace kialo/wave1-run/RESULT-14258.md, its correction; check/14258-whatif-ceiling.txt). The guidelines' text (sections 3, 4, 6 item 3) takes it in the next gated change (D154), before wave 2 codes anything"
 
 - id: D161
   title: A claim reviewed and voted on after its parent, shown the parent's record
@@ -4896,4 +4902,43 @@ decisions:
       tree's order, each claim shown its parent's converged record, and a
       claim whose parent's record changes is resolved again (D144) and
       reviewed again.
-    recorded: "14258's proxy kit (wag-workspace kialo/wave1-run/proxy-14258/); the review's change for wave 2 with D154's gated change"
+    recorded: "14258's proxy kit (wag-workspace kialo/wave1-run/proxy-14258/), whose builder put five claims before the parent their readings target (a builder's error that changed no release, RESULT-14258.md); its second ballot (kialo/wave1-run/proxy-14258-v2/) lists each claim after every parent its readings target. The review's change for wave 2 with D154's gated change"
+
+- id: D162
+  title: A claim filed under two Kialo parents is released on its main link
+  question: >-
+    Kialo can file one claim under two parents. Its record names the first
+    in target.actual and the other in other_kialo_parents, where it may also
+    give its exact target (instance, part and formula). Until now the
+    release held the whole record when that further placement could not be
+    resolved (D144) or named a record held back, although the claim's
+    argument and its main link were sound. On 14258, with the best
+    consistent vote among the recorded readings, 28 of the 40 claims held
+    were held only for such links (wag-workspace
+    kialo/wave1-run/check/14258-whatif-ceiling.txt). Proposal: release the
+    claim on its main link; keep the further placement as the Kialo fact
+    the record contract requires (its claim_id and relation, with the role,
+    question and polarity it gives); drop its exact target, and list what
+    was dropped, and why, for review.
+  category: annotation
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["docs/kialo-routes/converge.py (D144; the release's closure)", "docs/annotation-records.md (other_kialo_parents)", "docs/kialo-protocol.md", "wag-workspace kialo/wave1-run/RESULT-14258.md"]
+  decided:
+    date: "2026-12-09"
+    by: "owner (\"Yes to both.\", to the developer's questions of 9 December, the second: \"Should we adopt a new rule, D162? A claim filed under two parents would be released on its main link. Its link to the second parent stays recorded as a Kialo fact and marked for review, instead of holding back the whole claim.\")"
+    decision: >-
+      As proposed. A further placement (an other_kialo_parents entry) whose
+      exact target D144 cannot resolve, or whose claim the release holds
+      back, does not hold its record. The record is released on its main
+      link (target.actual), which D144 and the release's closure govern as
+      before. The further placement keeps its claim_id and relation, and
+      the role, question and polarity it gives; its exact target (part,
+      instance and formula) is dropped, in converged.json where D144
+      cannot resolve it and in the release where its claim is held back.
+      status.json (second_links_for_review), release.json (second_links)
+      and the report list each dropped target with why. A challenge's
+      instance and every other rule are unchanged.
+    recorded: "docs/kialo-routes/converge.py (resolve_targets; the release's closure and view) and test_converge.py (SecondParentLinks); docs/kialo-protocol.md; docs/annotation-records.md; the routes README"

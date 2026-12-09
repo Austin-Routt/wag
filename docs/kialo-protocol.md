@@ -839,7 +839,9 @@ every record, with the drafter's values where a field is unresolved, read with `
 the records whose every voted field is consensus or adjudicated, whose exact target is settled, whose targets are
 resolved, whose reviewer asked for no person (K27) and that pass the checks, each with its statuses; a run marked
 diagnostic releases none (K19). The release is closed (the reviews of revision 3: A E1; B E1, conv E1): a record that
-names a record held back, as its target, a further placement or a challenge's instance, is held too, until none does;
+names a record held back, as its target or a challenge's instance, is held too, until none does (a further placement
+whose claim is held back, or whose exact target D144 cannot resolve, does not hold its record: it keeps its claim and
+relation, its exact target dropped and listed for review, D162);
 then `validate.py` checks `released.json`, the same records as an annotation file, and what it flags is held, again
 until nothing changes. `release.json` lists each record held back with why (`held_back`), and `validate.py`'s last
 check of `released.json` (`formal_release`). A field "not voted" (the thesis's relation, a relation the record leaves

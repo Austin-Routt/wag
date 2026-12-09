@@ -163,6 +163,11 @@ converged record:
 4. else, and for an instance unresolved for any other reason, {"unresolved": why}, listed in status.json's
    targets_for_review, its field unresolved and its record held (K27). The third step is not run on another reason:
    B's "two readings remain plausible" on 13292.7 would take #2, where the reference has #1 (V1).
+   A further placement (an other_kialo_parents entry: the claim's second Kialo parent) unresolved for any reason does
+   not hold its record (D162, the owner, 9 December): its exact target (part, instance, formula) is dropped, its
+   claim_id and relation, and the role, question and polarity it gives, are kept, and status.json's
+   second_links_for_review lists what was dropped and why. On 14258, 28 of the 40 claims a best consistent vote
+   left held were held only for such links, their arguments and main links sound.
 The instance chosen must have the named part with that formula. A record follows its own pass; the reviewer's, the
 pass its target decision names (ReviewerSystem: "a target's instance is named as in the annotation you follow for
 the target"). Each field's value is then read from the final records (D E4).
@@ -193,9 +198,11 @@ the target"). Each field's value is then read from the final records (D E4).
 - `OUT_DIR/release.json` (wag-release/1): only the records whose every voted field is consensus or adjudicated,
   whose formal is [], whose targets are resolved and that read no deferred atom, each with its statuses; none in a
   diagnostic run. The release is closed (A E1; B E1, conv E1; V1: the fixture released 41 records, and validate.py
-  found 13 errors among them): a record that names a record held back (its target, a further placement, a challenge)
-  is held too, until none does; then validate.py checks released.json itself, and what it flags is held, again until
-  nothing changes;
+  found 13 errors among them): a record that names a record held back (its target, a challenge) is held too, until
+  none does; then validate.py checks released.json itself, and what it flags is held, again until nothing changes. A
+  further placement whose claim is held back does not hold its record (D162): the release keeps it as a Kialo fact,
+  its exact target dropped, and release.json's second_links lists each such placement, and each D144 dropped, with
+  why;
 - `OUT_DIR/report.txt`, which lists each record held and why, each pass's narrative-form coverage (change 3) and the
   alignment's merges and deferred atoms.
 
@@ -960,9 +967,15 @@ def parents_first(order, conv):
     return out
 
 
+EXACT = ('part', 'instance', 'formula')    # a further placement's exact target (docs/annotation-records.md §6)
+
+
 def resolve_targets(order, conv, source, follow, A):
-    """D144 on every converged record, changed in place: (the targets for review, {claim: how each was resolved})."""
-    review, moved = [], collections.defaultdict(list)
+    """D144 on every converged record, changed in place: (the targets for review, {claim: how each was resolved},
+    the further placements kept as Kialo facts). A further placement D144 cannot resolve does not hold its record
+    (D162, the owner, 9 December): its exact target is dropped, its claim_id and relation (and the role, question
+    and polarity it gives) kept, and what was dropped is listed with why."""
+    review, moved, second = [], collections.defaultdict(list), []
     for cid in parents_first(order, conv):
         rec, who = conv[cid], follow.get(cid)
         t = rec.get('target') if isinstance(rec.get('target'), dict) else {}
@@ -974,6 +987,11 @@ def resolve_targets(order, conv, source, follow, A):
         for where, e, key in entries:
             tc, ref = e[key], e.get('instance')
             new, how, why = resolve(tc, ref, e.get('part'), e.get('formula'), who, conv, source, A)
+            if why and key == 'claim_id':                                    # a further placement (D162)
+                dropped = {k: e.pop(k) for k in EXACT if k in e}
+                second.append({'claim': cid, 'where': where, 'target_claim': tc, 'dropped': dropped, 'why': 'D144: ' + why})
+                moved[cid].append({'where': where, 'was': ref, 'now': None, 'how': 'kept as a Kialo fact (D162)'})
+                continue
             if why:
                 e['instance'] = {'unresolved': 'D144: ' + why}
                 review.append({'claim': cid, 'where': where, 'target_claim': tc, 'was': ref, 'why': why})
@@ -1002,7 +1020,26 @@ def resolve_targets(order, conv, source, follow, A):
             elif how != 'kept':
                 c['instance'] = new
                 moved[cid].append({'where': where, 'was': ref, 'now': new, 'how': how})
-    return review, moved
+    return review, moved, second
+
+
+def further(rec):
+    """A record's further placements (other_kialo_parents entries)."""
+    t = rec.get('target') if isinstance(rec.get('target'), dict) else {}
+    return [o for o in t.get('other_kialo_parents') or [] if isinstance(o, dict)]
+
+
+def release_view(rec, held):
+    """The record as the release gives it (D162): a further placement whose claim is held back keeps its claim_id and
+    relation (and the role, question and polarity it gives), its exact target dropped. Any other record is unchanged."""
+    if not any(o.get('claim_id') in held and any(k in o for k in EXACT) for o in further(rec)):
+        return rec
+    rec = copy.deepcopy(rec)
+    for o in further(rec):
+        if o.get('claim_id') in held:
+            for k in EXACT:
+                o.pop(k, None)
+    return rec
 
 
 # --- The formal check, the sources, the sample -----------------------------------------------------------------------
@@ -1768,7 +1805,7 @@ def main(argv):
             status[cid]['parts'] = parts
 
     # Targets (D144), then each field's value from the final records (D E4).
-    for_review, moved = resolve_targets(order, conv, source, follow, A)
+    for_review, moved, second_links = resolve_targets(order, conv, source, follow, A)
     for t in for_review:
         x = status[t['claim']]['fields']['target']
         if t['where'] == 'its target' and x.get('applicable', True):
@@ -1880,7 +1917,8 @@ def main(argv):
             held[cid] = why
 
     # The release is closed (the reviews of revision 3: A E1; B E1, conv E1; verifier V1). A record that names a record
-    # held back, as its target, a further placement or a challenge's instance, is held too, until none does. Then
+    # held back, as its target or a challenge's instance, is held too, until none does. A further placement whose claim
+    # is held back does not hold it (D162): the release keeps it as a Kialo fact, its exact target dropped. Then
     # validate.py checks released.json itself, as the replay will read it, and what it flags is held, again until
     # nothing changes; a finding of the file's, or a file it could not check, holds every record. Each round holds at
     # least one record more, or ends.
@@ -1888,7 +1926,6 @@ def main(argv):
         t = conv[c].get('target') if isinstance(conv[c].get('target'), dict) else {}
         a = t.get('actual') if isinstance(t.get('actual'), dict) else {}
         out_ = [('its target', a.get('claim'))]
-        out_ += [('its further placement', o.get('claim_id')) for o in t.get('other_kialo_parents') or [] if isinstance(o, dict)]
         out_ += [('a challenge\'s instance', claim_of(x.get('instance'))) for x in conv[c].get('challenges') or [] if isinstance(x, dict)]
         return [(w, n) for w, n in out_ if n in conv and n != c]
     release_formal = None
@@ -1909,9 +1946,10 @@ def main(argv):
                         held[cid] = ['%s is held back: a release holds what its records name' % g for g in gone]
                         changed = True
         released = [c for c in order if c in conv and c not in held]
+        view = {c: release_view(conv[c], held) for c in released}
         # The same records as release.json's, as a format-2 annotation file with no status beside them, for the tools
         # that read one: the validator and the replay (to_wag.py). Their statuses are release.json's.
-        rel = dict(doc, annotator='released', items=[conv[c] for c in released])
+        rel = dict(doc, annotator='released', items=[view[c] for c in released])
         with open(os.path.join(out, 'released.json'), 'w', encoding='utf-8') as fh:
             json.dump(rel, fh, ensure_ascii=False, indent=1)
         if not released:
@@ -1923,11 +1961,16 @@ def main(argv):
             break
         for c in flagged:
             held[c] = ['validate.py on released.json: %s' % e for e in (rper.get(c) or rfile or ['it did not check the file'])]
+    second_held = [{'claim': c, 'where': 'its target in %s' % o.get('claim_id'), 'target_claim': o.get('claim_id'),
+                    'dropped': {k: o[k] for k in EXACT if k in o}, 'why': 'its claim %s is held back' % o.get('claim_id')}
+                   for c in released for o in further(conv[c]) if o.get('claim_id') in held and any(k in o for k in EXACT)]
+    second_rel = [x for x in second_links if x['claim'] in set(released)] + second_held
     with open(os.path.join(out, 'release.json'), 'w', encoding='utf-8') as fh:
         json.dump({'format': 'wag-release/1', 'run': os.path.abspath(run), 'drafter': drafter, 'diagnostic': diagnostic,
                    'tier': tier, 'deviations': deviations, 'proxy_votes': proxy_votes,
                    'formal_release': release_formal, 'lexicon_receipt': lexicon_receipt,
-                   'items': [dict(conv[c], status=status[c]) for c in released], 'held_back': held}, fh, ensure_ascii=False, indent=1)
+                   'items': [dict(view[c], status=status[c]) for c in released], 'held_back': held,
+                   **({'second_links': second_rel} if second_rel else {})}, fh, ensure_ascii=False, indent=1)
 
     sources = reply_sources(st, set(order))
     # Each pass's narrative-form coverage (change 3; D133): the run's claims whose record gives a form, "none" included.
@@ -1954,6 +1997,8 @@ def main(argv):
             'targets_for_review': for_review, 'formal_checked': checked, 'formal_file': file_findings,
             'released': len(released), 'formal_release': release_formal, 'narrative_coverage': narrative,
             'sources': sources, 'alignment': alignment, 'claims': status}
+    if second_links or second_held:                    # D162: a run without such a placement writes as before
+        meta['second_links_for_review'] = second_links + second_held
 
     # The report, and the calibration against a gold.
     counts = collections.Counter((f, x['origin']) for s in status.values() for f, x in s['fields'].items())
@@ -2005,6 +2050,10 @@ def main(argv):
                       for d in alignment['deferred']]
     lines.append('targets for review (D144): %d' % len(for_review))
     lines += ['  %s, %s: %s' % (t['claim'], t['where'], t['why']) for t in for_review]
+    if second_links or second_held:
+        lines.append('further placements kept as Kialo facts, their exact targets for review (D162): %d'
+                     % len(second_links + second_held))
+        lines += ['  %s, %s: %s' % (t['claim'], t['where'], t['why']) for t in second_links + second_held]
     lines.append('validate.py: %d of %d records with findings%s' % (sum(1 for c in conv if status[c]['formal']), len(conv),
                  '' if checked else ' (it did not check the records)'))
     lines += ['  the file: %s' % e for e in file_findings]

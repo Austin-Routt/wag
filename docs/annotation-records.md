@@ -265,7 +265,10 @@ instance of it is `{"unresolved": why}`.
   has the further parent's `claim_id` and `relation` (`pro` or `con`) as `items.json` gives them, and
   may give what the claim does there: its `role`, `cq` and `polarity`, and its target in that parent.
   An entry that names a part (`premise`, `exception`, `conclusion`) names its `instance` and `formula`
-  the same way as `actual` does. The guidelines state this where the annotator reads it (§4, since
+  the same way as `actual` does. A release keeps an entry whose exact target cannot be resolved, or
+  whose claim is held back, as its `claim_id` and `relation` (with the `role`, `cq` and `polarity`
+  it gives), the exact target dropped and listed for review; its record is released on `actual`
+  (D162, since 2026-12-09). The guidelines state this where the annotator reads it (§4, since
   2026-11-29, D118).
 - **Accepted readings (a gold only; since 2026-11-29, D115).** Where a gold judges a second target as
   reasonable as its own, it lists it in `target.accepted`: a list of targets named as `actual` is
@@ -670,7 +673,7 @@ only the records whose every voted field is `consensus`, `adjudicated` or `close
 target is settled, whose targets are resolved, whose reviewer asked for no person (or whose claim a
 proxy's vote closed, D155), and that pass the checks,
 each with its statuses; a run marked diagnostic releases none. The release is closed: a record that
-names a record held back (its target, a further placement, a challenge's instance) is held too, and
+names a record held back (its target, a challenge's instance) is held too, and
 then `validate.py` checks `released.json`, the same records as an annotation file, and what it flags
 is held, until nothing changes. `release.json` lists each record held back and why (`held_back`),
 and `validate.py`'s last check of `released.json` (`formal_release`: its findings by record, and on
