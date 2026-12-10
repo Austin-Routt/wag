@@ -269,6 +269,7 @@ function renderSetup() {
           <h3>Options</h3>
           <label class="inline"><input type="checkbox" id="o_other" ${s.allow_other ? 'checked' : ''}> Allow the “Other” scheme (your own premises and conclusion)</label>
           <label class="inline"><input type="checkbox" id="o_anyp" ${s.any_premise ? 'checked' : ''}> Any premise can be questioned (not only those a scheme's critical questions are about)</label>
+          ${META.extended ? `<label class="inline"><input type="checkbox" id="o_ext" ${s.extended ? 'checked' : ''}> Also the extended schemes: the walton.yml schemes the game does not play, generated with their critical questions, not yet verified</label>` : ''}
           <label class="inline"><input type="checkbox" id="o_mod" ${s.moderated ? 'checked' : ''}> Moderator: every move waits for approval</label>
           <label class="inline"><input type="checkbox" id="o_ev" ${s.require_evidence ? 'checked' : ''}> Require sources for schemes that need evidence</label>
           <div class="grid2">
@@ -324,7 +325,7 @@ function renderSetup() {
     }
   };
   $('#main').onchange = $('#main').oninput;
-  const keepForm = () => { s.allow_other = $('#o_other').checked; s.any_premise = $('#o_anyp').checked; s.claim = $('#o_claim').value; s.title = $('#o_title').value; };
+  const keepForm = () => { s.allow_other = $('#o_other').checked; s.any_premise = $('#o_anyp').checked; s.claim = $('#o_claim').value; s.title = $('#o_title').value; if ($('#o_ext')) s.extended = $('#o_ext').checked; };
   const useContext = c => {
     s.context = c.id; s.standard = c.standard || 'PE'; s.require_evidence = !!c.require_evidence; s.moderated = !!c.moderated;
     s.weights = contextWeights(c);
@@ -369,12 +370,13 @@ function renderSetup() {
   $('#start').onclick = async () => {
     const num = id => { const v = $(id).value.trim(); return v === '' ? undefined : +v; };
     s.allow_other = $('#o_other').checked; s.any_premise = $('#o_anyp').checked; s.moderated = $('#o_mod').checked; s.require_evidence = $('#o_ev').checked;
+    s.extended = !!($('#o_ext') && $('#o_ext').checked);
     s.claim = $('#o_claim').value; s.standard = $('#o_std').value; s.title = $('#o_title').value;
     s.max_rounds = $('#o_rounds').value; s.answer_within = $('#o_within').value; s.scoring = $('#o_scoring').value;
     s.agent = $('#o_agent').value; s.situation = $('#o_situation').value;
     const known = (META.contexts || []).find(c => c.id === s.context && !c.local);
     const req = {
-      title: s.title, mode: s.mode, seats: s.seats, allow_other: s.allow_other, any_premise: s.any_premise, moderated: s.moderated,
+      title: s.title, mode: s.mode, seats: s.seats, allow_other: s.allow_other, any_premise: s.any_premise, moderated: s.moderated, extended: s.extended || undefined,
       context: known ? s.context : undefined, weights: { ...s.weights },
       require_evidence: s.require_evidence, claim: s.claim, standard: s.standard, scoring: s.scoring || undefined,
       max_rounds: num('#o_rounds'), answer_within: num('#o_within'),
@@ -445,7 +447,7 @@ function renderSetup() {
 // own, its "*", or the scheme's default.
 function contextWeights(c) {
   const w = {};
-  for (const sc of META.schemes) w[sc.id] = (c.weights || {})[sc.id] ?? (c.weights || {})['*'] ?? sc.base_weight;
+  for (const sc of META.schemes.filter(x => !x.extended)) w[sc.id] = (c.weights || {})[sc.id] ?? (c.weights || {})['*'] ?? sc.base_weight;
   return w;
 }
 function weightsState(s) {
@@ -458,7 +460,7 @@ function weightsState(s) {
 // game, starting from the context preset, and save or load presets.
 function weightsEditor(s) {
   if (!s.weights) { const c = (META.contexts || []).find(x => x.id === s.context); s.weights = c ? contextWeights(c) : contextWeights({}); }
-  const rows = META.schemes.map(sc => `<tr><td>${esc(sc.name)}</td><td class="muted small">${esc(sc.semantic_type)}</td>
+  const rows = META.schemes.filter(sc => !sc.extended).map(sc => `<tr><td>${esc(sc.name)}</td><td class="muted small">${esc(sc.semantic_type)}</td>
     <td><input type="number" data-w="${esc(sc.id)}" min="0.05" max="1" step="0.05" value="${(+s.weights[sc.id]).toFixed(2)}" style="width:5em"></td></tr>`).join('');
   return `<details class="weights"><summary>Scheme weights: <span id="wstate">${weightsState(s)}</span></summary>
     <p class="small muted">How much an audience gives each kind of argument (Carneades reads a weight as the audience's assessment). They decide issues under the proof standard. They are relative to the discussion and the people in it: set them for this game, or save them as a preset.</p>
@@ -1088,7 +1090,7 @@ function stmtDatalist() {
 }
 
 function composeArgue(body, c) {
-  const ids = META.schemes.filter(s => !s.free || G.config.allow_other).map(s => s.id);
+  const ids = META.schemes.filter(s => (!s.free || G.config.allow_other) && (!s.extended || G.config.extended)).map(s => s.id);
   const sc = SCHEME[c.scheme];
   body.innerHTML = `
     <label>1. Say it in your own words</label>

@@ -136,6 +136,12 @@ type ASNode struct {
 	// alternative is better (better_means: more surely, sooner or at lower
 	// cost; D089).
 	Comparison bool `json:"comparison,omitempty"`
+
+	// Extended marks a scheme of the game's extended schemes (NASCQ.Extend;
+	// docs/game-rules.md §9): a walton.yml scheme the base data does not
+	// play, generated with its critical questions, which a game made with
+	// GameConfig.Extended plays.
+	Extended bool `json:"extended,omitempty"`
 }
 
 // The roles of a scheme in the game (ASNode.Role; decision D094 (g)).
@@ -194,6 +200,18 @@ type CQNode struct {
 	// with a typed answer scheme or a scheme that asserts it (an answer
 	// variable), each with its own questions; a bare claim cannot.
 	RefuseOther bool `json:"refuse_other,omitempty"`
+
+	// The typing of a question of the extended schemes (NASCQ.Extend;
+	// docs/game-rules.md §9): the catalogue's question it is (Book), the
+	// Carneades premise type it has (TypedAs: premise, assumption or
+	// exception), why (Typing: the game's question of the same kind it
+	// follows), and, where no such question exists and it was typed as an
+	// assumption by default, why that is provisional (Provisional).
+	Extended    bool   `json:"extended,omitempty"`
+	Book        string `json:"book,omitempty"`
+	TypedAs     string `json:"typed_as,omitempty"`
+	Typing      string `json:"typing,omitempty"`
+	Provisional string `json:"provisional,omitempty"`
 }
 
 // AnswerWords are a critical question's literal answers.

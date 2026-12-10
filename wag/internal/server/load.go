@@ -232,7 +232,9 @@ func (s *Server) loadAs(e *Export, inspect bool, decisions []Trace, seed int64) 
 			}
 		}
 	}
-	same := s.data.Matches(playedWith)
+	// The data the game reads: with the extended schemes if it plays them.
+	data := s.data.For(gs.Config.Extended)
+	same := data.Matches(playedWith)
 	if seed == 0 {
 		seed = req.Seed
 	}
@@ -245,7 +247,7 @@ func (s *Server) loadAs(e *Export, inspect bool, decisions []Trace, seed int64) 
 		if err := replay(gs, m); err != nil {
 			if !same && !errors.Is(err, errBridgeRetired) && !errors.Is(err, errNameless) && !errors.Is(err, errExceptionForm) {
 				return nil, fmt.Errorf("move %d (%s): %v. %s: start the server with --data on %s to replay it (%s)",
-					i+1, m.PlayerID, err, playedOn(playedWith, s.data.Hash()), dataOf(playedWith), formCondition)
+					i+1, m.PlayerID, err, playedOn(playedWith, data.Hash()), dataOf(playedWith), formCondition)
 			}
 			// The bound by the exception's form is the data's: data whose
 			// question about the exception does not refuse Other bounds
@@ -258,7 +260,7 @@ func (s *Server) loadAs(e *Export, inspect bool, decisions []Trace, seed int64) 
 				return nil, fmt.Errorf("move %d (%s): %w: %s. %s: if that data's question about this exception does not refuse Other, "+
 					"this build replays it with --data on that data; if it does, as this server's does, a WAG build of commit 6916369 or earlier does, "+
 					"with that data, and the export stays readable as a record",
-					i+1, m.PlayerID, errExceptionForm, form.refusal, playedOn(playedWith, s.data.Hash()))
+					i+1, m.PlayerID, errExceptionForm, form.refusal, playedOn(playedWith, data.Hash()))
 			}
 			return nil, fmt.Errorf("move %d (%s): %w", i+1, m.PlayerID, err)
 		}
@@ -271,7 +273,7 @@ func (s *Server) loadAs(e *Export, inspect bool, decisions []Trace, seed int64) 
 	// the others.
 	other := playedWith != "" && !same
 	if other && !inspect {
-		return nil, &OtherDataError{PlayedWith: playedWith, Here: s.data.Hash()}
+		return nil, &OtherDataError{PlayedWith: playedWith, Here: data.Hash()}
 	}
 	title := e.Title
 	if title == "" {
@@ -292,7 +294,7 @@ func (s *Server) loadAs(e *Export, inspect bool, decisions []Trace, seed int64) 
 		// It stays a legacy record: replayed with this data, but not taken
 		// for a game played with it. Moves played from now on are played
 		// with this data, which its export names for them.
-		ss.dataHash, ss.legacyReplayedWith, ss.legacyMoves, ss.continuedWith = "", s.data.Hash(), legacyMoves, s.data.Hash()
+		ss.dataHash, ss.legacyReplayedWith, ss.legacyMoves, ss.continuedWith = "", data.Hash(), legacyMoves, data.Hash()
 		if continued && other {
 			ss.continuedWith = e.ContinuedWith
 		}
@@ -300,7 +302,7 @@ func (s *Server) loadAs(e *Export, inspect bool, decisions []Trace, seed int64) 
 	if other {
 		// Its export keeps the data it was played with, and the history as
 		// played.
-		ss.dataHash, ss.inspectedWith = e.DataHash, s.data.Hash()
+		ss.dataHash, ss.inspectedWith = e.DataHash, data.Hash()
 		ss.playedHistory = append([]game.Move(nil), e.History...)
 	}
 	return ss, nil

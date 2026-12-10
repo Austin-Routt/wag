@@ -45,26 +45,50 @@ import (
 //go:embed web
 var webFiles embed.FS
 
-// Data is the game data: the Carneades scheme file and the NASCQ files.
+// Data is the game data: the Carneades scheme file and the NASCQ files,
+// and the extended schemes' two files (docs/game-rules.md §9), which a game
+// made with "extended" plays besides them.
 type Data struct {
 	YAML, Schemes, CQs, Edges []byte
 	Contexts                  []byte // context presets (contexts.json); none if empty
+	// ExtYAML and ExtNASCQ are the extended schemes (nascq/extended/:
+	// schemes.yml and nascq.json); none if empty.
+	ExtYAML, ExtNASCQ []byte
 }
 
 // Hash identifies the scheme data (schemes, questions, edges): a game can be
 // replayed exactly only with the data it was played with. It reads CRLF line
 // endings as LF, which the YAML and JSON readers do too, so that a Windows
 // checkout fingerprints the same data as any other; the fingerprint of LF
-// files is unchanged.
+// files is unchanged. It covers the extended schemes' files when the data
+// holds them, so a game's fingerprint is that of the data For gives it: the
+// base data's, as before the extended schemes, for a game that does not play
+// them.
 func (d Data) Hash() string { return d.hash(lf) }
 
 func (d Data) hash(norm func([]byte) []byte) string {
 	h := sha256.New()
-	for _, b := range [][]byte{d.YAML, d.Schemes, d.CQs, d.Edges} {
+	files := [][]byte{d.YAML, d.Schemes, d.CQs, d.Edges}
+	if d.HasExtended() {
+		files = append(files, d.ExtYAML, d.ExtNASCQ)
+	}
+	for _, b := range files {
 		h.Write(norm(b))
 		h.Write([]byte{0})
 	}
 	return hex.EncodeToString(h.Sum(nil))[:16]
+}
+
+// HasExtended tells whether the data holds the extended schemes.
+func (d Data) HasExtended() bool { return len(d.ExtYAML) > 0 && len(d.ExtNASCQ) > 0 }
+
+// For is the data a game reads: with the extended schemes if it plays them
+// (GameConfig.Extended), else without them.
+func (d Data) For(extended bool) Data {
+	if !extended {
+		d.ExtYAML, d.ExtNASCQ = nil, nil
+	}
+	return d
 }
 
 func lf(b []byte) []byte   { return bytes.ReplaceAll(b, []byte("\r\n"), []byte("\n")) }
@@ -217,6 +241,13 @@ func New(d Data, kialoDir string) (*Server, error) {
 	if _, err := s.newState(game.DefaultGameConfig(), []string{"x"}); err != nil {
 		return nil, fmt.Errorf("the game data does not load: %v", err)
 	}
+	if d.HasExtended() {
+		cfg := game.DefaultGameConfig()
+		cfg.Extended = true
+		if _, err := s.newState(cfg, []string{"x"}); err != nil {
+			return nil, fmt.Errorf("the extended schemes do not load: %v", err)
+		}
+	}
 	s.pins = manifest.Of(d.YAML, d.Schemes, d.CQs, d.Edges)
 	if len(d.Contexts) > 0 {
 		cs, err := game.LoadContexts(d.Contexts)
@@ -229,15 +260,37 @@ func New(d Data, kialoDir string) (*Server, error) {
 }
 
 func (s *Server) newState(cfg game.GameConfig, names []string) (*game.GameState, error) {
-	ad, err := carneades.NewAdapterFromYAML(s.data.YAML)
-	if err != nil {
-		return nil, err
-	}
-	n, err := nascq.LoadFromBytes(s.data.Schemes, s.data.CQs, s.data.Edges)
+	ad, n, err := s.data.Load(cfg.Extended)
 	if err != nil {
 		return nil, err
 	}
 	return game.NewGame(cfg, ad, n, names), nil
+}
+
+// Load makes the engine and the NASCQ a game plays with: the base data's,
+// and, for a game that plays the extended schemes, theirs added to them
+// (docs/game-rules.md §9).
+func (d Data) Load(extended bool) (*carneades.Adapter, *nascq.NASCQ, error) {
+	ad, err := carneades.NewAdapterFromYAML(d.YAML)
+	if err != nil {
+		return nil, nil, err
+	}
+	n, err := nascq.LoadFromBytes(d.Schemes, d.CQs, d.Edges)
+	if err != nil {
+		return nil, nil, err
+	}
+	if extended {
+		if !d.HasExtended() {
+			return nil, nil, fmt.Errorf("this server's data has no extended schemes (nascq/extended/), which the game plays")
+		}
+		if err := ad.AddTheory(d.ExtYAML); err != nil {
+			return nil, nil, fmt.Errorf("the extended schemes' scheme file: %v", err)
+		}
+		if err := n.Extend(d.ExtNASCQ); err != nil {
+			return nil, nil, err
+		}
+	}
+	return ad, n, nil
 }
 
 // Handler serves the API under /api/ and the interface elsewhere.
@@ -348,12 +401,13 @@ func (s *Server) handleMeta(w http.ResponseWriter, r *http.Request) {
 func (s *Server) buildMeta() ([]byte, error) {
 	cfg := game.DefaultGameConfig()
 	cfg.AllowOther = true
+	cfg.Extended = s.data.HasExtended() // listed, each marked extended: a game plays them only with "extended"
 	gs, err := s.newState(cfg, []string{"x"})
 	if err != nil {
 		return nil, err
 	}
 	n := gs.NASCQ
-	base, _ := nascq.LoadFromBytes(s.data.Schemes, s.data.CQs, s.data.Edges)
+	_, base, _ := s.data.Load(cfg.Extended) // the data's schemes and questions, without Other
 	theory := map[string]*caes.Scheme{}
 	for _, sc := range gs.Adapter.Graph.Theory.ArgSchemes {
 		theory[sc.Id] = sc
@@ -403,6 +457,7 @@ func (s *Server) buildMeta() ([]byte, error) {
 		"schemes":  schemes,
 		"cqs":      cqs,
 		"kialo":    s.kialoDir != "",
+		"extended": s.data.HasExtended(),
 		"claude":   s.claudeMeta(),
 		"models":   s.modelMeta(),
 		"contexts": s.contexts,
@@ -469,6 +524,9 @@ type NewGameRequest struct {
 	// PromptRevision pins the exact prompt wording in traces and exports. An
 	// absent revision in a saved request predates the revised CQ guidance.
 	PromptRevision int `json:"prompt_revision,omitempty"`
+	// Extended plays the extended schemes besides the data's own
+	// (docs/game-rules.md §9): the walton.yml schemes the data does not play.
+	Extended bool `json:"extended,omitempty"`
 }
 
 // withProfile is the request of a new game with its profile: the case
@@ -559,6 +617,7 @@ func (req *NewGameRequest) config(contexts []game.Context) (game.GameConfig, err
 		return cfg, fmt.Errorf("unknown proof standard %q", req.Standard)
 	}
 	cfg.AllowOther, cfg.Moderated, cfg.RequireEvidence = req.AllowOther, req.Moderated, req.RequireEvidence
+	cfg.Extended = req.Extended
 	if req.AnyPremise != nil {
 		cfg.AnyPremise = *req.AnyPremise
 	}
@@ -719,7 +778,7 @@ func (s *Server) add(gs *game.GameState, seats []Seat, title, source string, see
 	if seed == 0 {
 		seed = time.Now().UnixNano()
 	}
-	ss := &Session{ID: id, Title: title, Source: source, GS: gs, Seats: seats, Created: time.Now(), Version: 1, Seed: seed, contexts: s.contexts, dataHash: s.data.Hash(),
+	ss := &Session{ID: id, Title: title, Source: source, GS: gs, Seats: seats, Created: time.Now(), Version: 1, Seed: seed, contexts: s.contexts, dataHash: s.data.For(gs.Config.Extended).Hash(),
 		keys: newKeys(seats), pins: s.pins}
 	for i, seat := range seats {
 		ss.agents = append(ss.agents, newAgent(seat.Kind, gs.Players[i].ID, seed+int64(i)))

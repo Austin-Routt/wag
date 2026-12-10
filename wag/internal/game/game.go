@@ -148,6 +148,12 @@ type GameConfig struct {
 	// about (nascq.EnablePremiseQuestion). The modes turn it on. Any
 	// statement can be argued for or against whatever this says.
 	AnyPremise bool
+	// Extended plays the extended schemes besides the data's own
+	// (docs/game-rules.md §9): the walton.yml schemes the data does not
+	// play, with their critical questions. The NASCQ and the engine given to
+	// NewGame hold them (the server's Data.Load); this records that the game
+	// plays them, so that it is replayed with them.
+	Extended bool `json:",omitempty"`
 	// Context names the context preset the game was set up from (Context),
 	// and Weights are the scheme weights it sets (scheme ID, or "*" for
 	// every scheme, to base weight).

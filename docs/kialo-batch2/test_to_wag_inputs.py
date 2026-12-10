@@ -266,7 +266,7 @@ class NoProfile(unittest.TestCase):
                 self.assertIsNone(exited)
                 self.assertNotIn('no_profile', report)
                 self.assertEqual(report['played'], 1)
-                self.assertEqual([path for path, _ in calls][:2], ['/api/games', '/api/meta'])
+                self.assertEqual([path for path, _ in calls][:2], ['/api/meta', '/api/games'])
 
     def test_np4_a_kind_that_is_none_of_the_three_is_refused(self):
         for kind in ('opinion', None, 5):

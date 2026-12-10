@@ -1,0 +1,205 @@
+package nascq
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+
+	"github.com/yourorg/wag/data"
+)
+
+func shippedNASCQ(t *testing.T) *NASCQ {
+	t.Helper()
+	n, err := LoadFromBytes(data.SchemesJSON, data.CQsJSON, data.EdgesJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+// The extended schemes (docs/game-rules.md §9) add the walton.yml schemes
+// the base data does not play, each with its critical questions, and change
+// nothing of the base data: its schemes, questions, ask edges and backup
+// edges are as they were, and its questions take no new answer.
+func TestExtendAddsTheExtendedSchemesAndChangesNoBaseNode(t *testing.T) {
+	base, n := shippedNASCQ(t), shippedNASCQ(t)
+	if err := n.Extend(data.ExtendedNASCQ); err != nil {
+		t.Fatal(err)
+	}
+	var f extendedFile
+	if err := json.Unmarshal(data.ExtendedNASCQ, &f); err != nil {
+		t.Fatal(err)
+	}
+	if len(n.Schemes) != len(base.Schemes)+len(f.Schemes) || len(n.Questions) != len(base.Questions)+len(f.Questions) {
+		t.Fatalf("%d schemes and %d questions, want %d and %d", len(n.Schemes), len(n.Questions),
+			len(base.Schemes)+len(f.Schemes), len(base.Questions)+len(f.Questions))
+	}
+	if len(f.Schemes) < 100 {
+		t.Fatalf("only %d extended schemes", len(f.Schemes))
+	}
+	for id, s := range base.Schemes {
+		a, _ := json.Marshal(s)
+		b, _ := json.Marshal(n.Schemes[id])
+		if string(a) != string(b) {
+			t.Errorf("base scheme %s changed:\n%s\n%s", id, a, b)
+		}
+		if got, want := len(n.GetAskCQs(id)), len(base.GetAskCQs(id)); got != want {
+			t.Errorf("%s: %d questions asked, %d in the base data", id, got, want)
+		}
+	}
+	for id := range base.Questions {
+		var got, want []string
+		for _, s := range n.GetBackupSchemes(id) {
+			got = append(got, s.ID)
+		}
+		for _, s := range base.GetBackupSchemes(id) {
+			want = append(want, s.ID)
+		}
+		if strings.Join(got, ",") != strings.Join(want, ",") {
+			t.Errorf("%s is backed by %v, in the base data by %v", id, got, want)
+		}
+	}
+	if len(n.BackupEdges) != len(base.BackupEdges) {
+		t.Errorf("%d backup edges, %d in the base data", len(n.BackupEdges), len(base.BackupEdges))
+	}
+	for _, wid := range []string{"cause_to_effect_modal", "cause_to_effect", "verbal_classification", "established_rule", "rule",
+		"negative_consequences_prudential", "practical_necessary_condition", "end_and_means_1", "practical_analogy_positive"} {
+		s := n.GetScheme("AS:" + wid)
+		if s == nil || !s.Extended || s.CarneadesID != wid || s.ThesisIndependent {
+			t.Errorf("AS:%s: %+v", wid, s)
+		}
+	}
+	for _, id := range SortedStringKeys(n.Schemes) {
+		if s := n.Schemes[id]; s.Extended != (base.Schemes[id] == nil) {
+			t.Errorf("%s: extended %v", id, s.Extended)
+		}
+	}
+	// The data lints as the base data does: no error.
+	for _, i := range n.Lint() {
+		if i.Error {
+			t.Errorf("lint: %s", i)
+		}
+	}
+}
+
+// Each critical question of the extended schemes has a Carneades premise
+// type, typed as the game's own schemes type the same kind of question:
+// a premise or an assumption is asked at the premise; an exception the game
+// types as an exception (under the same predicate, or the kind the generator
+// names) is raised by the critic at the exception and names the game's
+// question it follows; any other is typed as an assumption, provisionally,
+// and asked at the inference, alone (Gordon, Prakken and Walton 2007, p. 19;
+// Walton and Gordon 2015, p. 525).
+func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
+	base, n := shippedNASCQ(t), shippedNASCQ(t)
+	if err := n.Extend(data.ExtendedNASCQ); err != nil {
+		t.Fatal(err)
+	}
+	provisional := 0
+	for _, sid := range SortedStringKeys(n.Schemes) {
+		if !n.Schemes[sid].Extended {
+			continue
+		}
+		for _, q := range n.GetAskCQs(sid) {
+			l := n.LocusOf(q.ID, sid)
+			switch {
+			case !q.Extended || q.Typing == "":
+				t.Errorf("%s of %s: not an extended question with its typing", q.ID, sid)
+			case q.Provisional != "":
+				provisional++
+				if q.TypedAs != "assumption" || l.Kind != LocusArgument {
+					t.Errorf("%s: provisional, typed %s at %s, want an assumption at the inference", q.ID, q.TypedAs, l.Kind)
+				}
+			case q.TypedAs == "premise" || q.TypedAs == "assumption":
+				if l.Kind != LocusPremise || l.Pattern == "" {
+					t.Errorf("%s: a %s asked at %+v", q.ID, q.TypedAs, l)
+				}
+			case q.TypedAs == "exception":
+				if l.Kind != LocusException || l.Pattern == "" {
+					t.Errorf("%s: an exception asked at %+v", q.ID, l)
+				}
+				named := false
+				for id := range base.Questions {
+					if strings.Contains(q.Typing, id+" ") && base.Questions[id].CaesMapping.NegativeAnswerType == "undercutter" {
+						named = true
+					}
+				}
+				if !named {
+					t.Errorf("%s: an exception whose typing names no game question raised as one: %s", q.ID, q.Typing)
+				}
+			default:
+				t.Errorf("%s: typed %q", q.ID, q.TypedAs)
+			}
+		}
+	}
+	if provisional == 0 {
+		t.Error("no provisional typing: the default (an assumption) is not marked")
+	}
+	// The nine schemes the replays played with Other: their questions'
+	// loci, and the precedent each exception follows.
+	want := map[string]string{
+		"CQ:cause_to_effect:28.CQ1":                                        "premise causes({E1},{E2})",
+		"CQ:cause_to_effect:28.CQ3":                                        "exception interference({E1},{E2}) CQ:intervening_actions",
+		"CQ:cause_to_effect_modal:28.CQ3":                                  "exception interference({E1},{E2}) CQ:intervening_actions",
+		"CQ:verbal_classification:14.CQ2":                                  "premise subclass({F},{G})",
+		"CQ:established_rule:walton.valid":                                 "premise valid({R})",
+		"CQ:established_rule:55.1.CQ2":                                     "argument  provisional",
+		"CQ:negative_consequences_prudential:33.CQ3":                       "exception bad_outweighs({X},{C}) CQ:bad_outweighs",
+		"CQ:negative_consequences_prudential:walton.fails_to_avert":        "argument  provisional",
+		"CQ:practical_necessary_condition:22.3.CQ1":                        "exception goal_achievable_without_any({P},{G},{S}) CQ:other_means",
+		"CQ:practical_necessary_condition:22.3.CQ3":                        "premise possible_bring_about({P},{X})",
+		"CQ:practical_necessary_condition:walton.realize_more_effectively": "exception realize_more_effectively({P},{G},{X}) CQ:other_means",
+		"CQ:end_and_means_1:walton.means_bad_outweighs":                    "exception means_bad_outweighs({X},{Y}) CQ:bad_outweighs",
+		"CQ:practical_analogy_positive:walton.difference_against":          "exception difference_against({A1},{A2},{X2}) CQ:difference",
+	}
+	for id, w := range want {
+		q := n.GetCQ(id)
+		if q == nil {
+			t.Errorf("%s: no such question", id)
+			continue
+		}
+		scheme := "AS:" + strings.Split(id, ":")[1]
+		l := n.LocusOf(id, scheme)
+		fields := strings.Fields(w)
+		if l.Kind != fields[0] || (len(fields) > 1 && fields[1] != "provisional" && l.Pattern != fields[1]) {
+			t.Errorf("%s: asked at %+v, want %s", id, l, w)
+		}
+		switch {
+		case strings.HasSuffix(w, "provisional") && q.Provisional == "":
+			t.Errorf("%s: not provisional", id)
+		case len(fields) == 3 && !strings.Contains(q.Typing, fields[2]+" "):
+			t.Errorf("%s: typing %q does not follow %s", id, q.Typing, fields[2])
+		}
+	}
+}
+
+// Extend refuses what would change the base data: another format, a scheme,
+// a question or a Carneades identity the base data has, a backup edge, a
+// scheme that backs every question (thesis-independent), and an ask edge
+// of a base scheme.
+func TestExtendRefusesWhatWouldChangeTheBaseData(t *testing.T) {
+	scheme := func(cid string) string {
+		return `{"carneades_id": "` + cid + `", "name": "X", "semantic_type": "truth", "base_weight": 0.5, "variables": {}}`
+	}
+	cases := map[string]string{
+		"format":      `{"format": "wag-nascq/0", "schemes": {}}`,
+		"base scheme": `{"format": "wag-nascq-extended/1", "schemes": {"AS:sign": ` + scheme("x_sign") + `}}`,
+		"base engine": `{"format": "wag-nascq-extended/1", "schemes": {"AS:x": ` + scheme("sign") + `}}`,
+		"base question": `{"format": "wag-nascq-extended/1", "schemes": {"AS:x": ` + scheme("x") + `},
+			"critical_questions": {"CQ:likelihood": {"name": "L"}}}`,
+		"backup edge": `{"format": "wag-nascq-extended/1", "schemes": {"AS:x": ` + scheme("x") + `},
+			"backup_edges": [{"scheme": "AS:x", "cq": "CQ:likelihood"}]}`,
+		"independent": `{"format": "wag-nascq-extended/1", "schemes": {"AS:x": {"carneades_id": "x", "name": "X", "thesis_independent": true, "base_weight": 0.5}}}`,
+		"base edge": `{"format": "wag-nascq-extended/1", "schemes": {"AS:x": ` + scheme("x") + `},
+			"critical_questions": {"CQ:x": {"name": "Q"}}, "ask_edges": [{"cq": "CQ:x", "scheme": "AS:sign", "locus": "argument"}]}`,
+	}
+	for name, file := range cases {
+		n := shippedNASCQ(t)
+		if err := n.Extend([]byte(file)); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+		if len(n.Schemes) != len(shippedNASCQ(t).Schemes) {
+			t.Errorf("%s: refused, but the NASCQ changed", name)
+		}
+	}
+}

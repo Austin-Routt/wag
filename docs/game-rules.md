@@ -573,3 +573,58 @@ citing no string, as no longer grounded by admitted evidence. The mark changes n
 the game's, its payloads must check, and the server's pins must be the game's; each act is replayed
 with the time it was made and must make or name the revisions recorded. A game with a record set
 is not opened read-only.
+
+## 9. The extended schemes
+
+The game's own schemes are the 17 of its NASCQ (`data/nascq/*.json`, `data/schemes/core.yml`), generated from
+the catalogue. The annotation's collection, `walton.yml`, has 130. A game made with `"extended": true` (the
+new-game form's *Also the extended schemes*; `to_wag.py` asks for it whenever `/api/meta` says the server has
+them) also plays the other 111: each `walton.yml` scheme the game lacks, but `credible_source` (a scheme of
+`core.yml` already, Wyner's form, kept for old games) and `pop_scheme` (two conclusions: a move makes one
+argument). A game made without it plays exactly what it played before.
+
+- **Where they are.** `wag/data/nascq/extended/`: `schemes.yml` (the Carneades side: each scheme's block as
+  `walton.yml` has it, its formulas unchanged, and `walton.yml`'s template of each predicate `core.yml` lacks)
+  and `nascq.json` (the game side: one game scheme `AS:<walton id>` each, its critical questions and their ask
+  edges). `generate.py` writes both from `walton.yml`, the schemes' catalogue entries and the game's own data
+  (`python3 -I wag/data/nascq/extended/generate.py`; `--check` exits 1 if they are not current), and the file
+  records the sha256 of each source, which a test compares. The annotators' prompt embeds none of it.
+- **What they add, and do not change.** The game's engine loads them after its own data (`Data.Load`): a scheme,
+  question or Carneades id the base data has is refused, and so is a backup edge, a thesis-independent scheme or
+  an ask edge of a base scheme, so no base question takes a new answer and no base scheme a new question. A
+  template `core.yml` has stays `core.yml`'s.
+- **Their critical questions.** One question per question of the scheme's catalogue entry (the book's, and the
+  `walton/<predicate>` ones `walton.yml`'s assumptions and exceptions imply) and per formula it targets, with
+  the entry's paraphrase where one is drafted or verified, else a question made from the formula's reading. A
+  question that targets no formula and has no paraphrase has no text, and is left out (`excluded`). Each has a
+  Carneades premise type (`typed_as`) and why (`typing`): an exception is the critic's to prove, "if the
+  respondent, the person who poses the critical question, should have the burden of production" (Gordon, Prakken
+  and Walton 2007, p. 19), and "no reasons or arguments need to be put forward to question assumptions, in
+  contrast to exceptions" (Walton and Gordon 2015, p. 525). They are typed as the game's schemes type the same
+  kind of question:
+  - a premise or an assumption of `walton.yml`: asked at the premise, alone if need be, and the proponent
+    answers, as every game scheme asks its premises' and assumptions' questions (`CQ:expertise`,
+    `CQ:possibility`);
+  - an exception whose predicate the game asks as an exception (`bad_outweighs`, `incompatible_goal`,
+    `realize_more_effectively`, ...): an exception, raised by the critic with an argument;
+  - an exception of a kind the game asks as an exception under another predicate (the generator's `KIND`, the
+    only judgements in it): `interference` (cause to effect) as `CQ:intervening_actions`, `means_bad_outweighs`
+    as `CQ:bad_outweighs`, `difference_against` as `CQ:difference`, `goal_achievable_without_any` as
+    `CQ:other_means`;
+  - any other: typed as an assumption, **provisionally** (`provisional`, listed in the file's `provisional`):
+    asked alone at the inference, which it puts out of force until the proponent answers, as the game asks
+    `CQ:other_event`; the exception stays in the scheme as `walton.yml` has it, so a critic who has an argument
+    for it can still argue it (a move about the statement). So is a question about the inference as a whole.
+  On 10 December: 151 questions, 43 at premises, 45 at assumptions, 25 exceptions (20 by predicate, 5 by kind),
+  38 provisional assumptions (33 exceptions with no game question of their kind, 5 about the inference).
+- **No backup edges.** A question of an extended scheme is answered by the thesis-independent schemes or Other;
+  and any statement can be argued for or against with any scheme that concludes it (S9).
+- **Weights and types.** Each weighs 0.5, as Other does, until a person verifies it (provisional). A variable
+  takes the profile's types only where every place of the game's it fills gives it that type: `should_be_performed`'s
+  argument is an action (P1, P3), `goal_of_agent`'s first an agent (P2), and so on; a scheme whose conclusion is
+  a variable (`established_rule`'s `C`) has it as its answer variable.
+- **Identity.** A game's data fingerprint (`data_sha256`) is that of the data it reads: an extended game's covers
+  the two files, a game without them keeps the base data's (`a0352a9944190d8b`), so every game, export and trace
+  recorded before loads as before. A server on data without them (a frozen folder has no `nascq/extended/`)
+  refuses to load an extended game, saying so. A game with a record set takes no extended schemes: its pins do
+  not cover them.

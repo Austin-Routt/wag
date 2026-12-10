@@ -107,6 +107,7 @@ type ConfigView struct {
 	ConcedeOnPass bool    `json:"concede_on_pass,omitempty"`
 	AllowOther    bool    `json:"allow_other,omitempty"`
 	AnyPremise    bool    `json:"any_premise,omitempty"`
+	Extended      bool    `json:"extended,omitempty"` // the game plays the extended schemes (docs/game-rules.md §9)
 	Context       string  `json:"context,omitempty"`
 	// Weights are the scheme weights the game set (the context's and its
 	// own); the others keep the data's.
@@ -298,7 +299,7 @@ func (s *Session) buildState() *State {
 	c := gs.Config
 	st.Config = ConfigView{Mode: c.Mode, Objective: c.Objective, Scoring: c.Scoring.Model, MaxRounds: c.MaxTurns,
 		TargetScore: c.TargetScore, AnswerWithin: c.AnswerWithin, ConcedeOnPass: c.ConcedeOnPass,
-		AllowOther: c.AllowOther, AnyPremise: c.AnyPremise, Context: c.Context, Weights: c.Weights, Moderated: c.Moderated, RequireEvidence: c.RequireEvidence}
+		AllowOther: c.AllowOther, AnyPremise: c.AnyPremise, Extended: c.Extended, Context: c.Context, Weights: c.Weights, Moderated: c.Moderated, RequireEvidence: c.RequireEvidence}
 	if st.Config.Objective == "" {
 		st.Config.Objective = game.ObjectivePoints
 	}

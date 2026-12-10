@@ -207,6 +207,14 @@ def game_schemes(meta):
     return out
 
 
+def extended_request(meta):
+    """The new game's request for the extended schemes (docs/game-rules.md §9): the walton.yml schemes the game's own
+    data does not play, which a game plays when made with "extended" and the server has them (/api/meta's
+    "extended"), each its walton.yml id's game scheme (game_schemes). A server without them (wag-server --data on a
+    folder of data from before them) is asked for none, and plays those schemes with Other, as before."""
+    return {"extended": True} if isinstance(meta, dict) and meta.get("extended") is True else {}
+
+
 # How a better means does better, as the gold records it and as the game
 # takes it (D089).
 COMPARISON = {"more surely": "surely", "sooner": "sooner", "at lower cost": "cheaper"}
@@ -681,11 +689,13 @@ def main():
         summary = summarize(report, discussion, missing, not_in_items, pins, None, title, claim, None, None,
                             no_profile={"count": len(report), "kind": kind, "why": NO_PROFILE})
         return finish(args, summary, None, missing, not_in_items, order)
+    meta = call(base, "/api/meta")
     st = call(base, "/api/games", {"title": title, "mode": "debate", "allow_other": True,
                                    "seats": [{"name": "Pro", "kind": "human"}, {"name": "Con", "kind": "human"}],
-                                   "claim": claim, "concede_on_pass": False, "max_rounds": 0, "case": case})
+                                   "claim": claim, "concede_on_pass": False, "max_rounds": 0, "case": case,
+                                   **extended_request(meta)})
     gid = st["id"]
-    WALTON_TO_WAG.update(game_schemes(call(base, "/api/meta")))
+    WALTON_TO_WAG.update(game_schemes(meta))
     played = {}  # claim id -> {"arg": aN, "conclusion": stmt id}
     played_inst = {}  # instance id -> the same: each claim's primary instance, and a secondary one that carries it
     report = []
