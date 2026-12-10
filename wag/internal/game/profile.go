@@ -85,6 +85,16 @@ type caseRecord struct {
 // ProfileFromCase makes a profile from a case record: its actors and
 // actions; its agent, the thesis action's actor; its situation, the default
 // context's text.
+//
+// A thesis of value or of fact states its formula and no action (D140 (d);
+// docs/annotation-records.md §3). It is played since the owner's decision of
+// 10 December 2026: a persuasion dialogue starts from a claim to be proved,
+// whatever its subject matter (Gordon, Prakken and Walton 2007, p. 4, n. 2;
+// Walton 1998, p. 37). Its agent is the default one, added to the case's
+// actors unless the case names it; its actors, actions and situation are
+// read as a policy's. A thesis of policy with no action, one of value or
+// fact that names an action, and a kind that is none of the three are
+// refused.
 func ProfileFromCase(b []byte) (*Profile, error) {
 	var c caseRecord
 	if err := json.Unmarshal(b, &c); err != nil {
@@ -93,14 +103,32 @@ func ProfileFromCase(b []byte) (*Profile, error) {
 	if c.Format != "wag-case/1" {
 		return nil, fmt.Errorf("the case record's format is %q, not wag-case/1", c.Format)
 	}
-	p := &Profile{Actors: c.Actors, Actions: c.Actions, Source: "case:" + c.ID}
-	for _, a := range c.Actions {
-		if a.ID == c.Thesis.Action {
-			p.Agent = a.Actor
-		}
+	kind, err := thesisKind(b)
+	if err != nil {
+		return nil, err
 	}
-	if p.Agent == "" {
-		return nil, fmt.Errorf("the case record's thesis action %q is none of its actions", c.Thesis.Action)
+	p := &Profile{Actors: c.Actors, Actions: c.Actions, Source: "case:" + c.ID}
+	if kind == "policy" {
+		for _, a := range c.Actions {
+			if a.ID == c.Thesis.Action {
+				p.Agent = a.Actor
+			}
+		}
+		if p.Agent == "" {
+			return nil, fmt.Errorf("the case record's thesis action %q is none of its actions", c.Thesis.Action)
+		}
+	} else {
+		if c.Thesis.Action != "" {
+			return nil, fmt.Errorf("the case record's thesis is of %s, which states no action, but it names one, %q (D140)", kind, c.Thesis.Action)
+		}
+		p.Agent = DefaultAgent
+		named := false
+		for _, a := range c.Actors {
+			named = named || a.ID == DefaultAgent
+		}
+		if !named {
+			p.Actors = append(append([]ProfileActor(nil), c.Actors...), DefaultProfile().Actors...)
+		}
 	}
 	for _, x := range c.Contexts {
 		if x.ID == c.DefaultContext {
@@ -111,6 +139,28 @@ func ProfileFromCase(b []byte) (*Profile, error) {
 		return nil, fmt.Errorf("the case record's default context %q is none of its contexts", c.DefaultContext)
 	}
 	return p, p.Check()
+}
+
+// thesisKind is a case record's thesis's kind: policy, value or fact (D140
+// (d)), and policy where the thesis names none. It is read by its name as
+// written, as the Go check (annotate's Case.readKind), validate.py and the
+// replay read it, so that all four take a case record for the same kind; a
+// kind that is none of the three, null among them, is refused, as they
+// refuse it.
+func thesisKind(b []byte) (string, error) {
+	var top, thesis map[string]json.RawMessage
+	_ = json.Unmarshal(b, &top)
+	_ = json.Unmarshal(top["thesis"], &thesis) // none, or no object: a thesis that names no kind
+	raw, ok := thesis["kind"]
+	if !ok {
+		return "policy", nil
+	}
+	var kind any
+	_ = json.Unmarshal(raw, &kind)
+	if s, _ := kind.(string); s == "policy" || s == "value" || s == "fact" {
+		return s, nil
+	}
+	return "", fmt.Errorf("the case record's thesis's kind is %s, not policy, value or fact (D140)", raw)
 }
 
 // ErrNamesNothing marks a name that names nothing (no letter or digit): an
