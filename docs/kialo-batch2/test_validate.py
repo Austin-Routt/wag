@@ -1520,6 +1520,36 @@ class Rules(unittest.TestCase):
         frag['premises'].append({'role': 'premise', 'formula': 'possible_goal(meat_production)', 'en': '…', 'status': 'supplied'})
         self.fails(g, '13292.137', ['practical_reasoning2'], 'premises differ from walton.yml')
 
+    def test_a_fragments_extra_premises_are_listed_in_order(self):
+        """The premises a fragment states that its scheme does not have are listed sorted, as the other premise
+        message lists its premises: a set prints in an order that hash randomization changes from run to run, and -I
+        ignores PYTHONHASHSEED (the independent review of change 4, finding 3). Two extra premises, so that the order
+        shows."""
+        g = copy.deepcopy(GOLD)
+        it = item(g, '13292.137')
+        frag = copy.deepcopy(environmental(g))
+        frag.pop('by', None)
+        frag.pop('label', None)
+        frag.update(id=next_id(it), primary=False)
+        frag['scheme'] = {'walton_id': 'practical_reasoning2', 'compendium': '22.1', 'wag_id': 'AS:practical_reasoning_goal',
+                          'fit': 'fragment', 'confidence': 0.5, 'alternatives': []}
+        for v in ('A', 'S2'):
+            frag['bindings'][v] = {'unstated': 'the claim states the goal only'}
+        frag['premises'] = [p for p in frag['premises'] if p['formula'].startswith('goal_of_agent(')]
+        frag['conclusion'] = {'formula': None, 'en': ''}
+        it['instances'].append(frag)
+        self.passes(g)
+        for f in ('possible_goal(meat_production)', 'current_circumstances(meat_production)'):
+            frag['premises'].append({'role': 'premise', 'formula': f, 'en': '…', 'status': 'supplied'})
+        code, errors, out = run(g)
+        head = '13292.137: practical_reasoning2 premises differ from walton.yml: '
+        said = [e[len(head):] for e in errors if e.startswith(head)]
+        self.assertEqual((code, len(said)), (1, 1), out)
+        listed = ast.literal_eval(said[0])
+        self.assertIsInstance(listed, list, said[0])
+        self.assertEqual(listed, [('premise', 'current_circumstances(meat_production)'),
+                                  ('premise', 'possible_goal(meat_production)')], said[0])
+
     # R17: verification.
     def test_r17_verification(self):
         # The revision is computed here as the contract states it (§9), not
