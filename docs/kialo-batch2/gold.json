@@ -6,9 +6,9 @@
   "items.json": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
   "lexicon.json": "3faab058f275808dc551a4743d8955198f9b7f7d78e90b291378ebe59740e1e5",
   "case.json": "89c477cb96cba28f4df3291ccd368a4e02181b403dec565b91a988dbb87094d9",
-  "walton.yml": "1bee4e891a4a3661deea1b36faeb67c0469c613e723fff6596dc6d423fb7376d",
+  "walton.yml": "baa9f6e50ed06415b6677c489b94dba455b7e9a6101b408195e1a58aedd68d3b",
   "id-migrations.json": "a0c5bb7afa7cace779ed58fdcccc5a3e416987627f73bc270d40aa0ce3314995",
-  "links.json": "76410a07bc2e7851fefca34449565b4702d54c4b9f26129e553e7a84ef560b50",
+  "links.json": "740147a2110248131b1b06181620a24dfc37654126a2a96e11a088f2c7dde2b5",
   "positions.json": "d631e3b9633787b26dbd874caa0c4c8c84886f02ac74a6b9e6b4e3474b6858ee",
   "nascq/schemes.json": "7e4dd0b560fbbf8cc416dbe0644e64cee8d48fd271577a3fb14405bc6979c4f8",
   "nascq/critical_questions.json": "29168977843f2efcb2ff8c243b72547feda814eb68e359a6073a44bb3386d160",
@@ -124,6 +124,11 @@
    "date": "2026-12-09",
    "by": "D154's change 4 (the catalogue errata's defects 3 to 6; walton-clean/tools/edits.py, TITLES_D154)",
    "what": "Four titles of walton.yml are corrected: verbal_classification_vagueness's (it had definition_to_verbal_classification's), rule_mental_world's (empty), abduction's (it had no meta block; it has one now, with a source citing 31.1's page) and the slippery slope's base case and inductive step (one title for both); links.json's reasons of 16, 31.1, 49 and 54.3 say so. No formula, link or map changed, and no instance uses verbal_classification_vagueness, rule_mental_world, abduction, slippery_slope_base_case or slippery_slope_inductive_step. The gold was checked again on the new files and the pins of walton.yml and links.json renewed (validate.py --repin). No coding changed."
+  },
+  {
+   "date": "2026-12-10",
+   "by": "change 4 revised (the independent review of change 4, finding 6; walton-clean/tools/edits.py, TITLES_D154)",
+   "what": "abduction's title becomes entry 31's name with a marker of our own, \"Abductive Argumentation Scheme (Carneades' form)\", where change 4 had given it our own \"Generic Abduction\"; links.json's reason of 31.1 says so. No formula, link or map changed, and no instance uses abduction. The gold was checked again on the new files and the pins of walton.yml and links.json renewed (validate.py --repin). No coding changed."
   }
  ],
  "items": [
