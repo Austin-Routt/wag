@@ -161,6 +161,19 @@ is of the replay's files: its inputs (the sha256 of each file its run read)
 hold the items file's and the case record's, the annotation file is the
 converged.json or released.json beside it, and it has a status for every
 record (R3.1; the reviews of revision 3: A W5; cases S1-S5).
+
+A discussion whose thesis is of value or of fact (the case record's thesis
+kind, D140 (d)) is played as one of policy is, since the owner's decision of
+10 December 2026 (D163, amending D140 (d)): the game's claim is the thesis's
+formula, and its profile the case record's, with the default agent
+(game.ProfileFromCase). Before, no game was made of it (`no_profile`). A reply
+against a statement that concludes a contrary of it, as validate.py's R20
+reads the case record's contraries (D138: good and bad, and each declared
+pair), is played as the game's attack on the statement, which concludes the
+statement's negation: the row's conclusion is compared through that reading,
+and says so (`contrary_as_negation`), and so are the moves at it. The report
+names a thesis kind other than policy (`kind`), and counts the rows played so
+(`contrary_as_negation`).
 """
 
 import argparse
@@ -383,6 +396,42 @@ def norm(formula):
     return f
 
 
+def negation(x):
+    """A formula's negation, or a statement's opposite on the board, as the game takes it: ¬x, and x for ¬x."""
+    return x[1:] if x.startswith("¬") else "¬" + x
+
+
+# A predicate a case record's contraries pair, written as an atom (validate.py's ATOM_RE).
+ATOM = re.compile(r"[a-z][a-z0-9_]*")
+
+
+def read_contraries(case, case_path):
+    """Each evaluative predicate's contraries, as validate.py's R20 and R22 read them (D138, D140 (d)): good and bad,
+    contraries whether declared or not, and each pair the case record declares (`contraries`), both ways. Contraries that
+    are not a list of pairs of two different predicates are refused in one line, as validate.py and the Go check refuse
+    them."""
+    contrary = {"good": {"bad"}, "bad": {"good"}}
+    pairs = case.get("contraries", []) if isinstance(case, dict) else []
+    if not (isinstance(pairs, list) and all(isinstance(pq, list) and len(pq) == 2 and pq[0] != pq[1]
+                                            and all(isinstance(x, str) and ATOM.fullmatch(x) for x in pq) for pq in pairs)):
+        sys.exit(f'{case_path}: its contraries are not a list of pairs of two different predicates, as [["good", "bad"]] '
+                 '(D140)')
+    for x, y in pairs:
+        contrary.setdefault(x, set()).add(y)
+        contrary.setdefault(y, set()).add(x)
+    return contrary
+
+
+def contraries_of(stmt, contrary):
+    """A statement's contraries, as validate.py's contraries_of reads them for R20 and R22: of an evaluation, a formula
+    of an evaluative predicate that is not negated, the same formula with each of its predicate's contraries (contrary,
+    read_contraries) in its place, in order; none of any other formula, a fact's. stmt is compact."""
+    m = re.match(r"([a-z_][A-Za-z0-9_\-]*)\((.+)\)\Z", stmt or "")
+    if not m:  # negated, an atom, or no formula
+        return []
+    return [q + stmt[len(m.group(1)):] for q in sorted(contrary.get(m.group(1), ()))]
+
+
 def game_title(disc):
     """The game's title, from the items file's discussion: its id and title, or its id alone (E8: every game
     was titled Kialo 13292)."""
@@ -491,10 +540,6 @@ def parents_first(order, ann):
     return out
 
 
-# D140 (d), change 3: a thesis of value or fact has no profile until the first persuasion protocol (D087).
-NO_PROFILE = "a thesis of value or fact has no profile until the persuasion protocol (D087)"
-
-
 def intended_of(cid, a, rel):
     """A claim's row as the replay begins it: its claim, scheme and role, and what its annotation intended
     (`intended`: scheme, the game's scheme, fit, role, question, polarity, target and conclusion), apart from what
@@ -531,15 +576,19 @@ def with_statuses(report, statuses):
 
 
 def summarize(report, discussion, missing, not_in_items, pins, game, title, claim, claim_label, data_sha256,
-              no_profile=None):
-    """The report's summary, the rows (`moves`) last: what was played, counted by how, and what was not. The rows of a
-    discussion with no profile (D140 (d), D087) are counted apart (`no_profile`), as unresolved relations are marked
-    apart (D102)."""
+              kind="policy"):
+    """The report's summary, the rows (`moves`) last: what was played, counted by how, and what was not. It names the
+    thesis's kind where it is value or fact (`kind`; D140 (d)), so that the counts of discussions of different kinds are
+    told apart: a report that names none is of policy, as a case record that names none is, and the reports of policy
+    discussions are as before. It counts the rows whose conclusion was compared through a contrary read as the negation
+    (`contrary_as_negation`), where there are any."""
     # A coverage-gap or fallback argument can change its conclusion without
     # receiving the narrower conclusion_changed integration classification.
     receipts = [row["annotation_preservation"] for row in report if "annotation_preservation" in row]
     conclusion_counts = Counter(receipt.get("conclusion_equal") for receipt in receipts)
+    contrary_rows = sum(1 for e in report if "contrary_as_negation" in e)
     return {"game": game, "title": title, "claim": claim, "claim_label": claim_label,
+            **({"kind": kind} if kind != "policy" else {}),
             "played": sum(1 for e in report if not str(e.get("played", "")).startswith("no")),
             "with_their_scheme": sum(1 for e in report if e.get("played") in ("cq", "statement", "new", "inference")),
             "as_challenges": sum(1 for e in report if e.get("played") == "challenge"),
@@ -550,7 +599,7 @@ def summarize(report, discussion, missing, not_in_items, pins, game, title, clai
                                          and e.get("played") not in OTHER_PLAYS),
             "secondary_played": sum(1 for e in report for x in e.get("secondary") or [] if x.get("played")),
             "not_played": sum(1 for e in report if str(e.get("played", "")).startswith("no")),
-            **({"no_profile": no_profile} if no_profile else {}),
+            **({"contrary_as_negation": contrary_rows} if contrary_rows else {}),
             "missing": {"count": len(missing), "claims": missing},
             **({"not_in_items": {"count": len(not_in_items), "claims": not_in_items}} if not_in_items else {}),
             "integration": {k: sum(1 for e in report if e.get("integration") == k)
@@ -632,13 +681,16 @@ def main():
         case = go_load(case_path)
     except (OSError, ValueError) as e:
         sys.exit(f"{case_path}: {e}")
-    # The thesis's kind (D140 (d)): a case record that names none is of policy. A thesis of value or fact has no
-    # profile until the persuasion protocol (D087): no game is made of it (the game's profile needs the thesis's
-    # action), and no move is played (below).
+    # The thesis's kind (D140 (d)): a case record that names none is of policy. A thesis of value or fact is played as
+    # one of policy is, since the owner's decision of 10 December 2026 (before, not until the persuasion protocol,
+    # D087): the game's profile is the case record's, with the default agent (game.ProfileFromCase).
     case_thesis = case.get("thesis") if isinstance(case, dict) else None
-    kind = case_thesis.get("kind", "policy") if isinstance(case_thesis, dict) else "policy"
-    if kind not in ("policy", "value", "fact"):
-        sys.exit(f"{case_path}: its thesis's kind is {kind!r}, not policy, value or fact (D140)")
+    thesis_kind = case_thesis.get("kind", "policy") if isinstance(case_thesis, dict) else "policy"
+    if thesis_kind not in ("policy", "value", "fact"):
+        sys.exit(f"{case_path}: its thesis's kind is {thesis_kind!r}, not policy, value or fact (D140)")
+    # Each evaluative predicate's contraries, as validate.py's R20 reads them: a reply that concludes a contrary of the
+    # statement it is against is played as the attack on that statement (D138, D140 (d); below).
+    contrary = read_contraries(case, case_path)
     # The game's claim is the thesis's conclusion, from the thesis's own record (E8 of the external findings of
     # 2026-12-05: a file with no such record was played as batch 2's thesis, the meat tax).
     th = ann.get(thesis_id)
@@ -665,25 +717,14 @@ def main():
     in_items = {it["kialo_claim_id"] for it in items["items"]}
     not_in_items = sorted(c for c in ann if c not in in_items)
     order = [it for it in items["items"] if it["kialo_claim_id"] != thesis_id and it["kialo_claim_id"] in ann]
-    if kind != "policy":
-        # D140 (d), D087: every claim is listed, what its annotation intended kept, and not played, counted apart
-        # (no_profile); so is each instance by the discussion. No game is made, so no export is written.
-        report = []
-        for it in order:
-            entry = intended_of(it["kialo_claim_id"], ann[it["kialo_claim_id"]],
-                                (it.get("kialo_parents") or [{}])[0].get("relation"))
-            entry.update({"played": "no: " + NO_PROFILE, "executed": None, "integration": "not_played", "no_profile": kind})
-            report.append(entry)
-        discussion = [{"claim": cid, "instance": ins.get("id"), "scheme": (ins.get("scheme") or {}).get("walton_id"),
-                       "played": False, "error": NO_PROFILE}
-                      for cid, a in ann.items() for ins in a.get("instances") or [] if ins.get("by") == "the discussion"]
-        with_statuses(report, statuses)
-        summary = summarize(report, discussion, missing, not_in_items, pins, None, title, claim, None, None,
-                            no_profile={"count": len(report), "kind": kind, "why": NO_PROFILE})
-        return finish(args, summary, None, missing, not_in_items, order)
     st = call(base, "/api/games", {"title": title, "mode": "debate", "allow_other": True,
                                    "seats": [{"name": "Pro", "kind": "human"}, {"name": "Con", "kind": "human"}],
                                    "claim": claim, "concede_on_pass": False, "max_rounds": 0, "case": case})
+    if not isinstance(st, dict) or not isinstance(st.get("id"), str):
+        # One line where the server makes no game: one built before discussions of value and fact were played refuses
+        # their case record, whose thesis names no action.
+        why = (st.get("result") or {}).get("error") if isinstance(st, dict) else None
+        sys.exit(f"{base}: the game was not made: {why or st}")
     gid = st["id"]
     WALTON_TO_WAG.update(game_schemes(call(base, "/api/meta")))
     played = {}  # claim id -> {"arg": aN, "conclusion": stmt id}
@@ -706,20 +747,23 @@ def main():
         return (f[1:] if f.startswith("¬") else "¬" + f) if neg else f
 
     def board_id(formula, rec):
-        """The id a formula has on the board where the move of a played claim (rec) put it there as free text: a
-        premise its Other move bound (free_keys), or the statement its argument concludes, or that statement's
-        negation; else the formula itself, compact (T25)."""
+        """The id a formula has on the board where the move of a played claim (rec) put it there under another name: a
+        premise its Other move bound as free text (free_keys); or the statement its argument concludes, or that
+        statement's negation, where that statement is free text or stands for a formula its record names otherwise
+        (rec's "formula": a contrary played as the negation, contrary_as_negation); else the formula itself, compact
+        (T25)."""
         f = compact(formula)
         key = ((rec or {}).get("keys") or {}).get(norm(f))
         if key:
             return key
         c = (rec or {}).get("conclusion")
-        if isinstance(c, str) and formula_view(c) != c:
-            v, n = norm(formula_view(c)), norm(f)
+        v = (rec or {}).get("formula") or (formula_view(c) if isinstance(c, str) else None)
+        if isinstance(c, str) and v != c:
+            v, n = norm(v), norm(f)
             if n == v:
                 return c
             if n == "¬" + v or v == "¬" + n:
-                return c[1:] if c.startswith("¬") else "¬" + c
+                return negation(c)
         return f
 
     def formula_of_ids(*ids):
@@ -795,13 +839,16 @@ def main():
             rec = {"claim": owner, "instance": ins.get("id"), "scheme": sw, "wag_id": wag2, "conclusion": conc}
             # The move argues the instance's own conclusion (RC16): the claim's statement, supported by the
             # claim's side; its negation, by the other side, as an attack on the statement, or, when the
-            # statement is itself a negation, as support for what it negates.
+            # statement is itself a negation, as support for what it negates; a contrary of the statement, as
+            # R20 reads one (D138, D140 (d)), as the attack on it, whose argument concludes its negation.
             if conc == stmt:
                 kind, target, against = "support", stmt, False
             elif conc == "¬" + stmt:
                 kind, target, against = "attack", stmt, True
             elif stmt.startswith("¬") and conc == stmt[1:]:
                 kind, target, against = "support", conc, True
+            elif conc in contraries_of(stmt, contrary):
+                kind, target, against = "attack", stmt, True
             else:
                 kind, target, against = None, None, None
             if not wag2:
@@ -809,8 +856,9 @@ def main():
             elif not stmt:
                 rec.update(played=False, error=f"{owner} has no statement for it to argue")
             elif kind is None:
+                nor = " nor its contrary (%s)" % " or ".join(contraries_of(stmt, contrary)) if contraries_of(stmt, contrary) else ""
                 rec.update(played=False, error=f"it concludes {conc or 'nothing'}, neither {owner}'s statement ({stmt}) "
-                                               "nor its negation (R20)")
+                                               f"nor its negation{nor} (R20)")
             else:
                 who = side if not against else ("con" if side == "pro" else "pro")
                 target = board_id(target, played.get(owner))  # the claim's statement as its move put it on the board
@@ -828,9 +876,17 @@ def main():
                 if res.get("accepted"):
                     arg = (res.get("arg_ids") or [None])[0]
                     st = state()
-                    played_inst[ins.get("id")] = {"arg": arg,
-                                                  "conclusion": st["arguments"][arg]["conclusion"] if arg in st["arguments"] else None}
+                    concl = st["arguments"][arg]["conclusion"] if arg in st["arguments"] else None
+                    played_inst[ins.get("id")] = {"arg": arg, "conclusion": concl}
                     rec.update(played=True, arg=arg, side=who, target_stmt=target)
+                    # A contrary played as the negation, or a statement that stands for one (its claim's move played a
+                    # contrary so): the instance's conclusion is on the board as another formula, by which claims at it
+                    # are played there (board_id) and compared (contrary_as_negation).
+                    landing = target if kind == "support" else negation(target)
+                    if (conc in contraries_of(stmt, contrary) or "formula" in (played.get(owner) or {})) and \
+                            concl == landing and norm(formula_view(concl)) != conc:
+                        played_inst[ins.get("id")]["formula"] = conc
+                        rec["contrary_as_negation"] = {"annotated": conc, "as": norm(formula_view(concl))}
                 else:
                     rec.update(played=False, error=res.get("error"))
             discussion.append(rec)
@@ -956,13 +1012,15 @@ def main():
         tclaim, tpart = str(tgt.get("claim") or ""), str(tgt.get("part") or "conclusion")
         # The statement the move is about: as the replay compares it (stmt, a formula), and its id on the board (sid:
         # where its target's move put it there as free text, the id the game gave it, free_keys; else the formula).
+        # Where its target's move played a contrary as the negation, stmt is the formula the target's record concludes,
+        # and sid the statement the game has for it (contrary_as_negation, below).
         stmt, sid, changed_target = None, None, False
         if tclaim == thesis_id and tpart.startswith("conclusion"):
             stmt = claim
         elif trec:
             if tpart.startswith("conclusion"):
                 sid = trec["conclusion"]
-                stmt = formula_view(sid)
+                stmt = trec.get("formula") or formula_view(sid)
                 changed = None if secondary_target else conclusion_changed(tclaim)
                 if changed:
                     # T22: the move is about the target's annotated conclusion, not the formula its
@@ -979,11 +1037,27 @@ def main():
         cq = (a.get("role") or {}).get("cq")
         conc = norm((inst.get("conclusion") or {}).get("formula"))
         conc_en = (inst.get("conclusion") or {}).get("en") or literal
+        # A reply against a statement whose record concludes a contrary of it (D138, D140 (d): against accurate(x), the
+        # record concludes inaccurate(x)), as validate.py's R20 and R22 read the contraries, is played as the game's
+        # attack on that statement: the game has no contraries, and its attack concludes the statement's negation.
+        contrary_reply = bool(stmt and conc and pol == "against" and tpart.startswith(("conclusion", "premise"))
+                              and (a.get("role") or {}).get("kind") not in ("action_amendment", "alternative_means", "premise_backing")
+                              and conc in contraries_of(norm(stmt), contrary))
         # An instance whose conclusion is neither the target nor its opposite
         # (an amended action, an alternative) is an argument of its own.
-        if stmt and conc and conc not in (stmt, "¬" + stmt) and stmt != "¬" + conc and (a.get("role") or {}).get("kind") in (
+        if stmt and conc and not contrary_reply and conc not in (stmt, "¬" + stmt) and stmt != "¬" + conc and (a.get("role") or {}).get("kind") in (
                 "action_amendment", "alternative_means", "independent_pro", "independent_con", "none", "clarification"):
             stmt = None
+        # The record's formulas as the board has them, where it has them otherwise (contrary_as_negation): the statement
+        # the move is about and its negation, where its target's move played a contrary as the negation; and a contrary
+        # of that statement this record concludes, as the statement's negation. The replay compares the move's
+        # conclusion through it; a move that lands there leaves its own conclusion on the board under that other name.
+        read_as = {}
+        if stmt and (trec or {}).get("formula") and norm(formula_view(sid)) != norm(stmt):
+            on_board = norm(formula_view(sid))
+            read_as = {norm(stmt): on_board, negation(norm(stmt)): negation(on_board)}
+        if stmt and contrary_reply:
+            read_as[conc] = read_as.get(negation(norm(stmt)), negation(norm(formula_view(sid))))
         actions = []
         # Polarity is the stance on the target's conclusion. At an exception
         # it flips: a move against the argument argues that the exception
@@ -1181,10 +1255,18 @@ def main():
         elif how in ("cq", "statement", "new", "other", "cq-other") and tpart != "inference":
             expected = norm(entry["intended"].get("conclusion"))
             actual = norm(formula_view((entry.get("executed") or {}).get("conclusion")))
-            entry["conclusion_preserved"] = (expected == actual) if expected and actual else None
+            # The annotated conclusion as the board has it (read_as, above): a contrary of the statement the move is
+            # about, which the game's attack concludes as that statement's negation, or a formula that stands for such
+            # a statement. It is kept, and the row says so (contrary_as_negation); the claim's statement is then on the
+            # board under that other name, for the moves at it (board_id) and their comparison.
+            seen = read_as.get(expected, expected) if expected else expected
+            entry["conclusion_preserved"] = (seen == actual) if expected and actual else None
+            if expected and actual and seen == actual != expected:
+                entry["contrary_as_negation"] = {"annotated": expected, "as": actual}
+                played[cid]["formula"] = expected
             if entry["integration"] == "as_intended" and not (expected and actual):
                 entry["integration"] = "failed"  # nothing to compare (T7, T8, T12)
-            elif entry["integration"] == "as_intended" and expected != actual:
+            elif entry["integration"] == "as_intended" and seen != actual:
                 entry["integration"] = "conclusion_changed"
                 entry["conclusion_change"] = {"annotated": expected, "executed": actual}
         if entry["integration"] in ("failed", "not_played") and \
@@ -1218,7 +1300,7 @@ def main():
                 arg, actual_actions.get(entry["arg"]))
     with_statuses(report, statuses)
     summary = summarize(report, discussion, missing, not_in_items, pins, gid, title, claim,
-                        s["statements"].get(claim, {}).get("label"), exp.get("data_sha256"))
+                        s["statements"].get(claim, {}).get("label"), exp.get("data_sha256"), kind=thesis_kind)
     finish(args, summary, exp, missing, not_in_items, order)
 
 
