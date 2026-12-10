@@ -4,10 +4,10 @@
  "claim": "should_be_performed(tax_meat)",
  "claim_label": "out",
  "played": 40,
- "with_their_scheme": 19,
+ "with_their_scheme": 22,
  "as_challenges": 4,
- "with_other": 17,
- "as_intended_not_other": 22,
+ "with_other": 14,
+ "as_intended_not_other": 25,
  "secondary_played": 3,
  "not_played": 9,
  "missing": {
@@ -15,17 +15,17 @@
   "claims": []
  },
  "integration": {
-  "as_intended": 28,
+  "as_intended": 31,
   "conclusion_changed": 1,
   "question_changed": 0,
   "fragment": 4,
-  "coverage_gap": 6,
-  "failed": 1,
+  "coverage_gap": 1,
+  "failed": 3,
   "duplicate": 1,
   "cascade": 7,
   "not_played": 1
  },
- "data_sha256": "a0352a9944190d8b",
+ "data_sha256": "fad1d718c1abe93b",
  "annotation_sha256": "ab8543a352f70599bc3f997a8c2e96808f709a61a2a3612f39f19b33f8830ef5",
  "items_sha256": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
  "case_sha256": "89c477cb96cba28f4df3291ccd368a4e02181b403dec565b91a988dbb87094d9",
@@ -33,14 +33,14 @@
   "scope": "primary played arguments only; identity is not source truth",
   "receipts": 36,
   "conclusion_formulas": {
-   "equal": 25,
-   "different": 7,
+   "equal": 26,
+   "different": 6,
    "uncomparable": 4
   },
-  "all_recorded_formulas_equal": 18,
+  "all_recorded_formulas_equal": 21,
   "changed_bindings": 1,
-  "bindings_not_compared": 17,
-  "changed_premises": 18
+  "bindings_not_compared": 14,
+  "changed_premises": 15
  },
  "discussion": [
   {
@@ -2557,7 +2557,7 @@
    "role": "premise_backing",
    "intended": {
     "walton_id": "verbal_classification",
-    "wag_id": null,
+    "wag_id": "AS:verbal_classification",
     "fit": "reconstructed",
     "role": "premise_backing",
     "cq": null,
@@ -2584,7 +2584,10 @@
      "text_b72e544cb256126f": "instance(meat_production,significant_ghg_source)"
     }
    },
-   "integration": "coverage_gap",
+   "fallback_after": [
+    "statement: S9: Argument from Verbal Classification cannot conclude current_circumstances(meat_production_and_consumption_harm_environment): its conclusion has the form instance(O,G)"
+   ],
+   "integration": "failed",
    "conclusion_preserved": false,
    "annotation_preservation": {
     "scope": "recorded binding and formula identity; not source entailment or truth",
@@ -2786,7 +2789,7 @@
    "role": "cq_answer",
    "intended": {
     "walton_id": "cause_to_effect_modal",
-    "wag_id": null,
+    "wag_id": "AS:cause_to_effect_modal",
     "fit": "reconstructed",
     "role": "cq_answer",
     "cq": "28 CQ1",
@@ -2807,7 +2810,7 @@
    "role": "premise_backing",
    "intended": {
     "walton_id": "verbal_classification",
-    "wag_id": null,
+    "wag_id": "AS:verbal_classification",
     "fit": "reconstructed",
     "role": "premise_backing",
     "cq": null,
@@ -2834,7 +2837,10 @@
      "text_e658cf8ec4b844db": "subclass(soil_devastating_activity,environmentally_harmful_activity)"
     }
    },
-   "integration": "coverage_gap",
+   "fallback_after": [
+    "statement: S9: Argument from Verbal Classification cannot conclude current_circumstances(meat_production_and_consumption_harm_environment): its conclusion has the form instance(O,G)"
+   ],
+   "integration": "failed",
    "conclusion_preserved": false,
    "annotation_preservation": {
     "scope": "recorded binding and formula identity; not source entailment or truth",
@@ -2924,7 +2930,7 @@
    "role": "premise_backing",
    "intended": {
     "walton_id": "verbal_classification",
-    "wag_id": null,
+    "wag_id": "AS:verbal_classification",
     "fit": "reconstructed",
     "role": "premise_backing",
     "cq": null,
@@ -2950,7 +2956,7 @@
    "role": "action_amendment",
    "intended": {
     "walton_id": "rule",
-    "wag_id": null,
+    "wag_id": "AS:rule",
     "fit": "explicit",
     "role": "action_amendment",
     "cq": null,
@@ -2961,24 +2967,20 @@
     "target_formula": "should_be_performed(tax_meat)",
     "conclusion": "evaluation_justified(beef_warrants_higher_tax,tax_beef_more_than_wild_game)"
    },
-   "played": "other-new",
+   "played": "new",
    "arg": "a125",
    "executed": {
-    "how": "other-new",
-    "scheme_id": "AS:other",
+    "how": "new",
+    "scheme_id": "AS:rule",
     "cq": null,
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
     "arg": "a125",
-    "conclusion": "text_83170f5d76133e77",
-    "formula_of": {
-     "text_91815e763b28c3ff": "evaluation(beef_impact_far_greater,beef_warrants_higher_tax,tax_beef_more_than_wild_game)",
-     "text_d67ee5e4cfa4e0e7": "case(beef_impact_far_greater)"
-    }
+    "conclusion": "evaluation_justified(beef_warrants_higher_tax,tax_beef_more_than_wild_game)"
    },
-   "integration": "coverage_gap",
-   "conclusion_preserved": null,
+   "integration": "as_intended",
+   "conclusion_preserved": true,
    "annotation_preservation": {
     "scope": "recorded binding and formula identity; not source entailment or truth",
     "instance": "13292.46#1",
@@ -3028,39 +3030,33 @@
     },
     "executed": {
      "argument": "a125",
-     "scheme": "AS:other",
+     "scheme": "AS:rule",
      "bindings": {
-      "C": "Therefore, evaluation 'a higher tax rate on beef is justified' is justified/conduct 'beef is taxed at a higher rate than wild game such as venison' is required.",
-      "P1": "evaluation(beef_impact_far_greater,beef_warrants_higher_tax,tax_beef_more_than_wild_game)",
-      "P2": "case(beef_impact_far_greater)"
+      "A": "beef impact far greater",
+      "C": "tax beef more than wild game",
+      "E": "beef warrants higher tax"
      },
-     "conclusion": "text_83170f5d76133e77",
+     "conclusion": "evaluation_justified(beef_warrants_higher_tax,tax_beef_more_than_wild_game)",
      "premises": [
-      "text_91815e763b28c3ff",
-      "text_d67ee5e4cfa4e0e7"
+      "evaluation(beef_impact_far_greater,beef_warrants_higher_tax,tax_beef_more_than_wild_game)",
+      "case(beef_impact_far_greater)"
      ],
      "exceptions": []
     },
-    "bindings_compared": false,
-    "binding_changes": null,
-    "conclusion_equal": false,
+    "bindings_compared": true,
+    "binding_changes": {},
+    "conclusion_equal": true,
     "premises": {
-     "equal": false,
-     "missing": [
-      "case(beef_impact_far_greater)",
-      "evaluation(beef_impact_far_greater,beef_warrants_higher_tax,tax_beef_more_than_wild_game)"
-     ],
-     "added": [
-      "text_91815e763b28c3ff",
-      "text_d67ee5e4cfa4e0e7"
-     ]
+     "equal": true,
+     "missing": [],
+     "added": []
     },
     "exceptions": {
      "equal": true,
      "missing": [],
      "added": []
     },
-    "all_recorded_formulas_equal": false
+    "all_recorded_formulas_equal": true
    }
   },
   {
@@ -3193,7 +3189,7 @@
    "role": "premise_backing",
    "intended": {
     "walton_id": "end_and_means_1",
-    "wag_id": null,
+    "wag_id": "AS:end_and_means_1",
     "fit": "reconstructed",
     "role": "premise_backing",
     "cq": null,
@@ -3204,23 +3200,19 @@
     "target_formula": "good(reduced_unhealthy_meat_consumption)",
     "conclusion": "good(reduced_unhealthy_meat_consumption)"
    },
-   "played": "other",
+   "played": "statement",
    "arg": "a132",
    "executed": {
-    "how": "other",
-    "scheme_id": "AS:other",
+    "how": "statement",
+    "scheme_id": "AS:end_and_means_1",
     "cq": null,
     "target_arg": null,
     "target_stmt": "good(reduced_unhealthy_meat_consumption)",
     "type": "support",
     "arg": "a132",
-    "conclusion": "good(reduced_unhealthy_meat_consumption)",
-    "formula_of": {
-     "text_65e4c4c518e77426": "good(reduced_health_care_costs)",
-     "text_b635b40f8eb1acd2": "means_to_end(reduced_unhealthy_meat_consumption,reduced_health_care_costs)"
-    }
+    "conclusion": "good(reduced_unhealthy_meat_consumption)"
    },
-   "integration": "coverage_gap",
+   "integration": "as_intended",
    "conclusion_preserved": true,
    "annotation_preservation": {
     "scope": "recorded binding and formula identity; not source entailment or truth",
@@ -3275,41 +3267,34 @@
     },
     "executed": {
      "argument": "a132",
-     "scheme": "AS:other",
+     "scheme": "AS:end_and_means_1",
      "bindings": {
-      "C": "good(reduced_unhealthy_meat_consumption)",
-      "P1": "means_to_end(reduced_unhealthy_meat_consumption,reduced_health_care_costs)",
-      "P2": "good(reduced_health_care_costs)"
+      "X": "reduced_unhealthy_meat_consumption",
+      "Y": "reduced health care costs"
      },
      "conclusion": "good(reduced_unhealthy_meat_consumption)",
      "premises": [
-      "text_b635b40f8eb1acd2",
-      "text_65e4c4c518e77426"
+      "means_to_end(reduced_unhealthy_meat_consumption,reduced_health_care_costs)",
+      "good(reduced_health_care_costs)"
      ],
-     "exceptions": []
-    },
-    "bindings_compared": false,
-    "binding_changes": null,
-    "conclusion_equal": true,
-    "premises": {
-     "equal": false,
-     "missing": [
-      "good(reduced_health_care_costs)",
-      "means_to_end(reduced_unhealthy_meat_consumption,reduced_health_care_costs)"
-     ],
-     "added": [
-      "text_65e4c4c518e77426",
-      "text_b635b40f8eb1acd2"
+     "exceptions": [
+      "means_bad_outweighs(reduced_unhealthy_meat_consumption,reduced_health_care_costs)"
      ]
     },
-    "exceptions": {
-     "equal": false,
-     "missing": [
-      "means_bad_outweighs(reduced_unhealthy_meat_consumption,reduced_health_care_costs)"
-     ],
+    "bindings_compared": true,
+    "binding_changes": {},
+    "conclusion_equal": true,
+    "premises": {
+     "equal": true,
+     "missing": [],
      "added": []
     },
-    "all_recorded_formulas_equal": false
+    "exceptions": {
+     "equal": true,
+     "missing": [],
+     "added": []
+    },
+    "all_recorded_formulas_equal": true
    }
   },
   {
@@ -3318,7 +3303,7 @@
    "role": "independent_pro",
    "intended": {
     "walton_id": "practical_analogy_positive",
-    "wag_id": null,
+    "wag_id": "AS:practical_analogy_positive",
     "fit": "reconstructed",
     "role": "independent_pro",
     "cq": null,
@@ -3329,24 +3314,19 @@
     "target_formula": "should_be_performed(tax_meat)",
     "conclusion": "should_be_performed(tax_meat)"
    },
-   "played": "other",
-   "arg": "a135",
+   "played": "statement",
+   "arg": "a136",
    "executed": {
-    "how": "other",
-    "scheme_id": "AS:other",
+    "how": "statement",
+    "scheme_id": "AS:practical_analogy_positive",
     "cq": null,
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "support",
-    "arg": "a135",
-    "conclusion": "should_be_performed(tax_meat)",
-    "formula_of": {
-     "text_24f408a81b89f24e": "corresponds(tax_damaging_activity,tax_meat)",
-     "text_7e2630b577a713d2": "right_to_do(eco_damaging_business_case,tax_damaging_activity)",
-     "text_e3a2a86e29bf2edb": "similar_to(eco_damaging_business_case,meat_production_case)"
-    }
+    "arg": "a136",
+    "conclusion": "should_be_performed(tax_meat)"
    },
-   "integration": "coverage_gap",
+   "integration": "as_intended",
    "conclusion_preserved": true,
    "annotation_preservation": {
     "scope": "recorded binding and formula identity; not source entailment or truth",
@@ -3412,46 +3392,38 @@
      ]
     },
     "executed": {
-     "argument": "a135",
-     "scheme": "AS:other",
+     "argument": "a136",
+     "scheme": "AS:practical_analogy_positive",
      "bindings": {
-      "C": "should_be_performed(tax_meat)",
-      "P1": "right_to_do(eco_damaging_business_case,tax_damaging_activity)",
-      "P2": "similar_to(eco_damaging_business_case,meat_production_case)",
-      "P3": "corresponds(tax_damaging_activity,tax_meat)"
+      "A1": "eco damaging business case",
+      "A2": "meat production case",
+      "X1": "tax damaging activity",
+      "X2": "tax_meat"
      },
      "conclusion": "should_be_performed(tax_meat)",
      "premises": [
-      "text_7e2630b577a713d2",
-      "text_e3a2a86e29bf2edb",
-      "text_24f408a81b89f24e"
-     ],
-     "exceptions": []
-    },
-    "bindings_compared": false,
-    "binding_changes": null,
-    "conclusion_equal": true,
-    "premises": {
-     "equal": false,
-     "missing": [
-      "corresponds(tax_damaging_activity,tax_meat)",
       "right_to_do(eco_damaging_business_case,tax_damaging_activity)",
-      "similar_to(eco_damaging_business_case,meat_production_case)"
+      "similar_to(eco_damaging_business_case,meat_production_case)",
+      "corresponds(tax_damaging_activity,tax_meat)"
      ],
-     "added": [
-      "text_24f408a81b89f24e",
-      "text_7e2630b577a713d2",
-      "text_e3a2a86e29bf2edb"
+     "exceptions": [
+      "difference_against(eco_damaging_business_case,meat_production_case,tax_meat)"
      ]
     },
-    "exceptions": {
-     "equal": false,
-     "missing": [
-      "difference_against(eco_damaging_business_case,meat_production_case,tax_meat)"
-     ],
+    "bindings_compared": true,
+    "binding_changes": {},
+    "conclusion_equal": true,
+    "premises": {
+     "equal": true,
+     "missing": [],
      "added": []
     },
-    "all_recorded_formulas_equal": false
+    "exceptions": {
+     "equal": true,
+     "missing": [],
+     "added": []
+    },
+    "all_recorded_formulas_equal": true
    }
   },
   {
@@ -3460,7 +3432,7 @@
    "role": "cq_answer",
    "intended": {
     "walton_id": "cause_to_effect",
-    "wag_id": null,
+    "wag_id": "AS:cause_to_effect",
     "fit": "reconstructed",
     "role": "cq_answer",
     "cq": "28 CQ1",
@@ -3493,7 +3465,7 @@
     "conclusion": "should_be_performed(ration_meat_via_carbon_budgets)"
    },
    "played": "new",
-   "arg": "a139",
+   "arg": "a141",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -3501,7 +3473,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a139",
+    "arg": "a141",
     "conclusion": "should_be_performed(ration_meat_via_carbon_budgets)"
    },
    "integration": "as_intended",
@@ -3573,7 +3545,7 @@
      ]
     },
     "executed": {
-     "argument": "a139",
+     "argument": "a141",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "ration_meat_via_carbon_budgets",
@@ -3645,7 +3617,7 @@
     "conclusion": "should_be_performed(tax_only_highest_emitting_meats)"
    },
    "played": "new",
-   "arg": "a145",
+   "arg": "a147",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -3653,7 +3625,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a145",
+    "arg": "a147",
     "conclusion": "should_be_performed(tax_only_highest_emitting_meats)"
    },
    "integration": "as_intended",
@@ -3727,7 +3699,7 @@
      ]
     },
     "executed": {
-     "argument": "a145",
+     "argument": "a147",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "tax_only_highest_emitting_meats",
@@ -3841,7 +3813,7 @@
     "conclusion": "¬brings_about(tax_meat,starvation_from_reduced_meat_access)"
    },
    "played": "other",
-   "arg": "a151",
+   "arg": "a153",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -3849,7 +3821,7 @@
     "target_arg": null,
     "target_stmt": "brings_about(tax_meat,starvation_from_reduced_meat_access)",
     "type": "attack",
-    "arg": "a151",
+    "arg": "a153",
     "conclusion": "¬brings_about(tax_meat,starvation_from_reduced_meat_access)",
     "formula_of": {
      "text_b6a7b533115d3463": "at_risk_people_eat_little_meat",
@@ -3908,7 +3880,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a151",
+     "argument": "a153",
      "scheme": "AS:other",
      "bindings": {
       "C": "¬brings_about(tax_meat,starvation_from_reduced_meat_access)",
@@ -3994,7 +3966,7 @@
     "conclusion": "external_ghg_costs_highest_for_animal_products"
    },
    "played": "statement",
-   "arg": "a156",
+   "arg": "a158",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:expert_opinion",
@@ -4002,7 +3974,7 @@
     "target_arg": null,
     "target_stmt": "current_circumstances(meat_price_below_real_costs)",
     "type": "support",
-    "arg": "a156",
+    "arg": "a158",
     "conclusion": "current_circumstances(meat_price_below_real_costs)"
    },
    "integration": "conclusion_changed",
@@ -4085,7 +4057,7 @@
      ]
     },
     "executed": {
-     "argument": "a156",
+     "argument": "a158",
      "scheme": "AS:expert_opinion",
      "bindings": {
       "D": "external costs of food",
@@ -4155,7 +4127,7 @@
     "conclusion": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)"
    },
    "played": "cq-other",
-   "arg": "a163",
+   "arg": "a165",
    "executed": {
     "how": "cq-other",
     "scheme_id": "AS:other",
@@ -4163,7 +4135,7 @@
     "target_arg": "a110",
     "target_stmt": null,
     "type": "attack",
-    "arg": "a163",
+    "arg": "a165",
     "conclusion": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)",
     "formula_of": {
      "text_7bda9e849a21daf3": "brings_about(tax_meat,reduced_meat_consumption)",
@@ -4216,7 +4188,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a163",
+     "argument": "a165",
      "scheme": "AS:other",
      "bindings": {
       "C": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)",
@@ -4270,7 +4242,7 @@
     "conclusion": "should_be_performed(tax_meat_with_accompanying_measures)"
    },
    "played": "new",
-   "arg": "a166",
+   "arg": "a168",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -4278,7 +4250,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a166",
+    "arg": "a168",
     "conclusion": "should_be_performed(tax_meat_with_accompanying_measures)"
    },
    "integration": "as_intended",
@@ -4348,7 +4320,7 @@
      ]
     },
     "executed": {
-     "argument": "a166",
+     "argument": "a168",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "tax_meat_with_accompanying_measures",
@@ -4399,7 +4371,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "other",
-   "arg": "a172",
+   "arg": "a174",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -4407,7 +4379,7 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "attack",
-    "arg": "a172",
+    "arg": "a174",
     "conclusion": "¬should_be_performed(tax_meat)",
     "formula_of": {
      "text_57e47ae88cb56d8c": "tax_meat_involves_state_in_meat_eating",
@@ -4456,7 +4428,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a172",
+     "argument": "a174",
      "scheme": "AS:other",
      "bindings": {
       "C": "¬should_be_performed(tax_meat)",
@@ -4531,7 +4503,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a175",
+   "arg": "a177",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:negative_consequences",
@@ -4539,7 +4511,7 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "attack",
-    "arg": "a175",
+    "arg": "a177",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "integration": "as_intended",
@@ -4610,7 +4582,7 @@
      ]
     },
     "executed": {
-     "argument": "a175",
+     "argument": "a177",
      "scheme": "AS:negative_consequences",
      "bindings": {
       "A": "tax_meat",
@@ -4661,7 +4633,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a181",
+   "arg": "a183",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:negative_consequences",
@@ -4669,7 +4641,7 @@
     "target_arg": null,
     "target_stmt": "¬should_be_performed(tax_meat)",
     "type": "support",
-    "arg": "a181",
+    "arg": "a183",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "integration": "as_intended",
@@ -4741,7 +4713,7 @@
      ]
     },
     "executed": {
-     "argument": "a181",
+     "argument": "a183",
      "scheme": "AS:negative_consequences",
      "bindings": {
       "A": "tax_meat",
@@ -4792,7 +4764,7 @@
     "conclusion": "should_be_performed(abolish_meat_subsidies)"
    },
    "played": "new",
-   "arg": "a187",
+   "arg": "a189",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -4800,7 +4772,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a187",
+    "arg": "a189",
     "conclusion": "should_be_performed(abolish_meat_subsidies)"
    },
    "integration": "as_intended",
@@ -4872,7 +4844,7 @@
      ]
     },
     "executed": {
-     "argument": "a187",
+     "argument": "a189",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "abolish_meat_subsidies",
