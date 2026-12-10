@@ -3,6 +3,7 @@ package carneades
 import (
 	"os"
 	"reflect"
+	"regexp"
 	"testing"
 
 	caes "github.com/carneades/carneades-4/src/engine/caes"
@@ -86,5 +87,58 @@ func TestD054FalsificationConcludesAgainstTheHypothesis(t *testing.T) {
 	a.Evaluate()
 	if c3lab(a, "h1") == caes.In {
 		t.Errorf("h1 is in against an equal falsification")
+	}
+}
+
+// divisionParts argues, from an accepted property of a whole, that every member of the team has it (Woods and
+// Walton's example of a divisionally hereditary property, 1982, p. 207), the scheme's assumption presumed by the
+// proponent as the game presumes it (game.applyAction: it holds until it is asked about), and says whether that is
+// in.
+func divisionParts(t *testing.T, a *Adapter) (string, caes.Label) {
+	t.Helper()
+	b := map[string]string{"A": "team", "P": "canadian"}
+	c3assume(a, "has_property(team,canadian)")
+	arg := c3arg(t, a, "pro", "division_generic", b, "all_parts_property(team,canadian)")
+	bind := regexp.MustCompile(`\b[A-Z][A-Za-z0-9_]*\b`)
+	for _, f := range a.schemeMap["division_generic"].Assumptions {
+		stmt := bind.ReplaceAllStringFunc(f, func(v string) string {
+			if x, ok := b[v]; ok {
+				return x
+			}
+			return v
+		})
+		if _, err := a.AddPresumption("pro", stmt, w); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a.Evaluate()
+	return arg, c3lab(a, "all_parts_property(team,canadian)")
+}
+
+// D042 (applied with D154): division runs from the whole to its parts, composition's two statements the other way
+// round (Woods and Walton 1982, p. 208), and its own assumption is what the compendium's 10.1 CQ1 asks: whether the
+// property passes from this whole to its parts. Asked, the question takes the conclusion out of in until the
+// proponent backs the heredity. The planted control: on the walton.yml of before (the frozen format-1 copy),
+// division_generic had composition's formulas, so the accepted whole's property leaves the parts' out.
+func TestD042DivisionRunsFromTheWholeToItsParts(t *testing.T) {
+	a := c3(t)
+	s := a.schemeMap["division_generic"]
+	if !reflect.DeepEqual(s.Premises, []string{"has_property(A,P)"}) || !reflect.DeepEqual(s.Conclusions, []string{"all_parts_property(A,P)"}) ||
+		!reflect.DeepEqual(s.Assumptions, []string{"divisionally_hereditary(A,P)"}) {
+		t.Fatalf("division_generic: premises %v, assumptions %v, conclusions %v", s.Premises, s.Assumptions, s.Conclusions)
+	}
+	arg, got := divisionParts(t, a)
+	if got != caes.In {
+		t.Fatalf("all the parts from the whole, its heredity presumed: %v, want in", got)
+	}
+	if _, err := a.RaiseQuestion("critic", arg, LocusPremise, "divisionally_hereditary(team,canadian)", w, caes.PE); err != nil {
+		t.Fatal(err)
+	}
+	a.Evaluate()
+	if got := c3lab(a, "all_parts_property(team,canadian)"); got == caes.In {
+		t.Errorf("all the parts are in once the heredity is asked about (heredity %v)", c3lab(a, "divisionally_hereditary(team,canadian)"))
+	}
+	if _, got := divisionParts(t, libraryBeforeD014(t)); got == caes.In {
+		t.Errorf("control: before the repair, the whole's property made all the parts' in")
 	}
 }

@@ -19,7 +19,7 @@ formulas:
   variables: [A, A1, D]
   premises:
   - data_set(D,A)
-  - data_account (A1,D)
+  - data_account(A1,D)
   assumptions:
   - sufficient_account(A1,D)
   conclusions:
@@ -48,7 +48,7 @@ premise_map:
   status: generated
 - entry: "31.1"
   label: Premise 2
-  formulas: [{formula: 'data_account (A1,D)', locus: premise}]
+  formulas: [{formula: 'data_account(A1,D)', locus: premise}]
   note: A1 stands for the set of accounts
   status: generated
 - entry: "31.1"

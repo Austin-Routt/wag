@@ -935,8 +935,8 @@ for it in gold['items']:
             # A fragment states some of its scheme's formulas, and leaves the
             # variables of the others unstated (docs/annotation-records.md §5).
             extra = [x for x in got if x not in exp]
-            if extra: err(f'{cid}: {wid} premises differ from walton.yml: {set(extra)}')
-        elif sorted(exp) != sorted(got): err(f'{cid}: {wid} premises differ from walton.yml: {set(exp) ^ set(got)}')
+            if extra: err(f'{cid}: {wid} premises differ from walton.yml: {sorted(set(extra))}')
+        elif sorted(exp) != sorted(got): err(f'{cid}: {wid} premises differ from walton.yml: {sorted(set(exp) ^ set(got))}')
         concl = (ins.get('conclusion') or {}).get('formula')
         open_concl = bool(set(re.findall(r'\b[A-Z][A-Za-z0-9_]*\b', sch['conclusions'][0])) & unstated)
         if F2 and open_concl and concl is not None:

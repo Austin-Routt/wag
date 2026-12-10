@@ -14,9 +14,14 @@ KNOWN = "ERROR composition_generic = division_generic: the same pattern under tw
 
 
 class RegistryGate(unittest.TestCase):
-    def test_expected_debt_and_clean_result(self):
-        self.assertIsNone(module.check(1, HEADER + KNOWN + "1 error(s), 0 warning(s)\n", ""))
+    def test_clean_result(self):
         self.assertIsNone(module.check(0, HEADER + "0 error(s), 0 warning(s)\n", ""))
+
+    def test_the_d042_debt_is_no_longer_tolerated(self):
+        """D042 is applied (with D154): division_generic runs from the whole to its parts, so the registry reports no
+        error, and the duplicate it once tolerated would be a regression."""
+        self.assertIsNotNone(module.check(1, HEADER + KNOWN + "1 error(s), 0 warning(s)\n", ""))
+        self.assertIsNotNone(module.check(0, HEADER + KNOWN + "1 error(s), 0 warning(s)\n", ""))
 
     def test_failures_cannot_hide_without_error_lines(self):
         for status, out, err in [(1, "", "build failed"), (2, "", ""),

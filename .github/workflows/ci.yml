@@ -57,8 +57,8 @@ jobs:
         # the compendium's transcription is private (the owner's workspace).
         run: go run ./cmd/wag-cli --catalogue-check
       - name: Registry check
-        # D042 records division_generic as a copy of composition_generic.
-        # Only that debt is allowed until its scoped migration is implemented.
+        # No error is tolerated: D042, applied with D154 (proposal D042-D154),
+        # removed the one allowance, division_generic as a copy of composition_generic.
         run: |
           python3 ../tools/test_registry_gate.py
           bash ../tools/check-registry.sh

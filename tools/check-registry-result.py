@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Fail closed on a registry tool failure; tolerate only the named D042 debt.
+"""Fail closed on a registry tool failure or on any error the registry reports.
 
 The program is built first so its own exit status can be distinguished from a
-Go build/runtime failure. Delete the allowance when D042 is implemented.
+Go build/runtime failure. Until D042 was applied (with D154, proposal D042-D154),
+one error was tolerated: division_generic as a copy of composition_generic. Division
+now runs from the whole to its parts, and the allowance is gone.
 """
 import argparse
 from pathlib import Path
@@ -26,10 +28,7 @@ def check(status, stdout, stderr):
         return "registry summary does not match its findings"
     if not errors:
         return None if status == 0 else "registry failed without a reported finding"
-    known = re.compile(r"ERROR composition_generic = division_generic: the same pattern under two names \(.+\): merge them, or declare them aliases")
-    if len(errors) != 1 or not known.fullmatch(errors[0]):
-        return "registry found an error other than the one recorded in D042"
-    return None if status == 1 else "registry exit status disagrees with its known finding"
+    return "registry found an error: " + errors[0]
 
 
 def main():
@@ -41,7 +40,7 @@ def main():
     error = check(args.status, args.stdout.read_text(), args.stderr.read_text())
     if error:
         parser.exit(1, f"Registry gate failed: {error}\n")
-    print("Registry gate passed (only the explicitly recorded D042 debt is allowed).")
+    print("Registry gate passed (no error).")
 
 
 if __name__ == "__main__":

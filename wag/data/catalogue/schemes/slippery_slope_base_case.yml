@@ -8,11 +8,11 @@
 # change it only as a decision says. Every other item has a status,
 # game.status too; set it when you draft, verify or dispute.
 id: slippery_slope_base_case
-name: Slippery Slope Argument
+name: Slippery Slope Argument - Base Case
 tier: 1
 walton:
   id: slippery_slope_base_case
-  title: Slippery Slope Argument
+  title: Slippery Slope Argument - Base Case
   source: Douglas Walton, Slippery Slope Arguments, Vale Press, Newport News, 1992,
     pp. 93, 95.
 formulas:
@@ -27,9 +27,10 @@ book:
   title: Slippery Slope Argument
   pages: 339-340
   match: partial
-  note: 'Upstream Carneades recursive encoding (title "Slippery Slope Argument"; source
-    Slippery Slope Arguments, printed year 1999, corrected to the book''s 1992 on
-    2026-10-22, pp. 93, 95): base case of the chain.'
+  note: 'Upstream Carneades recursive encoding (title "Slippery Slope Argument", which
+    the inductive step had too, "Slippery Slope Argument - Base Case" since D154''s
+    change 4, 2026-12-09; source Slippery Slope Arguments, printed year 1999, corrected
+    to the book''s 1992 on 2026-10-22, pp. 93, 95): base case of the chain.'
   status: generated
 families:
 - family: F15

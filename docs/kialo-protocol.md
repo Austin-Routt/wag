@@ -737,8 +737,12 @@ revision of the annotation package"; the workspace's `verify/owner-2026-12-05/OW
      checked, adjudicated and frozen (K12).
 - **Since 6 December** (D153, D154): wave 1 starts while 67251's loop and the seed folder's passes finish, by the
   Markdown route for the four coders and the API for the reviewer; a fault they find is fixed before wave 1
-  converges. The catalogue's two defects (`division_generic`'s template; two templates with a space before their
-  bracket) are corrected by one change, through the gate, between wave 1 and wave 2.
+  converges. Between wave 1 and wave 2, one change through the gate (change 4) corrects the catalogue and carries
+  D160's text: `division_generic`'s formulas, which were `composition_generic`'s (D042); the two templates with a
+  space before their bracket (`from_model`'s `carry_out_act (A,X)` and `abductive_backward`'s `data_account (A1,D)`);
+  four titles (`verbal_classification_vagueness`'s, `rule_mental_world`'s, `abduction`'s, and the one title that
+  `slippery_slope_base_case` and `slippery_slope_inductive_step` shared); and D160's text in the guidelines, sections 3
+  and 6 item 3 (D160, as the owner amended it on 10 December).
 - **Wave 1:** the target-complete samples of 31115 and 14258 (K14), seed 20261205, every stratum with a slot:
   - 31115: 40 scored claims and 18 context items, with the thesis (59 items);
   - 14258: 40 scored claims and 36 context items, with the thesis (77 items).

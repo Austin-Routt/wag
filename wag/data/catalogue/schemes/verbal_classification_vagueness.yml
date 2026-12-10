@@ -8,11 +8,11 @@
 # change it only as a decision says. Every other item has a status,
 # game.status too; set it when you draft, verify or dispute.
 id: verbal_classification_vagueness
-name: Argument From Definition to Verbal Classification
+name: Argument From Vagueness of a Verbal Classification
 tier: 2
 walton:
   id: verbal_classification_vagueness
-  title: Argument From Definition to Verbal Classification
+  title: Argument From Vagueness of a Verbal Classification
   source: 'Douglas Walton, Argumentation Schemes for Presumptive Reasoning. Mahwah,
     NJ.: Erlbaum, 1996, pp.102-103.'
 formulas:
@@ -31,8 +31,9 @@ book:
   pages: 319-320
   match: exact
   note: Content and source (Argumentation Schemes for Presumptive Reasoning 1996,
-    pp. 102-103) match 16; the title is wrongly "Argument From Definition to Verbal
-    Classification".
+    pp. 102-103) match 16; since D154's change 4 (2026-12-09) so does the title, which
+    was "Argument From Definition to Verbal Classification", definition_to_verbal_classification's
+    (15).
   status: generated
 families:
 - family: F07

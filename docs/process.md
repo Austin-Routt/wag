@@ -245,7 +245,7 @@ A test keeps every committed proposal valid and its view current.
   - `go vet`, `go test` and the data lint;
   - the catalogue, the game's files (generated from it since step C5.1), the register's view and the candidates' view equal what `--catalogue-gen` makes;
   - `--catalogue-check`. Its copy check reads only `docs/book-catalogue`, since the compendium's transcription is private;
-  - the registry check, which tolerates only the known duplicate (D042 in the register);
+  - the registry check, which tolerates no error (the one duplicate it tolerated, D042 in the register, was repaired with D154, proposal D042-D154);
   - the gold's `validate.py`, and the guidelines' worked cases (`TestRuleCases`, in `go test`);
   - the upstream `walton.yml` fetched and checked against its recorded SHA-256, and `check/run.sh` reproducing every committed file.
 - **Every check at once** ([`tools/check-all.sh`](../tools/check-all.sh), since 2026-11-26): CI's steps, in step with `ci.yml`, run on a working tree with the `go` and `python3` on the path, given the upstream `walton.yml`; each step's output in a log, the exit status 0 only if all pass.

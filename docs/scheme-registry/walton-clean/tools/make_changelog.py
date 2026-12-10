@@ -170,7 +170,9 @@ def main(outdir):
     w("")
     w("`check/semantic-diff.txt` compares what Carneades loads from the syntax-only file and from the cleaned file, "
       "after the renames below. The only scheme-level differences are the syntax fixes that restore a dropped formula "
-      "(`popular_opinion`, `verbal_classification_arbitrariness`), the three variable declarations, the four "
+      "(`popular_opinion`, `verbal_classification_arbitrariness`), the two formulas that lose the space before their "
+      "bracket (`from_model`'s `carry_out_act(A,X)` and `abductive_backward`'s `data_account(A1,D)`, D154: Carneades' "
+      "parser accepts the space, and the dumps give each formula as written), the three variable declarations, the four "
       "D081 repairs accepted under delegated authority, and the owner's decisions (below; the added scheme is listed, not compared). The six "
       "primed-variable schemes are identical apart from the variable names.")
     w("")
@@ -201,7 +203,7 @@ def main(outdir):
     w(f"Unified diff against the original (`walton.diff`): {minus} lines removed, {plus} added. That is "
       f"{minus - ndel} lines changed in place, {ndel} deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, "
       f"`both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), {nins} inserted (the templates `cannot_present_sametime/3` "
-      f"and `data_set/2`); {nadd} of the recorded edits are authorized decisions "
+      f"and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); {nadd} of the recorded edits are authorized decisions "
       "(including the D081 conclusion move, below).")
     w("")
     kinds = collections.Counter()
@@ -215,8 +217,12 @@ def main(outdir):
              "titles" if why.startswith("title") else
              "sources" if why.startswith("source") else "other")
         kinds[k] += 1
+    meta_lines = sum(1 for r in rows if r["category"] == "typo" and r["change"] == "insert after"
+                     and r["reason"].startswith("title"))
     w("Typo edits by kind: " + ", ".join(f"{k} {v}" for k, v in kinds.most_common()) + ". "
-      "The `popular_practise` rename also renames the scheme id (counted under predicate names).")
+      "The `popular_practise` rename also renames the scheme id (counted under predicate names). "
+      f"The titles count includes the {meta_lines} lines inserted for `abduction`'s `meta` block (D154): its key, its "
+      "title, and its source's key and two lines.")
     w("")
 
     # ---- the owner's decisions --------------------------------------------------
@@ -444,6 +450,16 @@ def main(outdir):
       "every argument that lists it: an answer that blocked one effect blocked the steps to all the others. The "
       "exception names the effect it blocks; the template says that another causal factor in the case keeps, or "
       "would keep, the cause from bringing about the effect. |")
+    w("| `division_generic` | premise `all_parts_property(A,P)` → `has_property(A,P)`; conclusion `has_property(A,P)` → "
+      "`all_parts_property(A,P)`; assumption `all_parts_has(A,P)` → `divisionally_hereditary(A,P)` (new template); the "
+      "template `has_property/2` loses its \"Therefore,\" | 2026-12-06 | Decision D042 (2026-11-22), applied with D154 "
+      "(2026-12-06), which the owner decided after the reviews of wave 0 (WAG's proposal D042-D154). `division_generic` was "
+      "a copy of `composition_generic`, from the parts to the whole, the registry's one tolerated error. Division runs "
+      "from the whole to its parts (the compendium's 10.1, p. 317; its cited source, Woods and Walton 1982, pp. 206–208): "
+      "composition's two statements the other way round (p. 208), with an assumption of its own, that the property passes "
+      "from the whole to each of its parts (its divisional heredity, p. 207), which 10.1's question asks about. "
+      "`has_property(A,P)` is now a premise as well as a conclusion, so its template no longer opens with a conclusion's "
+      "\"Therefore,\". The new template is in our own words. |")
     w("")
 
     # ---- repairs list -------------------------------------------------------
@@ -631,8 +647,10 @@ CONCERNS = [
     "`fear` (`prevent(Y)`) and `bias_ad_hominem` (`morally_bad(A)`): a premise has a "
     "\"Therefore, …\" template, so premise and conclusion may be swapped. (`from_example`'s, `both_properties`, was: D014 "
     "repaired it on 2026-12-04, proposal D014-D054.)",
-    "`division_generic` is a verbatim copy of `composition_generic` (parts → whole). Division should go from the whole to its "
-    "parts; the category file A/2 has a `whole_into_parts` scheme.",
+    "`division_generic` was a verbatim copy of `composition_generic` (parts → whole), where division goes from the whole "
+    "to its parts (the category file A/2 has a `whole_into_parts` scheme): D042 repaired it on 2026-12-06, applied with "
+    "D154 (proposal D042-D154). `composition_generic` is unchanged: its assumption `all_parts_has(A,P)` restates its "
+    "premise rather than the heredity its question (9.1's CQ1) asks about.",
     "`opposition-normative`: the premise `receives_evaluation(A,X2)` and the conclusion `cannot_receive_evaluation(A,X2)` are "
     "about the same evaluation X2; the premise is presumably about X. The 3-place premise uses `cannot_present_sametime`, while the "
     "unused template `cannot_opposite_evaluation/3` (\"If %s receives the evaluation %s. It cannot receive the opposite "
@@ -670,8 +688,17 @@ CONCERNS = [
     "`waste` now uses `possible(X)`, whose existing template reads \"Action %s is possible.\", though X is a goal. "
     "`practical_reasoning2`'s `possible(G)` had the same mismatch until 2026-11-24, when it became "
     "`possible_goal(G)` (D088); the deleted `posible/1` read \"%s is possible.\".",
-    "Titles: `verbal_classification_vagueness` has the title of `definition_to_verbal_classification`; `rule_mental_world` has "
-    "an empty title; `slippery_slope_base_case` and `slippery_slope_inductive_step` share a title; `abduction` has no `meta`.",
+    "Titles: `verbal_classification_vagueness` had the title of `definition_to_verbal_classification`, `rule_mental_world` "
+    "an empty title, `slippery_slope_base_case` and `slippery_slope_inductive_step` one title for both, and `abduction` no "
+    "`meta`. The same change as D042's repaired them on 2026-12-09 (D154's change 4; typo edits, above): a title reaches "
+    "the annotator's system prompt and every menu of schemes. Two titles are their compendium entries' names: "
+    "`verbal_classification_vagueness` is \"Argument From Vagueness of a Verbal Classification\" (16), and "
+    "`rule_mental_world` \"Argument For Constitutive Rule Claims - Mental World Premise\" (54.3 under 54, in its "
+    "siblings' form). Three add a marker of our own to an entry's name: `abduction` is \"Abductive Argumentation "
+    "Scheme (Carneades' form)\" (31's name; on 2026-12-09 it was our own \"Generic Abduction\", revised on 2026-12-10), "
+    "with a source citing 31.1's page (p. 329), which it shares with `abductive_backward`, and the slippery slope's "
+    "two halves are \"Slippery Slope Argument - Base Case\" and \"Slippery Slope Argument - Inductive Step\" (49's "
+    "name).",
 ]
 
 ZERO_ARY = [
@@ -702,8 +729,9 @@ LEFT = [
     "`common_folk_ad_populum` id, `do_obligator` name, `rule_can_waived` name: not misspellings.",
     "Titles beginning \"Argumentation From …\" (`sacrifice`, `regulative_rule`), empty sources (`retroductive`, `cause_to_effect`, "
     "`defeasible_modus_ponens`, `verbal_classification`), and stray spaces in sources.",
-    "A space before `(` in `carry_out_act (A,X)` and `data_account (A1,D)`, and the double space in `-  vagueness_rejected(A)`: "
-    "the parser accepts them.",
+    "The double space in `-  vagueness_rejected(A)`: the parser accepts it. (A space before `(` in `carry_out_act (A,X)` "
+    "and `data_account (A1,D)`, which the parser accepts too, was left until D154 removed it on 2026-12-06: WAG's readers "
+    "took each formula for one atom.)",
     "The stray \" s\" in the `data_account/2` template, and the soft hyphen in \"pp.429­448\".",
     "`langugage:` occurs only in the category file `B_source-based-arguments/1_…yml`, not in `walton.yml`.",
     "Negated formulas have no `¬p/n` WAG templates (WAG lint warning, see Gate).",

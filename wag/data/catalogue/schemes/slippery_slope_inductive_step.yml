@@ -8,11 +8,11 @@
 # change it only as a decision says. Every other item has a status,
 # game.status too; set it when you draft, verify or dispute.
 id: slippery_slope_inductive_step
-name: Slippery Slope Argument
+name: Slippery Slope Argument - Inductive Step
 tier: 1
 walton:
   id: slippery_slope_inductive_step
-  title: Slippery Slope Argument
+  title: Slippery Slope Argument - Inductive Step
   source: Douglas Walton, Slippery Slope Arguments, Vale Press, Newport News, 1992,
     pp. 93, 95.
 formulas:
@@ -28,7 +28,8 @@ book:
   pages: 339-340
   match: partial
   note: 'Upstream Carneades recursive encoding: inductive step that propagates horrible
-    costs backwards along causal links.'
+    costs backwards along causal links (title "Slippery Slope Argument - Inductive
+    Step" since D154''s change 4, 2026-12-09; it had the base case''s).'
   status: generated
 families:
 - family: F13
