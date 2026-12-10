@@ -170,7 +170,9 @@ def main(outdir):
     w("")
     w("`check/semantic-diff.txt` compares what Carneades loads from the syntax-only file and from the cleaned file, "
       "after the renames below. The only scheme-level differences are the syntax fixes that restore a dropped formula "
-      "(`popular_opinion`, `verbal_classification_arbitrariness`), the three variable declarations, the four "
+      "(`popular_opinion`, `verbal_classification_arbitrariness`), the two formulas that lose the space before their "
+      "bracket (`from_model`'s `carry_out_act(A,X)` and `abductive_backward`'s `data_account(A1,D)`, D154: Carneades' "
+      "parser accepts the space, and the dumps give each formula as written), the three variable declarations, the four "
       "D081 repairs accepted under delegated authority, and the owner's decisions (below; the added scheme is listed, not compared). The six "
       "primed-variable schemes are identical apart from the variable names.")
     w("")
@@ -215,8 +217,12 @@ def main(outdir):
              "titles" if why.startswith("title") else
              "sources" if why.startswith("source") else "other")
         kinds[k] += 1
+    meta_lines = sum(1 for r in rows if r["category"] == "typo" and r["change"] == "insert after"
+                     and r["reason"].startswith("title"))
     w("Typo edits by kind: " + ", ".join(f"{k} {v}" for k, v in kinds.most_common()) + ". "
-      "The `popular_practise` rename also renames the scheme id (counted under predicate names).")
+      "The `popular_practise` rename also renames the scheme id (counted under predicate names). "
+      f"The titles count includes the {meta_lines} lines inserted for `abduction`'s `meta` block (D154): its key, its "
+      "title, and its source's key and two lines.")
     w("")
 
     # ---- the owner's decisions --------------------------------------------------
@@ -685,11 +691,14 @@ CONCERNS = [
     "Titles: `verbal_classification_vagueness` had the title of `definition_to_verbal_classification`, `rule_mental_world` "
     "an empty title, `slippery_slope_base_case` and `slippery_slope_inductive_step` one title for both, and `abduction` no "
     "`meta`. The same change as D042's repaired them on 2026-12-09 (D154's change 4; typo edits, above): a title reaches "
-    "the annotator's system prompt and every menu of schemes. `verbal_classification_vagueness` is \"Argument From "
-    "Vagueness of a Verbal Classification\" (16), `rule_mental_world` \"Argument For Constitutive Rule Claims - Mental "
-    "World Premise\" (54.3), `abduction` \"Abductive Argumentation Scheme - Generic Abduction\", with a source citing "
-    "31.1's page (p. 329), which it shares with `abductive_backward`, and the slippery slope's two halves \"Slippery "
-    "Slope Argument - Base Case\" and \"Slippery Slope Argument - Inductive Step\".",
+    "the annotator's system prompt and every menu of schemes. Two titles are their compendium entries' names: "
+    "`verbal_classification_vagueness` is \"Argument From Vagueness of a Verbal Classification\" (16), and "
+    "`rule_mental_world` \"Argument For Constitutive Rule Claims - Mental World Premise\" (54.3 under 54, in its "
+    "siblings' form). Three add a marker of our own to an entry's name: `abduction` is \"Abductive Argumentation "
+    "Scheme (Carneades' form)\" (31's name; on 2026-12-09 it was our own \"Generic Abduction\", revised on 2026-12-10), "
+    "with a source citing 31.1's page (p. 329), which it shares with `abductive_backward`, and the slippery slope's "
+    "two halves are \"Slippery Slope Argument - Base Case\" and \"Slippery Slope Argument - Inductive Step\" (49's "
+    "name).",
 ]
 
 ZERO_ARY = [

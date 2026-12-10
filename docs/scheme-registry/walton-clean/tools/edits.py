@@ -1277,18 +1277,22 @@ CATALOGUE_ERRATA_D042_D154 = [
 # ----------------------------------------------------------------------
 # 2026-12-09: four title defects, corrected by the same change (D154's, change 4, between wave 1 and wave 2; the
 # workspace's CATALOGUE-ERRATA.md, sections 10 and 11). A title reaches the annotator's system prompt and every menu of
-# schemes, where a scheme whose title is another's, empty, missing or shared shows its id alone. Each scheme gets its
-# own: its compendium entry's name (links.json) in the form its siblings' titles take. Typo edits, as the cleaning's
-# title repairs were (opposition-descriptive_3's, line 734): no formula changes.
+# schemes, where a scheme whose title is another's, empty, missing or shared shows its id alone. Two titles are their
+# compendium entries' names (links.json): verbal_classification_vagueness's, 16's, and rule_mental_world's, 54.3's
+# under 54's, in the form its siblings' titles take. Three add a marker of our own to an entry's name: abduction's,
+# entry 31's name with "(Carneades' form)" (revised on 2026-12-10 after the independent review's finding 6: it was
+# our own "Generic Abduction"), and the slippery slope's two halves, 49's name with "- Base Case" and "- Inductive
+# Step". Typo edits, as the cleaning's title repairs were (opposition-descriptive_3's, line 734): no formula changes.
 _D154T = ("; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's "
           "system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)")
-_ABD = ("title missing: abduction, upstream Carneades' generic abduction (an observation S, a theory T that explains S "
-        "and contains the hypothesis H; a more coherent explanation of S its exception), had no meta block, so a reader "
-        "saw its id alone, and it shares its one book link, the compendium's 31.1 (p. 329, partial), with "
-        "abductive_backward ('Abductive Argumentation Scheme - Backward Argumentation Scheme'). Its title takes its "
-        "family's form (31, Abductive Argumentation Scheme) and names it the generic abduction, as links.json and "
-        "families.json describe it; its source cites 31.1's page, as the Carneades example it comes from "
-        "(carneades-4/examples/AGs/YAML/abduction.yml, 'Abduction Argumentation Scheme') cites the book" + _D154T)
+_ABD = ("title missing: abduction, upstream Carneades' abduction (an observation S, a theory T that explains S and "
+        "contains the hypothesis H; a more coherent explanation of S its exception), had no meta block, so a reader saw "
+        "its id alone, and it shares its one book link, the compendium's 31.1 (p. 329, partial), with "
+        "abductive_backward ('Abductive Argumentation Scheme - Backward Argumentation Scheme'). Its title is the name "
+        "of entry 31, the family both belong to, 'Abductive Argumentation Scheme', with a marker of our own, "
+        "'(Carneades' form)': the scheme is upstream Carneades' formalization, the example it comes from "
+        "(carneades-4/examples/AGs/YAML/abduction.yml, 'Abduction Argumentation Scheme'), where abductive_backward "
+        "follows the book's 31.1; its source cites 31.1's page, as that example cites the book" + _D154T)
 _SS = ("title shared: slippery_slope_base_case and slippery_slope_inductive_step, the two halves of upstream Carneades' "
        "recursive encoding of the slippery slope argument (the compendium's 49, which cites the same pages of Walton "
        "1992), were both 'Slippery Slope Argument', so a reader could not tell them apart; each keeps that title and "
@@ -1308,7 +1312,7 @@ TITLES_D154 = [
          scheme="rule_mental_world"),
 ] + [insert(1703, text, TYPO, _ABD, scheme="abduction") for text in [
     "    meta:",
-    "      title: Abductive Argumentation Scheme - Generic Abduction",
+    "      title: Abductive Argumentation Scheme (Carneades' form)",
     "      source: >",
     "              Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008).",
     "              Argumentation Schemes. Cambridge University Press, p. 329.",

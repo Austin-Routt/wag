@@ -76,11 +76,13 @@ func TestBuiltinSchemesHaveTitlesOfTheirOwn(t *testing.T) {
 		}
 		seen[key] = s.ID
 	}
-	// The four corrected, each its scheme's own: its compendium entry's name (links.json) in its siblings' form.
+	// The four corrected. Two are their compendium entries' names (links.json): 16's, and 54.3's under 54's in its
+	// siblings' form. Three add a marker of our own to an entry's name: abduction's to 31's, "(Carneades' form)" (it
+	// shares 31.1 with abductive_backward), and the slippery slope's two halves to 49's.
 	for id, want := range map[string]string{
 		"verbal_classification_vagueness": "Argument From Vagueness of a Verbal Classification",
 		"rule_mental_world":               "Argument For Constitutive Rule Claims - Mental World Premise",
-		"abduction":                       "Abductive Argumentation Scheme - Generic Abduction",
+		"abduction":                       "Abductive Argumentation Scheme (Carneades' form)",
 		"slippery_slope_base_case":        "Slippery Slope Argument - Base Case",
 		"slippery_slope_inductive_step":   "Slippery Slope Argument - Inductive Step",
 	} {

@@ -1902,7 +1902,7 @@ argument_schemes:
       - believe_it(M)
   - id: abduction
     meta:
-      title: Abductive Argumentation Scheme - Generic Abduction
+      title: Abductive Argumentation Scheme (Carneades' form)
       source: >
               Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008).
               Argumentation Schemes. Cambridge University Press, p. 329.
