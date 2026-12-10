@@ -2793,7 +2793,7 @@ decisions:
       13292.6, .13, .104 and .127 at its supplied premises; the claims at the
       circumstances 13292.108 states keep their targets. How a reconstruction is
       identified in the annotation records goes through a proposal.
-    recorded: "Applied 2026-11-27. The format: docs/annotation-records.md §13 (an instance by the discussion, rule R20), with cases RC1-RC15 written before their tests and code (docs/d086-first-gold.md §6); validate.py and the Go check (R20), agreement (the instances field leaves it out), the replay (to_wag.py plays it first, and a move at the premise a fragment backs at the argument it backs). The gold by recode_d096.py, round 1's draft 3, part 2: the thesis's instance 13292.1#2, by the discussion; 13292.108 a fragment backing its circumstances; 13292.5, .6, .13, .104, .127, .147 and .174 at 13292.1#2 (13292.13 at its efficacy premise, which the decision calls supplied: the gold infers it, citing 13292.14, which states it, as §13 asks); 13 items recoded; the 7 claims pending Q1 released, and 13292.1, .5, .147 and .174, agreed at draft 1, back to review (d086-rounds.json). After the independent review of the application (wag-workspace verify/d096/REVIEW-application.md): the replay's move follows the reconstruction's own conclusion, R20's citation and target checks have no gap, Go checks R19, and the guidelines and §13 say whose instance it is and which claims back or are cited (2026-11-28)"
+    recorded: "Applied 2026-11-27. The format: docs/annotation-records.md §13 (an instance by the discussion, rule R20), with cases RC1-RC15 written before their tests and code (docs/d086-first-gold.md §6); validate.py and the Go check (R20), agreement (the instances field leaves it out), the replay (to_wag.py plays it first, and a move at the premise a fragment backs at the argument it backs). The gold by recode_d096.py, round 1's draft 3, part 2: the thesis's instance 13292.1#2, by the discussion; 13292.108 a fragment backing its circumstances; 13292.5, .6, .13, .104, .127, .147 and .174 at 13292.1#2 (13292.13 at its efficacy premise, which the decision calls supplied: the gold infers it, citing 13292.14, which states it, as §13 asks); 13 items recoded; the 7 claims pending Q1 released, and 13292.1, .5, .147 and .174, agreed at draft 1, back to review (d086-rounds.json). After the independent review of the application (wag-workspace verify/d096/REVIEW-application.md): the replay's move follows the reconstruction's own conclusion, R20's citation and target checks have no gap, Go checks R19, and the guidelines and §13 say whose instance it is and which claims back or are cited (2026-11-28). D160 leaves D096's case as it was (10 December)"
 
 - id: D097
   title: The causal exception names its effect
@@ -4846,10 +4846,10 @@ decisions:
   decider: owner
   priority: 1
   status: decided
-  docs: ["docs/kialo-batch2/guidelines.md (sections 3, 4, 6 item 3)", "docs/decisions.yml (D111, D117, D147)", "wag-workspace verify/round9-2026-12-08/"]
+  docs: ["docs/kialo-batch2/guidelines.md (sections 3 and 6 item 3)", "docs/decisions.yml (D096, D111, D117, D147)", "wag-workspace verify/round9-2026-12-08/"]
   decided:
     date: "2026-12-08"
-    by: "owner (answer to the developer's question of 8 December after Claude kit 10: \"Code it as an argument (Recommended)\"); its scope amended by the owner, 2026-12-09 (\"Yes to both.\", to the developer's questions after 14258's first proxy round: \"Does D160 start in wave 2? 14258 would stay on wave 1's rules, like 31115.\" and D162's)"
+    by: "owner (answer to the developer's question of 8 December after Claude kit 10: \"Code it as an argument (Recommended)\"); its scope amended by the owner, 2026-12-09 (\"Yes to both.\", to the developer's questions after 14258's first proxy round: \"Does D160 start in wave 2? 14258 would stay on wave 1's rules, like 31115.\" and D162's); amended by the owner, 2026-12-10 (\"Keep D096 there (Recommended)\", whose option read: \"D160 applies to every other reason; the main claim's circumstance reasons stay fragments, as the reference codes them. Test and reference stay valid. I add that exception to D160's text and drop 'since wave 2' (an annotator can't know which wave it is in).\", to the developer's question \"D160 vs D096\" after the independent review of change 4)"
     decision: >-
       As proposed. A claim whose content is the negation of its target, or
       of a premise of its target, is a bare assertion (D147). A claim that
@@ -4862,8 +4862,21 @@ decisions:
       instrument stays fixed during a wave (K16) and changes between waves
       (D154). A vote can only choose among the readings it is given, so a
       rule applied at the vote to readings made before it removes readings
-      and writes none.
-    recorded: "Applied by 14258's first proxy round (deviation 4: 18 of 77 released), then withdrawn from wave 1 on 9 December (wag-workspace kialo/wave1-run/RESULT-14258.md, its correction; check/14258-whatif-ceiling.txt). The guidelines' text (sections 3, 4, 6 item 3) takes it in the next gated change (D154), before wave 2 codes anything. The text entered the guidelines in change 4, on branch change4-wave2 (docs/kialo-batch2/guidelines.md and the annotator's built-in copy): section 3, a ground under a policy or an evaluation, and section 6 item 3, where a claim that offers a ground its target does not state is no bare assertion, and a reply to a ground coded as an argument"
+      and writes none. Amended on 10 December: D096's case stays a
+      fragment. A pro of the thesis, where the thesis is a bare normative
+      claim, that states only one of its circumstances while other claims
+      answer that argument's other parts is a fragment of the argument the
+      discussion needs (D096); D160 applies to every other reason. The
+      question was asked because gold v1 codes the thesis's circumstance
+      pros as fragments: 13292.108, which states one of the thesis's
+      circumstances, and 13292.6, filed for it, as fragments of the
+      argument the discussion needs (D096), as it codes 13292.11 and .218 as
+      fragments of 13292.118's argument; D160's text, placed before D096's
+      item and saying "Not a fragment", would have coded D096's case as
+      arguments of their own (the independent review of change 4). Gold v1
+      and the tests stay valid. The guidelines' label drops "since wave 2":
+      an annotator cannot know which wave it is in.
+    recorded: "Applied by 14258's first proxy round (deviation 4: 18 of 77 released), then withdrawn from wave 1 on 9 December (wag-workspace kialo/wave1-run/RESULT-14258.md, its correction; check/14258-whatif-ceiling.txt). The guidelines' text (sections 3 and 6 item 3) takes it in the next gated change (D154), before wave 2 codes anything. The text entered the guidelines in change 4, on branch change4-wave2 (docs/kialo-batch2/guidelines.md and the annotator's built-in copy): section 3, a ground under a policy or an evaluation, and section 6 item 3, where a claim that offers a ground its target does not state is no bare assertion, and a reply to a ground coded as an argument. Revised there on 10 December, after the owner's answer: D160's item follows D096's, so that D096's \"such a claim\" is the fragment rule's again, and says that D096's case stays a fragment; its label and section 6's sentence no longer say \"since wave 2\""
 
 - id: D161
   title: A claim reviewed and voted on after its parent, shown the parent's record
