@@ -122,6 +122,8 @@ jobs:
         run: python3 -I docs/kialo-batch2/test_to_wag_value_fact.py
       - name: The replay's new moves (docs/game-rules.md §9-§11)
         run: python3 -I docs/kialo-batch2/test_to_wag_moves.py
+      - name: The replay's routes of 11 December (chains, thesis-independent schemes, repeated challenges, undercutters)
+        run: python3 -I docs/kialo-batch2/test_to_wag_routes.py
       - name: The game's extended schemes are what generate.py writes from walton.yml and the catalogue, typed as the game types their questions
         run: python3 -I wag/data/nascq/extended/test_generate.py
       - name: Fetch the upstream walton.yml the cleaning was written for
