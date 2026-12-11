@@ -102,7 +102,7 @@ func (h *HumanAgent) choose(obs *Observation) nascq.ProposedAction {
 	for _, q := range gs.Questions {
 		if q.Open() && q.Owner == obs.ActivePlayer.ID {
 			h.printf("\n  ! %s asks you about %s: %s\n    Answer it: %s.\n",
-				q.Asker, q.TargetArgID, gs.QuestionAbout(q.CQID, q.TargetArgID, q.LocusStmtID), howToAnswer(gs, q))
+				q.Asker, q.Subject(), gs.QuestionAbout(q.CQID, q.TargetArgID, q.LocusStmtID), howToAnswer(gs, q))
 		}
 	}
 

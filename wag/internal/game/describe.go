@@ -318,14 +318,18 @@ func ownerOf(arg *caes.Argument) string {
 }
 
 // BoardStatements returns the statements that a move about a statement can
-// argue for or against, sorted: the claim, and the conclusions and premises
-// of the arguments that moves made. Undercutters, the premises of exception
+// argue for or against, sorted: the claim, the statements asserted or
+// revealed (docs/game-rules.md §10-§11), and the conclusions and premises of
+// the arguments that moves made. Undercutters, the premises of exception
 // arguments, and ¬S when S is listed too (an argument against ¬S is one for
 // S) are left out.
 func (gs *GameState) BoardStatements() []string {
 	set := map[string]bool{}
 	if gs.Claim != "" {
 		set[gs.Claim] = true
+	}
+	for _, a := range gs.Assertions { // a statement asserted with no target, on the board by its presumption alone
+		set[a.Stmt] = true
 	}
 	for _, arg := range gs.Adapter.Graph.Arguments {
 		if r := carneades.ArgumentRole(arg); r != carneades.RoleMain && r != "" {

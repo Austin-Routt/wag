@@ -401,6 +401,16 @@ type OpenQuestion struct {
 // Open reports whether the question still awaits an answer.
 func (q OpenQuestion) Open() bool { return q.AnsweredBy == "" }
 
+// Subject is what the question asks about, for a line of text: the statement
+// a why asks about (its assertion may have made no argument), else the
+// argument asked about.
+func (q OpenQuestion) Subject() string {
+	if q.CQID == CQWhy && q.LocusStmtID != "" {
+		return q.LocusStmtID
+	}
+	return q.TargetArgID
+}
+
 // NewGame creates a game state from the given configuration, adapter, NASCQ,
 // and player names. The adapter should already have schemes loaded (via YAML
 // or programmatic setup). The NASCQ should already have schemes, CQs, and

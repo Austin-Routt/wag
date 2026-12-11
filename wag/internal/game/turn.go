@@ -410,7 +410,7 @@ func (gs *GameState) endTurn(player *Player) {
 		}
 		q.TurnsLeft--
 		if gs.Config.AnswerWithin > 0 && q.TurnsLeft <= 0 && gs.Loser == "" {
-			gs.forfeit(player, fmt.Sprintf("%s left %s about %s unanswered", player.ID, q.CQID, q.TargetArgID))
+			gs.forfeit(player, fmt.Sprintf("%s left %s about %s unanswered", player.ID, q.CQID, q.Subject()))
 			return
 		}
 	}

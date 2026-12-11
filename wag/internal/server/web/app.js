@@ -506,6 +506,7 @@ const KIND = {
   for: ['argues for a statement', 'pro'], against: ['argues against a statement', 'con'],
   pass: ['passes', ''], resign: ['resigns', ''], decide: ['rules', 'mod'], rejected: ['tried a move that was rejected', 'rej'], timeout: ['ran out of time', ''],
   evidence: ['acts on evidence', 'ev'],
+  assert: ['asserts', ''], concede: ['concedes', ''], reveal: ['reveals a premise', ''],
 };
 function deltasText(d) {
   if (!d || !Object.keys(d).length) return '';
@@ -546,8 +547,10 @@ function entryCard(l, i, depth, parent) {
   let body = '';
   if (l.kind === 'rejected') {
     body = `<div class="small">${esc(l.reason || 'The move was not legal.')}</div><div class="small muted">A rejected move costs points; the same player moves again.</div>`;
-  } else if (l.kind === 'pass' || l.kind === 'resign' || l.kind === 'timeout' || l.kind === 'decide' || l.kind === 'evidence') {
-    body = l.kind === 'decide' || l.kind === 'evidence' ? `<div>${esc(l.text)}</div>` : '';
+  } else if (l.kind === 'pass' || l.kind === 'resign' || l.kind === 'timeout' || l.kind === 'decide' || l.kind === 'evidence' ||
+      l.kind === 'assert' || l.kind === 'concede' || l.kind === 'reveal') {
+    // A move about statements that makes no argument reads as its line of the log.
+    body = l.kind === 'pass' || l.kind === 'resign' || l.kind === 'timeout' ? '' : `<div>${esc(l.text)}</div>`;
   } else {
     if (t) body += `<div class="replyto">↳ ${l.cq_name ? `the <b>${esc(l.cq_name.replace(/ Question$/, ''))}</b> question` : 'a direct reply'} about <button class="link" data-entry="${parent}">${esc(t.owner)}'s ${esc(t.id)}</button>${l.about ? ` (${esc(l.about)})` : ''}</div>`;
     if (l.stmt) body += `<div class="replyto">↳ ${l.kind === 'for' ? 'for' : 'against'} “${rich(l.stmt_text.replace(/\.$/, ''))}”${pa ? `, part of <button class="link" data-entry="${parent}">${esc(pa.owner)}'s ${esc(pa.id)}</button>` : ''}</div>`;
