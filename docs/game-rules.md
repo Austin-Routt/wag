@@ -760,10 +760,14 @@ Walton 2007, p. 7), and critics need only question an assumption, which must the
   A is in force only while S holds. A reveal makes no argument and changes nothing on the board but A's premises:
   S must hold once revealed, and every other statement keeps its label, so a reveal earns and costs nothing, in
   live scoring too.
-- It can then be questioned by a player other than its revealer: with why, or, where A has a scheme, with the
-  premise's challenge (`CQ:premise_acceptable`); in an assertion's argument, which takes no question, with why
-  only. Either way its revealer, who presumes it, owes the answer (`AnswerWithin`; the open question's owner), and
-  any argument for S answers. It is backed (any argument for S) and attacked (any argument against S) as any
+- It can then be questioned by a player who is neither its revealer nor A's owner: with why, or, where A has a
+  scheme, with the premise's challenge (`CQ:premise_acceptable`); in an assertion's argument, which takes no
+  question, with why only. Either way its revealer, who presumes it, owes the answer (`AnswerWithin`; the open
+  question's owner), and any argument for S answers. A's owner does not question a premise another player revealed
+  in A: it did not make it, and its revealer presumes it only so that A stays in force, so the owner backs it or
+  leaves it, and the revealer argues against it to undo it (W4 for why, H3 for the premise's challenge). With two
+  players, a premise a critic revealed is therefore never questioned, only argued against, the critic bearing the
+  burden of production as for an exception (Gordon, Prakken and Walton 2007, p. 19). It is backed (any argument for S) and attacked (any argument against S) as any
   premise.
 - Rules: H1, an argument (`target_arg_id`) and a statement, nothing else (A0's other parts too, and not in a
   moderated game or one with a record set); S7, the argument is on the board; H2, an argument a move made (not a
@@ -775,7 +779,7 @@ Walton 2007, p. 7), and critics need only question an assumption, which must the
   a statement rejects its complement, Gordon, Prakken and Walton 2007, p. 16); nor the engine's `undercut(...)`.
   Nor may S fail to hold once revealed (its opposite holds, or it is questioned or argued against), nor the reveal
   change another statement's label: H2 refuses that too. W1 refuses the revealer's own why of S, and H3 its
-  question of S as a premise of A. A reveal that would make the graph cyclic is refused, and leaves A as it was (a
+  question of S as a premise of A; W4 and H3 refuse the same of A's owner, where another player revealed S. A reveal that would make the graph cyclic is refused, and leaves A as it was (a
   checkpoint restores an argument's premises, scheme and weight).
 - An argument made with a scheme takes the revealed premise as an assumption of its own copy of its scheme, a
   ground one, so the engine's check of an instance against its scheme holds.

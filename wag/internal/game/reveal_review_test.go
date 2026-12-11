@@ -141,14 +141,45 @@ func TestTheRevealerPresumesWhatItReveals(t *testing.T) {
 		t.Fatalf("nobody owes anything: terminated %v (%s), %s weight %v, questions %+v", gs.Terminated, gs.TerminationReason,
 			a1, gs.Adapter.Graph.Arguments[a1].Weight, gs.Questions)
 	}
-	// Questioned by another player, the revealer owes it.
-	act(t, gs, nascq.ProposedAction{Type: ActWhy, TargetStmtID: hidden}) // Pro
-	if q := gs.Questions[0]; q.Owner != "Con" || q.Asker != "Pro" || label(gs, hidden) != caes.Out {
-		t.Fatalf("why of a critic's revealed premise: %+v, %s %v", q, hidden, label(gs, hidden))
+	// Nor does the argument's owner question it (W4, H3): the owner did not
+	// make it, and does not make the revealer defend a statement the revealer
+	// presumes only so that the owner's argument stays in force (the
+	// coordinator's decision of 11 December 2026). Before, the owner could ask
+	// why of it, and the revealer, owing an answer it would not give, lost.
+	refusedAct(t, gs, nascq.ProposedAction{Type: ActWhy, TargetStmtID: hidden}, "W4") // Pro
+	refusedAct(t, gs, nascq.ProposedAction{Type: "question", TargetArgID: a1, AnswersCQID: nascq.CQPremiseAcceptable,
+		TargetPremiseID: hidden}, "H3") // Pro
+	pass(t, gs) // Pro
+	if gs.Terminated || !inForce(gs, a1) || len(gs.Questions) != 0 {
+		t.Fatalf("the owner questioned the critic's revealed premise: terminated %v (%s), %s weight %v, questions %+v",
+			gs.Terminated, gs.TerminationReason, a1, gs.Adapter.Graph.Arguments[a1].Weight, gs.Questions)
 	}
-	pass(t, gs) // Con leaves it unanswered
-	if !gs.Terminated || gs.Loser != "Con" {
-		t.Fatalf("the revealer left its why unanswered: terminated %v, loser %q (%s)", gs.Terminated, gs.Loser, gs.TerminationReason)
+	// The revealer undoes it by an argument against it, bearing the burden of
+	// production, as a critic argues for an exception.
+	gs.Config.AllowOther = true
+	gs.NASCQ.EnableOther()
+	act(t, gs, nascq.ProposedAction{Type: "attack", TargetStmtID: hidden, SchemeID: nascq.OtherSchemeID,
+		VariableBindings: map[string]string{"P1": "the moon is rock"}}) // Con
+	if label(gs, hidden) != caes.Out || inForce(gs, a1) {
+		t.Fatalf("the revealer argued against its revealed premise: %s %v, %s weight %v", hidden, label(gs, hidden), a1,
+			gs.Adapter.Graph.Arguments[a1].Weight)
+	}
+
+	// With three players, a third player may question it, and its revealer
+	// owes the answer.
+	gs = newDataGame(t, "A", "B", "C")
+	gs.Config.MaxTurns, gs.Config.AnswerWithin = 0, 1
+	c1 := play(t, gs, ferries())     // A
+	act(t, gs, revealIn(c1, hidden)) // B
+	refusedActAs(t, gs, "C", nascq.ProposedAction{Type: ActWhy, TargetStmtID: hidden}, "")
+	if q := gs.Questions[0]; q.Owner != "B" || q.Asker != "C" || label(gs, hidden) != caes.Out {
+		t.Fatalf("a third player's why of a revealed premise: %+v, %s %v", q, hidden, label(gs, hidden))
+	}
+	pass(t, gs) // A
+	pass(t, gs) // B leaves it unanswered
+	if !gs.Terminated || gs.Loser != "B" {
+		t.Fatalf("the revealer left a third player's why unanswered: terminated %v, loser %q (%s)", gs.Terminated, gs.Loser,
+			gs.TerminationReason)
 	}
 
 	// Revealed by its owner: an assumption the owner proves once questioned,
@@ -167,4 +198,18 @@ func TestTheRevealerPresumesWhatItReveals(t *testing.T) {
 	if q := gs.Questions[0]; q.Owner != "Pro" || label(gs, "night_crews_are_available") != caes.Out || inForce(gs, b1) {
 		t.Fatalf("the owner's revealed premise challenged: %+v", q)
 	}
+}
+
+// refusedActAs makes the move as the active player, who must be the one named;
+// with rule "" it must be accepted.
+func refusedActAs(t *testing.T, gs *GameState, who string, a nascq.ProposedAction, rule string) {
+	t.Helper()
+	if p := gs.ActivePlayer(); p == nil || p.ID != who {
+		t.Fatalf("the active player is %v, want %s", p, who)
+	}
+	if rule == "" {
+		act(t, gs, a)
+		return
+	}
+	refusedAct(t, gs, a, rule)
 }

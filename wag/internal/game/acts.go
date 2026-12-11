@@ -77,7 +77,7 @@ func (gs *GameState) AssertionsOf(stmtID string) []Assertion {
 // statementAct plays a move about statements: it is checked, made on the
 // board, evaluated and recorded as any move is, earns nothing (as a question
 // does not), and is refused, with the usual penalty, when it breaks a rule
-// (A0-A5, W1-W3, C1-C4, H1-H2). Not in a moderated game, nor in one with a
+// (A0-A5, W1-W4, C1-C4, H1-H3). Not in a moderated game, nor in one with a
 // record set (docs/e1-evidence.md): their rules for these moves are not
 // written yet.
 func (gs *GameState) statementAct(player *Player, a nascq.ProposedAction) *TurnResult {
@@ -220,7 +220,7 @@ func (gs *GameState) assert(player *Player, a *nascq.ProposedAction) ([]string, 
 	}, nil
 }
 
-// why questions an asserted statement (W1-W3): one that another player
+// why questions an asserted statement (W1-W4): one that another player
 // asserted or revealed, and not conceded. It withdraws every bare reason
 // that holds the statement and is not questioned yet: its asserters' and
 // revealers' presumptions of it, the asker's own included, and the
@@ -237,12 +237,25 @@ func (gs *GameState) why(player *Player, a *nascq.ProposedAction) ([]string, fun
 	}
 	stmt := a.TargetStmtID
 	recs := gs.AssertionsOf(stmt)
-	other := false
+	other, ownArg := false, false
 	for _, x := range recs {
 		if x.ConcededBy != "" {
 			return nil, nil, fmt.Errorf("W3: %s was conceded by %s: it is no longer in question", stmt, x.ConcededBy)
 		}
+		// W4: a premise another player revealed in the asker's own argument is
+		// not the asker's to question. Its revealer presumes it only so that
+		// the argument stays in force, and must argue against it to undo it;
+		// the owner did not make it, and does not make the revealer defend it
+		// (docs/game-rules.md §11; Walton and Krabbe 1995, pp. 182 and 186).
+		if x.RevealedBy != "" && x.By != player.ID && gs.Adapter.ArgumentOwner(x.TargetArg) == player.ID {
+			ownArg = true
+			continue
+		}
 		other = other || x.By != player.ID
+	}
+	if !other && ownArg {
+		return nil, nil, fmt.Errorf("W4: %s is a premise another player revealed in your own argument: its revealer presumes it "+
+			"and argues against it; back it, or leave it (docs/game-rules.md §11)", stmt)
 	}
 	if !other {
 		return nil, nil, fmt.Errorf("W1: why is asked of a statement another player asserted or revealed (an assert or reveal move); %q is not one: "+

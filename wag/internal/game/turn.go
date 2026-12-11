@@ -164,11 +164,21 @@ func (gs *GameState) executeTurn(action nascq.ProposedAction) (*TurnResult, erro
 	}
 	// H3: a premise revealed in an argument is presumed by its revealer, who
 	// attacks it by an argument and asks no question of it (docs/game-rules.md
-	// §11); another player's question of it is the revealer's to answer.
-	if validated.Type == "question" && validated.LocusStmtID != "" && gs.revealer(validated.TargetArgID, validated.LocusStmtID) == player.ID {
-		return gs.rejectInvalid(player, action, fmt.Sprintf("H3: %s revealed %s as a premise of %s and presumes it: "+
-			"its revealer argues against it, and asks no question of it (docs/game-rules.md §11)",
-			player.ID, validated.LocusStmtID, validated.TargetArgID)), nil
+	// §11); nor does the argument's owner, who did not make it, question a
+	// premise another player revealed in its argument (W4 for why). A third
+	// player's question of it is the revealer's to answer.
+	if validated.Type == "question" && validated.LocusStmtID != "" {
+		rev := gs.revealer(validated.TargetArgID, validated.LocusStmtID)
+		if rev == player.ID {
+			return gs.rejectInvalid(player, action, fmt.Sprintf("H3: %s revealed %s as a premise of %s and presumes it: "+
+				"its revealer argues against it, and asks no question of it (docs/game-rules.md §11)",
+				player.ID, validated.LocusStmtID, validated.TargetArgID)), nil
+		}
+		if rev != "" && gs.Adapter.ArgumentOwner(validated.TargetArgID) == player.ID {
+			return gs.rejectInvalid(player, action, fmt.Sprintf("H3: %s revealed %s as a premise of %s, your argument, and presumes it: "+
+				"its revealer argues against it; back it, or leave it (docs/game-rules.md §11)",
+				rev, validated.LocusStmtID, validated.TargetArgID)), nil
+		}
 	}
 	if s := gs.NASCQ.GetScheme(validated.SchemeID); gs.Config.RequireEvidence && s != nil && s.Evidence == "required" &&
 		len(nonEmpty(action.Evidence)) == 0 && len(action.EvidenceRefs) == 0 {
