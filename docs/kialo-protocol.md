@@ -366,8 +366,9 @@ D139's guideline sentence and catalogue sentences wait for D139's own test, a ch
 - **The proxy (D155).** Where the reviewer itself gives a claim to a person (K27), a proxy closes it by vote: one model
   of a provider with no other role in the run, whose votes the owner agrees to before they count (`converge.py
   --proxy-votes`, with the declaration in `--deviations`). Each vote chooses one recorded reading, taken whole. A
-  reading that leaves its relation open under D102 closes the claim with that relation open: not played, not scored
-  as a relation (amended 7 December). That holds only where the parent record lacks a formula to target (no premise
+  reading that leaves its relation open under D102 closes the claim with that relation open: not scored as a relation
+  (amended 7 December). Since D164 the replay reveals the claim's statement in its target's argument (labelled
+  `revealed`); before, it did not play it. That holds only where the parent record lacks a formula to target (no premise
   or assumption in the target claim's converged record) and D144 resolves the target's instance, the owner's
   stricter guardrail. A formula "not shown" to the pass is not D102: it stays unresolved.
 
