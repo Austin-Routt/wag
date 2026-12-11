@@ -37,10 +37,12 @@ played or is no claim of the items, and a cycle is taken in the items' order
     p. 517). A stage whose conclusion is a premise of the primary, or of an
     earlier stage, is played for that premise, where its argument put it on
     the board (free text where it was played with Other: board_id,
-    free_keys); any other stage, or one the game refuses there with its
-    scheme (no scheme concludes free text, S9), is an argument of its own,
-    concluding its own conclusion; with its scheme where the game has it,
-    else, or where the game refuses it, with Other. Each stage's record
+    free_keys); any other stage is an argument of its own, concluding its
+    own conclusion. Each is played with its scheme where the game has it,
+    else, or where the game refuses it, with Other: at a premise that is
+    free text, which no scheme concludes (S9), with Other there, as the
+    main path plays a claim at such a premise, not as an argument of its
+    own, which would back nothing on the board. Each stage's record
     (`secondary`) is labelled as the main path labels its move, and the
     summary counts them (`secondary_played`, `secondary_integration`). A
     claim at a stage is played at the stage's argument. Before (11
@@ -942,11 +944,13 @@ def main():
             acts = []
             if target:
                 if wag2:
-                    # At the premise it carries; where the game refuses that (a premise its primary's Other move put on
-                    # the board as free text, which no scheme concludes: S9), an argument of its own, with its scheme.
+                    # At the premise it carries, with its scheme; where the game refuses that (a premise its primary's
+                    # Other move put on the board as free text, which no scheme concludes: S9), with Other there, as
+                    # the main path plays a claim at such a premise, and labelled as it labels that fallback. Not as an
+                    # argument of its own: its conclusion would be another statement than the premise, and it would
+                    # back nothing on the board (as V4-1 found of a new argument counted as intended).
                     acts.append(("statement", {"type": "support", "target_stmt_id": target, "scheme_id": wag2,
                                                "variable_bindings": bindings, "text": text}))
-                    acts.append(("new", {"type": "support", "scheme_id": wag2, "variable_bindings": bindings, "text": text}))
                 acts.append(("other", {"type": "support", "target_stmt_id": target, "scheme_id": "AS:other", "text": text,
                                        "variable_bindings": dict(other_premises(sec, literal, (target, sconc)))}))
             else:

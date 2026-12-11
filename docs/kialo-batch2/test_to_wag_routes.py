@@ -239,9 +239,11 @@ class Routes(unittest.TestCase):
     def test_rt2_a_secondary_carrying_a_premise_of_a_primary_played_with_other(self):
         # 14258.413's shape: the secondary concludes a premise of the primary, which was played with Other, so the
         # premise is on the board as free text (free_keys). The secondary is played for it, at the id the game gave it
-        # (board_id); the game's scheme concludes no free text (S9), so it is played with its scheme as an argument of
-        # its own, concluding its own conclusion, and a reply at its premise is played at its argument. Before, a
-        # secondary was played only after a primary played with its own scheme.
+        # (board_id); the game's scheme concludes no free text (S9), so it is played there with Other, as the main path
+        # plays a claim at such a premise, and labelled as the main path labels that fallback (failed: the game has the
+        # scheme). It is not made an argument of its own, which would conclude another statement and back nothing on
+        # the board. A reply at its premise is played at its argument, where its Other move put that premise (free
+        # text). Before, a secondary was played only after a primary played with its own scheme.
         cheaper = record('x.2', 'x.1', [
             instance('x.2#1', 'other', CLAIM, ['will_occur(cheaper_veg)', 'good(cheaper_veg)']),
             instance('x.2#2', 'cause_to_effect', 'will_occur(cheaper_veg)', ['has_occurred(tax_meat)', 'causes(tax_meat,cheaper_veg)'],
@@ -252,11 +254,14 @@ class Routes(unittest.TestCase):
         report, rows, moves = self.replay([cheaper, reply])
         sec = rows['x.2']['secondary'][0]
         key = free_key('will_occur(cheaper_veg)')
-        self.assertEqual((sec['played'], sec['how'], sec['premise'], sec['integration']), (True, 'new', key, 'as_intended'))
+        self.assertEqual((sec['played'], sec['how'], sec['premise'], sec['integration']), (True, 'other', key, 'failed'))
+        self.assertEqual(len(sec['fallback_after']), 1, sec)
         self.assertTrue(sec['fallback_after'][0].startswith('statement: S9'), sec)
-        self.assertEqual(self.game.arguments[sec['arg']]['conclusion'], 'will_occur(cheaper_veg)')
+        self.assertEqual(self.game.arguments[sec['arg']]['conclusion'], key)
+        self.assertNotIn('will_occur(cheaper_veg)', self.game.statements)
         self.assertEqual((rows['x.3']['played'], rows['x.3']['integration'], rows['x.3']['executed']['target_stmt']),
-                         ('other', 'as_intended', 'causes(tax_meat,cheaper_veg)'))
+                         ('other', 'as_intended', free_key('causes(tax_meat,cheaper_veg)')))
+        self.assertEqual(report['secondary_integration'], {'failed': 1})
 
     def test_rt3_a_secondary_whose_scheme_the_game_lacks_is_played_with_other(self):
         # The game lacks the secondary's scheme (a rule): it is played with Other, as the main path plays such a
