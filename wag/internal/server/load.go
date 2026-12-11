@@ -495,7 +495,11 @@ func replay(gs *game.GameState, m game.Move) error {
 			return err
 		}
 	}
-	recorded := len(m.ArgIDs) > 0 || m.Abstained || m.Resigned || m.Evidence != nil
+	// A move about statements may make no argument (a concession, a revealed
+	// premise, an assertion of its target itself, docs/game-rules.md §10-§11):
+	// recorded, it was played unless it was refused.
+	recorded := len(m.ArgIDs) > 0 || m.Abstained || m.Resigned || m.Evidence != nil ||
+		game.IsStatementAct(m.Action.Type) && m.Rejection == ""
 	if played := res.Accepted || res.Abstained; played != recorded && !m.TimedOut {
 		if m.Bridge != "" && !played {
 			return fmt.Errorf("%w: %q. This build cannot replay the game; a WAG build from before that date can, and the export stays readable as a record", errBridgeRetired, m.Bridge)
