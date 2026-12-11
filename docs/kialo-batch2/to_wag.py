@@ -26,10 +26,22 @@ played or is no claim of the items, and a cycle is taken in the items' order
     the annotation codes it so or the game lacks its scheme; or, for an
     undercutter, an undercut of that argument (with Other when the game
     lacks its scheme). No other role is played there;
-  - a claim whose primary instance is carried by a secondary one (a bridge,
-    whose entry premise its modal argument concludes): the primary, then the
-    secondary for that premise, with its scheme; claims at the secondary
-    instance then play against it;
+  - every other instance of a claim, after its primary (play_stages): the
+    stages of a serial argument, each concluding what another uses as a
+    premise (Walton 1996, p. 89; Walton 2006, p. 146; Walton and Gordon 2015,
+    p. 517). A stage whose conclusion is a premise of the primary, or of an
+    earlier stage, is played for that premise, where its argument put it on
+    the board (free text where it was played with Other: board_id,
+    free_keys); any other stage, or one the game refuses there with its
+    scheme (no scheme concludes free text, S9), is an argument of its own,
+    concluding its own conclusion; with its scheme where the game has it,
+    else, or where the game refuses it, with Other. Each stage's record
+    (`secondary`) is labelled as the main path labels its move, and the
+    summary counts them (`secondary_played`, `secondary_integration`). A
+    claim at a stage is played at the stage's argument. Before (11
+    December), a stage was played only for a premise of a primary played
+    with its own scheme, and only with its own scheme: a claim at any other
+    stage was a cascade (the playability report, section 3.5);
   - a claim with no scheme (coded none: a bare assertion, D147): its own
     statement asserted at its target, for or against it, with the game's
     assert move (D164's counter-assertion; docs/game-rules.md §10;
@@ -107,14 +119,18 @@ Each claim's entry in the report keeps what the annotation intended
     argument's, is missing: there is nothing to compare (cases T7, T8, T12);
     or a claim coded Other that lost its named question's route;
   - duplicate: a bare assertion another claim already made (the same side,
-    statement, target and polarity: the game refuses it, A3);
+    statement, target and polarity: the game refuses it, A3); or an argument
+    another claim already made, the same scheme, conclusion and premises
+    (the game refuses it, G1): the claim is that argument, not made again
+    with Other, and the claims at it are played there (`duplicate_of`; a
+    stage likewise, labelled duplicate in its record);
   - cascade: its target was itself not played as intended, so the premise
     or statement it is about is not on the board: played with Other, or, for
     a claim at its conclusion, labelled conclusion_changed, the move then
     made about the target's annotated conclusion and refused (case T22); or
     its target is a secondary instance of its claim (format 2 names it) that
-    was not played: only each claim's primary instance is played, and a
-    secondary one that carries it. A row labelled conclusion_changed is never
+    could not be played (its claim was not played, or every route of the
+    stage was refused). A row labelled conclusion_changed is never
     a cascade: its move is the first the replay tries, so nothing was
     refused before it (case T24). Or it was played as a new argument because
     its target, a claim other than the thesis, is not on the board (its record
@@ -652,6 +668,8 @@ def summarize(report, discussion, missing, not_in_items, pins, game, title, clai
             "as_intended_not_other": sum(1 for e in report if e.get("integration") == "as_intended"
                                          and e.get("played") not in OTHER_PLAYS),
             "secondary_played": sum(1 for e in report for x in e.get("secondary") or [] if x.get("played")),
+            "secondary_integration": dict(sorted(Counter(x.get("integration") for e in report
+                                                         for x in e.get("secondary") or []).items())),
             "not_played": sum(1 for e in report if str(e.get("played", "")).startswith("no")),
             **({"contrary_as_negation": contrary_rows} if contrary_rows else {}),
             "missing": {"count": len(missing), "claims": missing},
@@ -785,7 +803,7 @@ def main():
     gid = st["id"]
     WALTON_TO_WAG.update(game_schemes(meta))
     played = {}  # claim id -> {"arg": aN, "conclusion": stmt id}
-    played_inst = {}  # instance id -> the same: each claim's primary instance, and a secondary one that carries it
+    played_inst = {}  # instance id -> the same: each claim's primary instance, and each of its stages played (play_stages)
     report = []
     discussion = []  # D096: the instances by the discussion, played apart from the claims' moves
     backs = {}  # a claim played as a fragment -> {"formula": the premise it backs, "trec": the argument that has it}
@@ -842,40 +860,106 @@ def main():
             call(base, f"/api/games/{gid}/move", {"action": {"type": "abstain"}, "why": "keeps the Kialo order"})
         return call(base, f"/api/games/{gid}/move", {"action": action, "why": why})
 
-    def play_carried(cid, a, inst, side):
-        """A secondary instance whose conclusion is a premise of the claim's
-        primary instance carries it (a bridge's modal argument, whose
-        conclusion is the bridge's entry premise): it is played for that
-        premise, with its scheme, when the game has it. What each did."""
+    def play_stages(cid, a, inst, side):
+        """Every instance of a claim besides its primary and the discussion's, after the primary, in the record's order:
+        the other stages of a serial argument, whose conclusion functions as another's premise (Walton 1996, p. 89;
+        Walton 2006, p. 146; Walton and Gordon 2015, p. 517), so that a reply to one has a target. A stage whose
+        conclusion is a premise of the primary, or of a stage played before it, is played for that premise, where its
+        argument put it on the board (board_id: free text where it was played with Other, free_keys); any other stage
+        is an argument of its own, concluding its own conclusion. Each is played with its scheme where the game has
+        it, else, or where the game refuses it, with Other (the record's premises, as the main path binds them), and
+        labelled as the main path labels such a move: as intended with its scheme, concluding its own conclusion
+        (conclusion_changed when it concludes another formula); coverage_gap with Other where the game lacks the
+        scheme, failed where it has it; as intended with Other where Other is the stage's own scheme. Before (11
+        December), a stage was played only for a premise of a primary played with its own scheme, and only with its
+        own scheme: a reply to any other was a cascade. What each did."""
         out = []
-        prem = {norm(p.get("formula")) for p in inst.get("premises") or [] if p.get("role") in ("premise", "assumption")}
+        literal = " ".join(a.get("literal") or [])[:300]
+        owners = [(inst, played.get(cid))]
         for sec in a.get("instances") or []:
             if sec is inst or sec.get("primary") or sec.get("by") == "the discussion":
                 continue
-            sw = (sec.get("scheme") or {}).get("walton_id")
-            sconc = norm((sec.get("conclusion") or {}).get("formula"))
+            sw = (sec.get("scheme") or {}).get("walton_id") or "none"
+            sconc = compact((sec.get("conclusion") or {}).get("formula") or "")
             wag2 = WALTON_TO_WAG.get(sw)
-            if not wag2 or not sconc or sconc not in prem:
-                continue
-            act = {"type": "support", "target_stmt_id": sconc, "scheme_id": wag2,
-                   "variable_bindings": {k: words(v) for k, v in (sec.get("bindings") or {}).items()},
-                   "text": (sec.get("conclusion") or {}).get("en") or sconc}
-            why = f"Kialo {cid}: its instance {sec.get('id')}, {sw}, for the premise it carries"
-            r = move(side, act, why)
-            res = r.get("result") or {}
-            fixed = re.findall(r"leave (\w+) out", res.get("error") or "")
-            if not res.get("accepted") and fixed:
-                act = dict(act, variable_bindings={k: v for k, v in act["variable_bindings"].items() if k not in fixed})
-                r = move(side, act, why)
-                res = r.get("result") or {}
-            rec = {"instance": sec.get("id"), "scheme": sw, "wag_id": wag2, "premise": sconc}
-            if res.get("accepted"):
-                arg = (res.get("arg_ids") or [None])[0]
-                s = state()
-                played_inst[sec.get("id")] = {"arg": arg, "conclusion": s["arguments"][arg]["conclusion"] if arg in s["arguments"] else None}
-                rec.update(played=True, arg=arg)
+            bindings = {k: words(v) for k, v in (sec.get("bindings") or {}).items()}
+            text = (sec.get("conclusion") or {}).get("en") or sconc or literal
+            # Where it goes: a premise of the primary, or of a stage played before it, as the board has it.
+            target = None
+            for owner, orec in owners:
+                prem = {norm(q.get("formula")) for q in owner.get("premises") or []
+                        if q.get("role") in ("premise", "assumption") and isinstance(q.get("formula"), str)}
+                if sconc and orec and norm(sconc) in prem:
+                    target = board_id(sconc, orec)
+                    break
+            acts = []
+            if target:
+                if wag2:
+                    # At the premise it carries; where the game refuses that (a premise its primary's Other move put on
+                    # the board as free text, which no scheme concludes: S9), an argument of its own, with its scheme.
+                    acts.append(("statement", {"type": "support", "target_stmt_id": target, "scheme_id": wag2,
+                                               "variable_bindings": bindings, "text": text}))
+                    acts.append(("new", {"type": "support", "scheme_id": wag2, "variable_bindings": bindings, "text": text}))
+                acts.append(("other", {"type": "support", "target_stmt_id": target, "scheme_id": "AS:other", "text": text,
+                                       "variable_bindings": dict(other_premises(sec, literal, (target, sconc)))}))
             else:
-                rec.update(played=False, error=res.get("error"))
+                if wag2:
+                    acts.append(("new", {"type": "support", "scheme_id": wag2, "variable_bindings": bindings, "text": text}))
+                acts.append(("other-new", {"type": "support", "scheme_id": "AS:other", "text": text,
+                                           "variable_bindings": dict(other_premises(sec, literal, (sconc,)), C=sconc or text)}))
+            rec = {"instance": sec.get("id"), "scheme": sw, "wag_id": wag2, "premise": target}
+            errors = []
+            for how, act in acts:
+                why = f"Kialo {cid}: its instance {sec.get('id')}, {sw}" + (", for the premise it carries" if target else ", a stage of its own")
+                res = move(side, act, why).get("result") or {}
+                fixed = re.findall(r"leave (\w+) out", res.get("error") or "")
+                if not res.get("accepted") and fixed:
+                    act = dict(act, variable_bindings={k: v for k, v in act["variable_bindings"].items() if k not in fixed})
+                    res = move(side, act, why).get("result") or {}
+                g1 = re.match(r"G1: this argument is already in the graph as (\S+)", res.get("error") or "")
+                if not res.get("accepted") and g1:
+                    # The same argument (scheme, conclusion, premises) is on the board already, another claim's: the
+                    # stage is that argument, a duplicate, and a reply to it is played there.
+                    errors.append(f"{how}: {res.get('error')}")
+                    st = state()
+                    at = {"arg": g1.group(1), "conclusion": ((st.get("arguments") or {}).get(g1.group(1)) or {}).get("conclusion")}
+                    played_inst[sec.get("id")] = at
+                    owners.append((sec, at))
+                    rec.update(played=False, how="duplicate", arg=g1.group(1), integration="duplicate", error="; ".join(errors))
+                    break
+                if not res.get("accepted"):
+                    errors.append(f"{how}: {res.get('error')}")
+                    continue
+                arg = (res.get("arg_ids") or [None])[0]
+                st = state()
+                concl = st["arguments"][arg]["conclusion"] if arg in st["arguments"] else None
+                at = {"arg": arg, "conclusion": concl}
+                keys = free_keys(sec, act, st["arguments"].get(arg))
+                if keys:
+                    at["keys"] = keys
+                    formula_of.update((k, f) for f, k in keys.items() if k != f)
+                if how in ("other", "other-new"):
+                    at["other"] = True
+                if how == "other-new" and sconc and isinstance(concl, str) and concl != sconc:
+                    # Its conclusion, free text on the board, stands for the stage's formula: a reply at it is made there.
+                    at["formula"] = sconc
+                    formula_of.setdefault(concl, sconc)
+                played_inst[sec.get("id")] = at
+                owners.append((sec, at))
+                done = norm(formula_view(concl)) if concl else None
+                preserved = (done == norm(sconc)) if done and sconc else None
+                if how in ("statement", "new"):
+                    label = "as_intended" if preserved else "conclusion_changed" if preserved is False else "failed"
+                elif sw == "other":
+                    label = "as_intended" if preserved is not False else "conclusion_changed"
+                else:
+                    label = "coverage_gap" if not wag2 else "failed"
+                rec.update(played=True, how=how, arg=arg, conclusion=concl, conclusion_preserved=preserved, integration=label)
+                if errors:
+                    rec["fallback_after"] = errors
+                break
+            else:
+                rec.update(played=False, integration="failed" if wag2 else "not_played", error="; ".join(errors))
             out.append(rec)
         return out
 
@@ -1036,7 +1120,8 @@ def main():
             # formula than its annotation (T22), a cascade, as on the main path; any other refusal, a failure.
             err = str(res.get("error"))
             label = "duplicate" if err.startswith("A3") else "failed"
-            if label == "failed" and ("S7" in err or "S8" in err) and (played_with_other(tclaim) or changed_target):
+            stage_with_other = secondary_target and (played_inst.get(tgt0.get("instance")) or {}).get("other")
+            if label == "failed" and ("S7" in err or "S8" in err) and (played_with_other(tclaim) or changed_target or stage_with_other):
                 label = "cascade"
             entry.update(played="no: assert: " + err, executed=None, integration=label)
             return entry
@@ -1137,6 +1222,9 @@ def main():
             entry["played"], entry["arg"] = how, arg
             entry["executed"] = {"how": how, "scheme_id": act["scheme_id"], "target_stmt": stmt, "type": "support",
                                  "arg": arg, "conclusion": concl, "revealed": revealed}
+            stages = play_stages(cid, a, inst, side)  # its other instances, the chain's stages (section 3.5)
+            if stages:
+                entry["secondary"] = stages
             preserved = norm(formula_view(concl)) == norm(own) if concl else None
             entry["conclusion_preserved"] = preserved
             entry["integration"] = ("coverage_gap" if not wag else "failed") if how == "other" else \
@@ -1202,9 +1290,9 @@ def main():
         tprimary = primary(ann.get(str(tgt0.get("claim")), {})).get("id")
         secondary_target = isinstance(tinst, str) and tprimary and tinst != tprimary
         if secondary_target and tinst not in played_inst:
-            # A secondary instance is played only when it carries its claim's
-            # primary one (play_carried): another one's premises are not on
-            # the board.
+            # A secondary instance is on the board once its claim's stages are
+            # played (play_stages); one that could not be played (its claim not
+            # played, or every route of the stage refused) is no target.
             entry["played"] = f"no: its target, the instance {tinst}, is a secondary instance of {tgt0.get('claim')}, which is not played"
             entry["executed"], entry["integration"] = None, "cascade"
             report.append(entry)
@@ -1404,6 +1492,7 @@ def main():
             if comparison and wag and act.get("scheme_id") == wag:
                 act["comparison"] = comparison
         errors = []
+        duplicate_of = None
         for how, act in actions:
             r = move(side, act, f"Kialo {cid}: {entry['role']}, {wid}")
             res = r.get("result") or {}
@@ -1412,6 +1501,17 @@ def main():
                 act = dict(act, variable_bindings={k: v for k, v in act["variable_bindings"].items() if k not in fixed})
                 r = move(side, act, f"Kialo {cid}: {entry['role']}, {wid}")
                 res = r.get("result") or {}
+            g1 = re.match(r"G1: this argument is already in the graph as (\S+)", res.get("error") or "")
+            if not res.get("accepted") and g1:
+                # The same argument (scheme, conclusion, premises) is on the board already, another claim's: this claim
+                # is that argument, a duplicate, and its replies are played there; it is not made again with Other.
+                errors.append(f"{how}: {res.get('error')}")
+                duplicate_of = g1.group(1)
+                s = state()
+                played[cid] = {"arg": duplicate_of, "conclusion": ((s.get("arguments") or {}).get(duplicate_of) or {}).get("conclusion")}
+                played_inst[inst.get("id") or cid] = played[cid]
+                entry["played"], entry["executed"], entry["duplicate_of"] = "no: " + "; ".join(errors), None, duplicate_of
+                break
             if res.get("accepted"):
                 arg = (res.get("arg_ids") or [None])[0]
                 s = state()
@@ -1442,13 +1542,18 @@ def main():
         if errors and entry.get("played") in ("statement", "other", "new", "cq", "other-new", "cq-other", "inference", "inference-other"):
             entry["fallback_after"] = errors
         how = entry.get("played")
-        if how in ("cq", "statement", "new", "inference"):
-            carried = play_carried(cid, a, inst, side)
-            if carried:
-                entry["secondary"] = carried
+        if cid in played and (duplicate_of or how in ("cq", "statement", "new", "inference", "other", "other-new", "cq-other",
+                                                       "inference-other")):
+            # Every other instance of the claim, after its primary (the playability report, section 3.5): a chain's
+            # stages, so that a reply to one has a target.
+            stages = play_stages(cid, a, inst, side)
+            if stages:
+                entry["secondary"] = stages
         if cid in played:
             play_discussion(cid, a, side)
-        if fragment and how == "other":
+        if duplicate_of:
+            entry["integration"] = "duplicate"
+        elif fragment and how == "other":
             # A fragment at the premise it backs: the record's own move, a partial instance of its target's scheme
             # (the playability report, section 3.4), as intended; the row says it is a fragment.
             entry["integration"], entry["fragment"] = "as_intended", True
@@ -1523,7 +1628,7 @@ def main():
                 entry["integration"] = "conclusion_changed"
                 entry["conclusion_change"] = {"annotated": expected, "executed": actual}
         if entry["integration"] in ("failed", "not_played") and \
-                (played_with_other(tclaim) or changed_target) and \
+                (played_with_other(tclaim) or changed_target or secondary_target and (played_inst.get(tinst) or {}).get("other")) and \
                 any("S8" in x or "S7" in x for x in errors):
             entry["integration"] = "cascade"
         report.append(entry)
