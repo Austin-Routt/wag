@@ -32,13 +32,22 @@ played or is no claim of the items, and a cycle is taken in the items' order
     instance then play against it;
   - a claim with no scheme (coded none: a bare assertion, D147): its own
     statement asserted at its target, for or against it, with the game's
-    assert move (docs/game-rules.md §10; play_assert, below); before, a bare
-    denial of a premise was played as a challenge and the others not at all;
+    assert move (D164's counter-assertion; docs/game-rules.md §10;
+    play_assert, below), but a bare denial coded as the answer to a question
+    the game asks alone at the premise it denies, which is played as that
+    challenge, as D147 says of a bare assertion that opposes a premise (the
+    record names the question, so the challenge asks it); where the game
+    refuses that challenge (Q2: the question was asked there already) or
+    does not ask that question alone there, the assertion is played, with
+    the question changed. D147's challenge now holds for these alone: before
+    D164 every bare denial of a premise was played as a challenge, and the
+    other bare assertions not at all;
   - a claim that states a condition its target's argument presupposes, its
     target's formula open under D102 (d102_open, converge.py's shape): its
     own statement revealed as an assumption of that argument (the game's
     reveal move, docs/game-rules.md §11; play_reveal, below), then, with a
-    scheme, argued for; before, it was not played;
+    scheme, argued for; before D164 such a claim was not played (D102, D155:
+    an open target was skipped);
   - a fragment or a clarification: not played.
 
 A move the game rejects is retried with Other, and the report says why. When
@@ -76,9 +85,11 @@ Each claim's entry in the report keeps what the annotation intended
   - question_changed: a bare assertion coded as the answer to a question
     (role.cq), played as the assertion the game took: the game's assertion
     answers no question, so the row gives the annotated question and none
-    executed (`question_change`). (Until the assert move, a bare denial was
-    played as a challenge, and a challenge asking another question than the
-    annotation's was so labelled.);
+    executed (`question_change`). A bare denial coded as the answer to a
+    question the game asks alone at that premise is played as that challenge,
+    as intended; where the game refuses the challenge (Q2), or does not ask
+    that question alone there, it is the assertion, question_changed, the
+    challenge's refusal kept (`fallback_after`);
   - coverage_gap: its scheme is not one the game has, so it was played with
     Other: the game lacks the scheme, the annotation is not at fault;
   - fragment: the claim states a premise of its target's argument (fit
@@ -91,8 +102,7 @@ Each claim's entry in the report keeps what the annotation intended
     argument's, is missing: there is nothing to compare (cases T7, T8, T12);
     or a claim coded Other that lost its named question's route;
   - duplicate: a bare assertion another claim already made (the same side,
-    statement, target and polarity: the game refuses it, A3), as a challenge
-    of a premise another claim had challenged was;
+    statement, target and polarity: the game refuses it, A3);
   - cascade: its target was itself not played as intended, so the premise
     or statement it is about is not on the board: played with Other, or, for
     a claim at its conclusion, labelled conclusion_changed, the move then
@@ -108,7 +118,16 @@ Each claim's entry in the report keeps what the annotation intended
     statement it was about is the game's claim or its negation, which is on
     the board anyway, and it concludes the one or the other; or when it is an
     amendment or another course, an argument of its own (R3.1, V4-1; cases
-    O4-O7, H3);
+    O4-O7, H3). A bare assertion is a cascade on the same terms: its target
+    claim not played, or its target statement not on the board (S7) where
+    its target was played with Other or concludes another formula than its
+    annotation (T22: the assertion is then made at the annotated one);
+  - revealed: a claim whose target's formula is open under D102, played by
+    the reveal of its own statement in its target's argument and, with a
+    scheme, its argument for it with that scheme, concluding its own
+    conclusion (play_reveal): its target's premise is the replay's reading,
+    not the annotation's, so the row is labelled apart from as_intended
+    (the summary's `revealed` counts every row with a revealed statement);
   - not_played: an unresolved target, or a malformed one (a target instance,
     part or formula that is neither text, null nor {"unresolved": why}, which
     validate.py refuses); a clarification, a claim with no scheme and no
@@ -129,7 +148,9 @@ made of a record's formula is compared as that formula (T32).
 
 Each played primary argument also has an `annotation_preservation` receipt:
 the source claim, annotated bindings and premise provenance beside the actual
-bindings, premise and exception formulas and conclusion. This reports structural
+bindings, premise and exception formulas and conclusion, as the argument's
+move made it: a premise a later claim revealed in it (play_reveal) is not the
+annotation's, and is left out. This reports structural
 changes even when the conclusion survives (for example, Other's premises: free
 text, text_..., not the recorded formulas, or the literal claim). Missing
 comparison data is unknown, but an argument with no exceptions is sent without
@@ -140,16 +161,6 @@ and are counted apart. The receipt
 does not certify source entailment, change the old integration labels, or assess
 whether a recorded transformation is justified. Secondary and discussion
 instances remain in their existing sections and are outside these new counts.
-
-A discussion whose case record names its thesis's kind value or fact (D140
-(d); one that names none is of policy) has no profile until the persuasion
-protocol (D087): no game is made of it, and so no export, and the server is
-not called. Every claim's row keeps what the annotation intended, is not
-played ("no: a thesis of value or fact has no profile until the persuasion
-protocol (D087)", not_played) and says so (`no_profile`, its kind); the
-summary counts these rows apart (`no_profile`: count, kind, why), as an
-unresolved relation is marked apart (D102), and lists each instance by the
-discussion, not played. A kind that is none of the three is refused.
 
 The report pins the files it was made from (annotation_sha256, items_sha256,
 case_sha256: the sha256 of each file's bytes). It lists every claim of the
@@ -642,7 +653,7 @@ def summarize(report, discussion, missing, not_in_items, pins, game, title, clai
             **({"not_in_items": {"count": len(not_in_items), "claims": not_in_items}} if not_in_items else {}),
             "integration": {k: sum(1 for e in report if e.get("integration") == k)
                             for k in ("as_intended", "conclusion_changed", "question_changed", "fragment", "coverage_gap", "failed",
-                                      "duplicate", "cascade", "not_played")},
+                                      "duplicate", "cascade", "not_played", "revealed")},
             "data_sha256": data_sha256,
             **pins,
             "annotation_preservation": {
@@ -950,17 +961,20 @@ def main():
                 return e if e.get("integration") == "conclusion_changed" else None
         return None
 
-    def play_assert(cid, a, entry, side, pol, tgt0, trec):
+    def play_assert(cid, a, entry, side, pol, tgt0, trec, secondary_target=False, tried=None):
         """A claim coded none, a bare assertion (D147): it states its own proposition, the conclusion its record states,
         for or against its target, with no argument. It is played as the game's assertion (docs/game-rules.md §10): that
         statement, which holds until it is questioned, for or against the target as the record's polarity says; against
         a target, it conflicts with it (the assertion's argument concludes its opposite). At a premise or a conclusion
         the target is that statement on the board; at an exception the polarity is the stance on the argument, so an
         assertion against the argument is for the exception; at an inference it is for or against the argument's
-        inference. A target that is not on the board (its claim not played) is a cascade, as for any move; a record
-        with no statement of its own is not played. Taken, the row is as intended, unless the record names a question
-        (a bare assertion coded as the answer to it): the game's assertion answers no question, so the row is
-        question_changed, with the question annotated and none executed. A clarification is not played: it is no
+        inference. A target that is not on the board is a cascade, as the main path labels one: its claim not played;
+        or its statement refused (S7) where its target was played with Other, or concludes another formula than its
+        annotation, the assertion then made at the annotated one (T22). A record with no statement of its own is not
+        played. Taken, the row is as intended, unless the record names a question (a bare assertion coded as the
+        answer to it): the game's assertion answers no question, so the row is question_changed, with the question
+        annotated and none executed, and the challenge tried before it, if any (`tried`), kept as refused
+        (`fallback_after`). A clarification is not played: it is no
         reason for or against its target. Its row's `executed` gives the statement asserted, the target and the
         polarity, and the assertion's argument (`arg`, none for an assertion of the target itself or of its opposite,
         which joins the target's issue); the claim's statement, as the game keyed it, is its conclusion on the board,
@@ -977,6 +991,7 @@ def main():
                          executed=None, integration="not_played")
             return entry
         act = {"type": "assert", "statement": own, "text": " ".join(a.get("literal") or [])[:300] or own}
+        changed_target = False
         if tpart == "inference":
             if not trec or not trec.get("arg"):
                 entry.update(played=f"no: its inference target {tgt0.get('instance') or tclaim} is not on the board",
@@ -988,6 +1003,11 @@ def main():
         elif trec:
             if tpart.startswith("conclusion"):
                 sid = trec["conclusion"]
+                changed = None if secondary_target else conclusion_changed(tclaim)
+                if changed:
+                    # T22: the assertion is about its target's annotated conclusion, not the formula its argument
+                    # concludes; where the game refuses it (S7), a cascade (below), as on the main path.
+                    sid, changed_target = changed["conclusion_change"]["annotated"], True
             else:
                 f = tgt0.get("formula") or (tpart.split(":", 1)[1].strip() if ":" in tpart else "")
                 sid = board_id(compact(f), trec) if compact(f) else None
@@ -1000,14 +1020,19 @@ def main():
             entry.update(played=f"no: its target ({tclaim}, {tpart}) is not on the board", executed=None,
                          integration="cascade")
             return entry
-        r = move(side, act, f"Kialo {cid}: a bare assertion (D147)")
+        r = move(side, act, f"Kialo {cid}: a bare assertion (D147, D164)")
         res = r.get("result") or {}
+        if tried:
+            entry["fallback_after"] = [tried]
         if not res.get("accepted"):
-            # The same assertion already made (A3: the same side, statement, target and polarity) is a duplicate, as a
-            # second challenge of one premise was; any other refusal, a failure.
+            # The same assertion already made (A3: the same side, statement, target and polarity) is a duplicate; a
+            # target statement not on the board (S7) where the target was played with Other, or concludes another
+            # formula than its annotation (T22), a cascade, as on the main path; any other refusal, a failure.
             err = str(res.get("error"))
-            entry.update(played="no: assert: " + err, executed=None,
-                         integration="duplicate" if err.startswith("A3") else "failed")
+            label = "duplicate" if err.startswith("A3") else "failed"
+            if label == "failed" and ("S7" in err or "S8" in err) and (played_with_other(tclaim) or changed_target):
+                label = "cascade"
+            entry.update(played="no: assert: " + err, executed=None, integration=label)
             return entry
         arg = (res.get("arg_ids") or [None])[0]
         s = state()
@@ -1033,15 +1058,16 @@ def main():
 
     def play_reveal(cid, a, entry, side, tgt0):
         """A claim whose target's formula is open under D102 (d102_open): it states a condition its target's argument
-        presupposes, a hidden premise, which "can be revealed incrementally" (Gordon and Walton 2006, pp. 5 and 8). Its
-        own statement, the conclusion its record states, is revealed as an assumption of the target's argument
-        (docs/game-rules.md §11), presumed by that argument's owner until it is questioned; then the claim's move is
-        made at it: a bare assertion (none) is the statement revealed; a claim with a scheme argues for it, with its
-        scheme where the game has it, else with Other, as a premise backing is. The row keeps the open formula
-        (`unresolved_target`) and gives the statement revealed and the argument it is in (`executed.revealed`); as
-        intended where the reveal was taken (and the claim's argument, if any, with its scheme), else as a move about a
-        statement is labelled. A target whose argument is not on the board is a cascade. Before, such a claim was not
-        played (D102)."""
+        presupposes, a hidden premise, which can be revealed incrementally, as the protocol allows (Gordon and Walton
+        2006, pp. 5 and 8). Its own statement, the conclusion its record states, is revealed as an assumption of the
+        target's argument (docs/game-rules.md §11), presumed by the side that reveals it, the claim's, until it is
+        questioned; then the claim's move is made at it: a bare assertion (none) is the statement revealed; a claim
+        with a scheme argues for it, with its scheme where the game has it, else with Other, as a premise backing is.
+        The row keeps the open formula (`unresolved_target`) and gives the statement revealed and the argument it is
+        in (`executed.revealed`); `revealed` where the reveal was taken (and the claim's argument, if any, with its
+        scheme, concluding its own conclusion), the target's premise being the replay's reading, not the
+        annotation's; else as a move about a statement is labelled. A target whose argument is not on the board is a
+        cascade. Before D164, such a claim was not played (D102)."""
         entry["unresolved_target"] = {"formula": tgt0["formula"]["unresolved"]}
         tclaim, tinst = str(tgt0.get("claim")), tgt0.get("instance")
         trec = played.get(tclaim) if tinst == primary(ann.get(tclaim, {})).get("id") else played_inst.get(tinst)
@@ -1074,7 +1100,7 @@ def main():
             entry["played"] = "reveal"
             entry["executed"] = {"how": "reveal", "statement": stmt, "target_arg": trec["arg"], "revealed": revealed,
                                  "conclusion": stmt}
-            entry["integration"] = "as_intended"
+            entry["integration"] = "revealed"
             entry["conclusion_preserved"] = norm(stmt) == norm(own)
             return entry
         wag = WALTON_TO_WAG.get(wid)
@@ -1108,7 +1134,7 @@ def main():
             preserved = norm(formula_view(concl)) == norm(own) if concl else None
             entry["conclusion_preserved"] = preserved
             entry["integration"] = ("coverage_gap" if not wag else "failed") if how == "other" else \
-                "as_intended" if preserved else "conclusion_changed" if preserved is False else "failed"
+                "revealed" if preserved else "conclusion_changed" if preserved is False else "failed"
             if entry["integration"] == "conclusion_changed":
                 entry["conclusion_change"] = {"annotated": norm(own), "executed": norm(formula_view(concl))}
             if errors:
@@ -1194,10 +1220,36 @@ def main():
             report.append(entry)
             continue
         if wid == "none":
-            # A bare assertion (D147: it states its own proposition, for or against its target, with no argument), played
-            # as one (play_assert; docs/game-rules.md §10). Before, a bare denial of a premise was played as a challenge
-            # (audit P5), doubt where the claim states a counter-claim, and any other bare assertion was not played.
-            report.append(play_assert(cid, a, entry, side, pol, tgt0, trec))
+            # A bare denial coded as the answer to a question the game asks alone at the premise it denies: that
+            # challenge, as D147 has a bare assertion that opposes a premise played (audit P5), asking the question the
+            # record names (T29). Refused (Q2: asked there already), or not asked alone there, the claim is the
+            # assertion of its own statement, the question changed (play_assert). Every other bare assertion is the
+            # assertion of its own statement at its target (D164's counter-assertion; docs/game-rules.md §10).
+            named = (a.get("role") or {}).get("cq")
+            tried = None
+            if ((a.get("role") or {}).get("kind") == "cq_answer" and side == "con" and named and trec and trec.get("arg")
+                    and str(tgt0.get("part", "")).startswith("premise") and tgt0.get("formula")):
+                # The premise as its argument has it (board_id: free text, where it was played with Other).
+                arg, f = trec["arg"], board_id(tgt0.get("formula"), trec)
+                asked = [o["cq"] for o in call(base, f"/api/games/{gid}/moves?target={arg}") or []
+                         if isinstance(o, dict) and o.get("locus") == "premise" and o.get("stmt") == f and o.get("question")]
+                if named in asked:
+                    res = move(side, {"type": "question", "target_arg_id": arg, "answers_cq_id": named, "target_premise_id": f},
+                               f"Kialo {cid}: a bare denial, played as the challenge its record names (D147)").get("result") or {}
+                    if res.get("accepted"):
+                        entry["played"] = "challenge"
+                        entry["executed"] = {"how": "challenge", "cq": named, "target_arg": arg, "premise": f,
+                                             "accepted": True, "error": None}
+                        keyed = formula_of_ids(f)  # the premise's formula, where the game keyed it as free text
+                        if keyed:
+                            entry["executed"]["formula_of"] = keyed
+                        entry["integration"] = "as_intended"
+                        report.append(entry)
+                        continue
+                    tried = "challenge: " + str(res.get("error"))
+                else:
+                    tried = f"challenge: the game does not ask {named} alone at {f}"
+            report.append(play_assert(cid, a, entry, side, pol, tgt0, trec, secondary_target=bool(secondary_target), tried=tried))
             continue
         tgt = ((a.get("target") or {}).get("actual") or {})
         tclaim, tpart = str(tgt.get("claim") or ""), str(tgt.get("part") or "conclusion")
@@ -1482,8 +1534,17 @@ def main():
     actual_actions = {arg: m.get("Action") for m in exp.get("history") or []
                       for arg in m.get("ArgIDs") or []}
     source_items = {it["kialo_claim_id"]: it for it in items["items"]}
+    # A premise a later claim revealed in an argument (play_reveal) is the replay's reading, not the annotation's: each
+    # receipt is of the argument as its own move made it.
+    revealed_in = {}
+    for entry in report:
+        rv = (entry.get("executed") or {}).get("revealed")
+        if isinstance(rv, dict) and rv.get("arg"):
+            revealed_in.setdefault(rv["arg"], set()).add(rv.get("statement"))
     for entry in report:
         arg = s.get("arguments", {}).get(entry.get("arg"))
+        if arg is not None and isinstance(arg.get("premises"), list) and entry.get("arg") in revealed_in:
+            arg = dict(arg, premises=[x for x in arg["premises"] if x not in revealed_in[entry["arg"]]])
         if arg is not None:
             annotation = ann[entry["claim"]]
             entry["annotation_preservation"] = annotation_preservation(

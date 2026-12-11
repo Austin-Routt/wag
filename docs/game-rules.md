@@ -726,11 +726,17 @@ its statement's question list; a questioned assertion's presumption is no longer
 
 **The replay.** A claim coded `none` is played as the assertion of its own statement, the conclusion its record
 states (D147), at its target, for or against it as its polarity says (at an exception, against the argument is for
-the exception; at an inference, against it is against the argument's inference). Its row is `assert`, as intended,
-or `question_changed` where its record names a question (the game's assertion answers none), `duplicate` where the
-game refuses the same assertion twice (A3), and a cascade where its target is not on the board. A clarification is
-not played. Before, a bare denial of a premise was played as a challenge, doubt where the claim states a
-counter-claim, and every other bare assertion was not played.
+the exception, which A5 refuses; at an inference, against it is against the argument's inference): D164's
+counter-assertion. A bare denial coded as the answer to a question the game asks alone at the premise it denies is
+played as that challenge, as intended, as D147 plays a bare assertion that opposes a premise (its clause now holds for
+these alone); where the game refuses the challenge (Q2) or does not ask that question alone there, the assertion is
+played, `question_changed`, the refusal kept. An assertion's row is `assert`, as intended, or `question_changed`
+where its record names a question (the game's assertion answers none), `duplicate` where the game refuses the same
+assertion twice (A3), and a cascade where its target is not on the board, as for any move: its claim not played, or
+its statement refused (S7) where its target was played with Other or concludes another formula than its annotation
+(T22, the assertion then made at the annotated one). A clarification is not played. Before D164, a bare denial of a
+premise was played as a challenge, doubt where the claim states a counter-claim, and every other bare assertion was
+not played.
 
 ## 11. Revealing a premise
 
@@ -780,5 +786,9 @@ premise backing with no question whose target names a claim, an instance and a p
 statement, the conclusion its record states, is revealed as an assumption of that argument; then a claim with a
 scheme argues for it (with its scheme, else Other), and a bare assertion is the statement revealed. Its row keeps
 the open formula (`unresolved_target`) and gives the statement revealed and its argument (`executed.revealed`); the
-summary counts them (`revealed`). A claim at its statement is played there. Before, such a claim was not played,
-nor were the claims that answer it.
+summary counts them (`revealed`). Its row is labelled `revealed`, not as intended, where the reveal was taken (and its
+argument, if any, with its scheme, concluding its own conclusion): its target's premise is the replay's reading, not
+the annotation's. The claim's side reveals it, so presumes it. The receipt (`annotation_preservation`) of the argument
+it is revealed in is of that argument as its own move made it, without the revealed premise. A claim at its statement
+is played there. Before D164, such a claim was not played (D102; an open target was skipped, D155), nor were the
+claims that answer it.

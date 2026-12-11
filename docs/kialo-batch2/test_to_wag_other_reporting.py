@@ -2,8 +2,10 @@
 after step 1's planted defects, T9 after its independent review); and for a changed conclusion, cases
 T10-T19 with T6 corrected (F3 of the external review of exchange 3, ChatGPT's patch 01 with the check's
 changes); and for a bare assertion, cases T29-T31 (since the assert move, docs/game-rules.md §10: its own statement
-asserted at its target, which asks no question; until then a bare denial was a challenge asking the question its
-annotation names); and for a move at a premise of a claim played with Other, cases
+asserted at its target, which asks no question; but a bare denial coded as the answer to a question the game asks
+alone at that premise is that challenge, as before, and falls back to the assertion, question_changed, where the game
+refuses it or does not ask it alone there: the review of game-moves, b6da10c, finding 3b); and for a move at a premise
+of a claim played with Other, cases
 T32-T36 (S7: the premise as the game keys Other's free text; their stand-in, Engine, keys it as the game does). A
 capturing transport stands in for the server: the tests
 read labels only. It concludes as the
@@ -515,42 +517,54 @@ class OtherReporting(unittest.TestCase):
         self.assertEqual(result['integration'], 'conclusion_changed')
 
     # The questions the game asks alone at the reply's target premise, in the order it lists them, and one it
-    # takes only as an answer there: the replay asks none of them for a bare assertion (T29-T31).
+    # takes only as an answer there (T29-T31).
     PREMISE = 'brings_about(tax_meat,starvation_from_reduced_meat_access)'
 
     def options(self, *cqs, answer_only=()):
         return ([{'cq': c, 'locus': 'premise', 'stmt': self.PREMISE, 'question': True} for c in cqs] +
                 [{'cq': c, 'locus': 'premise', 'stmt': self.PREMISE, 'question': False} for c in answer_only])
 
-    def asserted(self, actions):
-        """The reply's one assertion; no question is asked."""
-        self.assertFalse([a for a in actions if a.get('type') == 'question'], actions)
+    def asserted(self, actions, asked=()):
+        """The reply's one assertion, after the questions asked (none, or the challenge tried first)."""
+        self.assertEqual([a['answers_cq_id'] for a in actions if a.get('type') == 'question'], list(asked), actions)
         made = [a for a in actions if a.get('type') == 'assert']
         self.assertEqual(len(made), 1, actions)
         return made[0]
 
-    def test_t29_a_bare_assertion_coded_as_an_answer_asks_no_question(self):
-        # Case T29 (31115.345; D147; docs/game-rules.md §10): a bare denial coded as the answer to CQ:evidence, at a
-        # premise where the game asks CQ:likelihood and CQ:evidence. It was played as a challenge asking CQ:evidence;
-        # it is the assertion of its own statement against the premise, which answers no question in the game (it
-        # has no scheme): question_changed, the annotated question beside none executed.
+    def challenge(self, actions):
+        asked = [a for a in actions if a.get('type') == 'question']
+        self.assertEqual(len(asked), 1, actions)
+        self.assertEqual(asked[0]['target_premise_id'], self.PREMISE)
+        self.assertFalse([a for a in actions if a.get('type') == 'assert'], actions)
+        return asked[0]['answers_cq_id']
+
+    def test_t29_a_bare_denial_coded_as_an_answer_is_the_challenge_the_game_asks(self):
+        # Case T29 (31115.345; D147; the review of game-moves, b6da10c, finding 3b): a bare denial coded as the answer
+        # to CQ:evidence, at a premise where the game asks CQ:likelihood and CQ:evidence alone. It is that challenge,
+        # as intended, as before the assert move (in game-moves' first version it was the assertion of its own
+        # statement, question_changed).
         result, actions = self.route(wid='none', role='cq_answer', cq='CQ:evidence',
                                      moves=self.options('CQ:likelihood', 'CQ:evidence'))
-        a = self.asserted(actions)
-        self.assertEqual((a['statement'], a['target_stmt_id'], a['polarity']), ('¬' + self.PREMISE, self.PREMISE, 'against'))
-        self.assertEqual((result['played'], result['integration'], result['question_change']),
-                         ('assert', 'question_changed', {'annotated': 'CQ:evidence', 'executed': None}))
-        self.assertEqual((self.summary['question_changed'], self.summary['as_intended'], self.report['as_assertions']), (1, 1, 1))
-        # A question the annotation names that is not the game's (a book's question): the same.
-        result, actions = self.route(wid='none', role='cq_answer', cq='28 CQ1', moves=self.options('CQ:likelihood'))
-        self.assertEqual(result['question_change'], {'annotated': '28 CQ1', 'executed': None})
-        # A bare denial that names no question (a premise attack): as intended.
+        self.assertEqual(self.challenge(actions), 'CQ:evidence')
+        self.assertEqual((result['played'], result['executed']['cq'], result['integration']),
+                         ('challenge', 'CQ:evidence', 'as_intended'))
+        self.assertNotIn('question_change', result)
+        self.assertNotIn('conclusion_preserved', result)  # a challenge makes no argument (T17)
+        self.assertEqual((self.summary['as_intended'], self.report['as_challenges'], self.report['as_assertions']), (2, 1, 0))
+        # A bare denial that names no question (a premise attack): the assertion of its own statement, as intended.
         result, actions = self.route(wid='none', moves=self.options('CQ:likelihood', 'CQ:evidence'))
         self.assertIsNone(result['intended']['cq'])
-        self.asserted(actions)
+        a = self.asserted(actions)
+        self.assertEqual((a['statement'], a['target_stmt_id'], a['polarity']), ('¬' + self.PREMISE, self.PREMISE, 'against'))
         self.assertEqual((result['played'], result['integration'], result['executed']['statement']),
                          ('assert', 'as_intended', '¬' + self.PREMISE))
         self.assertNotIn('question_change', result)
+        # A positive answer coded none (for the premise): no challenge, the assertion, question_changed.
+        result, actions = self.route(wid='none', role='cq_answer', cq='CQ:evidence', polarity='for',
+                                     moves=self.options('CQ:likelihood', 'CQ:evidence'))
+        self.asserted(actions)
+        self.assertEqual((result['integration'], result['question_change']),
+                         ('question_changed', {'annotated': 'CQ:evidence', 'executed': None}))
 
     def test_t30_a_bare_assertion_at_each_part_of_its_target(self):
         # Case T30: at a premise, for or against it; at an exception, for it when against the argument (the
@@ -574,13 +588,34 @@ class OtherReporting(unittest.TestCase):
 
     def test_t31_a_refused_assertion_is_labelled_by_its_refusal(self):
         # Case T31: an assertion the game refuses is failed, or a duplicate where it was made already (A3: the same
-        # side, statement, target and polarity), as a second challenge of one premise was.
+        # side, statement, target and polarity).
         for error, label in (('A3: Con asserted ¬p so already (move 2)', 'duplicate'), ('A2: scripted refusal', 'failed')):
             with self.subTest(error=error):
                 result, actions = self.route(wid='none', refuse_assert=error)
                 self.assertTrue(result['played'].startswith('no: assert: '), result['played'])
                 self.assertEqual((result['integration'], result['executed']), (label, None))
                 self.assertEqual(self.report['as_assertions'], 0)
+
+    def test_t31b_a_challenge_refused_or_not_asked_alone_falls_back_to_the_assertion(self):
+        # The review of game-moves (b6da10c), finding 3b: the challenge refused (Q2, asked there already), or its
+        # question not asked alone at that premise (listed only as an answer, not listed, or a book's question), the
+        # claim is the assertion of its own statement, question_changed, the challenge's refusal kept.
+        q2 = 'Q2: CQ:likelihood has already been raised about a1'
+        for named, listed, refuse, tried in (
+                ('CQ:likelihood', self.options('CQ:likelihood'), True, 'challenge: ' + q2),
+                ('CQ:evidence', self.options('CQ:likelihood', answer_only=('CQ:evidence',)), False,
+                 'challenge: the game does not ask CQ:evidence alone at ' + self.PREMISE),
+                ('CQ:evidence', [], False, 'challenge: the game does not ask CQ:evidence alone at ' + self.PREMISE),
+                ('28 CQ1', self.options('CQ:likelihood'), False, 'challenge: the game does not ask 28 CQ1 alone at ' + self.PREMISE)):
+            with self.subTest(named=named, listed=[(o['cq'], o['question']) for o in listed]):
+                result, actions = self.route(wid='none', role='cq_answer', cq=named, moves=listed, refuse_cq=refuse, cq_error=q2)
+                self.asserted(actions, asked=[named] if refuse else [])
+                self.assertEqual((result['played'], result['integration'], result['question_change'], result['fallback_after']),
+                                 ('assert', 'question_changed', {'annotated': named, 'executed': None}, [tried]))
+        # Refused, and its assertion a duplicate (A3): a duplicate.
+        result, _ = self.route(wid='none', role='cq_answer', cq='CQ:likelihood', moves=self.options('CQ:likelihood'),
+                               refuse_cq=True, cq_error=q2, refuse_assert='A3: Con asserted it so already (move 3)')
+        self.assertEqual((result['integration'], result['fallback_after']), ('duplicate', ['challenge: ' + q2]))
 
 
 def free_key(text):
