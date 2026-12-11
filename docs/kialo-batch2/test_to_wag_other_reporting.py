@@ -597,26 +597,29 @@ class OtherReporting(unittest.TestCase):
                 self.assertEqual(self.report['as_assertions'], 0)
 
     def test_t31b_a_challenge_refused_or_not_asked_alone_falls_back_to_the_assertion(self):
-        # The review of game-moves (b6da10c), finding 3b: the challenge refused (Q2, asked there already), or its
-        # question not asked alone at that premise (listed only as an answer, not listed, or a book's question), the
-        # claim is the assertion of its own statement, question_changed, the challenge's refusal kept.
+        # The review of game-moves (b6da10c), finding 3b: its question not asked alone at that premise (listed only as
+        # an answer, not listed, or a book's question), the claim is the assertion of its own statement,
+        # question_changed, the challenge's refusal kept. Refused as a repeated challenge (Q2, asked there already), it
+        # gives a reason, its own statement, and is an argument against the premise it doubts (the playability report,
+        # section 3.8; test_to_wag_routes.py, RT6): question_changed too, its move an Other attack, not an assertion.
         q2 = 'Q2: CQ:likelihood has already been raised about a1'
-        for named, listed, refuse, tried in (
-                ('CQ:likelihood', self.options('CQ:likelihood'), True, 'challenge: ' + q2),
-                ('CQ:evidence', self.options('CQ:likelihood', answer_only=('CQ:evidence',)), False,
+        for named, listed, tried in (
+                ('CQ:evidence', self.options('CQ:likelihood', answer_only=('CQ:evidence',)),
                  'challenge: the game does not ask CQ:evidence alone at ' + self.PREMISE),
-                ('CQ:evidence', [], False, 'challenge: the game does not ask CQ:evidence alone at ' + self.PREMISE),
-                ('28 CQ1', self.options('CQ:likelihood'), False, 'challenge: the game does not ask 28 CQ1 alone at ' + self.PREMISE)):
+                ('CQ:evidence', [], 'challenge: the game does not ask CQ:evidence alone at ' + self.PREMISE),
+                ('28 CQ1', self.options('CQ:likelihood'), 'challenge: the game does not ask 28 CQ1 alone at ' + self.PREMISE)):
             with self.subTest(named=named, listed=[(o['cq'], o['question']) for o in listed]):
-                result, actions = self.route(wid='none', role='cq_answer', cq=named, moves=listed, refuse_cq=refuse, cq_error=q2)
-                self.asserted(actions, asked=[named] if refuse else [])
+                result, actions = self.route(wid='none', role='cq_answer', cq=named, moves=listed)
+                self.asserted(actions)
                 self.assertEqual((result['played'], result['integration'], result['question_change'], result['fallback_after']),
                                  ('assert', 'question_changed', {'annotated': named, 'executed': None}, [tried]))
-        # Refused, and its assertion a duplicate (A3): a duplicate.
-        result, _ = self.route(wid='none', role='cq_answer', cq='CQ:likelihood', moves=self.options('CQ:likelihood'),
-                               refuse_cq=True, cq_error=q2, refuse_assert='A3: Con asserted it so already (move 3)')
-        self.assertEqual((result['integration'], result['fallback_after']), ('duplicate', ['challenge: ' + q2]))
-
+        result, actions = self.route(wid='none', role='cq_answer', cq='CQ:likelihood', moves=self.options('CQ:likelihood'),
+                                     refuse_cq=True, cq_error=q2)
+        self.assertFalse([a for a in actions if a.get('type') == 'assert'], actions)
+        self.assertEqual((result['played'], result['integration'], result['question_change'], result['fallback_after']),
+                         ('other', 'question_changed', {'annotated': 'CQ:likelihood', 'executed': None}, ['challenge: ' + q2]))
+        self.assertEqual((result['executed']['type'], result['executed']['target_stmt'], result['repeated_challenge']['refused']),
+                         ('attack', self.PREMISE, q2))
 
 def free_key(text):
     """The id the game gives free text that is no statement of the board (FreeStatementID, carneades/free.go): text_ and
@@ -829,7 +832,7 @@ class OtherPremisesOnTheBoard(unittest.TestCase):
                              ('premise_attack', 'against', None), ('frag', 'premise', slowed))
         report, rows = self.replay(self.discussion(frag, attack))
         self.assertEqual(self.moves_of('frag')[-1]['variable_bindings'], {'P1': slowed})
-        self.assertEqual((rows['frag']['played'], rows['frag']['integration']), ('other', 'fragment'))
+        self.assertEqual((rows['frag']['played'], rows['frag']['integration'], rows['frag']['fragment']), ('other', 'as_intended', True))
         self.assertEqual(self.moves_of('192')[-1]['target_stmt_id'], free_key(slowed))
         self.assertEqual(free_key(slowed), self.engine.arguments[rows['frag']['arg']]['premises'][0])
         self.assertEqual((rows['192']['played'], rows['192']['integration']), ('other', 'as_intended'))

@@ -189,11 +189,15 @@ class Handler(unittest.TestCase):
                 # bare assertions are asserted (§10): 13292.137, a duplicate challenge, is an assertion as intended,
                 # 13292.208 an assertion that answers no question (question_changed), and 13292.14, coded Other,
                 # rebuts 13292.13's asserted statement as intended; 33 (26) since a condition an argument presupposes
-                # is revealed in it (§11): 13292.8, its target's formula open under D102, is argued for there.
+                # is revealed in it (§11): 13292.8, its target's formula open under D102, is argued for there; 33 (26)
+                # since its label is `revealed` and 13292.208 is a challenge again (the review of game-moves); 40 (28)
+                # since the replay routes of 11 December: the fragments, 13292.218 held back here, are as intended
+                # (§3.4), and so are the claims at a secondary instance, now played (§3.5: 13292.182, .194, .198, .202);
+                # with the thesis-independent binding (§3.7), 13292.224 would be, but it is the cascade here.
                 m = rows['13292.224']
                 self.assertEqual((m['played'], m['integration'], m.get('played_without_target')),
                                  ('new', 'cascade', '13292.218'))
-                self.assertEqual((rep['integration']['as_intended'], rep['as_intended_not_other']), (33, 26))
+                self.assertEqual((rep['integration']['as_intended'], rep['as_intended_not_other']), (40, 28))
         # What stays as intended, as V4 found it: four amendments, and four moves about the claim or its negation.
         self.assertEqual(kept, {('13292.115', '13292.121', 'lands'), ('13292.7', '13292.180', 'lands'),
                                 ('13292.7', '13292.36', 'lands'), ('13292.7', '13292.56', 'lands'),

@@ -62,6 +62,7 @@ step test-to-wag-order python3 -I docs/kialo-batch2/test_to_wag_order.py
 step test-to-wag-handler python3 -I docs/kialo-batch2/test_to_wag_handler.py
 step test-to-wag-value-fact python3 -I docs/kialo-batch2/test_to_wag_value_fact.py
 step test-to-wag-moves python3 -I docs/kialo-batch2/test_to_wag_moves.py
+step test-to-wag-routes python3 -I docs/kialo-batch2/test_to_wag_routes.py
 step extended-schemes python3 -I wag/data/nascq/extended/test_generate.py
 step rebuild bash -c 'sh docs/scheme-registry/walton-clean/check/run.sh "$1" && python3 -B tools/check_d084_migration.py && python3 -B tools/check_d081_migration.py && { test -z "$(git status --porcelain)" || { echo "the tree changed:"; git status --porcelain; exit 1; }; }' rebuild "$upstream"
 
