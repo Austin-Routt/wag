@@ -60,7 +60,16 @@ played or is no claim of the items, and a cycle is taken in the items' order
     reveal move, docs/game-rules.md §11; play_reveal, below), then, with a
     scheme, argued for; before D164 such a claim was not played (D102, D155:
     an open target was skipped);
-  - a fragment or a clarification: not played.
+  - a claim coded sign whose target is practical (should_be_performed, or its
+    negation): sign concludes that something holds, not that an action is
+    desirable (Pyon and Ri 2022, p. 801), so it is played as a subargument
+    for the premise of fact of its target's argument that its conclusion is,
+    as intended (`subargument`); with no such premise, as an argument of its
+    own, which does not bear on its target (failed). Before (11 December),
+    the game refused it at its target (S9), and it was played with Other
+    there;
+  - a clarification: not played (a fragment is played at the premise it
+    backs: below).
 
 A move the game rejects is retried with Other, and the report says why. When
 the same side moves twice, the other passes. The game's export (--export) can
@@ -89,11 +98,15 @@ Each claim's entry in the report keeps what the annotation intended
   - conclusion_changed: played as intended in scheme and role, but its
     argument concludes another formula than the annotation's conclusion: the
     game took the move with another proposition (cases T6, T10, T13, T16). The
-    engine binds an answer variable to the statement answered (expert
-    opinion's S, carneades/answers.go), so an expert answering through a
-    question, or arguing for the statement, is credited with that statement,
-    whatever the claim itself concludes (13292.224 and .233). The row gives
-    both formulas (`conclusion_change`);
+    row gives both formulas (`conclusion_change`). A scheme the game marks
+    thesis-independent (expert opinion, position to know: any claim can be
+    reduced to the form of its conclusion, Pyon and Ri 2022, p. 801) has its
+    answer variable bound to the formula its move concludes, its target's
+    whole formula, as the engine binds it (carneades/answers.go): the row is
+    compared with that formula, and gives the record's own binding beside it
+    (`conclusion_bound`). Before (11 December), the replay sent the record's
+    binding, the engine bound the target's formula all the same, and the row
+    was conclusion_changed (13292.224, 31115.182);
   - question_changed: a bare assertion coded as the answer to a question
     (role.cq), played as the assertion the game took: the game's assertion
     answers no question, so the row gives the annotated question and none
@@ -248,6 +261,10 @@ annotation_items, go_load = _gojson.annotation_items, _gojson.load
 # other data (wag-server --data on a frozen folder) plays that data's schemes.
 # credible_source, which the game does not play, is played as expert opinion.
 WALTON_TO_WAG = {}
+# The game's thesis-independent schemes (`/api/meta`), each with its answer variable: game id -> variable. Any claim
+# can be the conclusion of such a scheme (Pyon and Ri 2022, p. 801), so the replay binds that variable to the formula
+# its move concludes, its target's whole formula (bind_thesis_independent, in main).
+THESIS_INDEPENDENT = {}
 
 
 def game_schemes(meta):
@@ -802,6 +819,9 @@ def main():
         sys.exit(f"{base}: the game was not made: {why or st}")
     gid = st["id"]
     WALTON_TO_WAG.update(game_schemes(meta))
+    THESIS_INDEPENDENT.clear()
+    THESIS_INDEPENDENT.update({x["id"]: x["answer_variable"] for x in (meta or {}).get("schemes") or []
+                               if isinstance(x, dict) and x.get("thesis_independent") and x.get("answer_variable")})
     played = {}  # claim id -> {"arg": aN, "conclusion": stmt id}
     played_inst = {}  # instance id -> the same: each claim's primary instance, and each of its stages played (play_stages)
     report = []
@@ -849,6 +869,21 @@ def main():
             if isinstance(k, str) and k in formula_of:
                 out[k] = formula_of[k]
         return dict(sorted(out.items()))
+
+    bound = {}  # the claim being played: its route -> {"variable", "annotated", "bound"}, a thesis-independent binding
+
+    def bind_thesis_independent(wag, bindings, landing, how):
+        """The bindings of a move made with a thesis-independent scheme (expert opinion, position to know: the game marks
+        them so, with their answer variable), its answer variable bound to the formula the move concludes, its target's
+        whole formula (Pyon and Ri 2022, p. 801: any claim can be reduced to the form of such a scheme's conclusion;
+        the playability report, section 3.7). Before (11 December), the replay sent the record's own binding, and the
+        game, which binds that variable to the statement a move is about, took it out: the row was conclusion_changed,
+        the expert's narrower statement beside the target's. Other bindings are left as they are."""
+        var = THESIS_INDEPENDENT.get(wag)
+        if not var or not landing:
+            return bindings
+        bound[how] = {"variable": var, "annotated": bindings.get(var), "bound": formula_view(landing)}
+        return dict(bindings, **{var: landing})
 
     def state():
         return call(base, f"/api/games/{gid}")
@@ -1347,6 +1382,7 @@ def main():
             continue
         tgt = ((a.get("target") or {}).get("actual") or {})
         tclaim, tpart = str(tgt.get("claim") or ""), str(tgt.get("part") or "conclusion")
+        bound.clear()
         # The statement the move is about: as the replay compares it (stmt, a formula), and its id on the board (sid:
         # where its target's move put it there as free text, the id the game gave it, free_keys; else the formula).
         # Where its target's move played a contrary as the negation, stmt is the formula the target's record concludes,
@@ -1418,6 +1454,12 @@ def main():
                 f = tgt.get("formula") or (tpart.split(":", 1)[1] if ":" in tpart else "")
                 if f:
                     act["target_premise_id"] = board_id(f, trec)
+                    # A positive answer concludes the premise, a negative one its negation.
+                    act["variable_bindings"] = bind_thesis_independent(
+                        wag, bindings, act["target_premise_id"] if act["type"] == "support" else negation(act["target_premise_id"]), "cq")
+            elif tpart.startswith("exception") and sid:
+                # An answer against the argument concludes its exception, one for it the exception's negation.
+                act["variable_bindings"] = bind_thesis_independent(wag, bindings, sid if act["type"] == "attack" else negation(sid), "cq")
             actions.append(("cq", act))
         elif (a.get("role") or {}).get("kind") == "cq_answer" and wid == "other" and cq and str(cq).startswith("CQ:") and trec:
             # An answer coded with Other is played through its question too,
@@ -1476,9 +1518,28 @@ def main():
                 entry["executed"], entry["integration"] = None, "failed"
                 report.append(entry)
                 continue
-        if tpart != "inference" and stmt and wag:
+        # A sign concludes that something holds, not that an action should be taken (Pyon and Ri 2022, p. 801): at a
+        # practical target it is played as a subargument for a premise of fact of its target's argument, the premise its
+        # own conclusion is, a chain (as a claim's stages are played, play_stages); with no such premise, as an
+        # argument of its own (the playability report, section 3.7).
+        subargument = None
+        if tpart != "inference" and stmt and wag and wid == "sign" and \
+                norm(formula_view(sid)).lstrip("¬").startswith("should_be_performed("):
+            tinst_rec = next((i for i in (ann.get(tclaim) or {}).get("instances") or []
+                              if i.get("id") == (tinst if isinstance(tinst, str) else primary(ann.get(tclaim) or {}).get("id"))), {})
+            facts = {norm(q.get("formula")) for q in tinst_rec.get("premises") or []
+                     if q.get("role") in ("premise", "assumption") and isinstance(q.get("formula"), str)}
+            subargument = {"premise": board_id(conc, trec) if trec and conc in facts else None}
+            if subargument["premise"]:
+                actions.append(("statement", {"type": "support", "target_stmt_id": subargument["premise"], "scheme_id": wag,
+                                              "variable_bindings": bindings, "text": literal}))
+            else:
+                actions.append(("new", {"type": "support", "scheme_id": wag, "variable_bindings": bindings, "text": literal}))
+        elif tpart != "inference" and stmt and wag:
             actions.append(("statement", {"type": kind, "target_stmt_id": sid, "scheme_id": wag,
-                                          "variable_bindings": bindings, "text": literal}))
+                                          "variable_bindings": bind_thesis_independent(wag, bindings, sid if kind == "support" else negation(sid),
+                                                                                       "statement"),
+                                          "text": literal}))
         if tpart != "inference" and stmt:
             actions.append(("other", {"type": kind, "target_stmt_id": sid, "scheme_id": "AS:other",
                                       "variable_bindings": dict(own), "text": literal}))
@@ -1610,6 +1671,11 @@ def main():
             entry["conclusion_preserved"] = None
         elif how in ("cq", "statement", "new", "other", "cq-other") and tpart != "inference":
             expected = norm(entry["intended"].get("conclusion"))
+            if bound.get(how) and (entry.get("executed") or {}).get("scheme_id") in THESIS_INDEPENDENT:
+                # The answer variable bound to the target's whole formula: the move is compared with that formula, and
+                # the row gives the record's own binding beside it.
+                entry["conclusion_bound"] = bound[how]
+                expected = norm(bound[how]["bound"])
             actual = norm(formula_view((entry.get("executed") or {}).get("conclusion")))
             # The annotated conclusion as the board has it (read_as, above): a contrary of the statement the move is
             # about, which the game's attack concludes as that statement's negation, or a formula that stands for such
@@ -1627,6 +1693,13 @@ def main():
             elif entry["integration"] == "as_intended" and seen != actual:
                 entry["integration"] = "conclusion_changed"
                 entry["conclusion_change"] = {"annotated": expected, "executed": actual}
+        if subargument is not None and how in ("statement", "new"):
+            # A sign at a practical target, played as a subargument: as intended (its own argument, compared as any) where
+            # it was played for the premise of fact its conclusion is; an argument of its own, with no such premise, does
+            # not bear on its target, so the record's move is not what was played (failed).
+            entry["subargument"] = dict(subargument, how=how)
+            if how == "new" and entry["integration"] in ("as_intended", "conclusion_changed"):
+                entry["integration"] = "failed"
         if entry["integration"] in ("failed", "not_played") and \
                 (played_with_other(tclaim) or changed_target or secondary_target and (played_inst.get(tinst) or {}).get("other")) and \
                 any("S8" in x or "S7" in x for x in errors):

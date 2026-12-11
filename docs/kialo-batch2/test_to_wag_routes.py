@@ -40,6 +40,9 @@ SCHEMES = {
     'AS:expert_opinion': ('expert_opinion', '{S}', ['expert({W},{D})', 'in_domain({S},{D})', 'asserts({W},{S})'],
                           ['untrustworthy({W})'], True, 'S'),
     'AS:sign': ('sign', 'true_in_situation({B})', ['finding_true({A})', 'indicated_true({B},{A})'], [], False, 'B'),
+    # A practical scheme with a premise of fact, for a sign's subargument (RT5).
+    'AS:practical_from_situation': ('practical_from_situation', 'should_be_performed({A})',
+                                    ['true_in_situation({S})', 'brings_about({A},{G})'], [], False, None),
     'AS:bridge_possible_harm': ('bridge_from_possible_harm', '¬should_be_performed({A})',
                                 ['may_be_unwise_to_perform({A},{G})', 'matters_to_decision({A},{G})'],
                                 ['worth_finding_out_first({A},{G})'], False, None),
@@ -286,6 +289,51 @@ class Routes(unittest.TestCase):
         self.assertTrue(second['played'].startswith('no: new: G1'), second['played'])
         self.assertEqual([m['type'] for m in moves if m.get('scheme_id') == 'AS:other'], ['attack'], moves)  # x.4's alone
         self.assertEqual((rows['x.4']['played'], rows['x.4']['integration']), ('other', 'as_intended'))
+
+
+    # --- RT4-RT5: a conclusion of another form (the playability report, section 3.7) ---------------------------------
+
+    def test_rt4_a_thesis_independent_scheme_concludes_its_targets_whole_formula(self):
+        # 13292.224 and 31115.182: an expert opinion whose record binds the expert's statement S to a narrower
+        # statement than its target premise. Expert opinion is thesis-independent (Pyon and Ri 2022, p. 801), as the
+        # game marks it: the replay binds S to the target's whole formula, the formula its move concludes, and compares
+        # the row with it, giving the record's own binding beside it (`conclusion_bound`). Before, it sent the record's
+        # S, the game took it out ("leave S out"), and the row was conclusion_changed.
+        parent = record('x.2', 'x.1', [instance('x.2#1', 'positive_consequences', CLAIM, ['brings_about(tax_meat,less_emissions)',
+                                                                                        'good(less_emissions)'], (),
+                                                 {'A': 'tax_meat', 'G': 'less_emissions'})])
+        expert = record('x.3', 'x.2', [instance('x.3#1', 'expert_opinion', 'meat_tax_cuts_herd_sizes',
+                                                ['expert(ipcc,emissions)', 'asserts(ipcc,meat_tax_cuts_herd_sizes)'], (),
+                                                {'W': 'ipcc', 'D': 'emissions', 'S': 'meat_tax_cuts_herd_sizes'})],
+                        part='premise', formula='brings_about(tax_meat,less_emissions)', kind='premise_backing')
+        report, rows, moves = self.replay([parent, expert])
+        m = rows['x.3']
+        self.assertEqual((m['played'], m['integration'], m['conclusion_preserved']), ('statement', 'as_intended', True))
+        self.assertEqual(m['conclusion_bound'], {'variable': 'S', 'annotated': 'meat tax cuts herd sizes',
+                                                 'bound': 'brings_about(tax_meat,less_emissions)'})
+        sent = [x for x in moves if x.get('scheme_id') == 'AS:expert_opinion']
+        self.assertEqual([x['variable_bindings']['S'] for x in sent], ['brings_about(tax_meat,less_emissions)'])  # one move, bound
+
+    def test_rt5_a_sign_at_a_practical_target_is_a_subargument_for_a_premise_of_fact(self):
+        # Sign concludes that something holds, not that an action should be taken (Pyon and Ri 2022, p. 801). A sign
+        # rebutting a practical conclusion is played for the premise of fact of its target's argument that its own
+        # conclusion is (a chain): as intended. With no such premise, it is an argument of its own, which does not bear
+        # on its target: failed, its argument on the board. Before, the game refused it at the practical target (S9),
+        # and it was played with Other there.
+        parent = record('x.2', 'x.1', [instance('x.2#1', 'practical_from_situation', CLAIM,
+                                                ['true_in_situation(herds_shrinking)', 'brings_about(tax_meat,less_emissions)'], (),
+                                                {'A': 'tax_meat', 'S': 'herds_shrinking', 'G': 'less_emissions'})])
+        sign = lambda cid, b: record(cid, 'x.2', [instance(cid + '#1', 'sign', 'true_in_situation(%s)' % b,
+                                                           ['finding_true(fewer_cattle_sold)', 'indicated_true(%s,fewer_cattle_sold)' % b], (),
+                                                           {'A': 'fewer_cattle_sold', 'B': b})], kind='rebuttal', polarity='against')
+        report, rows, moves = self.replay([parent, sign('x.3', 'herds_shrinking'), sign('x.4', 'farms_closing')])
+        linked, alone = rows['x.3'], rows['x.4']
+        self.assertEqual((linked['played'], linked['integration'], linked['executed']['target_stmt'], linked['subargument']),
+                         ('statement', 'as_intended', 'true_in_situation(herds_shrinking)',
+                          {'premise': 'true_in_situation(herds_shrinking)', 'how': 'statement'}))
+        self.assertEqual((alone['played'], alone['integration'], alone['executed']['scheme_id'], alone['subargument']),
+                         ('new', 'failed', 'AS:sign', {'premise': None, 'how': 'new'}))
+        self.assertEqual(self.game.arguments[alone['arg']]['conclusion'], 'true_in_situation(farms_closing)')
 
 
 if __name__ == '__main__':
