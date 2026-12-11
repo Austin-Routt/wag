@@ -184,8 +184,9 @@ The typing of predicate positions (which argument of a predicate is an agent and
   The thesis's `none` instance concludes that formula (R14). `contraries`, optional, lists pairs of
   predicates, `[["reliable", "unreliable"]]`; `good` and `bad` are contraries whether listed or not.
   Against an evaluation is its contrary or its negation, against a fact or a verdict its negation
-  (D138, D140 (d)). The replay plays no discussion of value or fact until the persuasion protocol
-  gives them a profile (D087): it marks their moves not played, and counts them apart.
+  (D138, D140 (d)). Since D163 (the owner, 10 December 2026) the replay plays a discussion of value or fact
+  as one of policy, with the thesis's formula as the game's claim; before, it marked their moves not played
+  until the persuasion protocol (D087), which stays the research goal.
 - **A dataset without a case record** (one made from a Kialo capture, say) is checked by the Go check
   without R14 and R15: there are no declared actors, actions or contexts to check against.
   (`validate.py`, batch 2's checker, needs one.) Its annotators are told
@@ -581,10 +582,12 @@ itself was divided. Targets at it are compared as targets at any secondary insta
 and conclusion). It is part of the item's revision (§9), so a verification of the claim it is
 recorded at covers it, and a change to it makes that verification stale.
 
-**The replay.** A discussion whose thesis is of value or fact is not played until the persuasion protocol gives
-it a profile (D087, D140 (d)): every move is reported "not played", with that reason, and counted apart. An
-instance by the discussion that concludes the declared contrary of an evaluation (R20, since change 3) is not
-played either, since the game meets a statement with its negation; none is in gold v1.
+**The replay.** A discussion whose thesis is of value or fact is played as one of policy since D163 (the owner,
+10 December 2026; before, every move was reported "not played" until the persuasion protocol gave it a profile,
+D087, D140 (d)). A reply, or an instance by the discussion, that concludes the declared contrary of an evaluation
+(R20, since change 3) is played as the game's attack on that evaluation: the game meets a statement with its
+negation, so the row's conclusion is compared through that reading and says so (`contrary_as_negation`). None is in
+gold v1.
 
 `to_wag.py` plays an instance by the discussion as an argument for its conclusion,
 with its scheme, by the side that conclusion takes (the thesis's statement: Pro; its negation: Con):
