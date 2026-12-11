@@ -185,11 +185,14 @@ class Handler(unittest.TestCase):
                 # nothing on the board. It was counted as intended, and "as intended and not Other" rose from 22 to 23.
                 # As intended, as many as in the whole replay: 28 since 13292.192 is played at 13292.6's premise as
                 # the game keys Other's premises (S7; 27 before); 31 (and 25 not Other) since the extended schemes
-                # (docs/game-rules.md §9), which play 13292.3, .30 and .46 with their own schemes, not Other.
+                # (docs/game-rules.md §9), which play 13292.3, .30 and .46 with their own schemes, not Other; 32 since
+                # bare assertions are asserted (§10): 13292.137, a duplicate challenge, is an assertion as intended,
+                # 13292.208 an assertion that answers no question (question_changed), and 13292.14, coded Other,
+                # rebuts 13292.13's asserted statement as intended.
                 m = rows['13292.224']
                 self.assertEqual((m['played'], m['integration'], m.get('played_without_target')),
                                  ('new', 'cascade', '13292.218'))
-                self.assertEqual((rep['integration']['as_intended'], rep['as_intended_not_other']), (31, 25))
+                self.assertEqual((rep['integration']['as_intended'], rep['as_intended_not_other']), (32, 25))
         # What stays as intended, as V4 found it: four amendments, and four moves about the claim or its negation.
         self.assertEqual(kept, {('13292.115', '13292.121', 'lands'), ('13292.7', '13292.180', 'lands'),
                                 ('13292.7', '13292.36', 'lands'), ('13292.7', '13292.56', 'lands'),
