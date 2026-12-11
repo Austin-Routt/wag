@@ -85,9 +85,12 @@ func (a *Adapter) assertedStatement(text string) (*caes.Statement, error) {
 // a bare assertion is the weakest reason. Asserting the target itself (for)
 // or its opposite (against) adds no argument: the asserted statement is a
 // position of the target's issue. With a target argument, it is against the
-// argument's inference (its argument concludes the argument's undercutter)
-// or for it (the undercutter's opposing position). It returns what it put on
-// the board.
+// argument's inference (its argument concludes the argument's undercutter,
+// weighed as a presumption, as a question at the inference is) or for it (the
+// undercutter's opposing position, weighed as nothing: an inference holds
+// unless it is questioned or undercut, and a bare assertion answers no
+// question, Prakken 2008, ms. p. 7, so an assertion for an inference changes
+// no label). It returns what it put on the board.
 func (a *Adapter) Assert(owner, text, targetStmt, targetArg string, against bool, weight float64) (Asserted, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -103,6 +106,7 @@ func (a *Adapter) Assert(owner, text, targetStmt, targetArg string, against bool
 		return out, fmt.Errorf("%s is the engine's statement that an argument is undercut: assert against the argument instead", s.Id)
 	}
 	var concl *caes.Statement
+	argWeight := weight
 	switch {
 	case targetStmt != "":
 		t := a.Graph.Statements[targetStmt]
@@ -137,6 +141,8 @@ func (a *Adapter) Assert(owner, text, targetStmt, targetArg string, against bool
 			concl = u
 		} else if concl, err = a.opposingPosition(u, caes.PE); err != nil {
 			return out, err
+		} else {
+			argWeight = 0 // for an inference: a commitment, which outweighs nothing
 		}
 	}
 	if err := a.joinOpposites(s); err != nil {
@@ -149,7 +155,7 @@ func (a *Adapter) Assert(owner, text, targetStmt, targetArg string, against bool
 		arg := &caes.Argument{
 			Id:         id,
 			Metadata:   caes.Metadata{"owner": owner, RoleKey: RoleMain, AssertionKey: true, "created_at": time.Now().UTC().Format(time.RFC3339)},
-			Scheme:     &caes.Scheme{Id: AssertionSchemeID, Weight: caes.ConstantWeighingFunction(weight)},
+			Scheme:     &caes.Scheme{Id: AssertionSchemeID, Weight: caes.ConstantWeighingFunction(argWeight)},
 			Premises:   []caes.Premise{{Stmt: s}},
 			Conclusion: concl,
 		}
@@ -162,12 +168,16 @@ func (a *Adapter) Assert(owner, text, targetStmt, targetArg string, against bool
 
 // QuestionAssertion asks why of an asserted statement (a challenge: doubt,
 // not a counter-claim): a question argument, owned by asker, for the
-// undercutter that the presumptions asserting the statement share. Once
-// questioned, the statement holds only by an argument for it: its
-// asserter's presumptions are out of force, and an argument for it decides,
-// as any argument does. Other presumptions of the statement (a move's
-// premise) are not questioned. It returns the question argument's ID.
-func (a *Adapter) QuestionAssertion(asker, stmtID string, presumptions []string, weight float64) (string, error) {
+// undercutter that the statement's bare reasons share: its asserters'
+// presumptions, and the assertions' arguments that conclude it, which weigh
+// as presumptions (supports). Once questioned, the statement holds only by
+// an argument for it: its bare reasons are out of force, and an argument for
+// it decides, as any argument does. A bare reason already questioned, or
+// already undercut by an attack, is left as it is; one made after the
+// question is not questioned until a why questions it. Other presumptions of
+// the statement (a move's premise) are not questioned. It returns the
+// question argument's ID.
+func (a *Adapter) QuestionAssertion(asker, stmtID string, supports []string, weight float64) (string, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	s := a.Graph.Statements[stmtID]
@@ -175,13 +185,13 @@ func (a *Adapter) QuestionAssertion(asker, stmtID string, presumptions []string,
 		return "", fmt.Errorf("statement %q is not on the board", stmtID)
 	}
 	var u *caes.Statement
-	for _, pid := range presumptions {
+	for _, pid := range supports {
 		p := a.Graph.Arguments[pid]
-		if p == nil || ArgumentRole(p) != RolePresumption || p.Conclusion != s {
-			return "", fmt.Errorf("%s is no presumption of %s", pid, stmtID)
+		if p == nil || p.Conclusion != s || ArgumentRole(p) != RolePresumption && !IsAssertion(p) {
+			return "", fmt.Errorf("%s is no presumption of %s, nor an assertion's argument for it", pid, stmtID)
 		}
 		if p.Undercutter != nil {
-			return "", fmt.Errorf("%s is questioned already", stmtID)
+			continue // questioned already, or undercut by an attack
 		}
 		if u == nil {
 			u = a.ensureUndercutter(p)
@@ -189,7 +199,7 @@ func (a *Adapter) QuestionAssertion(asker, stmtID string, presumptions []string,
 		p.Undercutter = u
 	}
 	if u == nil {
-		return "", fmt.Errorf("%s is asserted by no one", stmtID)
+		return "", fmt.Errorf("%s is questioned already: nothing that holds it by assertion is left", stmtID)
 	}
 	id := a.nextArgID()
 	arg := &caes.Argument{

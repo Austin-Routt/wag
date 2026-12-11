@@ -652,31 +652,51 @@ is questioned where an ordinary premise needs support (Gordon, Prakken and Walto
     T's opposing position, as an attack does: S conflicts with T. For T, it concludes T.
   - Asserting T itself (for T), or T's opposite (against T), adds no argument: the statement is a position of T's
     issue, presumed by the asserter.
-  - Against an argument's inference (`target_arg_id`), the argument concludes the argument's undercutter; for it,
-    the undercutter's opposing position.
+  - Against an argument's inference (`target_arg_id`), the argument concludes the argument's undercutter, weighed as
+    a presumption, as a question at the inference is: the argument is out of force until it is answered or the
+    assertion is questioned. For it, the argument concludes the undercutter's opposing position and weighs nothing:
+    an inference holds unless it is questioned or undercut, and a bare assertion answers no question, so an
+    assertion for an inference changes no label; it records the asserter's commitment, whose statement can be
+    questioned.
   - With no target, it is a claim of its own, with no polarity.
+  - An assertion answers no question (Prakken 2008, ms. p. 7: why is answered by an argument for what it questions):
+    it closes no why, no challenge of a premise and no question at an inference. For a challenged premise, its
+    argument ties as the challenge does, so the premise stays Out; for an inference, it weighs nothing; and a player
+    who owes the answer to a why does not assert the statement asked about, nor a reason for it (A4).
   - Rules: A0, no scheme, bindings, question, premise, attack type, declaration, comparison, ground or citation, and
     not in a moderated game or one with a record set (their rules for these moves are not written yet); A1, a
     statement, and a polarity exactly when there is a target, which is on the board (S7); A2, not the engine's
     `undercut(...)`, not against itself or for its own opposite; A3, not the same assertion (side, statement,
-    target, polarity) twice.
+    target, polarity) twice; A4, not S, nor a reason for S (for S, or against its opposite), by a player who owes
+    the answer to a why of S; A5, not an exception of an argument on the board, nor a reason for one (for it, or
+    against its opposite): the critic argues for an exception, bearing the burden of production (Gordon, Prakken
+    and Walton 2007, p. 19), as Q1 asks of an exception's question. An assertion against an exception is taken.
   - The assertion's argument earns nothing. No critical question applies to it (S3): it has no scheme. It is
     attacked or defended directly as any argument is (its inference undercut, its conclusion rebutted, its premise
     undermined), and its statement is questioned with why.
-- **Why** (`{"type":"why","target_stmt_id":S}`). S must be a statement another player asserted (W1), not questioned
-  yet (W2) and not conceded (W3). The why is a question argument, owned by the asker, for the undercutter that the
-  asserters' presumptions of S share: they are out of force, so S holds only by an argument for it, and an argument
-  for it decides, as any argument does. A presumption of S that a move's premise made is not questioned. The why is
-  an open question its asserter owes (`AnswerWithin`), answered by any argument that concludes S, an assertion for
-  S included.
+- **Why** (`{"type":"why","target_stmt_id":S}`). S must be a statement another player asserted or revealed (W1, an
+  assert or a reveal move), not conceded (W3), with a bare reason of another player's not questioned yet (W2). Its
+  bare reasons are its asserters' and revealers' presumptions of it and the assertions' arguments that conclude it.
+  The why is a question argument, owned by the asker, for the undercutter that S's bare reasons not yet questioned
+  share, the asker's own presumption of S included: a why also withdraws the asker's own presumption. They are out
+  of force, so S holds only by an argument for it, and an argument for it decides, as any argument does. A
+  presumption of S that a move's premise made is not questioned, and a bare reason already undercut by an attack is
+  left as the attack left it. The why is an open question owed by the player whose bare reason it questioned first
+  (`AnswerWithin`), answered by any argument that concludes S, and by no assertion (A4). A player who asserts S
+  after it, or a reason for it, puts a new presumption on the board, which holds until a why questions it in turn,
+  the new asserter owing the answer (W2 refuses a why only when every other player's bare reason for S is
+  questioned): with three or more players, a statement asserted again is questioned again.
 - **Concede** (`{"type":"concede","target_stmt_id":S}`). S must be a statement another player asserted (C2), not
-  conceded yet (C3). S is accepted (a stipulated assumption, as a moderator's acceptance): it holds whatever is
-  argued. A why the conceder asked of S is closed (`answered_by` "conceded").
+  conceded yet (C3), and not rejected (C4: its opposite was accepted, conceded; accepting a statement rejects its
+  complement, Gordon, Prakken and Walton 2007, p. 16, so a second concession would withdraw the first). S is
+  accepted (a stipulated assumption, as a moderator's acceptance): it holds whatever is argued. A why the conceder
+  asked of S is closed (`answered_by` "conceded").
 
-Labels (`internal/game/acts_test.go`): unchallenged, an asserted statement is In; challenged and not argued for, Out;
-challenged and argued for, as the argument makes it (In while it is in force, Out when its own premise is
-undermined). A counter-assertion against a premise ties the premise's presumption, so the premise is Out, as a
-challenge leaves it, until it is backed or the counter-assertion is questioned.
+Labels (`internal/game/acts_test.go`, `assert_review_test.go`): unchallenged, an asserted statement is In; asked why
+and not argued for, Out, a bare reason for it included; asked why and argued for, as the argument makes it (In while
+it is in force, Out when its own premise is undermined). A counter-assertion against a premise ties the premise's
+presumption, so the premise is Out, as a challenge leaves it, until it is backed or the counter-assertion is
+questioned.
 
 The rule bots and the computer players' menus do not offer these moves; the API, the replay (`to_wag.py`) and a
 saved game's replay play them, and the board shows them (an assertion's argument reads as `assertion`; a why is on

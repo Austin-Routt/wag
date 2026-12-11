@@ -77,8 +77,9 @@ func (gs *GameState) AssertionsOf(stmtID string) []Assertion {
 // statementAct plays a move about statements: it is checked, made on the
 // board, evaluated and recorded as any move is, earns nothing (as a question
 // does not), and is refused, with the usual penalty, when it breaks a rule
-// (A0-A3, W1-W3, C1-C3). Not in a moderated game, nor in one with a record
-// set (docs/e1-evidence.md): their rules for these moves are not written yet.
+// (A0-A5, W1-W3, C1-C4, H1-H2). Not in a moderated game, nor in one with a
+// record set (docs/e1-evidence.md): their rules for these moves are not
+// written yet.
 func (gs *GameState) statementAct(player *Player, a nascq.ProposedAction) *TurnResult {
 	switch {
 	case gs.Config.Moderated:
@@ -142,12 +143,18 @@ func (gs *GameState) statementAct(player *Player, a nascq.ProposedAction) *TurnR
 	return gs.ended(&TurnResult{Accepted: true, ArgIDs: argIDs, Presumptions: presumptions, ScoreDelta: deltas[player.ID], ScoreDeltas: deltas})
 }
 
-// assert makes an assertion (A1-A3): a statement that names something, and
+// assert makes an assertion (A1-A5): a statement that names something, and
 // that is not the engine's statement that an argument is undercut; for or
 // against (Polarity) a statement on the board or an argument a move made, or
 // neither (a claim of its own, with no polarity). Asserting a statement for
 // or against itself, or for its own opposite, is refused, and so is the same
-// assertion twice.
+// assertion twice. An assertion answers no question (Prakken 2008, ms. p. 7:
+// why is answered by an argument for what it questions): a player who owes
+// the answer to a why does not assert the statement asked about, nor a
+// reason for it (A4). Nor is an exception asserted, or a reason asserted for
+// one: the critic argues for an exception, bearing the burden of production
+// (Gordon, Prakken and Walton 2007, p. 19), as Q1 asks of an exception's
+// question (A5).
 func (gs *GameState) assert(player *Player, a *nascq.ProposedAction) ([]string, []string, func(int), error) {
 	a.Statement = strings.TrimSpace(a.Statement)
 	target := a.TargetStmtID != "" || a.TargetArgID != ""
@@ -172,6 +179,31 @@ func (gs *GameState) assert(player *Player, a *nascq.ProposedAction) ([]string, 
 			return nil, nil, nil, fmt.Errorf("A3: %s asserted %s so already (move %d)", player.ID, stmt, x.Move+1)
 		}
 	}
+	// What the assertion holds by presumption: its statement, and the statement
+	// its argument concludes (the target for it, the target's opposite against
+	// it; an inference's undercutter is no statement of these rules).
+	held := []string{stmt}
+	if t := a.TargetStmtID; t != "" {
+		_, _, _, opp := gs.Adapter.StatementUse(t)
+		if a.Polarity == "for" {
+			held = appendNew(held, t)
+		} else if opp != "" {
+			held = appendNew(held, opp)
+		}
+	}
+	for _, h := range held {
+		for _, q := range gs.Questions {
+			if q.Open() && q.CQID == CQWhy && q.Owner == player.ID && q.LocusStmtID == h {
+				return nil, nil, nil, fmt.Errorf("A4: %s owes the answer to why %s (move %d): an assertion answers no question; "+
+					"answer it with an argument for it (Prakken 2008, ms. p. 7)", player.ID, h, q.AskedAt+1)
+			}
+		}
+		if args := gs.Adapter.ExceptionOf(h); len(args) > 0 {
+			return nil, nil, nil, fmt.Errorf("A5: %s is an exception of %s: an exception is argued for, not asserted: its critic bears "+
+				"the burden of producing an argument for it (Gordon, Prakken and Walton 2007, p. 19), as Q1 asks of its question; "+
+				"an assertion against it is taken", h, strings.Join(args, ", "))
+		}
+	}
 	got, err := gs.Adapter.Assert(player.ID, a.Statement, a.TargetStmtID, a.TargetArgID, a.Polarity == "against", gs.Config.presumptionWeight())
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("A2: %v", err)
@@ -185,60 +217,108 @@ func (gs *GameState) assert(player *Player, a *nascq.ProposedAction) ([]string, 
 	return args, []string{got.Presumption}, func(i int) {
 		rec.Move = i
 		gs.Assertions = append(gs.Assertions, rec)
-		gs.answeredBy(got.Arg) // an assertion for a questioned statement answers it, as an argument does
 	}, nil
 }
 
 // why questions an asserted statement (W1-W3): one that another player
-// asserted, not questioned yet and not conceded. Its asserters' presumptions
-// are out of force from then on, so it holds only by an argument for it;
-// its asserter must answer (an open question, AnswerWithin), and any
-// argument for it answers.
+// asserted or revealed, and not conceded. It withdraws every bare reason
+// that holds the statement and is not questioned yet: its asserters' and
+// revealers' presumptions of it, the asker's own included, and the
+// assertions' arguments that conclude it; from then on it holds only by an
+// argument for it. Its asserter must answer (an open question, AnswerWithin),
+// and any argument for it answers; an assertion does not (A4). A statement
+// another player asserts again afterwards holds on that player's new
+// presumption, and can be asked why again, the new asserter owing the answer
+// (W2 refuses a why only when every other player's bare reason for it is
+// questioned).
 func (gs *GameState) why(player *Player, a *nascq.ProposedAction) ([]string, func(int), error) {
 	if a.Statement != "" || a.TargetArgID != "" || a.Polarity != "" {
 		return nil, nil, fmt.Errorf("W1: why names the asserted statement it questions (target_stmt_id), and nothing else")
 	}
 	stmt := a.TargetStmtID
 	recs := gs.AssertionsOf(stmt)
-	var others []Assertion
-	var presumptions []string
+	other := false
 	for _, x := range recs {
-		if x.By != player.ID {
-			others = append(others, x)
-		}
-	}
-	if len(others) == 0 {
-		return nil, nil, fmt.Errorf("W1: why is asked of a statement another player asserted (an assert move); %q is not one: challenge a premise with a question, or argue against the statement", stmt)
-	}
-	for _, x := range recs {
-		if x.Questioned != "" {
-			return nil, nil, fmt.Errorf("W2: %s is questioned already (%s)", stmt, x.Questioned)
-		}
 		if x.ConcededBy != "" {
 			return nil, nil, fmt.Errorf("W3: %s was conceded by %s: it is no longer in question", stmt, x.ConcededBy)
 		}
+		other = other || x.By != player.ID
 	}
-	for _, x := range recs {
-		presumptions = appendNew(presumptions, x.Presumption)
+	if !other {
+		return nil, nil, fmt.Errorf("W1: why is asked of a statement another player asserted or revealed (an assert or reveal move); %q is not one: "+
+			"challenge a premise with a question, or argue against the statement", stmt)
 	}
-	qarg, err := gs.Adapter.QuestionAssertion(player.ID, stmt, presumptions, gs.Config.presumptionWeight())
+	var supports []string
+	var owed *bareReason
+	for _, r := range gs.bareReasons(stmt) {
+		supports = append(supports, r.arg)
+		if arg := gs.Adapter.Graph.Arguments[r.arg]; owed == nil && r.by != player.ID && arg != nil && arg.Undercutter == nil {
+			owed = &r
+		}
+	}
+	if owed == nil {
+		last := ""
+		for _, x := range recs {
+			if x.Questioned != "" {
+				last = x.Questioned
+			}
+		}
+		return nil, nil, fmt.Errorf("W2: %s is questioned already (%s): every other player's assertion of it, and every reason "+
+			"asserted for it, is questioned", stmt, last)
+	}
+	open := map[string]bool{}
+	for _, id := range supports {
+		if arg := gs.Adapter.Graph.Arguments[id]; arg != nil && arg.Undercutter == nil {
+			open[id] = true
+		}
+	}
+	qarg, err := gs.Adapter.QuestionAssertion(player.ID, stmt, supports, gs.Config.presumptionWeight())
 	if err != nil {
-		return nil, nil, fmt.Errorf("W1: %v", err)
+		return nil, nil, fmt.Errorf("W2: %v", err)
 	}
 	return []string{qarg}, func(i int) {
 		for k := range gs.Assertions {
-			if gs.Assertions[k].Stmt == stmt {
-				gs.Assertions[k].Questioned = qarg
+			if x := &gs.Assertions[k]; x.Stmt == stmt && open[x.Presumption] {
+				x.Questioned = qarg
 			}
 		}
-		gs.Questions = append(gs.Questions, OpenQuestion{ArgID: qarg, TargetArgID: others[0].Arg, CQID: CQWhy, LocusStmtID: stmt,
-			Asker: player.ID, Owner: others[0].By, AskedAt: i, TurnsLeft: gs.Config.AnswerWithin})
+		gs.Questions = append(gs.Questions, OpenQuestion{ArgID: qarg, TargetArgID: owed.target, CQID: CQWhy, LocusStmtID: stmt,
+			Asker: player.ID, Owner: owed.by, AskedAt: i, TurnsLeft: gs.Config.AnswerWithin})
 	}, nil
 }
 
-// concede accepts a statement another player asserted (C1-C3): it holds
+// bareReason is a reason that holds a statement by assertion: an asserter's
+// or a revealer's presumption of it, or an assertion's argument that
+// concludes it; with its maker, and the argument a why of it is about (the
+// assertion's own argument, if it has one).
+type bareReason struct{ by, arg, target string }
+
+// bareReasons returns the bare reasons of a statement, in the order made.
+func (gs *GameState) bareReasons(stmt string) []bareReason {
+	var out []bareReason
+	seen := map[string]bool{}
+	for _, x := range gs.Assertions {
+		if x.Stmt == stmt && x.Presumption != "" && !seen[x.Presumption] {
+			seen[x.Presumption] = true
+			out = append(out, bareReason{by: x.By, arg: x.Presumption, target: x.Arg})
+		}
+		if x.Arg == "" || seen[x.Arg] {
+			continue
+		}
+		if arg := gs.Adapter.Graph.Arguments[x.Arg]; arg != nil && arg.Conclusion != nil && arg.Conclusion.Id == stmt {
+			seen[x.Arg] = true
+			out = append(out, bareReason{by: x.By, arg: x.Arg, target: x.Arg})
+		}
+	}
+	return out
+}
+
+// concede accepts a statement another player asserted (C1-C4): it holds
 // whatever is argued, as an accepted statement does (carneades.Decide), and
-// a why the conceder asked of it is closed, answered by the concession.
+// a why the conceder asked of it is closed, answered by the concession. A
+// statement that is rejected, its opposite accepted, is not conceded:
+// accepting a statement rejects its complement (Gordon, Prakken and Walton
+// 2007, p. 16), so a second concession would silently withdraw the first.
 func (gs *GameState) concede(player *Player, a *nascq.ProposedAction) (func(int), error) {
 	if a.Statement != "" || a.TargetArgID != "" || a.Polarity != "" {
 		return nil, fmt.Errorf("C1: concede names the asserted statement it accepts (target_stmt_id), and nothing else")
@@ -253,6 +333,11 @@ func (gs *GameState) concede(player *Player, a *nascq.ProposedAction) (func(int)
 	}
 	if !other {
 		return nil, fmt.Errorf("C2: concede accepts a statement another player asserted (an assert move); %q is not one", stmt)
+	}
+	if gs.Adapter.Decision(stmt) == carneades.DecisionRejected {
+		_, _, _, opp := gs.Adapter.StatementUse(stmt)
+		return nil, fmt.Errorf("C4: %s is rejected: its opposite %s is accepted (conceded), and accepting a statement rejects its "+
+			"complement (Gordon, Prakken and Walton 2007, p. 16)", stmt, opp)
 	}
 	if _, err := gs.Adapter.Decide(stmt, carneades.DecisionAccepted); err != nil {
 		return nil, fmt.Errorf("C2: %v", err)
@@ -348,21 +433,6 @@ func (gs *GameState) revealer(argID, stmtID string) string {
 // ConcededAnswer is what a why its asker conceded is answered by
 // (OpenQuestion.AnsweredBy): the concession, not an argument.
 const ConcededAnswer = "conceded"
-
-// answeredBy closes the open questions about a premise or an asserted
-// statement that an argument concluding it answers (as ExecuteTurn does for
-// a move's argument; D134).
-func (gs *GameState) answeredBy(argID string) {
-	arg := gs.Adapter.Graph.Arguments[argID]
-	if argID == "" || arg == nil || arg.Conclusion == nil {
-		return
-	}
-	for i := range gs.Questions {
-		if q := &gs.Questions[i]; q.Open() && q.LocusStmtID != "" && q.LocusStmtID == arg.Conclusion.Id {
-			q.AnsweredBy = argID
-		}
-	}
-}
 
 // describeStatementAct is the log's line for a move about statements.
 func (gs *GameState) describeStatementAct(m Move) string {

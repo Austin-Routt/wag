@@ -203,28 +203,27 @@ func TestConcedeAcceptsAnAssertion(t *testing.T) {
 	}
 }
 
-// A why is an open question its asserter owes: with AnswerWithin 1, the
-// asserter who lets a turn pass without answering loses; an argument for
-// the statement, or an assertion for it, answers it.
+// A why is an open question its asserter owes: an argument for the
+// statement answers it, and an assertion does not (A4: its asserter does not
+// assert it, or a reason for it, while it owes the answer); with AnswerWithin
+// 1, the asserter who lets a turn pass without answering loses.
 func TestAWhyIsOwedByTheAsserter(t *testing.T) {
 	gs := newDataGame(t, "Pro", "Con")
 	gs.Config.MaxTurns, gs.Config.AnswerWithin = 0, 1
+	gs.NASCQ.EnableOther()
 	act(t, gs, nascq.ProposedAction{Type: ActAssert, Statement: "p"}) // Pro
 	act(t, gs, nascq.ProposedAction{Type: ActWhy, TargetStmtID: "p"}) // Con
-	r := act(t, gs, nascq.ProposedAction{Type: ActAssert, Statement: "r", TargetStmtID: "p", Polarity: "for"})
-	if gs.Questions[0].AnsweredBy != r.ArgIDs[0] || gs.Terminated {
-		t.Fatalf("an assertion for p does not answer its why: %+v", gs.Questions[0])
+	refusedAct(t, gs, nascq.ProposedAction{Type: ActAssert, Statement: "r", TargetStmtID: "p", Polarity: "for"}, "A4")
+	a := play(t, gs, nascq.ProposedAction{Type: "support", TargetStmtID: "p", SchemeID: nascq.OtherSchemeID,
+		VariableBindings: map[string]string{"P1": "the timetable says so"}}) // Pro
+	if gs.Questions[0].AnsweredBy != a || gs.Terminated || label(gs, "p") != caes.In {
+		t.Fatalf("an argument for p does not answer its why: %+v; p %v", gs.Questions[0], label(gs, "p"))
 	}
-	if label(gs, "p") != caes.In {
-		t.Fatalf("p, questioned and backed by an unquestioned assertion, is %v", label(gs, "p"))
-	}
-	act(t, gs, nascq.ProposedAction{Type: ActWhy, TargetStmtID: "r"}) // Con
-	if label(gs, "p") != caes.Out {
-		t.Fatalf("p, backed by a questioned assertion, is %v", label(gs, "p"))
-	}
-	pass(t, gs) // Pro leaves the why of r unanswered
-	if !gs.Terminated || gs.Loser != "Pro" {
-		t.Fatalf("Pro left a why unanswered: terminated %v, loser %q (%s)", gs.Terminated, gs.Loser, gs.TerminationReason)
+	act(t, gs, nascq.ProposedAction{Type: ActAssert, Statement: "q"}) // Con
+	act(t, gs, nascq.ProposedAction{Type: ActWhy, TargetStmtID: "q"}) // Pro
+	pass(t, gs)                                                       // Con leaves the why of q unanswered
+	if !gs.Terminated || gs.Loser != "Con" {
+		t.Fatalf("Con left a why unanswered: terminated %v, loser %q (%s)", gs.Terminated, gs.Loser, gs.TerminationReason)
 	}
 }
 
@@ -250,26 +249,28 @@ func TestStatementMovesSimulateAndDescribe(t *testing.T) {
 
 // An assertion's argument has no scheme, so no critical question applies to
 // it (S3), but it is attacked directly as any argument is: an undercutter
-// made with Other puts it out of force, and the statement it is for is Out
-// again (14258.22, an undercutter of 14258.8's bare assertion).
+// made with Other puts it out of force (14258.22, an undercutter of
+// 14258.8's bare assertion). The statement it is for still holds on its
+// asserter's presumption, until a why withdraws it; a reason undercut by an
+// attack is left as the attack left it.
 func TestAnAssertionsArgumentIsAttackedDirectly(t *testing.T) {
 	gs := newDataGame(t, "Pro", "Con")
 	gs.Config.MaxTurns = 0
 	gs.NASCQ.EnableOther()
 	const q = "animal_testing_is_unethical"
-	act(t, gs, nascq.ProposedAction{Type: ActAssert, Statement: q}) // Pro
-	pass(t, gs)                                                     // Con
-	r := act(t, gs, assertion("animals_cannot_consent", q, "for"))  // Pro: a reason for it
-	act(t, gs, nascq.ProposedAction{Type: ActWhy, TargetStmtID: q}) // Con
-	if label(gs, q) != caes.In {
-		t.Fatalf("questioned, and argued for by an unquestioned assertion: %v", label(gs, q))
-	}
-	pass(t, gs)                                                                                                               // Pro
+	act(t, gs, nascq.ProposedAction{Type: ActAssert, Statement: q})                                                           // Pro
+	pass(t, gs)                                                                                                               // Con
+	r := act(t, gs, assertion("animals_cannot_consent", q, "for"))                                                            // Pro: a reason for it
 	refusedAct(t, gs, nascq.ProposedAction{Type: "question", TargetArgID: r.ArgIDs[0], AnswersCQID: nascq.CQRelevance}, "S3") // Con
 	play(t, gs, nascq.ProposedAction{Type: "attack", AttackType: "undercutter", TargetArgID: r.ArgIDs[0], SchemeID: nascq.OtherSchemeID,
 		VariableBindings: map[string]string{"P1": "consent is not required of research subjects that cannot give it", "C": "x"}})
-	if gs.Adapter.Graph.Arguments[r.ArgIDs[0]].Weight != 0 || label(gs, q) != caes.Out {
+	if gs.Adapter.Graph.Arguments[r.ArgIDs[0]].Weight != 0 || label(gs, q) != caes.In {
 		t.Fatalf("the assertion's argument undercut: weight %v, %s %v", gs.Adapter.Graph.Arguments[r.ArgIDs[0]].Weight, q, label(gs, q))
+	}
+	pass(t, gs)                                                     // Pro
+	act(t, gs, nascq.ProposedAction{Type: ActWhy, TargetStmtID: q}) // Con
+	if label(gs, q) != caes.Out || gs.Questions[0].Owner != "Pro" {
+		t.Fatalf("asked why: %s %v, the why %+v", q, label(gs, q), gs.Questions[0])
 	}
 }
 
