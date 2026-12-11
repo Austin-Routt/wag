@@ -183,8 +183,10 @@ class Routes(unittest.TestCase):
                 return {'data_sha256': 'stand-in'}
             if path == '/api/games':
                 return {'id': 'test'}
-            if '/moves?' in path:
-                return []
+            if '/moves?target=' in path:
+                # The questions the game asks alone at each premise of the argument: CQ:evidence (T29's shape).
+                target = game.arguments.get(path.rsplit('=', 1)[1]) or {}
+                return [{'cq': 'CQ:evidence', 'locus': 'premise', 'stmt': p, 'question': True} for p in target.get('premises') or []]
             if path.endswith('/move'):
                 res = game.move(body['action'])
                 if res.get('accepted'):
@@ -334,6 +336,49 @@ class Routes(unittest.TestCase):
         self.assertEqual((alone['played'], alone['integration'], alone['executed']['scheme_id'], alone['subargument']),
                          ('new', 'failed', 'AS:sign', {'premise': None, 'how': 'new'}))
         self.assertEqual(self.game.arguments[alone['arg']]['conclusion'], 'true_in_situation(farms_closing)')
+
+
+    # --- RT6-RT7: a repeated challenge, and an undercutter (the playability report, section 3.8) ---------------------
+
+    def test_rt6_a_repeated_challenge_that_gives_a_reason_argues_against_the_premise(self):
+        # 31115.319's shape: a bare denial coded as the answer to CQ:evidence at a premise where that question was asked
+        # already (Q2: the game asks a question once of an argument's premise). It gives a reason, its own statement:
+        # another argument for the point the first made, the premise's negation (Walton and Gordon 2015, p. 525), with
+        # Other, its reason as its premise; the record names a question the move does not ask: question_changed. Before,
+        # it was the assertion of its statement against the premise.
+        parent = record('x.2', 'x.1', [instance('x.2#1', 'positive_consequences', CLAIM, ['brings_about(tax_meat,less_emissions)',
+                                                                                        'good(less_emissions)'], (),
+                                                 {'A': 'tax_meat', 'G': 'less_emissions'})])
+        deny = lambda cid, why: record(cid, 'x.2', [instance(cid + '#1', 'none', why)], part='premise',
+                                       formula='brings_about(tax_meat,less_emissions)', kind='cq_answer', polarity='against',
+                                       cq='CQ:evidence')
+        report, rows, moves = self.replay([parent, deny('x.3', 'no_study_shows_it'), deny('x.4', 'emissions_shift_to_imports')])
+        first, second = rows['x.3'], rows['x.4']
+        self.assertEqual((first['played'], first['integration']), ('challenge', 'as_intended'))
+        self.assertEqual((second['played'], second['integration'], second['executed']['type'], second['executed']['target_stmt']),
+                         ('other', 'question_changed', 'attack', 'brings_about(tax_meat,less_emissions)'))
+        self.assertEqual(second['question_change'], {'annotated': 'CQ:evidence', 'executed': None})
+        self.assertTrue(second['repeated_challenge']['refused'].startswith('Q2'), second)
+        self.assertEqual(self.game.arguments[second['arg']]['conclusion'], '¬brings_about(tax_meat,less_emissions)')
+        self.assertIs(second['conclusion_preserved'], True)  # its statement is the argument's premise
+        self.assertFalse([m for m in moves if m['type'] == 'assert'], moves)
+
+    def test_rt7_an_undercutter_of_a_bridge_names_its_ground(self):
+        # 31115.164's shape: an undercutter, coded Other, of a bridge's argument, whose question (is the consequence
+        # worth finding out first?) refuses Other. The claim names no question, so it attacks something else: it says
+        # so (P6's "ground": "other"), as D099 (4) keeps such an undercutter, and is played, as intended. Before, P6
+        # refused it, and it was not played.
+        bridge = record('x.2', 'x.1', [instance('x.2#1', 'bridge_from_possible_harm', '¬' + CLAIM,
+                                                ['may_be_unwise_to_perform(tax_meat,job_losses)', 'matters_to_decision(tax_meat,job_losses)'],
+                                                ['worth_finding_out_first(tax_meat,job_losses)'], {'A': 'tax_meat', 'G': 'job_losses'})],
+                        kind='independent_con', polarity='against')
+        under = record('x.3', 'x.2', [instance('x.3#1', 'other', None, ['every_procedure_carries_risk'])], part='inference',
+                       formula=None, kind='undercutter', polarity='against')
+        report, rows, moves = self.replay([bridge, under])
+        m = rows['x.3']
+        self.assertEqual((m['played'], m['integration'], m['executed']['ground'], m['executed']['conclusion']),
+                         ('inference-other', 'as_intended', 'other', 'undercut(%s)' % rows['x.2']['arg']))
+        self.assertTrue(m['fallback_after'][0].startswith('inference-other: P6'), m)
 
 
 if __name__ == '__main__':

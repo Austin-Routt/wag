@@ -25,7 +25,12 @@ played or is no claim of the items, and a cycle is taken in the items' order
     (OC18): an answer to that argument's question there, with Other when
     the annotation codes it so or the game lacks its scheme; or, for an
     undercutter, an undercut of that argument (with Other when the game
-    lacks its scheme). No other role is played there;
+    lacks its scheme). An undercutter that names no question, of an argument
+    whose question refuses Other (a bridge's: whether the consequence is
+    worth finding out first), attacks something else, and says so (P6's
+    "ground": "other", which D099 (4) keeps; `executed.ground`): before (11
+    December), P6 refused it and it was not played. No other role is played
+    there;
   - every other instance of a claim, after its primary (play_stages): the
     stages of a serial argument, each concluding what another uses as a
     premise (Walton 1996, p. 89; Walton 2006, p. 146; Walton and Gordon 2015,
@@ -49,11 +54,16 @@ played or is no claim of the items, and a cycle is taken in the items' order
     the game asks alone at the premise it denies, which is played as that
     challenge, as D147 says of a bare assertion that opposes a premise (the
     record names the question, so the challenge asks it); where the game
-    refuses that challenge (Q2: the question was asked there already) or
     does not ask that question alone there, the assertion is played, with
-    the question changed. D147's challenge now holds for these alone: before
-    D164 every bare denial of a premise was played as a challenge, and the
-    other bare assertions not at all;
+    the question changed. A repeated challenge, one the game refuses because
+    the question was asked there already (Q2), gives a reason, its own
+    statement: it is another argument for the point the first one made, the
+    negation of the premise it doubts, with Other, its statement as its
+    premise (the playability report, section 3.8; Walton and Gordon 2015,
+    p. 525), question_changed, its refusal kept (`repeated_challenge`).
+    D147's challenge now holds for these alone: before D164 every bare
+    denial of a premise was played as a challenge, and the other bare
+    assertions not at all;
   - a claim that states a condition its target's argument presupposes, its
     target's formula open under D102 (d102_open, converge.py's shape): its
     own statement revealed as an assumption of that argument (the game's
@@ -112,9 +122,11 @@ Each claim's entry in the report keeps what the annotation intended
     answers no question, so the row gives the annotated question and none
     executed (`question_change`). A bare denial coded as the answer to a
     question the game asks alone at that premise is played as that challenge,
-    as intended; where the game refuses the challenge (Q2), or does not ask
-    that question alone there, it is the assertion, question_changed, the
-    challenge's refusal kept (`fallback_after`);
+    as intended; where the game does not ask that question alone there, it
+    is the assertion, question_changed, the challenge's refusal kept
+    (`fallback_after`); where the game refuses the challenge as a repeated
+    one (Q2), its reason is an argument against the premise it doubts,
+    question_changed too;
   - coverage_gap: its scheme is not one the game has, so it was played with
     Other: the game lacks the scheme, the annotation is not at fault;
   - a fragment (fit "fragment": the claim states a premise of its target's
@@ -1351,8 +1363,9 @@ def main():
         if wid == "none":
             # A bare denial coded as the answer to a question the game asks alone at the premise it denies: that
             # challenge, as D147 has a bare assertion that opposes a premise played (audit P5), asking the question the
-            # record names (T29). Refused (Q2: asked there already), or not asked alone there, the claim is the
-            # assertion of its own statement, the question changed (play_assert). Every other bare assertion is the
+            # record names (T29). Not asked alone there, the claim is the assertion of its own statement, the question
+            # changed (play_assert); refused as a repeated challenge (Q2), it is an argument against the premise it
+            # doubts, its statement its reason (section 3.8), else the assertion. Every other bare assertion is the
             # assertion of its own statement at its target (D164's counter-assertion; docs/game-rules.md §10).
             named = (a.get("role") or {}).get("cq")
             tried = None
@@ -1376,6 +1389,40 @@ def main():
                         report.append(entry)
                         continue
                     tried = "challenge: " + str(res.get("error"))
+                    reason = compact((inst.get("conclusion") or {}).get("formula") or "")
+                    if str(res.get("error") or "").startswith("Q2") and reason:
+                        # A repeated challenge (the question asked there already, Q2) that gives a reason, its own
+                        # statement: another argument for the point the first one made, the negation of the premise it
+                        # doubts (Walton and Gordon 2015, p. 525; Prakken 2008, ms. p. 7: an argument is not repeated
+                        # against the same argument), with Other, the reason its premise (the playability report,
+                        # section 3.8). The record names a question the move does not ask: question_changed. Refused, the
+                        # claim is the assertion of its statement, as before.
+                        act = {"type": "attack", "target_stmt_id": f, "scheme_id": "AS:other", "variable_bindings": {"P1": reason},
+                               "text": " ".join(a.get("literal") or [])[:300] or reason}
+                        res2 = move(side, act, f"Kialo {cid}: a repeated challenge with a reason, an argument against "
+                                               f"the premise it doubts").get("result") or {}
+                        if res2.get("accepted"):
+                            arg2 = (res2.get("arg_ids") or [None])[0]
+                            got = ((state().get("arguments") or {}).get(arg2) or {})
+                            premise_id = (got.get("premises") or [reason])[0]
+                            played[cid] = {"arg": arg2, "conclusion": premise_id}  # its statement: the argument's premise
+                            played_inst[inst.get("id") or cid] = played[cid]
+                            if premise_id != reason:
+                                formula_of.setdefault(premise_id, reason)
+                            entry["played"], entry["arg"] = "other", arg2
+                            entry["executed"] = {"how": "other", "scheme_id": "AS:other", "type": "attack", "target_stmt": f,
+                                                 "arg": arg2, "conclusion": got.get("conclusion"), "statement": premise_id}
+                            keyed = formula_of_ids(f, premise_id)
+                            if keyed:
+                                entry["executed"]["formula_of"] = keyed
+                            entry["integration"] = "question_changed"
+                            entry["question_change"] = {"annotated": named, "executed": None}
+                            entry["repeated_challenge"] = {"cq": named, "refused": str(res.get("error"))}
+                            entry["fallback_after"] = [tried]
+                            entry["conclusion_preserved"] = norm(formula_view(premise_id)) == norm(reason)
+                            report.append(entry)
+                            continue
+                        tried += "; other: " + str(res2.get("error"))
                 else:
                     tried = f"challenge: the game does not ask {named} alone at {f}"
             report.append(play_assert(cid, a, entry, side, pol, tgt0, trec, secondary_target=bool(secondary_target), tried=tried))
@@ -1562,6 +1609,16 @@ def main():
                 act = dict(act, variable_bindings={k: v for k, v in act["variable_bindings"].items() if k not in fixed})
                 r = move(side, act, f"Kialo {cid}: {entry['role']}, {wid}")
                 res = r.get("result") or {}
+            if not res.get("accepted") and str(res.get("error") or "").startswith("P6:") and \
+                    act.get("attack_type") == "undercutter" and not act.get("answers_cq_id") and not cq:
+                # An undercutter of an argument whose question refuses Other (a bridge's: whether the consequence is
+                # worth finding out first), made by a claim that names no question: it attacks something else, and says
+                # so (P6's ground "other"), as D099 (4) keeps such an undercutter; the question's own answer is argued
+                # with the schemes that back it (the playability report, section 3.8).
+                errors.append(f"{how}: {res.get('error')}")
+                act = dict(act, ground="other")
+                r = move(side, act, f"Kialo {cid}: {entry['role']}, {wid}, an undercutter on another ground")
+                res = r.get("result") or {}
             g1 = re.match(r"G1: this argument is already in the graph as (\S+)", res.get("error") or "")
             if not res.get("accepted") and g1:
                 # The same argument (scheme, conclusion, premises) is on the board already, another claim's: this claim
@@ -1591,6 +1648,8 @@ def main():
                                      "type": act.get("type"), "arg": arg, "conclusion": concl}
                 if act.get("attack_type"):
                     entry["executed"]["attack_type"] = act["attack_type"]
+                if act.get("ground"):
+                    entry["executed"]["ground"] = act["ground"]
                 # The free-text statements the move named or made, by the formula each is for (free_keys).
                 keyed = formula_of_ids(act.get("target_stmt_id"), act.get("target_premise_id"), concl, *keys.values())
                 if keyed:

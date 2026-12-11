@@ -341,7 +341,9 @@ as the action). Its rules come before and after NASCQ's (S0 to S9):
   or `"ground": "knowability"`, is refused and pointed to the question. The
   game reads formulas, not the free text, so the declaration is recorded
   with the move, and whether the ground is truly another is the review's
-  (D053). An undercutter of any other argument declares nothing.
+  (D053). An undercutter of any other argument declares nothing. The replay
+  (`to_wag.py`) declares `"ground": "other"` for an undercutter whose record
+  names no question: its record does not code it as the question's answer.
 
 P1 (the declarations) and P2 are checked before NASCQ's rules, P1 (the
 values), P3, P4 and P5 after them, and P6 once the move is placed (it reads
@@ -729,8 +731,11 @@ states (D147), at its target, for or against it as its polarity says (at an exce
 the exception, which A5 refuses; at an inference, against it is against the argument's inference): D164's
 counter-assertion. A bare denial coded as the answer to a question the game asks alone at the premise it denies is
 played as that challenge, as intended, as D147 plays a bare assertion that opposes a premise (its clause now holds for
-these alone); where the game refuses the challenge (Q2) or does not ask that question alone there, the assertion is
-played, `question_changed`, the refusal kept. An assertion's row is `assert`, as intended, or `question_changed`
+these alone); where the game does not ask that question alone there, the assertion is played, `question_changed`, the
+refusal kept; where it refuses the challenge as a repeated one (Q2: the question was asked there already), the claim
+gives a reason, its own statement, and is played as another argument for the point the first one made, the negation of
+the premise it doubts, with Other (Walton and Gordon 2015, p. 525; Prakken 2008, ms. p. 7: an argument is not repeated
+against the same argument), `question_changed`. An assertion's row is `assert`, as intended, or `question_changed`
 where its record names a question (the game's assertion answers none), `duplicate` where the game refuses the same
 assertion twice (A3), and a cascade where its target is not on the board, as for any move: its claim not played, or
 its statement refused (S7) where its target was played with Other or concludes another formula than its annotation
