@@ -37,18 +37,26 @@ func TestStatementMovesThroughTheAPI(t *testing.T) {
 	if r.State.Statements["shift_workers_need_ferries"].Label != "in" || r.State.Statements[claim].Label != "in" || len(r.State.Questions) != 0 {
 		t.Fatalf("argued: %+v, claim %s, open questions %v", r.State.Statements["shift_workers_need_ferries"], r.State.Statements[claim].Label, r.State.Questions)
 	}
-	var found bool
-	for _, a := range r.State.Arguments {
-		found = found || a.SchemeName == "assertion"
+	var found string
+	for id, a := range r.State.Arguments {
+		if a.SchemeName == "assertion" {
+			found = id
+		}
 	}
-	if !found || len(r.State.Log) != 3 {
-		t.Fatalf("the assertion's argument on the board: %v; log %+v", found, r.State.Log)
+	if found == "" || len(r.State.Log) != 3 {
+		t.Fatalf("the assertion's argument on the board: %q; log %+v", found, r.State.Log)
+	}
+	// A premise revealed in the assertion's argument (docs/game-rules.md §11): on its card, presumed by its owner.
+	r = move(map[string]interface{}{"type": "reveal", "target_arg_id": found, "statement": "ferries_run_after_midnight"}) // Con
+	if a := r.State.Arguments[found]; len(a.Premises) != 2 || a.Premises[1] != "ferries_run_after_midnight" ||
+		r.State.Statements["ferries_run_after_midnight"].Label != "in" || len(r.State.Log) != 4 {
+		t.Fatalf("revealed: %+v; log %d", a, len(r.State.Log))
 	}
 	var exp map[string]interface{}
 	call(t, ts, "GET", "/api/games/"+st.ID+"/export", nil, &exp)
 	b, _ := json.Marshal(exp)
 	var again State
-	if code := call(t, ts, "POST", "/api/load", string(b), &again); code != 200 || len(again.Log) != 3 {
+	if code := call(t, ts, "POST", "/api/load", string(b), &again); code != 200 || len(again.Log) != 4 {
 		t.Fatalf("loaded again: %d, %d moves", code, len(again.Log))
 	}
 	for id, s := range r.State.Statements {

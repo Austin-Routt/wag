@@ -203,3 +203,60 @@ func (a *Adapter) QuestionAssertion(asker, stmtID string, presumptions []string,
 	u.Args = append(u.Args, arg)
 	return id, nil
 }
+
+// RevealedRole is the role of a premise revealed in an argument (Reveal).
+const RevealedRole = "assumption"
+
+// Reveal adds a premise to an argument on the board: a condition its
+// inference presupposes, which a later move states (a hidden premise
+// revealed, Gordon and Walton 2006, pp. 5 and 8). It is an assumption of the
+// argument (Gordon, Prakken and Walton 2007, p. 7): its owner presumes it,
+// so it holds until it is questioned, and the argument is in force only
+// while it holds; it can then be questioned, backed or attacked as any
+// premise. The statement is read as an assertion's (AssertedStatementID);
+// the argument is one a move made, and the statement not already its
+// premise, its conclusion or its conclusion's opposite. It returns the
+// statement's ID and the presumption's.
+func (a *Adapter) Reveal(argID, text string, weight float64) (string, string, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	arg := a.Graph.Arguments[argID]
+	if arg == nil || arg.Conclusion == nil || ArgumentRole(arg) != RoleMain {
+		return "", "", fmt.Errorf("%q is no argument a move put on the board", argID)
+	}
+	s, err := a.assertedStatement(text)
+	if err != nil {
+		return "", "", err
+	}
+	switch {
+	case s.IsUndercutter || UndercutterStatement(s.Id):
+		return "", "", fmt.Errorf("%s is the engine's statement that an argument is undercut", s.Id)
+	case s == arg.Conclusion || s.Id == oppositeOf(arg.Conclusion):
+		return "", "", fmt.Errorf("%s is the conclusion of %s, or its opposite: no premise of it", s.Id, argID)
+	case hasPremise(arg, s):
+		return "", "", fmt.Errorf("%s is a premise of %s already", s.Id, argID)
+	}
+	if u := arg.Undercutter; u != nil {
+		for _, x := range u.Args {
+			if ArgumentRole(x) == RoleException && len(x.Premises) == 1 && x.Premises[0].Stmt == s {
+				return "", "", fmt.Errorf("%s is an exception of %s: it is argued, not presumed", s.Id, argID)
+			}
+		}
+	}
+	if err := a.joinOpposites(s); err != nil {
+		return "", "", err
+	}
+	arg.Premises = append(arg.Premises, caes.Premise{Stmt: s, Role: RevealedRole})
+	if sc := arg.Scheme; sc != nil && len(sc.Premises)+len(sc.Assumptions)+len(sc.Conclusions) > 0 {
+		// An instance of a scheme is checked against its scheme's premises and
+		// assumptions (the engine's validation): the argument's own copy of
+		// its scheme takes the revealed premise as an assumption of its own, a
+		// ground one. A scheme with no pattern (Other's, an assertion's) has
+		// nothing to check.
+		c := *sc
+		c.Assumptions = append(append([]string(nil), sc.Assumptions...), s.Id)
+		arg.Scheme = &c
+	}
+	owner, _ := arg.Metadata["owner"].(string)
+	return s.Id, a.addPresumption(owner, s, weight), nil
+}

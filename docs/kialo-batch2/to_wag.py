@@ -34,6 +34,11 @@ played or is no claim of the items, and a cycle is taken in the items' order
     statement asserted at its target, for or against it, with the game's
     assert move (docs/game-rules.md §10; play_assert, below); before, a bare
     denial of a premise was played as a challenge and the others not at all;
+  - a claim that states a condition its target's argument presupposes, its
+    target's formula open under D102 (d102_open, converge.py's shape): its
+    own statement revealed as an assumption of that argument (the game's
+    reveal move, docs/game-rules.md §11; play_reveal, below), then, with a
+    scheme, argued for; before, it was not played;
   - a fragment or a clarification: not played.
 
 A move the game rejects is retried with Other, and the report says why. When
@@ -549,6 +554,28 @@ def parents_first(order, ann):
     return out
 
 
+# A target instance's reason that says the pass could not see it (converge.py's NOT_SHOWN): a lookup the alignment never
+# made, not D102.
+NOT_SHOWN = ("not shown", "not yet annotated")
+
+
+def d102_open(rec):
+    """Whether a record leaves its relation open under D102, as converge.py's d102_open reads it: a premise_backing with
+    no question whose target names a claim, an instance and a premise, and leaves the premise's formula unresolved,
+    {"unresolved": why}, for a reason of its own, not one that says the pass could not see the parent ("not shown", "not
+    yet annotated"). Such a claim states a condition its target's argument presupposes (D102), which the replay reveals
+    in that argument (play_reveal; docs/game-rules.md §11)."""
+    role = rec.get("role") if isinstance(rec.get("role"), dict) else {}
+    t = rec.get("target") if isinstance(rec.get("target"), dict) else {}
+    a = t.get("actual") if isinstance(t.get("actual"), dict) else {}
+    named = all(isinstance(a.get(k), str) and a[k].strip(GO_SPACE) for k in ("claim", "instance"))
+    f = a.get("formula")
+    why = f.get("unresolved") if isinstance(f, dict) and set(f) == {"unresolved"} else None
+    return (role.get("kind") == "premise_backing" and role.get("cq") is None and a.get("part") == "premise" and named
+            and isinstance(why, str) and why.strip(GO_SPACE) != ""
+            and not any(x in " ".join(why.split()).casefold() for x in NOT_SHOWN))
+
+
 def intended_of(cid, a, rel):
     """A claim's row as the replay begins it: its claim, scheme and role, and what its annotation intended
     (`intended`: scheme, the game's scheme, fit, role, question, polarity, target and conclusion), apart from what
@@ -602,6 +629,7 @@ def summarize(report, discussion, missing, not_in_items, pins, game, title, clai
             "with_their_scheme": sum(1 for e in report if e.get("played") in ("cq", "statement", "new", "inference")),
             "as_challenges": sum(1 for e in report if e.get("played") == "challenge"),
             "as_assertions": sum(1 for e in report if e.get("played") == "assert"),
+            "revealed": sum(1 for e in report if "revealed" in (e.get("executed") or {})),
             "with_other": sum(1 for e in report if e.get("played") in OTHER_PLAYS),
             # Beside "as intended": a claim coded Other and played with Other to its own conclusion is as intended,
             # but no scheme of the game was tested by it (K43; the review of revision 2, C E10 and D on K33's bar)
@@ -1003,6 +1031,97 @@ def main():
             entry["integration"] = "as_intended"
         return entry
 
+    def play_reveal(cid, a, entry, side, tgt0):
+        """A claim whose target's formula is open under D102 (d102_open): it states a condition its target's argument
+        presupposes, a hidden premise, which "can be revealed incrementally" (Gordon and Walton 2006, pp. 5 and 8). Its
+        own statement, the conclusion its record states, is revealed as an assumption of the target's argument
+        (docs/game-rules.md §11), presumed by that argument's owner until it is questioned; then the claim's move is
+        made at it: a bare assertion (none) is the statement revealed; a claim with a scheme argues for it, with its
+        scheme where the game has it, else with Other, as a premise backing is. The row keeps the open formula
+        (`unresolved_target`) and gives the statement revealed and the argument it is in (`executed.revealed`); as
+        intended where the reveal was taken (and the claim's argument, if any, with its scheme), else as a move about a
+        statement is labelled. A target whose argument is not on the board is a cascade. Before, such a claim was not
+        played (D102)."""
+        entry["unresolved_target"] = {"formula": tgt0["formula"]["unresolved"]}
+        tclaim, tinst = str(tgt0.get("claim")), tgt0.get("instance")
+        trec = played.get(tclaim) if tinst == primary(ann.get(tclaim, {})).get("id") else played_inst.get(tinst)
+        inst = primary(a)
+        own = compact((inst.get("conclusion") or {}).get("formula") or "")
+        wid = ((inst.get("scheme") or {}).get("walton_id")) or "none"
+        literal = " ".join(a.get("literal") or [])[:300] or own
+        if side is None:
+            entry.update(played="no: no side", executed=None, integration="not_played")
+            return entry
+        if not trec or not trec.get("arg"):
+            entry.update(played=f"no: its target's argument ({tinst}) is not on the board", executed=None,
+                         integration="cascade")
+            return entry
+        if not own:
+            entry.update(played="no: it states no statement of its own (its conclusion's formula) to reveal",
+                         executed=None, integration="not_played")
+            return entry
+        res = move(side, {"type": "reveal", "target_arg_id": trec["arg"], "statement": own, "text": literal},
+                   f"Kialo {cid}: a condition {tclaim}'s argument presupposes, revealed (D102)").get("result") or {}
+        if not res.get("accepted"):
+            entry.update(played="no: reveal: " + str(res.get("error")), executed=None, integration="failed")
+            return entry
+        premises = ((state().get("arguments") or {}).get(trec["arg"]) or {}).get("premises")
+        stmt = premises[-1] if isinstance(premises, list) and premises else own  # as the game keyed it
+        revealed = {"statement": stmt, "arg": trec["arg"]}
+        if wid == "none":
+            played[cid] = {"arg": None, "conclusion": stmt}
+            played_inst[inst.get("id") or cid] = played[cid]
+            entry["played"] = "reveal"
+            entry["executed"] = {"how": "reveal", "statement": stmt, "target_arg": trec["arg"], "revealed": revealed,
+                                 "conclusion": stmt}
+            entry["integration"] = "as_intended"
+            entry["conclusion_preserved"] = norm(stmt) == norm(own)
+            return entry
+        wag = WALTON_TO_WAG.get(wid)
+        acts = [("statement", {"type": "support", "target_stmt_id": stmt, "scheme_id": wag, "text": literal,
+                               "variable_bindings": {k: words(v) for k, v in (inst.get("bindings") or {}).items()}})] if wag else []
+        acts.append(("other", {"type": "support", "target_stmt_id": stmt, "scheme_id": "AS:other", "text": literal,
+                               "variable_bindings": dict(other_premises(inst, literal, (stmt, own)))}))
+        errors = []
+        for how, act in acts:
+            why = f"Kialo {cid}: {entry['role']}, {wid}, for the condition it revealed"
+            res = move(side, act, why).get("result") or {}
+            fixed = re.findall(r"leave (\w+) out", res.get("error") or "")
+            if not res.get("accepted") and fixed:  # the statement fixes them: as the browser, leave them out
+                act = dict(act, variable_bindings={k: v for k, v in act["variable_bindings"].items() if k not in fixed})
+                res = move(side, act, why).get("result") or {}
+            if not res.get("accepted"):
+                errors.append(f"{how}: {res.get('error')}")
+                continue
+            arg = (res.get("arg_ids") or [None])[0]
+            s = state()
+            concl = s["arguments"][arg]["conclusion"] if arg in s["arguments"] else None
+            played[cid] = {"arg": arg, "conclusion": concl}
+            keys = free_keys(inst, act, s["arguments"].get(arg))
+            if keys:
+                played[cid]["keys"] = keys
+                formula_of.update((k, f) for f, k in keys.items() if k != f)
+            played_inst[inst.get("id") or cid] = played[cid]
+            entry["played"], entry["arg"] = how, arg
+            entry["executed"] = {"how": how, "scheme_id": act["scheme_id"], "target_stmt": stmt, "type": "support",
+                                 "arg": arg, "conclusion": concl, "revealed": revealed}
+            preserved = norm(formula_view(concl)) == norm(own) if concl else None
+            entry["conclusion_preserved"] = preserved
+            entry["integration"] = ("coverage_gap" if not wag else "failed") if how == "other" else \
+                "as_intended" if preserved else "conclusion_changed" if preserved is False else "failed"
+            if entry["integration"] == "conclusion_changed":
+                entry["conclusion_change"] = {"annotated": norm(own), "executed": norm(formula_view(concl))}
+            if errors:
+                entry["fallback_after"] = errors
+            return entry
+        # Revealed, but its argument for the statement refused: the statement is on the board, presumed.
+        played[cid] = {"arg": None, "conclusion": stmt}
+        entry["played"] = "reveal"
+        entry["executed"] = {"how": "reveal", "statement": stmt, "target_arg": trec["arg"], "revealed": revealed,
+                             "conclusion": stmt}
+        entry["integration"], entry["fallback_after"] = "failed", errors
+        return entry
+
     # The thesis's instances by the discussion go first: claims answer them (D096).
     play_discussion(thesis_id, th, "pro")
     for it in parents_first(order, ann):
@@ -1037,6 +1156,10 @@ def main():
             entry["executed"], entry["integration"] = None, "not_played"
             entry["malformed_target"] = malformed
             report.append(entry)
+            continue
+        if set(unresolved) == {"formula"} and d102_open(a):
+            # A condition its target's argument presupposes (D102): revealed there (play_reveal).
+            report.append(play_reveal(cid, a, entry, side, tgt0))
             continue
         if unresolved:
             entry["played"] = "no: unresolved target: " + ", ".join(unresolved)

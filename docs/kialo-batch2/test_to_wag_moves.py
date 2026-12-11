@@ -1,8 +1,9 @@
 """The replay's new moves (docs/game-rules.md §9-§11), on a made-up discussion, with a capturing transport in place of
 the server, as in test_to_wag_order.py: cases M1-M2, the extended schemes (a walton.yml scheme the game's own data
 does not play is played with its own game scheme when the server has the extended schemes); M3-M5, bare assertions
-(D147: a claim coded none is the assertion of its own statement at its target). test_to_wag_handler.py plays the
-gold through WAG's own handler.
+(D147: a claim coded none is the assertion of its own statement at its target); M6-M8, a condition its target's
+argument presupposes (D102's open formula: the claim's statement revealed in that argument, then argued for).
+test_to_wag_handler.py plays the gold through WAG's own handler.
 
 usage: python3 -I test_to_wag_moves.py
 """
@@ -88,6 +89,10 @@ class Replay(unittest.TestCase):
                     state['active'] = 'Con' if state['active'] == 'Pro' else 'Pro'
                     return {'result': {'accepted': False, 'error': 'refused by the test'}}
                 aid = 'a' + str(len(state['arguments']) + 1)
+                if act['type'] == 'reveal':
+                    # A premise added to the argument: no argument of its own.
+                    state['arguments'][act['target_arg_id']]['premises'].append(act['statement'])
+                    return {'result': {'accepted': True, 'arg_ids': []}}
                 if act['type'] == 'assert':
                     # The game's assertion: its argument, from the statement to its target (or the target's
                     # undercutter); none for an assertion with no target.
@@ -177,6 +182,58 @@ class Replay(unittest.TestCase):
                                 items(('x.2', 'x.1', 'pro')), EXTENDED_META, refuse=('assert',))
         m = row(report, 'x.2')
         self.assertEqual((m['played'], m['integration']), ('no: assert: refused by the test', 'failed'))
+
+    def d102(self, cid, target, inst, why='The claim states a background condition the parent presupposes (D102).'):
+        rec = record(cid, target, inst, part='premise', formula={'unresolved': why}, kind='premise_backing')
+        return rec
+
+    def test_m6_a_condition_the_argument_presupposes_is_revealed_in_it(self):
+        # D102 (14258.1421, 31115.166): a premise backing whose target's formula is open states a condition its target's
+        # argument presupposes. Its own statement is revealed as an assumption of that argument (docs/game-rules.md
+        # §11), and a claim at its statement is played there. Before, neither was played.
+        x2 = record('x.2', 'x.1', CAUSE)
+        x3 = self.d102('x.3', 'x.2', instance('x.3', 'none', 'taxes_reach_prices'))
+        x4 = record('x.4', 'x.3', instance('x.4', 'none', 'shops_pass_on_taxes'), formula='taxes_reach_prices')
+        report, calls = self.replay([x2, x3, x4], items(('x.2', 'x.1', 'pro'), ('x.3', 'x.2', 'pro'), ('x.4', 'x.3', 'pro')),
+                                    EXTENDED_META)
+        acts = [b['action'] for path, b in calls if path.endswith('/move') and b['action']['type'] in ('reveal', 'assert')]
+        arg = row(report, 'x.2')['arg']
+        self.assertEqual([(a['type'], a.get('target_arg_id'), a.get('target_stmt_id'), a['statement']) for a in acts],
+                         [('reveal', arg, None, 'taxes_reach_prices'), ('assert', None, 'taxes_reach_prices', 'shops_pass_on_taxes')])
+        m = row(report, 'x.3')
+        self.assertEqual((m['played'], m['integration'], m['executed']['revealed'], m['conclusion_preserved']),
+                         ('reveal', 'as_intended', {'statement': 'taxes_reach_prices', 'arg': arg}, True))
+        self.assertEqual(m['unresolved_target'], {'formula': 'The claim states a background condition the parent presupposes (D102).'})
+        self.assertEqual((row(report, 'x.4')['played'], row(report, 'x.4')['integration']), ('assert', 'as_intended'))
+        self.assertEqual((report['revealed'], report['not_played']), (1, 0))
+
+    def test_m7_a_claim_with_a_scheme_argues_for_the_condition_it_reveals(self):
+        # 13292.8 (verbal classification), 14258.1800 (established rule): revealed, then argued for with its scheme.
+        vc = instance('x.3', 'cause_to_effect', 'will_occur(shortage)', [('premise', 'has_occurred(drought)'),
+                                                                        ('premise', 'causes(drought,shortage)')],
+                      {'E1': 'drought', 'E2': 'shortage'})
+        report, calls = self.replay([record('x.2', 'x.1', CAUSE), self.d102('x.3', 'x.2', vc)],
+                                    items(('x.2', 'x.1', 'pro'), ('x.3', 'x.2', 'pro')), EXTENDED_META)
+        moves = [b['action'] for path, b in calls if path.endswith('/move') and b['action']['type'] != 'abstain']
+        self.assertEqual([(a['type'], a.get('scheme_id'), a.get('target_stmt_id')) for a in moves[1:]],
+                         [('reveal', None, None), ('support', 'AS:cause_to_effect', 'will_occur(shortage)')])
+        m = row(report, 'x.3')
+        self.assertEqual((m['played'], m['integration'], m['executed']['scheme_id'], m['executed']['revealed']['statement']),
+                         ('statement', 'as_intended', 'AS:cause_to_effect', 'will_occur(shortage)'))
+
+    def test_m8_only_d102s_shape_is_revealed(self):
+        # A reason that says the pass could not see the parent ("not shown") is a lookup never made, not D102; a
+        # D102 record whose target's argument is not on the board is a cascade.
+        report, _ = self.replay([record('x.2', 'x.1', CAUSE),
+                                 self.d102('x.3', 'x.2', instance('x.3', 'none', 'p'), why="The parent's record is not shown."),
+                                 self.d102('x.5', 'x.4', instance('x.5', 'none', 'q'))],
+                                items(('x.2', 'x.1', 'pro'), ('x.3', 'x.2', 'pro'), ('x.4', 'x.1', 'pro'), ('x.5', 'x.4', 'pro')),
+                                EXTENDED_META, extra=['--allow-missing'])
+        self.assertEqual((row(report, 'x.3')['played'], row(report, 'x.3')['integration']),
+                         ('no: unresolved target: formula', 'not_played'))
+        self.assertEqual((row(report, 'x.5')['played'], row(report, 'x.5')['integration']),
+                         ("no: its target's argument (x.4#1) is not on the board", 'cascade'))
+        self.assertEqual(report['revealed'], 0)
 
 
 if __name__ == '__main__':

@@ -154,6 +154,7 @@ move again.
 | Assert | `{"type":"assert","statement":…,"target_stmt_id":… or "target_arg_id":…,"polarity":"for" or "against"}` | A bare assertion, with no scheme: the statement holds until questioned, for or against its target. See §10. |
 | Why | `{"type":"why","target_stmt_id":…}` | Challenges a statement another player asserted: it then holds only by an argument for it, which its asserter owes. See §10. |
 | Concede | `{"type":"concede","target_stmt_id":…}` | Accepts a statement another player asserted: it holds whatever is argued. See §10. |
+| Reveal | `{"type":"reveal","target_arg_id":…,"statement":…}` | Adds a premise an argument presupposes, as an assumption of it, which can then be questioned, backed or attacked. See §11. |
 | Pass | `{"type":"abstain"}` | Passes the turn. |
 | Resign | `{"type":"resign"}` | Concedes the game. With three or more players on points, the others play on. |
 
@@ -688,3 +689,35 @@ or `question_changed` where its record names a question (the game's assertion an
 game refuses the same assertion twice (A3), and a cascade where its target is not on the board. A clarification is
 not played. Before, a bare denial of a premise was played as a challenge, doubt where the claim states a
 counter-claim, and every other bare assertion was not played.
+
+## 11. Revealing a premise
+
+An argument as a player puts it may leave out a condition its inference presupposes, which a later move states:
+hidden premises "can be revealed incrementally", under the protocol's rules (Gordon and Walton 2006, pp. 5 and 8).
+Carneades models such conditions as premises "that can be assumed until they have been questioned" (Gordon,
+Prakken and Walton 2007, p. 7), and critics need only question an assumption, which must then be proved (Walton
+and Gordon 2015, p. 522).
+
+- **Reveal** (`{"type":"reveal","target_arg_id":A,"statement":S}`). S, read as an assertion's statement (a ground
+  formula, or free text), becomes a premise of argument A: an assumption of it. A's owner presumes it, so it holds
+  until it is questioned, and A is in force only while it holds. Any player may reveal one; it makes no argument and
+  earns nothing.
+- It can then be questioned (the premise's challenge, `CQ:premise_acceptable`, where A has a scheme; why, in an
+  assertion's argument, which takes no question; either way A's owner answers), backed (any argument for S) and
+  attacked (any argument against S), as any premise.
+- Rules: H1, an argument (`target_arg_id`) and a statement, nothing else (A0's other parts too, and not in a
+  moderated game or one with a record set); S7, the argument is on the board; H2, an argument a move made (not a
+  question's, a presumption or an exception argument), and S neither its conclusion, nor its conclusion's opposite,
+  nor a premise or an exception it has, nor the engine's `undercut(...)`. A reveal that would make the graph cyclic
+  is refused, and leaves A as it was (a checkpoint restores an argument's premises and scheme).
+- An argument made with a scheme takes the revealed premise as an assumption of its own copy of its scheme, a
+  ground one, so the engine's check of an instance against its scheme holds.
+
+**The replay.** A claim whose target's formula is open under D102, in the shape converge.py's `d102_open` reads (a
+premise backing with no question whose target names a claim, an instance and a premise, its formula
+`{"unresolved": why}` for a reason of its own), states a condition its target's argument presupposes. Its own
+statement, the conclusion its record states, is revealed as an assumption of that argument; then a claim with a
+scheme argues for it (with its scheme, else Other), and a bare assertion is the statement revealed. Its row keeps
+the open formula (`unresolved_target`) and gives the statement revealed and its argument (`executed.revealed`); the
+summary counts them (`revealed`). A claim at its statement is played there. Before, such a claim was not played,
+nor were the claims that answer it.

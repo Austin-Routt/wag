@@ -313,7 +313,7 @@ func (gs *GameState) takeSnapshot() *snapshot {
 		roundHadMove: gs.roundHadMove, consecAllAbstain: gs.ConsecAllAbstain,
 		terminated: gs.Terminated, truncated: gs.Truncated, reason: gs.TerminationReason, rejection: gs.LastRejection,
 		claim: gs.Claim, lsr: gs.Loser, questions: append([]OpenQuestion{}, gs.Questions...), pending: gs.Pending,
-		assertions: append([]Assertion{}, gs.Assertions...),
+		assertions:    append([]Assertion{}, gs.Assertions...),
 		turnStartedAt: gs.TurnStartedAt, profile: gs.Profile, evidence: gs.Evidence.clone(),
 	}
 	for _, p := range gs.Players {

@@ -22,6 +22,9 @@ const (
 	ActAssert  = "assert"
 	ActWhy     = "why"
 	ActConcede = "concede"
+	// ActReveal adds a premise to an argument on the board: a condition it
+	// presupposes, an assumption of it (docs/game-rules.md §11).
+	ActReveal = "reveal"
 	// CQWhy names the question a why asks (OpenQuestion.CQID): why should
 	// one accept the asserted statement?
 	CQWhy = "why"
@@ -29,7 +32,9 @@ const (
 
 // IsStatementAct reports whether the move type is one of the moves about
 // statements.
-func IsStatementAct(t string) bool { return t == ActAssert || t == ActWhy || t == ActConcede }
+func IsStatementAct(t string) bool {
+	return t == ActAssert || t == ActWhy || t == ActConcede || t == ActReveal
+}
 
 // Assertion is a statement asserted by an assert move: on the board, it
 // holds by its asserter's presumption until it is questioned (why), when
@@ -49,6 +54,10 @@ type Assertion struct {
 	// conceded the statement.
 	Questioned string `json:"questioned,omitempty"`
 	ConcededBy string `json:"conceded_by,omitempty"`
+	// RevealedBy is the player who revealed the statement as an assumption of
+	// the argument TargetArg (a reveal move, docs/game-rules.md §11): By is
+	// then that argument's owner, who presumes it.
+	RevealedBy string `json:"revealed_by,omitempty"`
 }
 
 // AssertionsOf returns the assertions of a statement, in the order made.
@@ -92,6 +101,8 @@ func (gs *GameState) statementAct(player *Player, a nascq.ProposedAction) *TurnR
 		argIDs, after, err = gs.why(player, &a)
 	case ActConcede:
 		after, err = gs.concede(player, &a)
+	case ActReveal:
+		presumptions, after, err = gs.reveal(player, &a)
 	}
 	if err != nil {
 		gs.Adapter.Restore(checkpoint)
@@ -263,6 +274,37 @@ func (gs *GameState) statementOnBoard(id string) bool {
 	return exists
 }
 
+// reveal adds a premise to an argument a move made (H1, H2): a condition its
+// inference presupposes, which a later claim states (Gordon and Walton 2006,
+// pp. 5 and 8: hidden premises can be revealed incrementally). It is an
+// assumption of the argument (Gordon, Prakken and Walton 2007, p. 7): its
+// owner presumes it, so it holds until it is questioned, and the argument is
+// in force only while it holds; any player may reveal it, and it can then be
+// questioned (the premise's challenge, or why: its owner answers), backed or
+// attacked as any premise.
+func (gs *GameState) reveal(player *Player, a *nascq.ProposedAction) ([]string, func(int), error) {
+	a.Statement = strings.TrimSpace(a.Statement)
+	switch {
+	case a.TargetArgID == "" || a.Statement == "" || a.TargetStmtID != "" || a.Polarity != "":
+		return nil, nil, fmt.Errorf("H1: a reveal names an argument (target_arg_id) and the premise it presupposes (statement), and nothing else")
+	case gs.Adapter.Graph.Arguments[a.TargetArgID] == nil:
+		return nil, nil, fmt.Errorf("S7: target argument %q not found in graph", a.TargetArgID)
+	}
+	if err := CheckClaimNamespace(a.Statement); err != nil {
+		return nil, nil, fmt.Errorf("H2: %v", err)
+	}
+	owner := gs.Adapter.ArgumentOwner(a.TargetArgID)
+	stmt, pid, err := gs.Adapter.Reveal(a.TargetArgID, a.Statement, gs.Config.presumptionWeight())
+	if err != nil {
+		return nil, nil, fmt.Errorf("H2: %v", err)
+	}
+	rec := Assertion{Stmt: stmt, By: owner, Presumption: pid, TargetArg: a.TargetArgID, RevealedBy: player.ID}
+	return []string{pid}, func(i int) {
+		rec.Move = i
+		gs.Assertions = append(gs.Assertions, rec)
+	}, nil
+}
+
 // ConcededAnswer is what a why its asker conceded is answered by
 // (OpenQuestion.AnsweredBy): the concession, not an argument.
 const ConcededAnswer = "conceded"
@@ -291,6 +333,8 @@ func (gs *GameState) describeStatementAct(m Move) string {
 		return fmt.Sprintf("%s asks why %s", m.PlayerID, quote(a.TargetStmtID))
 	case ActConcede:
 		return fmt.Sprintf("%s concedes %s", m.PlayerID, quote(a.TargetStmtID))
+	case ActReveal:
+		return fmt.Sprintf("%s reveals %s, an assumption of %s", m.PlayerID, quote(gs.Adapter.AssertedStatementID(a.Statement)), a.TargetArgID)
 	}
 	stmt := gs.Adapter.AssertedStatementID(a.Statement)
 	line := fmt.Sprintf("%s asserts %s", m.PlayerID, quote(stmt))
