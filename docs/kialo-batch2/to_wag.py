@@ -92,9 +92,14 @@ Each claim's entry in the report keeps what the annotation intended
     challenge's refusal kept (`fallback_after`);
   - coverage_gap: its scheme is not one the game has, so it was played with
     Other: the game lacks the scheme, the annotation is not at fault;
-  - fragment: the claim states a premise of its target's argument (fit
-    "fragment": the scheme is the target's, not the claim's), so it is
-    played as the claim's own support of that premise, with Other;
+  - a fragment (fit "fragment": the claim states a premise of its target's
+    argument, and its scheme is the target's, not its own) is played as its
+    own support of that premise, with Other: a partial instance of its
+    target's scheme, backing one premise (Walton 2006, pp. 23 and 169; Walton,
+    Reed and Macagno 2008, pp. 385-386). That is the record's own move, so
+    it is as intended; the row says it is a fragment (`fragment: true`), and
+    the summary counts them (`fragments`). Before, such a row was labelled
+    `fragment`, apart from as_intended;
   - failed: the game has its scheme, but rejected the intended move, and the
     claim was played with Other or not at all: a failed test of the scheme,
     of its questions or of the annotation, even when the Other move is legal;
@@ -651,8 +656,9 @@ def summarize(report, discussion, missing, not_in_items, pins, game, title, clai
             **({"contrary_as_negation": contrary_rows} if contrary_rows else {}),
             "missing": {"count": len(missing), "claims": missing},
             **({"not_in_items": {"count": len(not_in_items), "claims": not_in_items}} if not_in_items else {}),
+            "fragments": sum(1 for e in report if e.get("fragment")),
             "integration": {k: sum(1 for e in report if e.get("integration") == k)
-                            for k in ("as_intended", "conclusion_changed", "question_changed", "fragment", "coverage_gap", "failed",
+                            for k in ("as_intended", "conclusion_changed", "question_changed", "coverage_gap", "failed",
                                       "duplicate", "cascade", "not_played", "revealed")},
             "data_sha256": data_sha256,
             **pins,
@@ -948,7 +954,7 @@ def main():
         all (free_keys), and its exceptions are not."""
         for e in report:
             if e["claim"] == claim_id:
-                return e.get("played") in ("other", "other-new", "inference-other") and e.get("integration") != "fragment"
+                return e.get("played") in ("other", "other-new", "inference-other") and not e.get("fragment")
         return False
 
     def conclusion_changed(claim_id):
@@ -1443,7 +1449,9 @@ def main():
         if cid in played:
             play_discussion(cid, a, side)
         if fragment and how == "other":
-            entry["integration"] = "fragment"
+            # A fragment at the premise it backs: the record's own move, a partial instance of its target's scheme
+            # (the playability report, section 3.4), as intended; the row says it is a fragment.
+            entry["integration"], entry["fragment"] = "as_intended", True
         elif how in ("cq", "statement", "new", "inference"):
             # Played with its scheme; as intended if in the intended role:
             # a CQ answer as a CQ answer, anything else as a move about a
@@ -1507,7 +1515,9 @@ def main():
             if expected and actual and seen == actual != expected:
                 entry["contrary_as_negation"] = {"annotated": expected, "as": actual}
                 played[cid]["formula"] = expected
-            if entry["integration"] == "as_intended" and not (expected and actual):
+            if entry.get("fragment") and not expected:
+                pass  # a fragment states no conclusion of its own: its move concludes the premise it backs
+            elif entry["integration"] == "as_intended" and not (expected and actual):
                 entry["integration"] = "failed"  # nothing to compare (T7, T8, T12)
             elif entry["integration"] == "as_intended" and seen != actual:
                 entry["integration"] = "conclusion_changed"

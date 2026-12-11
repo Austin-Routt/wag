@@ -167,7 +167,7 @@ class DiscussionReplay(unittest.TestCase):
         report, moves = self.run_replay(self.with_fragment(PREMISE))
         disc_arg = report['discussion'][0]['arg']
         frag = next(x for x in report['moves'] if x['claim'] == 'frag')
-        self.assertEqual(frag['integration'], 'fragment')
+        self.assertEqual((frag['integration'], frag.get('fragment')), ('as_intended', True))
         self.assertNotEqual(frag['arg'], disc_arg)
         q = [m['action'] for m in moves if m['action']['type'] == 'assert']
         self.assertEqual(len(q), 1, moves)
@@ -175,6 +175,22 @@ class DiscussionReplay(unittest.TestCase):
         deny = next(x for x in report['moves'] if x['claim'] == 'deny')
         self.assertEqual((deny['played'], deny['integration'], deny['executed']['target_stmt']),
                          ('assert', 'as_intended', PREMISE))
+
+    def test_rc14b_a_fragment_at_the_premise_it_backs_is_as_intended_for_a_fragment(self):
+        # The playability report, section 3.4 (Walton 2006, pp. 23 and 169; Walton, Reed and Macagno 2008,
+        # pp. 385-386: a partial substitution instance of its parent's scheme): a fragment played at the premise it
+        # backs (RC14) is the record's own move, graded as intended, not apart; the row keeps `fragment: true`, and the
+        # summary counts the fragments (`fragments`), so the count stays visible. Before, its label was `fragment`.
+        report, _ = self.run_replay(self.with_fragment(PREMISE))
+        frag = next(x for x in report['moves'] if x['claim'] == 'frag')
+        self.assertEqual((frag['played'], frag['integration'], frag['fragment'], frag['executed']['target_stmt']),
+                         ('other', 'as_intended', True, PREMISE))
+        self.assertIsNone(frag['conclusion_preserved'])  # the record states no conclusion of its own
+        self.assertNotIn('fragment', report['integration'])
+        self.assertEqual(report['fragments'], 1)
+        # A move at the premise it backs is still made at the argument it backs, not at a claim played with Other.
+        deny = next(x for x in report['moves'] if x['claim'] == 'deny')
+        self.assertEqual(deny['integration'], 'as_intended')
 
     def test_rc15_another_premise_of_a_fragment_is_not_moved(self):
         other = 'brings_about(tax_meat,less_methane)'

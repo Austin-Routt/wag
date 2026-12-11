@@ -829,7 +829,7 @@ class OtherPremisesOnTheBoard(unittest.TestCase):
                              ('premise_attack', 'against', None), ('frag', 'premise', slowed))
         report, rows = self.replay(self.discussion(frag, attack))
         self.assertEqual(self.moves_of('frag')[-1]['variable_bindings'], {'P1': slowed})
-        self.assertEqual((rows['frag']['played'], rows['frag']['integration']), ('other', 'fragment'))
+        self.assertEqual((rows['frag']['played'], rows['frag']['integration'], rows['frag']['fragment']), ('other', 'as_intended', True))
         self.assertEqual(self.moves_of('192')[-1]['target_stmt_id'], free_key(slowed))
         self.assertEqual(free_key(slowed), self.engine.arguments[rows['frag']['arg']]['premises'][0])
         self.assertEqual((rows['192']['played'], rows['192']['integration']), ('other', 'as_intended'))
