@@ -49,3 +49,21 @@ func TestAWhyOwedByABotIsAnswered(t *testing.T) {
 		t.Fatalf("terminated %v: %q", gs.Terminated, gs.TerminationReason)
 	}
 }
+
+// The review of game-moves (b6da10c), its probe P10: in a moderated game,
+// Simulate took a move about statements that the game refuses (A0: a
+// moderated game takes none yet), because a simulated move is played as in
+// a game with no moderator. Simulate refuses it as the move is refused.
+func TestASimulatedMoveAboutStatementsIsRefusedInAModeratedGame(t *testing.T) {
+	gs := newDataGame(t, "Pro", "Con")
+	gs.Config.Moderated = true
+	a := nascq.ProposedAction{Type: ActAssert, Statement: "p"}
+	sim, err := gs.Simulate(a)
+	if err != nil || sim.Accepted || !strings.HasPrefix(sim.Error, "A0") || !gs.Config.Moderated || len(gs.MoveHistory) != 0 {
+		t.Fatalf("simulated in a moderated game: %v %+v; moderated %v, %d moves", err, sim, gs.Config.Moderated, len(gs.MoveHistory))
+	}
+	played, err := gs.ExecuteTurn(a)
+	if err != nil || played.Accepted || played.Error != sim.Error {
+		t.Fatalf("played: %v %+v; simulated: %+v", err, played, sim)
+	}
+}
