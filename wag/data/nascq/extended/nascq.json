@@ -7,7 +7,7 @@
   "wag/data/nascq/schemes.json": "7e4dd0b560fbbf8cc416dbe0644e64cee8d48fd271577a3fb14405bc6979c4f8",
   "wag/data/nascq/critical_questions.json": "29168977843f2efcb2ff8c243b72547feda814eb68e359a6073a44bb3386d160",
   "wag/data/nascq/edges.json": "96117e79baf130f53eb24b97d253a40665d28ca3038ed1bbe89ec020dd7f6b47",
-  "wag/data/catalogue/schemes/<the extended schemes' entries>": "7489970155cd7c4e0838fa2ab248d318dbdc82df5daa6b0c0bf14f7c7dfc6d9b"
+  "wag/data/catalogue/schemes/<the extended schemes' entries>": "6e8d0fb78fa1680d076e5d922763bc77999d945681f6b035cbba70f4798bed2d"
  },
  "excluded": {
   "abduction 31.2/CQ1": "a question about the inference with no paraphrase: it has no text",
@@ -22,6 +22,7 @@
   "abductive_forward 31.2/CQ2": "a question about the inference with no paraphrase: it has no text",
   "abductive_forward 31.2/CQ3": "a question about the inference with no paraphrase: it has no text",
   "abductive_forward 31.2/CQ4": "a question about the inference with no paraphrase: it has no text",
+  "ad_hominem": "a ground formula every instance would share: attack_well_supported, character_relevant",
   "appearance 59.2/CQ1": "a question about the inference with no paraphrase: it has no text",
   "appearance 59.2/CQ2": "a question about the inference with no paraphrase: it has no text",
   "bias 46/CQ1": "a question about the inference with no paraphrase: it has no text",
@@ -29,7 +30,10 @@
   "circumstantial_ad_hominem 45/CQ4": "a question about the inference with no paraphrase: it has no text",
   "commitment1 40/CQ2": "a question about the inference with no paraphrase: it has no text",
   "commitment2 40/CQ2": "a question about the inference with no paraphrase: it has no text",
+  "common_folk_ad_populum": "a ground formula every instance would share: being_credible, background",
+  "common_folks_group_ad_populum": "a ground formula every instance would share: accept_saying",
   "credible_source": "a scheme of core.yml with that id (Wyner's variant, kept for games recorded before 2026-10-13)",
+  "end_and_means_2": "a ground formula every instance would share: more_important_ends",
   "ethotic1 41/CQ3": "a question about the inference with no paraphrase: it has no text",
   "ethotic2 41/CQ3": "a question about the inference with no paraphrase: it has no text",
   "exception_to_rule 57/CQ2": "a question about the inference with no paraphrase: it has no text",
@@ -38,34 +42,32 @@
   "exceptional 56/CQ3": "a question about the inference with no paraphrase: it has no text",
   "full_slippery_slope 53/CQ1": "a question about the inference with no paraphrase: it has no text",
   "full_slippery_slope 53/CQ2": "a question about the inference with no paraphrase: it has no text",
+  "gradualism": "a ground formula every instance would share: proper_sequence",
   "ignorance 26/CQ2": "a question about the inference with no paraphrase: it has no text",
   "ignorance 26/CQ3": "a question about the inference with no paraphrase: it has no text",
   "inconsistent_commitment 44/CQ3": "a question about the inference with no paraphrase: it has no text",
   "memory 60/CQ1": "a question about the inference with no paraphrase: it has no text",
   "memory 60/CQ2": "a question about the inference with no paraphrase: it has no text",
   "memory 60/CQ3": "a question about the inference with no paraphrase: it has no text",
-  "negative_normal_expectations 26/CQ1": "a question about the inference with no paraphrase: it has no text",
-  "negative_normal_expectations 26/CQ2": "a question about the inference with no paraphrase: it has no text",
-  "negative_normal_expectations 26/CQ3": "a question about the inference with no paraphrase: it has no text",
-  "negative_practical 26/CQ2": "a question about the inference with no paraphrase: it has no text",
-  "negative_practical 26/CQ3": "a question about the inference with no paraphrase: it has no text",
+  "negative_normal_expectations": "a ground formula every instance would share: not_normal",
+  "negative_practical": "a ground formula every instance would share: sufficient_evidence",
   "plea_for_excuse 58/CQ2": "a question about the inference with no paraphrase: it has no text",
   "pop_scheme": "it has 2 conclusions: the game makes one main argument a move",
   "pragmatic_inconsistency 43/CQ3": "a question about the inference with no paraphrase: it has no text",
-  "retroductive 31.5/CQ1": "a question about the inference with no paraphrase: it has no text",
-  "retroductive 31.5/CQ3": "a question about the inference with no paraphrase: it has no text",
-  "verbal_classification_arbitrariness 17/CQ3": "a question about the inference with no paraphrase: it has no text"
+  "regulative_rule": "a ground formula every instance would share: do_obligator, excuse",
+  "retroductive": "a ground formula every instance would share: reference_class",
+  "rule_mental_world": "a ground formula every instance would share: speakers_correct",
+  "rule_physical_world_1": "a ground formula every instance would share: synonymous, not_necessarily_true",
+  "rule_physical_world_2": "a ground formula every instance would share: correctly_report, rule_changed",
+  "snob_appeal_ad_populum": "a ground formula every instance would share: goal_prestige",
+  "verbal_classification_arbitrariness 17/CQ3": "a question about the inference with no paraphrase: it has no text",
+  "witness_testimony": "it keeps the reversed in_domain(D,S) that D034 corrects to in_domain(S,D), as position_to_know has it, not yet applied in walton.yml: left out until D034 is applied"
  },
  "provisional": [
-  "CQ:abduction:31.2.CQ2",
   "CQ:abductive_character_to_action:31.4.CQ3",
-  "CQ:ad_hominem:42.CQ3",
   "CQ:commitment1:40.CQ1.b",
   "CQ:commitment2:40.CQ1.b",
-  "CQ:correlation_to_cause:29.CQ3",
   "CQ:definition_to_verbal_classification:15.CQ1",
-  "CQ:distress:39.CQ4",
-  "CQ:end_and_means_bad:walton.means_good_outweighs",
   "CQ:established_rule:55.1.CQ2",
   "CQ:established_rule:55.1.CQ3",
   "CQ:exception_to_rule:57.CQ1",
@@ -73,28 +75,16 @@
   "CQ:from_example:6.1.CQ4",
   "CQ:from_example:6.1.CQ5",
   "CQ:harm_reduction:walton.no_net_reduction",
-  "CQ:harm_reduction:walton.preventable_otherwise",
-  "CQ:help:38.CQ3",
   "CQ:ignorance:26.CQ1",
   "CQ:inconsistent_commitment:44.CQ2.b",
   "CQ:negative_consequences_prudential:walton.fails_to_avert",
   "CQ:perception:59.1.CQ1",
   "CQ:plea_for_excuse:58.CQ3",
   "CQ:popular_opinion:4.CQ2",
-  "CQ:practical_analogy_negative:walton.difference_for",
   "CQ:practical_inference:walton.incompatible_consequences",
-  "CQ:regulative_rule:55.3.Rebuttal.Factor.1",
-  "CQ:rule_mental_world:54.3.Rebuttal.Factor.1",
-  "CQ:rule_physical_world_1:54.1.Rebuttal.Factor.1",
-  "CQ:rule_physical_world_2:54.2.Rebuttal.Factor.1",
-  "CQ:sunk_costs:walton.future_losses_outweigh",
   "CQ:two_person_practical:23.CQ5",
   "CQ:verbal_classification_vagueness:16.CQ3",
-  "CQ:waste:24.CQ2",
-  "CQ:witness_testimony:3.CQ2",
-  "CQ:witness_testimony:3.CQ3",
-  "CQ:witness_testimony:3.CQ4",
-  "CQ:witness_testimony:3.CQ5"
+  "CQ:waste:24.CQ2"
  ],
  "schemes": {
   "AS:popular_opinion": {
@@ -237,39 +227,6 @@
    "conclusion_template_en": "Therefore, my doing {X} or accepting {A} is morally justified as an acceptable action or policy.",
    "description_en": "Generated from walton.yml's moral_justification_ad_populum_excuse (Moral Justification Ad Populum Argument Excuse Subtype); not verified."
   },
-  "AS:snob_appeal_ad_populum": {
-   "carneades_id": "snob_appeal_ad_populum",
-   "name": "Snob Appeal Ad Populum Argument",
-   "semantic_type": "property",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {
-    "A": {
-     "type": "entity",
-     "description": "A in property_or_object(G,A); accept_property_object(A,P,O,G); should_accept(A)"
-    },
-    "G": {
-     "type": "entity",
-     "description": "G in property_or_object(G,A); elite_group(G); accept_property_object(A,P,O,G)"
-    },
-    "O": {
-     "type": "entity",
-     "description": "O in accept_property_object(A,P,O,G)"
-    },
-    "P": {
-     "type": "entity",
-     "description": "P in accept_property_object(A,P,O,G)"
-    }
-   },
-   "premise_templates_en": [
-    "Everybody in this group {G} accepts {A} or has some property, or possesses some object.",
-    "This group {G} is elite, that is, everyone who belongs to it has prestige.",
-    "Prestige is an important goal for you.",
-    "If you accept {A} acquire property {P} or buy object {O}, then you will a member of the group {G}."
-   ],
-   "conclusion_template_en": "You should accept {A}",
-   "description_en": "Generated from walton.yml's snob_appeal_ad_populum (Snob Appeal Ad Populum Argument); not verified."
-  },
   "AS:appeal_to_vanity_ad_populum": {
    "carneades_id": "appeal_to_vanity_ad_populum",
    "name": "Appeal to Vanity Ad Populum Argument",
@@ -320,38 +277,6 @@
    ],
    "conclusion_template_en": "You should accept {A}",
    "description_en": "Generated from walton.yml's rhetoric_ad_populum (Rhetoric of Belonging Ad Populum Argument); not verified."
-  },
-  "AS:common_folk_ad_populum": {
-   "carneades_id": "common_folk_ad_populum",
-   "name": "Common Folks Ad Populum Argument",
-   "semantic_type": "property",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {},
-   "premise_templates_en": [
-    "Therefore, you ought to take what I say as being more credible or acceptable."
-   ],
-   "conclusion_template_en": "The speaker is an ordinary person, that is, share a common background with the audience.",
-   "description_en": "Generated from walton.yml's common_folk_ad_populum (Common Folks Ad Populum Argument); not verified."
-  },
-  "AS:common_folks_group_ad_populum": {
-   "carneades_id": "common_folks_group_ad_populum",
-   "name": "Common Folks Ad Populum Group Subtype",
-   "semantic_type": "property",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {
-    "G": {
-     "type": "entity",
-     "description": "G in group_background(G); respondent_member(G)"
-    }
-   },
-   "premise_templates_en": [
-    "I, the speaker, am an ordinary person, that is, I share a common background with the members of this audience, group {G}.",
-    "You, the respondent are a member of this audience, group {G}."
-   ],
-   "conclusion_template_en": "Therefore, you should accept what I say.",
-   "description_en": "Generated from walton.yml's common_folks_group_ad_populum (Common Folks Ad Populum Group Subtype); not verified."
   },
   "AS:popular_practice": {
    "carneades_id": "popular_practice",
@@ -1104,7 +1029,7 @@
      "description": "A in action_realize_goal(A,G); possible_bring_about(P,A); realize_more_effectively(P,G,A); bad_outweighs(A,G); incompatible_consequences(P,A,G); should_be_performed(A)"
     },
     "G": {
-     "type": "event",
+     "type": "goal",
      "description": "G in goal_of_agent(P,G); action_realize_goal(A,G); possible_goal(G); incompatible_goal(P,G); realize_more_effectively(P,G,A); bad_outweighs(A,G); incompatible_consequences(P,A,G)"
     },
     "P": {
@@ -1133,7 +1058,7 @@
      "description": "X in necessary_action(P,X,S,G); practicality_action(P,X); more_acceptable_bringing(P,G,X); acceptable_action(P,X); possible_bring_about(P,X); realize_more_effectively(P,G,X); bad_outweighs(X,G); should_be_performed(X)"
     },
     "G": {
-     "type": "event",
+     "type": "goal",
      "description": "G in goal_of_agent(P,G); alternative_action(P,S,G); necessary_action(P,X,S,G); more_acceptable_bringing(P,G,X); possible_goal(G); realize_more_effectively(P,G,X); goal_achievable_without_any(P,G,S); bad_outweighs(X,G); incompatible_goal(P,G)"
     },
     "P": {
@@ -1170,7 +1095,7 @@
      "description": "X in sufficient_action(P,X,S,G); practicality_action(P,X); more_acceptable_bringing(P,G,X); acceptable_action(P,X); possible_bring_about(P,X); realize_more_effectively(P,G,X); bad_outweighs(X,G); should_be_performed(X)"
     },
     "G": {
-     "type": "event",
+     "type": "goal",
      "description": "G in goal_of_agent(P,G); alternative_action_sufficient(P,S,G); sufficient_action(P,X,S,G); more_acceptable_bringing(P,G,X); possible_goal(G); realize_more_effectively(P,G,X); bad_outweighs(X,G); incompatible_goal(P,G)"
     },
     "P": {
@@ -1211,7 +1136,7 @@
      "description": "X in contributing_action(X,G); realize_more_effectively(P,G,X); bad_outweighs(X,G); should_do(P,X)"
     },
     "G": {
-     "type": "event",
+     "type": "goal",
      "description": "G in contributing_action(X,G); goal_of_agent(P,G); realize_more_effectively(P,G,X); incompatible_goal(P,G); bad_outweighs(X,G)"
     }
    },
@@ -1292,25 +1217,6 @@
    "conclusion_template_en": "Being a means to the good end {Y} would make {X} less bad.",
    "description_en": "Use it when a means that is bad in itself is judged less bad because the end it serves is good: X is the means to Y, Y is good, X is bad, so X is less bad as a means to Y (the graded reading of 22.6.1, D022). It grades the means; it does not conclude that it is good (end_and_means_1) or that it should be used."
   },
-  "AS:end_and_means_2": {
-   "carneades_id": "end_and_means_2",
-   "name": "Practical Reasoning - Argument From Ends and Means 2",
-   "semantic_type": "property",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {
-    "X": {
-     "type": "entity",
-     "description": "X in means_end(X); ends_important(X)"
-    }
-   },
-   "premise_templates_en": [
-    "Means {X} should be regarded as an end.",
-    "Ends are more important than the means used to achieve them."
-   ],
-   "conclusion_template_en": "{X} should be regarded as highly important.",
-   "description_en": "Generated from walton.yml's end_and_means_2 (Practical Reasoning - Argument From Ends and Means 2); not verified."
-  },
   "AS:end_and_means_3": {
    "carneades_id": "end_and_means_3",
    "name": "Practical Reasoning - Argument From Ends and Means 3",
@@ -1350,7 +1256,7 @@
      "description": "B in tells_intend(A,X,B); situation_necessity(B,Y,X,A)"
     },
     "X": {
-     "type": "event",
+     "type": "goal",
      "description": "X in tells_intend(A,X,B); situation_necessity(B,Y,X,A); realize_more_effectively(A,X,Y); incompatible_goal(A,X); bad_outweighs(Y,X)"
     },
     "Y": {
@@ -1425,7 +1331,7 @@
      "description": "P in ought_to_continue(P,G); deliberating_agent(P,A); possible_bring_about(P,A); realize_more_effectively(P,G,A)"
     },
     "G": {
-     "type": "event",
+     "type": "goal",
      "description": "G in ought_to_continue(P,G); continues_trying(A,G); realize_more_effectively(P,G,A); bad_outweighs(A,G)"
     },
     "A": {
@@ -1441,56 +1347,6 @@
    ],
    "conclusion_template_en": "{A} should be done.",
    "description_en": "Use it to carry the argument from waste's conclusion, that an agent ought to continue trying to realize a goal, to the recommendation of an action that would continue the effort, when the decision is the agent's (D063: continuing binds to the continuing action, not only to its goal). Both are premises its arguer supports. It chooses a means for the goal, so practical reasoning's questions test it: a better means, side effects that outweigh the goal, and whether the agent can do it (D093)."
-  },
-  "AS:negative_normal_expectations": {
-   "carneades_id": "negative_normal_expectations",
-   "name": "Negative Reasoning from Normal Expectations",
-   "semantic_type": "property",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {
-    "A": {
-     "type": "entity",
-     "description": "A in normal_true(A); case_not_true(A)"
-    }
-   },
-   "premise_templates_en": [
-    "If the situation were normal, {A} would be true.",
-    "It is not the case that {A} is true."
-   ],
-   "conclusion_template_en": "Therefore, the situation is not normal.",
-   "description_en": "Generated from walton.yml's negative_normal_expectations (Negative Reasoning from Normal Expectations); not verified."
-  },
-  "AS:negative_practical": {
-   "carneades_id": "negative_practical",
-   "name": "Negative Practical Reasoning",
-   "semantic_type": "property",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {
-    "A": {
-     "type": "entity",
-     "description": "A in not_know_true(A); presumption(A); consequences_presumption(A,B); other_consequences_presumption(A,C); act_on_presumption(A)"
-    },
-    "B": {
-     "type": "entity",
-     "description": "B in consequences_presumption(A,B); more_serious_consequences(B,C)"
-    },
-    "C": {
-     "type": "entity",
-     "description": "C in other_consequences_presumption(A,C); more_serious_consequences(B,C)"
-    }
-   },
-   "premise_templates_en": [
-    "I do not know whether {A} is true or not.",
-    "I have to act on the presumption that {A} is true or not true.",
-    "If I act on the presumption that {A} is true, and is not true, consequences {B} will follow.",
-    "If I act on the presumption that {A} is not true, and it is true, consequences {C} will follow.",
-    "Consequences {B} are more serious than consequences {C}.",
-    "search for the evidence progress is sufficient."
-   ],
-   "conclusion_template_en": "Therefore, I act on the presumption that {A} is not true or true.",
-   "description_en": "Generated from walton.yml's negative_practical (Negative Practical Reasoning); not verified."
   },
   "AS:epistemic_ignorance": {
    "carneades_id": "epistemic_ignorance",
@@ -1619,32 +1475,6 @@
    ],
    "conclusion_template_en": "Therefore, if {A} carries out some action in the future, this action is likely to be classifiable as fitting under that character quality.",
    "description_en": "Generated from walton.yml's abductive_character_to_action (Abductive Argumentation Scheme - From Character to Action (Predictive)); not verified."
-  },
-  "AS:retroductive": {
-   "carneades_id": "retroductive",
-   "name": "Retroductive Scheme for Identifying an Agent from Past Action",
-   "semantic_type": "property",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {
-    "A": {
-     "type": "entity",
-     "description": "A in agent_event(A); agent_quality(A,Q); quality_defined(A); event_question(A)"
-    },
-    "Q": {
-     "type": "entity",
-     "description": "Q in event_quality(Q); agent_quality(A,Q)"
-    }
-   },
-   "premise_templates_en": [
-    "An observed event appears to have been brought about by some agent {A}.",
-    "The bringing about of this event fits a certain character quality {Q}.",
-    "{A} has {Q}.",
-    "Agent {A} 's action defined well.",
-    "Reference class of other agents who also might have brought about this event and also have same character is sufficient."
-   ],
-   "conclusion_template_en": "{A} brought about the event in question",
-   "description_en": "Generated from walton.yml's retroductive (Retroductive Scheme for Identifying an Agent from Past Action); not verified."
   },
   "AS:evidence_hypothesis_verification": {
    "carneades_id": "evidence_hypothesis_verification",
@@ -1953,30 +1783,6 @@
    "conclusion_template_en": "At some later point in the dialogue, where the issue of {A} arises, arguer a may be said to be committed to proposition {Y}.",
    "description_en": "Generated from walton.yml's commitment2 (Argument From Commitment - Version 2); not verified."
   },
-  "AS:ad_hominem": {
-   "carneades_id": "ad_hominem",
-   "name": "Generic Ad Hominem",
-   "semantic_type": "property",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {
-    "A": {
-     "type": "entity",
-     "description": "A in bad_character(A); bad_not_accepted(A,S)"
-    },
-    "S": {
-     "type": "entity",
-     "description": "S in stronger_than_character(S); bad_not_accepted(A,S)"
-    }
-   },
-   "premise_templates_en": [
-    "{A} is a person of bad character.",
-    "Allegation made in character attack premise evidence are well supported.",
-    "In the type of dialogue in which the argument was used issue of character relevant."
-   ],
-   "conclusion_template_en": "{A} 's argument {S} should not be accepted.",
-   "description_en": "Generated from walton.yml's ad_hominem (Generic Ad Hominem); not verified."
-  },
   "AS:pragmatic_inconsistency": {
    "carneades_id": "pragmatic_inconsistency",
    "name": "Pragmatic Inconsistency",
@@ -2113,39 +1919,6 @@
    "conclusion_template_en": "Therefore, {S} should not be given as much credibility as it would have without the bias.",
    "description_en": "Generated from walton.yml's bias_ad_hominem (Bias Ad Hominem); not verified."
   },
-  "AS:gradualism": {
-   "carneades_id": "gradualism",
-   "name": "Argument From Gradualism",
-   "semantic_type": "property",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {
-    "P1": {
-     "type": "entity",
-     "description": "P1 in true_acceptable(P1); sequence(P1,P2,P3,P4); must_proper(P1,P4)"
-    },
-    "P2": {
-     "type": "entity",
-     "description": "P2 in sequence(P1,P2,P3,P4)"
-    },
-    "P3": {
-     "type": "entity",
-     "description": "P3 in sequence(P1,P2,P3,P4)"
-    },
-    "P4": {
-     "type": "entity",
-     "description": "P4 in sequence(P1,P2,P3,P4); must_proper(P1,P4); true_acceptable(P4)"
-    }
-   },
-   "premise_templates_en": [
-    "Proposition {P1} is true, acceptable to the respondent.",
-    "There is an intervening sequence of propositions, {P1}, {P2},...,{P3}, {P4} such that the conditionals must be in proper order.",
-    "The conditional, If {P1} than {P4} is not, by itself, acceptable to the respondent, nor are shorter sequences acceptable to the respondent.",
-    "Sequence of proposition is dealt with in the appropriate order."
-   ],
-   "conclusion_template_en": "Proposition {P4} is true, acceptable to the respondent.",
-   "description_en": "Generated from walton.yml's gradualism (Argument From Gradualism); not verified."
-  },
   "AS:sorites_slippery_slope": {
    "carneades_id": "sorites_slippery_slope",
    "name": "Sorites Slippery Slope Argument",
@@ -2277,83 +2050,6 @@
    "conclusion_template_en": "It is not the case that \"The case of {C0} is an exception\"",
    "description_en": "Generated from walton.yml's precedent_slippery_slope (Precedent Slippery Slope Argument); not verified."
   },
-  "AS:rule_physical_world_1": {
-   "carneades_id": "rule_physical_world_1",
-   "name": "Argument For Constitutive Rule Claims - Physical World Premise Version 1",
-   "semantic_type": "property",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {
-    "W": {
-     "type": "entity",
-     "description": "W in is_a(W,D); means_same(W,D)"
-    },
-    "D": {
-     "type": "entity",
-     "description": "D in is_a(W,D); means_same(W,D)"
-    }
-   },
-   "premise_templates_en": [
-    "{W} is {D}.",
-    "Whenever expressions are referentially coextensive, they are synonymous."
-   ],
-   "conclusion_template_en": "{W} means the same as {D}",
-   "description_en": "Generated from walton.yml's rule_physical_world_1 (Argument For Constitutive Rule Claims - Physical World Premise Version 1); not verified."
-  },
-  "AS:rule_physical_world_2": {
-   "carneades_id": "rule_physical_world_2",
-   "name": "Argument For Constitutive Rule Claims - Physical World Premise Version 2",
-   "semantic_type": "property",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {
-    "I": {
-     "type": "entity",
-     "description": "I in official_rulebook(I,D,W)"
-    },
-    "D": {
-     "type": "entity",
-     "description": "D in official_rulebook(I,D,W); counts_as(D,W)"
-    },
-    "W": {
-     "type": "entity",
-     "description": "W in official_rulebook(I,D,W); counts_as(D,W)"
-    }
-   },
-   "premise_templates_en": [
-    "In the official rulebook for {I} -a rule governed institution, such as a game- it is stated that {D} counts as {W}.",
-    "Official rulebooks correctly report the rules in force."
-   ],
-   "conclusion_template_en": "{D} counts as {W}.",
-   "description_en": "Generated from walton.yml's rule_physical_world_2 (Argument For Constitutive Rule Claims - Physical World Premise Version 2); not verified."
-  },
-  "AS:rule_mental_world": {
-   "carneades_id": "rule_mental_world",
-   "name": "Argument For Constitutive Rule Claims - Mental World Premise",
-   "semantic_type": "property",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {
-    "W": {
-     "type": "entity",
-     "description": "W in same_meaning(L,W,D); without_correcting(W); means_same(W,D)"
-    },
-    "D": {
-     "type": "entity",
-     "description": "D in same_meaning(L,W,D); means_same(W,D)"
-    },
-    "L": {
-     "type": "entity",
-     "description": "L in same_meaning(L,W,D)"
-    }
-   },
-   "premise_templates_en": [
-    "Speakers of {L} believe that {W} means the same as {D}.",
-    "Speakers of a language are generally correct about word definitions in that language."
-   ],
-   "conclusion_template_en": "{W} means the same as {D}",
-   "description_en": "Generated from walton.yml's rule_mental_world (Argument For Constitutive Rule Claims - Mental World Premise); not verified."
-  },
   "AS:rule": {
    "carneades_id": "rule",
    "name": "Argument From Rules - From Rules",
@@ -2380,29 +2076,6 @@
    ],
    "conclusion_template_en": "Therefore, evaluation {E} is justified/conduct {C} is required.",
    "description_en": "Use it when a general principle attaches an evaluation E, or a required conduct C, to a kind of situation A, and the text argues that A obtains, so that E is justified or C is required. It is the plain form of arguing from a rule, as with a policy principle the arguer invokes (tax each product by its environmental impact); an established, binding rule for an agent is established_rule, and a prohibition or obligation is regulative_rule."
-  },
-  "AS:regulative_rule": {
-   "carneades_id": "regulative_rule",
-   "name": "Argumentation From Rules - Regulative Rule Premise Obligation Claim",
-   "semantic_type": "property",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {
-    "A": {
-     "type": "entity",
-     "description": "A in must_do(A,X)"
-    },
-    "X": {
-     "type": "entity",
-     "description": "X in obligatory(X); must_do(A,X)"
-    }
-   },
-   "premise_templates_en": [
-    "{X} is prohibited -obligatory-.",
-    "One must not do what is prohibited -obligatory-."
-   ],
-   "conclusion_template_en": "{A} must do {X}.",
-   "description_en": "Generated from walton.yml's regulative_rule (Argumentation From Rules - Regulative Rule Premise Obligation Claim); not verified."
   },
   "AS:exceptional": {
    "carneades_id": "exceptional",
@@ -2973,37 +2646,6 @@
    ],
    "conclusion_template_en": "{O} is an instance of class {G}.",
    "description_en": "Use it when a thing, act or policy O is put in a category G because O has a property F and whatever has F counts as G, as when a label that carries a verdict (harmful, unhealthy, unfair) is applied to a case. It concludes O's membership in G by classification alone: not from a stated definition (definition_to_verbal_classification), from how O looks (appearance), from a comparison with a similar case (analogy), or from a rule that requires an action (established_rule)."
-  },
-  "AS:witness_testimony": {
-   "carneades_id": "witness_testimony",
-   "name": "Argument from Witness Testimony",
-   "semantic_type": "truth",
-   "thesis_independent": false,
-   "base_weight": 0.5,
-   "variables": {
-    "W": {
-     "type": "entity",
-     "description": "W in position_to_know(W,D); believes(W,S); asserts(W,S); biased(W)"
-    },
-    "D": {
-     "type": "domain",
-     "description": "D in position_to_know(W,D); in_domain(D,S)"
-    },
-    "S": {
-     "type": "proposition",
-     "description": "S in in_domain(D,S); believes(W,S); asserts(W,S); internally_consistent(S); inconsistent_with_known_facts(S); inconsistent_with_other_witnesses(S); implausible(S); S"
-    }
-   },
-   "premise_templates_en": [
-    "{W} is in a position to know about {D}.",
-    "{D} is a matter of {S}.",
-    "{W} believes {S} to be true.",
-    "{W} says that {S}.",
-    "{S} is internally consistent."
-   ],
-   "conclusion_template_en": "{S}",
-   "description_en": "Use it when a fact or event S is offered on the testimony of a witness W who was placed to perceive it and is taken to be sincere, typically before a court, an inquiry or an investigation. It concludes that S may be accepted, subject to checks that W's account hangs together, fits the other evidence and other witnesses, and is free of bias; the sincerity premise and these checks set it apart from the general position_to_know.",
-   "answer_variable": "S"
   }
  },
  "critical_questions": {
@@ -3038,9 +2680,9 @@
    "semantic_type": "property",
    "book": "4/CQ2",
    "question_template_en": "Setting its popularity aside, is there good reason to think {A} false?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception doubting_general({A}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
+   "typed_as": "exception",
+   "typing": "walton.yml's exception doubting_general({A}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -3140,9 +2782,9 @@
    "semantic_type": "property",
    "book": "6.1/CQ5",
    "question_template_en": "Is there something peculiar to the case of {A} that keeps it from carrying over to other things with {P1}?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception impair_general({A}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
+   "typed_as": "exception",
+   "typing": "walton.yml's exception impair_general({A}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -3167,9 +2809,8 @@
    "semantic_type": "action",
    "book": "walton/difference_for",
    "question_template_en": "Do the two situations differ in a way that tells in favour of taking this course here?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception difference_for({A1},{A2},{X2}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
+   "typed_as": "exception",
+   "typing": "an exception, as the game asks CQ:difference of AS:analogy about the same kind of question (a difference between the two cases that tells against carrying the conclusion over, the mirror of difference_against); the critic raises it with an argument",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -3249,13 +2890,9 @@
    "semantic_type": "property",
    "book": "16/CQ3",
    "question_template_en": "Does it hold here that in argument {A} property {F} doesn't need to be certain for the sake of the argument, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception certainty_no_need({A},{F}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
+   "typed_as": "exception",
+   "typing": "walton.yml's exception certainty_no_need({A},{F}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -3370,9 +3007,9 @@
    "semantic_type": "action",
    "book": "walton/incompatible_consequences",
    "question_template_en": "Would doing {A} work against {G} itself, undoing what it is meant to achieve?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception incompatible_consequences({P},{A},{G}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
+   "typed_as": "exception",
+   "typing": "walton.yml's exception incompatible_consequences({P},{A},{G}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -3626,9 +3263,8 @@
    "semantic_type": "property",
    "book": "walton/means_good_outweighs",
    "question_template_en": "Does {X} have good consequences that matter more than the bad end {Y}?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception means_good_outweighs({X},{Y}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
+   "typed_as": "exception",
+   "typing": "an exception, as the game asks CQ:good_outweighs of AS:negative_consequences about the same kind of question (good consequences that matter more than the harm the argument cites, the mirror of means_bad_outweighs); the critic raises it with an argument",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -3719,9 +3355,9 @@
    "semantic_type": "property",
    "book": "24/CQ2",
    "question_template_en": "Leaving aside what is already lost, do the costs and benefits from now on go against continuing to try to realize {X}?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception reassessment_against_continuing({A},{X}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
+   "typed_as": "exception",
+   "typing": "walton.yml's exception reassessment_against_continuing({A},{X}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -3761,23 +3397,6 @@
    "question_template_en": "Can {P} do {A}?",
    "typed_as": "assumption",
    "typing": "walton.yml's assumption, asked at the premise as every game scheme asks its premises' and assumptions' questions (CQ:expertise, CQ:possibility); the proponent answers",
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undermining",
-    "target": "premise"
-   }
-  },
-  "CQ:negative_practical:26.CQ1": {
-   "name": "Negative Practical Reasoning: 26 CQ1",
-   "semantic_type": "property",
-   "book": "26/CQ1",
-   "question_template_en": "Does it hold that search for the evidence progress is sufficient?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's assumption, asked at the premise as every game scheme asks its premises' and assumptions' questions (CQ:expertise, CQ:possibility); the proponent answers",
-   "answer_en": {
-    "against": "no",
-    "for": "yes"
-   },
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undermining",
@@ -3857,51 +3476,13 @@
    "semantic_type": "property",
    "book": "31.4/CQ3",
    "question_template_en": "Does it hold here that agent {A} has some actions that don't fit into defined character, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception not_character_action({A}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
+   "typed_as": "exception",
+   "typing": "walton.yml's exception not_character_action({A}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
     "target": "argument"
-   }
-  },
-  "CQ:retroductive:31.5.CQ2": {
-   "name": "Retroductive Scheme for Identifying an Agent from Past Action: 31.5 CQ2",
-   "semantic_type": "property",
-   "book": "31.5/CQ2",
-   "question_template_en": "Does it hold that agent {A} 's action defined well?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's assumption, asked at the premise as every game scheme asks its premises' and assumptions' questions (CQ:expertise, CQ:possibility); the proponent answers",
-   "answer_en": {
-    "against": "no",
-    "for": "yes"
-   },
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undermining",
-    "target": "premise"
-   }
-  },
-  "CQ:retroductive:31.5.CQ4": {
-   "name": "Retroductive Scheme for Identifying an Agent from Past Action: 31.5 CQ4",
-   "semantic_type": "property",
-   "book": "31.5/CQ4",
-   "question_template_en": "Does it hold that reference class of other agents who also might have brought about this event and also have same character is sufficient?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's assumption, asked at the premise as every game scheme asks its premises' and assumptions' questions (CQ:expertise, CQ:possibility); the proponent answers",
-   "answer_en": {
-    "against": "no",
-    "for": "yes"
-   },
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undermining",
-    "target": "premise"
    }
   },
   "CQ:evidence_hypothesis_verification:32.CQ1": {
@@ -4058,9 +3639,9 @@
    "semantic_type": "action",
    "book": "walton/fails_to_avert",
    "question_template_en": "Would doing {X} fail to avert {C}: would {C} follow even if {X} were done?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception fails_to_avert({X},{C}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
+   "typed_as": "exception",
+   "typing": "walton.yml's exception fails_to_avert({X},{C}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -4106,13 +3687,8 @@
    "semantic_type": "property",
    "book": "38/CQ3",
    "question_template_en": "Does it hold here that there will be greater negative side effects of carrying out {X}, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception greater_side_effects({X}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
+   "typed_as": "exception",
+   "typing": "an exception, as the game asks CQ:bad_outweighs of AS:consequences about the same kind of question (side effects bad enough to outweigh the good the argument cites); the critic raises it with an argument",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -4175,13 +3751,8 @@
    "semantic_type": "property",
    "book": "39/CQ4",
    "question_template_en": "Does it hold here that there will be too great negative side effects of {B} bringing about {X}, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception great_side_effects({B},{X}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
+   "typed_as": "exception",
+   "typing": "an exception, as the game asks CQ:bad_outweighs of AS:consequences about the same kind of question (side effects bad enough to outweigh the good the argument cites); the critic raises it with an argument",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -4210,13 +3781,9 @@
    "semantic_type": "property",
    "book": "40/CQ1",
    "question_template_en": "Does it hold here that there is a contrary evidence indicating that {A} might not be committed to {X}, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception commitment_contrary_evidence({A},{X}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
+   "typed_as": "exception",
+   "typing": "walton.yml's exception commitment_contrary_evidence({A},{X}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -4245,65 +3812,9 @@
    "semantic_type": "property",
    "book": "40/CQ1",
    "question_template_en": "Does it hold here that there is a contrary evidence indicating that {A} might not be committed to {X}, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception commitment_contrary_evidence({A},{X}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undercutter",
-    "target": "argument"
-   }
-  },
-  "CQ:ad_hominem:42.CQ1": {
-   "name": "Generic Ad Hominem: 42 CQ1",
-   "semantic_type": "property",
-   "book": "42/CQ1",
-   "question_template_en": "Does it hold that allegation made in character attack premise evidence are well supported?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's assumption, asked at the premise as every game scheme asks its premises' and assumptions' questions (CQ:expertise, CQ:possibility); the proponent answers",
-   "answer_en": {
-    "against": "no",
-    "for": "yes"
-   },
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undermining",
-    "target": "premise"
-   }
-  },
-  "CQ:ad_hominem:42.CQ2": {
-   "name": "Generic Ad Hominem: 42 CQ2",
-   "semantic_type": "property",
-   "book": "42/CQ2",
-   "question_template_en": "Does it hold that in the type of dialogue in which the argument was used issue of character relevant?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's assumption, asked at the premise as every game scheme asks its premises' and assumptions' questions (CQ:expertise, CQ:possibility); the proponent answers",
-   "answer_en": {
-    "against": "no",
-    "for": "yes"
-   },
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undermining",
-    "target": "premise"
-   }
-  },
-  "CQ:ad_hominem:42.CQ3": {
-   "name": "Generic Ad Hominem: 42 CQ3",
-   "semantic_type": "property",
-   "book": "42/CQ3",
-   "question_template_en": "Does it hold here that there are some strong evidences that supported {S} more than than the character issue, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception stronger_than_character({S}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
+   "typed_as": "exception",
+   "typing": "walton.yml's exception commitment_contrary_evidence({A},{X}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -4383,13 +3894,9 @@
    "semantic_type": "property",
    "book": "44/CQ2",
    "question_template_en": "Does it hold here that there are evidence in this particular case shows that {A} is not committed to {S}, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception evidence_not_committed({A},{S}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
+   "typed_as": "exception",
+   "typing": "walton.yml's exception evidence_not_committed({A},{S}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -4549,78 +4056,6 @@
     "target": "premise"
    }
   },
-  "CQ:rule_physical_world_1:54.1.Rebuttal.Factor.1": {
-   "name": "Argument For Constitutive Rule Claims - Physical World Premise Version 1: 54.1 Rebuttal Factor 1",
-   "semantic_type": "property",
-   "book": "54.1/Rebuttal Factor 1",
-   "question_template_en": "Does it hold here that first premise not necessary true, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception not_necessarily_true, which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undercutter",
-    "target": "argument"
-   }
-  },
-  "CQ:rule_physical_world_2:54.2.Rebuttal.Factor.1": {
-   "name": "Argument For Constitutive Rule Claims - Physical World Premise Version 2: 54.2 Rebuttal Factor 1",
-   "semantic_type": "property",
-   "book": "54.2/Rebuttal Factor 1",
-   "question_template_en": "Does it hold here that the rule has changed since the publication of the rulebook, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception rule_changed, which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undercutter",
-    "target": "argument"
-   }
-  },
-  "CQ:rule_mental_world:54.3.Rebuttal.Factor.1": {
-   "name": "Argument For Constitutive Rule Claims - Mental World Premise: 54.3 Rebuttal Factor 1",
-   "semantic_type": "property",
-   "book": "54.3/Rebuttal Factor 1",
-   "question_template_en": "Does it hold here that speakers are able to use the word {W} in the correct physical and grammatical context without being correct about the nature of its referent or property, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception without_correcting({W}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undercutter",
-    "target": "argument"
-   }
-  },
-  "CQ:regulative_rule:55.3.Rebuttal.Factor.1": {
-   "name": "Argumentation From Rules - Regulative Rule Premise Obligation Claim: 55.3 Rebuttal Factor 1",
-   "semantic_type": "property",
-   "book": "55.3/Rebuttal Factor 1",
-   "question_template_en": "Does it hold here that the agent has an adequate excuse or an overriding duty, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception excuse, which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undercutter",
-    "target": "argument"
-   }
-  },
   "CQ:exceptional:56.CQ1": {
    "name": "Argument For An Exceptional Case: 56 CQ1",
    "semantic_type": "property",
@@ -4660,13 +4095,9 @@
    "semantic_type": "property",
    "book": "58/CQ3",
    "question_template_en": "Does it hold here that {E} does not fall under a recognized category and this pose a problem in future cases, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception not_excuse({E}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
+   "typed_as": "exception",
+   "typing": "walton.yml's exception not_excuse({E}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -4678,13 +4109,9 @@
    "semantic_type": "property",
    "book": "59.1/CQ1",
    "question_template_en": "Does it hold here that the circumstances such that having a {I} image is not a reliable indicator of it, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception not_indicator({I}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
+   "typed_as": "exception",
+   "typing": "walton.yml's exception not_indicator({I}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -4697,8 +4124,7 @@
    "book": "31.2/CQ2",
    "question_template_en": "Does it hold here that there exists a more coherent explanation than theory {T} of observation {S}, against the argument?",
    "typed_as": "assumption",
-   "typing": "walton.yml's exception more_coherent_explanation({T},{S}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
+   "typing": "walton.yml's exception more_coherent_explanation({T},{S}), asked alone at the inference, as the game asks CQ:other_event of AS:sign about the same kind of question (a more coherent explanation of the same findings): it puts the argument out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
    "answer_en": {
     "against": "yes",
     "for": "no"
@@ -4819,8 +4245,7 @@
    "book": "29/CQ3",
    "question_template_en": "Might another event explain why {E1} and {E2} go together, by producing each of them?",
    "typed_as": "assumption",
-   "typing": "walton.yml's exception causes_both({E1},{E2}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
+   "typing": "walton.yml's exception causes_both({E1},{E2}), asked alone at the inference, as the game asks CQ:other_event of AS:sign about the same kind of question (a cause of both events, which explains the correlation otherwise): it puts the argument out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -4832,9 +4257,9 @@
    "semantic_type": "property",
    "book": "15/CQ1",
    "question_template_en": "Is {D} a sound definition of {G}, given rival definitions under which {O} would not count as {G}?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception inadequate_definition({D},{G}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
+   "typed_as": "exception",
+   "typing": "walton.yml's exception inadequate_definition({D},{G}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -4994,13 +4419,9 @@
    "semantic_type": "property",
    "book": "26/CQ1",
    "question_template_en": "Does it hold here that the truth of {S} has not been sufficiently investigated, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception uninvestigated({S}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
+   "typed_as": "exception",
+   "typing": "walton.yml's exception uninvestigated({S}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -5051,9 +4472,8 @@
    "semantic_type": "action",
    "book": "walton/preventable_otherwise",
    "question_template_en": "Could {E} be prevented, rather than only made less harmful, by a course open to whoever would do {A}? Which course?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception preventable_otherwise({A},{E}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
+   "typed_as": "exception",
+   "typing": "an exception, as the game asks CQ:other_means of AS:practical_reasoning about the same kind of question (another way to the same end (the harm prevented otherwise), which the critic shows); the critic raises it with an argument",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -5065,9 +4485,9 @@
    "semantic_type": "action",
    "book": "walton/no_net_reduction",
    "question_template_en": "Would the harm {E} does overall fall, or would something ({E} happening more often, for instance) offset the gain each time?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception no_net_reduction({A},{E}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
+   "typed_as": "exception",
+   "typing": "walton.yml's exception no_net_reduction({A},{E}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -5079,13 +4499,9 @@
    "semantic_type": "truth",
    "book": "57/CQ1",
    "question_template_en": "Does it hold here that rule {R} is inapplicable in this case, against the argument?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception inapplicable_rule({R}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "answer_en": {
-    "against": "yes",
-    "for": "no"
-   },
+   "typed_as": "exception",
+   "typing": "walton.yml's exception inapplicable_rule({R}), kept: the critic raises it with an argument; no game question is of its kind",
+   "provisional": "walton.yml's typing, an exception, kept by default: the game has no question of this kind",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -5188,9 +4604,8 @@
    "semantic_type": "action",
    "book": "walton/future_losses_outweigh",
    "question_template_en": "Judged from now on, would completing {A} cost more than it is worth?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception future_losses_outweigh({A}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
+   "typed_as": "exception",
+   "typing": "an exception, as the game asks CQ:bad_outweighs of AS:consequences about the same kind of question (losses to come that outweigh what continuing would gain); the critic raises it with an argument",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undercutter",
@@ -5222,75 +4637,6 @@
     "negative_answer_type": "undermining",
     "target": "premise"
    }
-  },
-  "CQ:witness_testimony:3.CQ1": {
-   "name": "Argument from Witness Testimony: 3 CQ1",
-   "semantic_type": "truth",
-   "book": "3/CQ1",
-   "question_template_en": "Does {W}'s account hang together, without parts that contradict each other?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's assumption, asked at the premise as every game scheme asks its premises' and assumptions' questions (CQ:expertise, CQ:possibility); the proponent answers",
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undermining",
-    "target": "premise"
-   }
-  },
-  "CQ:witness_testimony:3.CQ2": {
-   "name": "Argument from Witness Testimony: 3 CQ2",
-   "semantic_type": "truth",
-   "book": "3/CQ2",
-   "question_template_en": "Does anything known in the case from sources other than {W} contradict {S}?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception inconsistent_with_known_facts({S}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undercutter",
-    "target": "argument"
-   }
-  },
-  "CQ:witness_testimony:3.CQ3": {
-   "name": "Argument from Witness Testimony: 3 CQ3",
-   "semantic_type": "truth",
-   "book": "3/CQ3",
-   "question_template_en": "Have witnesses who did not confer with {W} given a different account of {S}?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception inconsistent_with_other_witnesses({S}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undercutter",
-    "target": "argument"
-   }
-  },
-  "CQ:witness_testimony:3.CQ4": {
-   "name": "Argument from Witness Testimony: 3 CQ4",
-   "semantic_type": "truth",
-   "book": "3/CQ4",
-   "question_template_en": "Could {W}'s account be slanted by bias, such as a stake in the outcome or loyalty to one side?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception biased({W}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undercutter",
-    "target": "argument"
-   }
-  },
-  "CQ:witness_testimony:3.CQ5": {
-   "name": "Argument from Witness Testimony: 3 CQ5",
-   "semantic_type": "truth",
-   "book": "3/CQ5",
-   "question_template_en": "Taken on its own, apart from who asserts it, how likely is {S} to be true?",
-   "typed_as": "assumption",
-   "typing": "walton.yml's exception implausible({S}), which no game question types: asked alone at the inference, which it puts out of force until the proponent answers; the exception stays in the scheme, for a critic who argues it",
-   "provisional": "typed as an assumption by default: the game has no question of this kind",
-   "caes_mapping": {
-    "positive_answer_type": "support",
-    "negative_answer_type": "undercutter",
-    "target": "argument"
-   }
   }
  },
  "ask_edges": [
@@ -5309,7 +4655,8 @@
   {
    "cq": "CQ:popular_opinion:4.CQ2",
    "scheme": "AS:popular_opinion",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "doubting_general({A})"
   },
   {
    "cq": "CQ:popular_practice:5.CQ1",
@@ -5348,7 +4695,8 @@
   {
    "cq": "CQ:from_example:6.1.CQ5",
    "scheme": "AS:from_example",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "impair_general({A})"
   },
   {
    "cq": "CQ:practical_analogy_positive:walton.difference_against",
@@ -5359,7 +4707,8 @@
   {
    "cq": "CQ:practical_analogy_negative:walton.difference_for",
    "scheme": "AS:practical_analogy_negative",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "difference_for({A1},{A2},{X2})"
   },
   {
    "cq": "CQ:composition_generic:9.1.CQ1",
@@ -5388,7 +4737,8 @@
   {
    "cq": "CQ:verbal_classification_vagueness:16.CQ3",
    "scheme": "AS:verbal_classification_vagueness",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "certainty_no_need({A},{F})"
   },
   {
    "cq": "CQ:verbal_classification_arbitrariness:17.CQ1",
@@ -5435,7 +4785,8 @@
   {
    "cq": "CQ:practical_inference:walton.incompatible_consequences",
    "scheme": "AS:practical_inference",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "incompatible_consequences({P},{A},{G})"
   },
   {
    "cq": "CQ:practical_inference:walton.possible_goal",
@@ -5548,7 +4899,8 @@
   {
    "cq": "CQ:end_and_means_bad:walton.means_good_outweighs",
    "scheme": "AS:end_and_means_bad",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "means_good_outweighs({X},{Y})"
   },
   {
    "cq": "CQ:two_person_practical:23.CQ1",
@@ -5588,7 +4940,8 @@
   {
    "cq": "CQ:waste:24.CQ2",
    "scheme": "AS:waste",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "reassessment_against_continuing({A},{X})"
   },
   {
    "cq": "CQ:bridge_from_continuing:walton.realize_more_effectively",
@@ -5607,12 +4960,6 @@
    "scheme": "AS:bridge_from_continuing",
    "locus": "premise",
    "pattern": "possible_bring_about({P},{A})"
-  },
-  {
-   "cq": "CQ:negative_practical:26.CQ1",
-   "scheme": "AS:negative_practical",
-   "locus": "premise",
-   "pattern": "sufficient_evidence"
   },
   {
    "cq": "CQ:abductive_backward:31.2.CQ1",
@@ -5641,19 +4988,8 @@
   {
    "cq": "CQ:abductive_character_to_action:31.4.CQ3",
    "scheme": "AS:abductive_character_to_action",
-   "locus": "argument"
-  },
-  {
-   "cq": "CQ:retroductive:31.5.CQ2",
-   "scheme": "AS:retroductive",
-   "locus": "premise",
-   "pattern": "quality_defined({A})"
-  },
-  {
-   "cq": "CQ:retroductive:31.5.CQ4",
-   "scheme": "AS:retroductive",
-   "locus": "premise",
-   "pattern": "reference_class"
+   "locus": "exception",
+   "pattern": "not_character_action({A})"
   },
   {
    "cq": "CQ:evidence_hypothesis_verification:32.CQ1",
@@ -5712,7 +5048,8 @@
   {
    "cq": "CQ:negative_consequences_prudential:walton.fails_to_avert",
    "scheme": "AS:negative_consequences_prudential",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "fails_to_avert({X},{C})"
   },
   {
    "cq": "CQ:help:38.CQ1",
@@ -5729,7 +5066,8 @@
   {
    "cq": "CQ:help:38.CQ3",
    "scheme": "AS:help",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "greater_side_effects({X})"
   },
   {
    "cq": "CQ:distress:39.CQ1",
@@ -5752,7 +5090,8 @@
   {
    "cq": "CQ:distress:39.CQ4",
    "scheme": "AS:distress",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "great_side_effects({B},{X})"
   },
   {
    "cq": "CQ:commitment1:40.CQ1.a",
@@ -5763,7 +5102,8 @@
   {
    "cq": "CQ:commitment1:40.CQ1.b",
    "scheme": "AS:commitment1",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "commitment_contrary_evidence({A},{X})"
   },
   {
    "cq": "CQ:commitment2:40.CQ1.a",
@@ -5774,24 +5114,8 @@
   {
    "cq": "CQ:commitment2:40.CQ1.b",
    "scheme": "AS:commitment2",
-   "locus": "argument"
-  },
-  {
-   "cq": "CQ:ad_hominem:42.CQ1",
-   "scheme": "AS:ad_hominem",
-   "locus": "premise",
-   "pattern": "attack_well_supported"
-  },
-  {
-   "cq": "CQ:ad_hominem:42.CQ2",
-   "scheme": "AS:ad_hominem",
-   "locus": "premise",
-   "pattern": "character_relevant"
-  },
-  {
-   "cq": "CQ:ad_hominem:42.CQ3",
-   "scheme": "AS:ad_hominem",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "commitment_contrary_evidence({A},{X})"
   },
   {
    "cq": "CQ:pragmatic_inconsistency:43.CQ1",
@@ -5820,7 +5144,8 @@
   {
    "cq": "CQ:inconsistent_commitment:44.CQ2.b",
    "scheme": "AS:inconsistent_commitment",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "evidence_not_committed({A},{S})"
   },
   {
    "cq": "CQ:circumstantial_ad_hominem:45.CQ1",
@@ -5877,26 +5202,6 @@
    "pattern": "intolerable_exception({Cn},{R})"
   },
   {
-   "cq": "CQ:rule_physical_world_1:54.1.Rebuttal.Factor.1",
-   "scheme": "AS:rule_physical_world_1",
-   "locus": "argument"
-  },
-  {
-   "cq": "CQ:rule_physical_world_2:54.2.Rebuttal.Factor.1",
-   "scheme": "AS:rule_physical_world_2",
-   "locus": "argument"
-  },
-  {
-   "cq": "CQ:rule_mental_world:54.3.Rebuttal.Factor.1",
-   "scheme": "AS:rule_mental_world",
-   "locus": "argument"
-  },
-  {
-   "cq": "CQ:regulative_rule:55.3.Rebuttal.Factor.1",
-   "scheme": "AS:regulative_rule",
-   "locus": "argument"
-  },
-  {
    "cq": "CQ:exceptional:56.CQ1",
    "scheme": "AS:exceptional",
    "locus": "premise",
@@ -5911,12 +5216,14 @@
   {
    "cq": "CQ:plea_for_excuse:58.CQ3",
    "scheme": "AS:plea_for_excuse",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "not_excuse({E})"
   },
   {
    "cq": "CQ:perception:59.1.CQ1",
    "scheme": "AS:perception",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "not_indicator({I})"
   },
   {
    "cq": "CQ:abduction:31.2.CQ2",
@@ -5979,7 +5286,8 @@
   {
    "cq": "CQ:definition_to_verbal_classification:15.CQ1",
    "scheme": "AS:definition_to_verbal_classification",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "inadequate_definition({D},{G})"
   },
   {
    "cq": "CQ:definition_to_verbal_classification:15.CQ2",
@@ -6042,7 +5350,8 @@
   {
    "cq": "CQ:ignorance:26.CQ1",
    "scheme": "AS:ignorance",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "uninvestigated({S})"
   },
   {
    "cq": "CQ:negative_consequences_reasoning:33.CQ1",
@@ -6065,17 +5374,20 @@
   {
    "cq": "CQ:harm_reduction:walton.preventable_otherwise",
    "scheme": "AS:harm_reduction",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "preventable_otherwise({A},{E})"
   },
   {
    "cq": "CQ:harm_reduction:walton.no_net_reduction",
    "scheme": "AS:harm_reduction",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "no_net_reduction({A},{E})"
   },
   {
    "cq": "CQ:exception_to_rule:57.CQ1",
    "scheme": "AS:exception_to_rule",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "inapplicable_rule({R})"
   },
   {
    "cq": "CQ:slippery_slope_base_case:49.CQ1",
@@ -6122,7 +5434,8 @@
   {
    "cq": "CQ:sunk_costs:walton.future_losses_outweigh",
    "scheme": "AS:sunk_costs",
-   "locus": "argument"
+   "locus": "exception",
+   "pattern": "future_losses_outweigh({A})"
   },
   {
    "cq": "CQ:verbal_classification:14.CQ1",
@@ -6135,32 +5448,6 @@
    "scheme": "AS:verbal_classification",
    "locus": "premise",
    "pattern": "subclass({F},{G})"
-  },
-  {
-   "cq": "CQ:witness_testimony:3.CQ1",
-   "scheme": "AS:witness_testimony",
-   "locus": "premise",
-   "pattern": "internally_consistent({S})"
-  },
-  {
-   "cq": "CQ:witness_testimony:3.CQ2",
-   "scheme": "AS:witness_testimony",
-   "locus": "argument"
-  },
-  {
-   "cq": "CQ:witness_testimony:3.CQ3",
-   "scheme": "AS:witness_testimony",
-   "locus": "argument"
-  },
-  {
-   "cq": "CQ:witness_testimony:3.CQ4",
-   "scheme": "AS:witness_testimony",
-   "locus": "argument"
-  },
-  {
-   "cq": "CQ:witness_testimony:3.CQ5",
-   "scheme": "AS:witness_testimony",
-   "locus": "argument"
   }
  ]
 }

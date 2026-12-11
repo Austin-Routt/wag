@@ -94,8 +94,10 @@ func TestAnExtendedGamePlaysTheExtendedSchemes(t *testing.T) {
 			t.Errorf("%s asked at %q, want %q (asked: %v)", cq, asked[cq], stmt, asked)
 		}
 	}
-	// A provisional question of a scheme with no game precedent for it,
-	// asked alone at the inference: the argument is out of force.
+	// A question of a kind the game does not type keeps walton.yml's typing,
+	// an exception, provisionally (the review of 11 December, finding 10):
+	// asked alone, it is refused (Q1); argued, with Other, the argument is
+	// out of force.
 	move(st.ID, map[string]interface{}{"type": "abstain"}) // Con to move
 	r = move(st.ID, map[string]interface{}{"type": "support", "scheme_id": "AS:negative_consequences_prudential",
 		"variable_bindings": map[string]string{"X": "tax meat", "C": "a health crisis"}})
@@ -113,12 +115,18 @@ func TestAnExtendedGamePlaysTheExtendedSchemes(t *testing.T) {
 	if r.State.Statements[concl].Label != "in" {
 		t.Fatalf("%s is %s before the question", concl, r.State.Statements[concl].Label)
 	}
-	r = move(st.ID, map[string]interface{}{"type": "question", "target_arg_id": arg, "answers_cq_id": "CQ:negative_consequences_prudential:walton.fails_to_avert"})
+	const fails = "CQ:negative_consequences_prudential:walton.fails_to_avert"
+	r = move(st.ID, map[string]interface{}{"type": "question", "target_arg_id": arg, "answers_cq_id": fails})
+	if r.Result["accepted"] == true || !strings.HasPrefix(r.Result["error"].(string), "Q1") {
+		t.Fatalf("the provisional exception, asked alone: %v", r.Result)
+	}
+	r = move(st.ID, map[string]interface{}{"type": "attack", "target_arg_id": arg, "answers_cq_id": fails, "scheme_id": "AS:other",
+		"variable_bindings": map[string]string{"P1": "the crisis comes whether or not meat is taxed"}})
 	if r.Result["accepted"] != true {
-		t.Fatalf("the provisional question, asked alone: %v", r.Result)
+		t.Fatalf("the provisional exception, argued: %v", r.Result)
 	}
 	if got := r.State.Statements[concl].Label; got != "out" {
-		t.Errorf("after the question at the inference, %s is %s, want out", concl, got)
+		t.Errorf("after the exception argued, %s is %s, want out", concl, got)
 	}
 
 	// Without "extended" the scheme is unknown, as before.
@@ -144,7 +152,7 @@ func TestAnExtendedGamePlaysTheExtendedSchemes(t *testing.T) {
 			}
 		}
 	}
-	if !meta.Extended || ext < 100 {
+	if !meta.Extended || ext < 90 { // 97
 		t.Fatalf("meta: extended %v, %d extended schemes", meta.Extended, ext)
 	}
 }

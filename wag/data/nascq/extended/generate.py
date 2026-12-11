@@ -22,24 +22,37 @@ It writes:
     question of an extended scheme is answered by the thesis-independent schemes or Other, and any statement can be
     argued for or against with any scheme that concludes it.
 
-The critical questions' premise types (Carneades: a premise, an assumption or an exception; Gordon, Prakken and
-Walton 2007, p. 19: a question whose asker should bear the burden of production is an exception; Walton and Gordon
+The critical questions' premise types (Carneades: a premise, an assumption or an exception; Gordon, Prakken and Walton
+2007, p. 19: a question whose asker should bear the burden of production is an exception; Walton and Gordon
 2015, p. 525: no reasons need be put forward to question an assumption), as the game's own schemes type the same
 kind of question:
   - a premise or an assumption of walton.yml: asked at the premise, alone if need be, and the proponent answers (as
     every game scheme asks its premises' and assumptions' questions: CQ:expertise, CQ:possibility);
   - an exception whose predicate the game already types as an exception (bad_outweighs/2, incompatible_goal/2, ...):
     an exception, which the critic raises with an argument (the game's question named in `typing`);
-  - an exception whose kind of question the game types as an exception under another predicate (KIND below, each
-    with the game's question it follows): an exception;
-  - any other exception: typed as an assumption, provisionally (`provisional`): the question is asked at the
-    inference, alone if need be, and puts the argument out of force until the proponent answers; the exception
-    stays in the scheme as walton.yml has it, so a critic who has an argument for it can still argue it;
+  - an exception whose kind of question the game types as an exception under another predicate, or whose predicate
+    mirrors or parallels one it types so (KIND below, each with the game's question it follows): an exception;
+  - an exception whose kind of question the game asks alone at the inference (INFERENCE_KIND below: another
+    explanation, or a common cause, as CQ:other_event of AS:sign asks): asked at the inference, alone if need be,
+    and the proponent answers;
+  - any other exception: walton.yml's own typing kept, an exception, provisionally (`provisional`): the game types
+    no question of its kind, so the question is the critic's to raise with an argument, as walton.yml says;
   - a question that targets no formula (one about the inference as a whole): asked at the inference, as the game
     asks CQ:other_event, provisionally; it is left out when no paraphrase gives it a text.
 
-Left out: the schemes the game plays; credible_source, which is a scheme of core.yml (Wyner's variant, kept for games
-recorded before 2026-10-13); and a scheme with more than one conclusion (the game makes one main argument a move).
+A variable's type is what the game's schemes give the places it fills (their premises', assumptions', exceptions'
+and conclusions' arguments): the profile's types, agent and action, only where every such place gives it that type
+alone (else entity); else the type every such place allows (the types they have in common); where several are left,
+or none is common, the first in alphabetical order of those left (of all the places' types, when none is common): a
+fixed rule, so the output does not depend on the order of the game's data; a variable the game types nowhere is an
+entity, and an answer variable (a variable conclusion) a proposition.
+
+Left out (`excluded`, each with its reason): the schemes the game plays; credible_source, which is a scheme of
+core.yml (Wyner's variant, kept for games recorded before 2026-10-13); a scheme with more than one conclusion (the
+game makes one main argument a move); a scheme with a ground formula, a premise, an assumption, an exception or a
+conclusion with no variable, which every instance of the scheme would share as one statement of the board (so one
+argument for an exception such as regulative_rule's excuse would undercut every instance of the scheme); and a
+scheme whose formulas a decided change still has to correct (PENDING below), until walton.yml has it.
 Each extended scheme weighs 0.5, as Other does, until a person verifies it (provisional).
 """
 
@@ -62,17 +75,52 @@ FORMAT = 'wag-nascq-extended/1'
 WEIGHT = 0.5
 
 # Kinds of question: an exception whose predicate the game does not type, matched by hand to the game's question of
-# the same kind, which the game types as an exception (the generator's only judgements; docs/game-rules.md §9).
+# the same kind, which the game types as an exception, or to the question whose predicate it mirrors or parallels (the
+# generator's judgements; docs/game-rules.md §9).
 KIND = {
     'interference/2': ('CQ:intervening_actions', 'AS:practical_reasoning_goal',
                        'a factor between the step and its outcome that keeps the one from bringing about the other in '
                        'this case, which the critic shows'),
     'means_bad_outweighs/2': ('CQ:bad_outweighs', 'AS:consequences',
                               'bad consequences that matter more than the good the argument cites'),
+    'means_good_outweighs/2': ('CQ:good_outweighs', 'AS:negative_consequences',
+                               'good consequences that matter more than the harm the argument cites, the mirror of '
+                               'means_bad_outweighs'),
+    'great_side_effects/2': ('CQ:bad_outweighs', 'AS:consequences',
+                             'side effects bad enough to outweigh the good the argument cites'),
+    'greater_side_effects/1': ('CQ:bad_outweighs', 'AS:consequences',
+                               'side effects bad enough to outweigh the good the argument cites'),
+    'future_losses_outweigh/1': ('CQ:bad_outweighs', 'AS:consequences',
+                                 'losses to come that outweigh what continuing would gain'),
     'difference_against/3': ('CQ:difference', 'AS:analogy',
                              'a difference between the two cases that tells against carrying the conclusion over'),
+    'difference_for/3': ('CQ:difference', 'AS:analogy',
+                         'a difference between the two cases that tells against carrying the conclusion over, the '
+                         'mirror of difference_against'),
     'goal_achievable_without_any/3': ('CQ:other_means', 'AS:practical_reasoning',
                                       'another way to the goal, which the critic shows'),
+    'preventable_otherwise/2': ('CQ:other_means', 'AS:practical_reasoning',
+                                'another way to the same end (the harm prevented otherwise), which the critic shows'),
+    'biased/1': ('CQ:trustworthiness', 'AS:expert_opinion',
+                 'the source\'s bias, a matter of its reliability as a source, as the trustworthiness and honesty '
+                 'questions are (CQ:trustworthiness, CQ:honesty)'),
+    'inconsistent_with_other_witnesses/1': ('CQ:consistency', 'AS:expert_opinion',
+                                            'what other sources say against the statement'),
+}
+
+# Kinds of question the game asks alone at the inference: an exception whose question asks for another explanation of
+# what the argument explains, which the game asks as CQ:other_event of AS:sign; asked at the inference, as that one is.
+INFERENCE_KIND = {
+    'more_coherent_explanation/2': ('CQ:other_event', 'AS:sign', 'a more coherent explanation of the same findings'),
+    'causes_both/2': ('CQ:other_event', 'AS:sign', 'a cause of both events, which explains the correlation otherwise'),
+}
+
+# Decided changes to a scheme's formulas that walton.yml does not have yet: the scheme is left out while it keeps the
+# formula the decision corrects (formula, reason).
+PENDING = {
+    'witness_testimony': ('in_domain(D,S)',
+                          'it keeps the reversed in_domain(D,S) that D034 corrects to in_domain(S,D), as '
+                          'position_to_know has it, not yet applied in walton.yml: left out until D034 is applied'),
 }
 
 IDENT = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
@@ -237,8 +285,10 @@ def base_typing(core, schemes, edges):
 
 
 def var_type(v, formulas, places, conclusion_var):
-    """A variable's type: the profile's types (agent, action) only where every place of the game's that it fills
-    gives it that type; else the type the game's places give it, or entity; an answer variable is a proposition."""
+    """A variable's type (the module's docstring): the profile's types (agent, action) only where every place of the
+    game's that it fills gives it that type alone; else the type every such place allows, the first in alphabetical
+    order where several are left, or, none being common, the first of all their types; entity where the game types
+    none of its places; an answer variable is a proposition."""
     if v == conclusion_var:
         return 'proposition'
     seen = []
@@ -256,7 +306,8 @@ def var_type(v, formulas, places, conclusion_var):
     for special in ('agent', 'action'):
         if special in union:
             return special if all(s == {special} for s in known) and len(union) == 1 else 'entity'
-    return sorted(union)[0]
+    common = set.intersection(*known)
+    return sorted(common or union)[0]
 
 
 # --- generation -----------------------------------------------------------------------------------------------------
@@ -290,6 +341,16 @@ def generate():
         concl = s.get('conclusions') or []
         if len(concl) != 1:
             excluded[wid] = 'it has %d conclusions: the game makes one main argument a move' % len(concl)
+            continue
+        ground = [compact(f) for r in ('premises', 'assumptions', 'exceptions', 'conclusions') for f in s.get(r) or []
+                  if not variables(parse(f), [])]
+        if ground:
+            excluded[wid] = 'a ground formula every instance would share: %s' % ', '.join(ground)
+            continue
+        pending = PENDING.get(wid)
+        if pending and pending[0] in [compact(f) for r in ('premises', 'assumptions', 'exceptions', 'conclusions')
+                                      for f in s.get(r) or []]:
+            excluded[wid] = pending[1]
             continue
         cat_path = os.path.join(CATALOGUE, wid + '.yml')
         cat_b = read(cat_path)
@@ -394,18 +455,29 @@ def generate():
                         cq['caes_mapping'] = {'positive_answer_type': 'support', 'negative_answer_type': 'undercutter',
                                               'target': 'argument'}
                         edge.update(locus='exception', pattern=brace(f, names))
-                    else:
+                    elif k in INFERENCE_KIND:
+                        gq, gs, what = INFERENCE_KIND[k]
                         cq.update(question_template_en=text or 'Does it hold here that %s, against the argument?' % rd,
                                   typed_as='assumption',
-                                  typing='walton.yml\'s exception %s, which no game question types: asked alone at the '
-                                         'inference, which it puts out of force until the proponent answers; the '
-                                         'exception stays in the scheme, for a critic who argues it' % brace(f, names),
-                                  provisional='typed as an assumption by default: the game has no question of this kind')
+                                  typing='walton.yml\'s exception %s, asked alone at the inference, as the game asks %s '
+                                         'of %s about the same kind of question (%s): it puts the argument out of '
+                                         'force until the proponent answers; the exception stays in the scheme, for a '
+                                         'critic who argues it' % (brace(f, names), gq, gs, what))
                         if not text:
                             cq['answer_en'] = {'against': 'yes', 'for': 'no'}
                         cq['caes_mapping'] = {'positive_answer_type': 'support', 'negative_answer_type': 'undercutter',
                                               'target': 'argument'}
                         edge['locus'] = 'argument'
+                    else:
+                        cq.update(question_template_en=text or 'Does it hold here that %s, against the argument?' % rd,
+                                  typed_as='exception',
+                                  typing='walton.yml\'s exception %s, kept: the critic raises it with an argument; no '
+                                         'game question is of its kind' % brace(f, names),
+                                  provisional='walton.yml\'s typing, an exception, kept by default: the game has no '
+                                              'question of this kind')
+                        cq['caes_mapping'] = {'positive_answer_type': 'support', 'negative_answer_type': 'undercutter',
+                                              'target': 'argument'}
+                        edge.update(locus='exception', pattern=brace(f, names))
                 out_cqs[cid] = cq
                 out_edges.append(edge)
 

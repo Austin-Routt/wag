@@ -21,7 +21,7 @@ func TestAddTheoryAddsTheExtendedSchemesAndKeepsTheGameTemplates(t *testing.T) {
 	if err := ad.AddTheory(data.ExtendedYAML); err != nil {
 		t.Fatal(err)
 	}
-	if got := len(ad.Graph.Theory.ArgSchemes); got < before+100 {
+	if got := len(ad.Graph.Theory.ArgSchemes); got < before+90 { // the 97 extended schemes
 		t.Fatalf("%d schemes after, %d before", got, before)
 	}
 	if ad.Graph.Theory.Language["brings_about/2"] != brings {

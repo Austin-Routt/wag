@@ -34,7 +34,7 @@ func TestExtendAddsTheExtendedSchemesAndChangesNoBaseNode(t *testing.T) {
 		t.Fatalf("%d schemes and %d questions, want %d and %d", len(n.Schemes), len(n.Questions),
 			len(base.Schemes)+len(f.Schemes), len(base.Questions)+len(f.Questions))
 	}
-	if len(f.Schemes) < 100 {
+	if len(f.Schemes) < 90 { // 97 since the review of 11 December (finding 4: no scheme with a ground formula)
 		t.Fatalf("only %d extended schemes", len(f.Schemes))
 	}
 	for id, s := range base.Schemes {
@@ -87,9 +87,11 @@ func TestExtendAddsTheExtendedSchemesAndChangesNoBaseNode(t *testing.T) {
 // a premise or an assumption is asked at the premise; an exception the game
 // types as an exception (under the same predicate, or the kind the generator
 // names) is raised by the critic at the exception and names the game's
-// question it follows; any other is typed as an assumption, provisionally,
-// and asked at the inference, alone (Gordon, Prakken and Walton 2007, p. 19;
-// Walton and Gordon 2015, p. 525).
+// question it follows; one of a kind the game asks alone at the inference is
+// asked there, as CQ:other_event is; any other keeps walton.yml's typing, an
+// exception, provisionally, and a question about the inference as a whole is
+// asked there, provisionally (Gordon, Prakken and Walton 2007, p. 19; Walton
+// and Gordon 2015, p. 525; the review of 11 December, finding 10).
 func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
 	base, n := shippedNASCQ(t), shippedNASCQ(t)
 	if err := n.Extend(data.ExtendedNASCQ); err != nil {
@@ -107,8 +109,13 @@ func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
 				t.Errorf("%s of %s: not an extended question with its typing", q.ID, sid)
 			case q.Provisional != "":
 				provisional++
-				if q.TypedAs != "assumption" || l.Kind != LocusArgument {
-					t.Errorf("%s: provisional, typed %s at %s, want an assumption at the inference", q.ID, q.TypedAs, l.Kind)
+				if !(q.TypedAs == "exception" && l.Kind == LocusException && l.Pattern != "") &&
+					!(q.TypedAs == "assumption" && l.Kind == LocusArgument) {
+					t.Errorf("%s: provisional, typed %s at %s, want walton.yml's exception at its exception, or the inference", q.ID, q.TypedAs, l.Kind)
+				}
+			case q.TypedAs == "assumption" && l.Kind == LocusArgument:
+				if !strings.Contains(q.Typing, "CQ:other_event ") {
+					t.Errorf("%s: asked alone at the inference, its typing follows no game question: %s", q.ID, q.Typing)
 				}
 			case q.TypedAs == "premise" || q.TypedAs == "assumption":
 				if l.Kind != LocusPremise || l.Pattern == "" {
@@ -133,7 +140,7 @@ func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
 		}
 	}
 	if provisional == 0 {
-		t.Error("no provisional typing: the default (an assumption) is not marked")
+		t.Error("no provisional typing: the default (walton.yml's own) is not marked")
 	}
 	// The nine schemes the replays played with Other: their questions'
 	// loci, and the precedent each exception follows.
@@ -143,9 +150,13 @@ func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
 		"CQ:cause_to_effect_modal:28.CQ3":                                  "exception interference({E1},{E2}) CQ:intervening_actions",
 		"CQ:verbal_classification:14.CQ2":                                  "premise subclass({F},{G})",
 		"CQ:established_rule:walton.valid":                                 "premise valid({R})",
-		"CQ:established_rule:55.1.CQ2":                                     "argument  provisional",
+		"CQ:established_rule:55.1.CQ2":                                     "argument - provisional",
 		"CQ:negative_consequences_prudential:33.CQ3":                       "exception bad_outweighs({X},{C}) CQ:bad_outweighs",
-		"CQ:negative_consequences_prudential:walton.fails_to_avert":        "argument  provisional",
+		"CQ:negative_consequences_prudential:walton.fails_to_avert":        "exception fails_to_avert({X},{C}) provisional",
+		"CQ:abduction:31.2.CQ2":                                            "argument - CQ:other_event",
+		"CQ:distress:39.CQ4":                                               "exception great_side_effects({B},{X}) CQ:bad_outweighs",
+		"CQ:end_and_means_bad:walton.means_good_outweighs":                 "exception means_good_outweighs({X},{Y}) CQ:good_outweighs",
+		"CQ:harm_reduction:walton.preventable_otherwise":                   "exception preventable_otherwise({A},{E}) CQ:other_means",
 		"CQ:practical_necessary_condition:22.3.CQ1":                        "exception goal_achievable_without_any({P},{G},{S}) CQ:other_means",
 		"CQ:practical_necessary_condition:22.3.CQ3":                        "premise possible_bring_about({P},{X})",
 		"CQ:practical_necessary_condition:walton.realize_more_effectively": "exception realize_more_effectively({P},{G},{X}) CQ:other_means",
@@ -160,15 +171,20 @@ func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
 		}
 		scheme := "AS:" + strings.Split(id, ":")[1]
 		l := n.LocusOf(id, scheme)
-		fields := strings.Fields(w)
-		if l.Kind != fields[0] || (len(fields) > 1 && fields[1] != "provisional" && l.Pattern != fields[1]) {
+		fields := strings.Fields(w) // the locus, its pattern ("-": none), and the game question followed or "provisional"
+		pattern := fields[1]
+		if pattern == "-" {
+			pattern = ""
+		}
+		if l.Kind != fields[0] || l.Pattern != pattern {
 			t.Errorf("%s: asked at %+v, want %s", id, l, w)
 		}
 		switch {
-		case strings.HasSuffix(w, "provisional") && q.Provisional == "":
+		case len(fields) < 3:
+		case fields[2] == "provisional" && q.Provisional == "":
 			t.Errorf("%s: not provisional", id)
-		case len(fields) == 3 && !strings.Contains(q.Typing, fields[2]+" "):
-			t.Errorf("%s: typing %q does not follow %s", id, q.Typing, fields[2])
+		case fields[2] != "provisional" && (q.Provisional != "" || !strings.Contains(q.Typing, fields[2]+" ")):
+			t.Errorf("%s: typing %q (provisional %q) does not follow %s", id, q.Typing, q.Provisional, fields[2])
 		}
 	}
 }
