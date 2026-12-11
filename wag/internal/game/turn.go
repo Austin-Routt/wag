@@ -162,6 +162,14 @@ func (gs *GameState) executeTurn(action nascq.ProposedAction) (*TurnResult, erro
 		return gs.rejectInvalid(player, action, fmt.Sprintf("Q2: %s has already been raised about %s",
 			validated.AnswersCQID, validated.TargetArgID)), nil
 	}
+	// H3: a premise revealed in an argument is presumed by its revealer, who
+	// attacks it by an argument and asks no question of it (docs/game-rules.md
+	// §11); another player's question of it is the revealer's to answer.
+	if validated.Type == "question" && validated.LocusStmtID != "" && gs.revealer(validated.TargetArgID, validated.LocusStmtID) == player.ID {
+		return gs.rejectInvalid(player, action, fmt.Sprintf("H3: %s revealed %s as a premise of %s and presumes it: "+
+			"its revealer argues against it, and asks no question of it (docs/game-rules.md §11)",
+			player.ID, validated.LocusStmtID, validated.TargetArgID)), nil
+	}
 	if s := gs.NASCQ.GetScheme(validated.SchemeID); gs.Config.RequireEvidence && s != nil && s.Evidence == "required" &&
 		len(nonEmpty(action.Evidence)) == 0 && len(action.EvidenceRefs) == 0 {
 		return gs.rejectInvalid(player, action, fmt.Sprintf("E1: an argument from %s must cite a source: %s",
@@ -343,13 +351,20 @@ func (gs *GameState) executeTurn(action nascq.ProposedAction) (*TurnResult, erro
 	// ---------------------------------------------------------------
 	switch {
 	case validated.Type == "question":
+		// The question is owed by the argument's owner; one about a premise
+		// another player revealed in it, by that player, who presumes it
+		// (docs/game-rules.md §11).
+		owner := gs.Adapter.ArgumentOwner(validated.TargetArgID)
+		if by := gs.revealer(validated.TargetArgID, validated.LocusStmtID); validated.LocusStmtID != "" && by != "" {
+			owner = by
+		}
 		gs.Questions = append(gs.Questions, OpenQuestion{
 			ArgID:       argIDs[0],
 			TargetArgID: validated.TargetArgID,
 			CQID:        validated.AnswersCQID,
 			LocusStmtID: validated.LocusStmtID,
 			Asker:       player.ID,
-			Owner:       gs.Adapter.ArgumentOwner(validated.TargetArgID),
+			Owner:       owner,
 			AskedAt:     len(gs.MoveHistory) - 1,
 			TurnsLeft:   gs.Config.AnswerWithin,
 		})

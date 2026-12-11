@@ -275,9 +275,11 @@ func TestAnAssertionsArgumentIsAttackedDirectly(t *testing.T) {
 
 // A revealed premise is an assumption of the argument it is revealed in
 // (Gordon and Walton 2006, pp. 5 and 8; Gordon, Prakken and Walton 2007,
-// p. 7): its owner presumes it, so it holds until questioned, and the
-// argument is in force only while it holds; it can then be questioned (the
-// premise's challenge), backed and attacked as any premise.
+// p. 7), presumed by the player who reveals it: so it holds until
+// questioned, and the argument is in force only while it holds; it can then
+// be questioned (the premise's challenge), backed and attacked as any
+// premise. Here the owner reveals it, and answers for it (the critic's
+// reveal: reveal_review_test.go).
 func TestARevealedPremiseIsAnAssumptionOfItsArgument(t *testing.T) {
 	gs := newDataGame(t, "Pro", "Con")
 	gs.Config.MaxTurns, gs.Config.AnyPremise = 0, true
@@ -287,16 +289,16 @@ func TestARevealedPremiseIsAnAssumptionOfItsArgument(t *testing.T) {
 		VariableBindings: map[string]string{"A": "run ferries at night", "G": "shift workers get home"}}) // Pro
 	concl := gs.Adapter.Graph.Arguments[a1].Conclusion.Id
 	const hidden = "night_crews_are_available"
-	r := act(t, gs, nascq.ProposedAction{Type: ActReveal, TargetArgID: a1, Statement: hidden}) // Con
+	pass(t, gs)                                                                                // Con
+	r := act(t, gs, nascq.ProposedAction{Type: ActReveal, TargetArgID: a1, Statement: hidden}) // Pro
 	arg := gs.Adapter.Graph.Arguments[a1]
 	if len(arg.Premises) != 3 || arg.Premises[2].Stmt.Id != hidden || len(r.Presumptions) != 1 ||
 		gs.Adapter.ArgumentOwner(r.Presumptions[0]) != "Pro" || label(gs, hidden) != caes.In || label(gs, concl) != caes.In {
 		t.Fatalf("revealed: premises %d, presumptions %v, %s %v, conclusion %v", len(arg.Premises), r.Presumptions, hidden, label(gs, hidden), label(gs, concl))
 	}
-	pass(t, gs)                                                                                                                           // Pro
 	play(t, gs, nascq.ProposedAction{Type: "question", TargetArgID: a1, AnswersCQID: nascq.CQPremiseAcceptable, TargetPremiseID: hidden}) // Con
-	if label(gs, hidden) != caes.Out || label(gs, concl) != caes.Out {
-		t.Fatalf("questioned: %s %v, conclusion %v", hidden, label(gs, hidden), label(gs, concl))
+	if label(gs, hidden) != caes.Out || label(gs, concl) != caes.Out || gs.Questions[0].Owner != "Pro" {
+		t.Fatalf("questioned: %s %v, conclusion %v, owed by %s", hidden, label(gs, hidden), label(gs, concl), gs.Questions[0].Owner)
 	}
 	play(t, gs, nascq.ProposedAction{Type: "support", TargetStmtID: hidden, SchemeID: nascq.OtherSchemeID,
 		VariableBindings: map[string]string{"P1": "the night roster is full"}}) // Pro backs it
@@ -308,17 +310,17 @@ func TestARevealedPremiseIsAnAssumptionOfItsArgument(t *testing.T) {
 	if label(gs, hidden) != caes.Out || label(gs, concl) != caes.Out {
 		t.Fatalf("attacked: %s %v, conclusion %v", hidden, label(gs, hidden), label(gs, concl))
 	}
-	if got := gs.DescribeMove(gs.MoveHistory[1]); !strings.Contains(got, "Con reveals") || !strings.Contains(got, a1) {
+	if got := gs.DescribeMove(gs.MoveHistory[2]); !strings.Contains(got, "Pro reveals") || !strings.Contains(got, a1) {
 		t.Errorf("the log reads %q", got)
 	}
 }
 
 // In an assertion's argument, which takes no question, a revealed premise is
-// questioned with why, which its argument's owner owes; and reveal's rules:
-// an argument a move made and a statement, nothing else (H1); not its
-// conclusion, its opposite, a premise or an exception it has, nor the
-// engine's undercutter (H2); a reveal that would make a cycle is refused and
-// leaves the argument as it was, as Simulate does.
+// questioned with why, which its revealer owes (here the argument's owner);
+// and reveal's rules: an argument a move made and a statement, nothing else
+// (H1); not its conclusion, its opposite, a premise or an exception it has,
+// nor the engine's undercutter (H2); a reveal that would make a cycle is
+// refused and leaves the argument as it was, as Simulate does.
 func TestRevealInAnAssertionAndItsRules(t *testing.T) {
 	gs := newDataGame(t, "Pro", "Con")
 	gs.Config.MaxTurns = 0
@@ -326,9 +328,9 @@ func TestRevealInAnAssertionAndItsRules(t *testing.T) {
 	pass(t, gs)
 	r := act(t, gs, assertion("y", "x", "for")) // Pro: y, for x
 	a1 := r.ArgIDs[0]
-	act(t, gs, nascq.ProposedAction{Type: ActReveal, TargetArgID: a1, Statement: "y_is_relevant_to_x"}) // Con
 	pass(t, gs)
-	act(t, gs, nascq.ProposedAction{Type: ActWhy, TargetStmtID: "y_is_relevant_to_x"}) // Con
+	act(t, gs, nascq.ProposedAction{Type: ActReveal, TargetArgID: a1, Statement: "y_is_relevant_to_x"}) // Pro
+	act(t, gs, nascq.ProposedAction{Type: ActWhy, TargetStmtID: "y_is_relevant_to_x"})                  // Con
 	if label(gs, "y_is_relevant_to_x") != caes.Out || gs.Adapter.Graph.Arguments[a1].Weight != 0 || gs.Questions[0].Owner != "Pro" {
 		t.Fatalf("why of a revealed premise: %v, %s's weight %v, owed by %s", label(gs, "y_is_relevant_to_x"), a1,
 			gs.Adapter.Graph.Arguments[a1].Weight, gs.Questions[0].Owner)

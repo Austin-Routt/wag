@@ -46,7 +46,7 @@ func TestStatementMovesThroughTheAPI(t *testing.T) {
 	if found == "" || len(r.State.Log) != 3 {
 		t.Fatalf("the assertion's argument on the board: %q; log %+v", found, r.State.Log)
 	}
-	// A premise revealed in the assertion's argument (docs/game-rules.md §11): on its card, presumed by its owner.
+	// A premise revealed in the assertion's argument (docs/game-rules.md §11): on its card, presumed by its revealer.
 	r = move(map[string]interface{}{"type": "reveal", "target_arg_id": found, "statement": "ferries_run_after_midnight"}) // Con
 	if a := r.State.Arguments[found]; len(a.Premises) != 2 || a.Premises[1] != "ferries_run_after_midnight" ||
 		r.State.Statements["ferries_run_after_midnight"].Label != "in" || len(r.State.Log) != 4 {

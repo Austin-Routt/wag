@@ -210,14 +210,20 @@ const RevealedRole = "assumption"
 // Reveal adds a premise to an argument on the board: a condition its
 // inference presupposes, which a later move states (a hidden premise
 // revealed, Gordon and Walton 2006, pp. 5 and 8). It is an assumption of the
-// argument (Gordon, Prakken and Walton 2007, p. 7): its owner presumes it,
-// so it holds until it is questioned, and the argument is in force only
-// while it holds; it can then be questioned, backed or attacked as any
-// premise. The statement is read as an assertion's (AssertedStatementID);
-// the argument is one a move made, and the statement not already its
-// premise, its conclusion or its conclusion's opposite. It returns the
+// argument (Gordon, Prakken and Walton 2007, p. 7), presumed by the player
+// who reveals it (presumer), who carries its burden: it holds until it is
+// questioned, and the argument is in force only while it holds; it can then
+// be questioned, backed or attacked as any premise. The statement is read as
+// an assertion's (AssertedStatementID); the argument is one a move made. The
+// statement is refused where, as a premise, it would put the argument out of
+// force for good: its conclusion or the conclusion's opposite; a premise or
+// an exception it has, or the opposite of one (a premise and its opposite
+// are never both In; an exception's opposite, presumed, would make the
+// critic's exception the owner's to disprove); and a statement that is
+// rejected, its opposite accepted (accepting a statement rejects its
+// complement, Gordon, Prakken and Walton 2007, p. 16). It returns the
 // statement's ID and the presumption's.
-func (a *Adapter) Reveal(argID, text string, weight float64) (string, string, error) {
+func (a *Adapter) Reveal(argID, text, presumer string, weight float64) (string, string, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	arg := a.Graph.Arguments[argID]
@@ -228,6 +234,7 @@ func (a *Adapter) Reveal(argID, text string, weight float64) (string, string, er
 	if err != nil {
 		return "", "", err
 	}
+	opp := oppositeOf(s)
 	switch {
 	case s.IsUndercutter || UndercutterStatement(s.Id):
 		return "", "", fmt.Errorf("%s is the engine's statement that an argument is undercut", s.Id)
@@ -236,12 +243,28 @@ func (a *Adapter) Reveal(argID, text string, weight float64) (string, string, er
 	case hasPremise(arg, s):
 		return "", "", fmt.Errorf("%s is a premise of %s already", s.Id, argID)
 	}
+	for _, p := range arg.Premises {
+		if p.Stmt != nil && opp != "" && p.Stmt.Id == opp {
+			return "", "", fmt.Errorf("%s is the opposite of %s, a premise of %s: the two are never both In, so %s would never be in force again", s.Id, opp, argID, argID)
+		}
+	}
 	if u := arg.Undercutter; u != nil {
 		for _, x := range u.Args {
-			if ArgumentRole(x) == RoleException && len(x.Premises) == 1 && x.Premises[0].Stmt == s {
+			if ArgumentRole(x) != RoleException || len(x.Premises) != 1 {
+				continue
+			}
+			switch e := x.Premises[0].Stmt; {
+			case e == s:
 				return "", "", fmt.Errorf("%s is an exception of %s: it is argued, not presumed", s.Id, argID)
+			case opp != "" && e.Id == opp:
+				return "", "", fmt.Errorf("%s is the opposite of %s, an exception of %s: presumed, it would make the exception, which its critic argues, "+
+					"the owner's to disprove (Gordon, Prakken and Walton 2007, p. 19)", s.Id, opp, argID)
 			}
 		}
+	}
+	if o := a.Graph.Statements[opp]; opp != "" && o != nil && a.assumed(o) {
+		return "", "", fmt.Errorf("%s is rejected: its opposite %s is accepted (accepting a statement rejects its complement, Gordon, Prakken "+
+			"and Walton 2007, p. 16), so %s would never be in force again", s.Id, opp, argID)
 	}
 	if err := a.joinOpposites(s); err != nil {
 		return "", "", err
@@ -257,6 +280,5 @@ func (a *Adapter) Reveal(argID, text string, weight float64) (string, string, er
 		c.Assumptions = append(append([]string(nil), sc.Assumptions...), s.Id)
 		arg.Scheme = &c
 	}
-	owner, _ := arg.Metadata["owner"].(string)
-	return s.Id, a.addPresumption(owner, s, weight), nil
+	return s.Id, a.addPresumption(presumer, s, weight), nil
 }

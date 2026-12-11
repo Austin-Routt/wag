@@ -699,17 +699,34 @@ Prakken and Walton 2007, p. 7), and critics need only question an assumption, wh
 and Gordon 2015, p. 522).
 
 - **Reveal** (`{"type":"reveal","target_arg_id":A,"statement":S}`). S, read as an assertion's statement (a ground
-  formula, or free text), becomes a premise of argument A: an assumption of it. A's owner presumes it, so it holds
-  until it is questioned, and A is in force only while it holds. Any player may reveal one; it makes no argument and
-  earns nothing.
-- It can then be questioned (the premise's challenge, `CQ:premise_acceptable`, where A has a scheme; why, in an
-  assertion's argument, which takes no question; either way A's owner answers), backed (any argument for S) and
-  attacked (any argument against S), as any premise.
+  formula, or free text), becomes a premise of argument A: an assumption of it. The player who reveals it presumes
+  it and carries its burden, whoever owns A (the coordinator's decision for D164, 11 December 2026):
+  - revealed by A's owner, it is an assumption the owner must prove once it is questioned (Gordon, Prakken and
+    Walton 2007, p. 19; Walton and Gordon 2015, p. 522);
+  - revealed by a critic, it holds on the critic's own presumption, and the critic attacks it only by an argument,
+    bearing the burden of production, as for an exception (Gordon, Prakken and Walton 2007, p. 19). A's owner is
+    never obliged to defend a statement it did not make: dark-side commitments "cannot be challenged directly"
+    (Walton and Krabbe 1995, pp. 181-182).
+
+  A is in force only while S holds. A reveal makes no argument and changes nothing on the board but A's premises:
+  S must hold once revealed, and every other statement keeps its label, so a reveal earns and costs nothing, in
+  live scoring too.
+- It can then be questioned by a player other than its revealer: with why, or, where A has a scheme, with the
+  premise's challenge (`CQ:premise_acceptable`); in an assertion's argument, which takes no question, with why
+  only. Either way its revealer, who presumes it, owes the answer (`AnswerWithin`; the open question's owner), and
+  any argument for S answers. It is backed (any argument for S) and attacked (any argument against S) as any
+  premise.
 - Rules: H1, an argument (`target_arg_id`) and a statement, nothing else (A0's other parts too, and not in a
   moderated game or one with a record set); S7, the argument is on the board; H2, an argument a move made (not a
-  question's, a presumption or an exception argument), and S neither its conclusion, nor its conclusion's opposite,
-  nor a premise or an exception it has, nor the engine's `undercut(...)`. A reveal that would make the graph cyclic
-  is refused, and leaves A as it was (a checkpoint restores an argument's premises and scheme).
+  question's, a presumption or an exception argument), and S none of these, which would put A out of force for
+  good: its conclusion or its conclusion's opposite; a premise or an exception it has, or the opposite of one (a
+  premise and its opposite are never both In, and an exception's opposite, presumed, would make the critic's
+  exception the owner's to disprove); a statement that is rejected, its opposite accepted (a concession: accepting
+  a statement rejects its complement, Gordon, Prakken and Walton 2007, p. 16); nor the engine's `undercut(...)`.
+  Nor may S fail to hold once revealed (its opposite holds, or it is questioned or argued against), nor the reveal
+  change another statement's label: H2 refuses that too. W1 refuses the revealer's own why of S, and H3 its
+  question of S as a premise of A. A reveal that would make the graph cyclic is refused, and leaves A as it was (a
+  checkpoint restores an argument's premises, scheme and weight).
 - An argument made with a scheme takes the revealed premise as an assumption of its own copy of its scheme, a
   ground one, so the engine's check of an instance against its scheme holds.
 

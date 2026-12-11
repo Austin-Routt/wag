@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 
+	caes "github.com/carneades/carneades-4/src/engine/caes"
+
 	"github.com/yourorg/wag/internal/carneades"
 	"github.com/yourorg/wag/internal/nascq"
 )
@@ -55,8 +57,9 @@ type Assertion struct {
 	Questioned string `json:"questioned,omitempty"`
 	ConcededBy string `json:"conceded_by,omitempty"`
 	// RevealedBy is the player who revealed the statement as an assumption of
-	// the argument TargetArg (a reveal move, docs/game-rules.md §11): By is
-	// then that argument's owner, who presumes it.
+	// the argument TargetArg (a reveal move, docs/game-rules.md §11), who
+	// presumes it and carries its burden: By is that player too, whoever owns
+	// the argument.
 	RevealedBy string `json:"revealed_by,omitempty"`
 }
 
@@ -277,11 +280,20 @@ func (gs *GameState) statementOnBoard(id string) bool {
 // reveal adds a premise to an argument a move made (H1, H2): a condition its
 // inference presupposes, which a later claim states (Gordon and Walton 2006,
 // pp. 5 and 8: hidden premises can be revealed incrementally). It is an
-// assumption of the argument (Gordon, Prakken and Walton 2007, p. 7): its
-// owner presumes it, so it holds until it is questioned, and the argument is
-// in force only while it holds; any player may reveal it, and it can then be
-// questioned (the premise's challenge, or why: its owner answers), backed or
-// attacked as any premise.
+// assumption of the argument (Gordon, Prakken and Walton 2007, p. 7), and the
+// player who reveals it presumes it and carries its burden (the coordinator's
+// decision for D164, 11 December 2026): revealed by the argument's owner, it
+// is an assumption the owner must prove once questioned (Gordon, Prakken and
+// Walton 2007, p. 19; Walton and Gordon 2015, p. 522); revealed by a critic,
+// it holds on the critic's own presumption, which the critic does not
+// question (W1, H3) but attacks by an argument, bearing the burden of
+// production as for an exception (Gordon, Prakken and Walton 2007, p. 19),
+// and the owner is never obliged to defend a statement it did not make
+// (Walton and Krabbe 1995, pp. 181-182: dark-side commitments "cannot be
+// challenged directly"). Another player's why or challenge of it is owed by
+// its revealer. A reveal changes nothing on the board but the argument's
+// premises, so it earns and costs nothing: the statement must hold once
+// revealed, and no other label may change (H2).
 func (gs *GameState) reveal(player *Player, a *nascq.ProposedAction) ([]string, func(int), error) {
 	a.Statement = strings.TrimSpace(a.Statement)
 	switch {
@@ -293,16 +305,44 @@ func (gs *GameState) reveal(player *Player, a *nascq.ProposedAction) ([]string, 
 	if err := CheckClaimNamespace(a.Statement); err != nil {
 		return nil, nil, fmt.Errorf("H2: %v", err)
 	}
-	owner := gs.Adapter.ArgumentOwner(a.TargetArgID)
-	stmt, pid, err := gs.Adapter.Reveal(a.TargetArgID, a.Statement, gs.Config.presumptionWeight())
+	before := gs.Adapter.StatementLabels()
+	stmt, pid, err := gs.Adapter.Reveal(a.TargetArgID, a.Statement, player.ID, gs.Config.presumptionWeight())
 	if err != nil {
 		return nil, nil, fmt.Errorf("H2: %v", err)
 	}
-	rec := Assertion{Stmt: stmt, By: owner, Presumption: pid, TargetArg: a.TargetArgID, RevealedBy: player.ID}
+	if gs.Adapter.IsAcyclic() { // a cycle is refused as any move's (statementAct)
+		gs.Adapter.Evaluate()
+		after := gs.Adapter.StatementLabels()
+		if after[stmt] != caes.In {
+			return nil, nil, fmt.Errorf("H2: %s would not hold once revealed (its opposite holds, or it is questioned or argued against), "+
+				"so %s would go out of force: a reveal changes nothing but the argument's premises; reveal a condition that holds, "+
+				"and argue against it after (docs/game-rules.md §11)", stmt, a.TargetArgID)
+		}
+		for _, id := range carneades.SortedKeys(before) {
+			if after[id] != before[id] {
+				return nil, nil, fmt.Errorf("H2: revealing %s would change the label of %s (%s, was %s): a reveal changes nothing "+
+					"but the argument's premises (docs/game-rules.md §11)", stmt, id, after[id], before[id])
+			}
+		}
+	}
+	rec := Assertion{Stmt: stmt, By: player.ID, Presumption: pid, TargetArg: a.TargetArgID, RevealedBy: player.ID}
 	return []string{pid}, func(i int) {
 		rec.Move = i
 		gs.Assertions = append(gs.Assertions, rec)
 	}, nil
+}
+
+// revealer returns the player who revealed the statement as a premise of the
+// argument (a reveal move, docs/game-rules.md §11): the player who presumes
+// it, and owes the answer to a question about it; "" for a premise the
+// argument's own move made.
+func (gs *GameState) revealer(argID, stmtID string) string {
+	for _, x := range gs.Assertions {
+		if x.RevealedBy != "" && x.TargetArg == argID && x.Stmt == stmtID {
+			return x.By
+		}
+	}
+	return ""
 }
 
 // ConcededAnswer is what a why its asker conceded is answered by
