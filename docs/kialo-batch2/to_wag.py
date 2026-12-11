@@ -45,7 +45,10 @@ played or is no claim of the items, and a cycle is taken in the items' order
     own, which would back nothing on the board. Each stage's record
     (`secondary`) is labelled as the main path labels its move, and the
     summary counts them (`secondary_played`, `secondary_integration`). A
-    claim at a stage is played at the stage's argument. Before (11
+    claim at a stage is played at the stage's argument: a stage put forward
+    is a substitution instance of its scheme, partial where its record
+    leaves a premise unstated, and its critical questions can then be posed
+    (Walton, Reed and Macagno 2008, pp. 385-386 and 389). Before (11
     December), a stage was played only for a premise of a primary played
     with its own scheme, and only with its own scheme: a claim at any other
     stage was a cascade (the playability report, section 3.5);
@@ -912,16 +915,17 @@ def main():
     def play_stages(cid, a, inst, side):
         """Every instance of a claim besides its primary and the discussion's, after the primary, in the record's order:
         the other stages of a serial argument, whose conclusion functions as another's premise (Walton 1996, p. 89;
-        Walton 2006, p. 146; Walton and Gordon 2015, p. 517), so that a reply to one has a target. A stage whose
-        conclusion is a premise of the primary, or of a stage played before it, is played for that premise, where its
-        argument put it on the board (board_id: free text where it was played with Other, free_keys); any other stage
-        is an argument of its own, concluding its own conclusion. Each is played with its scheme where the game has
-        it, else, or where the game refuses it, with Other (the record's premises, as the main path binds them), and
-        labelled as the main path labels such a move: as intended with its scheme, concluding its own conclusion
-        (conclusion_changed when it concludes another formula); coverage_gap with Other where the game lacks the
-        scheme, failed where it has it; as intended with Other where Other is the stage's own scheme. Before (11
-        December), a stage was played only for a premise of a primary played with its own scheme, and only with its
-        own scheme: a reply to any other was a cascade. What each did."""
+        Walton 2006, p. 146; Walton and Gordon 2015, p. 517), so that a reply to one has a target: its critical
+        questions can be posed once it is put forward, a substitution instance of its scheme, partial or whole (Walton,
+        Reed and Macagno 2008, pp. 385-386 and 389). A stage whose conclusion is a premise of the primary, or of a stage
+        played before it, is played for that premise, where its argument put it on the board (board_id: free text where
+        it was played with Other, free_keys); any other stage is an argument of its own, concluding its own conclusion.
+        Each is played with its scheme where the game has it, else, or where the game refuses it, with Other (the
+        record's premises, as the main path binds them), and labelled as the main path labels such a move: as intended
+        with its scheme, concluding its own conclusion (conclusion_changed when it concludes another formula);
+        coverage_gap with Other where the game lacks the scheme, failed where it has it; as intended with Other where
+        Other is the stage's own scheme. Before (11 December), a stage was played only for a premise of a primary played
+        with its own scheme, and only with its own scheme: a reply to any other was a cascade. What each did."""
         out = []
         literal = " ".join(a.get("literal") or [])[:300]
         owners = [(inst, played.get(cid))]
