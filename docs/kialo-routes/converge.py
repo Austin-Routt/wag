@@ -4,7 +4,7 @@ D144, D145).
     python3 -I converge.py RUN_DIR --drafter NAME --out OUT_DIR [--provider NAME=PROVIDER ...] [--items ITEMS_JSON]
                            [--accept 0.99] [--min-providers 3] [--min-train 50] [--align ALIGN_JSON]
                            [--gold GOLD_JSON] [--review-all] [--diagnostic] [--require-frozen-lexicon]
-                           [--deviations DEVIATIONS_JSON] [--proxy-votes VOTES_JSON] [--base-release DIR]
+                           [--deviations DEVIATIONS_JSON] [--proxy-votes VOTES_JSON] [--base-release DIR] [--interim]
 
 RUN_DIR is a `wag-llm annotate` run with the drafter's and the other providers' passes in annotations/, made by any
 route (the API, or the package and Markdown routes through relay.py), and the reviewer's own readings and decisions in
@@ -191,6 +191,19 @@ a parent record that has since changed; review again". status.json lists each un
 that changed, and the report counts them; the run, given the parents file of the new records, reviews them again. A
 claim whose review records no parents_shown is unaffected, and a run with none writes as before.
 
+**Between the levels of the review (--interim; D161, 11 December).** The next level's parents file shows each parent's
+converged record, so the run is converged after each level. The atoms the passes proposed are aligned once they are all
+in, before the first level's review (tasks.py atoms-align from the passes: the alignment records the review's file as
+null); the review's records then propose atoms of their own, which that alignment does not have, and the convergence
+refused it. With --interim the alignment may lack the proposals of the review's records alone, made after it: they are
+left as written, each with its English, and listed in status.json's and release.json's "interim" with the claims they
+hold; a record whose such atom is a spelling the alignment so far, or the lexicon, gives another English is held ("one
+meaning, one atom", W5). Any other difference from the proposals the alignment was made from is refused, as without
+it. The final alignment, made from the complete run after the last level, aligns them all, and the final convergence
+takes --review-all and no --interim (the two are refused together, as are --interim and --proxy-votes). A parent's
+record that the final alignment rewrites is a record that changed: its children are reviewed again (above). An interim
+convergence is no release: --base-release refuses one, and its report says so.
+
 **A run against an earlier release (--base-release DIR).** DIR holds an earlier convergence of the same dataset, its
 released.json and release.json (14258's wave-1 release, 55 of 77). Its released records are fixed: they are targets
 for D144 and records of the assembled discussion that validate.py checks, and they are never voted on, reviewed,
@@ -272,7 +285,9 @@ FORMULA = re.compile(r'([a-z_][A-Za-z0-9_\-]*)\((.*)\)\Z', re.S)
 AGREE = ('target_formula', 'target_instance_v2', 'bindings', 'instances')   # agreement.py's fields that read atoms
 OPTIONS = ('--drafter', '--out', '--provider', '--items', '--accept', '--min-providers', '--min-train', '--align', '--gold',
            '--deviations', '--proxy-votes', '--base-release')
-FLAGS = ('--diagnostic', '--review-all', '--require-frozen-lexicon', '--open-by-review')
+FLAGS = ('--diagnostic', '--review-all', '--require-frozen-lexicon', '--open-by-review', '--interim')
+INTERIM_CLASH = ('interim (D161): the review proposes %s (%r), which the alignment so far gives another meaning (%s): held until '
+                 'the final alignment')
 # A record's free text (docs/annotation-records.md §4-§7: notes, why_not, en, label and note; a scheme's description;
 # english, a proposal's): what two passes of one coding differ in when one is the other's with its reasons reworded.
 FREE_TEXT = ('notes', 'why_not', 'en', 'label', 'note', 'english', 'description')
@@ -1558,6 +1573,8 @@ def read_base_release(path, items, dataset):
         refuse('its release.json is not a release (wag-release/1)')
     if release.get('diagnostic') or release.get('tier') == 'diagnostic':
         refuse('it is a diagnostic convergence, which releases nothing')
+    if release.get('interim'):
+        refuse('it is an interim convergence, made between the levels of a review (D161): it is no release')
     recs = released.get('items') if isinstance(released, dict) else None
     if not isinstance(recs, list) or not all(isinstance(r, dict) and isinstance(r.get('kialo_claim_id'), str) for r in recs):
         refuse('its released.json is not an annotation file of records')
@@ -1626,6 +1643,11 @@ def read_proxy_votes(path, declared, dataset):
 def main(argv):
     run, opts, given, flags = arguments(argv)
     drafter, out = opts['--drafter'], opts['--out']
+    interim = '--interim' in flags
+    if interim and ('--review-all' in flags or '--proxy-votes' in opts):
+        raise SystemExit('--interim converges a run between the levels of its review (D161), so that the next level\'s parents '
+                         'file shows its parents\' settled records. It is not the final convergence, which takes --review-all, '
+                         'the proxy\'s votes and an alignment of every proposal')
     accept, least = float(opts.get('--accept', '0.99')), int(opts.get('--min-providers', '3'))
     min_train = int(opts.get('--min-train', '50'))
     rj = read(os.path.join(run, 'run.json'))
@@ -1784,13 +1806,30 @@ def main(argv):
     # The proposals of new atoms the passes made, and the reviewer's records, as the alignment task collects them (R3.1
     # §1.1; the independent review of 6 December, E3: a record the reviewer wrote whole is rewritten by the alignment too).
     proposed = proposals(run)
-    if proposed and '--align' not in opts:
+    # --interim (D161): between the levels of the review, the alignment is the one made after the passes (or after an
+    # earlier level), and the atoms the review's records proposed since are not aligned yet. They are left as written,
+    # each with its English, until the final alignment, made from the complete run, aligns them with the rest; a record
+    # whose such atom is a spelling the alignment so far, or the lexicon, gives another meaning is held. Any other
+    # difference from the proposals the alignment was made from is refused, as without --interim.
+    late = []
+    if interim and rv_name:
+        label = lexicon_tools.tasks.review_pass(rv_name)
+        made_keys = set()
+        if '--align' in opts:
+            try:
+                made_keys = {(p.get('pass'), p.get('claim'), p.get('atom')) for p in read(opts['--align']).get('proposals') or []
+                             if isinstance(p, dict)}
+            except (OSError, ValueError, AttributeError):
+                made_keys = set()                       # read_alignment says what is wrong with the file
+        late = [p for p in proposed if p['pass'] == label and (p['pass'], p['claim'], p['atom']) not in made_keys]
+    aligned_now = [p for p in proposed if p not in late]
+    if aligned_now and '--align' not in opts:
         label = lexicon_tools.tasks.review_pass(rv_name) if rv_name else None
-        who = ' and '.join(w for w, y in (('the passes', any(p['pass'] != label for p in proposed)),
-                                          ('the review', any(p['pass'] == label for p in proposed))) if y)
+        who = ' and '.join(w for w, y in (('the passes', any(p['pass'] != label for p in aligned_now)),
+                                          ('the review', any(p['pass'] == label for p in aligned_now))) if y)
         raise SystemExit('%s %s %d new atoms (%s): align them first (tasks.py atoms-align, then align.py; D142, as '
                          'amended), and give the alignment with --align' % (who, 'proposes' if who == 'the review' else 'propose',
-                                                                             len(proposed), ', '.join(sorted({str(p['atom']) for p in proposed}))))
+                                                                             len(aligned_now), ', '.join(sorted({str(p['atom']) for p in aligned_now}))))
     if '--diagnostic' in flags and not diagnostic:
         diagnostic.append('the run is marked --diagnostic, and its records never enter a release (K19)')
 
@@ -1801,7 +1840,7 @@ def main(argv):
             lex = read(os.path.join(ds, 'lexicon.json'))
         except (OSError, ValueError) as e:
             raise SystemExit('--align needs the dataset\'s lexicon.json: %s' % (getattr(e, 'strerror', None) or e))
-        amap, new, adoc = read_alignment(opts['--align'], run, lex, proposed)
+        amap, new, adoc = read_alignment(opts['--align'], run, lex, aligned_now)
         raw = agreement(A, drafter, order)
         rewritten = {}
         for n in A:
@@ -1828,6 +1867,25 @@ def main(argv):
                                                                             if p['atom'] == a}.values(), key=canonical),
                                    'records': []} for a, w in deferred.items()],
                      'agreement': {n: {f: {'raw': raw[n][f], 'aligned': aligned[n][f]} for f in AGREE} for n in raw}}
+    else:
+        amap, new, lex = {}, {}, None
+    # --interim: the review's proposals made after the alignment, left as written; a record whose proposal is a spelling
+    # the alignment so far or the lexicon gives another English is held (one spelling, one meaning: W5, W6).
+    interim_held = collections.defaultdict(list)
+    if interim:
+        if lex is None:
+            try:
+                lex = read(os.path.join(ds, 'lexicon.json'))
+            except (OSError, ValueError):
+                lex = {}
+        for p in late:
+            a, en = p['atom'], p['english']
+            given_ = [('the lexicon', lex[a])] if isinstance(lex, dict) and a in lex else []
+            given_ += [('the alignment\'s new atoms', new[a])] if a in new else []
+            given_ += [('%s\'s proposal' % q['pass'], q['english']) for q in aligned_now if q['atom'] == a and a in amap]
+            other = sorted({'%s: %r' % (w, e) for w, e in given_ if canonical(e) != canonical(en)})
+            if other:
+                interim_held[p['claim']].append(INTERIM_CLASH % (a, en, '; '.join(other)))
 
     # The disclosed claims (§1.4): the claims an instrument shows by id or shows an annotation of.
     dpath = os.path.join(ds, 'disclosed.json')
@@ -2066,6 +2124,7 @@ def main(argv):
             why.append('validate.py found errors in the file: ' + '; '.join(file_findings[:3]))
         if diagnostic:
             why.append('a diagnostic run releases nothing')
+        why += interim_held.get(cid, [])
         if why:
             held[cid] = why
 
@@ -2143,6 +2202,11 @@ def main(argv):
                     'dropped': {k: o[k] for k in EXACT if k in o}, 'why': 'its claim %s is held back' % o.get('claim_id')}
                    for c in released for o in further(conv[c]) if o.get('claim_id') in held and any(k in o for k in EXACT)]
     second_rel = [x for x in second_links if x['claim'] in set(released)] + second_held
+    # --interim (D161): the convergence says so, and lists the review's proposals it left as written, and the records it
+    # held for them; it is no release (read_base_release refuses it). A convergence without it writes as before.
+    interim_doc = {'interim': {'why': 'a convergence between the levels of the review (D161): no release',
+                               'unaligned_review_proposals': late,
+                               'held': sorted(interim_held)}} if interim else {}
     # The base release, named by its folder and the sha256 of its two files (a run without one writes as before).
     based = {'base_release': dict({k: base_rel[k] for k in ('dir', 'released.json', 'release.json')}, records=len(base_rel['records']),
                                   targets_resolved_into_it=base_rel['targets_resolved_into_it'])} if base_rel else {}
@@ -2151,7 +2215,7 @@ def main(argv):
                    'tier': tier, 'deviations': deviations, 'proxy_votes': proxy_votes,
                    'formal_release': release_formal, 'lexicon_receipt': lexicon_receipt,
                    'items': [dict(view[c], status=status[c]) for c in released], 'held_back': held,
-                   **({'second_links': second_rel} if second_rel else {}), **based}, fh, ensure_ascii=False, indent=1)
+                   **({'second_links': second_rel} if second_rel else {}), **based, **interim_doc}, fh, ensure_ascii=False, indent=1)
 
     sources = reply_sources(st, set(order))
     # Each pass's narrative-form coverage (change 3; D133): the run's claims whose record gives a form, "none" included.
@@ -2183,11 +2247,17 @@ def main(argv):
     if shows_parents:                                  # D161: a run whose reviews show no parents writes as before
         meta['review_again'] = review_again
     meta.update(based)
+    meta.update(interim_doc)
 
     # The report, and the calibration against a gold.
     counts = collections.Counter((f, x['origin']) for s in status.values() for f, x in s['fields'].items())
     lines = ['converged %d claims of %d; drafter %s (%s); voting providers: %s' % (len(conv), len(order), drafter, dp, ', '.join(sorted(votes)) or 'none')]
     lines += ['DIAGNOSTIC: %s; nothing is released' % w for w in diagnostic]
+    if interim:
+        lines.append('INTERIM (D161): a convergence between the levels of the review, for the next level\'s parents file; no '
+                     'release. %d proposals of the review made after the alignment are left as written%s; %d records held for '
+                     'one whose spelling has another meaning' % (len(late), (' (%s)' % ', '.join(sorted({p['atom'] for p in late})))
+                                                                 if late else '', len(interim_held)))
     lines += ['DECLARED DEVIATION %s: %s; released under it (tier "declared deviation", --deviations sha256 %s)'
               % (o['deviation'], o['problem'], deviations['sha256'][:12]) for o in applied]
     if proxy:

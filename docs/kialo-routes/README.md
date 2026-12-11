@@ -353,10 +353,17 @@ first passes are unchanged: they stay independent.
 
 1. **Make the run with `--parents FILE`** (with `--no-review` on the package and Markdown routes). The run then shows
    its reviewer each claim's parents, for its life, and the reviewer's system prompt says what those blocks are. A run
-   made without it sends the prompts it sent before.
+   made without it sends the prompts it sent before. Where the reviewer reads every claim (D152; wave 2), give
+   `--review-all` to the run and to every `wag-llm prompts --review` export: without it the export leaves out a claim
+   the passes agree on (wave 2's rehearsal, 11 December: 13292.115).
 2. **List the levels:** `python3 -I parents.py levels D/items.json`. Each line is one level, by depth, its claims
    comma-separated in Kialo's order (`--json` gives the depths too).
-3. **For each level, from the thesis down:**
+3. **Align the passes' proposals once they are all in,** before the first level's review (D161, 11 December): every
+   convergence needs an alignment of the atoms its records propose, and a level's parents file is built from a
+   convergence. `tasks.py atoms-align RUN D PROMPTS.json`, run by the reviewer, and `align.py` (below), give the first
+   alignment; the task records the review's file as null. It can be asked with the first level's review: neither needs
+   the other.
+4. **For each level, from the thesis down:**
    - build its parents file from the last convergence:
      `python3 -I parents.py build CONVERGED ITEMS.json --claims LEVEL --out PARENTS.json` (`-` for no convergence yet,
      as for the thesis). A parent released, or held by the release's closure alone, gives its converged record; a
@@ -365,11 +372,17 @@ first passes are unchanged: they stay independent.
      `wag-llm prompts --review RUN --own OWN.json --parents PARENTS.json --only LEVEL`, its kit, the replies, and the
      run continued with the same `--parents` and `--only`. Each prompt shows, after the claim, the record of its main
      link and of each second link, or why that parent is not settled;
-   - converge the run (without `--review-all` until the last level).
-4. **Each review records what it was shown:** `parents_shown` in review/model-R.json and calls.jsonl, each parent's
+   - converge the run with the first alignment and `--interim` (no `--review-all` until the last level). The atoms
+     the review's records proposed after the alignment are left as written until the final alignment; a record whose
+     such atom is a spelling the alignment or the lexicon gives another English is held; the convergence says it is
+     interim, and is no release (`converge.py`, "Between the levels of the review").
+5. **After the last level,** align again from the complete run (the final alignment: the passes' proposals and the
+   review's), and converge with it and `--review-all`, without `--interim`. A parent whose record the final alignment
+   rewrote has a record that changed: its children are held to be reviewed again (step 7).
+6. **Each review records what it was shown:** `parents_shown` in review/model-R.json and calls.jsonl, each parent's
    record digest or "held". The digest is the sha256 of the record's canonical JSON: sorted members, the separators
    "," and ":", no ASCII escapes, in UTF-8 (converge.py's `canonical`, Go's `CanonicalJSON`).
-5. **A claim to review again:** `converge.py` holds a claim whose parent's converged record is now another, or whose
+7. **A claim to review again:** `converge.py` holds a claim whose parent's converged record is now another, or whose
    parent shown "held" is settled now: "D161: reviewed against a parent record that has since changed; review again".
    status.json lists it under `review_again`, and the report counts it. Build the parents file of those claims, and
    review them again: the run asks again a claim reviewed against other records than the file shows.

@@ -2009,6 +2009,86 @@ class AlignmentOfTheReview(Case):
         self.assertEqual(st['alignment']['deferred'], [])                       # a file without "deferred" defers nothing
 
 
+class InterimConvergence(Case):
+    """D161, between the levels of the review (11 December): the next level's parents file shows each parent's converged
+    record, so the run is converged after each level, with the alignment made after the passes. The atoms the review's
+    records proposed since are left as written, each with its English, until the final alignment; a record whose such
+    atom is a spelling the alignment so far or the lexicon gives another meaning is held; any other difference is refused
+    as before; the convergence says it is interim, and is no release. Before: converge.py refused the run, the review
+    having proposed atoms the alignment made after the passes did not have, so no level after the first could be shown
+    its parents' records (wave 2's rehearsal of round 2, 11 December)."""
+
+    def setUp(self):
+        super().setUp()
+        self.ps = passes()
+        self.ps['b1']['13292.7']['proposed_atoms'] = {'canopy_shade': 'shade that trees give'}
+
+    def after_the_passes(self, run):
+        """The alignment made after the passes, before any review: the passes' proposals alone."""
+        return AlignmentMadeFrom.alignment(self, run, self.ps, [{'atoms': ['canopy_shade'], 'to': 'canopy_shade', 'why': 'its own'}],
+                                           new_atoms={'canopy_shade': 'shade that trees give'})
+
+    def test_the_reviews_later_proposal_is_left_as_written(self):
+        run = self.make(self.ps, reviews=reviewer_bank('riverbank'))
+        al = self.after_the_passes(run)
+        self.assertIn("added review:r's 13292.2 riverbank ('land beside a river')", self.refused(run, '--align', al))
+        st, conv = self.converge(run, '--align', al, '--interim')
+        self.assertEqual(conv['13292.2']['proposed_atoms'], {'riverbank': 'land beside a river'})
+        self.assertIn('riverbank', json.dumps({k: v for k, v in conv['13292.2'].items() if k != 'proposed_atoms'}))   # read as written
+        self.assertEqual(st['interim']['unaligned_review_proposals'],
+                         [{'pass': 'review:r', 'claim': '13292.2', 'atom': 'riverbank', 'english': 'land beside a river'}])
+        self.assertEqual((st['interim']['held'], self.release['interim']['held']), ([], []))
+        self.assertIn('no release', self.release['interim']['why'])
+        self.assertIn('INTERIM (D161)', self.report)
+        self.assertIn('1 proposals of the review made after the alignment are left as written (riverbank)', self.report)
+        # The final alignment, made from the complete run, aligns it, and the convergence is no longer interim.
+        final = AlignmentMadeFrom.alignment(self, run, self.ps, [{'atoms': ['canopy_shade'], 'to': 'canopy_shade', 'why': 'its own'},
+                                                                 {'atoms': ['riverbank'], 'to': 'riverbank', 'why': 'its own'}],
+                                            new_atoms={'canopy_shade': 'shade that trees give', 'riverbank': 'land beside a river'},
+                                            rv=reviewer_bank('riverbank'))
+        st, _ = self.converge(run, '--align', final)
+        self.assertNotIn('interim', st)
+        self.assertNotIn('interim', self.release)
+
+    def test_a_later_proposal_whose_spelling_the_alignment_gives_another_meaning_is_held(self):
+        self.ps['b1']['13292.7']['proposed_atoms'] = {'bank': 'a financial institution'}
+        run = self.make(self.ps, reviews=reviewer_bank())
+        al = AlignmentMadeFrom.alignment(self, run, self.ps, [{'atoms': ['bank'], 'to': 'financial_institution', 'why': 'b1 says so'}],
+                                         new_atoms={'financial_institution': 'a financial institution'})
+        st, conv = self.converge(run, '--align', al, '--interim')
+        why = self.release['held_back']['13292.2']
+        self.assertIn("interim (D161): the review proposes bank ('land beside a river'), which the alignment so far gives another "
+                      "meaning (b1's proposal: 'a financial institution'): held until the final alignment", why)
+        self.assertEqual(st['interim']['held'], ['13292.2'])
+        self.assertNotIn('13292.2', {r['kialo_claim_id'] for r in self.release['items']})
+        # A later proposal of an atom the lexicon has, with the lexicon's English, is no clash.
+        lex = read(os.path.join(B2, 'lexicon.json'))
+        atom = sorted(lex)[0]
+        run = self.make(self.ps, reviews=reviewer_bank(atom, lex[atom]))
+        st, _ = self.converge(run, '--align', al, '--interim')
+        self.assertEqual(st['interim']['held'], [])
+
+    def test_a_pass_proposal_added_after_the_alignment_is_still_refused(self):
+        run = self.make(self.ps, reviews=reviewer_bank('riverbank'))
+        al = self.after_the_passes(run)
+        self.ps['drafter']['13292.13']['proposed_atoms'] = {'tree_shade': 'shade that trees give'}
+        run = self.make(self.ps, reviews=reviewer_bank('riverbank'))
+        self.assertIn("added drafter's 13292.13 tree_shade", self.refused(run, '--align', al, '--interim'))
+
+    def test_it_is_not_the_final_convergence(self):
+        run = self.make(self.ps, reviews=reviewer_bank('riverbank'))
+        al = self.after_the_passes(run)
+        for extra in (('--review-all',), ('--proxy-votes', os.path.join(self.tmp, 'votes.json'))):
+            self.assertIn('It is not the final convergence', self.refused(run, '--align', al, '--interim', *extra))
+
+    def test_an_interim_convergence_is_no_base_release(self):
+        run = self.make(self.ps, reviews=reviewer_bank('riverbank'))
+        self.converge(run, '--align', self.after_the_passes(run), '--interim')
+        with self.assertRaises(SystemExit) as e:
+            converge.read_base_release(self.out, set(BASE), None)
+        self.assertIn('it is an interim convergence, made between the levels of a review (D161): it is no release', str(e.exception))
+
+
 class AlignmentDeferred(Case):
     """W6, W7: the map is keyed by spelling, so one spelling's two senses could only be merged, and merges() took any
     same_meaning ("They share an English word." for the two senses of bank). An alignment may defer the spelling: a
