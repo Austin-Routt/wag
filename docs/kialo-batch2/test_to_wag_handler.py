@@ -188,11 +188,12 @@ class Handler(unittest.TestCase):
                 # (docs/game-rules.md §9), which play 13292.3, .30 and .46 with their own schemes, not Other; 32 since
                 # bare assertions are asserted (§10): 13292.137, a duplicate challenge, is an assertion as intended,
                 # 13292.208 an assertion that answers no question (question_changed), and 13292.14, coded Other,
-                # rebuts 13292.13's asserted statement as intended.
+                # rebuts 13292.13's asserted statement as intended; 33 (26) since a condition an argument presupposes
+                # is revealed in it (§11): 13292.8, its target's formula open under D102, is argued for there.
                 m = rows['13292.224']
                 self.assertEqual((m['played'], m['integration'], m.get('played_without_target')),
                                  ('new', 'cascade', '13292.218'))
-                self.assertEqual((rep['integration']['as_intended'], rep['as_intended_not_other']), (32, 25))
+                self.assertEqual((rep['integration']['as_intended'], rep['as_intended_not_other']), (33, 26))
         # What stays as intended, as V4 found it: four amendments, and four moves about the claim or its negation.
         self.assertEqual(kept, {('13292.115', '13292.121', 'lands'), ('13292.7', '13292.180', 'lands'),
                                 ('13292.7', '13292.36', 'lands'), ('13292.7', '13292.56', 'lands'),
