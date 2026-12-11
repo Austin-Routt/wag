@@ -1,0 +1,205 @@
+package carneades
+
+import (
+	"fmt"
+	"strings"
+	"time"
+
+	caes "github.com/carneades/carneades-4/src/engine/caes"
+	"github.com/carneades/carneades-4/src/engine/terms"
+
+	"github.com/yourorg/wag/internal/language"
+)
+
+// The moves about statements (docs/game-rules.md §10): a bare assertion, a
+// challenge of one ("why"), and a concession. They need no scheme: an
+// assertion is a statement put on the board that holds until it is
+// questioned (Walton and Krabbe 1995, pp. 137 and 186; Prakken 2008, ms. p. 7;
+// Gordon, Prakken and Walton 2007, pp. 15-16 and 19).
+
+// AssertionSchemeID is the scheme ID of an assertion's argument, the link
+// from an asserted statement to the statement or argument it is for or
+// against. It maps to no NASCQ scheme, so no critical question applies to it.
+const AssertionSchemeID = "wag_assertion"
+
+// AssertionKey marks an assertion's argument (Metadata[AssertionKey] = true).
+const AssertionKey = "assertion"
+
+// QuestionedStatementKey names, on a question argument that asks why of an
+// asserted statement (QuestionAssertion), the statement it questions.
+const QuestionedStatementKey = "statement"
+
+// IsAssertion reports whether the argument is an assertion's argument.
+func IsAssertion(arg *caes.Argument) bool {
+	if arg == nil || arg.Metadata == nil {
+		return false
+	}
+	b, _ := arg.Metadata[AssertionKey].(bool)
+	return b
+}
+
+// Asserted is what an assertion put on the board: the statement asserted,
+// the presumption that makes it hold until questioned, and the argument that
+// links it to its target ("" for an assertion with no target, or of its
+// target itself or of the target's opposite, which link to it by an issue).
+type Asserted struct {
+	Stmt, Presumption, Arg string
+}
+
+// AssertedStatementID returns the statement an assertion's text states,
+// without creating it: a ground formula, as the engine keys it; any other
+// text, free text, as Other's (FreeStatementID).
+func (a *Adapter) AssertedStatementID(text string) string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if t := strings.TrimSpace(text); !onlyNegations(t) {
+		if term, ok := terms.ReadFormula(t); ok && terms.Ground(term, nil) {
+			return term.String()
+		}
+	}
+	return a.freeStatementID(text)
+}
+
+// assertedStatement returns, creating it, the statement an assertion's text
+// states (AssertedStatementID).
+//
+// IMPORTANT: Caller must hold a.mu.
+func (a *Adapter) assertedStatement(text string) (*caes.Statement, error) {
+	t := strings.TrimSpace(text)
+	if t == "" || language.NamesNothing(t) {
+		return nil, fmt.Errorf("the statement %q names nothing (no letter or digit)", text)
+	}
+	if !onlyNegations(t) {
+		if term, ok := terms.ReadFormula(t); ok && terms.Ground(term, nil) {
+			return a.findOrCreateStatement(t), nil
+		}
+	}
+	return a.freeStatement(t), nil
+}
+
+// Assert puts a statement on the board as owner's assertion: it holds until
+// it is questioned, by owner's presumption (as a move's premise holds). With
+// a target statement, it is for or against it (against: it concludes the
+// target's opposing position, as an attack does), by an assertion's
+// argument from the asserted statement, weighed as a presumption (weight):
+// a bare assertion is the weakest reason. Asserting the target itself (for)
+// or its opposite (against) adds no argument: the asserted statement is a
+// position of the target's issue. With a target argument, it is against the
+// argument's inference (its argument concludes the argument's undercutter)
+// or for it (the undercutter's opposing position). It returns what it put on
+// the board.
+func (a *Adapter) Assert(owner, text, targetStmt, targetArg string, against bool, weight float64) (Asserted, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	var out Asserted
+	if targetStmt != "" && targetArg != "" {
+		return out, fmt.Errorf("an assertion is for or against a statement or an argument, not both")
+	}
+	s, err := a.assertedStatement(text)
+	if err != nil {
+		return out, err
+	}
+	if s.IsUndercutter || UndercutterStatement(s.Id) {
+		return out, fmt.Errorf("%s is the engine's statement that an argument is undercut: assert against the argument instead", s.Id)
+	}
+	var concl *caes.Statement
+	switch {
+	case targetStmt != "":
+		t := a.Graph.Statements[targetStmt]
+		if t == nil {
+			return out, fmt.Errorf("statement %q is not on the board", targetStmt)
+		}
+		opp := oppositeOf(t)
+		switch {
+		case s == t && against:
+			return out, fmt.Errorf("an assertion against %s states another statement than it", t.Id)
+		case s == t: // the target itself: a position of its own
+		case s.Id == opp && !against:
+			return out, fmt.Errorf("an assertion for %s states another statement than its opposite, %s", t.Id, s.Id)
+		case s.Id == opp: // the target's opposite: the other position of its issue
+			if _, err := a.opposingPosition(t, caes.PE); err != nil {
+				return out, err
+			}
+		case against:
+			if concl, err = a.opposingPosition(t, caes.PE); err != nil {
+				return out, err
+			}
+		default:
+			concl = t
+		}
+	case targetArg != "":
+		ta := a.Graph.Arguments[targetArg]
+		if ta == nil || ta.Conclusion == nil || !IsAttackable(ta) {
+			return out, fmt.Errorf("%q is no argument a move put on the board", targetArg)
+		}
+		u := a.ensureUndercutter(ta)
+		if against {
+			concl = u
+		} else if concl, err = a.opposingPosition(u, caes.PE); err != nil {
+			return out, err
+		}
+	}
+	if err := a.joinOpposites(s); err != nil {
+		return out, err
+	}
+	out.Stmt = s.Id
+	out.Presumption = a.addPresumption(owner, s, weight)
+	if concl != nil {
+		id := a.nextArgID()
+		arg := &caes.Argument{
+			Id:         id,
+			Metadata:   caes.Metadata{"owner": owner, RoleKey: RoleMain, AssertionKey: true, "created_at": time.Now().UTC().Format(time.RFC3339)},
+			Scheme:     &caes.Scheme{Id: AssertionSchemeID, Weight: caes.ConstantWeighingFunction(weight)},
+			Premises:   []caes.Premise{{Stmt: s}},
+			Conclusion: concl,
+		}
+		a.Graph.Arguments[id] = arg
+		concl.Args = append(concl.Args, arg)
+		out.Arg = id
+	}
+	return out, nil
+}
+
+// QuestionAssertion asks why of an asserted statement (a challenge: doubt,
+// not a counter-claim): a question argument, owned by asker, for the
+// undercutter that the presumptions asserting the statement share. Once
+// questioned, the statement holds only by an argument for it: its
+// asserter's presumptions are out of force, and an argument for it decides,
+// as any argument does. Other presumptions of the statement (a move's
+// premise) are not questioned. It returns the question argument's ID.
+func (a *Adapter) QuestionAssertion(asker, stmtID string, presumptions []string, weight float64) (string, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	s := a.Graph.Statements[stmtID]
+	if s == nil {
+		return "", fmt.Errorf("statement %q is not on the board", stmtID)
+	}
+	var u *caes.Statement
+	for _, pid := range presumptions {
+		p := a.Graph.Arguments[pid]
+		if p == nil || ArgumentRole(p) != RolePresumption || p.Conclusion != s {
+			return "", fmt.Errorf("%s is no presumption of %s", pid, stmtID)
+		}
+		if p.Undercutter != nil {
+			return "", fmt.Errorf("%s is questioned already", stmtID)
+		}
+		if u == nil {
+			u = a.ensureUndercutter(p)
+		}
+		p.Undercutter = u
+	}
+	if u == nil {
+		return "", fmt.Errorf("%s is asserted by no one", stmtID)
+	}
+	id := a.nextArgID()
+	arg := &caes.Argument{
+		Id: id,
+		Metadata: caes.Metadata{"owner": asker, RoleKey: RoleQuestion, QuestionedStatementKey: s.Id,
+			"created_at": time.Now().UTC().Format(time.RFC3339)},
+		Scheme:     &caes.Scheme{Id: QuestionSchemeID, Weight: caes.ConstantWeighingFunction(weight)},
+		Conclusion: u,
+	}
+	a.Graph.Arguments[id] = arg
+	u.Args = append(u.Args, arg)
+	return id, nil
+}

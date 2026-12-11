@@ -362,8 +362,12 @@ type GameState struct {
 	// Claim is the central claim of ObjectiveClaim, once set.
 	Claim string
 	// Questions are the critical questions asked without an argument
-	// (question moves), answered or not, in the order asked.
+	// (question moves), answered or not, in the order asked, and the whys
+	// asked of asserted statements (CQID CQWhy).
 	Questions []OpenQuestion
+	// Assertions are the statements asserted by assert moves, in the order
+	// made (docs/game-rules.md §10).
+	Assertions []Assertion
 	// Loser is the player who forfeited the game (resigned, left a question
 	// unanswered or ran out of time), if any.
 	Loser string
@@ -551,7 +555,11 @@ func (b *graphBridge) ArgumentExists(argID string) bool {
 // ArgumentSchemeID returns the recorded NASCQ identity, or an unambiguous
 // legacy mapping, only if it is compatible with the loaded profile.
 func (b *graphBridge) ArgumentSchemeID(argID string) string {
-	return b.gs.CurrentSchemeID(b.gs.Adapter.Graph.Arguments[argID])
+	arg := b.gs.Adapter.Graph.Arguments[argID]
+	if carneades.IsAssertion(arg) {
+		return nascq.AssertionScheme // no scheme: attacked or defended directly (docs/game-rules.md §10)
+	}
+	return b.gs.CurrentSchemeID(arg)
 }
 
 // PremiseExists returns true if the argument has a premise with the given

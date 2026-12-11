@@ -60,6 +60,13 @@ class DiscussionReplay(unittest.TestCase):
                     asked.add(key)
                     state['active'] = 'Con' if state['active'] == 'Pro' else 'Pro'
                     return {'result': {'accepted': True}}
+                if act['type'] == 'assert':
+                    # The game refuses the same assertion twice (A3: side, statement, target, polarity).
+                    key = (state['active'], act.get('statement'), act.get('target_stmt_id'), act.get('target_arg_id'),
+                           act.get('polarity'))
+                    if key in asked:
+                        return {'result': {'accepted': False, 'error': f"A3: {key[0]} asserted {key[1]} so already"}}
+                    asked.add(key)
                 if refuse_scheme and act.get('scheme_id') == refuse_scheme or refuse and refuse(body):
                     return {'result': {'accepted': False, 'error': 'S-test: scripted refusal'}}
                 aid = 'a' + str(len(state['arguments']) + 1)
@@ -154,26 +161,27 @@ class DiscussionReplay(unittest.TestCase):
         ann['items'] += [frag, deny]
         return ann
 
-    def test_rc14_a_denial_of_what_a_fragment_states_is_a_challenge_where_it_is_a_premise(self):
+    def test_rc14_a_denial_of_what_a_fragment_states_is_asserted_against_that_premise(self):
+        # Since the assert move (docs/game-rules.md §10) a bare denial asserts its own statement against the premise
+        # the fragment states, on the board in the argument the fragment backs (before, it challenged it there).
         report, moves = self.run_replay(self.with_fragment(PREMISE))
         disc_arg = report['discussion'][0]['arg']
         frag = next(x for x in report['moves'] if x['claim'] == 'frag')
         self.assertEqual(frag['integration'], 'fragment')
         self.assertNotEqual(frag['arg'], disc_arg)
-        q = [m['action'] for m in moves if m['action']['type'] == 'question']
+        q = [m['action'] for m in moves if m['action']['type'] == 'assert']
         self.assertEqual(len(q), 1, moves)
-        self.assertEqual((q[0]['target_arg_id'], q[0]['target_premise_id']), (disc_arg, PREMISE))
+        self.assertEqual((q[0]['statement'], q[0]['target_stmt_id'], q[0]['polarity']), ('no_cut', PREMISE, 'against'))
         deny = next(x for x in report['moves'] if x['claim'] == 'deny')
-        self.assertEqual((deny['played'], deny['integration'], deny['executed']['target_arg']),
-                         ('challenge', 'as_intended', disc_arg))
+        self.assertEqual((deny['played'], deny['integration'], deny['executed']['target_stmt']),
+                         ('assert', 'as_intended', PREMISE))
 
     def test_rc15_another_premise_of_a_fragment_is_not_moved(self):
         other = 'brings_about(tax_meat,less_methane)'
         report, moves = self.run_replay(self.with_fragment(other))
-        frag = next(x for x in report['moves'] if x['claim'] == 'frag')
-        q = [m['action'] for m in moves if m['action']['type'] == 'question']
+        q = [m['action'] for m in moves if m['action']['type'] == 'assert']
         self.assertEqual(len(q), 1, moves)
-        self.assertEqual((q[0]['target_arg_id'], q[0]['target_premise_id']), (frag['arg'], other))
+        self.assertEqual((q[0]['target_stmt_id'], q[0]['polarity']), (other, 'against'))
 
     def test_rc14_a_second_denial_is_a_duplicate(self):
         ann = self.with_fragment(PREMISE)
@@ -182,9 +190,9 @@ class DiscussionReplay(unittest.TestCase):
         again['kialo_claim_id'], again['instances'][0]['id'] = 'deny2', 'deny2#1'
         ann['items'].append(again)
         report, moves = self.run_replay(ann)
-        disc_arg = report['discussion'][0]['arg']
         second = next(x for x in report['moves'] if x['claim'] == 'deny2')
-        self.assertEqual((second['integration'], second['executed']['target_arg']), ('duplicate', disc_arg))
+        self.assertEqual((second['integration'], second['executed']), ('duplicate', None))
+        self.assertTrue(second['played'].startswith('no: assert: A3'), second['played'])
 
     def thesis_and(self, disc_formula, claims=()):
         thesis = {'kialo_claim_id': 'thesis', 'instances': [
@@ -246,7 +254,8 @@ class DiscussionReplay(unittest.TestCase):
         frag = next(x for x in report['moves'] if x['claim'] == 'frag')
         self.assertTrue(str(frag['played']).startswith('no:'), frag)
         deny = next(x for x in report['moves'] if x['claim'] == 'deny')
-        self.assertEqual((deny['played'], deny['executed']['target_arg']), ('challenge', disc_arg))
+        self.assertEqual((deny['played'], deny['executed']['target_stmt']), ('assert', PREMISE))
+        self.assertTrue(disc_arg)
 
     def test_a_claim_not_played_leaves_its_reconstruction_off_the_board(self):
         parent_stmt = 'brings_about(tax_meat,cheaper_veg)'

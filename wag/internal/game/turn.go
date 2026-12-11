@@ -88,6 +88,14 @@ func (gs *GameState) executeTurn(action nascq.ProposedAction) (*TurnResult, erro
 	if action.Offer != nil || action.BindingID != "" || action.Revision != "" {
 		return gs.rejectInvalid(player, action, "EV: offer, binding_id and revision are the parts of an evidence act, not of this move: a move cites admitted bindings with evidence_refs"), nil
 	}
+	// The moves about statements (docs/game-rules.md §10), which take no
+	// scheme; another move takes no statement or polarity.
+	if IsStatementAct(action.Type) {
+		return gs.statementAct(player, action), nil
+	}
+	if action.Statement != "" || action.Polarity != "" {
+		return gs.rejectInvalid(player, action, "A0: statement and polarity are the parts of an assertion (assert), not of this move"), nil
+	}
 	switch action.Type {
 	case "resign":
 		player.Resigned = true

@@ -381,7 +381,9 @@ func (s *Session) buildState() *State {
 		concl := stmt(arg.Conclusion)
 		switch role {
 		case carneades.RolePresumption:
-			concl.Presumed = append(concl.Presumed, ownerOf(arg))
+			if arg.Weight > 0 || arg.Undercutter == nil { // a questioned assertion's presumption is out of force
+				concl.Presumed = append(concl.Presumed, ownerOf(arg))
+			}
 			continue
 		case carneades.RoleException:
 			if len(arg.Premises) == 1 {
@@ -394,6 +396,9 @@ func (s *Session) buildState() *State {
 				CQs: []CQOnArg{}, Move: idx(madeBy, id)}
 			if pos := opposite(arg.Conclusion); pos != nil && !arg.Conclusion.IsUndercutter {
 				stmt(pos).Questions = append(stmt(pos).Questions, id)
+			}
+			if q, _ := arg.Metadata[carneades.QuestionedStatementKey].(string); q != "" && ag.Statements[q] != nil {
+				stmt(ag.Statements[q]).Questions = append(stmt(ag.Statements[q]).Questions, id) // a why of an assertion
 			}
 			continue
 		}

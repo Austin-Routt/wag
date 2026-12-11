@@ -1,0 +1,307 @@
+package game
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/yourorg/wag/internal/carneades"
+	"github.com/yourorg/wag/internal/nascq"
+)
+
+// The moves about statements (docs/game-rules.md §10): a bare assertion for
+// or against a statement or an argument's inference, with no scheme; why, a
+// challenge of an asserted statement; and concede. After the dialogue games
+// of the literature: an assertion must be defended once challenged, and
+// unchallenged it counts as conceded; a challenge is doubt, not a
+// counter-claim (Walton and Krabbe 1995, pp. 137 and 186); a claim is
+// attacked by why, surrendered by concede, why is answered by an argument,
+// and a move without replies is in (Prakken 2008, ms. p. 7); a statement is
+// stated, questioned, accepted or rejected, and an assumption holds until it
+// is questioned (Gordon, Prakken and Walton 2007, pp. 15-16 and 19).
+const (
+	ActAssert  = "assert"
+	ActWhy     = "why"
+	ActConcede = "concede"
+	// CQWhy names the question a why asks (OpenQuestion.CQID): why should
+	// one accept the asserted statement?
+	CQWhy = "why"
+)
+
+// IsStatementAct reports whether the move type is one of the moves about
+// statements.
+func IsStatementAct(t string) bool { return t == ActAssert || t == ActWhy || t == ActConcede }
+
+// Assertion is a statement asserted by an assert move: on the board, it
+// holds by its asserter's presumption until it is questioned (why), when
+// only an argument for it makes it hold, or until another player concedes it,
+// when it holds whatever is argued (accepted).
+type Assertion struct {
+	Stmt        string `json:"stmt"`
+	By          string `json:"by"`
+	Move        int    `json:"move"`          // the assert move's index in MoveHistory
+	Presumption string `json:"presumption"`   // the asserter's presumption of the statement
+	Arg         string `json:"arg,omitempty"` // the assertion's argument, from the statement to its target
+	// TargetStmt or TargetArg is what it is for or against (Polarity).
+	TargetStmt string `json:"target_stmt,omitempty"`
+	TargetArg  string `json:"target_arg,omitempty"`
+	Polarity   string `json:"polarity,omitempty"`
+	// Questioned is the why's question argument; ConcededBy the player who
+	// conceded the statement.
+	Questioned string `json:"questioned,omitempty"`
+	ConcededBy string `json:"conceded_by,omitempty"`
+}
+
+// AssertionsOf returns the assertions of a statement, in the order made.
+func (gs *GameState) AssertionsOf(stmtID string) []Assertion {
+	var out []Assertion
+	for _, a := range gs.Assertions {
+		if a.Stmt == stmtID {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// statementAct plays a move about statements: it is checked, made on the
+// board, evaluated and recorded as any move is, earns nothing (as a question
+// does not), and is refused, with the usual penalty, when it breaks a rule
+// (A0-A3, W1-W3, C1-C3). Not in a moderated game, nor in one with a record
+// set (docs/e1-evidence.md): their rules for these moves are not written yet.
+func (gs *GameState) statementAct(player *Player, a nascq.ProposedAction) *TurnResult {
+	switch {
+	case gs.Config.Moderated:
+		return gs.rejectInvalid(player, a, fmt.Sprintf("A0: a moderated game takes no %s yet (docs/game-rules.md §10)", a.Type))
+	case gs.Evidence != nil:
+		return gs.rejectInvalid(player, a, fmt.Sprintf("A0: a game with a record set takes no %s yet (docs/game-rules.md §10)", a.Type))
+	case a.SchemeID != "" || a.AnswersCQID != "" || len(a.VariableBindings) > 0 || a.TargetPremiseID != "" || a.AttackType != "" ||
+		len(a.Declare) > 0 || a.Comparison != "" || a.Ground != "" || len(a.EvidenceRefs) > 0 || len(nonEmpty(a.Evidence)) > 0:
+		return gs.rejectInvalid(player, a, fmt.Sprintf("A0: %s takes no scheme, bindings, question, premise, attack type, declaration, comparison, ground or citation: "+
+			"it names a statement (and, for an assertion, what it is for or against)", a.Type))
+	}
+	checkpoint := gs.Adapter.Checkpoint()
+	labelsBefore := gs.Adapter.StatementLabels()
+	var (
+		argIDs, presumptions []string
+		after                func(moveIndex int)
+		err                  error
+	)
+	switch a.Type {
+	case ActAssert:
+		argIDs, presumptions, after, err = gs.assert(player, &a)
+	case ActWhy:
+		argIDs, after, err = gs.why(player, &a)
+	case ActConcede:
+		after, err = gs.concede(player, &a)
+	}
+	if err != nil {
+		gs.Adapter.Restore(checkpoint)
+		return gs.rejectInvalid(player, a, err.Error())
+	}
+	if !gs.Adapter.IsAcyclic() {
+		gs.Adapter.Restore(checkpoint)
+		return &TurnResult{Accepted: false, Error: "move creates a cycle in the argument graph"}
+	}
+	gs.Adapter.Evaluate()
+	labelsAfter := gs.Adapter.StatementLabels()
+	gs.MoveHistory = append(gs.MoveHistory, Move{
+		TurnNumber:   gs.CurrentTurn,
+		PlayerID:     player.ID,
+		Action:       a,
+		ArgIDs:       argIDs,
+		Presumptions: presumptions,
+		Weight:       gs.Config.presumptionWeight(),
+		LabelsBefore: labelsBefore,
+		LabelsAfter:  labelsAfter,
+	})
+	if after != nil {
+		after(len(gs.MoveHistory) - 1)
+	}
+	deltas := map[string]float64{}
+	if gs.Config.live() {
+		deltas = gs.rescore() // others' arguments may have gained or lost force
+	}
+	m := &gs.MoveHistory[len(gs.MoveHistory)-1]
+	m.ScoreDelta, m.ScoreDeltas = deltas[player.ID], deltas
+	player.ConsecutiveAbstentions = 0
+	gs.roundHadMove = true
+	gs.endTurn(player)
+	return gs.ended(&TurnResult{Accepted: true, ArgIDs: argIDs, Presumptions: presumptions, ScoreDelta: deltas[player.ID], ScoreDeltas: deltas})
+}
+
+// assert makes an assertion (A1-A3): a statement that names something, and
+// that is not the engine's statement that an argument is undercut; for or
+// against (Polarity) a statement on the board or an argument a move made, or
+// neither (a claim of its own, with no polarity). Asserting a statement for
+// or against itself, or for its own opposite, is refused, and so is the same
+// assertion twice.
+func (gs *GameState) assert(player *Player, a *nascq.ProposedAction) ([]string, []string, func(int), error) {
+	a.Statement = strings.TrimSpace(a.Statement)
+	target := a.TargetStmtID != "" || a.TargetArgID != ""
+	switch {
+	case a.Statement == "":
+		return nil, nil, nil, fmt.Errorf("A1: an assertion states a statement (statement)")
+	case target && a.Polarity != "for" && a.Polarity != "against":
+		return nil, nil, nil, fmt.Errorf("A1: an assertion for or against a statement or an argument says which (polarity: for or against), not %q", a.Polarity)
+	case !target && a.Polarity != "":
+		return nil, nil, nil, fmt.Errorf("A1: an assertion with no target has no polarity")
+	case a.TargetStmtID != "" && !gs.statementOnBoard(a.TargetStmtID):
+		return nil, nil, nil, fmt.Errorf("S7: statement %q is not on the board", a.TargetStmtID)
+	case a.TargetArgID != "" && gs.Adapter.Graph.Arguments[a.TargetArgID] == nil:
+		return nil, nil, nil, fmt.Errorf("S7: target argument %q not found in graph", a.TargetArgID)
+	}
+	if err := CheckClaimNamespace(a.Statement); err != nil {
+		return nil, nil, nil, fmt.Errorf("A2: %v", err)
+	}
+	stmt := gs.Adapter.AssertedStatementID(a.Statement)
+	for _, x := range gs.AssertionsOf(stmt) {
+		if x.By == player.ID && x.TargetStmt == a.TargetStmtID && x.TargetArg == a.TargetArgID && x.Polarity == a.Polarity {
+			return nil, nil, nil, fmt.Errorf("A3: %s asserted %s so already (move %d)", player.ID, stmt, x.Move+1)
+		}
+	}
+	got, err := gs.Adapter.Assert(player.ID, a.Statement, a.TargetStmtID, a.TargetArgID, a.Polarity == "against", gs.Config.presumptionWeight())
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("A2: %v", err)
+	}
+	var args []string
+	if got.Arg != "" {
+		args = []string{got.Arg}
+	}
+	rec := Assertion{Stmt: got.Stmt, By: player.ID, Presumption: got.Presumption, Arg: got.Arg, TargetStmt: a.TargetStmtID,
+		TargetArg: a.TargetArgID, Polarity: a.Polarity}
+	return args, []string{got.Presumption}, func(i int) {
+		rec.Move = i
+		gs.Assertions = append(gs.Assertions, rec)
+		gs.answeredBy(got.Arg) // an assertion for a questioned statement answers it, as an argument does
+	}, nil
+}
+
+// why questions an asserted statement (W1-W3): one that another player
+// asserted, not questioned yet and not conceded. Its asserters' presumptions
+// are out of force from then on, so it holds only by an argument for it;
+// its asserter must answer (an open question, AnswerWithin), and any
+// argument for it answers.
+func (gs *GameState) why(player *Player, a *nascq.ProposedAction) ([]string, func(int), error) {
+	if a.Statement != "" || a.TargetArgID != "" || a.Polarity != "" {
+		return nil, nil, fmt.Errorf("W1: why names the asserted statement it questions (target_stmt_id), and nothing else")
+	}
+	stmt := a.TargetStmtID
+	recs := gs.AssertionsOf(stmt)
+	var others []Assertion
+	var presumptions []string
+	for _, x := range recs {
+		if x.By != player.ID {
+			others = append(others, x)
+		}
+	}
+	if len(others) == 0 {
+		return nil, nil, fmt.Errorf("W1: why is asked of a statement another player asserted (an assert move); %q is not one: challenge a premise with a question, or argue against the statement", stmt)
+	}
+	for _, x := range recs {
+		if x.Questioned != "" {
+			return nil, nil, fmt.Errorf("W2: %s is questioned already (%s)", stmt, x.Questioned)
+		}
+		if x.ConcededBy != "" {
+			return nil, nil, fmt.Errorf("W3: %s was conceded by %s: it is no longer in question", stmt, x.ConcededBy)
+		}
+	}
+	for _, x := range recs {
+		presumptions = appendNew(presumptions, x.Presumption)
+	}
+	qarg, err := gs.Adapter.QuestionAssertion(player.ID, stmt, presumptions, gs.Config.presumptionWeight())
+	if err != nil {
+		return nil, nil, fmt.Errorf("W1: %v", err)
+	}
+	return []string{qarg}, func(i int) {
+		for k := range gs.Assertions {
+			if gs.Assertions[k].Stmt == stmt {
+				gs.Assertions[k].Questioned = qarg
+			}
+		}
+		gs.Questions = append(gs.Questions, OpenQuestion{ArgID: qarg, TargetArgID: others[0].Arg, CQID: CQWhy, LocusStmtID: stmt,
+			Asker: player.ID, Owner: others[0].By, AskedAt: i, TurnsLeft: gs.Config.AnswerWithin})
+	}, nil
+}
+
+// concede accepts a statement another player asserted (C1-C3): it holds
+// whatever is argued, as an accepted statement does (carneades.Decide), and
+// a why the conceder asked of it is closed, answered by the concession.
+func (gs *GameState) concede(player *Player, a *nascq.ProposedAction) (func(int), error) {
+	if a.Statement != "" || a.TargetArgID != "" || a.Polarity != "" {
+		return nil, fmt.Errorf("C1: concede names the asserted statement it accepts (target_stmt_id), and nothing else")
+	}
+	stmt := a.TargetStmtID
+	other := false
+	for _, x := range gs.AssertionsOf(stmt) {
+		if x.ConcededBy != "" {
+			return nil, fmt.Errorf("C3: %s was conceded already, by %s", stmt, x.ConcededBy)
+		}
+		other = other || x.By != player.ID
+	}
+	if !other {
+		return nil, fmt.Errorf("C2: concede accepts a statement another player asserted (an assert move); %q is not one", stmt)
+	}
+	if _, err := gs.Adapter.Decide(stmt, carneades.DecisionAccepted); err != nil {
+		return nil, fmt.Errorf("C2: %v", err)
+	}
+	return func(i int) {
+		for k := range gs.Assertions {
+			if gs.Assertions[k].Stmt == stmt {
+				gs.Assertions[k].ConcededBy = player.ID
+			}
+		}
+		for k := range gs.Questions {
+			if q := &gs.Questions[k]; q.Open() && q.CQID == CQWhy && q.LocusStmtID == stmt && q.Asker == player.ID {
+				q.AnsweredBy = ConcededAnswer
+			}
+		}
+	}, nil
+}
+
+// statementOnBoard reports whether the statement is in the graph.
+func (gs *GameState) statementOnBoard(id string) bool {
+	exists, _, _, _ := gs.Adapter.StatementUse(id)
+	return exists
+}
+
+// ConcededAnswer is what a why its asker conceded is answered by
+// (OpenQuestion.AnsweredBy): the concession, not an argument.
+const ConcededAnswer = "conceded"
+
+// answeredBy closes the open questions about a premise or an asserted
+// statement that an argument concluding it answers (as ExecuteTurn does for
+// a move's argument; D134).
+func (gs *GameState) answeredBy(argID string) {
+	arg := gs.Adapter.Graph.Arguments[argID]
+	if argID == "" || arg == nil || arg.Conclusion == nil {
+		return
+	}
+	for i := range gs.Questions {
+		if q := &gs.Questions[i]; q.Open() && q.LocusStmtID != "" && q.LocusStmtID == arg.Conclusion.Id {
+			q.AnsweredBy = argID
+		}
+	}
+}
+
+// describeStatementAct is the log's line for a move about statements.
+func (gs *GameState) describeStatementAct(m Move) string {
+	a := m.Action
+	quote := func(id string) string { return "“" + strings.TrimSuffix(gs.Say(id), ".") + "”" }
+	switch a.Type {
+	case ActWhy:
+		return fmt.Sprintf("%s asks why %s", m.PlayerID, quote(a.TargetStmtID))
+	case ActConcede:
+		return fmt.Sprintf("%s concedes %s", m.PlayerID, quote(a.TargetStmtID))
+	}
+	stmt := gs.Adapter.AssertedStatementID(a.Statement)
+	line := fmt.Sprintf("%s asserts %s", m.PlayerID, quote(stmt))
+	switch {
+	case a.TargetStmtID != "":
+		line += fmt.Sprintf(" %s %s", a.Polarity, quote(a.TargetStmtID))
+	case a.TargetArgID != "":
+		line += fmt.Sprintf(" %s the inference of %s", a.Polarity, a.TargetArgID)
+	}
+	if len(m.ArgIDs) > 0 {
+		line += " [assertion, " + m.ArgIDs[0] + "]"
+	}
+	return line
+}

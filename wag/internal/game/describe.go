@@ -290,6 +290,9 @@ func (gs *GameState) SchemeName(arg *caes.Argument) string {
 	if arg == nil {
 		return ""
 	}
+	if carneades.IsAssertion(arg) {
+		return "assertion"
+	}
 	switch carneades.ArgumentRole(arg) {
 	case carneades.RoleQuestion:
 		return "question"
@@ -463,6 +466,8 @@ func (gs *GameState) DescribeMove(m Move) string {
 		return who + " passes"
 	case m.Evidence != nil:
 		return gs.describeAct(m)
+	case IsStatementAct(a.Type) && m.Rejection == "":
+		return gs.describeStatementAct(m)
 	case len(m.ArgIDs) == 0:
 		return fmt.Sprintf("%s's move was rejected", who)
 	}

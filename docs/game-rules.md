@@ -151,6 +151,9 @@ move again.
 | Defend | `{"type":"support","answers_cq_id":…,"target_arg_id":…,"scheme_id":…,…}` | A positive answer to a CQ about the target. Without a CQ, it directly backs a premise (`target_premise_id`) or the conclusion. |
 | For / against a statement | `{"type":"support" or "attack","target_stmt_id":…,"scheme_id":…,…}` | An argument for the statement, or for its opposite, with a scheme that can conclude it (S9). An argument for a challenged premise answers the challenge. |
 | Question | `{"type":"question","answers_cq_id":…,"target_arg_id":…}` | Asks the CQ without arguing, or challenges a premise (`CQ:premise_acceptable`). See below. |
+| Assert | `{"type":"assert","statement":…,"target_stmt_id":… or "target_arg_id":…,"polarity":"for" or "against"}` | A bare assertion, with no scheme: the statement holds until questioned, for or against its target. See §10. |
+| Why | `{"type":"why","target_stmt_id":…}` | Challenges a statement another player asserted: it then holds only by an argument for it, which its asserter owes. See §10. |
+| Concede | `{"type":"concede","target_stmt_id":…}` | Accepts a statement another player asserted: it holds whatever is argued. See §10. |
 | Pass | `{"type":"abstain"}` | Passes the turn. |
 | Resign | `{"type":"resign"}` | Concedes the game. With three or more players on points, the others play on. |
 
@@ -628,3 +631,60 @@ argument). A game made without it plays exactly what it played before.
   recorded before loads as before. A server on data without them (a frozen folder has no `nascq/extended/`)
   refuses to load an extended game, saying so. A game with a record set takes no extended schemes: its pins do
   not cover them.
+
+## 10. Assertions: assert, why and concede
+
+A Kialo reply often states its own proposition, for or against its target, with no argument (a bare assertion,
+coded `none`; D147). The game plays it with three moves that need no scheme, after the dialogue games of the
+literature: an assertion must be defended once it is challenged, and unchallenged it counts as conceded; a
+challenge is doubt, not a counter-claim (Walton and Krabbe 1995, pp. 137 and 186); a claim is attacked by why and
+surrendered by concede, why is answered by an argument for what it questions, and "a move without replies is in"
+(Prakken 2008, ms. p. 7); a statement is stated, questioned, accepted or rejected, and an assumption holds until it
+is questioned where an ordinary premise needs support (Gordon, Prakken and Walton 2007, pp. 15-16 and 19).
+
+- **Assert** (`{"type":"assert","statement":S,…}`). The statement S is a ground formula, keyed as the engine keys
+  it, or free text, keyed as Other's. It is on the board as an assumption-like statement: the asserter presumes it
+  (a presumption, as a move's premise is presumed), so it holds until it is questioned, or outweighed by an argument
+  against it.
+  - With a target, it is for or against it (`polarity`), by the assertion's argument from S, which has no scheme and
+    weighs as a presumption: a bare assertion is the weakest reason. Against a statement T, the argument concludes
+    T's opposing position, as an attack does: S conflicts with T. For T, it concludes T.
+  - Asserting T itself (for T), or T's opposite (against T), adds no argument: the statement is a position of T's
+    issue, presumed by the asserter.
+  - Against an argument's inference (`target_arg_id`), the argument concludes the argument's undercutter; for it,
+    the undercutter's opposing position.
+  - With no target, it is a claim of its own, with no polarity.
+  - Rules: A0, no scheme, bindings, question, premise, attack type, declaration, comparison, ground or citation, and
+    not in a moderated game or one with a record set (their rules for these moves are not written yet); A1, a
+    statement, and a polarity exactly when there is a target, which is on the board (S7); A2, not the engine's
+    `undercut(...)`, not against itself or for its own opposite; A3, not the same assertion (side, statement,
+    target, polarity) twice.
+  - The assertion's argument earns nothing. No critical question applies to it (S3): it has no scheme. It is
+    attacked or defended directly as any argument is (its inference undercut, its conclusion rebutted, its premise
+    undermined), and its statement is questioned with why.
+- **Why** (`{"type":"why","target_stmt_id":S}`). S must be a statement another player asserted (W1), not questioned
+  yet (W2) and not conceded (W3). The why is a question argument, owned by the asker, for the undercutter that the
+  asserters' presumptions of S share: they are out of force, so S holds only by an argument for it, and an argument
+  for it decides, as any argument does. A presumption of S that a move's premise made is not questioned. The why is
+  an open question its asserter owes (`AnswerWithin`), answered by any argument that concludes S, an assertion for
+  S included.
+- **Concede** (`{"type":"concede","target_stmt_id":S}`). S must be a statement another player asserted (C2), not
+  conceded yet (C3). S is accepted (a stipulated assumption, as a moderator's acceptance): it holds whatever is
+  argued. A why the conceder asked of S is closed (`answered_by` "conceded").
+
+Labels (`internal/game/acts_test.go`): unchallenged, an asserted statement is In; challenged and not argued for, Out;
+challenged and argued for, as the argument makes it (In while it is in force, Out when its own premise is
+undermined). A counter-assertion against a premise ties the premise's presumption, so the premise is Out, as a
+challenge leaves it, until it is backed or the counter-assertion is questioned.
+
+The rule bots and the computer players' menus do not offer these moves; the API, the replay (`to_wag.py`) and a
+saved game's replay play them, and the board shows them (an assertion's argument reads as `assertion`; a why is on
+its statement's question list; a questioned assertion's presumption is no longer listed).
+
+**The replay.** A claim coded `none` is played as the assertion of its own statement, the conclusion its record
+states (D147), at its target, for or against it as its polarity says (at an exception, against the argument is for
+the exception; at an inference, against it is against the argument's inference). Its row is `assert`, as intended,
+or `question_changed` where its record names a question (the game's assertion answers none), `duplicate` where the
+game refuses the same assertion twice (A3), and a cascade where its target is not on the board. A clarification is
+not played. Before, a bare denial of a premise was played as a challenge, doubt where the claim states a
+counter-claim, and every other bare assertion was not played.

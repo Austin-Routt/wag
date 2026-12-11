@@ -325,6 +325,13 @@ type ProposedAction struct {
 	// scheme must be able to conclude the statement, or its opposite (S9).
 	TargetStmtID string `json:"target_stmt_id,omitempty"`
 
+	// Statement is the statement an assertion states (type "assert",
+	// docs/game-rules.md §10): a ground formula, or free text as Other's.
+	// Polarity says whether the assertion is "for" or "against" its target,
+	// a statement (TargetStmtID) or an argument's inference (TargetArgID).
+	Statement string `json:"statement,omitempty"`
+	Polarity  string `json:"polarity,omitempty"`
+
 	// Text is the argument as the player first put it, in their own words,
 	// before breaking it down into the scheme's variables. It is kept with
 	// the argument (for display and for argument mining) and plays no part
