@@ -115,7 +115,7 @@ func TestARevealChangesNoLabelAndNoScore(t *testing.T) {
 // H3 for the premise's challenge): the critic attacks it by an argument, as
 // for an exception (Gordon, Prakken and Walton 2007, p. 19); the owner is
 // never obliged to defend a statement it did not make (Walton and Krabbe
-// 1995, pp. 181-182). Questioned by another player, it is owed by its
+// 1995, pp. 182 and 186). Questioned by another player, it is owed by its
 // revealer. Revealed by the owner, it is an assumption the owner must prove
 // once questioned (Gordon, Prakken and Walton 2007, p. 19; Walton and Gordon
 // 2015, p. 522).

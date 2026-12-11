@@ -639,9 +639,11 @@ A Kialo reply often states its own proposition, for or against its target, with 
 coded `none`; D147). The game plays it with three moves that need no scheme, after the dialogue games of the
 literature: an assertion must be defended once it is challenged, and unchallenged it counts as conceded; a
 challenge is doubt, not a counter-claim (Walton and Krabbe 1995, pp. 137 and 186); a claim is attacked by why and
-surrendered by concede, why is answered by an argument for what it questions, and "a move without replies is in"
-(Prakken 2008, ms. p. 7); a statement is stated, questioned, accepted or rejected, and an assumption holds until it
-is questioned where an ordinary premise needs support (Gordon, Prakken and Walton 2007, pp. 15-16 and 19).
+surrendered by concede, a why is attacked by an argument whose conclusion is what it questions, and a move without
+replies is in (Prakken 2008, ms. p. 7); a statement is stated, questioned, accepted or rejected, and an assumption
+holds until it is questioned where an ordinary premise needs support (Gordon, Prakken and Walton 2007, pp. 15-16
+and 19). One departure: in Prakken's game a why is also surrendered by retracting what it questions, and WAG has no
+retract move, so a why stays open until an argument answers it or its asker concedes.
 
 - **Assert** (`{"type":"assert","statement":S,…}`). The statement S is a ground formula, keyed as the engine keys
   it, or free text, keyed as Other's. It is on the board as an assumption-like statement: the asserter presumes it
@@ -659,7 +661,8 @@ is questioned where an ordinary premise needs support (Gordon, Prakken and Walto
     assertion for an inference changes no label; it records the asserter's commitment, whose statement can be
     questioned.
   - With no target, it is a claim of its own, with no polarity.
-  - An assertion answers no question (Prakken 2008, ms. p. 7: why is answered by an argument for what it questions):
+  - An assertion answers no question (Prakken 2008, ms. p. 7: a why is attacked by an argument whose conclusion is
+    what it questions):
     it closes no why, no challenge of a premise and no question at an inference. For a challenged premise, its
     argument ties as the challenge does, so the premise stays Out; for an inference, it weighs nothing; and a player
     who owes the answer to a why does not assert the statement asked about, nor a reason for it (A4).
@@ -713,10 +716,10 @@ counter-claim, and every other bare assertion was not played.
 ## 11. Revealing a premise
 
 An argument as a player puts it may leave out a condition its inference presupposes, which a later move states:
-hidden premises "can be revealed incrementally", under the protocol's rules (Gordon and Walton 2006, pp. 5 and 8).
-Carneades models such conditions as premises "that can be assumed until they have been questioned" (Gordon,
-Prakken and Walton 2007, p. 7), and critics need only question an assumption, which must then be proved (Walton
-and Gordon 2015, p. 522).
+hidden premises can be revealed incrementally, and the protocol regulates when (Gordon and Walton 2006, pp. 5 and
+8). Carneades models such conditions as premises that can be assumed until they are questioned (Gordon, Prakken and
+Walton 2007, p. 7), and critics need only question an assumption, which must then be proved (Walton and Gordon
+2015, p. 522).
 
 - **Reveal** (`{"type":"reveal","target_arg_id":A,"statement":S}`). S, read as an assertion's statement (a ground
   formula, or free text), becomes a premise of argument A: an assumption of it. The player who reveals it presumes
@@ -724,9 +727,10 @@ and Gordon 2015, p. 522).
   - revealed by A's owner, it is an assumption the owner must prove once it is questioned (Gordon, Prakken and
     Walton 2007, p. 19; Walton and Gordon 2015, p. 522);
   - revealed by a critic, it holds on the critic's own presumption, and the critic attacks it only by an argument,
-    bearing the burden of production, as for an exception (Gordon, Prakken and Walton 2007, p. 19). A's owner is
-    never obliged to defend a statement it did not make: dark-side commitments "cannot be challenged directly"
-    (Walton and Krabbe 1995, pp. 181-182).
+    bearing the burden of production, as for an exception: a question whose respondent bears the burden of
+    production is an exception (Gordon, Prakken and Walton 2007, p. 19). A's owner is never obliged to defend a
+    statement it did not make: dark-side commitments cannot be challenged directly, and their holder is not
+    directly obliged to defend them (Walton and Krabbe 1995, pp. 182 and 186).
 
   A is in force only while S holds. A reveal makes no argument and changes nothing on the board but A's premises:
   S must hold once revealed, and every other statement keeps its label, so a reveal earns and costs nothing, in
@@ -740,8 +744,9 @@ and Gordon 2015, p. 522).
   moderated game or one with a record set); S7, the argument is on the board; H2, an argument a move made (not a
   question's, a presumption or an exception argument), and S none of these, which would put A out of force for
   good: its conclusion or its conclusion's opposite; a premise or an exception it has, or the opposite of one (a
-  premise and its opposite are never both In, and an exception's opposite, presumed, would make the critic's
-  exception the owner's to disprove); a statement that is rejected, its opposite accepted (a concession: accepting
+  statement and its complement may be assumed at the same time only as premises of different arguments, Gordon,
+  Prakken and Walton 2007, p. 19, n. 11, and an exception's opposite, presumed, would make the critic's exception
+  the owner's to disprove); a statement that is rejected, its opposite accepted (a concession: accepting
   a statement rejects its complement, Gordon, Prakken and Walton 2007, p. 16); nor the engine's `undercut(...)`.
   Nor may S fail to hold once revealed (its opposite holds, or it is questioned or argued against), nor the reveal
   change another statement's label: H2 refuses that too. W1 refuses the revealer's own why of S, and H3 its

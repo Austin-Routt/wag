@@ -227,9 +227,11 @@ const RevealedRole = "assumption"
 // an assertion's (AssertedStatementID); the argument is one a move made. The
 // statement is refused where, as a premise, it would put the argument out of
 // force for good: its conclusion or the conclusion's opposite; a premise or
-// an exception it has, or the opposite of one (a premise and its opposite
-// are never both In; an exception's opposite, presumed, would make the
-// critic's exception the owner's to disprove); and a statement that is
+// an exception it has, or the opposite of one (a statement and its
+// complement may be assumed at the same time only as premises of different
+// arguments, Gordon, Prakken and Walton 2007, p. 19, n. 11; an exception's
+// opposite, presumed, would make the critic's exception the owner's to
+// disprove); and a statement that is
 // rejected, its opposite accepted (accepting a statement rejects its
 // complement, Gordon, Prakken and Walton 2007, p. 16). It returns the
 // statement's ID and the presumption's.
@@ -255,7 +257,9 @@ func (a *Adapter) Reveal(argID, text, presumer string, weight float64) (string, 
 	}
 	for _, p := range arg.Premises {
 		if p.Stmt != nil && opp != "" && p.Stmt.Id == opp {
-			return "", "", fmt.Errorf("%s is the opposite of %s, a premise of %s: the two are never both In, so %s would never be in force again", s.Id, opp, argID, argID)
+			return "", "", fmt.Errorf("%s is the opposite of %s, a premise of %s: a statement and its complement are assumed at once only "+
+				"as premises of different arguments (Gordon, Prakken and Walton 2007, p. 19, n. 11), so %s would never be in force again",
+				s.Id, opp, argID, argID)
 		}
 	}
 	if u := arg.Undercutter; u != nil {

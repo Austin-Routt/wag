@@ -364,21 +364,22 @@ func (gs *GameState) statementOnBoard(id string) bool {
 
 // reveal adds a premise to an argument a move made (H1, H2): a condition its
 // inference presupposes, which a later claim states (Gordon and Walton 2006,
-// pp. 5 and 8: hidden premises can be revealed incrementally). It is an
-// assumption of the argument (Gordon, Prakken and Walton 2007, p. 7), and the
-// player who reveals it presumes it and carries its burden (the coordinator's
-// decision for D164, 11 December 2026): revealed by the argument's owner, it
-// is an assumption the owner must prove once questioned (Gordon, Prakken and
-// Walton 2007, p. 19; Walton and Gordon 2015, p. 522); revealed by a critic,
-// it holds on the critic's own presumption, which the critic does not
-// question (W1, H3) but attacks by an argument, bearing the burden of
-// production as for an exception (Gordon, Prakken and Walton 2007, p. 19),
-// and the owner is never obliged to defend a statement it did not make
-// (Walton and Krabbe 1995, pp. 181-182: dark-side commitments "cannot be
-// challenged directly"). Another player's why or challenge of it is owed by
-// its revealer. A reveal changes nothing on the board but the argument's
-// premises, so it earns and costs nothing: the statement must hold once
-// revealed, and no other label may change (H2).
+// pp. 5 and 8: hidden premises can be revealed incrementally, and the
+// protocol regulates when). It is an assumption of the argument (Gordon,
+// Prakken and Walton 2007, p. 7), and the player who reveals it presumes it
+// and carries its burden (the coordinator's decision for D164, 11 December
+// 2026): revealed by the argument's owner, it is an assumption the owner
+// must prove once questioned (Gordon, Prakken and Walton 2007, p. 19; Walton
+// and Gordon 2015, p. 522); revealed by a critic, it holds on the critic's
+// own presumption, which the critic does not question (W1, H3) but attacks by
+// an argument, bearing the burden of production as for an exception (Gordon,
+// Prakken and Walton 2007, p. 19), and the owner is never obliged to defend a
+// statement it did not make (Walton and Krabbe 1995, pp. 182 and 186:
+// dark-side commitments cannot be challenged directly, nor is their holder
+// directly obliged to defend them). Another player's why or challenge of it
+// is owed by its revealer. A reveal changes nothing on the board but the
+// argument's premises, so it earns and costs nothing: the statement must hold
+// once revealed, and no other label may change (H2).
 func (gs *GameState) reveal(player *Player, a *nascq.ProposedAction) ([]string, func(int), error) {
 	a.Statement = strings.TrimSpace(a.Statement)
 	switch {
