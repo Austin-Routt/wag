@@ -290,6 +290,9 @@ func (gs *GameState) SchemeName(arg *caes.Argument) string {
 	if arg == nil {
 		return ""
 	}
+	if carneades.IsAssertion(arg) {
+		return "assertion"
+	}
 	switch carneades.ArgumentRole(arg) {
 	case carneades.RoleQuestion:
 		return "question"
@@ -315,14 +318,18 @@ func ownerOf(arg *caes.Argument) string {
 }
 
 // BoardStatements returns the statements that a move about a statement can
-// argue for or against, sorted: the claim, and the conclusions and premises
-// of the arguments that moves made. Undercutters, the premises of exception
+// argue for or against, sorted: the claim, the statements asserted or
+// revealed (docs/game-rules.md §10-§11), and the conclusions and premises of
+// the arguments that moves made. Undercutters, the premises of exception
 // arguments, and ¬S when S is listed too (an argument against ¬S is one for
 // S) are left out.
 func (gs *GameState) BoardStatements() []string {
 	set := map[string]bool{}
 	if gs.Claim != "" {
 		set[gs.Claim] = true
+	}
+	for _, a := range gs.Assertions { // a statement asserted with no target, on the board by its presumption alone
+		set[a.Stmt] = true
 	}
 	for _, arg := range gs.Adapter.Graph.Arguments {
 		if r := carneades.ArgumentRole(arg); r != carneades.RoleMain && r != "" {
@@ -463,6 +470,8 @@ func (gs *GameState) DescribeMove(m Move) string {
 		return who + " passes"
 	case m.Evidence != nil:
 		return gs.describeAct(m)
+	case IsStatementAct(a.Type) && m.Rejection == "":
+		return gs.describeStatementAct(m)
 	case len(m.ArgIDs) == 0:
 		return fmt.Sprintf("%s's move was rejected", who)
 	}

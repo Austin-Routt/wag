@@ -6,8 +6,9 @@ import (
 
 // Checkpoint is a restorable record of the argument graph's structure: which
 // statements, arguments and issues exist, every statement's argument list,
-// issue, undercutter flag and text, every argument's undercutter, every
-// issue's positions, and the assumption list, default provenance and questioned statements.
+// issue, undercutter flag, text and label, every argument's undercutter and
+// weight, every issue's positions, and the assumption list, default
+// provenance and questioned statements.
 //
 // Review defect #5: a move rejected as cyclic was undone by RemoveArguments
 // only, which left behind the statements, issues, assumptions and undercutter
@@ -15,6 +16,9 @@ import (
 type Checkpoint struct {
 	stmts       map[string]stmtState
 	args        map[string]*caes.Statement // argument ID -> its undercutter at checkpoint time
+	premises    map[string]int             // argument ID -> its number of premises at checkpoint time (Reveal adds one)
+	schemes     map[string]*caes.Scheme    // argument ID -> its scheme at checkpoint time (Reveal replaces it)
+	weights     map[string]float64         // argument ID -> its weight as last evaluated (a move evaluated before it is refused: reveal's H2)
 	issues      map[string][]*caes.Statement
 	assumptions []string
 	defaults    map[string]bool
@@ -37,6 +41,9 @@ func (a *Adapter) Checkpoint() *Checkpoint {
 	cp := &Checkpoint{
 		stmts:       make(map[string]stmtState, len(a.Graph.Statements)),
 		args:        make(map[string]*caes.Statement, len(a.Graph.Arguments)),
+		premises:    make(map[string]int, len(a.Graph.Arguments)),
+		schemes:     make(map[string]*caes.Scheme, len(a.Graph.Arguments)),
+		weights:     make(map[string]float64, len(a.Graph.Arguments)),
 		issues:      make(map[string][]*caes.Statement, len(a.Graph.Issues)),
 		assumptions: append([]string{}, a.Graph.Assumptions...),
 		defaults:    make(map[string]bool, len(a.Graph.Defaults)),
@@ -51,6 +58,9 @@ func (a *Adapter) Checkpoint() *Checkpoint {
 	}
 	for id, arg := range a.Graph.Arguments {
 		cp.args[id] = arg.Undercutter
+		cp.premises[id] = len(arg.Premises)
+		cp.schemes[id] = arg.Scheme
+		cp.weights[id] = arg.Weight
 	}
 	for id, is := range a.Graph.Issues {
 		cp.issues[id] = append([]*caes.Statement{}, is.Positions...)
@@ -77,6 +87,15 @@ func (a *Adapter) Restore(cp *Checkpoint) {
 	for id, und := range cp.args {
 		if arg := a.Graph.Arguments[id]; arg != nil {
 			arg.Undercutter = und
+			if n, ok := cp.premises[id]; ok && n < len(arg.Premises) {
+				arg.Premises = arg.Premises[:n] // a premise revealed since: premises are only ever added
+			}
+			if sc, ok := cp.schemes[id]; ok {
+				arg.Scheme = sc
+			}
+			if w, ok := cp.weights[id]; ok {
+				arg.Weight = w
+			}
 		}
 	}
 	for id := range a.Graph.Statements {

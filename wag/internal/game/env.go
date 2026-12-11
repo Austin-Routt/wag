@@ -184,7 +184,7 @@ func RenderState(gs *GameState) string {
 		if gs.Config.AnswerWithin > 0 {
 			due = fmt.Sprintf("  (%s must answer within %d turn(s))", q.Owner, q.TurnsLeft)
 		}
-		fmt.Fprintf(&b, "    ? %s asks %s about %s: %s%s\n", q.Asker, q.Owner, q.TargetArgID,
+		fmt.Fprintf(&b, "    ? %s asks %s about %s: %s%s\n", q.Asker, q.Owner, q.Subject(),
 			gs.QuestionAbout(q.CQID, q.TargetArgID, q.LocusStmtID), due)
 	}
 

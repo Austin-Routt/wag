@@ -151,6 +151,10 @@ move again.
 | Defend | `{"type":"support","answers_cq_id":…,"target_arg_id":…,"scheme_id":…,…}` | A positive answer to a CQ about the target. Without a CQ, it directly backs a premise (`target_premise_id`) or the conclusion. |
 | For / against a statement | `{"type":"support" or "attack","target_stmt_id":…,"scheme_id":…,…}` | An argument for the statement, or for its opposite, with a scheme that can conclude it (S9). An argument for a challenged premise answers the challenge. |
 | Question | `{"type":"question","answers_cq_id":…,"target_arg_id":…}` | Asks the CQ without arguing, or challenges a premise (`CQ:premise_acceptable`). See below. |
+| Assert | `{"type":"assert","statement":…,"target_stmt_id":… or "target_arg_id":…,"polarity":"for" or "against"}` | A bare assertion, with no scheme: the statement holds until questioned, for or against its target. See §10. |
+| Why | `{"type":"why","target_stmt_id":…}` | Challenges a statement another player asserted: it then holds only by an argument for it, which its asserter owes. See §10. |
+| Concede | `{"type":"concede","target_stmt_id":…}` | Accepts a statement another player asserted: it holds whatever is argued. See §10. |
+| Reveal | `{"type":"reveal","target_arg_id":…,"statement":…}` | Adds a premise an argument presupposes, as an assumption of it, which can then be questioned, backed or attacked. See §11. |
 | Pass | `{"type":"abstain"}` | Passes the turn. |
 | Resign | `{"type":"resign"}` | Concedes the game. With three or more players on points, the others play on. |
 
@@ -573,3 +577,222 @@ citing no string, as no longer grounded by admitted evidence. The mark changes n
 the game's, its payloads must check, and the server's pins must be the game's; each act is replayed
 with the time it was made and must make or name the revisions recorded. A game with a record set
 is not opened read-only.
+
+## 9. The extended schemes
+
+The game's own schemes are the 17 of its NASCQ (`data/nascq/*.json`, `data/schemes/core.yml`), generated from
+the catalogue. The annotation's collection, `walton.yml`, has 130. A game made with `"extended": true` (the
+new-game form's *Also the extended schemes*; `to_wag.py` asks for it whenever `/api/meta` says the server has
+them) also plays 97 others: each `walton.yml` scheme the game lacks, but `credible_source` (a scheme of
+`core.yml` already, Wyner's form, kept for old games), `pop_scheme` (two conclusions: a move makes one
+argument), the 13 schemes with a ground formula, and `witness_testimony` (`excluded`, each with its reason). A
+ground formula, a premise, assumption, exception or conclusion with no variable, would be one statement of the
+board that every instance of its scheme shares: one argument for `regulative_rule`'s exception `excuse` would
+undercut every instance of `regulative_rule` (the review of 11 December, finding 4). `witness_testimony` keeps
+the reversed `in_domain(D,S)` that D034 corrects to `in_domain(S,D)`, as `position_to_know` has it; it is left
+out until `walton.yml` has the correction (the generator's `PENDING`). A game made without them plays exactly
+what it played before.
+
+- **Where they are.** `wag/data/nascq/extended/`: `schemes.yml` (the Carneades side: each scheme's block as
+  `walton.yml` has it, its formulas unchanged, and `walton.yml`'s template of each predicate `core.yml` lacks)
+  and `nascq.json` (the game side: one game scheme `AS:<walton id>` each, its critical questions and their ask
+  edges). `generate.py` writes both from `walton.yml`, the schemes' catalogue entries and the game's own data
+  (`python3 -I wag/data/nascq/extended/generate.py`; `--check` exits 1 if they are not current), and the file
+  records the sha256 of each source, which a test compares. The annotators' prompt embeds none of it.
+- **What they add, and do not change.** The game's engine loads them after its own data (`Data.Load`): a scheme,
+  question or Carneades id the base data has is refused, and so is a backup edge, a thesis-independent scheme or
+  an ask edge of a base scheme, so no base question takes a new answer and no base scheme a new question. A
+  template `core.yml` has stays `core.yml`'s.
+- **Their critical questions.** One question per question of the scheme's catalogue entry (the book's, and the
+  `walton/<predicate>` ones `walton.yml`'s assumptions and exceptions imply) and per formula it targets, with
+  the entry's paraphrase where one is drafted or verified, else a question made from the formula's reading. A
+  question that targets no formula and has no paraphrase has no text, and is left out (`excluded`). Each has a
+  Carneades premise type (`typed_as`) and why (`typing`): when the respondent, who asks the critical question,
+  bears the burden of production, the question is an exception (Gordon, Prakken and Walton 2007, p. 19), and an
+  assumption is questioned with no reason given, unlike an exception (Walton and Gordon 2015, p. 525). They are
+  typed as the game's schemes type the same kind of question:
+  - a premise or an assumption of `walton.yml`: asked at the premise, alone if need be, and the proponent
+    answers, as every game scheme asks its premises' and assumptions' questions (`CQ:expertise`,
+    `CQ:possibility`);
+  - an exception whose predicate the game asks as an exception (`bad_outweighs`, `incompatible_goal`,
+    `realize_more_effectively`, ...): an exception, raised by the critic with an argument;
+  - an exception of a kind the game asks as an exception under another predicate, or whose predicate mirrors or
+    parallels one it asks so (the generator's `KIND`, judgements made by hand): `interference` (cause to effect)
+    as `CQ:intervening_actions`; `means_bad_outweighs`, `great_side_effects`, `greater_side_effects` and
+    `future_losses_outweigh` as `CQ:bad_outweighs`; `means_good_outweighs` as `CQ:good_outweighs`;
+    `difference_against` and `difference_for` as `CQ:difference`; `goal_achievable_without_any` and
+    `preventable_otherwise` as `CQ:other_means`; `biased` as the trustworthiness and honesty questions
+    (`CQ:trustworthiness`); `inconsistent_with_other_witnesses` as `CQ:consistency`;
+  - an exception of a kind the game asks alone at the inference (`INFERENCE_KIND`): `more_coherent_explanation`
+    (abduction) and `causes_both` (correlation to cause), another explanation of what the argument explains, as
+    the game asks `CQ:other_event` of sign: asked alone at the inference, which it puts out of force until the
+    proponent answers; the exception stays in the scheme, for a critic who argues it;
+  - any other exception: `walton.yml`'s own typing kept, an exception, **provisionally** (`provisional`, listed
+    in the file's `provisional`): the game has no question of its kind, so it is the critic's to raise with an
+    argument, as `walton.yml` says;
+  - a question about the inference as a whole: asked alone at the inference, as `CQ:other_event` is,
+    provisionally.
+  On 11 December (the review's finding 10): 136 questions, 43 at premises, 39 at assumptions, 47 exceptions (20 by
+  predicate, 11 by kind, 16 kept provisionally), 7 asked alone at the inference (2 by kind, 5 about the inference as
+  a whole, provisionally): 21 provisional typings, 38 before (when an exception of no known kind was typed as an
+  assumption at the inference).
+- **No backup edges.** A question of an extended scheme is answered by the thesis-independent schemes or Other;
+  and any statement can be argued for or against with any scheme that concludes it (S9).
+- **Weights and types.** Each weighs 0.5, as Other does, until a person verifies it (provisional). A variable's
+  type is what the game's schemes give the places it fills: the profile's types only where every such place gives
+  it that type alone (`should_be_performed`'s argument is an action, P1, P3; `goal_of_agent`'s first an agent, P2;
+  else entity); else the type every such place allows, the first in alphabetical order where several are left, or,
+  none being common, the first of all their types, a fixed rule so that the output does not depend on the order of
+  the game's data (so practical inference's `G`, a goal at four places and a goal or an event at one, is a goal);
+  entity where the game types none of its places; a scheme whose conclusion is a variable (`established_rule`'s
+  `C`) has it as its answer variable.
+- **Identity.** A game's data fingerprint (`data_sha256`) is that of the data it reads: an extended game's covers
+  the two files, a game without them keeps the base data's (`a0352a9944190d8b`), so every game, export and trace
+  recorded before loads as before. A server on data without them (a frozen folder has no `nascq/extended/`)
+  refuses to load an extended game, saying so. A game with a record set takes no extended schemes: its pins do
+  not cover them.
+
+## 10. Assertions: assert, why and concede
+
+A Kialo reply often states its own proposition, for or against its target, with no argument (a bare assertion,
+coded `none`; D147). The game plays it with three moves that need no scheme, after the dialogue games of the
+literature: an assertion must be defended once it is challenged, and unchallenged it counts as conceded; a
+challenge is doubt, not a counter-claim (Walton and Krabbe 1995, pp. 137 and 186); a claim is attacked by why and
+surrendered by concede, a why is attacked by an argument whose conclusion is what it questions, and a move without
+replies is in (Prakken 2008, ms. p. 7); a statement is stated, questioned, accepted or rejected, and an assumption
+holds until it is questioned where an ordinary premise needs support (Gordon, Prakken and Walton 2007, pp. 15-16
+and 19). One departure: in Prakken's game a why is also surrendered by retracting what it questions, and WAG has no
+retract move, so a why stays open until an argument answers it or its asker concedes.
+
+- **Assert** (`{"type":"assert","statement":S,…}`). The statement S is a ground formula, keyed as the engine keys
+  it, or free text, keyed as Other's. It is on the board as an assumption-like statement: the asserter presumes it
+  (a presumption, as a move's premise is presumed), so it holds until it is questioned, or outweighed by an argument
+  against it.
+  - With a target, it is for or against it (`polarity`), by the assertion's argument from S, which has no scheme and
+    weighs as a presumption: a bare assertion is the weakest reason. Against a statement T, the argument concludes
+    T's opposing position, as an attack does: S conflicts with T. For T, it concludes T.
+  - Asserting T itself (for T), or T's opposite (against T), adds no argument: the statement is a position of T's
+    issue, presumed by the asserter.
+  - Against an argument's inference (`target_arg_id`), the argument concludes the argument's undercutter, weighed as
+    a presumption, as a question at the inference is: the argument is out of force until it is answered or the
+    assertion is questioned. For it, the argument concludes the undercutter's opposing position and weighs nothing:
+    an inference holds unless it is questioned or undercut, and a bare assertion answers no question, so an
+    assertion for an inference changes no label; it records the asserter's commitment, whose statement can be
+    questioned.
+  - With no target, it is a claim of its own, with no polarity.
+  - An assertion answers no question (Prakken 2008, ms. p. 7: a why is attacked by an argument whose conclusion is
+    what it questions):
+    it closes no why, no challenge of a premise and no question at an inference. For a challenged premise, its
+    argument ties as the challenge does, so the premise stays Out; for an inference, it weighs nothing; and a player
+    who owes the answer to a why does not assert the statement asked about, nor a reason for it (A4).
+  - Rules: A0, no scheme, bindings, question, premise, attack type, declaration, comparison, ground or citation, and
+    not in a moderated game or one with a record set (their rules for these moves are not written yet); A1, a
+    statement, and a polarity exactly when there is a target, which is on the board (S7); A2, not the engine's
+    `undercut(...)`, not against itself or for its own opposite; A3, not the same assertion (side, statement,
+    target, polarity) twice; A4, not S, nor a reason for S (for S, or against its opposite), by a player who owes
+    the answer to a why of S; A5, not an exception of an argument on the board, nor a reason for one (for it, or
+    against its opposite): the critic argues for an exception, bearing the burden of production (Gordon, Prakken
+    and Walton 2007, p. 19), as Q1 asks of an exception's question. An assertion against an exception is taken.
+  - The assertion's argument earns nothing. No critical question applies to it (S3): it has no scheme. It is
+    attacked or defended directly as any argument is (its inference undercut, its conclusion rebutted, its premise
+    undermined), and its statement is questioned with why.
+- **Why** (`{"type":"why","target_stmt_id":S}`). S must be a statement another player asserted or revealed (W1, an
+  assert or a reveal move), not conceded (W3), with a bare reason of another player's not questioned yet (W2). Its
+  bare reasons are its asserters' and revealers' presumptions of it and the assertions' arguments that conclude it.
+  The why is a question argument, owned by the asker, for the undercutter that S's bare reasons not yet questioned
+  share, the asker's own presumption of S included: a why also withdraws the asker's own presumption. They are out
+  of force, so S holds only by an argument for it, and an argument for it decides, as any argument does. A
+  presumption of S that a move's premise made is not questioned, and a bare reason already undercut by an attack is
+  left as the attack left it. The why is an open question owed by the player whose bare reason it questioned first
+  (`AnswerWithin`), answered by any argument that concludes S, and by no assertion (A4). A player who asserts S
+  after it, or a reason for it, puts a new presumption on the board, which holds until a why questions it in turn,
+  the new asserter owing the answer (W2 refuses a why only when every other player's bare reason for S is
+  questioned): with three or more players, a statement asserted again is questioned again.
+- **Concede** (`{"type":"concede","target_stmt_id":S}`). S must be a statement another player asserted (C2), not
+  conceded yet (C3), and not rejected (C4: its opposite was accepted, conceded; accepting a statement rejects its
+  complement, Gordon, Prakken and Walton 2007, p. 16, so a second concession would withdraw the first). S is
+  accepted (a stipulated assumption, as a moderator's acceptance): it holds whatever is argued. A why the conceder
+  asked of S is closed (`answered_by` "conceded").
+
+Labels (`internal/game/acts_test.go`, `assert_review_test.go`): unchallenged, an asserted statement is In; asked why
+and not argued for, Out, a bare reason for it included; asked why and argued for, as the argument makes it (In while
+it is in force, Out when its own premise is undermined). A counter-assertion against a premise ties the premise's
+presumption, so the premise is Out, as a challenge leaves it, until it is backed or the counter-assertion is
+questioned.
+
+The rule bots and the computer players' menus do not offer these moves; the API, the replay (`to_wag.py`) and a
+saved game's replay play them, and the board shows them (an assertion's argument reads as `assertion`; a why is on
+its statement's question list; a questioned assertion's presumption is no longer listed).
+
+**The replay.** A claim coded `none` is played as the assertion of its own statement, the conclusion its record
+states (D147), at its target, for or against it as its polarity says (at an exception, against the argument is for
+the exception, which A5 refuses; at an inference, against it is against the argument's inference): D164's
+counter-assertion. A bare denial coded as the answer to a question the game asks alone at the premise it denies is
+played as that challenge, as intended, as D147 plays a bare assertion that opposes a premise (its clause now holds for
+these alone); where the game refuses the challenge (Q2) or does not ask that question alone there, the assertion is
+played, `question_changed`, the refusal kept. An assertion's row is `assert`, as intended, or `question_changed`
+where its record names a question (the game's assertion answers none), `duplicate` where the game refuses the same
+assertion twice (A3), and a cascade where its target is not on the board, as for any move: its claim not played, or
+its statement refused (S7) where its target was played with Other or concludes another formula than its annotation
+(T22, the assertion then made at the annotated one). A clarification is not played. Before D164, a bare denial of a
+premise was played as a challenge, doubt where the claim states a counter-claim, and every other bare assertion was
+not played.
+
+## 11. Revealing a premise
+
+An argument as a player puts it may leave out a condition its inference presupposes, which a later move states:
+hidden premises can be revealed incrementally, and the protocol regulates when (Gordon and Walton 2006, pp. 5 and
+8). Carneades models such conditions as premises that can be assumed until they are questioned (Gordon, Prakken and
+Walton 2007, p. 7), and critics need only question an assumption, which must then be proved (Walton and Gordon
+2015, p. 522).
+
+- **Reveal** (`{"type":"reveal","target_arg_id":A,"statement":S}`). S, read as an assertion's statement (a ground
+  formula, or free text), becomes a premise of argument A: an assumption of it. The player who reveals it presumes
+  it and carries its burden, whoever owns A (the coordinator's decision for D164, 11 December 2026):
+  - revealed by A's owner, it is an assumption the owner must prove once it is questioned (Gordon, Prakken and
+    Walton 2007, p. 19; Walton and Gordon 2015, p. 522);
+  - revealed by a critic, it holds on the critic's own presumption, and the critic attacks it only by an argument,
+    bearing the burden of production, as for an exception: a question whose respondent bears the burden of
+    production is an exception (Gordon, Prakken and Walton 2007, p. 19). A's owner is never obliged to defend a
+    statement it did not make: dark-side commitments cannot be challenged directly, and their holder is not
+    directly obliged to defend them (Walton and Krabbe 1995, pp. 182 and 186).
+
+  A is in force only while S holds. A reveal makes no argument and changes nothing on the board but A's premises:
+  S must hold once revealed, and every other statement keeps its label, so a reveal earns and costs nothing, in
+  live scoring too.
+- It can then be questioned by a player who is neither its revealer nor A's owner: with why, or, where A has a
+  scheme, with the premise's challenge (`CQ:premise_acceptable`); in an assertion's argument, which takes no
+  question, with why only. Either way its revealer, who presumes it, owes the answer (`AnswerWithin`; the open
+  question's owner), and any argument for S answers. A's owner does not question a premise another player revealed
+  in A: it did not make it, and its revealer presumes it only so that A stays in force, so the owner backs it or
+  leaves it, and the revealer argues against it to undo it (W4 for why, H3 for the premise's challenge). With two
+  players, a premise a critic revealed is therefore never questioned, only argued against, the critic bearing the
+  burden of production as for an exception (Gordon, Prakken and Walton 2007, p. 19). It is backed (any argument for S) and attacked (any argument against S) as any
+  premise.
+- Rules: H1, an argument (`target_arg_id`) and a statement, nothing else (A0's other parts too, and not in a
+  moderated game or one with a record set); S7, the argument is on the board; H2, an argument a move made (not a
+  question's, a presumption or an exception argument), and S none of these, which would put A out of force for
+  good: its conclusion or its conclusion's opposite; a premise or an exception it has, or the opposite of one (a
+  statement and its complement may be assumed at the same time only as premises of different arguments, Gordon,
+  Prakken and Walton 2007, p. 19, n. 11, and an exception's opposite, presumed, would make the critic's exception
+  the owner's to disprove); a statement that is rejected, its opposite accepted (a concession: accepting
+  a statement rejects its complement, Gordon, Prakken and Walton 2007, p. 16); nor the engine's `undercut(...)`.
+  Nor may S fail to hold once revealed (its opposite holds, or it is questioned or argued against), nor the reveal
+  change another statement's label: H2 refuses that too. W1 refuses the revealer's own why of S, and H3 its
+  question of S as a premise of A; W4 and H3 refuse the same of A's owner, where another player revealed S. A reveal that would make the graph cyclic is refused, and leaves A as it was (a
+  checkpoint restores an argument's premises, scheme and weight).
+- An argument made with a scheme takes the revealed premise as an assumption of its own copy of its scheme, a
+  ground one, so the engine's check of an instance against its scheme holds.
+
+**The replay.** A claim whose target's formula is open under D102, in the shape converge.py's `d102_open` reads (a
+premise backing with no question whose target names a claim, an instance and a premise, its formula
+`{"unresolved": why}` for a reason of its own), states a condition its target's argument presupposes. Its own
+statement, the conclusion its record states, is revealed as an assumption of that argument; then a claim with a
+scheme argues for it (with its scheme, else Other), and a bare assertion is the statement revealed. Its row keeps
+the open formula (`unresolved_target`) and gives the statement revealed and its argument (`executed.revealed`); the
+summary counts them (`revealed`). Its row is labelled `revealed`, not as intended, where the reveal was taken (and its
+argument, if any, with its scheme, concluding its own conclusion): its target's premise is the replay's reading, not
+the annotation's. The claim's side reveals it, so presumes it. The receipt (`annotation_preservation`) of the argument
+it is revealed in is of that argument as its own move made it, without the revealed premise. A claim at its statement
+is played there. Before D164, such a claim was not played (D102; an open target was skipped, D155), nor were the
+claims that answer it.

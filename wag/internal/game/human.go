@@ -84,7 +84,7 @@ func (h *HumanAgent) resignAtEnd() nascq.ProposedAction {
 // argument for the premise answers it (For or against).
 func howToAnswer(gs *GameState, q OpenQuestion) string {
 	switch {
-	case q.CQID == nascq.CQPremiseAcceptable:
+	case q.CQID == nascq.CQPremiseAcceptable || q.CQID == CQWhy:
 		return fmt.Sprintf("For or against → for %s", q.LocusStmtID)
 	case q.LocusStmtID != "":
 		return fmt.Sprintf("Defend → %s → %s, or For or against → for %s", q.TargetArgID, gs.NASCQ.GetCQ(q.CQID).Name, q.LocusStmtID)
@@ -102,7 +102,7 @@ func (h *HumanAgent) choose(obs *Observation) nascq.ProposedAction {
 	for _, q := range gs.Questions {
 		if q.Open() && q.Owner == obs.ActivePlayer.ID {
 			h.printf("\n  ! %s asks you about %s: %s\n    Answer it: %s.\n",
-				q.Asker, q.TargetArgID, gs.QuestionAbout(q.CQID, q.TargetArgID, q.LocusStmtID), howToAnswer(gs, q))
+				q.Asker, q.Subject(), gs.QuestionAbout(q.CQID, q.TargetArgID, q.LocusStmtID), howToAnswer(gs, q))
 		}
 	}
 
@@ -501,6 +501,9 @@ func variableOrder(tmpl nascq.ActionTemplate) []string {
 func (gs *GameState) QuestionAbout(cqID, targetArgID, stmtID string) string {
 	if cqID == nascq.CQPremiseAcceptable && stmtID != "" {
 		return "Why should we accept that “" + strings.TrimSuffix(gs.SayIn(targetArgID, stmtID), ".") + "”?"
+	}
+	if cqID == CQWhy && stmtID != "" {
+		return "Why should we accept that “" + strings.TrimSuffix(gs.Say(stmtID), ".") + "”?"
 	}
 	return gs.QuestionText(cqID, targetArgID)
 }

@@ -77,9 +77,16 @@ func (a *Adapter) AddPresumption(ownerID, stmtID string, weight float64) (string
 	if stmt == nil {
 		return "", fmt.Errorf("statement %q not found", stmtID)
 	}
+	return a.addPresumption(ownerID, stmt, weight), nil
+}
+
+// addPresumption is AddPresumption for a statement of the graph.
+//
+// IMPORTANT: Caller must hold a.mu.
+func (a *Adapter) addPresumption(ownerID string, stmt *caes.Statement, weight float64) string {
 	for _, arg := range stmt.Args {
 		if ArgumentRole(arg) == RolePresumption && arg.Metadata["owner"] == ownerID {
-			return arg.Id, nil
+			return arg.Id
 		}
 	}
 	id := a.nextArgID()
@@ -91,7 +98,7 @@ func (a *Adapter) AddPresumption(ownerID, stmtID string, weight float64) (string
 	}
 	a.Graph.Arguments[id] = arg
 	stmt.Args = append(stmt.Args, arg)
-	return id, nil
+	return id
 }
 
 // AssumptionCount returns the number of entries in the graph's assumption list.

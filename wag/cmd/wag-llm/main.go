@@ -609,8 +609,8 @@ func replay(ctx context.Context, args []string) error {
 	switch {
 	case start.DataSHA256 == "":
 		fmt.Fprintln(os.Stderr, "Note: this legacy trace has no scheme-data fingerprint; input identity cannot be verified.")
-	case !d.Matches(start.DataSHA256):
-		return fmt.Errorf("the game was played with scheme data %s; this data is %s (use --data for that version before replaying)", start.DataSHA256, d.Hash())
+	case !d.For(start.Request.Extended).Matches(start.DataSHA256):
+		return fmt.Errorf("the game was played with scheme data %s; this data is %s (use --data for that version before replaying)", start.DataSHA256, d.For(start.Request.Extended).Hash())
 	}
 	srv, err := server.New(d, "")
 	if err != nil {

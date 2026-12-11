@@ -263,11 +263,11 @@ func fill(rng *rand.Rand, tmpl nascq.ActionTemplate, words vocabulary) nascq.Pro
 	return tmpl.Action(bindings)
 }
 
-// dueAnswers returns the templates that answer an open question about one of
-// the active player's arguments, each one that closes it (ExecuteTurn): a
-// defence that names the question (its argument, question and premise), or,
-// for the challenge of a premise, which has no defence of its own, an argument
-// for that premise (a move about the statement).
+// dueAnswers returns the templates that answer an open question the active
+// player owes, each one that closes it (ExecuteTurn): a defence that names the
+// question (its argument, question and premise), or, for the challenge of a
+// premise or a why of an asserted statement, which have no defence of their
+// own, an argument for that statement (a move about the statement).
 func dueAnswers(obs *Observation) []nascq.ActionTemplate {
 	var out []nascq.ActionTemplate
 	for _, q := range obs.GameState.Questions {
@@ -279,7 +279,7 @@ func dueAnswers(obs *Observation) []nascq.ActionTemplate {
 				continue
 			}
 			if t.TargetArgID == q.TargetArgID && t.AnswersCQID == q.CQID && t.LocusStmtID == q.LocusStmtID ||
-				q.CQID == nascq.CQPremiseAcceptable && t.TargetStmtID == q.LocusStmtID {
+				(q.CQID == nascq.CQPremiseAcceptable || q.CQID == CQWhy) && q.LocusStmtID != "" && t.TargetStmtID == q.LocusStmtID {
 				out = append(out, t)
 			}
 		}

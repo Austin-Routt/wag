@@ -148,6 +148,12 @@ type GameConfig struct {
 	// about (nascq.EnablePremiseQuestion). The modes turn it on. Any
 	// statement can be argued for or against whatever this says.
 	AnyPremise bool
+	// Extended plays the extended schemes besides the data's own
+	// (docs/game-rules.md §9): the walton.yml schemes the data does not
+	// play, with their critical questions. The NASCQ and the engine given to
+	// NewGame hold them (the server's Data.Load); this records that the game
+	// plays them, so that it is replayed with them.
+	Extended bool `json:",omitempty"`
 	// Context names the context preset the game was set up from (Context),
 	// and Weights are the scheme weights it sets (scheme ID, or "*" for
 	// every scheme, to base weight).
@@ -356,8 +362,12 @@ type GameState struct {
 	// Claim is the central claim of ObjectiveClaim, once set.
 	Claim string
 	// Questions are the critical questions asked without an argument
-	// (question moves), answered or not, in the order asked.
+	// (question moves), answered or not, in the order asked, and the whys
+	// asked of asserted statements (CQID CQWhy).
 	Questions []OpenQuestion
+	// Assertions are the statements asserted by assert moves, in the order
+	// made (docs/game-rules.md §10).
+	Assertions []Assertion
 	// Loser is the player who forfeited the game (resigned, left a question
 	// unanswered or ran out of time), if any.
 	Loser string
@@ -390,6 +400,16 @@ type OpenQuestion struct {
 
 // Open reports whether the question still awaits an answer.
 func (q OpenQuestion) Open() bool { return q.AnsweredBy == "" }
+
+// Subject is what the question asks about, for a line of text: the statement
+// a why asks about (its assertion may have made no argument), else the
+// argument asked about.
+func (q OpenQuestion) Subject() string {
+	if q.CQID == CQWhy && q.LocusStmtID != "" {
+		return q.LocusStmtID
+	}
+	return q.TargetArgID
+}
 
 // NewGame creates a game state from the given configuration, adapter, NASCQ,
 // and player names. The adapter should already have schemes loaded (via YAML
@@ -545,7 +565,11 @@ func (b *graphBridge) ArgumentExists(argID string) bool {
 // ArgumentSchemeID returns the recorded NASCQ identity, or an unambiguous
 // legacy mapping, only if it is compatible with the loaded profile.
 func (b *graphBridge) ArgumentSchemeID(argID string) string {
-	return b.gs.CurrentSchemeID(b.gs.Adapter.Graph.Arguments[argID])
+	arg := b.gs.Adapter.Graph.Arguments[argID]
+	if carneades.IsAssertion(arg) {
+		return nascq.AssertionScheme // no scheme: attacked or defended directly (docs/game-rules.md §10)
+	}
+	return b.gs.CurrentSchemeID(arg)
 }
 
 // PremiseExists returns true if the argument has a premise with the given

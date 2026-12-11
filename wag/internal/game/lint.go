@@ -38,6 +38,13 @@ func LintData(yamlBytes, schemesJSON, cqsJSON, edgesJSON []byte) ([]nascq.LintIs
 	if err != nil {
 		return nil, err
 	}
+	return LintLoaded(ad, n), nil
+}
+
+// LintLoaded is LintData on data already loaded: a Carneades theory and a
+// NASCQ, the base data's with the extended schemes added (docs/game-rules.md
+// §9) as a game that plays them has them.
+func LintLoaded(ad *carneades.Adapter, n *nascq.NASCQ) []nascq.LintIssue {
 	out := n.Lint()
 	add := func(isErr bool, where, format string, args ...interface{}) {
 		out = append(out, nascq.LintIssue{Error: isErr, Where: where, Msg: fmt.Sprintf(format, args...)})
@@ -270,7 +277,7 @@ func LintData(yamlBytes, schemesJSON, cqsJSON, edgesJSON []byte) ([]nascq.LintIs
 	}
 
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Error && !out[j].Error })
-	return out, nil
+	return out
 }
 
 // predicateOf returns the predicate and arity of a formula such as

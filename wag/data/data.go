@@ -26,6 +26,19 @@ var CQsJSON []byte
 //go:embed nascq/edges.json
 var EdgesJSON []byte
 
+// ExtendedNASCQ and ExtendedYAML hold the game's extended schemes
+// (nascq/extended/: nascq.json, the game side, and schemes.yml, the
+// Carneades side, written by its generate.py from walton.yml and the
+// catalogue): the walton.yml schemes the base data does not play, which a
+// game made with "extended" plays (docs/game-rules.md §9). The annotators'
+// prompt does not embed them.
+//
+//go:embed nascq/extended/nascq.json
+var ExtendedNASCQ []byte
+
+//go:embed nascq/extended/schemes.yml
+var ExtendedYAML []byte
+
 // FamiliesJSON holds the scheme families (schemes/families.json), which the
 // annotator is given beside the questions' map (D112).
 //

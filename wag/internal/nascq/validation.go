@@ -91,6 +91,11 @@ type StatementInfo struct {
 	ExceptionOf []string
 }
 
+// AssertionScheme is what GraphQuerier.ArgumentSchemeID gives an
+// assertion's argument (docs/game-rules.md §10): it has no scheme, so no
+// critical question applies to it, but a direct attack or defence does.
+const AssertionScheme = "assertion"
+
 // attackTypes are the CAES operations an attack can perform.
 var attackTypes = map[string]bool{"rebuttal": true, "undercutter": true, "undermining": true}
 
@@ -692,7 +697,16 @@ func (n *NASCQ) validateTarget(action ProposedAction, va *ValidatedAction, graph
 	if _, ok := n.Schemes[targetScheme]; !ok {
 		targetScheme = n.FindNASCQSchemeID(caesSchemeID)
 	}
-	if targetScheme == "" {
+	// An assertion's argument (docs/game-rules.md §10) has no scheme, so no
+	// critical question applies to it; it is attacked or defended directly
+	// (its inference undercut, its conclusion rebutted, its statement
+	// undermined), and its statement is questioned with why.
+	assertion := targetScheme == "" && caesSchemeID == AssertionScheme
+	switch {
+	case assertion && (action.AnswersCQID != "" || action.Type == "question"):
+		return nil, fmt.Errorf("S3: %q is an assertion's argument, which has no scheme, so no critical question applies to it: ask why of its statement, or attack it directly",
+			action.TargetArgID)
+	case targetScheme == "" && !assertion:
 		return nil, fmt.Errorf("S3: target %q was not made with a NASCQ scheme, so no critical question applies to it",
 			action.TargetArgID)
 	}

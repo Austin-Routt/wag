@@ -216,7 +216,11 @@ func (ss *Session) Prompt() string {
 	}
 	for _, q := range st.Questions {
 		if q.Owner == me.ID {
-			w("You must answer: %s asks about %s: %s", q.Asker, q.Target, q.Question)
+			if q.CQ == game.CQWhy { // about a statement asserted, which may have made no argument
+				w("You must answer: %s asks: %s", q.Asker, q.Question)
+			} else {
+				w("You must answer: %s asks about %s: %s", q.Asker, q.Target, q.Question)
+			}
 			if q.Stmt != "" {
 				w(" Answer it with any argument for %s (or the question's defence).", ref(q.Stmt))
 			}

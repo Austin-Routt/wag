@@ -62,3 +62,33 @@ func TestPromptsRefusesAnUnknownDataset(t *testing.T) {
 		t.Fatal("a folder without items.json was accepted")
 	}
 }
+
+// The annotators' instrument for wave 2 is frozen for its gate: `wag-llm
+// prompts --dataset kialo-13292-batch2` writes, byte for byte, what it wrote
+// at commit 2b268b5 (its system prompt 290,486 characters, sha256 0f2c068a…).
+// The game's extended schemes and its new moves (docs/game-rules.md §9, §10)
+// are the game's alone: the prompt embeds the NASCQ files, the question map,
+// the families, walton.yml and the guidelines, none of which they change. A
+// deliberate change of the instrument changes these pins, with its gate.
+func TestTheAnnotatorsInstrumentIsFrozen(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "prompts.json")
+	if err := prompts([]string{"--dataset", "kialo-13292-batch2", "--out", out}); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pf promptFile
+	if err := json.Unmarshal(b, &pf); err != nil {
+		t.Fatal(err)
+	}
+	const system = "0f2c068a280f3ee7304dd8b0fb235bdd2a1d7f5c0d3a11d6b3337fac6001d20e"
+	const file = "42831adf282a424e11bb66008abab4c44a89e9fbf53e82faf83159821106e466"
+	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 290486 {
+		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 290486", pf.SystemSHA256, len([]rune(pf.System)), system)
+	}
+	if h := sha256.Sum256(b); hex.EncodeToString(h[:]) != file {
+		t.Errorf("the prompts file changed: sha256 %s, frozen %s", hex.EncodeToString(h[:]), file)
+	}
+}

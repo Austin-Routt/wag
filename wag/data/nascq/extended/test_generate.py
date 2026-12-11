@@ -1,0 +1,147 @@
+"""Tests of generate.py, the game's extended schemes (docs/game-rules.md §9). Run: python3 -I test_generate.py"""
+
+import importlib.util
+import json
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def load():
+    spec = importlib.util.spec_from_file_location('wag_extended_generate', os.path.join(HERE, 'generate.py'))
+    module = importlib.util.module_from_spec(spec)
+    before, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = before
+    return module
+
+
+gen = load()
+
+
+class Generate(unittest.TestCase):
+    def test_the_committed_files_are_what_it_writes(self):
+        nascq_text, yaml_text = gen.generate()
+        with open(os.path.join(HERE, 'nascq.json'), encoding='utf-8') as fh:
+            self.assertEqual(fh.read(), nascq_text, 'run python3 -I wag/data/nascq/extended/generate.py')
+        with open(os.path.join(HERE, 'schemes.yml'), encoding='utf-8') as fh:
+            self.assertEqual(fh.read(), yaml_text, 'run python3 -I wag/data/nascq/extended/generate.py')
+
+    def test_the_formulas_are_walton_ymls_and_the_game_schemes_are_left_out(self):
+        import yaml
+        walton = yaml.safe_load(gen.read(gen.WALTON))
+        by_id = {s['id']: s for s in walton['argument_schemes']}
+        ext = yaml.safe_load(gen.generate()[1])
+        n = json.loads(gen.generate()[0])
+        game = {v['carneades_id'] for v in json.loads(gen.read(gen.BASE[0])).values()}
+        for s in ext['argument_schemes']:
+            self.assertNotIn(s['id'], game)
+            w = by_id[s['id']]
+            for role in ('premises', 'assumptions', 'exceptions', 'conclusions'):
+                self.assertEqual(s.get(role) or [], [gen.compact(f) for f in w.get(role) or []], (s['id'], role))
+            self.assertIn('AS:' + s['id'], n['schemes'])
+        ground = {s['id'] for s in walton['argument_schemes'] if s['id'] not in game
+                  and any(not gen.variables(gen.parse(f), []) for r in ('premises', 'assumptions', 'exceptions', 'conclusions')
+                          for f in s.get(r) or [])}
+        self.assertEqual(len(ground), 13)
+        self.assertEqual(set(n['excluded']) & set(by_id), {'credible_source', 'pop_scheme', 'witness_testimony'} | ground)
+
+    def test_no_extended_scheme_has_a_ground_formula(self):
+        # The review of game-moves (b6da10c), finding 4: a ground formula is one statement of the board that every
+        # instance of its scheme shares (one argument for regulative_rule's exception excuse undercut every instance).
+        import yaml
+        ext = yaml.safe_load(gen.generate()[1])
+        n = json.loads(gen.generate()[0])
+        for s in ext['argument_schemes']:
+            for role in ('premises', 'assumptions', 'exceptions', 'conclusions'):
+                for f in s.get(role) or []:
+                    self.assertTrue(gen.variables(gen.parse(f), []), (s['id'], role, f))
+        for wid in ('regulative_rule', 'ad_hominem', 'rule_physical_world_1'):
+            self.assertNotIn('AS:' + wid, n['schemes'])
+            self.assertTrue(n['excluded'][wid].startswith('a ground formula every instance would share: '), wid)
+
+    def test_a_scheme_a_decision_corrects_is_left_out_until_walton_yml_has_the_correction(self):
+        # Finding 11: witness_testimony keeps the reversed in_domain(D,S) that D034 corrects.
+        import yaml
+        walton = {s['id']: s for s in yaml.safe_load(gen.read(gen.WALTON))['argument_schemes']}
+        n = json.loads(gen.generate()[0])
+        formula, why = gen.PENDING['witness_testimony']
+        self.assertIn(formula, [gen.compact(f) for f in walton['witness_testimony']['premises']])
+        self.assertEqual(n['excluded']['witness_testimony'], why)
+        self.assertIn('D034', why)
+
+    def test_the_kinds_follow_questions_the_game_asks_so(self):
+        # Each judgement names a question of the game's own data, asked as the typing says: KIND's at an exception,
+        # INFERENCE_KIND's alone at the inference.
+        edges = json.loads(gen.read(gen.BASE[2]))['ask_edges']
+        asked = {(e['cq'], e['scheme']): e.get('locus') for e in edges}
+        for table, locus in ((gen.KIND, 'exception'), (gen.INFERENCE_KIND, 'argument')):
+            for k, (cq, scheme, _) in table.items():
+                self.assertEqual(asked.get((cq, scheme)), locus, (k, cq, scheme))
+        for k in ('biased/1', 'inconsistent_with_other_witnesses/1', 'great_side_effects/2', 'greater_side_effects/1',
+                  'means_good_outweighs/2', 'difference_for/3', 'future_losses_outweigh/1', 'preventable_otherwise/2'):
+            self.assertIn(k, gen.KIND)
+        self.assertEqual(set(gen.INFERENCE_KIND), {'more_coherent_explanation/2', 'causes_both/2'})
+
+    def test_the_variable_type_rule(self):
+        # The tie-break is a rule of the docstring: agent and action only when every place gives that type alone; else
+        # the type every place allows, the first alphabetically where several are left; none common, the first of all.
+        p = {('p/2', 0): {'goal'}, ('q/2', 0): {'event', 'goal'}, ('r/1', 0): {'domain'}, ('s/1', 0): {'proposition'},
+             ('a/1', 0): {'agent'}, ('b/1', 0): {'agent', 'entity'}}
+        f = lambda *fs: [gen.parse(x) for x in fs]
+        self.assertEqual(gen.var_type('G', f('p(G,X)', 'q(G,X)'), p, ''), 'goal')
+        self.assertEqual(gen.var_type('G', f('q(G,X)'), p, ''), 'event')
+        self.assertEqual(gen.var_type('D', f('r(D)', 's(D)'), p, ''), 'domain')
+        self.assertEqual(gen.var_type('A', f('a(A)'), p, ''), 'agent')
+        self.assertEqual(gen.var_type('A', f('a(A)', 'b(A)'), p, ''), 'entity')
+        self.assertEqual(gen.var_type('Z', f('t(Z)'), p, ''), 'entity')
+        self.assertEqual(gen.var_type('S', f('a(S)'), p, 'S'), 'proposition')
+
+    def test_the_typing_follows_the_game_and_marks_the_default_provisional(self):
+        # Finding 10: the default keeps walton.yml's own typing, an exception, provisionally; a question about the
+        # inference as a whole is asked there, provisionally; an exception the game asks alone at the inference
+        # (INFERENCE_KIND) is asked there, as CQ:other_event is.
+        n = json.loads(gen.generate()[0])
+        edges = {e['cq']: e for e in n['ask_edges']}
+        for cid, q in n['critical_questions'].items():
+            locus = edges[cid]['locus']
+            if q.get('provisional'):
+                self.assertIn(cid, n['provisional'])
+                if q['typed_as'] == 'exception':
+                    self.assertEqual(locus, 'exception', cid)
+                    self.assertTrue(edges[cid].get('pattern'), cid)
+                    self.assertIn('kept', q['typing'], cid)
+                else:
+                    self.assertEqual((q['typed_as'], locus), ('assumption', 'argument'), cid)
+                    self.assertIn('the inference as a whole', q['typing'], cid)
+            elif q['typed_as'] == 'exception':
+                self.assertEqual(locus, 'exception', cid)
+                self.assertRegex(q['typing'], r'as the game asks CQ:\w+ of AS:\w+', cid)
+            elif locus == 'argument':
+                self.assertEqual(q['typed_as'], 'assumption', cid)
+                self.assertRegex(q['typing'], r'as the game asks CQ:other_event of AS:sign', cid)
+            else:
+                self.assertEqual(locus, 'premise', cid)
+        self.assertEqual(sorted(k for k, v in n['critical_questions'].items() if v.get('provisional')), n['provisional'])
+        self.assertEqual(len(n['provisional']), 21)
+
+    def test_reading_fills_templates_as_go_does(self):
+        self.assertEqual(gen.go_sprintf('I will bring about %[2]s if you go ahead with %[1]s.', ['{A}', '{B}']),
+                         'I will bring about {B} if you go ahead with {A}.')
+        self.assertEqual(gen.go_sprintf('100%% of %s', ['{X}']), '100% of {X}')
+        lang = {'causes/2': 'Event %s causes event %s.', 'based_on_evidence/1': 'The assertion %s is based on evidence.',
+                'asserts/2': '%s asserts that %s is true.'}
+        self.assertEqual(gen.reading(gen.parse('causes(E1,E2)'), lang), 'Event {E1} causes event {E2}.')
+        self.assertEqual(gen.reading(gen.parse('based_on_evidence(asserts(W,S))'), lang),
+                         'The assertion "{W} asserts that {S} is true" is based on evidence.')
+        self.assertEqual(gen.reading(gen.parse('¬causes(E1,E2)'), lang), 'It is not the case that event {E1} causes event {E2}'.replace('event {E1}', 'Event {E1}', 0) if False else
+                         'It is not the case that "Event {E1} causes event {E2}"')
+        self.assertEqual(gen.brace('Is X an acceptable thing for P to do?', ['P', 'X']), 'Is {X} an acceptable thing for {P} to do?')
+
+
+if __name__ == '__main__':
+    unittest.main()

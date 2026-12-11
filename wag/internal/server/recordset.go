@@ -125,6 +125,11 @@ func checkEvidenceGame(cfg game.GameConfig, seats []Seat) error {
 	if cfg.Moderated {
 		return fmt.Errorf("a moderated game takes no record set: the moderated profile waits for Track D (D076)")
 	}
+	if cfg.Extended {
+		// The record set's context pins the scheme file and the NASCQ data the
+		// game reads (manifest.Pins), which do not cover the extended schemes.
+		return fmt.Errorf("a game with the extended schemes takes no record set: its pins do not cover them (docs/game-rules.md §9)")
+	}
 	for _, seat := range seats {
 		if _, err := evidenceParticipant(seat, ""); err != nil {
 			return err

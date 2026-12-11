@@ -136,6 +136,12 @@ type ASNode struct {
 	// alternative is better (better_means: more surely, sooner or at lower
 	// cost; D089).
 	Comparison bool `json:"comparison,omitempty"`
+
+	// Extended marks a scheme of the game's extended schemes (NASCQ.Extend;
+	// docs/game-rules.md §9): a walton.yml scheme the base data does not
+	// play, generated with its critical questions, which a game made with
+	// GameConfig.Extended plays.
+	Extended bool `json:"extended,omitempty"`
 }
 
 // The roles of a scheme in the game (ASNode.Role; decision D094 (g)).
@@ -194,6 +200,18 @@ type CQNode struct {
 	// with a typed answer scheme or a scheme that asserts it (an answer
 	// variable), each with its own questions; a bare claim cannot.
 	RefuseOther bool `json:"refuse_other,omitempty"`
+
+	// The typing of a question of the extended schemes (NASCQ.Extend;
+	// docs/game-rules.md §9): the catalogue's question it is (Book), the
+	// Carneades premise type it has (TypedAs: premise, assumption or
+	// exception), why (Typing: the game's question of the same kind it
+	// follows), and, where no such question exists and it was typed as an
+	// assumption by default, why that is provisional (Provisional).
+	Extended    bool   `json:"extended,omitempty"`
+	Book        string `json:"book,omitempty"`
+	TypedAs     string `json:"typed_as,omitempty"`
+	Typing      string `json:"typing,omitempty"`
+	Provisional string `json:"provisional,omitempty"`
 }
 
 // AnswerWords are a critical question's literal answers.
@@ -306,6 +324,13 @@ type ProposedAction struct {
 	// Such a move names no target argument and no critical question; its
 	// scheme must be able to conclude the statement, or its opposite (S9).
 	TargetStmtID string `json:"target_stmt_id,omitempty"`
+
+	// Statement is the statement an assertion states (type "assert",
+	// docs/game-rules.md §10): a ground formula, or free text as Other's.
+	// Polarity says whether the assertion is "for" or "against" its target,
+	// a statement (TargetStmtID) or an argument's inference (TargetArgID).
+	Statement string `json:"statement,omitempty"`
+	Polarity  string `json:"polarity,omitempty"`
 
 	// Text is the argument as the player first put it, in their own words,
 	// before breaking it down into the scheme's variables. It is kept with

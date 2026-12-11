@@ -159,7 +159,7 @@ func (gs *GameState) CheckInvariants() []error {
 		if arg == nil || carneades.ArgumentRole(arg) != carneades.RoleQuestion || arg.Metadata["owner"] != q.Asker {
 			fail("question %d (%s about %s): no question argument %s by %s", i, q.CQID, q.TargetArgID, q.ArgID, q.Asker)
 		}
-		if q.AnsweredBy != "" && ag.Arguments[q.AnsweredBy] == nil {
+		if q.AnsweredBy != "" && q.AnsweredBy != ConcededAnswer && ag.Arguments[q.AnsweredBy] == nil {
 			fail("question %d: answered by %s, which is not in the graph", i, q.AnsweredBy)
 		}
 	}

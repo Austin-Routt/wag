@@ -107,6 +107,7 @@ type ConfigView struct {
 	ConcedeOnPass bool    `json:"concede_on_pass,omitempty"`
 	AllowOther    bool    `json:"allow_other,omitempty"`
 	AnyPremise    bool    `json:"any_premise,omitempty"`
+	Extended      bool    `json:"extended,omitempty"` // the game plays the extended schemes (docs/game-rules.md §9)
 	Context       string  `json:"context,omitempty"`
 	// Weights are the scheme weights the game set (the context's and its
 	// own); the others keep the data's.
@@ -298,7 +299,7 @@ func (s *Session) buildState() *State {
 	c := gs.Config
 	st.Config = ConfigView{Mode: c.Mode, Objective: c.Objective, Scoring: c.Scoring.Model, MaxRounds: c.MaxTurns,
 		TargetScore: c.TargetScore, AnswerWithin: c.AnswerWithin, ConcedeOnPass: c.ConcedeOnPass,
-		AllowOther: c.AllowOther, AnyPremise: c.AnyPremise, Context: c.Context, Weights: c.Weights, Moderated: c.Moderated, RequireEvidence: c.RequireEvidence}
+		AllowOther: c.AllowOther, AnyPremise: c.AnyPremise, Extended: c.Extended, Context: c.Context, Weights: c.Weights, Moderated: c.Moderated, RequireEvidence: c.RequireEvidence}
 	if st.Config.Objective == "" {
 		st.Config.Objective = game.ObjectivePoints
 	}
@@ -380,7 +381,9 @@ func (s *Session) buildState() *State {
 		concl := stmt(arg.Conclusion)
 		switch role {
 		case carneades.RolePresumption:
-			concl.Presumed = append(concl.Presumed, ownerOf(arg))
+			if arg.Weight > 0 || arg.Undercutter == nil { // a questioned assertion's presumption is out of force
+				concl.Presumed = append(concl.Presumed, ownerOf(arg))
+			}
 			continue
 		case carneades.RoleException:
 			if len(arg.Premises) == 1 {
@@ -393,6 +396,9 @@ func (s *Session) buildState() *State {
 				CQs: []CQOnArg{}, Move: idx(madeBy, id)}
 			if pos := opposite(arg.Conclusion); pos != nil && !arg.Conclusion.IsUndercutter {
 				stmt(pos).Questions = append(stmt(pos).Questions, id)
+			}
+			if q, _ := arg.Metadata[carneades.QuestionedStatementKey].(string); q != "" && ag.Statements[q] != nil {
+				stmt(ag.Statements[q]).Questions = append(stmt(ag.Statements[q]).Questions, id) // a why of an assertion
 			}
 			continue
 		}
@@ -455,7 +461,10 @@ func (s *Session) buildState() *State {
 			as.BaseWeight = m.Weight
 			as.Moderation = m.Moderation
 			if a := m.Action; a.TargetArgID != "" && a.Type != "question" && id == m.ArgIDs[0] {
-				as.Answers = &AnswerOf{Target: a.TargetArgID, CQ: a.AnswersCQID, Positive: a.Type == "support"}
+				// An assertion for an argument's inference defends it (an
+				// assertion's argument for the undercutter's opposite).
+				as.Answers = &AnswerOf{Target: a.TargetArgID, CQ: a.AnswersCQID,
+					Positive: a.Type == "support" || a.Type == game.ActAssert && a.Polarity == "for"}
 				if q := gs.NASCQ.GetCQ(a.AnswersCQID); q != nil {
 					as.Answers.CQName = q.Name
 				}
@@ -580,6 +589,9 @@ func (s *Session) buildState() *State {
 		if q.Open() {
 			qs := QuestionState{Asker: q.Asker, Owner: q.Owner, Target: q.TargetArgID, CQ: q.CQID,
 				Question: gs.QuestionText(q.CQID, q.TargetArgID), Stmt: q.LocusStmtID}
+			if q.CQID == game.CQWhy { // a why is about a statement, not a question of a scheme
+				qs.Question = gs.QuestionAbout(q.CQID, q.TargetArgID, q.LocusStmtID)
+			}
 			if gs.Config.AnswerWithin > 0 {
 				qs.TurnsLeft = q.TurnsLeft
 			}
@@ -927,9 +939,14 @@ func sortedStrings(xs []string) []string {
 // logEntry is a move of the history, in parts and in words.
 func logEntry(gs *game.GameState, i int, m game.Move, madeBy map[string]int) LogEntry {
 	a := m.Action
+	// A move about statements may make no argument (a concession, a revealed
+	// premise, an assertion with no target or of its target itself,
+	// docs/game-rules.md §10-§11): it was played unless it was refused, as the
+	// loader reads it (load.go).
 	e := LogEntry{Index: i, Round: m.TurnNumber, Player: m.PlayerID, Text: gs.DescribeMove(m),
-		Accepted: len(m.ArgIDs) > 0 || m.Abstained || m.Resigned || a.Type == "decide" || m.Evidence != nil,
-		Deltas:   m.ScoreDeltas, Args: m.ArgIDs, NL: a.Text, Target: a.TargetArgID, CQ: a.AnswersCQID}
+		Accepted: len(m.ArgIDs) > 0 || m.Abstained || m.Resigned || a.Type == "decide" || m.Evidence != nil ||
+			game.IsStatementAct(a.Type) && m.Rejection == "",
+		Deltas: m.ScoreDeltas, Args: m.ArgIDs, NL: a.Text, Target: a.TargetArgID, CQ: a.AnswersCQID}
 	if q := gs.NASCQ.GetCQ(a.AnswersCQID); q != nil {
 		e.CQName = q.Name
 		if a.TargetArgID != "" {
@@ -956,6 +973,21 @@ func logEntry(gs *game.GameState, i int, m game.Move, madeBy map[string]int) Log
 		if e.Reason != "" {
 			e.Text += ": " + e.Reason
 		}
+	case a.Type == game.ActWhy:
+		e.Kind, e.CQ = "question", game.CQWhy
+		e.Question = gs.QuestionAbout(game.CQWhy, "", a.TargetStmtID)
+	case a.Type == game.ActConcede, a.Type == game.ActReveal:
+		e.Kind = a.Type
+	case a.Type == game.ActAssert && a.TargetStmtID != "":
+		// An assertion for or against a statement: as an argument for or
+		// against it reads.
+		e.Kind = a.Polarity
+		e.Stmt, e.StmtText = a.TargetStmtID, gs.Say(a.TargetStmtID)
+		e.Parent = partOf(gs, a.TargetStmtID, m.ArgIDs)
+	case a.Type == game.ActAssert && a.TargetArgID != "":
+		e.Kind = map[string]string{"for": "defend", "against": "attack"}[a.Polarity]
+	case a.Type == game.ActAssert:
+		e.Kind = "assert"
 	case a.TargetStmtID != "":
 		e.Kind = map[string]string{"support": "for", "attack": "against"}[a.Type]
 		e.Stmt, e.StmtText = a.TargetStmtID, gs.Say(a.TargetStmtID)

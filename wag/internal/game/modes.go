@@ -300,6 +300,7 @@ type snapshot struct {
 	terminated, truncated         bool
 	reason, rejection, claim, lsr string
 	questions                     []OpenQuestion
+	assertions                    []Assertion
 	pending                       *PendingMove
 	turnStartedAt                 time.Time
 	profile                       *Profile
@@ -312,6 +313,7 @@ func (gs *GameState) takeSnapshot() *snapshot {
 		roundHadMove: gs.roundHadMove, consecAllAbstain: gs.ConsecAllAbstain,
 		terminated: gs.Terminated, truncated: gs.Truncated, reason: gs.TerminationReason, rejection: gs.LastRejection,
 		claim: gs.Claim, lsr: gs.Loser, questions: append([]OpenQuestion{}, gs.Questions...), pending: gs.Pending,
+		assertions:    append([]Assertion{}, gs.Assertions...),
 		turnStartedAt: gs.TurnStartedAt, profile: gs.Profile, evidence: gs.Evidence.clone(),
 	}
 	for _, p := range gs.Players {
@@ -333,6 +335,7 @@ func (gs *GameState) restoreSnapshot(s *snapshot) {
 	gs.roundHadMove, gs.ConsecAllAbstain = s.roundHadMove, s.consecAllAbstain
 	gs.Terminated, gs.Truncated, gs.TerminationReason, gs.LastRejection = s.terminated, s.truncated, s.reason, s.rejection
 	gs.Claim, gs.Loser, gs.Questions, gs.Pending = s.claim, s.lsr, s.questions, s.pending
+	gs.Assertions = s.assertions
 	gs.TurnStartedAt = s.turnStartedAt
 	gs.Profile = s.profile // a move replaces the profile, never changes it in place
 	if gs.Evidence != nil {
