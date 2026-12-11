@@ -118,6 +118,8 @@ jobs:
       - name: The replay through WAG's own handler, with no port, is the committed report, whatever the items' order
         # Builds docs/kialo-batch2/replay_handler.go into a temporary folder with a build overlay; about a minute.
         run: python3 -I docs/kialo-batch2/test_to_wag_handler.py
+      - name: Discussions of value and of fact are played through WAG's own handler, a reply that concludes a contrary as an attack (D163)
+        run: python3 -I docs/kialo-batch2/test_to_wag_value_fact.py
       - name: The replay's new moves (docs/game-rules.md §9-§11)
         run: python3 -I docs/kialo-batch2/test_to_wag_moves.py
       - name: The game's extended schemes are what generate.py writes from walton.yml and the catalogue, typed as the game types their questions
