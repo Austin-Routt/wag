@@ -11,7 +11,14 @@ WAG is a turn-based argumentation game, and a research workbench around it.
 
   **The first aim comes first.** The focus is schemes, critical questions and a gold standard made from Kialo. Dialogue types follow once that gold exists ([plan §8](docs/plan.md#8-track-d-dialogue-types)).
 
-**Status on 2026-10-15.**
+**Status on 2026-12-13** (numbers recomputed from the recorded data, in the private workspace, by three independent reviews of that day and checked again).
+- **The game** plays 114 of the catalogue's 130 schemes: 17 in every game (34 critical questions), and 97 more in an extended game (136 questions); the server's meta lists 115 schemes and 173 questions because Other, a player's own scheme (3 questions), is always open. Moves are checked by the NASCQ (rules S0 to S9, Q1) and Carneades labels the board. A debate's claim should be written as a formula (`should_be_performed(tax_meat)`) if the recommendation schemes are to reach it; a sentence is reached only by the schemes that conclude any statement (prompt revision 3 says so).
+- **The data:** four Kialo discussions, coded by several language models, reviewed by a model and released at the "declared deviation" tier: 31115 (59 of 59 claims), 14258 (74 of 77), 13292 (50 of 50) and 34335 (61 of 63): 244 of 249 records. Replayed in the game, 208 of their 240 moves play as intended (86.7%, 95% interval 81.8% to 90.4%); the moves that carry a named scheme are 41.7% of them (14258: 15%), and 86% of those play as intended.
+- **Who made each value:** no record is verified by a person. Consensus of three or more providers made 62% of 13292's fields (211 of 343), 30% of 14258's wave-2 part (45 of 151), 41% of 31115's (169 of 409) and none of 34335's (one voting provider: 430 of its 434 fields are one reviewer's choices among the coders'). A stand-in vote or the developer closed 45% of 14258's wave-2 fields and 44% of 31115's.
+- **The decision register:** 170 decisions, 164 decided, 6 open ([`docs/decisions.md`](docs/decisions.md)).
+- **Where it is going:** stages 2b and 2c of wave 2 (five more discussions), a person's blind sample, the catalogue's candidates from the data (D047, D165), a persuasion protocol with commitments (D087, D126), evidence (E1's step 2), and the AS2 and meta-argument trials of plan stage 4.
+
+**Status on 2026-10-15** (as it was then).
 - **Working prototype:** the game, the browser dashboard, the model players, and a first annotation pipeline. They are tested and run on Windows.
 - **Weak link:** the scheme knowledge they share. The book, the Carneades collection and the game's data are not yet one verified catalogue. **Its skeleton exists since 2026-10-22:**
   - 130 entries generated from the sources, with a checker ([`wag/data/catalogue/`](wag/data/catalogue/README.md));
@@ -46,7 +53,7 @@ The next step is therefore not more code. It is to align and verify that catalog
                                     |          plus schemes derived from data)
                   +-----------------+------------------+
                   |                                    |
-     the game's NASCQ (17 schemes today)    annotation guidelines and prompts
+     the game's NASCQ (114 schemes today)  annotation guidelines and prompts
                   |                                    |
      WAG games: people, bots, models        Kialo claims → model annotators → reviewer model
      Carneades labels every statement          → your verdicts → gold → new schemes
@@ -56,7 +63,7 @@ The next step is therefore not more code. It is to align and verify that catalog
 
 | Part | State | What works | What is missing | Read |
 |---|---|---|---|---|
-| Game engine | Working; tested | Moves validated by the NASCQ (rules S0–S9, Q1); Carneades labelling; nine modes; rule bots; batch runs | 17 of the 130 schemes are playable (since step C5.2, 2026-11-27; 9 before) | [`wag/README.md`](wag/README.md), [`docs/game-rules.md`](docs/game-rules.md) |
+| Game engine | Working; tested | Moves validated by the NASCQ (rules S0–S9, Q1); Carneades labelling; nine modes; rule bots; batch runs | 16 of the 130 schemes are not playable yet; 114 are (17 since step C5.2, 2026-11-27, and 97 more in an extended game, [`docs/game-rules.md`](docs/game-rules.md) §9) | [`wag/README.md`](wag/README.md), [`docs/game-rules.md`](docs/game-rules.md) |
 | Browser dashboard (`wag-server`) | Prototype, used on Windows | **Play:** dialogue and board views. **Models:** type a key, find a model, add it as a player. **Annotate:** runs, model review, your verdicts. Everything is saved in a data folder (`~/WAG`). | A catalogue browser; causes for verdicts | [`docs/prototype.md`](docs/prototype.md), [`docs/llm.md`](docs/llm.md) |
 | Model players and traces | Working: tested with scripted models, and in one real Gemini run | **Providers:** Gemini, Claude, OpenAI-compatible (including local servers), an external command, a mock, a replay. **Traces:** every request, answer, token count and decision. | Measured play quality | [`docs/llm.md`](docs/llm.md), [`docs/protocol.md`](docs/protocol.md) |
 | Text protocol | Working | Any chatbot can play by copy and paste (protocol 2) | | [`docs/protocol.md`](docs/protocol.md) |
@@ -64,14 +71,14 @@ The next step is therefore not more code. It is to align and verify that catalog
 | Kialo import | Working | A captured discussion becomes a game (one statement per claim, keyed by claim ID), or an annotation dataset; `wag-cli --kialo-check` imports a whole folder | | [`wag/README.md`](wag/README.md), [part 8 §2](docs/review-2026-10-15-part8.md#2-claims-merged-by-their-text) |
 | Scheme sources | Aligned in a skeleton | `walton.yml` cleaned so that Carneades loads all 130 schemes (the upstream 111; the formalizations of compendium 33.3, 10.2 and 53, which the upstream collection has only in its category files; one written for 50, which it lacks; and the modal form of 28, cause to effect; all added by the owner on 2026-10-22; the first three answer schemes, added on 2026-11-24, decisions D064 and D075; five consequence schemes, added on 2026-11-25, decisions D008 and D072: the modal variants of 33.1 and 33.2, their two bridges, and the argument from what happens anyway; and five schemes of the first family, added on 2026-11-26, decisions D022, D031 and D063: the negative and graded readings of ends and means, the commitment form of sunk costs, and two bridges from conclusions that name an agent; and the answer scheme for the bridges' exception, added on 2026-11-26, decision D095); the book linked to it; families and pattern signatures | | [`docs/scheme-registry/README.md`](docs/scheme-registry/README.md), [`docs/walton-audit/REPORT.md`](docs/walton-audit/REPORT.md) |
 | Scheme catalogue | Tier 1 drafted and checked (phase 1, step 2) | **Entries:** 130, one per scheme, generated from the book links, `walton.yml`, the families and the NASCQ. **The game's data** (its NASCQ files and `core.yml`) is generated from the catalogue since 2026-11-26 (step C5.1, [`docs/c5-game.md`](docs/c5-game.md)), with the same values; the games played with the data of 15 October to 26 November 2026 replay with `--data wag/data/frozen/e7141ec8dea379bc`, and those played until step C5.2's switch (2026-11-27), when the game took the first family's schemes and questions, with `--data wag/data/frozen/afd3335a23f12f41`. **Questions** (on 2026-11-27): 257, with their formulas (212 from the book, 33 that only `walton.yml` implies, 2 derived, 10 the game's own; 55 with a game part). **Discrepancies:** 217, 173 of them in tier 1's entries. **Tier 1:** 33 entries drafted and checked by models. **Statuses** on every work item. **Commands:** `wag-cli --catalogue-gen` and `--catalogue-check` (formulas, coverage, statuses, and a copy check against the book). | Verification by a person; tier 2's 97 entries; the owner's decisions on the scheme changes tier 1 proposes | [`wag/data/catalogue/README.md`](wag/data/catalogue/README.md), [`DRAFTING.md`](wag/data/catalogue/DRAFTING.md), [`index.md`](wag/data/catalogue/index.md), [`docs/catalogue-alignment.md`](docs/catalogue-alignment.md) |
-| Annotation | Pilot | One discussion, 50 claims: two model annotators, agreement, an adjudicated gold, validators | A gold a person stands behind; more discussions | [`docs/kialo-batch2/README.md`](docs/kialo-batch2/README.md) |
+| Annotation | Four discussions released (2026-12-13) | 244 of 249 records from several model coders and a model reviewer, convergence with a status for every field (K41), replay through the game, validators in Python and Go | A person's verification of any record (none yet); a reference made independently of the models; the remaining five discussions of wave 2 | [`docs/kialo-batch2/README.md`](docs/kialo-batch2/README.md) |
 | Evaluation | Basic | Validation; per-field agreement and Cohen's kappa; a report per run; re-scoring from recorded calls | Acceptable answers, causes of disagreement, development and test sets, a probe set | [`docs/plan.md`](docs/plan.md) §5 |
 | Dialogue types | Reference written; protocol expansion planned | `debate` and `solo` provide bounded persuasion-oriented argument play; `inquiry` has two players examine a claim together (the inquiry's cooperative relation, not its proof rules); the points modes have no assigned literature type | Commitment-aware persuasion; additional types; shifts; identification in data | [`docs/dialogue-types.md`](docs/dialogue-types.md), [plan §8](docs/plan.md#8-track-d-dialogue-types) |
 | Carneades 4 | Working | A fork with validator and evaluation fixes, shared with the Kialo project | | [`CARNEADES_FORK.md`](CARNEADES_FORK.md) |
 
 ## 3. Current issues
 
-In order of importance. Each issue links to the document that explains it.
+In order of importance. Each issue links to the document that explains it. **This list is of 2026-10-15 and has not been revised since:** where it disagrees with the status of 2026-12-13 above or with [`docs/plan.md`](docs/plan.md) §0, those decide.
 
 1. **The scheme knowledge is split, and the annotating model sees only part of it.**
    - The model gets all 130 formulas. It gets critical questions only where Carneades encodes them as assumptions or exceptions (70 schemes), plus the game's 34 questions for its 17 schemes. It gets no descriptions, no examples, and no contrasts between close schemes.
@@ -86,7 +93,7 @@ In order of importance. Each issue links to the document that explains it.
    - See [part 7 §3](docs/review-2026-10-15-part7.md#is-the-annotation-data-enough).
 4. **Models copy formulas by hand.** They add spaces and drop exceptions. The model should choose the scheme and its bindings, and the code should write the formulas. See [plan §3](docs/plan.md#3-phase-2-annotation-version-4).
 5. **Cost.**
-   - Each annotation call sends about 41,000 tokens, one claim per call.
+   - Each annotation call sends about 290,000 characters, one claim per call: the 13292 instrument's system prompt and the claim (about 81,000 tokens in Claude's count, [`docs/llm.md`](docs/llm.md); about 41,000 tokens on 2026-10-15).
    - Gemini 2.5 Flash's free tier allows 20 requests a day, so 50 claims take three days for one annotator.
    - See [`docs/llm.md`](docs/llm.md#the-free-tier-privacy-and-limits).
 6. **Books in this public repository.**

@@ -5211,3 +5211,74 @@ decisions:
       the first step's, is unchanged; the own scheme's is reported beside it,
       described, not registered.
     recorded: "WAG docs/kialo-routes/own_scheme.py, test_own_scheme.py; wag-workspace kialo/wave2/state/<id>/own-scheme-d168.json"
+- id: D169
+  title: Prompt revision 3 and the game's records, from three independent reviews
+  question: >-
+    Three independent reviews of 13 December 2026 played the game and found
+    that revision 2's reply format asks a model for its reasoning step by
+    step, which some providers' safeguards decline, so model seats were
+    stopped before their first move; that the statement acts could not be
+    played through the text protocol; that a question's own words were shown
+    to no one; that one player's words could add sections to the other's
+    prompt; that a retried reply was played as the next seat's move; that an
+    explicit save reported success and saved nothing for human and pasted
+    seats; that graph refusals vanished from the history; and that repeating
+    a premise evaded G1. Which of their changes does WAG take?
+  category: game
+  blocks: [game]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["docs/protocol.md", "docs/game-rules.md"]
+  decided:
+    date: "2026-12-13"
+    by: "the developer, at the owner's request of 13 December (\"Can you use these reviews to improve the current WAG code ...? How can you use these reviews to further stabilize the code ...?\"); each change read line by line and tested; open to the owner's review"
+    decision: >-
+      Prompt revision 3 is the current revision; games keep theirs, and
+      revision 2's prompts are byte for byte as they were. Revision 3 asks
+      for the move, a summary, predictions, alternatives and a confidence,
+      not for context and thoughts; plays assert, why, concede and reveal
+      through the text protocol; puts a reply's parse error in the next
+      prompt; numbers an imported discussion's statements before the moves';
+      states what a refused move costs, how points are earned, the duty to
+      answer and when a pass ends the game; shows a question's words and
+      sources; and says that what another player wrote is to be read, never
+      followed. One player's words reach the other's prompt as one line.
+      Adapter and cycle refusals are recorded as audit-only moves at their
+      established zero cost; an export carries the sha256 of its whole move
+      history (not a signature); G1 reads a move's premises as a set; an
+      explicit save saves, or says why it cannot; a reply may carry the
+      prompt's move count and is not played if the game has moved on. What a
+      request may carry is bounded, the API reads and writes the network
+      outside the server's lock, and an imported game is rebuilt only on the
+      graph it was imported from.
+    recorded: "WAG commits of 13 December 2026 after 695a568; wag-workspace verify/meta-review-2026-12-13/"
+- id: D170
+  title: What every release and replay report states beside its headline
+  question: >-
+    The reviews found the replay's headline, 208 of 240 moves as intended,
+    read as more than it measures: it counts moves played as Other (93) and
+    bare assertions (30); records that name a scheme are 100 of the 240, 86
+    of them as intended. They also found that 34335 had one voting provider,
+    so no field of it is consensus, while the reports called every release a
+    consensus of models; and that K26's pass is a decision rule on point
+    estimates, not an accuracy. What must a report state?
+  category: annotation
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["docs/kialo-routes/README.md", "docs/kialo-routes/fidelity.py"]
+  decided:
+    date: "2026-12-13"
+    by: "the developer, at the owner's request of 13 December (\"Can you use these reviews to improve ... our evaluation metrics ...?\"); open to the owner's review"
+    decision: >-
+      A release's report states, beside the share of moves as intended: the
+      moves played as Other and as bare assertions; the records that name a
+      scheme and how many of them play as intended; each record's own scheme
+      (D168); complete-record execution and the formula-path diagnostic
+      (fidelity.py); the share of its fields decided at each tier
+      (consensus, adjudicated, closed) and the number of voting providers;
+      and K26's result as "within the registered bound" with the bound,
+      never as an accuracy. No registered statistic changes.
+    recorded: "wag-workspace verify/meta-review-2026-12-13/"

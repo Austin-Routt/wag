@@ -33,7 +33,10 @@ echo "== $(go version); $(python3 --version 2>&1); commit $(git -C "$root" rev-p
 # The Go job.
 cd "$root/wag" || exit 2
 step vet go vet ./...
-step test go test -count=1 ./...
+# The game package alone takes four minutes on two cores, and go test's default
+# limit is ten for a package: on a busy machine the step failed on time, not on
+# a test (the review of 13 December 2026). The limit is stated, and generous.
+step test go test -count=1 -timeout 30m ./...
 step evidence go run ./cmd/wag-evidence ../examples/evidence/bundle.json
 step engine bash -c 'cd .. && bash tools/engine-tests.sh'
 step lint go run ./cmd/wag-cli --lint

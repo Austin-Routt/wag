@@ -67,7 +67,7 @@ On Windows, double-click `run-wag-server.bat` (needs Go), or run a prebuilt
 ## Commands
 
 ```sh
-go test ./...                      # all tests (one to two minutes); -short for a quick run
+go test -timeout 30m ./...         # all tests (the game package alone takes about four minutes on two cores); -short for a quick run
 go test -race -short ./...
 go test -run '^$' -fuzz FuzzTextToAtom -fuzztime 30s ./internal/carneades/
 

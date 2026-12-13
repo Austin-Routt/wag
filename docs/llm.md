@@ -155,7 +155,7 @@ Free-tier limits are low and change; AI Studio shows your project's. They are co
 
 - **Spacing calls.** `min_interval` spaces a profile's calls: `13s` stays under 5 requests a minute. The dashboard proposes 13 seconds for Gemini.
 - **Retries.** A rate-limited call is retried after the delay Gemini asks for, up to `retries` times (default 3). Every try is traced. If Gemini asks for more than two minutes, a daily quota is used up: the call is not retried, and an annotation run stops that annotator.
-- **What a game costs.** A WAG prompt is 4,000–12,000 tokens. A move takes one call, or more after a rejected reply, and a retry resends the conversation so far. Twenty requests a day is one short game; a paid tier or another model is needed for real runs.
+- **What a game costs.** A WAG prompt is about 6,000 tokens on an empty board and grows with the game: 25,000–30,000 after ten to twenty moves, about 45,000 with the extended schemes, and more for a large imported discussion (measured on 13 December 2026 at four characters a token: 24.7 KB at the first move, 97–117 KB after ten to twenty, 184 KB with the extended schemes). A move takes one call, or more after a rejected reply, and a retry resends the conversation so far. Twenty requests a day is one short game; a paid tier or another model is needed for real runs.
 - **Thinking.** Gemini 2.5 Flash thinks before it answers, by default as long as it likes (up to about 7,600 thinking tokens per annotation in our first run). `thinking_budget` in a profile caps it (0 turns it off); whether that costs accuracy has not been measured.
 
 ### A run's budget (D046)
