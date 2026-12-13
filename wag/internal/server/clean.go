@@ -34,10 +34,15 @@ func cleanLine(s string) string {
 	return b.String()
 }
 
-// cleanAction applies cleanLine to the strings of a move that the other player's prompt shows: its words, its sources,
-// its bindings and its declarations. A binding or source that is nothing but dropped characters is left out.
+// cleanAction applies cleanLine to the strings of a move that the other player's prompt shows: its words, its asserted
+// statement, its sources, its bindings and its declarations. A binding or source that is nothing but dropped characters is left out.
 func cleanAction(a *nascq.ProposedAction) {
 	a.Text = cleanLine(a.Text)
+	// An asserted or revealed statement (prompt revision 3's statement acts) is
+	// shown to the other player too. A free-text statement's identity is its
+	// text with its spaces collapsed (carneades.FreeStatementID), so collapsing
+	// them here changes no statement's identity.
+	a.Statement = cleanLine(a.Statement)
 	for k, v := range a.VariableBindings {
 		if c := cleanLine(v); c != "" {
 			a.VariableBindings[k] = c

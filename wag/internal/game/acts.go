@@ -114,7 +114,7 @@ func (gs *GameState) statementAct(player *Player, a nascq.ProposedAction) *TurnR
 	}
 	if !gs.Adapter.IsAcyclic() {
 		gs.Adapter.Restore(checkpoint)
-		return &TurnResult{Accepted: false, Error: "move creates a cycle in the argument graph"}
+		return gs.rejectGraphMove(player, a, "move creates a cycle in the argument graph")
 	}
 	gs.Adapter.Evaluate()
 	labelsAfter := gs.Adapter.StatementLabels()

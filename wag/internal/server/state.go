@@ -232,6 +232,10 @@ type QuestionState struct {
 	Question  string `json:"question"`
 	Stmt      string `json:"stmt,omitempty"`
 	TurnsLeft int    `json:"turns_left,omitempty"`
+	// Words are the asker's own words for the question (the move's text).
+	Words string `json:"words,omitempty"`
+	// Sources are the sources the asker cited with the question.
+	Sources []string `json:"sources,omitempty"`
 }
 
 // LogEntry is a line of the game's history.
@@ -292,7 +296,7 @@ func (s *Session) buildState() *State {
 	st := &State{
 		ID: s.ID, Version: s.Version, Title: s.Title, Source: s.Source,
 		Round: gs.CurrentTurn, Active: gs.ActivePlayer().ID, ActiveAI: s.Seats[gs.ActivePlayerIdx].aiKind(),
-		Claim: gs.Claim, Over: gs.Terminated, Rejection: gs.LastRejection, Profile: gs.Profile, Evidence: evidenceView(gs),
+		Claim: gs.Claim, Over: gs.Terminated, Rejection: s.lastRejection(), Profile: gs.Profile, Evidence: evidenceView(gs),
 		Statements: map[string]*StmtState{}, Arguments: map[string]*ArgState{},
 		Roots: []string{}, Questions: []QuestionState{}, Log: []LogEntry{},
 	}
@@ -594,6 +598,12 @@ func (s *Session) buildState() *State {
 			}
 			if gs.Config.AnswerWithin > 0 {
 				qs.TurnsLeft = q.TurnsLeft
+			}
+			if q.AskedAt >= 0 && q.AskedAt < len(gs.MoveHistory) {
+				if m := gs.MoveHistory[q.AskedAt]; m.PlayerID == q.Asker && (m.Action.Type == "question" || m.Action.Type == "why") {
+					qs.Words = strings.TrimSpace(m.Action.Text)
+					qs.Sources = m.Action.Evidence
+				}
 			}
 			st.Questions = append(st.Questions, qs)
 		}

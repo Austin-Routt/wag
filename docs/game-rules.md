@@ -17,6 +17,14 @@ The board is a Carneades-4 argument graph. Every statement is labelled **In**,
   - CCE: the stronger side must also lead by more than 0.5.
   - BRD: as CCE, and the weaker side must also be below 0.3.
   - A tie, or a standard that is not met, leaves both positions Out.
+  - With the presets' weights (0.30 to 0.75), CCE and BRD decide alike: each
+    holds exactly when no argument on the other side is in force and the
+    best argument for the position weighs more than 0.5 (a lead of more than
+    0.5 cannot be had over an argument of 0.30 or more). They differ only with
+    a moderator's weights outside that range. The thresholds are Carneades'
+    parameters (Gordon, Prakken and Walton 2007); whether to scale them to the
+    presets is an open design question (an independent review of 13 December
+    2026), not settled here.
 - An argument is **in force** when its premises are In and its undercutter is
   not In. An undercutter that is In defeats its argument whatever the weights:
   Carneades does not weigh undercutters.
@@ -141,8 +149,12 @@ The other schemes conclude something more specific, such as
 
 ## 2. Moves
 
-On your turn you make one move. A rejected move costs 5 points, and you
-move again.
+On your turn you make one move. A rule-validation refusal costs 5 points,
+and you move again. Adapter and graph-cycle refusals retain their established
+zero-point cost and also leave the turn with you. Every such refusal is
+recorded; graph-stage refusals carry `AuditOnly` in the history. The complete
+history has an `AuditDigest`; the older `MoveDigest` remains its deliberately
+partial compatibility projection and excludes these newly captured entries.
 
 | Move | JSON | What it does |
 |---|---|---|
@@ -170,7 +182,8 @@ has ended resigns. A game recorded with one of these before 2026-11-27 replays w
 2026-11-26 or earlier (with the scheme data it was played with), and the loader says so. The game
 then adds three rules:
 
-- G1: a move may not restate an argument already in the graph;
+- G1: a move may not restate an argument already in the graph; repeating
+  one of its premises does not make it a new argument;
 - Q2: a question that has already been raised about an argument may not be
   asked again;
 - the graph must stay acyclic.
@@ -730,8 +743,8 @@ it is in force, Out when its own premise is undermined). A counter-assertion aga
 presumption, so the premise is Out, as a challenge leaves it, until it is backed or the counter-assertion is
 questioned.
 
-The rule bots and the computer players' menus do not offer these moves; the API, the replay (`to_wag.py`) and a
-saved game's replay play them, and the board shows them (an assertion's argument reads as `assertion`; a why is on
+The rule bots and the browser's manual composer do not offer these moves. The API, the replay (`to_wag.py`),
+the text protocol's prompt revision 3, and a saved game's replay play them; the board shows them (an assertion's argument reads as `assertion`; a why is on
 its statement's question list; a questioned assertion's presumption is no longer listed).
 
 **The replay.** A claim coded `none` is played as the assertion of its own statement, the conclusion its record

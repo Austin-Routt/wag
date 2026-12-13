@@ -194,8 +194,8 @@ func TestSaveNowSyncsTheFolderAFailedSaveCouldNot(t *testing.T) {
 	}
 }
 
-// A request that fails changes no state, so pollers see no change; but if
-// the save it makes fails, the state says so, and pollers see that.
+// A refused pasted reply changes the repair feedback in prompt revision 3;
+// pollers see that, and also see a subsequent failure to save its record.
 func TestAFailedSaveOnAFailedRequestReachesPollers(t *testing.T) {
 	f := modelGame(t)
 	var st State
@@ -203,9 +203,10 @@ func TestAFailedSaveOnAFailedRequestReachesPollers(t *testing.T) {
 	call(t, f.ts, "POST", "/api/games/"+f.id+"/reply", map[string]any{"reply": "no move here"}, nil)
 	var un map[string]any
 	call(t, f.ts, "GET", "/api/games/"+f.id+"?since="+itoa(st.Version), nil, &un)
-	if un["unchanged"] != true {
-		t.Fatalf("a refused reply that was saved changed the state: %v", un["unchanged"])
+	if un["unchanged"] == true || un["last_rejection"] == nil {
+		t.Fatalf("a refused reply's repair feedback did not reach pollers: %v", un)
 	}
+	call(t, f.ts, "GET", "/api/games/"+f.id, nil, &st)
 	unblock := blockGames(t, f.store)
 	defer unblock()
 	call(t, f.ts, "POST", "/api/games/"+f.id+"/reply", map[string]any{"reply": "no move here either"}, nil)

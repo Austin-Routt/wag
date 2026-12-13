@@ -159,7 +159,7 @@ func (ss *Session) play(action nascq.ProposedAction, t *Trace, rep *Reply) (*gam
 		// (docs/e1-evidence.md, E1.7, B3), in its trace too.
 		action = game.WithoutEvidence(action)
 	}
-	r := newRefs(gs)
+	r := ss.refs()
 	action = r.resolveAction(action)
 	if rep != nil {
 		reasoning := *rep

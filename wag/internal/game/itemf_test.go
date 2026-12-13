@@ -87,8 +87,8 @@ func (g *fgame) play(player string, a nascq.ProposedAction) string {
 // refuse makes a move that must be refused by the rule named (the start of
 // the refusal), leaving the game as state() renders it, and the turn, as
 // they were: a rule's refusal (S, P, Q, G) adds one record to the move
-// history, with its penalty, and the adapter's and the cycle check's add
-// none.
+// history, with its penalty. Adapter and cycle-check refusals add an
+// audit-only record without a score or turn effect.
 func (g *fgame) refuse(player string, a nascq.ProposedAction, rule string) {
 	g.t.Helper()
 	g.turnOf(player)
@@ -105,15 +105,15 @@ func (g *fgame) refuse(player string, a nascq.ProposedAction, rule string) {
 		g.t.Fatalf("the refusal changed the game:\nbefore:\n%s\nafter:\n%s", before, after)
 	}
 	// A rule's refusal (S, P, Q, G) is recorded once, with its penalty; the
-	// adapter's refusal and the cycle check's leave no record and cost
-	// nothing (the independent check of step 7, W-3).
+	// adapter's refusal and the cycle check's retain their zero cost
+	// (step 7, W-3) but are now captured as audit-only records.
 	added := g.gs.MoveHistory[n:]
 	if ruleRefusal(rule) {
 		if len(added) != 1 || added[0].Rejection == "" || added[0].ScoreDelta != g.gs.Config.Scoring.InvalidActionPenalty {
 			g.t.Fatalf("a rule's refusal is recorded once, with its penalty: %+v", added)
 		}
-	} else if len(added) != 0 {
-		g.t.Fatalf("the refusal recorded %+v", added)
+	} else if len(added) != 1 || added[0].Rejection == "" || !added[0].AuditOnly || added[0].ScoreDelta != 0 {
+		g.t.Fatalf("graph refusal must be recorded with its established zero cost: %+v", added)
 	}
 	if g.gs.ActivePlayer().ID != player {
 		g.t.Fatalf("the refusal passed the turn")

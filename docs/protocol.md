@@ -14,7 +14,22 @@ Nothing else is needed: no tools, no function calling, no particular model. The 
 
 ## The prompt
 
-New game requests record `prompt_revision` in the trace and export. Revision 2 clarifies which questions allow `AS:other`. Revision 1 reproduces the original wording. When replaying a historical request without a revision, `wag-llm replay` selects revision 1. To recreate such a game by posting its saved moves, include `"prompt_revision": 1` in the new game request.
+New game requests record `prompt_revision` in the trace and export. Revision 3 (13 December 2026) is the current one; revision 2 clarifies which questions allow `AS:other`; revision 1 reproduces the original wording. A game keeps the revision it was made with, so its recorded prompts replay byte for byte, and explicit revisions 1 and 2 keep their historical parser as well as their wording. When replaying a historical request without a revision, `wag-llm replay` selects revision 1. To recreate such a game by posting its saved moves, include `"prompt_revision": 1` in the new game request.
+
+**Revision 3** merges what three independent reviews of 13 December 2026 found by playing the game:
+- **The reply.** The prompt asks for the move, a `summary`, `expect`, `alternatives` and `confidence`, and no longer for `context` and `thoughts` ("your reasoning, step by step"). A model's account of its reasoning is a rationale, not a record (below, *what not to trust*), and a request to reproduce a model's reasoning is what some providers' safeguards decline: in the reviews' sessions, model seats that answered revision 2's format in full were stopped before their first move, and those that left the two fields out played on. A reply that gives them is still read and recorded.
+- **Statement acts.** `assert`, `why`, `concede` and `reveal`, which the engine and the HTTP API already played, can be played through the text protocol: `statement` and `polarity` are read for them, and the prompt describes them where the game allows them (not in a moderated game or one with a record set). Bare statements, which may have no short reference, are listed by their exact IDs.
+- **A reply that does not read.** Its error is in the next prompt, and the game's version changes so that pollers see it; the reply was not a move, and the turn stays. `confidence` outside 0 to 1 is refused.
+- **Numbers in an imported discussion.** Its statements are numbered before those of the moves made in it. Until revision 3 each move renumbered them, so a number copied from an earlier prompt named another statement.
+- **A refused move.** The prompt says that it costs points (5 by default) and that the player moves again.
+- **C.** The board says that C, in a card's premises, stands for that argument's own conclusion.
+- **A pass that ends the game.** A game played alone says that it ends when its player passes; an inquiry already said so.
+- **A question's own words and sources.** The `text` and `evidence` of a question are shown in the history and to the player who must answer it. Until revision 3 they were recorded and shown to no one.
+- **Points.** A game played for points says how they are earned (per move, or counted anew after every move), with the game's own numbers.
+- **The duty to answer.** A game with one (`answer_within`, the `cq` mode) says that an unanswered question loses the game, and tells the player who must answer how many turns are left.
+- **A new argument and the claim.** When the claim was set as the game was made, the prompt no longer says that the first argument states the claim: a new argument is for the claim only if its conclusion is the claim exactly; to argue for or against it, name it with `target_stmt_id`.
+- **A free-text claim.** The prompt says, after the claim, which schemes can argue a sentence: a scheme that concludes a recommendation concludes `should_be_performed(...)`, another statement, so a recommendation is argued with every recommendation scheme only as a formula.
+- **Other, the agent and `declare`.** Other can back an answer unless the question is marked as refusing it; the agent's part says that the game fills it in; an argument with no critical question of its own says so; `declare` and `comparison` go inside `action`.
 
 The prompt is self-contained. In order, it gives:
 
@@ -56,8 +71,8 @@ The prompt is self-contained. In order, it gives:
 9. **The reply format.**
 
 **Statement references.**
-- Every statement a move can be about has a reference: [s1] (the claim), [s2], and so on.
-- A number, once given, is never reused or changed. New statements get the next numbers.
+- Statements of arguments are given references: [s1] (the claim), [s2], and so on. Bare assertions without arguments may have no short reference; revision 3 lists their exact statement IDs.
+- A number, once given, is never reused or changed. New statements get the next numbers. (In an imported discussion this holds since revision 3: see above.)
 - The opposite of [s3] is written [¬s3].
 - A move may give a statement by reference ("s3", "¬s3") or by its ID.
 
@@ -112,8 +127,8 @@ Free text, ending with one JSON object (`protocol/reply.schema.json`):
 | Field | Meaning |
 |---|---|
 | `action` | The move. It is the only required field. |
-| `context` | What the player observes that matters for the move: one item each. |
-| `thoughts` | The player's reasoning, step by step. |
+| `context` | What the player observes that matters for the move: one item each. Not asked for since revision 3; read if given. |
+| `thoughts` | The player's reasoning, step by step. Not asked for since revision 3; read if given. |
 | `summary` | One or two sentences: the situation, the reasoning, the move. |
 | `expect` | Labels the player predicts after the move. The server checks them. |
 | `alternatives` | Moves considered and not made. The server tries up to three on the game and undoes them. |
@@ -129,10 +144,25 @@ The move:
 | `target_premise_id` | The premise the question is about, when the prompt lists one. |
 | `target_stmt_id` | The statement argued for or against. It names nothing else. |
 | `variable_bindings` | The scheme's parts as short phrases. Leave out the answer part and the parts the statement fixes. |
-| `text`, `evidence` | The argument in the player's words, and its sources. Both are shown to the other player. |
+| `text`, `evidence` | The move in the player's words (an argument, or what a question asks and why), and its sources. Both are shown to the other player; a question's `text` since revision 3. |
 | `declare` | In a game with a profile (D094 (b)): the actions the move is the first to argue about, each an object with its `id`, its `actor` (required) and its `aliases`. The prompt's *Who decides* names the agent and the actions declared so far. |
 | `comparison` | For a scheme that records one (`better_means`, D089): how the alternative is better, `surely`, `sooner` or `cheaper`. |
 | `evidence_refs` | In a game with a record set: the admitted bindings a support or attack cites, besides its `evidence` strings. Each must agree with what the move concludes ([`game-rules.md`](game-rules.md) §8). |
+
+### Statement acts in prompt revision 3
+
+In games without a record set or moderation, the text protocol also accepts the existing moves in [game rules §§10–11](game-rules.md):
+
+| Move | Canonical fields | Effect |
+|---|---|---|
+| `assert` | `statement`; if targeted, `target_stmt_id` or `target_arg_id`, plus `polarity` (`for` or `against`) | Puts forward a defeasible bare statement or reason. It answers no pending question. |
+| `why` | `target_stmt_id` | Questions another player's assertion or revealed premise. The proponent owes an argument. |
+| `concede` | `target_stmt_id` | Accepts another player's assertion as stipulated. This is stronger than leaving it unchallenged. |
+| `reveal` | `target_arg_id`, `statement` | Adds an admissible missing premise, which the revealer presumes. |
+
+These moves take no scheme, variable bindings, or citation; the existing engine rules enforce all eligibility conditions. The prompt lists which bare statements currently allow `why` or `concede` for the active player. `statement` means the content asserted or revealed for `assert`/`reveal`; for a schemed argument it retains its older alias meaning, `target_stmt_id`. The browser's manual composer still does not offer a statement-act form; a pasted reply or the HTTP API can use it.
+
+A pasted reply that is not parseable returns HTTP 400 and keeps the same player's turn. Its raw text and rejection are retained in the trace, its error is included in the next state/prompt, and the browser refreshes that prompt while preserving the pasted draft. Recorded revisions 1 and 2 keep their prior behavior.
 
 The evidence acts, in a game with a record set (types `evidence_offer`, `evidence_consent`, `evidence_withdraw`;
 also `offer`, `consent`, `withdraw` and `withdrawal`). A move that is not an act and carries an act's parts
@@ -261,3 +291,22 @@ Measure each by:
 - human ratings of the arguments, from the notes.
 
 On 2026-10-13 a model played two games through this protocol alone (18 moves, none rejected; `docs/review-2026-10-13-part5.md`). Its report led to the permanent statement numbers, the stated decision rule, and the "Your last move" feedback.
+
+
+## Stored-history integrity (December 2026 review)
+
+New exports include `audit_format: "wag-move-history-json/1"` and `audit_sha256`,
+or an explicit `audit_error` if the stored history cannot be encoded. The digest
+is SHA-256 of Go `encoding/json.Marshal([]game.Move)` for the exact `history`
+being exported. It is not the hash of the pretty-printed JSON slice, nor a
+language-independent canonical-JSON standard. An inspection hashes the retained
+played history, rather than its newly computed state. Keep this encoding version
+when reproducing the digest.
+
+The value covers every stored move field, including wording, statement acts and
+refusals. Parse failures remain in the trace because they have no valid game
+move. Evidence source bytes, configuration and model traces are outside this
+history hash and retain their separate provenance. The loader does not enforce
+this additional checksum; it remains an integrity aid for consumers, not a
+signature, authenticity guarantee, or whole-session identity. `MoveDigest`
+continues to serve its historical partial compatibility role.

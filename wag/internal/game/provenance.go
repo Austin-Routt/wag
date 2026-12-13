@@ -3,6 +3,7 @@ package game
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"sort"
 	"strings"
@@ -37,9 +38,15 @@ func InputHashes(yamlBytes, schemesJSON, cqsJSON, edgesJSON []byte) (yamlSHA, na
 // weight, score delta and the statement labels after it.
 // Equal digests mean equality only for this deliberately partial rendering. Wall-clock
 // metadata (created_at) is deliberately not part of it.
+// AuditOnly entries are omitted to preserve this legacy projection when
+// graph-stage refusals, previously lost, are captured. Use AuditDigest for
+// the complete stored move history, including raw wording and refusals.
 func (gs *GameState) MoveDigest() string {
 	var b strings.Builder
 	for _, m := range gs.MoveHistory {
+		if m.AuditOnly {
+			continue
+		}
 		a := m.Action
 		fmt.Fprintf(&b, "%d|%s|%s|%s|%s|%s|%s|%s|%s|%s|%t|", m.TurnNumber, m.PlayerID, a.Type, a.AttackType, a.SchemeID,
 			a.AnswersCQID, a.TargetArgID, a.TargetPremiseID, strings.Join(m.ArgIDs, ","), strings.Join(m.Presumptions, ","), m.Abstained)
@@ -84,4 +91,27 @@ func (gs *GameState) MoveDigest() string {
 	}
 	sum := sha256.Sum256([]byte(b.String()))
 	return hex.EncodeToString(sum[:])
+}
+
+// AuditDigest fingerprints the complete JSON representation of MoveHistory.
+// It includes every stored field, raw wording, rejected attempts, statement
+// acts and evidence marks (including their recorded times). It is an
+// exact-record integrity check, not a full-session or re-execution identity:
+// model traces, external evidence bytes and the game configuration are not
+// MoveHistory. JSON map keys have deterministic order; non-JSON values such
+// as non-finite scores cause an error instead of an incomplete fingerprint.
+func (gs *GameState) AuditDigest() (string, error) {
+	return AuditHistoryDigest(gs.MoveHistory)
+}
+
+// AuditHistoryDigest hashes the exact history being exported. An inspection
+// may retain the originally played history beside a recomputed game state;
+// callers must hash the retained record, not the inspection's new history.
+func AuditHistoryDigest(history []Move) (string, error) {
+	b, err := json.Marshal(history)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:]), nil
 }

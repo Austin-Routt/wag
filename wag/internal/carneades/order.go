@@ -48,3 +48,7 @@ func SortedKeys[V any](m map[string]V) []string {
 	sort.Strings(keys)
 	return keys
 }
+
+// ArgumentBefore reports whether argument x was made before argument y: the
+// engine numbers arguments as it makes them (a1, a2, ...).
+func ArgumentBefore(x, y string) bool { return argIDLess(x, y) }

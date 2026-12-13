@@ -37,6 +37,8 @@ Everything below can be done in the browser, with no command line and no environ
 - The dashboard never shows a key again (only its last four characters). No game, trace, run or player file contains it.
 - The model and annotation pages answer only requests from this computer.
 
+**Saving a game played by people or pasted chatbot replies.** Click *Save game* in the game bar. It writes both `trace.jsonl` and `export.json`, then keeps saving later moves and notes, including after a restart and *Resume*. API-model games retain their existing automatic saving. A server with no data folder configured refuses an explicit save with an explanation; *Export* and *Traces* remain downloadable. Before the first explicit save, a game containing only human or pasted-chat seats remains in memory.
+
 **Where everything goes: your data folder.** It is `WAG` in your home folder (for example `C:\Users\you\WAG`), unless you start the server with `--store DIR`. The dashboard shows it, with an *Open folder* button. Run one server at a time on a data folder: a game resumed in two would be saved into its folder by both.
 
 | In the data folder | What |

@@ -264,6 +264,14 @@ func (gs *GameState) freeText(id string) string {
 	return ""
 }
 
+// ClaimIsFreeText reports whether the game's claim is a free-text statement (a sentence the players read as it was
+// typed) rather than a formula such as should_be_performed(ban_private_cars). Only a scheme whose answer part
+// becomes the statement can conclude a free-text claim: a scheme that concludes a formula concludes another
+// statement, which leaves the claim OUT (review of 2026-12-13, play probe 2 against 3).
+func (gs *GameState) ClaimIsFreeText() bool {
+	return gs.Claim != "" && gs.freeText(gs.Claim) != ""
+}
+
 // words maps the atoms that players' bindings became to the words they typed
 // (the first spelling wins), from the accepted moves.
 func (gs *GameState) words() map[string]string {

@@ -181,7 +181,8 @@ function renderGamebar() {
     : `<a class="small" href="/api/games/${G.id}/${what}" target="_blank" title="${tip}">${label}</a>`;
   const saved = G.save_error ? `<span class="warn small" title="${esc(G.save_error)}">Not saved: ${esc(short(G.save_error, 70))}. Model seats wait.</span> <button class="small" id="savenow">Save now</button>`
     : G.unsaved ? '<span class="warn small">Not saved: the model seats wait until the owner saves the game.</span>'
-    : G.saved_rel ? `<button class="small ghost" data-open="${esc(G.saved_rel)}" title="Saved after every move in ${esc(G.saved_to)}: trace.jsonl and export.json. Click to open the folder.">Saved ✓</button>` : '';
+    : G.saved_rel ? `<button class="small ghost" data-open="${esc(G.saved_rel)}" title="Saved after every move in ${esc(G.saved_to)}: trace.jsonl and export.json. Click to open the folder.">Saved ✓</button>`
+    : role.role === 'owner' ? '<button class="small" id="savenow" title="Save this game and keep saving later moves, including human and pasted chatbot seats">Save game</button>' : '';
   const views = ui.tab === 'play' ? `<span class="seg small viewseg">${[['dialogue', 'Dialogue'], ['board', 'Board']].map(([k, l]) => `<button data-view="${k}" class="${ui.view === k ? 'on' : ''}" title="${k === 'dialogue' ? 'The moves in order, each with what it answers and what it changed' : 'One claim at a time, with the arguments for and against it'}">${l}</button>`).join('')}</span>` : '';
   bar.innerHTML = `${views}
     <span class="pill" title="${esc(G.title)}">${esc(short(G.title, 38))}</span>
@@ -273,7 +274,7 @@ function renderSetup() {
           <label class="inline"><input type="checkbox" id="o_mod" ${s.moderated ? 'checked' : ''}> Moderator: every move waits for approval</label>
           <label class="inline"><input type="checkbox" id="o_ev" ${s.require_evidence ? 'checked' : ''}> Require sources for schemes that need evidence</label>
           <div class="grid2">
-            <div><label>Claim (debates; empty: pro's first argument states it)</label><input type="text" id="o_claim" value="${esc(s.claim)}" placeholder="e.g. Governments should tax meat."></div>
+            <div><label>Claim (debates; empty: pro's first argument states it). A recommendation is argued with every recommendation scheme only as a formula; a sentence only with the schemes that conclude any statement</label><input type="text" id="o_claim" value="${esc(s.claim)}" placeholder="e.g. should_be_performed(tax_meat), or a sentence: Governments should tax meat."></div>
             <div><label>Proof standard of the claim</label><select id="o_std">${['PE', 'CCE', 'BRD'].map(x => `<option ${s.standard === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
           </div>
           <div class="grid3">
@@ -990,6 +991,9 @@ const KIND_HELP = {
 // into any chatbot, and a box for its reply (the text protocol).
 function composeLLM(box) {
   const c = ui.llm && ui.llm.key === ui.cKey ? ui.llm : (ui.llm = { key: ui.cKey, prompt: '', reply: '' });
+  // A parse refusal changes no game move. Refresh its prompt when feedback
+  // changes while retaining the pasted draft for correction.
+  if (c.feedback !== (G.last_rejection || '')) { c.feedback = G.last_rejection || ''; c.prompt = ''; }
   box.innerHTML = `<div class="who">${esc(G.active)} <span class="muted">(language model)</span> to move</div>
     ${G.last_rejection ? `<div class="warn">Last move rejected: ${esc(G.last_rejection)}</div>` : ''}
     <p class="small">1. Copy this prompt into a language model (any chatbot).</p>
@@ -998,18 +1002,26 @@ function composeLLM(box) {
     <p class="small">2. Paste its whole reply here. The move is the JSON object at the end.</p>
     <textarea id="llmreply" rows="6" placeholder="The model's reply">${esc(c.reply)}</textarea>
     <p><button class="primary" id="llmplay">Play the reply</button> <button class="link small" id="llmmanual">or make the move yourself</button></p>`;
-  if (!c.prompt) fetch(`/api/games/${G.id}/prompt`, { headers: keyHeader(`/api/games/${G.id}/prompt`) }).then(r => r.text()).then(t => { c.prompt = t; const el = $('#llmprompt'); if (el) el.value = t; });
+  if (!c.prompt) fetch(`/api/games/${G.id}/prompt`, { headers: keyHeader(`/api/games/${G.id}/prompt`) }).then(r => r.text()).then(t => { c.prompt = t; const el = $('#llmprompt'); if (el && ui.llm === c) el.value = t; });
   $('#llmcopy').onclick = async () => { const t = $('#llmprompt'); try { await navigator.clipboard.writeText(t.value); toast('Copied.'); } catch (e) { t.select(); document.execCommand('copy'); toast('Copied.'); } };
   $('#llmreply').oninput = e => { c.reply = e.target.value; };
   $('#llmmanual').onclick = () => { ui.manual = true; renderComposer(); };
   $('#llmplay').onclick = async () => {
     if (ui.busy) return; ui.busy = true;
+    const gameID = G.id;
     try {
       const r = await api(`/api/games/${G.id}/reply`, { reply: c.reply });
       const res = r.result || {};
       toast(res.accepted || res.abstained ? 'Played.' : res.pending ? 'Sent to the moderator.' : 'Rejected: ' + (res.error || '') + ' Copy the prompt again: it says why.', 8000);
       setState(r.state);
-    } catch (e) { toast(e.message, 8000); }
+    } catch (e) {
+      toast(e.message, 8000);
+      // HTTP 400 parser errors still change the recorded repair feedback.
+      // Read it now instead of leaving the cached prompt without the error.
+      if (G && G.id === gameID) {
+        try { const st = await api(`/api/games/${gameID}`); if (G && G.id === gameID) setState(st); } catch (_) { /* poll will retry */ }
+      }
+    }
     finally { ui.busy = false; }
   };
 }

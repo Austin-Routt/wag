@@ -947,7 +947,7 @@ func (s *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 		player := ss.GS.ActivePlayer().ID
 		t := ss.newTrace(ss.Seats[ss.GS.ActivePlayerIdx].Kind).withPrompt(ss.Prompt())
 		t.Reply = req.Reply
-		rep, err := parseReply(req.Reply, ss.GS.Evidence != nil)
+		rep, err := parseReplyVersion(req.Reply, ss.GS.Evidence != nil, ss.statementProtocol())
 		if err == nil {
 			err = checkAction(rep.Action) // limits.go
 		}
@@ -955,6 +955,9 @@ func (s *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 			t.Result.Error = err.Error()
 			ss.addTrace(t)
 			ss.event("reply", player, "", nil, err)
+			if ss.statementProtocol() {
+				ss.Version++ // pollers need the new repair feedback
+			}
 			s.saveRecord(ss) // the reply is in the record, played or not
 			httpError(w, err, http.StatusBadRequest)
 			return
@@ -1069,7 +1072,8 @@ func (s *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 		if !jsonPost(w, r) {
 			return
 		}
-		if err := s.autosave(ss); err != nil {
+		if err := s.saveSession(ss); err != nil {
+			ss.Version++ // other tabs must see a failed explicit save too
 			httpError(w, fmt.Errorf("the game could not be saved: %v", err), http.StatusConflict)
 			return
 		}
@@ -1316,6 +1320,14 @@ func (ss *Session) export(contexts []game.Context) map[string]interface{} {
 		// The time played so far, which the game clock counts: a resume
 		// counts this, not the time since the game was created.
 		"played_ns": now.Sub(ss.GS.StartedAt).Nanoseconds(),
+	}
+	// This identifies only the exported history. Configuration, model traces
+	// and evidence bytes need their own identities; this is not a signature.
+	out["audit_format"] = "wag-move-history-json/1"
+	if hash, err := game.AuditHistoryDigest(history); err != nil {
+		out["audit_error"] = err.Error()
+	} else {
+		out["audit_sha256"] = hash
 	}
 	if req == nil {
 		// A Kialo import starts without a NewGameRequest to pin its wording.

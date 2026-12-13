@@ -263,6 +263,10 @@ type Move struct {
 	Resigned bool
 	// Rejection is why an invalid move was rejected.
 	Rejection string `json:",omitempty"`
+	// AuditOnly marks a graph-stage refusal that earlier builds did not
+	// record. It has no score or turn effect. MoveDigest keeps its legacy
+	// projection by excluding these entries; AuditDigest includes them.
+	AuditOnly bool `json:",omitempty"`
 	// Bridge is retained for reading historical move logs. New moves cannot
 	// use free-text bridges to change their backing scheme's conclusion.
 	Bridge string `json:",omitempty"`

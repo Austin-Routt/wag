@@ -31,6 +31,8 @@ type GameResult struct {
 	NASCQSHA256 string           // SHA-256 of the NASCQ schemes, CQs and edges
 	AgentSeeds  map[string]int64 // seed of every agent that implements Seeded, by player name
 	MoveDigest  string           // GameState.MoveDigest() at the end of the game
+	AuditSHA256 string           // complete stored move-history digest, not a whole-session identity
+	AuditError  string           // why the history could not be fingerprinted, if any
 }
 
 // RunnerConfig controls the game runner behavior.
@@ -180,6 +182,11 @@ done:
 	result.ArgumentCount = len(gs.Adapter.Graph.Arguments)
 	result.IssueCount = len(gs.Adapter.Graph.Issues)
 	result.MoveDigest = gs.MoveDigest()
+	if hash, err := gs.AuditDigest(); err != nil {
+		result.AuditError = err.Error()
+	} else {
+		result.AuditSHA256 = hash
+	}
 
 	// Scores and winner, by the game's objective (Outcome).
 	o := gs.Outcome()

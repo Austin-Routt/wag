@@ -216,11 +216,12 @@ func (s *Server) modelTurn(ss *Session, c *llm.Client) (*game.TurnResult, error)
 		s.mu.Lock()
 		t := ss.newTrace(seat.Kind).withPrompt(prompt)
 		withEvidence := ss.GS.Evidence != nil
+		withStatementActs := ss.statementProtocol()
 		s.mu.Unlock()
 		t.Model, t.Profile, t.Provider, t.ServedModel = c.Profile.Model, c.Profile.Name, c.Provider.Name(), resp.Model
 		t.Attempt, t.Reply, t.Feedback, t.Parent, t.Turn = attempt, resp.Text, feedback, callID, turn
 		t.Recovered = recorded != nil
-		rep, perr := parseReply(resp.Text, withEvidence)
+		rep, perr := parseReplyVersion(resp.Text, withEvidence, withStatementActs)
 		if perr == nil {
 			perr = checkAction(rep.Action) // limits.go: refused as a reply that does not read is
 		}

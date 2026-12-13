@@ -625,16 +625,27 @@ func (s *Server) handleStore(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// autosave writes a game with a model seat to the data folder after every
-// change: its trace file and its export, each replaced whole and synced
+// autosave writes a game with an API model seat, or one the owner explicitly
+// saved, to the data folder after every change: its trace file and its export,
+// each replaced whole and synced
 // (fsutil). A failure is kept (saveErr), shown, and printed; meanwhile the
 // game's model seats wait, since a model's replies cannot be had again for
 // nothing, and every change, a model seat's turn and Save now (/save) try
 // again. SavedTo names the folder once a save has succeeded. Caller holds
 // s.mu.
 func (s *Server) autosave(ss *Session) error {
-	if s.store == "" || !ss.hasModelSeat() {
+	if s.store == "" || (!ss.hasModelSeat() && ss.SavedTo == "" && ss.folder == "" && ss.saveErr == "") {
 		return nil
+	}
+	return s.saveSession(ss)
+}
+
+// saveSession is the owner's explicit save as well as the autosave write.
+// Successful explicit saving opts a human/pasted-chat session into continued
+// saving (SavedTo; folder after a restart). A failed write is retried too.
+func (s *Server) saveSession(ss *Session) error {
+	if s.store == "" {
+		return fmt.Errorf("no data folder is configured: start the server with --store DIR, or download Export and Traces")
 	}
 	dir := filepath.Join(s.store, "games", ss.Created.Format("2006-01-02_150405")+"_game"+ss.ID)
 	if ss.folder != "" {

@@ -219,10 +219,15 @@ func TestReplyEnvelopeAndTraces(t *testing.T) {
 	}
 	b, _ := io.ReadAll(resp.Body)
 	prompt := string(b)
-	for _, want := range []string{"wag-protocol/2", "[s1]", "### For or against a statement", "### Challenges", "linked: AS:sign (causality)", "thesis-independent scheme: AS:expert_opinion", "attack argues:", `(an attack answers "no", a defence "yes")`, `"thoughts"`} {
+	for _, want := range []string{"wag-protocol/2", "[s1]", "### For or against a statement", "### Challenges", "linked: AS:sign (causality)", "thesis-independent scheme: AS:expert_opinion", "attack argues:", `(an attack answers "no", a defence "yes")`, `"expect"`, `"confidence"`} {
 		if !strings.Contains(prompt, want) {
 			t.Errorf("the prompt lacks %q", want)
 		}
+	}
+	// Since revision 3 the prompt asks for no account of the player's reasoning
+	// (revision3_test.go); a reply that gives one is read as before (below).
+	if strings.Contains(prompt, `"thoughts"`) || strings.Contains(prompt, `"context"`) {
+		t.Errorf("a new game's prompt asks for the player's reasoning")
 	}
 	// s1 is the claim; s2 is the first premise of a1 (the agent's goal since
 	// step C5.2). Bob argues against it, predicts the claim goes out, and

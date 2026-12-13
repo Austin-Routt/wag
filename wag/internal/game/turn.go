@@ -231,10 +231,7 @@ func (gs *GameState) executeTurn(action nascq.ProposedAction) (*TurnResult, erro
 	argIDs, presumptions, err := gs.applyAction(validated, player.ID, weight)
 	if err != nil {
 		gs.Adapter.Restore(checkpoint) // the move may have failed half-way
-		return &TurnResult{
-			Accepted: false,
-			Error:    fmt.Sprintf("adapter error: %v", err),
-		}, nil
+		return gs.rejectGraphMove(player, action, fmt.Sprintf("adapter error: %v", err)), nil
 	}
 
 	// Acyclicity check (WAG game rule — Carneades handles cycles but WAG forbids them).
@@ -243,10 +240,7 @@ func (gs *GameState) executeTurn(action nascq.ProposedAction) (*TurnResult, erro
 		// the move's arguments alone left its statements, issues, assumptions and
 		// undercutter pointers behind.
 		gs.Adapter.Restore(checkpoint)
-		return &TurnResult{
-			Accepted: false,
-			Error:    "move creates a cycle in the argument graph",
-		}, nil
+		return gs.rejectGraphMove(player, action, "move creates a cycle in the argument graph"), nil
 	}
 
 	// S5 (D095 (3)): a question that refuses Other refuses it however its
@@ -678,6 +672,20 @@ func (gs *GameState) undeclaredUndercut(argIDs []string, va *nascq.ValidatedActi
 	return ""
 }
 
+// rejectGraphMove records an adapter or graph-cycle refusal without changing
+// the established scoring rule: these refusals cost no points and consume
+// no turn. Earlier builds omitted them from the history altogether.
+func (gs *GameState) rejectGraphMove(player *Player, action nascq.ProposedAction, msg string) *TurnResult {
+	gs.MoveHistory = append(gs.MoveHistory, Move{
+		TurnNumber: gs.CurrentTurn,
+		PlayerID:   player.ID,
+		Action:     action,
+		Rejection:  msg,
+		AuditOnly:  true,
+	})
+	return &TurnResult{Accepted: false, Error: msg}
+}
+
 // rejectInvalid penalizes and records an invalid move. An invalid move does
 // not end the turn: the player can try again.
 func (gs *GameState) rejectInvalid(player *Player, action nascq.ProposedAction, msg string) *TurnResult {
@@ -701,8 +709,12 @@ func (gs *GameState) rejectInvalid(player *Player, action nascq.ProposedAction, 
 func (gs *GameState) duplicateArgument(moveArgs []string) string {
 	key := func(arg *caes.Argument) string {
 		prem := make([]string, 0, len(arg.Premises))
+		seen := make(map[string]bool, len(arg.Premises))
 		for _, p := range arg.Premises {
-			if p.Stmt != nil {
+			// Repeating a premise supplies no additional reason. Treat the
+			// premises as a set so P1=P2 cannot evade G1 and score again.
+			if p.Stmt != nil && !seen[p.Stmt.Id] {
+				seen[p.Stmt.Id] = true
 				prem = append(prem, p.Stmt.Id)
 			}
 		}
