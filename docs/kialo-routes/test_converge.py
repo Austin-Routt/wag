@@ -1155,6 +1155,30 @@ class RunProfile(Case):
         odd = self.declared((gemini, 'mistral', 'someone'))
         self.assertIn('a proxy (D155) or the developer (D166)', self.refused(run, '--review-all', '--deviations', odd, '--proxy-votes', gemini))
 
+    def test_a_declared_smaller_panel(self):
+        # K34 as the owner may narrow it (wave 2's deviation 7, three coders): refused without the declaration, taken with it
+        # for the dataset it names, refused for another dataset.
+        ps = passes()
+        few = {'drafter': ps['drafter'], 'b1': ps['b1']}
+        run = self.make(few, reviews=self.every_claim(few))
+        rj = os.path.join(run, 'run.json')
+        d = read(rj)
+        d.get('settings', d)['dataset'] = 'kialo-13292-batch2'
+        dump(d, rj)
+        self.assertIn("fewer than the three of wave 0's panel", self.refused(run, '--review-all'))
+
+        def panel(datasets):
+            path = os.path.join(self.tmp, 'panel%d.json' % len(os.listdir(self.tmp)))
+            dump({'format': 'wag-declared-deviations/1', 'deviations': [
+                {'id': 'deviation 7', 'rule': 'K34', 'text': 'Three coders.', 'declared': '2026-12-12', 'by': 'owner',
+                 'allows': [{'role': 'adjudicator', 'provider': 'anthropic', 'overlap': 'reviews'}],
+                 'panel': {'min': 1, 'datasets': datasets}}]}, path)
+            return path
+        status, _ = self.converge(run, '--review-all', '--deviations', panel(['kialo-13292-batch2']))
+        self.assertTrue(status['claims'])
+        self.assertIn("fewer than the three of wave 0's panel",
+                      self.refused(run, '--review-all', '--deviations', panel(['another'])))
+
     def test_an_interim_convergence_takes_the_votes(self):
         # D161 as amended (13 December): a vote closes a claim between the levels, so its children are shown its record.
         ps = passes()
@@ -2315,6 +2339,13 @@ class ReviewAgain(Case):
             st, _ = self.converge(run, '--review-all', '--session-parents', sess)
             self.assertEqual([x['claim'] for x in st['review_again']], again, sessions)
         self.assertIn('13292.33', {r['kialo_claim_id'] for r in self.release['items']})
+        # D166: the developer checked the child against the parent's settled record after the round, with the reason.
+        dump({'format': 'wag-session-parents/1', 'sessions': [{'claims': ['13292.33', '13292.7'], 'checked': [
+            {'claim': '13292.33', 'parent': '13292.7', 'why': 'its target is a part the settled record has'}]}]}, sess)
+        st, _ = self.converge(run, '--review-all', '--session-parents', sess)
+        self.assertEqual(st['review_again'], [])
+        dump({'format': 'wag-session-parents/1', 'sessions': [{'claims': ['13292.33'], 'checked': [{'claim': '13292.33'}]}]}, sess)
+        self.assertIn('names its claim, its parent and why', self.refused(run, '--review-all', '--session-parents', sess))
         dump({'format': 'wag-session-parents/1', 'sessions': [{'claims': ['13292.33']}, {'claims': ['13292.33']}]}, sess)
         self.assertIn('is in two sessions', self.refused(run, '--review-all', '--session-parents', sess))
 

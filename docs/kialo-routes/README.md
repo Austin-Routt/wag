@@ -264,7 +264,8 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
        the run's `own_reading` flag is not enough;
      - with `--review-all`, wave 0's run profile unmet: a claim with no review and its own reading before it, a coding
        pass with a claim's record missing (the alignment task's own completeness check), or fewer than three providers
-       besides the drafter's (K34);
+       besides the drafter's (K34), unless the owner declared fewer for the dataset (a deviation with `"rule": "K34"`
+       and `"panel": {"min", "datasets"}`: wave 2's deviation 7, three coders from 34335 on);
      - a lexicon whose receipt (`lexicon.provenance.json` beside the dataset) does not match the dataset's case,
        items and lexicon, says it was frozen with `--diagnostic`, or has a builder or checker that also codes or reviews
        the run, or an adjudicator other than the reviewer (K12; `--require-frozen-lexicon` refuses a dataset with no
@@ -404,7 +405,10 @@ parents it shows by their review's reading) then keeps such a child from being h
 closes the parent with a reading other than the review's (E). The proxy's votes are taken between the levels too
 (`--interim --proxy-votes`), and what the proxy abstains on, and what the round leaves held for a person, the developer
 settles from the literature at the owner's word, in a votes file of its own, declared apart (`"kind": "developer"`,
-D166), with every quote and step in the workspace. Each `--proxy-votes` file is given with its own flag.
+D166), with every quote and step in the workspace. Each `--proxy-votes` file is given with its own flag. A child the
+sessions could not order after a parent of its own (a claim with more than one parent goes in the tree's order under its
+main one) the developer checks against that parent's settled record after the round, with the reason, in the sessions
+file's `"checked"` (D166): it is not held to be reviewed again for that parent.
 
 ## A run on some claims, against an earlier release
 

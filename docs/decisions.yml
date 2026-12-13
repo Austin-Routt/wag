@@ -5125,5 +5125,10 @@ decisions:
       the run, the developer being of the reviewer's provider; release.json,
       status.json and the report name them apart. A record so closed is a
       consensus of models closed by the developer at the owner's word, never
-      verified (D045, D145).
-    recorded: "docs/kialo-routes/converge.py (--proxy-votes, more than one, kind developer); wag-workspace verify/settle-2026-12-13/ (13292.1 first)"
+      verified (D045, D145). Amended the same day, after the last round: a
+      child the round's sessions could not order after a parent of its own (a
+      claim with more than one parent goes in the tree's order under its main
+      one) the developer checks against that parent's settled record, with the
+      reason, in the sessions file ("checked"); it is then not held to be
+      reviewed again for that parent (13292.180 and 34335.40).
+    recorded: "docs/kialo-routes/converge.py (--proxy-votes, more than one, kind developer; --session-parents, \"checked\"); wag-workspace verify/settle-2026-12-13/ (13292.1 first)"

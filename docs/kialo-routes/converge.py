@@ -39,7 +39,9 @@ R3.1: a target formula its reading of the target does not hold refused wave 0's 
 
 **Wave 0's run profile (K34).** With --review-all, a run is refused, unless --diagnostic, when any of its claims lacks
 a review and the reviewer's own reading before it, or when fewer than three providers besides the drafter's annotated
-(K19; A E2: with no reviewer the fixture released 41; B W1).
+(K19; A E2: with no reviewer the fixture released 41; B W1). The owner may declare a smaller panel for named datasets
+in --deviations (a deviation with "rule": "K34" and "panel": {"min": N, "datasets": [...]}; wave 2's deviation 7: three
+coders, the reviewer's own reading among them).
 
 **An atom alignment (D142, as amended).** With --align, a wag-atom-alignment/1 file (align.py's) rewrites every
 pass's atoms, and the records the reviewer wrote whole (its reviews' "adjudicated"), by its map before any value is
@@ -206,7 +208,9 @@ reading. With --session-parents FILE (wag-session-parents/1: {"format", "session
 claims, in its order], "shown": [parents shown by their review's reading]}]}), a child of such a session whose
 parent was reviewed before it in the session, or is in its "shown", is not held to be reviewed again for that
 parent, unless the parent is closed by a vote for a reading other than the review's own (E). A claim is in one
-session at most. Without the option, D161 holds as above.
+session at most. A session may also list "checked": [{"claim", "parent", "why"}], children the developer checked
+against a parent's settled record after the round (D166), which stand as if shown it. Without the option, D161 holds as
+above.
 
 **Between the levels of the review (--interim; D161, 11 December).** The next level's parents file shows each parent's
 converged record, so the run is converged after each level. The atoms the passes proposed are aligned once they are all
@@ -1705,6 +1709,15 @@ def read_session_parents(path):
             if c in out:
                 raise SystemExit('--session-parents %s: %s is in two sessions, or twice in one' % (path, c))
             out[c] = (set(s['claims'][:i]), set(s.get('shown', [])))
+    # D166: a child the developer checked against a parent's settled record, after the round (its target on that parent
+    # is a part the record has, or is left unresolved, which D162 drops), with the reason; it stands as a session child.
+    for s in ss:
+        for k in s.get('checked') or []:
+            if not (isinstance(k, dict) and isinstance(k.get('claim'), str) and isinstance(k.get('parent'), str)
+                    and isinstance(k.get('why'), str) and k['why'].strip()):
+                raise SystemExit('--session-parents %s: a checked child names its claim, its parent and why' % path)
+            before, shown = out.setdefault(k['claim'], (set(), set()))
+            shown.add(k['parent'])
     return out
 
 
@@ -1871,9 +1884,17 @@ def main(argv):
         if incomplete:
             refused('--review-all: incomplete coding passes: ' + '; '.join(incomplete))
         panel = sorted({prov(provider[n]) for n in A if prov(provider[n]) != prov(dp)})
-        if len(panel) < 3:
-            refused('--review-all: %d providers besides the drafter\'s annotated (%s), fewer than the three of wave 0\'s panel '
-                    '(K19, K34)' % (len(panel), ', '.join(panel) or 'none'))
+        # The owner may make the panel smaller for named datasets, as a declared deviation ("rule": "K34", "panel": {"min",
+        # "datasets"}; wave 2's deviation 7, 12 December: three coders, the reviewer's own reading among them).
+        least_panel = 3
+        for d in (declared or {}).get('deviations') or []:
+            pn = d.get('panel') if d.get('rule') == 'K34' else None
+            if isinstance(pn, dict) and str(st.get('dataset')) in [str(x) for x in pn.get('datasets') or []]:
+                least_panel = min(least_panel, int(pn.get('min', 3)))
+        if len(panel) < least_panel:
+            refused('--review-all: %d providers besides the drafter\'s annotated (%s), fewer than the %s of wave 0\'s panel '
+                    '(K19, K34)%s' % (len(panel), ', '.join(panel) or 'none', 'three' if least_panel == 3 else least_panel,
+                                      '' if least_panel == 3 else ', as the owner declared for this dataset'))
 
     # The proposals of new atoms the passes made, and the reviewer's records, as the alignment task collects them (R3.1
     # §1.1; the independent review of 6 December, E3: a record the reviewer wrote whole is rewritten by the alignment too).

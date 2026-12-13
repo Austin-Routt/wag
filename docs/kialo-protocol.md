@@ -355,7 +355,9 @@ D139's guideline sentence and catalogue sentences wait for D139's own test, a ch
 **K19. Roles.**
 - **The drafter:** WAG's production annotator, pinned.
 - **The other passes:** one per provider, from at least three providers other than the drafter's. Wave 0's run
-  profile (`converge.py --review-all`) refuses fewer (K34).
+  profile (`converge.py --review-all`) refuses fewer (K34). The owner may declare a smaller panel for named
+  discussions, a declared deviation that the release's tier shows (wave 2's deviation 7, 12 December: from 34335 on,
+  ChatGPT drafts, Qwen codes, Claude reads each claim first and reviews it, and Gemini is the proxy).
 - **The reviewer** (the adjudicator): `wag-llm annotate --reviewer`, a model of a provider that annotated nothing in
   the run. `converge.py` enforces it: a reviewer whose provider is not named is refused, and one whose provider
   annotated is refused outside a run marked diagnostic, whose records never enter a release (the review of revision 2,
