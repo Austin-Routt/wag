@@ -776,6 +776,12 @@ candidates:
         170).
     group: weighing
     decision: D083
+    outcome:
+      date: "2026-12-13"
+      by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12)"
+      result: merge
+      into: "positive_consequences and negative_consequences, as the exceptions net_cost(A) and net_benefit(A)"
+      recorded: "docs/decisions.yml D083; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument"
     found:
       - "the independent review of proposal D055-D059, version 1, 2026-10-22"
     confidence: medium
@@ -942,6 +948,11 @@ candidates:
         sketch's exception (pp. 160-161).
     group: weighing
     decision: D083
+    outcome:
+      date: "2026-12-13"
+      by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12)"
+      result: add
+      recorded: "docs/decisions.yml D083: lesser_evil, a WAG extension; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument"
     found:
       - "the independent review of proposal D055-D059, version 1, 2026-10-22"
     confidence: medium
@@ -1078,6 +1089,12 @@ candidates:
         consequences (p. 155).
     group: weighing
     decision: D083
+    outcome:
+      date: "2026-12-13"
+      by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12)"
+      result: domain
+      into: "good_outweighs_bad"
+      recorded: "docs/decisions.yml D083: brings_about(A,G) added to the sketch; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument"
     found:
       - "the independent review of proposal D055-D059, version 1, 2026-10-22"
     confidence: low
@@ -1148,7 +1165,7 @@ candidates:
             title: The greater good (candidate)
             source: Candidate C013, not in the compendium.
           variables: [A, B, G]
-          premises: ["brings_about(A,B)", "bad(B)", "needed_for(B,G)", "good(G)", "matters_more(G,B)"]
+          premises: ["brings_about(A,B)", "bad(B)", "brings_about(A,G)", "needed_for(B,G)", "good(G)", "matters_more(G,B)"]
           assumptions: []
           exceptions: []
           conclusions: ["good_outweighs(A,B)"]
@@ -1321,6 +1338,12 @@ candidates:
         negative consequences about a risk to the hearer (p. 102).
     group: magnitude-risk
     decision: D083
+    outcome:
+      date: "2026-12-13"
+      by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12)"
+      result: domain
+      into: "negative_consequences_modal"
+      recorded: "docs/decisions.yml D083; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument"
     found:
       - "the independent review of proposal D055-D059, version 1, 2026-10-22"
     confidence: medium
@@ -2646,7 +2669,7 @@ candidates:
         add up, which Carneades does not do. A rule for the engine, or an
         accrual argument.
     group: weighing
-    decision: D083
+    decision: D165
     found:
       - "the second independent review of proposal D055-D059, 2026-10-22"
     confidence: low
@@ -2940,7 +2963,7 @@ candidates:
         guidelines code as positive consequences (§3.1, OC13): whether the
         agent must prevent the harm at all. A value premise, close to C007.
     group: harms-of-not-acting
-    decision: D083
+    decision: D165
     found:
       - "the third independent review of proposal D055-D059, 2026-10-23"
     confidence: low
@@ -2987,7 +3010,7 @@ candidates:
         likely than the cited one. ND factors the outcomes' probability into
         the weighing (p. 159).
     group: magnitude-risk
-    decision: D083
+    decision: D165
     found:
       - "the third independent review of proposal D055-D059, 2026-10-23"
     confidence: low
@@ -3045,7 +3068,7 @@ candidates:
       why: >-
         A balance claim (C004) whose costs to others are nil: a Pareto claim.
     group: weighing
-    decision: D083
+    decision: D165
     found:
       - "the fourth independent review of proposal D055-D059, 2026-10-23"
     confidence: low
@@ -3116,7 +3139,7 @@ candidates:
         what matters most to them, so their choice says which consequence
         weighs more for them (C003).
     group: weighing
-    decision: D083
+    decision: D165
     found:
       - "the fourth independent review of proposal D055-D059, 2026-10-23"
     confidence: low
@@ -3183,6 +3206,11 @@ candidates:
         be done.
     group: practical-conclusions
     decision: D103
+    outcome:
+      date: "2026-12-13"
+      by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12)"
+      result: add
+      recorded: "docs/decisions.yml D103; to apply: docs/c5-game.md C5.3 (P5 reaches A8.3, A8.6 and A8.7), the game code and item F cases"
     found:
       - "the other reviewer's answer to C5's question 3, 2026-11-27, which the owner adopted (D099 (3)); the independent check of step C5.3's plan, 2026-11-28 (W2)"
     confidence: medium

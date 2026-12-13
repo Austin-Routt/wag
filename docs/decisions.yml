@@ -1175,11 +1175,18 @@ decisions:
   docs: ["docs/plan.md §7 item 5", "docs/process.md §8"]
   decided:
     date: "2026-11-22"
-    by: owner (standing rule of 2026-11-22)
+    by: owner (standing rule of 2026-11-22); amended by the owner, 2026-12-12
     decision: >-
       The threshold stays (three sightings in two discussions or games) as the
       rule for bringing a candidate to the owner, who decides; archived and
       strained sightings count, and are reported apart from clean ones.
+      Amended by the owner on 2026-12-12: a model the owner names decides the
+      candidates in the owner's place, from a package that holds each open
+      candidate's entry, the catalogue and the decisions already taken; the
+      developer checks the answers against the registry before they are
+      recorded. The first package (the 11 open candidates) was decided by
+      ChatGPT and returned on 2026-12-13 (D083, D103, D165; wag-workspace
+      verify/candidates-2026-12-12).
     recorded: "docs/decisions.yml; to apply: docs/plan.md and docs/process.md"
 
 - id: D053
@@ -2321,8 +2328,26 @@ decisions:
   blocks: [play]
   decider: owner
   priority: 3
-  status: open
+  status: decided
   docs: ["docs/candidates.md", "docs/decisions.yml D064, D065, D069", "docs/review-2026-11-22-stages.md"]
+  decided:
+    date: "2026-12-13"
+    by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12); checked by the developer: each candidate's sightings as the registry counts them, and C013's missing premise (wag-workspace verify/candidates-2026-12-12)"
+    decision: >-
+      C004 is merged as an exception of each side: net_cost(A) into
+      positive_consequences and net_benefit(A) into negative_consequences, the
+      balance supported for the same action and context, its coverage and
+      weighing open to challenge, never a count of arguments. C008 is a domain
+      version of negative_consequences_modal (the harm catastrophic and
+      irreversible, each supported, reaching the practical conclusion only by
+      bridge_from_possible_harm). C010 is added as lesser_evil, a WAG extension:
+      a supported forced choice between feasible courses for one decision
+      maker, a third option defeating it; an omission keeps D069's coding unless
+      the forced choice is asserted. C013 is a domain version of
+      good_outweighs_bad, with brings_about(A,G) added to its sketch (without
+      it, A's bringing about what G needs does not give G). C019, C023, C024,
+      C025 and C026 are kept collecting (D165).
+    recorded: "docs/candidates.yml (the outcomes); to apply: a proposal for each (docs/candidates.md §5), which passes the proposal check and reaches the coders only through a gated change of the instrument"
 
 - id: D085
   title: The Argument of the Beard's page
@@ -2977,8 +3002,23 @@ decisions:
   blocks: [game]
   decider: owner
   priority: 2
-  status: open
+  status: decided
   docs: ["docs/c5-game.md, C5.3 (P5's scope)", "docs/c5-item-f.md, A8", "docs/candidates.yml C027"]
+  decided:
+    date: "2026-12-13"
+    by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12; wag-workspace verify/candidates-2026-12-12)"
+    decision: >-
+      Yes: P5 reaches every named route of the same unreviewed warrant, from an
+      observed sign to what should be done: the direct rebuttal of practical
+      reasoning (A8.6), sign for or against should_be_performed(A) at the
+      statement (A8.7) and sign's answer at positive consequences' side-effect
+      question (A8.3). This narrows, on purpose, the backup edge D009 kept, in
+      the first profile and until the warrant is reviewed. The restriction goes
+      by the practical claim inferred and its warrant, not by the route alone;
+      sign still supports descriptive premises, and a consequence or practical
+      argument then brings its own premises. Each use let back in needs the
+      warrant reviewed for it.
+    recorded: "docs/decisions.yml; to apply: docs/c5-game.md C5.3 (P5's scope), the game's code and item F's cases A8.3, A8.6 and A8.7"
 
 - id: D104
   title: The exceptional case names its rule and its case
@@ -5030,3 +5070,21 @@ decisions:
       assumption, marked provisional. They are kept apart from the files the
       annotators' prompt embeds, so wave 2's instrument does not change.
     recorded: "Applied in 9d675d2 (branch game-moves, independently reviewed, its fifteen findings fixed with regression tests). The moves assert, why, concede and reveal (wag/internal/carneades/assert.go, wag/internal/game/acts.go; docs/game-rules.md §10-§11, rules A0-A5, W1-W4, C1-C4, H1-H3): a revealed premise is presumed by its revealer, who carries its burden, and is not questioned by the argument's owner. The catalogue's schemes as game schemes, in a layer a game opts into (wag/data/nascq/extended/, generated from walton.yml; docs/game-rules.md §9): 97 schemes and 136 questions, 52 left out with their reasons (among them 13 schemes with a ground formula, and witness_testimony until D034 is applied), 21 typings provisional. The replay (docs/kialo-batch2/to_wag.py), where D164 amends two clauses. D147's (a bare denial played as a challenge): a bare assertion is played as the assertion of its own statement, except one whose record names a question the game asks alone at that premise, still that challenge. D102's and D155's (an open target skipped): the claim's statement is revealed in its target's argument, its row labelled revealed, and it is still not scored as a relation. The annotators' prompts are unchanged. The quotations, checked to the printed page, and the replays' counts are in the workspace's verify/playability-2026-12-09/ (LITCHECK.md, APPLIED.md)"
+
+- id: D165
+  title: Candidates kept collecting after the decisions of 2026-12-13
+  question: >-
+    D083 decided four of its nine candidates; the model deciding in the
+    owner's place (D047 as amended) kept these collecting: C019 (accrual: its
+    sightings show bundled harms, not that adding weights is how to assess
+    them), C025 (no one else made worse off: one clean sighting of four), C026
+    (the chooser's own weighing: all three sightings in one discussion), C024
+    (a certain harm against a speculative one: two sightings in one
+    discussion) and C023 (doing against allowing: one sighting). Which go
+    forward, and as what, once more sightings and their sketches are in?
+  category: scheme
+  blocks: [play]
+  decider: owner
+  priority: 3
+  status: open
+  docs: ["docs/candidates.md", "docs/decisions.yml D083", "wag-workspace verify/candidates-2026-12-12"]
