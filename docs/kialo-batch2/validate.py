@@ -303,7 +303,14 @@ THESIS_ID = ITEMS_DOC['discussion']['thesis_claim_id']
 # 1. 50 items, in items.json order
 ids = [i['kialo_claim_id'] for i in items]
 gids = [i.get('kialo_claim_id') for i in gold['items']]
-if gids != ids: err('items not in items.json order or count differs: %d' % len(gids))
+if gids != ids:
+    # A file of a run of some claims (wag-llm annotate --only, a kit of N) holds a part of items.json in its
+    # order: the message says what to do, which was nowhere said (the review of 13 December 2026, P1).
+    part = ''
+    if gids and ITEMS == DOC + 'items.json' and len(gids) < len(ids) and [i for i in ids if i in set(gids)] == gids:
+        part = (' (the file holds %d of the %d claims of items.json, in its order: to check a run of some claims, '
+                'give their items with --items FILE)' % (len(gids), len(ids)))
+    err('items not in items.json order or count differs: %d' % len(gids) + part)
 G = {i.get('kialo_claim_id'): i for i in gold['items']}
 kp = {i['kialo_claim_id']: i['kialo_parents'] for i in items}
 # The claims of the discussion an inferred premise may cite (R19): those items.json lists, the batch's
@@ -1432,10 +1439,18 @@ if REPIN and F2 and IS_GOLD and errors and all(e.startswith('inputs: R16 ') for 
     errors = []
 if errors:
     print('ERRORS (%d):' % len(errors)); print('\n'.join(errors)); sys.exit(1)
-if F2:
+if F2 and IS_GOLD:
     print('OK: order, schemes and bindings, premises/conclusions = walton.yml instantiations, R2, R4, R7, R8, R9, R10, R11, '
           'R12 ids, R13 exact targets, R14 actors and actions and the thesis by its kind, R15 contexts, R16 the field contract '
           'and the pinned inputs, R17 verifications, R18 explicit fit, R19 cited inferences, R20 the discussion\'s instances, '
           'R21 the gold\'s English, R22 attacks against their targets, atoms in lexicon or proposed')
+elif F2:
+    # A file that is not the adjudicated gold is not checked for R21, its adjudication records or the pinned inputs
+    # (this file's first lines): the line named them as checked all the same (the review of 13 December 2026, P2).
+    print('OK: order, schemes and bindings, premises/conclusions = walton.yml instantiations, R2, R4, R7, R8, R9, R10, R11, '
+          'R12 ids, R13 exact targets, R14 actors and actions and the thesis by its kind, R15 contexts, R16 the field contract, '
+          'R17 verifications, R18 explicit fit, R19 cited inferences, R20 the discussion\'s instances, R22 attacks against '
+          'their targets, atoms in lexicon or proposed (not the adjudicated gold: R21 its English, the adjudication records '
+          'and the pinned inputs are not checked)')
 else:
     print('OK: order, schemes and bindings, premises/conclusions = walton.yml instantiations, R1, R2, R4, R7, R8, R9, R10, R11, target formulas in primary instances, atoms in lexicon')

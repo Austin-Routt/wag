@@ -503,3 +503,28 @@ records of that release.
 - The API's independent first pass withholds earlier answers.
 
 Each reply records its route and source, and the calibration kit measures what the route costs.
+
+## Auditing replay fidelity
+
+After replaying a release, run:
+
+```
+python3 -I fidelity.py REPLAY.json --records RELEASED.json --out FIDELITY.json
+```
+
+The command verifies the replay's annotation SHA-256, checks summary counts against
+the actual rows, and reports both primary moves and all expected secondary instances.
+The latter denominator includes instances the replay never attempted. It also reports
+complete records and a stricter diagnostic requiring every secondary conclusion to
+reach the primary through explicit premise or assumption formulas, regardless of
+instance order. A separate argument can execute with its own scheme and conclusion
+without supporting another instance: the historical `as_intended` grade alone does
+not establish a connected serial argument. A missing formula path is a review flag,
+not a license to invent a logical bridge or to change the annotation automatically.
+
+`own_scheme.py --replay` runs the same audit and refuses a replay made from different
+annotation bytes. Its original D168 measure, the first named instance in record order,
+is unchanged. Neither report measures truth, faithful interpretation of source text,
+or independent human verification. The workspace's `sample_estimates.py` (not part of
+this repository) reads the game scheme the same way since 13 December 2026: the id the
+replay mapped a claim's primary to, else the record's own `wag_id`.

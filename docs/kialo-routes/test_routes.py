@@ -251,6 +251,39 @@ class Importer(unittest.TestCase):
         with self.assertRaises(SystemExit):
             import_replies.main([pfile, os.path.join(tmp, 'x.json'), os.path.join(tmp, 'replies')])
 
+    def test_a_fenced_reply_file_and_one_with_a_byte_order_mark_are_read(self):
+        # The review of 13 December 2026 (the annotator's playthrough, P5): a kit's reply file that a model fenced, or that
+        # an editor saved with a byte order mark, was "unparsed" with Python's own message. The reply is read as every later
+        # reader of a stored reply reads it (reply_object), and stored as it was written.
+        tmp = tempfile.mkdtemp()
+        pfile, P = made_up_prompts(tmp)
+        os.makedirs(os.path.join(tmp, 'replies'))
+        fenced = 'Here is my annotation.\n```json\n{"kialo_claim_id": "1.1", "instances": []}\n```\n'
+        open(os.path.join(tmp, 'replies', '1.1.json'), 'w').write(fenced)
+        open(os.path.join(tmp, 'replies', '1.2.json'), 'w', encoding='utf-8-sig').write('{"kialo_claim_id": "1.2", "instances": []}')
+        # Two different objects in one file answer twice: refused, as on every route (K42).
+        open(os.path.join(tmp, 'replies', '1.3.json'), 'w').write(
+            '```json\n{"kialo_claim_id": "1.3", "instances": []}\n```\nOn reflection:\n```json\n{"kialo_claim_id": "1.3", "instances": [{}]}\n```\n')
+        r = self.run_import(tmp, pfile, os.path.join(tmp, 'replies'))
+        self.assertEqual(sorted(r['replies']), ['1.1', '1.2'])
+        self.assertEqual(r['replies']['1.1']['text'], fenced.strip())
+        self.assertEqual(import_replies.reply_object(r['replies']['1.1']['text']), {'kialo_claim_id': '1.1', 'instances': []})
+        self.assertEqual(json.loads(r['replies']['1.2']['text']), {'kialo_claim_id': '1.2', 'instances': []})
+        self.assertEqual(len(r['unparsed']), 1)
+        self.assertIn('different JSON objects', r['unparsed'][0]['error'])
+
+    def test_an_import_names_its_annotator(self):
+        # An import without --name wrote an annotator named "" and exited 0 (P7).
+        tmp = tempfile.mkdtemp()
+        pfile, P = made_up_prompts(tmp)
+        os.makedirs(os.path.join(tmp, 'replies'))
+        open(os.path.join(tmp, 'replies', '1.2.json'), 'w').write('{"kialo_claim_id": "1.2", "instances": []}')
+        for name in ([], ['--name', ''], ['--name', '  ']):
+            with self.assertRaises(SystemExit) as c:
+                import_replies.main([pfile, os.path.join(tmp, 'x.json'), *name, '--model', 'm', '--provider', 'p', '--route', 'package',
+                                     '--no-kit', os.path.join(tmp, 'replies')])
+            self.assertIn('--name is required', str(c.exception))
+
 
 class Relay(unittest.TestCase):
     def test_it_serves_a_reply_only_for_the_prompts_it_answered(self):

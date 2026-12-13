@@ -48,6 +48,32 @@ def doc(*records):
 
 
 class Migrate(unittest.TestCase):
+    def test_m7_removed_ids_are_retired_and_existing_retirements_survive(self):
+        r = bridged('x.2', 'reliable', 'source_tracing', 'for')
+        r['retired'] = ['x.2#8']
+        before = doc(r)
+        after, migrations, _, _ = mig.migrate(before, mig.value_words(CASE))
+        self.assertEqual(after['items'][1]['retired'], ['x.2#8', 'x.2#2'])
+        self.assertEqual(mig.check(before, after, migrations, mig.value_words(CASE)), [])
+        after['items'][1]['retired'].remove('x.2#2')
+        self.assertTrue(any('retired ids' in p for p in mig.check(before, after, migrations, mig.value_words(CASE))))
+
+    def test_m8_carrier_conclusion_references_keep_the_new_instances_formula(self):
+        r = bridged('x.2', 'reliable', 'source_tracing', 'for')
+        r['challenges'].append({'instance': 'x.2#2', 'formula': 'instance(wikipedia,reliable)', 'cq': None})
+        reply = {'kialo_claim_id': 'x.3', 'instances': [],
+                 'target': {'actual': {'claim': 'x.2', 'instance': 'x.2#2', 'part': 'conclusion',
+                                       'formula': 'instance(wikipedia,reliable)'},
+                            'other_kialo_parents': [{'claim_id': 'x.2', 'instance': 'x.2#2', 'part': 'conclusion',
+                                                    'formula': 'instance(wikipedia,reliable)'}]}}
+        before = doc(r, reply)
+        after, migrations, _, dangling = mig.migrate(before, mig.value_words(CASE))
+        self.assertEqual(dangling, [])
+        for ref in [after['items'][1]['challenges'][-1], after['items'][2]['target']['actual'],
+                    after['items'][2]['target']['other_kialo_parents'][0]]:
+            self.assertEqual((ref['instance'], ref['formula']), ('x.2#1', 'reliable(wikipedia)'))
+        self.assertEqual(mig.check(before, after, migrations, mig.value_words(CASE)), [])
+
     def test_m1_a_notational_step_is_dropped_and_its_classification_concludes_the_value_word(self):
         before = doc(bridged('x.2', 'reliable', 'source_tracing', 'for'), bridged('x.3', 'unreliable', 'open_editing', 'against'))
         reply = {'kialo_claim_id': 'x.4', 'literal': ['x.4'], 'role': {'kind': 'cq_answer', 'polarity': 'against', 'cq': '14 CQ2'},

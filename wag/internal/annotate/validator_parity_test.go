@@ -57,9 +57,9 @@ func TestCheckInAgreesWithValidatePy(t *testing.T) {
 	}
 	defects := []plantedDefect{{"none (the gold as an annotator's file)", func(map[string]map[string]any) bool { return true }}}
 	defects = append(defects, aimedDefects()...)
-	rng := rand.New(rand.NewSource(20261203))
+	rng := rand.New(rand.NewSource(parityEnv("WAG_PARITY_SEED", 20261203)))
 	ids := d.IDs()
-	for i := 0; i < 160; i++ {
+	for i, n := 0, int(parityEnv("WAG_PARITY_N", 160)); i < n; i++ {
 		claim := ids[rng.Intn(len(ids))]
 		pick, op := rng.Int63(), rng.Intn(len(genericOps))
 		defects = append(defects, plantedDefect{fmt.Sprintf("seeded %d", i), func(items map[string]map[string]any) bool {

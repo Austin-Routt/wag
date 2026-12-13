@@ -194,7 +194,9 @@ def turns(doc):
 
 
 def read_text(path):
-    with open(path, encoding='utf-8') as f:
+    # utf-8-sig: a byte order mark at the start of a file, which Windows editors write, is not part of the reply (the review
+    # of 13 December 2026: such a file was "unparsed" with "Unexpected UTF-8 BOM (decode using utf-8-sig)").
+    with open(path, encoding='utf-8-sig') as f:
         return f.read()
 
 
@@ -308,6 +310,11 @@ def main(argv):
     sources = [a for i, a in enumerate(argv[2:], 2) if i not in skip]
     if not sources:
         raise SystemExit('no SOURCE given')
+    # A replies file names who answered: the later steps read the name (relay.py --reviewer, converge.py's votes). Until 13
+    # December 2026 an import without --name wrote an annotator named "" and exited 0. (An undeclared provider is refused
+    # where it matters, by the lexicon chain.)
+    if not (opt('--name') or '').strip():
+        raise SystemExit('--name is required: the replies file records who answered (the kit\'s replies/ANNOTATOR.txt says who)')
     # The kit each source answered (revision 3; the review of revision 2, A E1, C E1, D E9): its own, for a kit's
     # replies/ folder, else --kit's. One import reads the replies of the kits of PROMPTS.json's system prompt, dataset
     # and task, each by either of its routes: the kit a claim was first asked in, and a kit of claims asked again
@@ -370,7 +377,17 @@ def main(argv):
             except Duplicate as e:
                 unparsed.append({'origin': origin, 'error': str(e)}); continue
             except ValueError as e:
-                unparsed.append({'origin': origin, 'error': str(e)[:120]}); continue
+                # A reply a model fenced (```json ... ```) is read as every later reader of a stored reply reads it, and as
+                # the README says the importer does: the object of its blocks (reply_object). Until 13 December 2026 a
+                # kit's fenced reply file was "unparsed" with "Expecting value: line 1 column 1 (char 0)".
+                try:
+                    obj = reply_object(raw) if list(blocks(raw)) else None
+                except Duplicate as e2:
+                    unparsed.append({'origin': origin, 'error': str(e2)}); continue
+                except ValueError as e2:
+                    unparsed.append({'origin': origin, 'error': str(e2)[:160]}); continue
+                if obj is None:
+                    unparsed.append({'origin': origin, 'error': 'not one JSON object (%s)' % str(e)[:120]}); continue
             cid = obj.get(idkey) if isinstance(obj, dict) else None
             if not isinstance(cid, str) or not cid.strip():
                 unparsed.append({'origin': origin, 'error': 'no %s' % idkey}); continue

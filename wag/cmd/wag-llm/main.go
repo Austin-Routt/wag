@@ -50,6 +50,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -824,10 +825,20 @@ func decisionDiff(a, b server.Trace) string {
 
 // report sums up summary.jsonl by profile and side.
 func report(args []string) error {
-	if len(args) == 0 {
-		return fmt.Errorf("report DIR")
+	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
+		// "report --help" opened --help/summary.jsonl (the review of 13 December 2026).
+		return fmt.Errorf("usage: wag-llm report DIR, the output folder of wag-llm play (it sums up the games in DIR/summary.jsonl)")
 	}
 	b, err := os.ReadFile(filepath.Join(args[0], "summary.jsonl"))
+	if errors.Is(err, os.ErrNotExist) {
+		// An annotation run's folder has no summary.jsonl, and its report is
+		// already written: say where, instead of the bare "no such file".
+		if _, e := os.Stat(filepath.Join(args[0], "report.json")); e == nil {
+			return fmt.Errorf("%s is an annotation run's folder: its report is %s (and report.md); wag-llm report sums up the games of wag-llm play",
+				args[0], filepath.Join(args[0], "report.json"))
+		}
+		return fmt.Errorf("%s has no summary.jsonl: wag-llm report sums up the games that wag-llm play --out DIR wrote there", args[0])
+	}
 	if err != nil {
 		return err
 	}

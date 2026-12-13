@@ -1945,6 +1945,12 @@ class English(unittest.TestCase):
         ex['en'] = 'Something else could stop it.'
         code, errors, out = run(g, english=False)
         self.assertEqual((code, errors), (0, []), out)
+        # And the line that says what was checked does not name R21 or the pins, which were not
+        # (the review of 13 December 2026, P2: it named them whatever the file).
+        self.assertNotIn("R21 the gold's English", out)
+        self.assertNotIn('and the pinned inputs, R17', out)
+        self.assertIn('(not the adjudicated gold: R21 its English, the adjudication records and the pinned inputs '
+                      'are not checked)', out)
 
 
 class EnglishCoverage(unittest.TestCase):
@@ -2634,6 +2640,22 @@ class CheckOfM(unittest.TestCase):
         # Outside the items, a number is read raw, as Go reads it.
         r = self.raw_run((text[:-1] + ', "x": 1e400}').encode('utf-8'))
         self.assertTrue(r.stdout.startswith('items 50'), r.stdout[:200])
+
+    def test_a_run_of_some_claims_is_told_of_items(self):
+        """A file that holds a part of items.json, in its order, is the file of a run of some claims: the
+        refusal says so and names --items (the review of 13 December 2026, P1: the message gave a count and
+        no way on). A file in another order, or with a claim items.json lacks, gets the message as it was."""
+        g = copy.deepcopy(GOLD)
+        g['items'] = g['items'][:8]
+        code, errors, out = run(g)
+        self.assertEqual(code, 1, out)
+        self.assertIn('items not in items.json order or count differs: 8 (the file holds 8 of the 50 claims of '
+                      'items.json, in its order: to check a run of some claims, give their items with --items FILE)', out)
+        g = copy.deepcopy(GOLD)
+        g['items'] = list(reversed(g['items'][:8]))
+        code, errors, out = run(g)
+        self.assertIn('items not in items.json order or count differs: 8', out)
+        self.assertNotIn('--items FILE', out)
 
     def test_an4_items_null_a_claim_twice_an_odd_id(self):
         g = copy.deepcopy(GOLD)

@@ -19,8 +19,9 @@ A step is migrated when, all of these:
   - its premises are one, a premise, instance(o,g), and it concludes g(o), g a value word of the case;
   - exactly one other instance of the record concludes instance(o,g), with a named scheme (not other, not none).
 That instance takes the step's place: it is the primary, numbered as the step was (#1), and concludes the step's
-conclusion (its formula and its words); its own number is retired, and every reference to it, in any record (a
-challenge's instance, a target's instance, an other parent's instance), names the step's number. Nothing else changes:
+conclusion (its formula and its words); its own number is recorded in the item's retired list, and every reference to
+it, in any record (a challenge's instance, a target's instance, an other parent's instance), names the step's number.
+A reference to its old conclusion also names the new, equivalent value formula. Nothing else changes:
 the claim, its words, its role, polarity and target, its evidence and notes, and every other instance and record. A
 reference to the step's premise, or to its inference, which no longer exists, is reported (dangling) and stops the run.
 
@@ -93,7 +94,7 @@ def references(rec):
 def migrate(doc, words):
     """The migrated document, and what was done: (doc, migrations, remapped, dangling)."""
     out = copy.deepcopy(doc)
-    retired, steps, migrations = {}, {}, []
+    retired, conclusions, steps, migrations = {}, {}, {}, []
     for rec in out.get('items') or []:
         found = notational(rec, words)
         if not found:
@@ -107,7 +108,10 @@ def migrate(doc, words):
         rest = [i for i in insts if i is not step and i is not carrier]
         rest.insert(min(at, len(rest)), new)
         rec['instances'] = rest
+        rec['retired'] = list(rec.get('retired') or []) + [carrier['id']]
         retired[carrier['id']] = step['id']
+        conclusions[carrier['id']] = (nows(carrier['conclusion']['formula']), step['conclusion']['formula'],
+                                      {nows(p.get('formula')) for p in carrier.get('premises') or []})
         steps[step['id']] = (nows(step['premises'][0]['formula']), rec['kialo_claim_id'])
         migrations.append({'claim': rec['kialo_claim_id'], 'step': step['id'], 'step_premise': step['premises'][0]['formula'],
                            'conclusion': step['conclusion'].get('formula'), 'carrier': carrier['id'],
@@ -119,6 +123,13 @@ def migrate(doc, words):
             if iid in retired:
                 obj[key] = retired[iid]
                 remapped += 1
+                old, new, kept_premises = conclusions[iid]
+                # R13 matches the target formula against the new instance, not
+                # just its id. A conclusion target still naming instance(o,g)
+                # would dangle after the carrier now concludes g(o).
+                if nows(obj.get('formula')) == old and (obj.get('part') == 'conclusion' or
+                        kind == 'challenge' and old not in kept_premises):
+                    obj['formula'] = new
             elif iid in steps:
                 part = obj.get('part')
                 formula = nows(obj.get('formula'))
@@ -132,8 +143,10 @@ def strip_refs(rec):
     """rec without the instances and the instance references, for the check that nothing else changed."""
     r = copy.deepcopy(rec)
     r.pop('instances', None)
+    r.pop('retired', None)
     for obj, key, _ in references(r):
         obj.pop(key, None)
+        obj.pop('formula', None)
     return r
 
 
@@ -148,11 +161,33 @@ def check(before, after, migrations, words):
         problems.append('the file\'s other fields changed')
     migrated = {m['claim']: m for m in migrations}
     retired = {m['carrier'] for m in migrations}
+    remapping = {m['carrier']: m for m in migrations}
     for b, a in zip(before.get('items') or [], after.get('items') or []):
         if strip_refs(b) != strip_refs(a):
             problems.append('%s: changed beyond its instances and references' % b.get('kialo_claim_id'))
         if b.get('kialo_claim_id') not in migrated and b.get('instances') != a.get('instances'):
             problems.append('%s: its instances changed, but it is not migrated' % b.get('kialo_claim_id'))
+        expected_retired = list(b.get('retired') or [])
+        if b.get('kialo_claim_id') in migrated:
+            expected_retired.append(migrated[b['kialo_claim_id']]['carrier'])
+        if (a.get('retired') or []) != expected_retired:
+            problems.append('%s: its retired ids do not preserve the removed instance' % b.get('kialo_claim_id'))
+        old_refs, new_refs = references(b), references(a)
+        if len(old_refs) != len(new_refs):
+            problems.append('%s: its references changed in number' % b.get('kialo_claim_id'))
+        for (old, key, kind), (new, new_key, new_kind) in zip(old_refs, new_refs):
+            m = remapping.get(old.get(key))
+            wanted_id = m['step'] if m else old.get(key)
+            wanted_formula = old.get('formula')
+            if m:
+                carrier_rec = next(r for r in before['items'] if r['kialo_claim_id'] == m['claim'])
+                carrier = next(i for i in carrier_rec['instances'] if i['id'] == m['carrier'])
+                kept = {nows(p.get('formula')) for p in carrier.get('premises') or []}
+                if nows(wanted_formula) == nows(m['step_premise']) and (old.get('part') == 'conclusion' or
+                        kind == 'challenge' and nows(wanted_formula) not in kept):
+                    wanted_formula = m['conclusion']
+            if key != new_key or kind != new_kind or new.get(new_key) != wanted_id or new.get('formula') != wanted_formula:
+                problems.append('%s: a %s changed beyond the equivalent instance/conclusion remapping' % (b.get('kialo_claim_id'), kind))
         for obj, key, kind in references(a):
             if obj.get(key) in retired:
                 problems.append('%s: a %s still names %s, a retired number' % (a.get('kialo_claim_id'), kind, obj.get(key)))

@@ -495,12 +495,20 @@ func kappa(xs, ys []string) FieldAgreement {
 		cb[ry[i]]++
 	}
 	po := float64(same) / float64(n)
-	pe := 0.0
+	// Chance agreement as agreement.py computes it: the sum of the products
+	// of the two annotators' counts, an integer, over n*n. Summing a float
+	// per category over the map gave a figure that depended on the map's
+	// order, which Go changes from run to run: a kappa that is a tie at the
+	// third decimal (-10/32, with marginals 1, 2, 4 and 1, 4, 2 over seven
+	// claims) was reported as -0.313 or -0.312 by chance, and could differ
+	// from agreement.py's (the review of 13 December 2026, finding B1).
+	products := 0
 	for k, v := range ca {
-		pe += float64(v) / float64(n) * float64(cb[k]) / float64(n)
+		products += v * cb[k]
 	}
+	pe := float64(products) / float64(n*n)
 	out.Agreement = round3(po)
-	if pe < 1 {
+	if products < n*n {
 		k := round3((po - pe) / (1 - pe))
 		out.Kappa = &k
 	}

@@ -20,9 +20,14 @@ The report, for the records (RECORDS.json, a release or any wag-annotation file)
     K26 reads it), and own scheme with own scheme; and the claims that agree one way only;
   - with --replay (to_wag.py's report of the same records), whether each own scheme was played with that scheme, as
     intended: by the claim's move when it is the primary, by the move of its instance (`secondary`) when it is not.
+    The command verifies the replay's annotation SHA-256 before joining it, and includes fidelity.py's complete-
+    record and formula-connectivity diagnostics. These do not change D168's first-named-instance definition.
 """
 import argparse
+import hashlib
+import importlib.util
 import json
+from pathlib import Path
 import sys
 
 UNNAMED = ('other', 'none', None)
@@ -122,7 +127,25 @@ def main(argv):
     ap.add_argument('--out')
     args = ap.parse_args(argv)
     load = lambda p: json.load(open(p, encoding='utf-8')) if p else None
-    rep = report(load(args.records), load(args.gold), load(args.replay))
+    records, gold, replay = load(args.records), load(args.gold), load(args.replay)
+    if replay is not None:
+        # A claim id survives recoding. Joining an old replay by id alone can
+        # credit the new record with moves that played a different annotation.
+        sha = hashlib.sha256(Path(args.records).read_bytes()).hexdigest()
+        if replay.get('annotation_sha256') != sha:
+            ap.error('--replay annotation_sha256 does not match the exact records file; replay these records again')
+    rep = report(records, gold, replay)
+    if replay is not None and records.get('format') == 'wag-annotation/2':
+        spec = importlib.util.spec_from_file_location('wag_replay_fidelity', Path(__file__).with_name('fidelity.py'))
+        fidelity = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fidelity)
+        try:
+            rep['fidelity'] = fidelity.audit(replay, records, sha)
+        except ValueError as e:
+            ap.error(str(e))
+    elif replay is not None:
+        rep['fidelity'] = {'scope': 'unavailable for legacy records without format-2 instance identities',
+                           'complete_record_execution': None, 'connected_complete_record_execution': None}
     rep['inputs'] = {k: v for k, v in (('records', args.records), ('gold', args.gold), ('replay', args.replay)) if v}
     text = json.dumps(rep, ensure_ascii=False, indent=1)
     if args.out:
