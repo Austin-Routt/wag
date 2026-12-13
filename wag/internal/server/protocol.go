@@ -1022,6 +1022,7 @@ func moveOf(m map[string]interface{}, evidence bool) (nascq.ProposedAction, bool
 	} else {
 		a.Comparison = c
 	}
+	cleanAction(&a)
 	if !evidence {
 		return a, true, first
 	}

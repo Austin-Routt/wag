@@ -606,6 +606,15 @@ func (p *Profile) canonicalClaim(claim string) string {
 	return m[1] + "should_be_performed(" + id + ")"
 }
 
+// CanonicalClaim is the claim as a game with this profile names it
+// (canonicalClaim), for a check made before the game is.
+func (p *Profile) CanonicalClaim(claim string) string {
+	if p == nil {
+		return claim
+	}
+	return p.canonicalClaim(claim)
+}
+
 // CheckClaim reports why a game's claim cannot be argued under the profile:
 // a recommendation of an action the profile gives to another actor (D063).
 func (p *Profile) CheckClaim(claim string) error {

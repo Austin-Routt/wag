@@ -309,7 +309,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/annotate/", s.handleAnnotate)
 	sub, _ := fs.Sub(webFiles, "web")
 	mux.Handle("/", http.FileServer(http.FS(sub)))
-	return mux
+	// The API's handlers neither read from nor write to the network while
+	// they hold the server's lock (netio.go).
+	return outside(mux)
 }
 
 // ---------------------------------------------------------------------------
@@ -691,6 +693,19 @@ func (s *Server) handleGames(w http.ResponseWriter, r *http.Request) {
 			httpError(w, err, http.StatusBadRequest)
 			return
 		}
+		// What a new game may carry, and a claim that would read as one
+		// thing and be another (limits.go). A loaded game is replayed as it
+		// was played, and checked for size alone (load).
+		if cfg.Claim != "" {
+			if err := checkNewClaim(cfg.Profile.CanonicalClaim(cfg.Claim)); err != nil {
+				httpError(w, err, http.StatusBadRequest)
+				return
+			}
+		}
+		if err := checkNames(req); err != nil {
+			httpError(w, err, http.StatusBadRequest)
+			return
+		}
 		if len(req.Seats) == 0 {
 			req.Seats = []Seat{{Name: "Alice", Kind: "human"}, {Name: "Bob", Kind: "greedy"}}
 		}
@@ -722,7 +737,7 @@ func (s *Server) handleGames(w http.ResponseWriter, r *http.Request) {
 		}
 		var names []string
 		for i := range req.Seats {
-			req.Seats[i].Name = strings.TrimSpace(req.Seats[i].Name)
+			req.Seats[i].Name = cleanLine(req.Seats[i].Name)
 			if req.Seats[i].Name == "" {
 				req.Seats[i].Name = fmt.Sprintf("Player%d", i+1)
 			}
@@ -799,6 +814,22 @@ func newAgent(kind, id string, seed int64) game.Agent {
 	return nil
 }
 
+// MovesHeader is the response header of GET /api/games/{id}/prompt that says how many moves (played, rejected or
+// passed) the game had when the prompt was written. A reply or move that carries it back as "moves" is played only if
+// the game is still there: a retried or late duplicate of a reply is not played as the next seat's move (QA finding
+// F03, 2026-12-13: a repeated reply was refused as the opponent's move and cost it 5 points, and a repeated pass
+// ended the game with the other side conceding).
+const MovesHeader = "X-WAG-Moves"
+
+// staleMove is why a reply or move written after moves moves must not be played now (nil: nothing is said, as before).
+func (ss *Session) staleMove(moves *int) error {
+	if moves == nil || *moves == len(ss.GS.MoveHistory) {
+		return nil
+	}
+	return fmt.Errorf("the game has moved on: it has %d moves and this was written after %d; read the prompt again (not played)",
+		len(ss.GS.MoveHistory), *moves)
+}
+
 // handleGame serves /api/games/{id}[/{action}].
 func (s *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 	parts := strings.Split(strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/games/"), "/"), "/")
@@ -842,18 +873,26 @@ func (s *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 	case "move":
 		var req struct {
 			Action json.RawMessage `json:"action"`
-			Why    string          `json:"why"` // the player's note on the move, for the trace
+			Why    string          `json:"why"`   // the player's note on the move, for the trace
+			Moves  *int            `json:"moves"` // optional: the moves played when the move was written (staleMove)
 		}
 		if !readJSON(w, r, &req) {
 			return
 		}
 		action, err := ss.decodeAction(req.Action)
+		if err == nil {
+			err = checkAction(action)
+		}
 		if err != nil {
 			httpError(w, fmt.Errorf("bad request: %v", err), http.StatusBadRequest)
 			return
 		}
 		if ss.Seats[ss.GS.ActivePlayerIdx].aiKind() != "" {
 			httpError(w, fmt.Errorf("it is %s's turn, an AI", ss.GS.ActivePlayer().ID), http.StatusConflict)
+			return
+		}
+		if err := ss.staleMove(req.Moves); err != nil {
+			httpError(w, err, http.StatusConflict)
 			return
 		}
 		player := ss.GS.ActivePlayer().ID
@@ -887,10 +926,12 @@ func (s *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 	case "prompt":
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set(MovesHeader, strconv.Itoa(len(ss.GS.MoveHistory)))
 		fmt.Fprint(w, ss.Prompt())
 	case "reply":
 		var req struct {
 			Reply string `json:"reply"`
+			Moves *int   `json:"moves"` // optional: the moves played when the prompt was read (staleMove)
 		}
 		if !readJSON(w, r, &req) {
 			return
@@ -899,10 +940,17 @@ func (s *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 			httpError(w, fmt.Errorf("it is %s's turn, an AI", ss.GS.ActivePlayer().ID), http.StatusConflict)
 			return
 		}
+		if err := ss.staleMove(req.Moves); err != nil {
+			httpError(w, err, http.StatusConflict)
+			return
+		}
 		player := ss.GS.ActivePlayer().ID
 		t := ss.newTrace(ss.Seats[ss.GS.ActivePlayerIdx].Kind).withPrompt(ss.Prompt())
 		t.Reply = req.Reply
 		rep, err := parseReply(req.Reply, ss.GS.Evidence != nil)
+		if err == nil {
+			err = checkAction(rep.Action) // limits.go
+		}
 		if err != nil {
 			t.Result.Error = err.Error()
 			ss.addTrace(t)
@@ -942,6 +990,10 @@ func (s *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 			Action nascq.ProposedAction `json:"action"`
 		}
 		if !readJSON(w, r, &req) {
+			return
+		}
+		if err := checkAction(req.Action); err != nil {
+			writeJSON(w, &Preview{Error: err.Error()})
 			return
 		}
 		writeJSON(w, ss.preview(req.Action))
@@ -1391,6 +1443,7 @@ func (s *Server) kialoGame(b []byte, depth int, keys string, profile *game.Profi
 	}
 	rels, rep := d.Plan(depth)
 	rep.Keys = keys
+	rep.GraphSHA256 = graphHash(b)
 	ad, err := carneades.NewAdapterFromYAML(s.data.YAML)
 	if err != nil {
 		return nil, nil, err
@@ -1407,6 +1460,10 @@ func (s *Server) kialoGame(b []byte, depth int, keys string, profile *game.Profi
 	}
 	return gs, rep, nil
 }
+
+// graphHash is the sha256 of a Kialo graph.json as it was read, by which an
+// export names the discussion its game was imported from.
+func graphHash(b []byte) string { return fmt.Sprintf("%x", sha256.Sum256(b)) }
 
 // ---------------------------------------------------------------------------
 // Helpers

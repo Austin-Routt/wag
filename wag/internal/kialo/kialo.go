@@ -223,6 +223,10 @@ type Report struct {
 	BeyondDepth   int    `json:"beyond_depth"`    // relations below the depth limit
 	Arguments     int    `json:"arguments"`       // arguments created
 	Depth         int    `json:"depth,omitempty"` // the depth limit (0: none)
+	// GraphSHA256 is the sha256 of the graph.json the game was made from
+	// (since 13 December 2026), by which a load checks that it rebuilds the
+	// game on the same discussion; "" in an older export.
+	GraphSHA256 string `json:"graph_sha256,omitempty"`
 	// Keys says how claims became statements: KeysByClaim, or KeysByText
 	// for a game exported before 2026-10-15 (no keys recorded), which is
 	// rebuilt as it was played.

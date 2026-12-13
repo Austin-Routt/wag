@@ -45,6 +45,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"time"
 
 	"github.com/yourorg/wag/internal/game"
 	"github.com/yourorg/wag/internal/llm"
@@ -139,7 +140,10 @@ func main() {
 	if *open {
 		openBrowser(url)
 	}
-	hs := &http.Server{Handler: srv.Handler()}
+	// A connection that sends no request, or only part of its headers, is
+	// closed: a body's own deadline is the server's (internal/server/netio.go).
+	// No write deadline: a model seat's move is answered when its model has.
+	hs := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 15 * time.Second, IdleTimeout: 2 * time.Minute}
 	go func() {
 		<-ctx.Done() // Ctrl+C: stop the model calls, then the server
 		_ = hs.Shutdown(context.Background())
@@ -172,5 +176,7 @@ func openBrowser(url string) {
 	}
 	if err := cmd.Start(); err != nil {
 		fmt.Println("Open", url, "in your browser.")
+		return
 	}
+	go func() { _ = cmd.Wait() }() // or the helper stays defunct while the server runs
 }

@@ -272,8 +272,20 @@ func (gs *GameState) words() map[string]string {
 		if len(m.ArgIDs) == 0 {
 			continue
 		}
+		// The game binds an answer variable to the statement the argument concludes (S = "¬peace" for an argument against
+		// the claim "peace"). That is a statement, not the player's wording of anything: taken as words, it made the
+		// bare-word claim read as its own negation (QA finding F02, 2026-12-13).
+		bound := map[string]bool{}
+		for _, id := range m.ArgIDs {
+			if a := gs.Adapter.Graph.Arguments[id]; a != nil && a.Conclusion != nil {
+				bound[a.Conclusion.Id] = true
+			}
+		}
 		for _, v := range carneades.SortedKeys(m.Action.VariableBindings) {
 			typed := strings.TrimSpace(m.Action.VariableBindings[v])
+			if bound[typed] {
+				continue
+			}
 			if atom := carneades.SanitizeBinding(typed); atom != typed && atom != "" {
 				if _, ok := w[atom]; !ok {
 					w[atom] = typed

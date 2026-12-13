@@ -221,6 +221,9 @@ func (s *Server) modelTurn(ss *Session, c *llm.Client) (*game.TurnResult, error)
 		t.Attempt, t.Reply, t.Feedback, t.Parent, t.Turn = attempt, resp.Text, feedback, callID, turn
 		t.Recovered = recorded != nil
 		rep, perr := parseReply(resp.Text, withEvidence)
+		if perr == nil {
+			perr = checkAction(rep.Action) // limits.go: refused as a reply that does not read is
+		}
 		if perr != nil {
 			turnRec.Rejected = perr.Error()
 			t.Result.Error = perr.Error()

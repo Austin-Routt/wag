@@ -10,7 +10,7 @@ Nothing else is needed: no tools, no function calling, no particular model. The 
 |---|---|
 | By hand, any chatbot | In the browser, set a seat to **Language model (copy and paste)**. When it is that seat's turn, the panel shows the prompt with a *Copy* button. Paste the model's whole reply into the box below it and press *Play the reply*. |
 | Claude through the API | Start the server with `--claude` and set a seat to **Claude (API)**. It needs `ANTHROPIC_API_KEY` set, or an `ant auth login` profile. The server sends the prompt and plays the reply. A rejected move goes back to the model with the reason, up to three times; then the seat passes. Each move costs API credits. `--claude-model` and `--claude-effort` choose the model and effort. |
-| Your own program | `GET /api/games/{id}/prompt` returns the prompt as text. `POST /api/games/{id}/reply` with `{"reply": "<the model's text>"}` plays the move it contains. |
+| Your own program | `GET /api/games/{id}/prompt` returns the prompt as text. `POST /api/games/{id}/reply` with `{"reply": "<the model's text>"}` plays the move it contains. A program that retries sends back the prompt's `X-WAG-Moves` header as `"moves"`: `{"reply": "...", "moves": 12}`. The reply is then played only if the game still has 12 moves, else the server answers 409 and plays nothing, so a duplicate is not played as the next seat's move (a repeated pass would have ended the game). `POST /api/games/{id}/move` takes `moves` as well. Without it the reply is played as before. |
 
 ## The prompt
 

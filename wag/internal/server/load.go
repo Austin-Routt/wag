@@ -124,6 +124,9 @@ func (s *Server) loadAs(e *Export, inspect bool, decisions []Trace, seed int64) 
 	if len(e.Seats) == 0 {
 		return nil, fmt.Errorf("the export has no seats")
 	}
+	if err := checkExport(e); err != nil { // limits.go
+		return nil, err
+	}
 	req := e.requestOf()
 	// An export that names no scheme data is a legacy record: its moves were
 	// played with data no one recorded. One continued after it was loaded
@@ -163,6 +166,18 @@ func (s *Server) loadAs(e *Export, inspect bool, decisions []Trace, seed int64) 
 		b, err := os.ReadFile(filepath.Join(s.kialoDir, id, "graph.json"))
 		if err != nil {
 			return nil, err
+		}
+		// The discussion in the folder must be the one the game was imported
+		// from (kialo.Report.GraphSHA256): the export holds its moves, not its
+		// graph, and a game imported from an uploaded graph.json, or from a
+		// capture since replaced, was rebuilt on whatever the folder held
+		// under that id (the review of 13 December 2026, finding ADV-4). An
+		// export made before that records no hash and loads as before.
+		if e.Import != nil && e.Import.GraphSHA256 != "" {
+			if got := graphHash(b); got != e.Import.GraphSHA256 {
+				return nil, fmt.Errorf("the game was imported from a graph.json of Kialo discussion %s whose sha256 is %s; the one in --kialo-dir (%s) has %s: "+
+					"put the file the game was imported from there to load it", id, e.Import.GraphSHA256, filepath.Join(id, "graph.json"), got)
+			}
 		}
 		depth, keys := 0, kialo.KeysByText // an export without keys was imported with claims merged by text
 		var profile *game.Profile          // none: imported before step C5.2

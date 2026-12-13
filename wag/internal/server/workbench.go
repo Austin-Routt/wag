@@ -504,7 +504,18 @@ func openFolder(path string) error {
 	default:
 		cmd = exec.Command("xdg-open", path)
 	}
-	return cmd.Start()
+	return startAndReap(cmd)
+}
+
+// startAndReap starts a helper program and waits for it in the background:
+// a child that is started and never waited for stays in the process table,
+// defunct, for as long as the server runs, one for every folder opened.
+func startAndReap(cmd *exec.Cmd) error {
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	go func() { _ = cmd.Wait() }()
+	return nil
 }
 
 // StoreEntry is a saved game or a run, for the dashboard's lists.

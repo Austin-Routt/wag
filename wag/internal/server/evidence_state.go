@@ -67,6 +67,7 @@ func (ss *Session) decodeAction(raw json.RawMessage) (nascq.ProposedAction, erro
 		}
 	}
 	err := json.Unmarshal(raw, &a)
+	cleanAction(&a)
 	return a, err
 }
 
