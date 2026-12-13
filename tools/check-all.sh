@@ -57,6 +57,8 @@ step test-votes python3 -I docs/kialo-batch2/votes/test_consensus.py
 step test-routes python3 -I docs/kialo-routes/test_routes.py
 step test-ask-check python3 -I docs/kialo-routes/test_ask_check.py
 step test-converge python3 -I docs/kialo-routes/test_converge.py
+step test-migrate-d167 python3 -I docs/kialo-routes/test_migrate_d167.py
+step test-own-scheme python3 -I docs/kialo-routes/test_own_scheme.py
 step test-to-wag-inputs python3 -I docs/kialo-batch2/test_to_wag_inputs.py
 step test-to-wag-order python3 -I docs/kialo-batch2/test_to_wag_order.py
 step test-to-wag-handler python3 -I docs/kialo-batch2/test_to_wag_handler.py

@@ -5132,3 +5132,82 @@ decisions:
       reason, in the sessions file ("checked"); it is then not held to be
       reviewed again for that parent (13292.180 and 34335.40).
     recorded: "docs/kialo-routes/converge.py (--proxy-votes, more than one, kind developer; --session-parents, \"checked\"); wag-workspace verify/settle-2026-12-13/ (13292.1 first)"
+
+- id: D167
+  title: A case's value words read as groups, in the records and in the game
+  question: >-
+    Stage 1's release of 34335 ("Is Wikipedia reliable?") reaches its thesis,
+    reliable(wikipedia), through 15 primary instances coded Other whose one
+    premise is a classification's conclusion, instance(wikipedia,reliable) or
+    instance(wikipedia,unreliable), and whose conclusion restates it as the
+    value word, reliable(wikipedia) or unreliable(wikipedia) (M8's step where
+    no scheme concludes the target). The two say the same thing. The Other
+    step hides the claim's own scheme: the game refused the classification at
+    the step's free-text premise (S9), so its critical questions were not
+    asked, and the measures and the score read Other. Should "O is in the
+    group G" and "O is G" be one statement of a case's value words?
+  category: annotation
+  blocks: [annotation, play]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["docs/kialo-routes/migrate_d167.py", "wag/internal/game/profile.go (Profile.ValueReadings)", "docs/kialo-batch2/validate.py (value_word_reading)", "wag-workspace kialo/wave2/ROUND6-RETURNS-2026-12-13.md"]
+  decided:
+    date: "2026-12-13"
+    by: "owner (\"Yes, apply fixes (a) and (c) to the released records\", 13 December, to the developer's option (a): declare that \"is in the group G\" means \"is G\" for each discussion's value words, and convert the existing records mechanically, with a checker)"
+    decision: >-
+      A case's value words are good and bad, and each predicate its case
+      record pairs as contraries (D138, D140 (d)). Of a value word G,
+      instance(O,G), "O is in the group G", says what G(O), "O is G", says:
+      argument from verbal classification concludes "a has property G"
+      (Walton 2006, p. 137), and the catalogue writes classes in place of
+      properties. So (1) a scheme instance whose template concludes
+      instance(O,G) may write its conclusion G(O) (validate.py's
+      value_word_reading; the Go check's Case.valueWordReading, in parity);
+      (2) the game, made from a case record, reads G(O) as instance(O,G) and,
+      through a contrary H of G, its opposite ¬G(O) as instance(O,H), after
+      the statement itself fails to fit (S9; Profile.ValueReadings,
+      graphBridge.Fits); (3) a released record whose primary is such an Other
+      step, with exactly one named instance concluding its premise, is
+      migrated mechanically (migrate_d167.py, which checks itself): the
+      classification takes the step's place and number and concludes the
+      step's conclusion, its own number is retired, and every reference to it
+      is renumbered. The guidelines are unchanged (no instrument change, so no
+      gate): coders may still write the step, and each release is migrated
+      after convergence. A step from a group to another word (virtue to good),
+      or from an implication, is a real step, and is not migrated.
+    recorded: "WAG wag/internal/game/profile.go, game.go, internal/server/value_words_test.go; internal/annotate/case.go, measure.go, identity_test.go; docs/kialo-batch2/validate.py, test_validate.py; docs/kialo-routes/migrate_d167.py, test_migrate_d167.py; wag-workspace kialo/wave2/state/34335/converged-final-d167/ (15 records of 34335 migrated)"
+
+- id: D168
+  title: Measures and scoring read a claim's own scheme besides its first step
+  question: >-
+    Where a claim's own argument stops a step short of its target, its
+    primary instance is that step, coded Other where no scheme concludes it,
+    and its own argument a secondary instance (M8). A measure or a score that
+    reads the primary alone reads Other where the claim argues by a named
+    scheme: stage 1's sample estimates gave 34335 a game scheme in 1 of 62
+    first steps, against a named scheme in some instance of 45 of its 61
+    records; and 3 of 13292's 7 vote-closed schemes that differ from gold v1
+    are gold's scheme behind such a step. Should the reports read the claim's
+    own scheme too?
+  category: method
+  blocks: [annotation]
+  decider: owner
+  priority: 2
+  status: decided
+  docs: ["docs/kialo-routes/own_scheme.py"]
+  decided:
+    date: "2026-12-13"
+    by: "owner (\"Yes, apply fixes (a) and (c) to the released records\", 13 December, to the developer's option (c): count each claim's real scheme, not just its first step)"
+    decision: >-
+      A record's own scheme is its first instance, in the record's order,
+      whose scheme is named (neither other nor none), not counting the
+      discussion's instances; none where it has no named scheme.
+      own_scheme.py reports it beside the first step: the counts of each; the
+      agreement with a gold read both ways (first step with first step, as
+      K26 reads it, and own scheme with own scheme); and, with a replay,
+      whether each own scheme was played with its game scheme as intended
+      (the game's scheme as the replay maps it). K26's registered statistic,
+      the first step's, is unchanged; the own scheme's is reported beside it,
+      described, not registered.
+    recorded: "WAG docs/kialo-routes/own_scheme.py, test_own_scheme.py; wag-workspace kialo/wave2/state/<id>/own-scheme-d168.json"

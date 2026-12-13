@@ -2036,3 +2036,37 @@ func fullyBound(t *testing.T, s map[string]Annotation) map[string]any {
 	s["13292.108"]["instances"].([]any)[0] = in
 	return in
 }
+
+// D167 (the owner, 13 December 2026): a conclusion that something is in a
+// group, instance(x,G), may be written G(x) of a value word G, good, bad, or
+// a predicate the case's contraries declare, as validate.py's
+// value_word_reading and the game (S9) read it. Written so of any other
+// predicate, or of another thing, it is a conclusion other than the scheme's.
+func TestCheckInReadsAValueWordAsItsGroup(t *testing.T) {
+	d, c := builtin(t)
+	if d.Case == nil {
+		t.Fatal("the built-in dataset has no case record")
+	}
+	s := clone(t, d.Gold)
+	concl := func(f string) { inst(s["13292.2"], 0)["conclusion"].(map[string]any)["formula"] = f }
+	concl("environmentally_harmful_activity(meat_production)")
+	want := "verbal_classification concludes environmentally_harmful_activity(meat_production), not instance(meat_production,environmentally_harmful_activity)"
+	if p := strings.Join(c.CheckIn(s["13292.2"], d, s, 2), "|"); !strings.Contains(p, want) {
+		t.Fatalf("not a value word: %q, want %q", p, want)
+	}
+	old := d.Case.contrary
+	cp := map[string][]string{}
+	for k, v := range old {
+		cp[k] = append([]string(nil), v...)
+	}
+	d.Case.contrary = cp
+	defer func() { d.Case.contrary = old }()
+	d.Case.addContrary("environmentally_harmful_activity", "environmentally_benign_activity")
+	if p := strings.Join(c.CheckIn(s["13292.2"], d, s, 2), "|"); p != "" {
+		t.Fatalf("a value word: %q", p)
+	}
+	concl("environmentally_harmful_activity(north_american_meat_consumption)")
+	if p := strings.Join(c.CheckIn(s["13292.2"], d, s, 2), "|"); !strings.Contains(p, "verbal_classification concludes environmentally_harmful_activity(north_american_meat_consumption)") {
+		t.Fatalf("of another thing: %q", p)
+	}
+}

@@ -410,6 +410,24 @@ sessions could not order after a parent of its own (a claim with more than one p
 main one) the developer checks against that parent's settled record after the round, with the reason, in the sessions
 file's `"checked"` (D166): it is not held to be reviewed again for that parent.
 
+## After convergence: a case's value words (D167) and a claim's own scheme (D168)
+
+```
+python3 -I migrate_d167.py RELEASED.json CASE.json --out OUT.json --report REPORT.json
+python3 -I own_scheme.py RECORDS.json [--gold GOLD.json] [--replay REPLAY.json] [--out OUT.json]
+```
+
+- `migrate_d167.py` migrates a released record whose primary is an Other step that only restates a group as a value word
+  (instance(o,g) to g(o), g good, bad, or a predicate the case pairs as contraries), with one named instance concluding
+  its premise: that instance takes the step's place and number and concludes the step's conclusion; its own number is
+  retired and every reference to it renumbered. It checks itself (the same claims, nothing else changed, no reference
+  to a retired number, a second run migrates nothing) and refuses a reference to the dropped step's premise or
+  inference. validate.py, the Go check and the game read the value word so (D167). The guidelines are unchanged: each
+  release is migrated after convergence. Stage 1: 15 records of 34335 (none of 13292 or 14258).
+- `own_scheme.py` reports each record's own scheme, its first named instance, beside its first step: their counts, the
+  agreement with a gold read both ways (K26's first step, unchanged, and the own scheme), and, with a replay, whether
+  each own scheme was played with its game scheme as intended (D168).
+
 ## A run on some claims, against an earlier release
 
 14258 was released at 55 of 77 claims in wave 1. Its 22 held claims are coded again in wave 2, and their parents are

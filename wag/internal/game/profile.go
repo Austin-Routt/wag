@@ -34,6 +34,12 @@ type Profile struct {
 	// current one, fixed for the game). It is shown and recorded, not checked
 	// move by move.
 	Situation string `json:"situation"`
+	// Contraries are a case record's value words (D138, D167): good and bad,
+	// and each pair of predicates it declares contraries, each word with its
+	// contraries. nil for a profile not made from a case record. S9 reads
+	// them (ValueReadings): "O is in the group G", instance(O,G), says what
+	// "O is G", G(O), says, of a value word G.
+	Contraries map[string][]string `json:"contraries,omitempty"`
 	// Source says where the profile came from: "case:<id>" for a case
 	// record, "" when it was asked or defaulted.
 	Source string `json:"source,omitempty"`
@@ -78,8 +84,9 @@ type caseRecord struct {
 		ID   string `json:"id"`
 		Text string `json:"text"`
 	} `json:"contexts"`
-	Actors  []ProfileActor  `json:"actors"`
-	Actions []ProfileAction `json:"actions"`
+	Actors     []ProfileActor  `json:"actors"`
+	Actions    []ProfileAction `json:"actions"`
+	Contraries [][]string      `json:"contraries"`
 }
 
 // ProfileFromCase makes a profile from a case record: its actors and
@@ -138,7 +145,59 @@ func ProfileFromCase(b []byte) (*Profile, error) {
 	if p.Situation == "" {
 		return nil, fmt.Errorf("the case record's default context %q is none of its contexts", c.DefaultContext)
 	}
+	// Its value words (D138, D167): good and bad, contraries whether declared
+	// or not, and each pair it declares, both ways, as validate.py's R20 and
+	// annotate's Case read them.
+	p.Contraries = map[string][]string{"good": {"bad"}, "bad": {"good"}}
+	for _, pair := range c.Contraries {
+		if len(pair) != 2 || pair[0] == "" || pair[1] == "" || pair[0] == pair[1] {
+			return nil, fmt.Errorf("the case record's contraries are not pairs of two different predicates: %q", pair)
+		}
+		for i := 0; i < 2; i++ {
+			if !containsString(p.Contraries[pair[i]], pair[1-i]) {
+				p.Contraries[pair[i]] = append(p.Contraries[pair[i]], pair[1-i])
+			}
+		}
+	}
 	return p, p.Check()
+}
+
+// ValueReadings are the statements an argument may conclude in stmt's stead
+// by the case's value words (D167, the owner, 13 December 2026): of G(x),
+// G a value word, instance(x,G), "x is in the group G", which says what
+// "x is G" says (Walton 2006, p. 137: argument from verbal classification
+// concludes "a has property G"; the catalogue writes classes in place of
+// properties); of ¬G(x), instance(x,H) for each contrary H of G, as a
+// contrary attacks the statement (D138). None of any other statement, nor
+// for a profile not made from a case record. S9 tries them after the
+// statement itself (graphBridge.Fits).
+func (p *Profile) ValueReadings(stmt string) []string {
+	if p == nil || len(p.Contraries) == 0 {
+		return nil
+	}
+	s := strings.Join(strings.Fields(stmt), "")
+	neg := strings.HasPrefix(s, "¬")
+	s = strings.TrimPrefix(s, "¬")
+	open := strings.Index(s, "(")
+	if open <= 0 || !strings.HasSuffix(s, ")") {
+		return nil
+	}
+	word, x := s[:open], s[open+1:len(s)-1]
+	if x == "" || strings.ContainsAny(x, "(),¬") {
+		return nil
+	}
+	others, ok := p.Contraries[word]
+	if !ok {
+		return nil
+	}
+	if !neg {
+		return []string{"instance(" + x + "," + word + ")"}
+	}
+	var out []string
+	for _, h := range others {
+		out = append(out, "instance("+x+","+h+")")
+	}
+	return out
 }
 
 // thesisKind is a case record's thesis's kind: policy, value or fact (D140

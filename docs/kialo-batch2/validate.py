@@ -383,6 +383,16 @@ def thesis_formula_errors(f, kind):
         names = atoms(f)
     return [f"the thesis's formula names {x}, which is not an atom of the lexicon" for x in names if x not in lex]
 
+def value_word_reading(got, want):
+    """Whether a conclusion written got stands for want, the conclusion its scheme's template gives (D167, the owner,
+    13 December 2026): of instance(x,G), "x is in the group G", G(x), "x is G", where G is a value word, an evaluative
+    predicate (CONTRARY's: good and bad, and each predicate the case's contraries declare). Walton (2006, p. 137): argument
+    from verbal classification concludes "a has property G"; the catalogue writes classes in place of properties. The
+    game reads it so (S9; game.Profile.ValueReadings), and the Go check (annotate's Case.valueWordReading)."""
+    m = re.fullmatch(r'instance\(([^(),]+),([^(),]+)\)', want or '')
+    return bool(m) and m.group(2) in CONTRARY and got == f'{m.group(2)}({m.group(1)})'
+
+
 def contraries_of(stmt):
     """A statement's contraries, which R20 accepts against it as it accepts its negation (D138, D140 (d)): of an
     evaluation, a formula of an evaluative predicate that is not negated, the same formula with each of its
@@ -942,7 +952,8 @@ for it in gold['items']:
         if F2 and open_concl and concl is not None:
             err(f'{cid}: R16 {iid} is a fragment whose conclusion names a variable it leaves unstated: its formula is null')
             unstated_conclusions.add(id(ins))
-        elif not (open_concl and concl is None) and nows(concl) != nows(subst(sch['conclusions'][0], ins['bindings'])):
+        elif not (open_concl and concl is None) and nows(concl) != nows(subst(sch['conclusions'][0], ins['bindings'])) \
+                and not value_word_reading(nows(concl), nows(subst(sch['conclusions'][0], ins['bindings']))):
             err(f'{cid}: {wid} conclusion differs')
         counts['checked_formulas'] += len(got) + 1
         # R4: hypothetical cause. Format 1: under the N8 note; format 2: a

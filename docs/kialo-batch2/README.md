@@ -63,6 +63,15 @@ The second round of formalizing Kialo claims as Walton scheme instances, as the 
 
 **A duplicate's stages** (2026-12-13; stage 1's replay of 34335). A claim that makes an argument another claim made already (G1) is a duplicate, and its stages are played for that argument's premises. Where the argument was made with Other, its premises are on the board as free text (S7), and the duplicate kept none of their ids: each of its stages named its premise's formula, which is no statement of the board, the game refused it (S7), and every reply to the stage was a cascade. A duplicate now takes the ids the argument's own move got (`dup_keys`; `test_to_wag_routes.py` RT3c). 34335's claims under its evaluation (D160) reach the thesis through one and the same Other step, from the class to the evaluation (M8), so most of them were duplicates: its release played 22 of its 60 moves before and 45 after, 16 as intended before and 38 after, and its cascades went from 24 to 1. 13292's stage-1 release, wave 1's two releases and gold v1 replay as before, row for row. No record, engine or instrument change.
 
+**A case's value words** (2026-12-13; D167). A claim that puts its subject in a group named by a value word (34335:
+Wikipedia among reliable sources) reached the thesis through an Other step that restated the group as the value word, and
+its classification was played with Other at that step's free-text premise. The game now reads the value word as the group
+(`docs/game-rules.md` §9), and the 15 records of 34335's stage-1 release so written were migrated
+(`../kialo-routes/migrate_d167.py`): the release replays 56 of its 60 moves as intended (38 before), with no failed move
+(5 before) and 1 duplicate (13 before), and 35 of the 44 claims whose own scheme the game has play it as intended (15
+before; `../kialo-routes/own_scheme.py`). 13292's stage-1 release, 14258's, wave 1's two and gold v1 replay as before, row
+for row.
+
 ## Checking and replaying, from a clean checkout
 
 ```sh

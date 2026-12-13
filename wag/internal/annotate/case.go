@@ -250,6 +250,33 @@ func predicatePairs(pairs [][]string) bool {
 	return true
 }
 
+// valueWordReading says whether a conclusion written got stands for want,
+// the conclusion its scheme's template gives (D167, the owner, 13 December
+// 2026): of instance(x,G), "x is in the group G", G(x), "x is G", where G is
+// a value word, an evaluative predicate (good and bad, and each predicate
+// the case's contraries declare). Walton (2006, p. 137): argument from
+// verbal classification concludes "a has property G"; the catalogue writes
+// classes in place of properties. As validate.py's value_word_reading reads
+// it, and the game (S9; game.Profile.ValueReadings). got and want are
+// written without spaces.
+func (c *Case) valueWordReading(got, want string) bool {
+	contrary := map[string][]string{"good": {"bad"}, "bad": {"good"}}
+	if c != nil && c.contrary != nil {
+		contrary = c.contrary
+	}
+	if !strings.HasPrefix(want, "instance(") || !strings.HasSuffix(want, ")") {
+		return false
+	}
+	args := strings.Split(want[len("instance("):len(want)-1], ",")
+	if len(args) != 2 || args[0] == "" || args[1] == "" || strings.ContainsAny(args[0]+args[1], "()") {
+		return false
+	}
+	if _, ok := contrary[args[1]]; !ok {
+		return false
+	}
+	return got == args[1]+"("+args[0]+")"
+}
+
 // addContrary records q as a contrary of p, once.
 func (c *Case) addContrary(p, q string) {
 	for _, x := range c.contrary[p] {

@@ -641,7 +641,19 @@ func (b *graphBridge) Statement(stmtID string) nascq.StatementInfo {
 // Fits returns the values a scheme's conclusion variables take to conclude
 // a statement (see carneades.Adapter.Fits).
 func (b *graphBridge) Fits(schemeID, stmtID string, given map[string]string) (map[string]string, error) {
-	return b.gs.Adapter.Fits(schemeID, stmtID, given)
+	fixed, err := b.gs.Adapter.Fits(schemeID, stmtID, given)
+	if err == nil {
+		return fixed, nil
+	}
+	// D167: a scheme that concludes that something is in a group, as argument
+	// from verbal classification does, concludes of a case's value word G that
+	// it is G, and, through a contrary of G, that it is not (Profile.ValueReadings).
+	for _, alt := range b.gs.Profile.ValueReadings(stmtID) {
+		if f, e := b.gs.Adapter.Fits(schemeID, alt, given); e == nil {
+			return f, nil
+		}
+	}
+	return nil, err
 }
 
 // AnswerFits returns the values a scheme's conclusion variables take, its

@@ -654,6 +654,14 @@ what it played before.
   refuses to load an extended game, saying so. A game with a record set takes no extended schemes: its pins do
   not cover them.
 
+**A case's value words (D167, 13 December 2026).** In a game made from a case record, S9 reads a statement of a value
+word G (good, bad, or a predicate the case record pairs as contraries, D138) as the group it names: an argument whose
+scheme concludes instance(O,G), as argument from verbal classification does, concludes G(O) for it, and, through a
+contrary H of G, its opposite ¬G(O) as instance(O,H). Argument from verbal classification concludes "a has property G"
+(Walton 2006, p. 137); the catalogue writes classes in place of properties. The statement is tried as it is first; the
+reading only when it does not fit (`game.Profile.ValueReadings`, `graphBridge.Fits`). A game made from no case record, or
+of a word that is no value word, fits as before. `internal/server/value_words_test.go` plays it.
+
 ## 10. Assertions: assert, why and concede
 
 A Kialo reply often states its own proposition, for or against its target, with no argument (a bare assertion,

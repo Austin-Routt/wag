@@ -796,7 +796,7 @@ func (c *Collection) CheckIn(a Annotation, d *Dataset, set map[string]Annotation
 				if hasFormula {
 					add("R16 %v is a fragment whose conclusion names a variable it leaves unstated: its formula is null", in["id"])
 				}
-			} else if got, want := compact(fmt.Sprint(cm["formula"])), compact(subst(sc.Conclusions[0], binds)); (fit != "fragment" || hasFormula || format == 2) && got != want {
+			} else if got, want := compact(fmt.Sprint(cm["formula"])), compact(subst(sc.Conclusions[0], binds)); (fit != "fragment" || hasFormula || format == 2) && got != want && !caseOf(d).valueWordReading(got, want) {
 				add("%s concludes %s, not %s", wid, got, want)
 			}
 		}
@@ -935,4 +935,13 @@ func AgreeAssigned(nameA, nameB string, a, b map[string]Annotation, assigned []s
 		}
 	}
 	return out
+}
+
+// caseOf is a dataset's case record, nil for none (then good and bad are the
+// value words: Case.valueWordReading).
+func caseOf(d *Dataset) *Case {
+	if d == nil {
+		return nil
+	}
+	return d.Case
 }

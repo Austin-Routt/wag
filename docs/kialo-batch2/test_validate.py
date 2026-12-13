@@ -1056,6 +1056,23 @@ class Rules(unittest.TestCase):
         a['instance'] = other
         self.fails(g, '13292.12', ['R13'], f"{a['formula']}, which is not a premise of {other}")
 
+    def test_d167_a_value_word_reads_as_its_group(self):
+        # D167 (the owner, 13 December 2026): a conclusion that something is in a group, instance(x,G), may be written
+        # as what it says of a value word G, G(x): "x is G" (Walton 2006, p. 137: argument from verbal classification
+        # concludes "a has property G"). A value word is good, bad, or a predicate the case's contraries declare. Any
+        # other predicate written so is a conclusion other than the scheme's, as before.
+        g = copy.deepcopy(GOLD)
+        inst(g, '13292.2#1')['conclusion']['formula'] = 'environmentally_harmful_activity(meat_production)'
+        self.fails(g, '13292.2', ['verbal_classification'], 'verbal_classification conclusion differs')
+        case = copy.deepcopy(CASE)
+        case['contraries'] = list(case.get('contraries') or []) + [['environmentally_harmful_activity', 'environmentally_benign_activity']]
+        self.passes(g, case=case)
+        # Written of another thing, or of the group F of its premise, it is still another conclusion.
+        for wrong in ('environmentally_harmful_activity(north_american_meat_consumption)', 'significant_ghg_source(meat_production)'):
+            g2 = copy.deepcopy(g)
+            inst(g2, '13292.2#1')['conclusion']['formula'] = wrong
+            self.fails(g2, '13292.2', ['verbal_classification'], 'verbal_classification conclusion differs', case=case)
+
     def test_d008_a_possible_consequence_concludes_no_more_than_it_may(self):
         # D008: a modal argument concludes that the action may be unwise
         # because of G; the thesis is reached only through its bridge. A modal
