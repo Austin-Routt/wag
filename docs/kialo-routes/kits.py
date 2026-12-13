@@ -1,6 +1,7 @@
 """Build the package and Markdown routes from a dataset's first-pass prompts (docs/kialo-protocol.md, K28).
 
-    python3 -I kits.py PROMPTS.json OUT_DIR [--max-kb 90] [--claims-per-part 8] [--claims ID,ID,...]
+    python3 -I kits.py PROMPTS.json OUT_DIR [--max-kb 90] [--claims-per-part 8] [--claims ID,ID,...] [--tree ITEMS.json]
+                       [--note NOTE.md]
 
 PROMPTS.json is what `wag-llm prompts --dataset D` writes: the system prompt the API route
 sends, and each claim's first-pass prompt. Both routes carry that text unchanged:
@@ -26,6 +27,12 @@ parent (its first Kialo parent) and before its children, siblings in items.json'
 not in items.json starts a tree of its own, in that order), so that a chat holds a parent before its children; with
 --claims, the claims named, in that order. Each MANIFEST.json then says so ("order": the rule, and items.json's path
 and sha256). Without it the claims keep PROMPTS.json's order, and the kit is as before.
+
+--note NOTE.md adds a note to the package's README.md, under "For this package", after its steps: what the package's
+reader is to know beyond the prompts, such as that a review package holds every claim left, in the tree's order, each
+parent's review standing for its record (D161 as amended, 13 December). The prompts and the system prompt are
+unchanged; the package's MANIFEST.json pins the note (note_sha256). The Markdown route, whose README its chat never
+sees, has no note.
 """
 import collections, hashlib, json, os, re, shutil, sys, tempfile, zipfile
 
@@ -145,7 +152,7 @@ def manifest(folder, header):
     write(os.path.join(folder, 'MANIFEST.json'), json.dumps(dict(header, files=files), indent=1) + '\n')
 
 
-def package(P, out, order=None):
+def package(P, out, order=None, note=None):
     d = os.path.join(out, 'package')
     write(os.path.join(d, 'SYSTEM.md'), P['system'])
     for i, it in enumerate(P['items'], 1):
@@ -170,10 +177,11 @@ def package(P, out, order=None):
 
 `MANIFEST.json` pins every file by sha256. Its `system_sha256` is the system prompt's hash, as the API route's run
 records it.
-""".format(ds=P['dataset'], n=len(P['items']), reply=reply_of(P), **dict(k, unit=k['one'] if len(P['items']) == 1 else k['unit'])))
+""".format(ds=P['dataset'], n=len(P['items']), reply=reply_of(P), **dict(k, unit=k['one'] if len(P['items']) == 1 else k['unit']))
+          + ('\n## For this package\n\n%s\n' % note.strip() if note else ''))
     manifest(d, {'route': 'package', 'task': P.get('task', 'annotation'), 'dataset': P['dataset'], 'system_sha256': P['system_sha256'],
                  'claims': [ident(it) for it in P['items']], 'prompt_sha256': {ident(it): sha(it['prompt']) for it in P['items']},
-                 **({'order': order} if order else {})})
+                 **({'order': order} if order else {}), **({'note_sha256': sha(note)} if note else {})})
     z = os.path.join(out, 'package.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
         for dd, _, fs in os.walk(d):
@@ -279,6 +287,15 @@ def main(argv):
         if unknown:
             raise SystemExit('--tree orders the claims of %s, and %s holds %s, which it does not' % (argv[k + 1], argv[0], ', '.join(unknown[:5])))
         P = dict(P, items=sorted(P['items'], key=lambda it: place[ident(it)]))
+    note = None
+    if '--note' in argv:
+        k = argv.index('--note')
+        if k + 1 >= len(argv) or not os.path.isfile(argv[k + 1]):
+            raise SystemExit('--note takes a Markdown file, the note for the package\'s README')
+        with open(argv[k + 1], encoding='utf-8') as f:
+            note = f.read()
+        if not note.strip():
+            raise SystemExit('--note %s is empty' % argv[k + 1])
     max_kb = int(argv[argv.index('--max-kb') + 1]) if '--max-kb' in argv else 90
     per = int(argv[argv.index('--claims-per-part') + 1]) if '--claims-per-part' in argv else 8
     out = argv[1]
@@ -289,7 +306,7 @@ def main(argv):
     os.makedirs(parent, exist_ok=True)
     stage = tempfile.mkdtemp(prefix='.kit-staging-', dir=parent)
     try:
-        package(P, stage, order)
+        package(P, stage, order, note)
         d, sp, gp = markdown(P, stage, max_kb, per, order)
         if os.path.isdir(out):
             os.rmdir(out)

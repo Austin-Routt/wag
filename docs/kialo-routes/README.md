@@ -394,6 +394,18 @@ first passes are unchanged: they stay independent.
   children, siblings in items.json's order, so that a chat holds a parent before its children. `--claims` keeps that
   order, and the manifests record it.
 
+**The last round of a stage, in one session (D161 as amended, the owner, 13 December).** Level by level, a stage took a
+round per level, and a round more wherever the review asked for a person. Its last round instead sends every claim left,
+one package per discussion, in the tree's order (`kits.py --tree`), with a note (`kits.py --note NOTE.md`, in the
+package's README) that the review the reviewer wrote of a parent earlier in the package stands for that parent's record;
+a parent held for a proxy's vote in the same round may be shown by its review's own reading (the parents file the round
+builds). `converge.py --session-parents SESSIONS.json` (wag-session-parents/1: each package's claims in order, and the
+parents it shows by their review's reading) then keeps such a child from being held to be reviewed again, unless a vote
+closes the parent with a reading other than the review's (E). The proxy's votes are taken between the levels too
+(`--interim --proxy-votes`), and what the proxy abstains on, and what the round leaves held for a person, the developer
+settles from the literature at the owner's word, in a votes file of its own, declared apart (`"kind": "developer"`,
+D166), with every quote and step in the workspace. Each `--proxy-votes` file is given with its own flag.
+
 ## A run on some claims, against an earlier release
 
 14258 was released at 55 of 77 claims in wave 1. Its 22 held claims are coded again in wave 2, and their parents are

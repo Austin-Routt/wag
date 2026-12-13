@@ -4,7 +4,8 @@ D144, D145).
     python3 -I converge.py RUN_DIR --drafter NAME --out OUT_DIR [--provider NAME=PROVIDER ...] [--items ITEMS_JSON]
                            [--accept 0.99] [--min-providers 3] [--min-train 50] [--align ALIGN_JSON]
                            [--gold GOLD_JSON] [--review-all] [--diagnostic] [--require-frozen-lexicon]
-                           [--deviations DEVIATIONS_JSON] [--proxy-votes VOTES_JSON] [--base-release DIR] [--interim]
+                           [--deviations DEVIATIONS_JSON] [--proxy-votes VOTES_JSON ...] [--base-release DIR] [--interim]
+                           [--session-parents SESSIONS_JSON]
 
 RUN_DIR is a `wag-llm annotate` run with the drafter's and the other providers' passes in annotations/, made by any
 route (the API, or the package and Markdown routes through relay.py), and the reviewer's own readings and decisions in
@@ -101,6 +102,13 @@ D144 resolves the target and the parent record lacks a formula to target; else u
 Without the flag (waves 0 and 1) a review leaves such fields as before. On the runs of waves 0 and 1 it changes no
 claim: 13292.8's parent has premises, so it stays held; 14258.1421's parent has none, so it stays released.
 
+**Votes from more than one file (D155; D166, the owner, 13 December).** --proxy-votes may be given more than once,
+each file with its own declaration; a claim voted in two files is refused. A declaration whose proxy has
+"kind": "developer" is the developer's, settling from the literature what the proxy abstains on, at the owner's
+word (D166): it is not held to the proxy's rule of no other role in the run (the developer may be of the reviewer's
+provider), and it is named apart in status.json, release.json and the report. An interim convergence (D161) takes
+the votes too, so that a parent a vote closed is settled for its children's review.
+
 **A proxy vote (D155).** A claim the review gave to a person (K27) has no one to close it in the pilot (D143). With
 --proxy-votes FILE (wag-proxy-votes/1) a proxy closes it: one model, of a provider with no other role in the run (not
 a pass's, the reviewer's, nor the lexicon builder's, checker's or adjudicator's), whose votes the owner, a person,
@@ -190,6 +198,15 @@ is now settled (released but for the release's closure, settled_by), is held wit
 a parent record that has since changed; review again". status.json lists each under review_again, with the parents
 that changed, and the report counts them; the run, given the parents file of the new records, reviews them again. A
 claim whose review records no parents_shown is unaffected, and a run with none writes as before.
+
+**The review in one session (D161 as amended, the owner, 13 December: the last round of a stage).** A package may
+hold every claim left to review, in the tree's order, and tell its reviewer that the review it wrote of a parent
+earlier in the same package is that parent's record; a parent held for a vote may be shown by its review's own
+reading. With --session-parents FILE (wag-session-parents/1: {"format", "sessions": [{"claims": [the package's
+claims, in its order], "shown": [parents shown by their review's reading]}]}), a child of such a session whose
+parent was reviewed before it in the session, or is in its "shown", is not held to be reviewed again for that
+parent, unless the parent is closed by a vote for a reading other than the review's own (E). A claim is in one
+session at most. Without the option, D161 holds as above.
 
 **Between the levels of the review (--interim; D161, 11 December).** The next level's parents file shows each parent's
 converged record, so the run is converged after each level. The atoms the passes proposed are aligned once they are all
@@ -284,7 +301,7 @@ ATOM = re.compile(r'[a-z][a-z0-9_]*\Z')
 FORMULA = re.compile(r'([a-z_][A-Za-z0-9_\-]*)\((.*)\)\Z', re.S)
 AGREE = ('target_formula', 'target_instance_v2', 'bindings', 'instances')   # agreement.py's fields that read atoms
 OPTIONS = ('--drafter', '--out', '--provider', '--items', '--accept', '--min-providers', '--min-train', '--align', '--gold',
-           '--deviations', '--proxy-votes', '--base-release')
+           '--deviations', '--proxy-votes', '--base-release', '--session-parents')
 FLAGS = ('--diagnostic', '--review-all', '--require-frozen-lexicon', '--open-by-review', '--interim')
 INTERIM_CLASH = ('interim (D161): the review proposes %s (%r), which the alignment so far gives another meaning (%s): held until '
                  'the final alignment')
@@ -1443,6 +1460,8 @@ def arguments(argv):
             raise SystemExit('converge.py: %s is not an option, or has no value\n\n%s' % (a, __doc__))
         if a == '--provider':
             given.append(argv[i + 1])
+        elif a == '--proxy-votes':                     # D166: a proxy's votes, and the developer's, one file each
+            opts.setdefault(a, []).append(argv[i + 1])
         else:
             opts[a] = argv[i + 1]
         i += 2
@@ -1535,6 +1554,9 @@ def read_deviations(path):
                     or not re.fullmatch(r'[0-9a-f]{64}', px['votes_sha256']):
                 raise SystemExit('--deviations %s: deviation %s declares a proxy (D155): it names the proxy\'s provider and '
                                  'the sha256 of the votes the owner agreed to (votes_sha256)' % (path, d['id']))
+            if px.get('kind', 'proxy') not in ('proxy', 'developer'):
+                raise SystemExit('--deviations %s: deviation %s declares a proxy of kind %r: a proxy (D155) or the developer '
+                                 '(D166)' % (path, d['id'], px.get('kind')))
             if 'allows' not in d:
                 d['allows'] = []
                 continue
@@ -1637,17 +1659,63 @@ def read_proxy_votes(path, declared, dataset):
             raise SystemExit('--proxy-votes %s: %s is voted twice' % (path, v['claim']))
         votes[v['claim']] = dict(v, choice=choice)
     return {'file': os.path.abspath(path), 'sha256': sha, 'proxy': {'provider': px['provider'], 'model': px['model']},
-            'agreed_by': doc.get('agreed_by'), 'blind': doc.get('blind') is True, 'deviation': decl[0]['id'], 'votes': votes}
+            'agreed_by': doc.get('agreed_by'), 'blind': doc.get('blind') is True, 'deviation': decl[0]['id'], 'votes': votes,
+            'kind': decl[0]['proxy'].get('kind', 'proxy')}
+
+
+def read_proxies(paths, declared, dataset):
+    """Every --proxy-votes file (D155; D166: the developer's too), each with its declaration; a claim voted in two files
+    is refused. The first file's keys stand for all at the top, as with one file; 'sources' lists each, and each vote
+    names its own ('_src'). None without --proxy-votes."""
+    if not paths:
+        return None
+    srcs = [read_proxy_votes(p, declared, dataset) for p in paths]
+    votes = {}
+    for s in srcs:
+        for c, v in s['votes'].items():
+            if c in votes:
+                raise SystemExit('--proxy-votes: %s is voted in two files (%s and %s)' % (c, votes[c]['_src']['file'], s['file']))
+            votes[c] = dict(v, _src=s)
+    return dict({k: srcs[0][k] for k in ('file', 'sha256', 'proxy', 'agreed_by', 'blind', 'deviation', 'kind')},
+                votes=votes, sources=srcs)
+
+
+SESSION_FORMAT = 'wag-session-parents/1'
+
+
+def read_session_parents(path):
+    """--session-parents (D161 as amended): {child: (the claims reviewed before it in its session, the parents its
+    session shows by their review's reading)}. None without the option."""
+    if path is None:
+        return None
+    try:
+        doc = read(path)
+    except (OSError, ValueError) as e:
+        raise SystemExit('--session-parents %s: %s' % (path, getattr(e, 'strerror', None) or e))
+    ss = doc.get('sessions') if isinstance(doc, dict) else None
+    if not isinstance(doc, dict) or doc.get('format') != SESSION_FORMAT or not isinstance(ss, list) or not ss or any(
+            not isinstance(s, dict) or not isinstance(s.get('claims'), list) or not s['claims']
+            or not isinstance(s.get('shown', []), list)
+            or any(not isinstance(c, str) for c in s['claims'] + s.get('shown', [])) for s in ss):
+        raise SystemExit('--session-parents %s is not a list of review sessions (%s: each its claims in order, and the '
+                         'parents it shows by their review\'s reading)' % (path, SESSION_FORMAT))
+    out = {}
+    for s in ss:
+        for i, c in enumerate(s['claims']):
+            if c in out:
+                raise SystemExit('--session-parents %s: %s is in two sessions, or twice in one' % (path, c))
+            out[c] = (set(s['claims'][:i]), set(s.get('shown', [])))
+    return out
 
 
 def main(argv):
     run, opts, given, flags = arguments(argv)
     drafter, out = opts['--drafter'], opts['--out']
     interim = '--interim' in flags
-    if interim and ('--review-all' in flags or '--proxy-votes' in opts):
+    if interim and '--review-all' in flags:
         raise SystemExit('--interim converges a run between the levels of its review (D161), so that the next level\'s parents '
-                         'file shows its parents\' settled records. It is not the final convergence, which takes --review-all, '
-                         'the proxy\'s votes and an alignment of every proposal')
+                         'file shows its parents\' settled records. It is not the final convergence, which takes --review-all '
+                         'and an alignment of every proposal (a proxy\'s votes it takes, D161 as amended)')
     accept, least = float(opts.get('--accept', '0.99')), int(opts.get('--min-providers', '3'))
     min_train = int(opts.get('--min-train', '50'))
     rj = read(os.path.join(run, 'run.json'))
@@ -1758,16 +1826,20 @@ def main(argv):
     own = own_readings(op, order, items_doc, ds) if op else dict.fromkeys(order, 'the run has no reviewer')
     # A proxy vote (D155): the owner's declared proxy closes the claims the review gave to a person. Its provider has no
     # other role in the run, and each vote names such a claim and one of its readings.
-    proxy = read_proxy_votes(opts.get('--proxy-votes'), declared, st.get('dataset'))
-    if proxy:
-        p_ = prov(proxy['proxy']['provider'])
+    proxy = read_proxies(opts.get('--proxy-votes'), declared, st.get('dataset'))
+    sessions = read_session_parents(opts.get('--session-parents'))   # D161 as amended (13 December)
+    for src_ in (proxy or {}).get('sources') or []:
+        if src_['kind'] == 'developer':                # D166: the developer, declared apart, at the owner's word
+            continue
+        p_ = prov(src_['proxy']['provider'])
         roles_ = sorted(set(['%s (%s)' % (n, x) for n, x in provider.items() if prov(x) == p_]
                             + (['the reviewer %s (%s)' % (rv_name, rv_provider)] if rv_name and prov(rv_provider) == p_ else [])
                             + ['the lexicon %s (%s)' % (r, x) for r, x in (lexicon_receipt.get('roles') or {}).items()
                                if isinstance(x, str) and prov(x) == p_]))
         if roles_:
             raise SystemExit('--proxy-votes: the proxy\'s provider %s has a role in the run (%s): a proxy is of a provider '
-                             'with no other role (D155)' % (proxy['proxy']['provider'], ', '.join(roles_)))
+                             'with no other role (D155)' % (src_['proxy']['provider'], ', '.join(roles_)))
+    if proxy:
         for c, v in proxy['votes'].items():
             r = reviews.get(c)
             if c not in order:
@@ -1993,8 +2065,10 @@ def main(argv):
         conv[cid], source[cid], follow[cid] = copy.deepcopy(rec), src, fol
         status[cid] = {'record': src, 'fields': fs, 'review': review}
         if vote is not None:
-            status[cid]['proxy_vote'] = {'choice': vote['choice'], 'record': src, 'reason': vote['reason'].strip(),
-                                         'proxy': proxy['proxy'], 'deviation': proxy['deviation'], 'blind': proxy['blind']}
+            vs_ = vote['_src']
+            status[cid]['proxy_vote'] = dict({'choice': vote['choice'], 'record': src, 'reason': vote['reason'].strip(),
+                                              'proxy': vs_['proxy'], 'deviation': vs_['deviation'], 'blind': vs_['blind']},
+                                             **({'kind': 'developer'} if vs_['kind'] == 'developer' else {}))
             if any(x.get('open') == 'D102' for x in fs.values()):
                 status[cid]['proxy_vote']['relation'] = 'open (D102)'    # D155, amended 7 December
         if parts:
@@ -2146,6 +2220,15 @@ def main(argv):
             for p, was in sorted(shown.items()):
                 now = record_digest(look[p]) if p in look else None
                 settled = p in (fixed or {}) or p in conv and p not in held
+                if sessions and cid in sessions and (p in sessions[cid][0] or p in sessions[cid][1]):
+                    # D161 as amended: reviewed in the session after its parent's review, or shown the review's reading of
+                    # it; only a vote for another reading of the parent than the review's changes what the review knew.
+                    pv = (status.get(p) or {}).get('proxy_vote') or {}
+                    if settled and pv and pv.get('choice') != 'E':
+                        changed.append({'parent': p, 'shown': was, 'now': now if now is not None else 'no record',
+                                        'settled': settled, 'session': 'closed by a vote for %s, not the review\'s reading'
+                                        % pv.get('choice')})
+                    continue
                 if was == 'held' and settled or was != 'held' and was != now:
                     changed.append({'parent': p, 'shown': was, 'now': now if now is not None else 'no record',
                                     'settled': settled})
@@ -2172,6 +2255,9 @@ def main(argv):
     opened_ = [c for c in closed_ if status[c]['proxy_vote'].get('relation')]
     proxy_votes = dict({k: proxy[k] for k in ('file', 'sha256', 'proxy', 'agreed_by', 'blind', 'deviation')},
                        closed=closed_, relation_open=opened_) if proxy else None
+    if proxy and (len(proxy['sources']) > 1 or proxy['kind'] == 'developer'):      # D166: each file, and what it closed
+        proxy_votes['sources'] = [dict({k: s_[k] for k in ('file', 'sha256', 'proxy', 'agreed_by', 'blind', 'deviation', 'kind')},
+                                       closed=[c for c in closed_ if proxy['votes'][c]['_src'] is s_]) for s_ in proxy['sources']]
     while True:
         changed = True
         while changed:
@@ -2260,15 +2346,21 @@ def main(argv):
                                                                  if late else '', len(interim_held)))
     lines += ['DECLARED DEVIATION %s: %s; released under it (tier "declared deviation", --deviations sha256 %s)'
               % (o['deviation'], o['problem'], deviations['sha256'][:12]) for o in applied]
-    if proxy:
+    for s_ in (proxy or {}).get('sources') or []:
+        mine_ = [c for c in closed_ if proxy['votes'][c]['_src'] is s_]
+        if s_['kind'] == 'developer':
+            lines.append('DEVELOPER VOTE %s (D166): %d claims the review gave to a person, which the proxy left, closed by %s, at '
+                         'the word of %s; not blind; votes sha256 %s' % (s_['deviation'], len(mine_), s_['proxy']['model'],
+                                                                         s_['agreed_by'] or 'the owner', s_['sha256'][:12]))
+            continue
         lines.append('PROXY VOTE %s (D155): %d claims the review gave to a person closed by the vote of %s (%s), agreed to by '
-                     '%s%s; votes sha256 %s' % (proxy['deviation'], len(closed_), proxy['proxy']['provider'], proxy['proxy']['model'],
-                                               proxy['agreed_by'] or 'the owner', '' if proxy['blind'] else
+                     '%s%s; votes sha256 %s' % (s_['deviation'], len(mine_), s_['proxy']['provider'], s_['proxy']['model'],
+                                               s_['agreed_by'] or 'the owner', '' if s_['blind'] else
                                                '; not blind: the proxy read the readings before voting',
-                                               proxy['sha256'][:12]))
-        if opened_:
-            lines.append('  of them, %d with the relation open under D102, as the reading chosen leaves it (not played, not '
-                         'scored as a relation): %s' % (len(opened_), ', '.join(opened_)))
+                                               s_['sha256'][:12]))
+    if proxy and opened_:
+        lines.append('  of them, %d with the relation open under D102, as the reading chosen leaves it (not played, not '
+                     'scored as a relation): %s' % (len(opened_), ', '.join(opened_)))
     lines.append('the fit learns from %d of %d units, those of the claims not disclosed (%d disclosed, from %s); %d of them have a vote'
                  % (len(train), len(units), len(disclosed), dfrom, voted_train))
     if not trained:

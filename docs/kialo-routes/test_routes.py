@@ -126,6 +126,22 @@ class Kits(unittest.TestCase):
         self.assertIn('Paste the files in order, each as its own message', t)
         self.assertIn("each must answer a prompt the user turns hold", t)
 
+    def test_a_note_goes_into_the_packages_readme_and_is_pinned(self):
+        # D161 as amended (13 December): the last round's review package tells its reader how to read held parents.
+        note = os.path.join(self.tmp, 'note.md')
+        open(note, 'w').write('Each parent you reviewed earlier in this package stands for its record.\n')
+        kit = os.path.join(self.tmp, 'noted-kit')
+        kits.main([self.pfile, kit, '--note', note])
+        t = open(os.path.join(kit, 'package', 'README.md'), encoding='utf-8').read()
+        self.assertIn('## For this package\n\nEach parent you reviewed earlier in this package stands for its record.', t)
+        m = json.load(open(os.path.join(kit, 'package', 'MANIFEST.json')))
+        self.assertEqual(m['note_sha256'], hashlib.sha256(open(note, 'rb').read()).hexdigest())
+        self.assertNotIn('For this package', open(os.path.join(kit, 'markdown', 'README.md'), encoding='utf-8').read())
+        empty = os.path.join(self.tmp, 'empty.md')
+        open(empty, 'w').write('  \n')
+        with self.assertRaises(SystemExit):
+            kits.main([self.pfile, os.path.join(self.tmp, 'k3'), '--note', empty])
+
     def test_a_prompt_file_that_is_not_wag_llms_is_refused(self):
         bad = os.path.join(self.tmp, 'bad.json')
         json.dump(dict(self.P, system_sha256='0' * 64), open(bad, 'w'))

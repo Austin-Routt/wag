@@ -1116,6 +1116,72 @@ class RunProfile(Case):
         self.assertIn('PROXY VOTE deviation 1 (D155): 1 claims the review gave to a person closed by the vote of mistral', self.report)
         self.assertIn('not blind', self.report)
 
+    def declared(self, *files):
+        """A wag-declared-deviations/1 file declaring each (votes file, provider, kind) of FILES (D155; D166)."""
+        path = os.path.join(self.tmp, 'deviations%d.json' % len(os.listdir(self.tmp)))
+        dump({'format': 'wag-declared-deviations/1', 'deviations': [
+            {'id': 'deviation %d' % i, 'rule': 'D155', 'text': 'The owner agrees to the votes.', 'declared': '2026-12-13',
+             'by': 'owner', 'allows': [], 'proxy': dict({'provider': pv, 'votes_sha256': sha(vp)}, **({'kind': k} if k else {}))}
+            for i, (vp, pv, k) in enumerate(files, 1)]}, path)
+        return path
+
+    def person(self, ps, c, **review):
+        return dict({'item': c, 'reviewer': 'r', 'needs_human': True, 'letters': {'A': 'drafter', 'B': 'b1'},
+                     'fields': whole(c, 'drafter', 'A'), 'notes': 'check it'}, **review)
+
+    def test_the_developer_settles_what_the_proxy_left_in_a_file_of_its_own(self):
+        # D166 (the owner, 13 December): the developer's votes, from the literature, in a file of their own, beside the
+        # proxy's; of the reviewer's provider, which a proxy may not be; named apart; a claim voted in two files is refused.
+        ps = passes()
+        c1, c2 = '13292.13', '13292.7'
+        run = self.make(ps, reviews=self.every_claim(ps, but=(c1, c2)) + [self.person(ps, c1), self.person(ps, c2)])
+        gemini, _ = self.proxy({c1: ('B', 'the guidelines')})
+        dev_, _ = self.proxy({c2: ('A', 'the literature')}, provider='alibaba')
+        both = self.declared((gemini, 'mistral', None), (dev_, 'alibaba', 'developer'))
+        status, _ = self.converge(run, '--review-all', '--deviations', both, '--proxy-votes', gemini, '--proxy-votes', dev_)
+        v1, v2 = status['claims'][c1]['proxy_vote'], status['claims'][c2]['proxy_vote']
+        self.assertEqual((v1['choice'], v2['choice'], v2['kind'], 'kind' in v1), ('B', 'A', 'developer', False))
+        self.assertEqual([(s['kind'], s['closed']) for s in self.release['proxy_votes']['sources']],
+                         [('proxy', [c1]), ('developer', [c2])])
+        self.assertIn('PROXY VOTE deviation 1 (D155): 1 claims the review gave to a person closed by the vote of mistral', self.report)
+        self.assertIn('DEVELOPER VOTE deviation 2 (D166): 1 claims the review gave to a person, which the proxy left', self.report)
+        plain = self.declared((gemini, 'mistral', None), (dev_, 'alibaba', None))
+        self.assertIn('has a role in the run',
+                      self.refused(run, '--review-all', '--deviations', plain, '--proxy-votes', gemini, '--proxy-votes', dev_))
+        twice, _ = self.proxy({c1: ('A', 'again')}, provider='alibaba')
+        both2 = self.declared((gemini, 'mistral', None), (twice, 'alibaba', 'developer'))
+        self.assertIn('is voted in two files',
+                      self.refused(run, '--review-all', '--deviations', both2, '--proxy-votes', gemini, '--proxy-votes', twice))
+        odd = self.declared((gemini, 'mistral', 'someone'))
+        self.assertIn('a proxy (D155) or the developer (D166)', self.refused(run, '--review-all', '--deviations', odd, '--proxy-votes', gemini))
+
+    def test_an_interim_convergence_takes_the_votes(self):
+        # D161 as amended (13 December): a vote closes a claim between the levels, so its children are shown its record.
+        ps = passes()
+        c = '13292.13'
+        run = self.make(ps, reviews=self.given_to_a_person(ps, c))
+        vp, dev = self.proxy({c: ('B', 'the reading the guidelines give')})
+        status, conv = self.converge(run, '--interim', '--deviations', dev, '--proxy-votes', vp)
+        self.assertEqual(status['claims'][c]['proxy_vote']['choice'], 'B')
+        self.assertIn(c, conv)
+
+    def test_a_session_child_is_reviewed_again_only_when_a_vote_takes_another_reading_of_its_parent(self):
+        # D161 as amended: 13292.33 reviewed after its parent 13292.7 in one session, shown it "held"; the parent given to a
+        # person and closed by a vote: for the review's own reading (E) the child stands; for another, it is reviewed again.
+        ps = passes()
+        p, c = '13292.7', '13292.33'
+        rv = self.every_claim(ps, but=(p,)) + [self.person(ps, p, adjudicated=copy.deepcopy(ps['drafter'][p]))]
+        for r in rv:
+            if r['item'] == c:
+                r['parents_shown'] = {p: 'held'}
+        run = self.make(ps, reviews=rv)
+        sess = os.path.join(self.tmp, 'sessions.json')
+        dump({'format': 'wag-session-parents/1', 'sessions': [{'claims': [p, c]}]}, sess)
+        for choice, again in (('E', []), ('B', [c])):
+            vp, dev = self.proxy({p: (choice, 'a reason')})
+            st, _ = self.converge(run, '--review-all', '--deviations', dev, '--proxy-votes', vp, '--session-parents', sess)
+            self.assertEqual([x['claim'] for x in st['review_again']], again, choice)
+
     def test_a_proxy_vote_may_choose_the_reviews_own_record(self):
         ps = passes()
         c = '13292.13'
@@ -2078,8 +2144,7 @@ class InterimConvergence(Case):
     def test_it_is_not_the_final_convergence(self):
         run = self.make(self.ps, reviews=reviewer_bank('riverbank'))
         al = self.after_the_passes(run)
-        for extra in (('--review-all',), ('--proxy-votes', os.path.join(self.tmp, 'votes.json'))):
-            self.assertIn('It is not the final convergence', self.refused(run, '--align', al, '--interim', *extra))
+        self.assertIn('It is not the final convergence', self.refused(run, '--align', al, '--interim', '--review-all'))
 
     def test_an_interim_convergence_is_no_base_release(self):
         run = self.make(self.ps, reviews=reviewer_bank('riverbank'))
@@ -2235,6 +2300,23 @@ class ReviewAgain(Case):
         self.assertEqual(self.release['held_back']['13292.33'], ['its target 13292.7' + converge.CLOSURE_HELD])
         self.assertTrue(converge.settled_by(self.release['held_back']['13292.33']))
         self.assertFalse(converge.settled_by(self.release['held_back']['13292.7']))
+
+
+    def test_a_parent_reviewed_earlier_in_the_same_session(self):
+        # D161 as amended (the owner, 13 December): the last round reviews every claim left in one session, in the tree's
+        # order; a child shown its parent "held", reviewed after the parent's review in that session (or shown the review's
+        # reading of it), stands; a parent after it in the session does not count; a claim in two sessions is refused.
+        ps = fresh_passes()
+        sess = os.path.join(self.tmp, 'sessions.json')
+        run = self.make(ps, reviews=self.reviewed(ps, {'13292.33': {'13292.7': 'held'}}))
+        for sessions, again in (([{'claims': ['13292.7', '13292.33']}], []), ([{'claims': ['13292.33', '13292.7']}], ['13292.33']),
+                                ([{'claims': ['13292.33'], 'shown': ['13292.7']}], [])):
+            dump({'format': 'wag-session-parents/1', 'sessions': sessions}, sess)
+            st, _ = self.converge(run, '--review-all', '--session-parents', sess)
+            self.assertEqual([x['claim'] for x in st['review_again']], again, sessions)
+        self.assertIn('13292.33', {r['kialo_claim_id'] for r in self.release['items']})
+        dump({'format': 'wag-session-parents/1', 'sessions': [{'claims': ['13292.33']}, {'claims': ['13292.33']}]}, sess)
+        self.assertIn('is in two sessions', self.refused(run, '--review-all', '--session-parents', sess))
 
 
 class BaseRelease(Case):
