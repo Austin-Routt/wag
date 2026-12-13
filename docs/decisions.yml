@@ -5190,7 +5190,7 @@ decisions:
     records; and 3 of 13292's 7 vote-closed schemes that differ from gold v1
     are gold's scheme behind such a step. Should the reports read the claim's
     own scheme too?
-  category: method
+  category: annotation
   blocks: [annotation]
   decider: owner
   priority: 2
