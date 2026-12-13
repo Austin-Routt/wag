@@ -153,7 +153,9 @@ Each claim's entry in the report keeps what the annotation intended
     another claim already made, the same scheme, conclusion and premises
     (the game refuses it, G1): the claim is that argument, not made again
     with Other, and the claims at it are played there (`duplicate_of`; a
-    stage likewise, labelled duplicate in its record);
+    stage likewise, labelled duplicate in its record); its stages are played
+    for that argument's premises where the board has them, free text where
+    it was made with Other (dup_keys; before 13 December, S7 refused them);
   - cascade: its target was itself not played as intended, so the premise
     or statement it is about is not on the board: played with Other, or, for
     a claim at its conclusion, labelled conclusion_changed, the move then
@@ -845,6 +847,17 @@ def main():
     discussion = []  # D096: the instances by the discussion, played apart from the claims' moves
     backs = {}  # a claim played as a fragment -> {"formula": the premise it backs, "trec": the argument that has it}
     formula_of = {}  # a free-text statement an Other move made of a record's formula (free_keys) -> that formula
+    arg_keys = {}  # an argument an Other move made -> its free-text premises by formula (free_keys), for a duplicate of it
+
+    def dup_keys(inst, arg):
+        """The free-text premises of a duplicate (G1: the same scheme, conclusion and premises as the argument arg on
+        the board): the ids arg's own Other move got for them, by formula, those the duplicate's record has. The game
+        keys free text by its words, so the same premise is the same statement of the board, whatever order a move
+        binds them in. Before (34335's stage-1 replay, 13 December), a duplicate kept none: its stages named their
+        premise's formula, which is no statement of the board, and the game refused them (S7)."""
+        recorded = {norm(q.get("formula")) for q in (inst or {}).get("premises") or []
+                    if isinstance(q, dict) and isinstance(q.get("formula"), str)}
+        return {f: i for f, i in (arg_keys.get(arg) or {}).items() if f in recorded}
 
     def formula_view(sid):
         """A statement id of the board as the formula the replay put it there for: a free-text statement an Other move
@@ -978,6 +991,9 @@ def main():
                     errors.append(f"{how}: {res.get('error')}")
                     st = state()
                     at = {"arg": g1.group(1), "conclusion": ((st.get("arguments") or {}).get(g1.group(1)) or {}).get("conclusion")}
+                    keys = dup_keys(sec, g1.group(1))
+                    if keys:
+                        at["keys"] = keys
                     played_inst[sec.get("id")] = at
                     owners.append((sec, at))
                     rec.update(played=False, how="duplicate", arg=g1.group(1), integration="duplicate", error="; ".join(errors))
@@ -991,7 +1007,7 @@ def main():
                 at = {"arg": arg, "conclusion": concl}
                 keys = free_keys(sec, act, st["arguments"].get(arg))
                 if keys:
-                    at["keys"] = keys
+                    at["keys"] = arg_keys[arg] = keys
                     formula_of.update((k, f) for f, k in keys.items() if k != f)
                 if how in ("other", "other-new"):
                     at["other"] = True
@@ -1635,6 +1651,9 @@ def main():
                 duplicate_of = g1.group(1)
                 s = state()
                 played[cid] = {"arg": duplicate_of, "conclusion": ((s.get("arguments") or {}).get(duplicate_of) or {}).get("conclusion")}
+                keys = dup_keys(inst, duplicate_of)
+                if keys:
+                    played[cid]["keys"] = keys
                 played_inst[inst.get("id") or cid] = played[cid]
                 entry["played"], entry["executed"], entry["duplicate_of"] = "no: " + "; ".join(errors), None, duplicate_of
                 break
@@ -1646,7 +1665,7 @@ def main():
                 # The premises a move with Other bound, as the game keyed them, for the moves at them (S7).
                 keys = free_keys(inst, act, s["arguments"].get(arg))
                 if keys:
-                    played[cid]["keys"] = keys
+                    played[cid]["keys"] = arg_keys[arg] = keys
                     formula_of.update((k, f) for f, k in keys.items() if k != f)
                 played_inst[inst.get("id") or cid] = played[cid]
                 entry["played"] = how

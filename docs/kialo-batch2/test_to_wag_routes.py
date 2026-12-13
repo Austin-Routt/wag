@@ -297,6 +297,35 @@ class Routes(unittest.TestCase):
         self.assertEqual([m['type'] for m in moves if m.get('scheme_id') == 'AS:other'], ['attack'], moves)  # x.4's alone
         self.assertEqual((rows['x.4']['played'], rows['x.4']['integration']), ('other', 'as_intended'))
 
+    def test_rt3c_a_duplicate_with_other_keeps_its_free_text_premises_for_its_stages(self):
+        # 34335's shape (the stage-1 replay, 13 December): two claims bridge to the thesis by the same Other argument
+        # (the same premise and conclusion, M8), each with a stage of its own that concludes that premise. The game
+        # refuses the second bridge (G1): it is a duplicate of the first, whose Other move put the premise on the board
+        # as free text (free_keys). The duplicate's stage is played for that premise, where the board has it, as the
+        # first claim's stage is, and a reply at the stage's premise is played at its argument. Before, a duplicate
+        # kept no free-text ids: its stage named the premise's formula, which is no statement of the board, the game
+        # refused it (S7), and the replies to the stage were cascades.
+        bridge = lambda cid, cause: record(cid, 'x.1', [
+            instance(cid + '#1', 'other', CLAIM, ['will_occur(cheaper_veg)']),
+            instance(cid + '#2', 'cause_to_effect', 'will_occur(cheaper_veg)',
+                     ['has_occurred(%s)' % cause, 'causes(%s,cheaper_veg)' % cause], ['interference(%s,cheaper_veg)' % cause],
+                     {'E1': cause, 'E2': 'cheaper_veg'}, primary=False)])
+        reply = record('x.4', 'x.3', [instance('x.4#1', 'other', '¬causes(subsidy_cut,cheaper_veg)', ['subsidies_irrelevant'])],
+                       part='premise', formula='causes(subsidy_cut,cheaper_veg)', kind='premise_attack', polarity='against',
+                       target_instance='x.3#2')
+        report, rows, moves = self.replay([bridge('x.2', 'tax_meat'), bridge('x.3', 'subsidy_cut'), reply])
+        first, second = rows['x.2'], rows['x.3']
+        self.assertEqual((second['integration'], second['duplicate_of']), ('duplicate', first['arg']))
+        key = free_key('will_occur(cheaper_veg)')
+        for row in (first, second):
+            sec = row['secondary'][0]
+            self.assertEqual((sec['played'], sec['how'], sec['premise'], sec['integration']), (True, 'other', key, 'failed'), sec)
+            self.assertEqual(self.game.arguments[sec['arg']]['conclusion'], key)
+        self.assertNotEqual(first['secondary'][0]['arg'], second['secondary'][0]['arg'])
+        self.assertEqual((rows['x.4']['played'], rows['x.4']['integration'], rows['x.4']['executed']['target_stmt']),
+                         ('other', 'as_intended', free_key('causes(subsidy_cut,cheaper_veg)')))
+        self.assertEqual(report['secondary_integration'], {'failed': 2})
+
 
     # --- RT4-RT5: a conclusion of another form (the playability report, section 3.7) ---------------------------------
 
