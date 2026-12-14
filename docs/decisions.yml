@@ -4260,7 +4260,13 @@ decisions:
       is called verified by a person (D045), and what D045 reserves to a
       person stays reserved. D129's headroom gate, which needs two people,
       applies only when an engine-assisted study is registered.
-    recorded: "docs/kialo-protocol.md (K11, K12, K19, K26, K29; 2026-12-05)."
+      Reaffirmed by the owner on 2026-12-14, declining the meta-review's
+      proposed blind sample of 50 to 60 claims of 24252 ("No, we need to
+      avoid this until the WAG system is complete and validated from a
+      Bayesian evidence perspective grounded in a census of models"): no
+      person's sample is scheduled; validation is by a census of models
+      (D171), and the records still claim no human-verified accuracy.
+    recorded: "docs/kialo-protocol.md (K11, K12, K19, K26, K29; 2026-12-05); reaffirmed 2026-12-14 (wag-workspace verify/meta-review-2026-12-13/08-LUISTO.md)."
 
 - id: D144
   title: A target's instance after convergence, found by the inference's structure
@@ -5282,3 +5288,31 @@ decisions:
       and K26's result as "within the registered bound" with the bound,
       never as an accuracy. No registered statistic changes.
     recorded: "wag-workspace verify/meta-review-2026-12-13/"
+- id: D171
+  title: Three or more voting models in stage 2, and a census of models in place of a person's sample
+  question: >-
+    The meta-review of 13 December asked whether every discussion of stage
+    2b should have three voting models (34335 had one) and whether a person
+    should check a blind sample before 2b's release. Which voters, and what
+    validates the releases?
+  category: annotation
+  blocks: [annotation]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["docs/kialo-protocol.md (K25, K26)"]
+  decided:
+    date: "2026-12-14"
+    by: "owner (\"should every 2b discussion have three voting models? Yes, if not more. We can have chatGPT, claude sonnet, and qwen. Perhaps google gemini, deepseek or meta muse can be incorporated if available ... We need to use stage 2 to finalize everything in a short number of rounds.\")"
+    decision: >-
+      Every discussion of stage 2 has at least three voting models: ChatGPT,
+      Claude Sonnet and Qwen, with Gemini, DeepSeek or Meta Muse added where
+      available. A model never reviews its own votes: where Claude Sonnet
+      votes, the review and adjudication go to another provider (Gemini as
+      the third-party adjudicator, deviation 7). Validation is a census of
+      these models read with its dependence disclosed (models of one family
+      or trained alike do not err independently), not a person's sample
+      (D143, reaffirmed); every release states its voters and its tier
+      shares (D170). Stage 2 aims to finalize its discussions, and the
+      Luisto dataset, in few rounds: one final round per stage (D161).
+    recorded: "wag-workspace verify/meta-review-2026-12-13/08-LUISTO.md and 07-STAGE2.md"
