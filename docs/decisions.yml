@@ -4019,8 +4019,28 @@ decisions:
   blocks: [annotation]
   decider: owner
   priority: 2
-  status: open
+  status: decided
   docs: ["docs/proposals/D139.yml", "wag-workspace verify/catalogue-D139-2026-12-04 (the sources, quoted; the reviews of versions 1, 2 and 2b, the dispositions, and the earlier versions)", "wag-workspace verify/ethix-2026-11-27/STUDY-slice2-2026-12-04.md (the evidence)"]
+  decided:
+    date: "2026-12-14"
+    by: "owner (\"yes, build round 2 with the 12 extra Luisto cells\", approving the developer's recommendation of the same day: \"Settle D139 with its version 2c: a thing judged by what it brings about is coded 'other' and flagged as a candidate scheme\"; the workspace's kialo/wave2/ROUND-2B1-RETURNS-2026-12-14.md §8)"
+    decision: >-
+      Version 2c (docs/proposals/D139.yml). OC1's two cases, §5 item 5 and the
+      consequence schemes do not change. OC1 gains a third case, a thing or an
+      event judged by what it brings about. For ends and means, an end is an
+      aim of those who make, use or misuse the thing, or, at good(G) or
+      bad(G), of the one who acts in the argument the claim backs. An effect
+      that is no one's aim, good or bad, is coded `other`, writing "pragmatic
+      argument (D139)" in notes.candidate_pattern. The round on 2c's two
+      warnings (W1, W2) go with its application, as recorded above. Stage 2's
+      coders' instrument stays frozen, since its round-1 passes were coded
+      under it, so in stage 2 version 2c is the review's ruling, given in the
+      review packages' note; the guidelines take its text at the instrument
+      change after stage 2, through its gate. The first discussion it decides
+      is 58092 (Musk's takeover of Twitter, a value thesis with no action):
+      round 1's ChatGPT pass coded 68 of its 74 primaries this way, and Qwen's
+      forced the consequence schemes on the takeover (18 R14 errors).
+    recorded: "wag-workspace kialo/wave2/ROUND-2B1-RETURNS-2026-12-14.md §3 and §8; WAVE2-PLAN.md §9"
 
 - id: D140
   title: A thesis that states no action, of value or of fact
