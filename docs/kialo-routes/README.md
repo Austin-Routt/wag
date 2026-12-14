@@ -171,6 +171,10 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
           ID,ID`), have R answer them, import both kits' replies in one import (`import_replies.py prompts.json
           OWN.json --name R … KIT/package/replies KIT2/package/replies`: each reply is bound to its own kit and
           records it), and export again. Only the reviewer's own reading is asked again: a pass answers once.
+          A chat's saved pages (or exports) join the same way, each after its own kit: `… --kit KIT PAGE.md --kit KIT2
+          PAGE2.md`, or `… --kit KIT PAGE.md --kit KIT2/package KIT2/package/replies`. With `--kit` given more than once,
+          each binds the sources after it; given once, it binds them all, as before. On a saved page, the reply set
+          aside is the page's block for that claim, removed on a logged copy.
      4. Build the kits, have the reviewer answer, and import the replies (REVIEW.json). A review split into several
         kits is read in one import, each reply bound to its own kit.
      5. Continue the run without `--no-review`, with the same profiles: the reviewer's relay now serves both files.
@@ -459,6 +463,9 @@ records of that release.
   - a claim asked again in a kit of its own (`kits.py --claims`) carries its prompt unchanged, and its reply joins
     the first kit's in one import, each bound to its kit; a kit of another system prompt, dataset or task is refused,
     and a claim answered in both kits differently is ambiguous;
+  - a chat's saved pages of two such kits join the same way, `--kit` given before each kit's pages: with `--kit`
+    given more than once, each binds the sources after it, and a source with no kit before it is refused;
+    given once, `--kit` binds every source, as before;
   - each reply records its source; an object quoted in a user's turn is not taken, and an export's reply is taken
     only for a prompt its user turns hold;
   - the importer refuses duplicates, ambiguous answers and replies without `instances`; a reply that answers twice

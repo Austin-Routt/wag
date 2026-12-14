@@ -1766,6 +1766,94 @@ def manifest_of(kit, route):
     return os.path.join(os.path.abspath(kit), route, 'MANIFEST.json')
 
 
+class AskedAgainByChat(unittest.TestCase):
+    """A chat's saved pages of the kit a claim was first asked in, and of a kit of claims asked again, join in one
+    import, each bound to its own kit, with --kit given before each (stage 2b of wave 2, 14 December 2026: a chat's copy
+    lost whole answers, and the claims were asked again). One --kit bound every page to one kit, so the pages of two
+    kits could not join; and a kit's own replies/ folder beside a page bound by --kit was refused, as answering "a kit
+    of other prompts"."""
+
+    def kits_and_pages(self, tmp):
+        """The made-up prompts, a kit of all four claims and a kit of 1.2 and 1.3 asked again, and three saved pages:
+        two chats of the first kit (1.1; 1.4) and one of the second (1.2 and 1.3)."""
+        pfile, P = made_up_prompts(tmp)
+        first, again = os.path.join(tmp, 'first'), os.path.join(tmp, 'again')
+        quiet(kits.main, [pfile, first])
+        quiet(kits.main, [pfile, again, '--claims', '1.2,1.3'])
+        pages = []
+        for name, cids in (('first-1', ('1.1',)), ('first-2', ('1.4',)), ('again', ('1.2', '1.3'))):
+            path = os.path.join(tmp, 'page-%s.md' % name)
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write('A chat\n\n' + ''.join(fence('{"kialo_claim_id": "%s", "instances": []}' % c) for c in cids))
+            pages.append(path)
+        return pfile, P, first, again, pages
+
+    def test_the_pages_of_two_kits_join_each_bound_to_its_kit(self):
+        tmp = scratch(self)
+        pfile, P, first, again, (p1, p2, p3) = self.kits_and_pages(tmp)
+        r = imported(pfile, os.path.join(tmp, 'r.json'), '--route', 'markdown', '--kit', first, p1, p2, '--kit', again, p3)
+        m1, m2 = manifest_of(first, 'markdown'), manifest_of(again, 'markdown')
+        self.assertEqual(sorted(r['replies']), ['1.1', '1.2', '1.3', '1.4'])
+        self.assertEqual({c: x['kit'] for c, x in r['replies'].items()}, {'1.1': m1, '1.4': m1, '1.2': m2, '1.3': m2})
+        self.assertEqual({x['bound_by'] for x in r['replies'].values()}, {'operator'})
+        self.assertEqual([m['path'] for m in r['kit']['manifests']], [m1, m2])
+        self.assertEqual((r['missing'], r['ambiguous'], r['answered_other_prompts']), ([], [], []))
+        # The relay serves each, bound to its claim's prompt.
+        for i in range(4):
+            served = relay_call([os.path.join(tmp, 'r.json')], P['system'], ('user', P['items'][i]['prompt']))
+            self.assertEqual(served.returncode, 0, served.stderr)
+
+    def test_a_page_and_a_kits_own_replies_folder_join(self):
+        tmp = scratch(self)
+        pfile, P, first, again, (p1, p2, _) = self.kits_and_pages(tmp)
+        r2 = os.path.join(again, 'package', 'replies')
+        for c in ('1.2', '1.3'):
+            write_json(os.path.join(r2, c + '.json'), {'kialo_claim_id': c, 'instances': []})
+        # One --kit binds every other source: another kit's own folder beside it is refused, as before.
+        with self.assertRaises(SystemExit) as e:
+            imported(pfile, os.path.join(tmp, 'x.json'), '--route', 'markdown', '--kit', first, p1, p2, r2)
+        self.assertIn('--kit names a kit of other prompts', str(e.exception))
+        m1, m2 = manifest_of(first, 'markdown'), manifest_of(again, 'package')
+        for n, args in enumerate((['--kit', first, p1, p2, '--kit', os.path.join(again, 'package'), r2],
+                                  [r2, '--kit', first, p1, '--kit', first, p2])):
+            with self.subTest(args=n):
+                r = imported(pfile, os.path.join(tmp, 'r%d.json' % n), '--route', 'markdown', *args)
+                self.assertEqual({c: (x['kit'], x['bound_by']) for c, x in r['replies'].items()},
+                                 {'1.1': (m1, 'operator'), '1.4': (m1, 'operator'), '1.2': (m2, 'kit'), '1.3': (m2, 'kit')})
+                self.assertEqual(r['missing'], [])
+
+    def test_a_source_with_no_kit_before_it_or_beside_another_kits_folder_is_refused(self):
+        tmp = scratch(self)
+        pfile, P, first, again, (p1, p2, p3) = self.kits_and_pages(tmp)
+        r2 = os.path.join(again, 'package', 'replies')
+        write_json(os.path.join(r2, '1.2.json'), {'kialo_claim_id': '1.2', 'instances': []})
+        for args, why in (([p1, '--kit', first, p2, '--kit', again, p3], 'give the kit before this one'),
+                          (['--kit', again, p3, '--kit', first, p1, r2], '--kit names a kit of other prompts'),
+                          (['--kit', first, p1, '--kit'], '--kit needs a KIT_DIR'),
+                          (['--kit', first, p1, '--no-kit', p2], 'not both')):
+            with self.subTest(why=why):
+                out = os.path.join(tmp, 'refused-%d.json' % next(_fresh))
+                with self.assertRaises(SystemExit) as e:
+                    imported(pfile, out, '--route', 'markdown', *args)
+                self.assertIn(why, str(e.exception))
+                self.assertFalse(os.path.exists(out))
+
+    def test_one_kit_binds_every_page_wherever_it_stands_as_before(self):
+        tmp = scratch(self)
+        pfile, P, first, again, (p1, p2, _) = self.kits_and_pages(tmp)
+        r = imported(pfile, os.path.join(tmp, 'r.json'), '--route', 'markdown', p1, p2, '--kit', first)
+        self.assertEqual({c: x['kit'] for c, x in r['replies'].items()},
+                         {'1.1': manifest_of(first, 'markdown'), '1.4': manifest_of(first, 'markdown')})
+
+    def test_an_earlier_answer_not_set_aside_leaves_the_claim_ambiguous(self):
+        tmp = scratch(self)
+        pfile, P, first, again, (p1, _, p3) = self.kits_and_pages(tmp)
+        with open(p1, 'a', encoding='utf-8') as f:
+            f.write(fence('{"kialo_claim_id": "1.2", "instances": [], "note": "the earlier answer"}'))
+        r = imported(pfile, os.path.join(tmp, 'r.json'), '--route', 'markdown', '--kit', first, p1, '--kit', again, p3)
+        self.assertEqual((sorted(r['replies']), [a['kialo_claim_id'] for a in r['ambiguous']]), (['1.1', '1.3'], ['1.2']))
+
+
 class KitOfThePrompts(unittest.TestCase):
     """Each kit is a kit of the prompts the import is for: its dataset and its task are PROMPTS.json's (the independent
     review of 6 December, E2). The importer compared each kit's dataset and task with the first kit's, and each claim's

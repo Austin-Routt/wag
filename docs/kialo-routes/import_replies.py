@@ -21,6 +21,12 @@ A SOURCE is one of, and each reply records which as its "source":
 answered, not to whatever PROMPTS.json is given at import:
   - a replies/ folder inside a kit (beside the kit's MANIFEST.json) names its own kit; any other SOURCE takes the kit
     of --kit KIT_DIR: the folder kits.py built, or its package/ or markdown/ folder;
+  - --kit may be given more than once. Each then binds the SOURCEs after it, up to the next --kit, and a SOURCE before
+    the first is refused unless it is a kit's own replies/ folder. So a chat's saved pages (or exports) of the kit a
+    claim was first asked in, and of a kit of claims asked again (kits.py --claims), join in one import, each bound to
+    its own kit, as the package route's replies/ folders do (stage 2b of wave 2, 14 December 2026: a chat's copy lost
+    whole answers, and the claims were asked again by both routes). Given once, --kit binds every such SOURCE, wherever
+    it stands, as before;
   - the kit's system_sha256 must be PROMPTS.json's, and the kit's prompt_sha256 of each claim the digest of that
     claim's prompt in PROMPTS.json. A kit of another system prompt is refused whole. A reply to a claim whose prompt
     in the kit is not PROMPTS.json's answered other prompts: it is refused, and listed in answered_other_prompts;
@@ -30,7 +36,8 @@ answered, not to whatever PROMPTS.json is given at import:
     PROMPTS.json's system prompt and claims' prompts, was imported as answering them (the independent review of
     6 December, E2);
   - a reply with no kit is refused. Only --no-kit takes one, and the replies file then records "kit": null, so that
-    a run can say so. A kit's own replies/ folder cannot be read with --no-kit, nor with --kit naming another kit.
+    a run can say so. A kit's own replies/ folder cannot be read with --no-kit, nor with --kit naming another kit
+    (the --kit that binds the SOURCEs around it, when --kit is given more than once).
 
 **What binds it** (R3.1; the reviews of revision 3: A E4, B routes W1):
   - the kit at hand must be as kits.py issued it: each file its MANIFEST.json's files map pins (SYSTEM.md, the items, the
@@ -305,9 +312,14 @@ def main(argv):
     prompt_sha = {it[idkey]: sha(it['prompt']) for it in P['items']}
     expected = list(prompt_sha)
     echoes = kit_blocks(P)
-    skip = {i for k in ('--name', '--model', '--provider', '--route', '--pass', '--kit') if k in argv for i in (argv.index(k), argv.index(k) + 1)}
+    kit_at = [i for i, a in enumerate(argv) if a == '--kit']
+    if any(i + 1 >= len(argv) for i in kit_at):
+        raise SystemExit('--kit needs a KIT_DIR')
+    skip = {i for k in ('--name', '--model', '--provider', '--route', '--pass') if k in argv for i in (argv.index(k), argv.index(k) + 1)}
+    skip |= {j for i in kit_at for j in (i, i + 1)}
     skip |= {i for i, a in enumerate(argv) if a == '--no-kit'}
-    sources = [a for i, a in enumerate(argv[2:], 2) if i not in skip]
+    placed = [(i, a) for i, a in enumerate(argv[2:], 2) if i not in skip]
+    sources = [a for _, a in placed]
     if not sources:
         raise SystemExit('no SOURCE given')
     # A replies file names who answered: the later steps read the name (relay.py --reviewer, converge.py's votes). Until 13
@@ -322,13 +334,24 @@ def main(argv):
     # run-through of revision 3.1 by subagents, F17: a reading refused and asked again in a kit of its own could not
     # join the others, "the sources answered 2 kits of different prompts: import each kit's replies apart", and
     # `wag-llm prompts --review --own` takes one file).
-    no_kit, given = '--no-kit' in argv, opt('--kit')
-    if no_kit and given:
+    # --kit given more than once binds the sources after each (14 December 2026): a chat's saved pages of two kits, the
+    # first and one of claims asked again, could not join in one import, for one --kit bound every page, and a kit's own
+    # replies/ folder beside it was refused as answering "a kit of other prompts".
+    no_kit = '--no-kit' in argv
+    if no_kit and kit_at:
         raise SystemExit('give --kit KIT_DIR or --no-kit, not both')
-    given_kit = read_kit(kit_manifest(given, route)) if given else None
+    kits_given = {i: read_kit(kit_manifest(argv[i + 1], route)) for i in kit_at}
+
+    def kit_given(pos):
+        """The kit --kit gives the SOURCE at POS: the one --kit, wherever it stands; of several, the last before it."""
+        if len(kit_at) == 1:
+            return kits_given[kit_at[0]]
+        before = [i for i in kit_at if i < pos]
+        return kits_given[before[-1]] if before else None
+
     kit_of, bindings = {}, {}
-    for src in sources:
-        own = own_kit(src)
+    for pos, src in placed:
+        own, given_kit = own_kit(src), kit_given(pos)
         if own and no_kit:
             raise SystemExit('%s is the replies/ folder of the kit %s: it names its kit, so --no-kit does not apply' % (src, own))
         k = read_kit(own) if own else given_kit
@@ -336,7 +359,9 @@ def main(argv):
             raise SystemExit('%s is the replies/ folder of the kit %s, but --kit names a kit of other prompts (%s)' % (src, own, given_kit[2]['path']))
         if k is None and not no_kit:
             raise SystemExit('%s has no kit: a reply is bound to the kit it answered. Give it with --kit KIT_DIR (the folder '
-                             'kits.py built), or read the replies with --no-kit, which the replies file records' % src)
+                             'kits.py built), or read the replies with --no-kit, which the replies file records%s'
+                             % (src, '. --kit is given more than once, and each binds the SOURCEs after it, so give the kit '
+                                     'before this one' if len(kit_at) > 1 else ''))
         kit_of[src] = k
         if k is not None:
             bindings.setdefault(k[1], []).append(k)
