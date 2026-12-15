@@ -397,11 +397,17 @@ first passes are unchanged: they stay independent.
 - `--only` takes `ID,ID,…` or `@FILE`, a file of ids separated by commas or white space, such as a saved level line.
 - `kits.py PROMPTS OUT --tree ITEMS.json` puts the kit's claims depth first from the thesis, each parent before its
   children, siblings in items.json's order, so that a chat holds a parent before its children. `--claims` keeps that
-  order, and the manifests record it.
+  order, and the manifests record it. The tree is the claims' main links: a claim with a second parent may come before
+  that parent. `--all-parents` (with `--tree`) puts each claim after every parent it has among the items too, moving a
+  claim held back by a later parent, with the claims below it, to just after that parent; the rest keep the tree's
+  order. A review package in one session needs it (below): stage 2b's round 3c found 8 second links in three
+  discussions that the tree's order put after their claim, where the note told the reviewer the parent was reviewed
+  earlier, and converge.py would have held each claim to be reviewed again.
 
 **The last round of a stage, in one session (D161 as amended, the owner, 13 December).** Level by level, a stage took a
 round per level, and a round more wherever the review asked for a person. Its last round instead sends every claim left,
-one package per discussion, in the tree's order (`kits.py --tree`), with a note (`kits.py --note NOTE.md`, in the
+one package per discussion, in the tree's order, each claim after all its parents (`kits.py --tree --all-parents`;
+round 3c of stage 2b on: packages before it used `--tree` alone), with a note (`kits.py --note NOTE.md`, in the
 package's README) that the review the reviewer wrote of a parent earlier in the package stands for that parent's record;
 a parent held for a proxy's vote in the same round may be shown by its review's own reading (the parents file the round
 builds). `converge.py --session-parents SESSIONS.json` (wag-session-parents/1: each package's claims in order, and the
@@ -450,7 +456,7 @@ records of that release.
 
 ## Tests
 
-- **`test_routes.py`** (76 tests) checks that:
+- **`test_routes.py`** (88 tests) checks that:
   - both kits carry the API's prompts unchanged, and pin each prompt by its digest; a kit is not built over an old
     one; the Markdown kit's README asks for the files pasted, not attached; each kit's READMEs say its task (an
     annotation, a review or a task of tasks.py) and what a reply holds;
@@ -491,9 +497,11 @@ records of that release.
   - end to end, gold v1's own records, sent through the Markdown route and replayed, agree with the gold on every
     field;
   - a kit in the tree's order (`--tree`) holds each parent before its children, `--claims` keeps that order, and the
-    default order is unchanged; `parents.py` gives the levels by depth, and builds a level's parents file from a
+    default order is unchanged; with `--all-parents`, a claim follows a later second parent with the claims below it,
+    an order that already has every parent first is unchanged, and the flag goes with `--tree` only; `parents.py`
+    gives the levels by depth, and builds a level's parents file from a
     convergence and a base release, refusing a convergence of another items.json or base release.
-- **`test_converge.py`** (111 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
+- **`test_converge.py`** (123 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
   cases, D161's review again (a parent record changed, or a parent shown "held" settled now) and a run against a base
   release.
 - **`test_ask_check.py`** (17 tests) checks that the key, version 2, states its unit and reaches every scheme of

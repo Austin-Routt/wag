@@ -1,7 +1,7 @@
 """Build the package and Markdown routes from a dataset's first-pass prompts (docs/kialo-protocol.md, K28).
 
-    python3 -I kits.py PROMPTS.json OUT_DIR [--max-kb 90] [--claims-per-part 8] [--claims ID,ID,...] [--tree ITEMS.json]
-                       [--note NOTE.md]
+    python3 -I kits.py PROMPTS.json OUT_DIR [--max-kb 90] [--claims-per-part 8] [--claims ID,ID,...] [--tree ITEMS.json
+                       [--all-parents]] [--note NOTE.md]
 
 PROMPTS.json is what `wag-llm prompts --dataset D` writes: the system prompt the API route
 sends, and each claim's first-pass prompt. Both routes carry that text unchanged:
@@ -28,16 +28,25 @@ not in items.json starts a tree of its own, in that order), so that a chat holds
 --claims, the claims named, in that order. Each MANIFEST.json then says so ("order": the rule, and items.json's path
 and sha256). Without it the claims keep PROMPTS.json's order, and the kit is as before.
 
+--all-parents, with --tree, puts each claim after every Kialo parent it has among the items, not its main parent
+alone: a claim whose other parent (a second link) comes later in the tree's order is moved, with the claims below it,
+to just after that parent; the rest keep the tree's order. A review package needs it (D161 as amended): it tells its
+reviewer that each parent shown held was reviewed earlier in the package, which the tree's order makes true of the
+main link only (round 3c of stage 2b, 15 December: 8 second links in three discussions came after their claim). The
+manifests record the rule.
+
 --note NOTE.md adds a note to the package's README.md, under "For this package", after its steps: what the package's
 reader is to know beyond the prompts, such as that a review package holds every claim left, in the tree's order, each
 parent's review standing for its record (D161 as amended, 13 December). The prompts and the system prompt are
 unchanged; the package's MANIFEST.json pins the note (note_sha256). The Markdown route, whose README its chat never
 sees, has no note.
 """
-import collections, hashlib, json, os, re, shutil, sys, tempfile, zipfile
+import collections, hashlib, heapq, json, os, re, shutil, sys, tempfile, zipfile
 
 TREE = ('depth first from the thesis: each claim after its main parent (its first Kialo parent) and before its children, '
         'siblings in items.json\'s order')
+TREE_ALL = (TREE + '; and each claim after every other Kialo parent it has in items.json, a claim whose other parent '
+            'comes later moved, with the claims below it, to just after that parent (--all-parents)')
 
 REPLY = ('Reply with exactly one JSON object per claim: the item in the guidelines\' output format '
          '(section 4, with the changes of sections 5 and 6), with its kialo_claim_id, and nothing else. '
@@ -102,10 +111,38 @@ def kind(P):
             'system': 'the guidelines and their resources', 'shows': '', 'holds': 'its `kialo_claim_id` and `instances`'}
 
 
-def tree_order(path):
+def after_all_parents(order, links):
+    """ORDER (the tree's order) with each claim after every parent LINKS gives it among ORDER's claims: of the claims whose
+    parents are all placed, the one first in ORDER is placed next. A claim whose parents keep the tree's order stays
+    where it was; one held back by a later parent follows that parent, and the claims below it follow it. A cycle of
+    links, which a Kialo discussion does not have, is broken at the first claim of ORDER still waiting."""
+    place = {c: k for k, c in enumerate(order)}
+    waits = {c: {p for p in links.get(c, ()) if p in place and p != c} for c in order}
+    below = collections.defaultdict(list)
+    for c, ps in waits.items():
+        for p in ps:
+            below[p].append(c)
+    ready = [place[c] for c in order if not waits[c]]
+    heapq.heapify(ready)
+    out, done = [], set()
+    while len(out) < len(order):
+        c = order[heapq.heappop(ready)] if ready else next(x for x in order if x not in done)
+        if c in done:
+            continue
+        done.add(c)
+        out.append(c)
+        for k in below[c]:
+            waits[k].discard(c)
+            if not waits[k] and k not in done:
+                heapq.heappush(ready, place[k])
+    return out
+
+
+def tree_order(path, all_parents=False):
     """The claims of ITEMS.json (PATH) in the tree's order (--tree; D161): depth first from the thesis by each claim's
     main link, its first Kialo parent; a claim whose main parent is not an item starts a tree of its own; children and
-    roots in items.json's order. Returns ({claim: its place}, {"by", "items_json", "items_json_sha256"})."""
+    roots in items.json's order. With ALL_PARENTS (--all-parents), each claim also after its other Kialo parents
+    (after_all_parents). Returns ({claim: its place}, {"by", "items_json", "items_json_sha256"})."""
     with open(path, 'rb') as fh:
         raw = fh.read()
     try:
@@ -113,6 +150,8 @@ def tree_order(path):
         items = [it['kialo_claim_id'] for it in doc['items']]
         main = {it['kialo_claim_id']: next((p.get('claim_id') for p in it.get('kialo_parents') or [] if isinstance(p, dict)), None)
                 for it in doc['items']}
+        links = {it['kialo_claim_id']: [p.get('claim_id') for p in it.get('kialo_parents') or [] if isinstance(p, dict)]
+                 for it in doc['items']}
     except (ValueError, KeyError, TypeError, AttributeError):
         raise SystemExit('--tree %s is not an items.json: {"items": [{"kialo_claim_id", "kialo_parents"}, ...]}' % path)
     children = collections.defaultdict(list)
@@ -130,8 +169,11 @@ def tree_order(path):
             seen.add(c)
             order.append(c)
             stack.extend(reversed(children[c]))
+    if all_parents:
+        order = after_all_parents(order, links)
     return ({c: k for k, c in enumerate(order)},
-            {'by': TREE, 'items_json': os.path.abspath(path), 'items_json_sha256': hashlib.sha256(raw).hexdigest()})
+            {'by': TREE_ALL if all_parents else TREE, 'items_json': os.path.abspath(path),
+             'items_json_sha256': hashlib.sha256(raw).hexdigest()})
 
 
 def write(path, text):
@@ -278,11 +320,13 @@ def main(argv):
             raise SystemExit('--claims names %s, which %s does not hold' % (', '.join(unknown) or 'no claim', argv[0]))
         P = dict(P, items=[it for it in P['items'] if ident(it) in set(want)])
     order = None
+    if '--all-parents' in argv and '--tree' not in argv:
+        raise SystemExit('--all-parents goes with --tree ITEMS.json: it puts each claim after all its parents in the tree\'s order')
     if '--tree' in argv:
         k = argv.index('--tree')
         if k + 1 >= len(argv):
             raise SystemExit('--tree takes the items.json of the claims (ITEMS.json)')
-        place, order = tree_order(argv[k + 1])
+        place, order = tree_order(argv[k + 1], '--all-parents' in argv)
         unknown = [ident(it) for it in P['items'] if ident(it) not in place]
         if unknown:
             raise SystemExit('--tree orders the claims of %s, and %s holds %s, which it does not' % (argv[k + 1], argv[0], ', '.join(unknown[:5])))

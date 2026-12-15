@@ -2266,6 +2266,70 @@ class TreeKits(unittest.TestCase):
             self.assertNotIn('order', m)
 
 
+def a_tree_with_a_late_link(tmp):
+    """a_tree, but 1.4 (under 1.2) has a second link to 1.3, which the tree's order puts after 1.4 and 1.6."""
+    items = a_tree(tmp)
+    doc = read_json(items)
+    for it in doc['items']:
+        if it['kialo_claim_id'] == '1.4':
+            it['kialo_parents'].append({'claim_id': '1.3', 'relation': 'con'})
+    return write_json(items, doc)
+
+
+class TreeKitsAllParents(unittest.TestCase):
+    """kits.py --tree --all-parents (stage 2b's round 3c, 15 December): each claim also after its other Kialo parents, so
+    that a review package's "reviewed earlier in this package" is true of every parent it shows held; a claim held back
+    by a later parent moves with the claims below it to just after that parent; the rest keep the tree's order."""
+
+    def test_a_claim_follows_a_later_second_parent_with_its_subtree(self):
+        tmp = scratch(self)
+        items, pfile = a_tree_with_a_late_link(tmp), tree_prompts(tmp)
+        plain, every = fresh(tmp, 'plain'), fresh(tmp, 'every')
+        quiet(kits.main, [pfile, plain, '--tree', items])
+        quiet(kits.main, [pfile, every, '--tree', items, '--all-parents'])
+        self.assertEqual(read_json(os.path.join(plain, 'package', 'MANIFEST.json'))['claims'], ['1.1', '1.2', '1.4', '1.6', '1.3', '1.5'])
+        want = ['1.1', '1.2', '1.3', '1.4', '1.6', '1.5']
+        for route in ('package', 'markdown'):
+            m = read_json(os.path.join(every, route, 'MANIFEST.json'))
+            self.assertEqual(m['claims'], want, route)
+            self.assertEqual(m['order'], {'by': kits.TREE_ALL, 'items_json': os.path.abspath(items), 'items_json_sha256': sha_file(items)})
+        chat = ''.join(file_bytes(os.path.join(every, 'markdown', n)).decode('utf-8')
+                       for n in sorted(os.listdir(os.path.join(every, 'markdown'))) if '-CLAIMS-' in n)
+        self.assertEqual(re.findall(r'<<<CLAIM (\S+)', chat), want)
+        # Every parent of every claim comes before it.
+        place = {c: k for k, c in enumerate(want)}
+        for it in read_json(items)['items']:
+            for p in it['kialo_parents']:
+                self.assertLess(place[p['claim_id']], place[it['kialo_claim_id']], it['kialo_claim_id'])
+        # --claims keeps that order.
+        some = fresh(tmp, 'some')
+        quiet(kits.main, [pfile, some, '--claims', '1.6,1.3,1.4', '--tree', items, '--all-parents'])
+        self.assertEqual(read_json(os.path.join(some, 'package', 'MANIFEST.json'))['claims'], ['1.3', '1.4', '1.6'])
+
+    def test_an_order_that_has_every_parent_first_is_unchanged(self):
+        tmp = scratch(self)
+        items, pfile = a_tree(tmp), tree_prompts(tmp)        # 1.5's second link, to 1.2, comes before it already
+        plain, every = fresh(tmp, 'plain'), fresh(tmp, 'every')
+        quiet(kits.main, [pfile, plain, '--tree', items])
+        quiet(kits.main, [pfile, every, '--tree', items, '--all-parents'])
+        self.assertEqual(read_json(os.path.join(every, 'package', 'MANIFEST.json'))['claims'],
+                         read_json(os.path.join(plain, 'package', 'MANIFEST.json'))['claims'])
+        self.assertEqual(read_json(os.path.join(plain, 'package', 'MANIFEST.json'))['order']['by'], kits.TREE)
+
+    def test_all_parents_goes_with_the_tree(self):
+        tmp = scratch(self)
+        with self.assertRaises(SystemExit) as e:
+            quiet(kits.main, [tree_prompts(tmp), fresh(tmp, 'kit'), '--all-parents'])
+        self.assertIn('--tree', str(e.exception))
+
+    def test_a_cycle_of_links_ends_with_every_claim_once(self):
+        order = ['a', 'b', 'c', 'd']
+        out = kits.after_all_parents(order, {'b': ['a', 'c'], 'c': ['b'], 'd': ['c']})
+        self.assertEqual(sorted(out), order)
+        self.assertEqual(out[0], 'a')
+        self.assertLess(out.index('c'), out.index('d'))
+
+
 def parents_tool():
     return importlib.import_module('parents')
 
