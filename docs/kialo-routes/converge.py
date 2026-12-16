@@ -59,9 +59,17 @@ run whose passes or reviewer's records propose an atom is refused without --alig
 ("map": {}, "proposals": []) is a success. The report lists each decision that maps proposals with distinct English
 to one atom, with its same_meaning reason (W5; A E7, B routes E5).
 
-**A deferred atom** (W6, W7 of the same review). The map is keyed by spelling, so proposals of one atom that mean
-different things cannot be aligned apart, and a merge's same_meaning may be any text ("They share an English word."
-was taken for the two senses of "bank"). The alignment may defer such an atom instead ("deferred": [{"atom", "why"}],
+**The word match by pass** (the owner, 16 December). The map is keyed by spelling. An alignment may also give each
+pass a map of its own ("by_pass": {pass: {atom: atom}}, align.py's, for the decisions that name their passes): a
+pass's records, and the reviewer's (by its name among the proposals, review:NAME), are rewritten by the map and by
+their own pass's, so that one spelling two passes gave two meanings is aligned apart (50879's soul_definition_of_human:
+a definition in Claude's records, a statement in Qwen's and the review's). It is refused unless each atom it aligns by
+pass is one that pass proposed, in no map entry, aligned in every pass that proposed it, to an atom of the lexicon or
+a new one. A file without it is read as before.
+
+**A deferred atom** (W6, W7 of the same review). Proposals of one spelling that mean different things within one pass
+cannot be aligned apart, and a merge's same_meaning may be any text ("They share an English word." was taken for the
+two senses of "bank"). The alignment may defer such an atom instead ("deferred": [{"atom", "why"}],
 optional: a file without it is read as before). It is refused unless each is one of its proposals, with a reason,
 neither aligned nor aligned to. No map rewrites a deferred atom, and a converged record that reads one, in a formula
 (its target's, a further placement's, an instance's premise or conclusion, a challenge's) or in a binding, is never
@@ -567,6 +575,28 @@ def read_alignment(path, run, lexicon, proposed=None):
                          'after %s was made: make the task again, and align them anew (tasks.py atoms-align, then align.py)'
                          % ('; '.join('%s %s' % (w, ', '.join(xs[:10]) + (' and %d more' % (len(xs) - 10) if len(xs) > 10 else ''))
                                       for w, xs in said if xs), path))
+    # The word match by pass (the owner, 16 December), where it gives one: each pass's own map of the atoms its decisions
+    # align by pass, each an atom that pass proposed, to an atom of the lexicon or a new one; none also in the map.
+    by_pass = doc.get('by_pass') if doc.get('by_pass') is not None else {}
+    if not isinstance(by_pass, dict) or not all(isinstance(pm, dict) and all(isinstance(k, str) and isinstance(v, str)
+                                                                             for k, v in pm.items()) for pm in by_pass.values()):
+        raise SystemExit('%s: its by_pass is not an object from pass to a map from atom to atom' % path)
+    for pn, pm in sorted(by_pass.items()):
+        theirs = {p['atom'] for p in made if p['pass'] == pn}
+        for a, b in sorted(pm.items()):
+            if a not in theirs:
+                raise SystemExit('%s: its by_pass aligns %s in %s, which proposes no such atom' % (path, a, pn))
+            if a in m:
+                raise SystemExit('%s: it aligns %s by pass and in its map: an atom is aligned in every pass, or by pass' % (path, a))
+            if not ATOM.match(b):
+                raise SystemExit('%s: %r is not an atom (^[a-z][a-z0-9_]*\\Z)' % (path, b))
+            if b not in lexicon and b not in new:
+                raise SystemExit('%s: it aligns %s in %s to %s, which is neither in the lexicon nor among its new atoms' % (path, a, pn, b))
+    split = {a for pm in by_pass.values() for a in pm}
+    for a in sorted(split):
+        left = sorted({p['pass'] for p in made if p['atom'] == a} - {pn for pn, pm in by_pass.items() if a in pm})
+        if left:
+            raise SystemExit('%s: it aligns %s by pass, and not in %s, which proposes it' % (path, a, ', '.join(left)))
     # The atoms it deferred (W6, W7 of the independent review of 6 December), where it gives any: each a proposed atom,
     # with its reason, that it neither aligns nor aligns others to.
     deferred = doc.get('deferred') if doc.get('deferred') is not None else []
@@ -581,7 +611,7 @@ def read_alignment(path, run, lexicon, proposed=None):
             raise SystemExit('%s: it defers %s, which none of the proposals it aligned proposes' % (path, a))
         if any(x['atom'] == a for x in deferred[:k]):
             raise SystemExit('%s: it defers %s twice' % (path, a))
-        if a in m or a in m.values() or a in new:
+        if a in m or a in m.values() or a in new or a in split or any(a in pm.values() for pm in by_pass.values()):
             raise SystemExit('%s: it defers %s, which its map also aligns, or aligns atoms to: an atom is aligned or deferred, '
                              'not both' % (path, a))
     return m, new, doc
@@ -593,16 +623,29 @@ def merges(doc, proposed):
     proposals by the atom they are given, R3.1's integration; the reviews of revision 3: A E7, B routes E5: one
     spelling for two meanings is equivocation, Walton 1996, p. 41)."""
     ds = [d for d in doc.get('decisions') or [] if isinstance(d, dict) and isinstance(d.get('atoms'), list)]
-    given = collections.defaultdict(set)                 # the atom a decision gives -> every atom given it
+    letters = (doc.get('passes') if isinstance(doc.get('passes'), dict) else None) or {}
+    by_pass = doc.get('by_pass') if isinstance(doc.get('by_pass'), dict) else {}
+
+    def covered(d):
+        # A decision that names its passes (by the task's letters) gives its atom only their proposals; ALIGN.json's
+        # by_pass says which passes those are, where the letters are not kept (the word match by pass, 16 December).
+        atoms = {a for a in d['atoms'] if isinstance(a, str)}
+        if not isinstance(d.get('passes'), list):
+            return {(p['pass'], p['atom']) for p in proposed if p['atom'] in atoms}
+        names = {letters.get(x, x) for x in d['passes']} if letters else {pn for pn, pm in by_pass.items()
+                                                                           if any(pm.get(a) == d.get('to') for a in atoms)}
+        return {(p['pass'], p['atom']) for p in proposed if p['atom'] in atoms and p['pass'] in names}
+    given = collections.defaultdict(set)                 # the atom a decision gives -> every (pass, atom) given it
     for d in ds:
-        given[canonical(d.get('to'))] |= {a for a in d['atoms'] if isinstance(a, str)}
+        given[canonical(d.get('to'))] |= covered(d)
     out = []
     for d in ds:
-        atoms = given[canonical(d.get('to'))]
-        english = {canonical(p['english']): p['english'] for p in proposed if p['atom'] in atoms}
+        keys = given[canonical(d.get('to'))]
+        english = {canonical(p['english']): p['english'] for p in proposed if (p['pass'], p['atom']) in keys}
         if len(english) > 1:
-            out.append({'atoms': sorted(a for a in d['atoms'] if isinstance(a, str)), 'to': d.get('to'),
-                        'english': [english[k] for k in sorted(english)], 'same_meaning': d.get('same_meaning')})
+            out.append(dict({'atoms': sorted(a for a in d['atoms'] if isinstance(a, str)), 'to': d.get('to'),
+                             'english': [english[k] for k in sorted(english)], 'same_meaning': d.get('same_meaning')},
+                            **({'passes': d['passes']} if isinstance(d.get('passes'), list) else {})))
     return out
 
 
@@ -2005,17 +2048,23 @@ def main(argv):
         except (OSError, ValueError) as e:
             raise SystemExit('--align needs the dataset\'s lexicon.json: %s' % (getattr(e, 'strerror', None) or e))
         amap, new, adoc = read_alignment(opts['--align'], run, lex, aligned_now)
+        # The word match by pass (16 December): a pass's own map of the atoms aligned by pass, beside the map; the
+        # reviewer's records by the map of its name among the proposals (review:NAME).
+        by_pass = adoc.get('by_pass') or {}
+        rv_pass = lexicon_tools.tasks.review_pass(rv_name) if rv_name else None
         raw = agreement(A, drafter, order)
         rewritten = {}
         for n in A:
             rewritten[n] = 0
+            nmap = dict(amap, **by_pass.get(n, {}))
             for c in list(A[n]):
-                A[n][c], k = align_record(A[n][c], amap, new, lex)
+                A[n][c], k = align_record(A[n][c], nmap, new, lex)
                 rewritten[n] += k
         rewritten['the reviewer'] = 0
+        rmap = dict(amap, **by_pass.get(rv_pass, {})) if rv_pass else amap
         for c, r in list(reviews.items()):
             if isinstance(r.get('adjudicated'), dict):
-                adj, k = align_record(r['adjudicated'], amap, new, lex)
+                adj, k = align_record(r['adjudicated'], rmap, new, lex)
                 reviews[c] = dict(r, adjudicated=adj)
                 rewritten['the reviewer'] += k
         aligned = agreement(A, drafter, order)
@@ -2025,6 +2074,7 @@ def main(argv):
         alignment = {'file': os.path.abspath(opts['--align']),
                      'sha256': digest(opts['--align']),
                      'atoms_mapped': len(amap), 'new_atoms': sorted(new), 'decisions': len(adoc.get('decisions') or []),
+                     'by_pass': {pn: sorted(pm) for pn, pm in sorted(by_pass.items())},
                      'from': adoc.get('from'), 'inputs': adoc.get('inputs'), 'proposals': len(proposed), 'rewritten': rewritten,
                      'merges': merges(adoc, proposed),
                      'deferred': [{'atom': a, 'why': w, 'english': sorted({canonical(p['english']): p['english'] for p in proposed

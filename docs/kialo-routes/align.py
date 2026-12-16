@@ -20,26 +20,33 @@ recorded, and targets are compared after alignment, raw and aligned agreement bo
 - the run's passes, or the reviewer's reviews, changed since the task was made (the sha256 of their files, which the
   task recorded);
 - a proposed atom is in no decision and not deferred, or in two decisions; a decision names an atom no pass proposed;
+- a decision that names its passes ("passes": the letters the task shows them by, the word match by pass of 16
+  December) names a letter that is no pass of the task, or a pass that did not propose one of its atoms; an atom
+  aligned by pass is also in a decision without passes, is in two decisions for one pass, or is left out in a pass
+  that proposed it;
 - a decision's "to" is not snake_case, or is neither an atom of the lexicon nor a new atom with its English, or is a
   proposed atom that is itself aligned to another (an alignment is one step), or is deferred;
 - a new atom is not snake_case, is in the lexicon, is the "to" of no decision, or its English is empty or aimed at a
   model (lexicon.py's rules, K9);
 - **a merge of different English without its reason** (W5; R3.1; the reviews of revision 3: A E7, B routes E5): the
   proposals aligned to one atom, by one decision or by several, gave different English (two wordings are two), and a
-  decision that aligns them gives no "same_meaning", why they mean one thing in this discussion. Decisions are keyed by spelling, so two passes
+  decision that aligns them gives no "same_meaning", why they mean one thing in this discussion. Decisions were keyed by spelling, so two passes
   that proposed "bank", one for a financial institution and one for a river bank, could not be aligned apart, and the
   merge that gives one sense the other's English everywhere was taken: equivocation (Damer 1980, quoted in Walton 1996,
   Fallacies Arising from Ambiguity, printed p. 41). Any reason was taken, "They share an English word." among them, for
-  the two senses of "bank" (the independent review of 6 December, W6 and W7). Such proposals cannot be aligned until
-  their records are corrected, so the reply defers them instead; claim-scoped decisions come later. converge.py's
-  report lists every merge with its reason;
+  the two senses of "bank" (the independent review of 6 December, W6 and W7). A decision may now name its passes, so
+  that two passes' senses of one spelling are aligned apart, a decision for each (the owner, 16 December). Proposals of
+  one spelling that mean different things within one pass still cannot be aligned apart, so the reply defers them.
+  converge.py's report lists every merge with its reason;
 - **a deferral** (W6, W7) that gives no reason ("why", how the meanings of its proposals differ), defers an atom no
   record proposes, or one twice, or one that a decision aligns or aligns others to.
 
 **It writes** ALIGN.json, in the format the build spec of revision 3 gives (§1.5), with R3.1's members (its spec, §1.1):
 
     {"format": "wag-atom-alignment/1", "dataset": ..., "run": RUN_DIR (absolute),
-     "map": {each proposed atom not deferred, as some pass wrote it: the atom it is aligned to},
+     "map": {each proposed atom not deferred and not aligned by pass, as some pass wrote it: the atom it is aligned to},
+     "by_pass": {pass: {each atom aligned by pass that it proposed: the atom it is aligned to in that pass}} and
+     "passes": {the task's letter: its pass} (both only where a decision names its passes),
      "new_atoms": {each aligned atom not in the lexicon: its English},
      "decisions": [{"atoms": [...], "to": ..., "why": ..., "same_meaning": ... (where given)}, ...],
      "deferred": [{"atom": ..., "why": ...}, ...] (only where the reply defers an atom),
@@ -52,12 +59,13 @@ recorded, and targets are compared after alignment, raw and aligned agreement bo
 pass, claim, atom and English (proposal_key). `converge.py --align ALIGN.json` recomputes them from the passes and the
 reviews it reads and refuses any difference: an alignment made before a pass changed in place, before a continued run
 added a record, or before the review, aligns other proposals (A's alignment_resume.py, B's stale-map probe; E3). It
-rewrites each pass's atoms and the reviewer's records' by "map" before it reads any value, and reports agreement raw
-and aligned. A deferred atom is in no map: converge.py holds every record that reads it, its target unresolved where
-the target's formula reads it, so that no record is released with a merged meaning. A file without "deferred" is read
-as before. The new atoms enter the lexicon of a later wave only by a recorded change (K12).
+rewrites each pass's atoms and the reviewer's records' by "map", and by that pass's own "by_pass" where it has one,
+before it reads any value, and reports agreement raw and aligned. A deferred atom is in no map: converge.py holds
+every record that reads it, its target unresolved where the target's formula reads it, so that no record is released
+with a merged meaning. A file without "deferred", or without "by_pass", is read as before. The new atoms enter the
+lexicon of a later wave only by a recorded change (K12).
 """
-import hashlib, importlib.util, json, os, sys
+import collections, hashlib, importlib.util, json, os, sys
 sys.dont_write_bytecode = True
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -87,38 +95,91 @@ def english(e):
     return json.dumps(e, sort_keys=True, ensure_ascii=False)
 
 
-def merges(decisions, proposed, m):
+def target(u, m, by_pass):
+    """The atom the alignment gives the proposal U ({"pass", "atom", ...}): its pass's decision where a decision names
+    its passes, else the atom's (None where it has none)."""
+    return by_pass.get(u['pass'], {}).get(u['atom'], m.get(u['atom']))
+
+
+def merges(decisions, proposed, m, by_pass=None):
     """Why the decisions that give one atom to proposals of different English cannot be taken ([] when they can): the
     proposals aligned to one atom, by one decision or by several, gave different English, and a decision that aligns them
-    gives no "same_meaning" (W5; R3.1; the reviews of revision 3: A E7, B routes E5)."""
-    errors = []
-    for t in sorted(set(m.values())):
-        said = sorted({u['english'] if isinstance(u['english'], str) else json.dumps(u['english'])
-                       for a, b in m.items() if b == t for u in proposed[a]}, key=english)
-        if len({english(e) for e in said}) < 2:
+    gives no "same_meaning" (W5; R3.1; the reviews of revision 3: A E7, B routes E5). A decision that names its passes
+    gives its atom only those passes' proposals, so only theirs are compared (the word match by pass, 16 December)."""
+    by_pass = by_pass or {}
+    errors, said = [], collections.defaultdict(set)
+    for a, us in proposed.items():
+        for u in us:
+            t = target(dict(u, atom=a), m, by_pass)
+            if t is not None:
+                said[t].add(u['english'] if isinstance(u['english'], str) else json.dumps(u['english']))
+    for t in sorted(said):
+        es = sorted(said[t], key=english)
+        if len({english(e) for e in es}) < 2:
             continue
         for d in decisions:
             why = d.get('same_meaning')
             if d['to'] == t and not (isinstance(why, str) and why.strip()):
                 errors.append('the decision aligning %s to %s gives one atom to proposals of different English (%s) without '
                               '"same_meaning": if they mean one thing in this discussion, it says why there; if not, they cannot '
-                              'be aligned until their records are corrected' % (', '.join(d['atoms']), t, '; '.join(said)))
+                              'be aligned until their records are corrected' % (', '.join(d['atoms']), t, '; '.join(es)))
     return errors
 
 
-def alignment(decisions, new, proposed, lex, deferred=()):
-    """The map from each proposed atom to the atom it is aligned to, and why the decisions and the deferrals cannot be
-    taken, if they cannot. DEFERRED is the reply's deferrals, [{"atom", "why"}]: each a proposed atom in no decision and
-    aligned to by none, with its reason (W6, W7 of the independent review of 6 December)."""
-    errors, m = [], {}
-    for d in decisions:
+def alignment(decisions, new, proposed, lex, deferred=(), letters=None):
+    """The map from each proposed atom to the atom it is aligned to, the map of each pass for the atoms aligned by pass,
+    and why the decisions and the deferrals cannot be taken, if they cannot: (map, by_pass, errors). DEFERRED is the
+    reply's deferrals, [{"atom", "why"}]: each a proposed atom in no decision and aligned to by none, with its reason (W6,
+    W7 of the independent review of 6 December). LETTERS is the task's letters of the passes ({letter: pass}).
+
+    A decision may name its passes ("passes": the letters the task shows them by): it then aligns its atoms in those
+    passes only, so that one spelling whose passes mean different things is aligned apart, a decision for each meaning
+    (the owner, 16 December: 50879's soul_definition_of_human, a definition in one pass and a statement in two). An atom
+    aligned by pass is in no decision without passes, and every pass that proposed it is in exactly one of its decisions.
+    An atom given as the "to" of a decision keeps its own spelling where it is proposed: a decision aligns it to itself,
+    in every pass or in some (an alignment is one step)."""
+    letters = letters or {}
+    errors, m, by_pass = [], {}, collections.defaultdict(dict)
+    who = collections.defaultdict(set)                      # atom -> the passes that propose it
+    for a, us in proposed.items():
+        who[a] |= {u['pass'] for u in us}
+    split = collections.defaultdict(set)                    # atom -> the passes its decisions by pass name
+    for k, d in enumerate(decisions, 1):
+        ps = d.get('passes')
+        if ps is not None:
+            if not (isinstance(ps, list) and ps and all(isinstance(x, str) for x in ps) and len(set(ps)) == len(ps)):
+                errors.append('decision %d names its passes as %r: a list of the letters the task shows the passes by, each '
+                              'once' % (k, ps))
+                continue
+            bad = [x for x in ps if x not in letters]
+            if bad:
+                errors.append('decision %d names %s, which %s no pass of the task (its passes: %s)' % (
+                    k, ', '.join(bad), 'is' if len(bad) == 1 else 'are', ', '.join('%s %s' % (L, letters[L]) for L in sorted(letters))))
+                continue
+            ps = [letters[x] for x in ps]
         for a in d['atoms']:
             if a not in proposed:
                 errors.append('%r is in a decision, but no pass proposed it' % a)
+            elif ps is None:
+                if a in m or a in split:
+                    errors.append('%s is in two decisions' % a)
+                else:
+                    m[a] = d['to']
             elif a in m:
                 errors.append('%s is in two decisions' % a)
             else:
-                m[a] = d['to']
+                for p in ps:
+                    if p not in who[a]:
+                        errors.append('decision %d aligns %s in %s, which did not propose it' % (k, a, p))
+                    elif p in split[a]:
+                        errors.append('%s is in two decisions for %s' % (a, p))
+                    else:
+                        split[a].add(p)
+                        by_pass[p][a] = d['to']
+    for a in sorted(split):
+        left = who[a] - split[a]
+        if left:
+            errors.append('%s is aligned by pass, and no decision aligns it in %s' % (a, ', '.join(sorted(left))))
     later = set()
     for x in deferred:
         a, why = x['atom'], x.get('why')
@@ -129,17 +190,18 @@ def alignment(decisions, new, proposed, lex, deferred=()):
             errors.append('%r is deferred, but no record proposes it' % a)
         if not (isinstance(why, str) and why.strip()):
             errors.append('the deferral of %s gives no reason: its "why" says how the meanings of its proposals differ' % a)
-        if a in m:
+        if a in m or a in split:
             errors.append('%s is deferred and in a decision: an atom is aligned or deferred, not both' % a)
-    errors += ['%s is in no decision, and not deferred' % a for a in sorted(proposed) if a not in m and a not in later]
+    errors += ['%s is in no decision, and not deferred' % a for a in sorted(proposed) if a not in m and a not in split and a not in later]
     tos = {d['to'] for d in decisions}
     for t in sorted(tos):
         if not lexicon.ATOM.match(t):
             errors.append('%r is not a snake_case atom' % t)
         elif t not in lex and t not in new:
             errors.append('%s is neither an atom of the lexicon nor a new atom with its English' % t)
-        if t in m and m[t] != t:
-            errors.append('atoms are aligned to %s, which is itself aligned to %s' % (t, m[t]))
+        if (t in m or t in split) and m.get(t) != t and not any(by_pass[p].get(t) == t for p in split.get(t, ())):
+            there = m.get(t) or ', '.join(sorted({by_pass[p][t] for p in split.get(t, ())}))
+            errors.append('atoms are aligned to %s, which is itself aligned to %s' % (t, there))
         if t in later:
             errors.append('atoms are aligned to %s, which is deferred: its meanings are not one' % t)
     for a, g in new.items():
@@ -153,8 +215,8 @@ def alignment(decisions, new, proposed, lex, deferred=()):
             errors.append('the new atom %s has no English' % a)
         elif lexicon.aimed_at_a_model(g):
             errors.append('the English of %s holds text aimed at a model (%s)' % (a, ', '.join(lexicon.aimed_at_a_model(g))))
-    errors += merges(decisions, proposed, m)
-    return m, errors
+    errors += merges(decisions, proposed, m, by_pass)
+    return m, {p: dict(sorted(v.items())) for p, v in sorted(by_pass.items())}, errors
 
 
 def main(argv):
@@ -197,7 +259,7 @@ def main(argv):
         raise SystemExit('the reply\'s "new_atoms" is not a map of atom to English')
     if not isinstance(deferred, list) or not all(isinstance(x, dict) and isinstance(x.get('atom'), str) for x in deferred):
         raise SystemExit('the reply\'s "deferred" is not a list of {"atom": "...", "why": "..."}')
-    m, errors = alignment(decisions, new, A['proposed'], A['lexicon'], deferred)
+    m, by_pass, errors = alignment(decisions, new, A['proposed'], A['lexicon'], deferred, A.get('passes') or {})
     if errors:
         raise SystemExit('the alignment is refused:\n  ' + '\n  '.join(errors))
     # What it aligned (§1.1 of R3.1's spec): every proposal, and the sha256 of each pass's file, of the reviewer's and of
@@ -207,6 +269,9 @@ def main(argv):
                        key=proposal_key)
     doc = {'format': FORMAT, 'dataset': did, 'run': A['run'],
            'map': {a: m[a] for a in A['proposed'] if a in m}, 'new_atoms': {a: new[a].strip() for a in sorted(new)}, 'decisions': decisions}
+    if by_pass:
+        doc['by_pass'] = by_pass
+        doc['passes'] = A.get('passes') or {}            # the task's letters, by which the decisions name their passes
     if deferred:
         doc['deferred'] = [{'atom': x['atom'], 'why': x['why'].strip()} for x in deferred]
     inputs = dict(now)
@@ -215,8 +280,11 @@ def main(argv):
     doc.update({'from': {'replies': os.path.abspath(path), 'reply_sha256': r['sha256'], 'prompt_sha256': r['prompt_sha256']},
                 'proposals': proposals, 'inputs': inputs})
     lexicon.publish([(out, json.dumps(doc, ensure_ascii=False, indent=1) + '\n')])
-    print('%s: %d proposed atoms aligned to %d, %d of them new%s' % (out, len(m), len(set(m.values())), len(doc['new_atoms']),
-                                                                    ', %d deferred' % len(deferred) if deferred else ''))
+    split = sorted({a for v in by_pass.values() for a in v})
+    tos = set(m.values()) | {b for v in by_pass.values() for b in v.values()}
+    print('%s: %d proposed atoms aligned to %d, %d of them new%s%s' % (
+        out, len(m) + len(split), len(tos), len(doc['new_atoms']),
+        ', %d aligned by pass (%s)' % (len(split), ', '.join(split)) if split else '', ', %d deferred' % len(deferred) if deferred else ''))
     return 0
 
 

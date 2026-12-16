@@ -2196,6 +2196,35 @@ class AlignmentOfTheReview(Case):
         self.assertNotIn('financial_institution', json.dumps(conv['13292.2']))
         self.assertNotIn('13292.2', {r['kialo_claim_id'] for r in self.release['items']})
 
+    def test_one_spelling_aligned_apart_by_pass(self):
+        # The word match by pass (the owner, 16 December): b1's bank is a lender, the reviewer's the side of a river. Each
+        # is aligned by its own pass's decision; the reviewer's record, rewritten by its own map, is released.
+        ps = passes()
+        ps['b1']['13292.7']['proposed_atoms'] = {'bank': 'a financial institution'}
+        rv = reviewer_bank()
+        run = self.make(ps, reviews=rv)
+        decisions = [{'atoms': ['bank'], 'passes': ['B'], 'to': 'financial_institution', 'why': 'b1 means a lender'},
+                     {'atoms': ['bank'], 'passes': ['D'], 'to': 'riverbank', 'why': 'the reviewer means the side of a river'}]
+        new = {'financial_institution': 'a financial institution', 'riverbank': 'land beside a river'}
+        by_pass = {'b1': {'bank': 'financial_institution'}, 'review:r': {'bank': 'riverbank'}}
+        letters = {'A': 'drafter', 'B': 'b1', 'C': 'b2', 'D': 'review:r'}
+        al = AlignmentMadeFrom.alignment(self, run, ps, decisions, new_atoms=new, amap={}, rv=rv, by_pass=by_pass, passes=letters)
+        st, conv = self.converge(run, '--align', al)
+        self.assertEqual(conv['13292.2']['proposed_atoms'], {'riverbank': 'land beside a river'})
+        self.assertNotIn('"bank"', json.dumps(conv['13292.2']))
+        self.assertIn('13292.2', {r['kialo_claim_id'] for r in self.release['items']})
+        self.assertEqual(st['alignment']['by_pass'], {'b1': ['bank'], 'review:r': ['bank']})
+        self.assertEqual(st['alignment']['deferred'], [])
+        # Refused: an atom a pass did not propose, one in the map too, a pass left out, a target with no English.
+        for bp, amap, why in (
+                (dict(by_pass, b2={'bank': 'riverbank'}), {}, 'its by_pass aligns bank in b2, which proposes no such atom'),
+                (by_pass, {'bank': 'riverbank'}, 'it aligns bank by pass and in its map'),
+                ({'b1': by_pass['b1']}, {}, 'it aligns bank by pass, and not in review:r, which proposes it'),
+                (dict(by_pass, b1={'bank': 'lender'}), {}, 'it aligns bank in b1 to lender, which is neither in the lexicon')):
+            with self.subTest(why=why):
+                bad = AlignmentMadeFrom.alignment(self, run, ps, decisions, new_atoms=new, amap=amap, rv=rv, by_pass=bp, passes=letters)
+                self.assertIn(why, self.refused(run, '--align', bad))
+
     def test_a_reviewers_atom_that_no_pass_proposed(self):
         # The review's second case: an atom only the reviewer's record proposes was left unaligned, with no check: the run
         # converged without --align, and with an alignment of the passes' proposals. Before: both taken.

@@ -37,6 +37,9 @@ aligned and the sha256 of each pass's file it was made from.
 - **A deferral** (W6 and W7 of the same review): the alignment is keyed by spelling, so proposals of one atom that
   mean different things cannot be aligned apart. The task asks the aligner to defer such an atom, with its reason,
   instead of merging them (`align.py` writes it in "deferred"), and converge.py holds every record that reads it.
+- **A word match by pass** (the owner, 16 December): a decision may name the passes it is for, by their letters, so
+  that one atom two passes gave two meanings is aligned apart, a decision for each meaning (`align.py` writes each
+  pass's map in "by_pass"). A deferral remains for an atom whose meanings differ within one pass.
 - **The run must be complete** (R3.1; the reviews of revision 3: A E7, B routes E4; verifier V2's
   align_stale_on_continue.py): each pass of run.json has its file, holding a record of every claim of the run that a
   continued run would ask again, which is any it lacks unless the run is made with answer once and the pass's model
@@ -182,18 +185,23 @@ Put the proposed atoms that mean one thing in this discussion in one decision, a
 A proposed atom whose meaning no other shares is a decision of its own: align it to itself when its name is good.
 Atoms that mean different things stay apart, however alike their names. Where the English the passes gave the atoms
 aligned to one atom differs, the decision says in "same_meaning" why they mean one thing in this discussion.
-A decision aligns an atom wherever it is proposed. Where the proposals of one atom mean different things (one
-record's "bank" is a lender, another's the side of a river), do not align it: defer it in "deferred", saying how its
-meanings differ. A deferred atom is in no decision, and the records that use it are held until they are corrected.
+A decision aligns an atom wherever it is proposed, unless it names the passes it is for ("passes": their letters, as
+shown). Where one atom means different things in different passes (one pass's "bank" is a lender, another's the side
+of a river), give each meaning a decision of its own, naming its passes: every pass that proposed the atom is then in
+exactly one of them. Where it means different things within one pass, do not align it: defer it in "deferred", saying
+how its meanings differ. A deferred atom is in no decision, and the records that use it are held until they are
+corrected.
 
 Answer with exactly one JSON object, and nothing else:
 {{"id": "<the dataset id given>",
  "decisions": [{{"atoms": ["<proposed atom>", ...], "to": "<the atom they are aligned to>", "why": "...",
-                "same_meaning": "<why they mean one thing, where their English differs>"}}, ...],
+                "same_meaning": "<why they mean one thing, where their English differs>",
+                "passes": ["<a pass's letter>", ...] (only for a decision that aligns its atoms in some passes)}}, ...],
  "new_atoms": {{"<an atom not in the lexicon>": "<its English>", ...}},
  "deferred": [{{"atom": "<a proposed atom whose proposals mean different things>", "why": "<how they differ>"}}, ...]}}
-Every proposed atom is in exactly one decision, or deferred. Every "to" that is not an atom of the lexicon is in
-"new_atoms", with its English, and every atom of "new_atoms" is a "to". Give "deferred" only when you defer an atom.
+Every proposed atom is in exactly one decision, or in one decision for each pass that proposed it, or deferred.
+Every "to" that is not an atom of the lexicon is in "new_atoms", with its English, and every atom of "new_atoms" is a
+"to". Give "deferred" only when you defer an atom, and "passes" only when a decision is for some passes.
 
 """,
 }

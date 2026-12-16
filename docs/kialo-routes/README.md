@@ -214,15 +214,26 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
      gave different English, each decision that aligns them gives `same_meaning`: why they mean one thing in this
      discussion. Without it, the alignment is refused: two meanings under one spelling cannot be aligned until their
      records are corrected, and are deferred.
-   - **A spelling whose proposals mean different things is deferred.** The map is keyed by spelling, so such
-     proposals cannot be aligned apart, and `same_meaning` may say anything: "They share an English word." was taken
-     for the two senses of `bank` (the same review, W6 and W7). The reply defers the atom instead, in `deferred`, with
-     `why`, how its meanings differ: it is in no decision and in no map. `align.py` refuses a deferral with no reason,
-     of an atom no record proposes, of one twice, and of one that a decision aligns or aligns others to.
-   - **`ALIGN.json`** records the decisions as given, `same_meaning` included; `deferred`, where the reply defers an
-     atom; `proposals`, every proposal it aligned or deferred (its pass, claim, atom and English, sorted); and
-     `inputs`, the sha256 of each pass's file by the pass's name, of the reviewer's file as `review:R` (null before
-     the review), and of the task as `task`. A file without `deferred` is read as before.
+   - **One spelling meaning different things in different passes is aligned by pass** (the owner, 16 December). The
+     map is keyed by spelling, so such proposals could not be aligned apart, and `same_meaning` may say anything:
+     "They share an English word." was taken for the two senses of `bank` (the same review, W6 and W7). A decision
+     may name its passes, `"passes"`, by the letters the task shows them by: it then aligns its atoms in those passes
+     only. Each meaning has a decision of its own, and every pass that proposed the atom is in exactly one of them.
+     `align.py` refuses a letter that is no pass of the task, a pass that did not propose the atom, an atom aligned
+     by pass that is also in a decision without passes, or in two decisions for one pass, or left out in a pass that
+     proposed it. An atom given as a decision's `to` keeps its own spelling where it is proposed: a decision aligns it
+     to itself, in every pass or in some. 50879's `soul_definition_of_human` was the first: a definition in one
+     pass, a statement about the Bible in two.
+   - **A spelling whose proposals mean different things within one pass is deferred.** Those cannot be aligned
+     apart even by pass. The reply defers the atom instead, in `deferred`, with `why`, how its meanings differ: it
+     is in no decision and in no map. `align.py` refuses a deferral with no reason, of an atom no record proposes, of
+     one twice, and of one that a decision aligns or aligns others to.
+   - **`ALIGN.json`** records the decisions as given, `same_meaning` and `passes` included; `by_pass`, each pass's
+     own map of the atoms aligned by pass, and `passes`, the task's letters, where a decision names its passes;
+     `deferred`, where the reply defers an atom; `proposals`, every proposal it aligned or deferred (its pass, claim,
+     atom and English, sorted); and `inputs`, the sha256 of each pass's file by the pass's name, of the reviewer's
+     file as `review:R` (null before the review), and of the task as `task`. A file without `deferred` or `by_pass`
+     is read as before.
 5. **Convergence:**
 
    ```
@@ -253,14 +264,17 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
      exception (D162): one D144 cannot resolve keeps its `claim_id` and `relation`, its exact target is dropped and
      listed in `second_links_for_review`, and its record is not held for it.
    - **The alignment** rewrites the passes' atoms, and the records the reviewer wrote whole, by its map before any
-     value is read. A deferred atom is in no map: a record that reads one, in a formula or a binding, keeps it as
-     written and is held, and `status.json` says where it reads it (the claim's `deferred`). Its target is unresolved
-     where the target's formula reads one, "the atom X is deferred by the alignment: its senses differ", so that no
-     record is released with one meaning standing for another.
+     value is read, and an atom aligned by pass by that pass's own map (the reviewer's is `review:R`'s). The
+     rewrite is one lookup per atom, so nothing is aligned twice. A deferred atom is in no map: a record that reads
+     one, in a formula or a binding, keeps it as written and is held, and `status.json` says where it reads it (the
+     claim's `deferred`). Its target is unresolved where the target's formula reads one, "the atom X is deferred by
+     the alignment: its senses differ", so that no record is released with one meaning standing for another.
    - **It refuses** a pass, or a reviewer, whose provider is not named; a run whose passes, or the reviewer's
      records, propose an atom, without `--align` ("align them first"); and an alignment that lists no proposals, or
      was made from other proposals than the passes and the reviewer's records hold now, naming the added, removed and
-     changed ones, or whose `deferred` is not one of its proposals with a reason, neither aligned nor aligned to.
+     changed ones, or whose `deferred` is not one of its proposals with a reason, neither aligned nor aligned to, or
+     whose `by_pass` aligns an atom in a pass that did not propose it, aligns one both by pass and in its map, aligns
+     one to an atom with no English, or leaves out a pass that proposed it.
      Outside `--diagnostic`, it also refuses:
      - a reviewer of an annotating provider;
      - two providers whose passes are identical, but for their free text, on more than half the claims;
@@ -464,7 +478,7 @@ records of that release.
 
 ## Tests
 
-- **`test_routes.py`** (88 tests) checks that:
+- **`test_routes.py`** (90 tests) checks that:
   - both kits carry the API's prompts unchanged, and pin each prompt by its digest; a kit is not built over an old
     one; the Markdown kit's README asks for the files pasted, not attached; each kit's READMEs say its task (an
     annotation, a review or a task of tasks.py) and what a reply holds;
@@ -501,7 +515,8 @@ records of that release.
   - the alignment's task collects the proposals of the reviewer's records beside the passes', not its own readings',
     and pins the reviewer's file; a pass named as the review's records is refused; a spelling whose senses differ is
     deferred, with its reason, and a deferral without one, or of an atom no record proposes or a decision aligns, is
-    refused;
+    refused; one spelling with two meanings in two passes is aligned apart by pass, and a split that does not cover
+    each pass that proposed it exactly once is refused;
   - end to end, gold v1's own records, sent through the Markdown route and replayed, agree with the gold on every
     field;
   - a kit in the tree's order (`--tree`) holds each parent before its children, `--claims` keeps that order, and the
@@ -509,7 +524,7 @@ records of that release.
     an order that already has every parent first is unchanged, and the flag goes with `--tree` only; `parents.py`
     gives the levels by depth, and builds a level's parents file from a
     convergence and a base release, refusing a convergence of another items.json or base release.
-- **`test_converge.py`** (125 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
+- **`test_converge.py`** (126 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
   cases, D161's review again (a parent record changed, or a parent shown "held" settled now) and a run against a base
   release.
 - **`test_ask_check.py`** (17 tests) checks that the key, version 2, states its unit and reaches every scheme of

@@ -2203,6 +2203,65 @@ class AlignmentDeferral(unittest.TestCase):
                 self.assertIn(why, str(e.exception))
 
 
+class AlignmentByPass(unittest.TestCase):
+    """The word match by pass (the owner, 16 December): a decision may name the passes it is for, by the letters the
+    task shows them by, so that one spelling two passes gave two meanings is aligned apart, a decision for each. Every
+    pass that proposed the atom is in exactly one of them; the map of each pass is ALIGN.json's "by_pass"."""
+
+    BANKS = AlignmentDeferral.BANKS
+    SHADE = AlignmentDeferral.SHADE
+
+    def setUp(self):
+        self.align = importlib.import_module('align')
+        self.tmp = scratch(self)
+        self.d, self.ap = discussion(self.tmp, 9, lexicon=ATOMS)
+        self.run = a_run(self.tmp, self.d, self.ap, self.BANKS)
+        self.task = make_task(self.tmp, 'atoms-align', self.run, self.d, self.ap)
+
+    def aligned(self, decisions, new):
+        out = fresh(self.tmp, 'align') + '.json'
+        rf = answer(self.tmp, self.task, {'id': 'ds-9', 'decisions': decisions, 'new_atoms': new})
+        quiet(self.align.main, [rf, self.task, '--out', out])
+        return out
+
+    def test_one_spelling_two_passes_two_meanings(self):
+        T = read_json(self.task)
+        self.assertEqual(T['align']['passes'], {'A': 'one', 'B': 'two'})
+        self.assertIn('give each meaning a decision of its own, naming its passes', ' '.join(T['system'].split()))
+        split = self.SHADE + [{'atoms': ['bank'], 'passes': ['A'], 'to': 'riverbank', 'why': 'one means the side of a river'},
+                              {'atoms': ['bank'], 'passes': ['B'], 'to': 'bank', 'why': 'two means a lender of money'}]
+        out = self.aligned(split, {'shade': 'shade from trees', 'riverbank': 'the side of a river', 'bank': 'a lender of money'})
+        A = read_json(out)
+        self.assertEqual((A['map'], A['by_pass'], A['passes']),
+                         ({'shade': 'shade'}, {'one': {'bank': 'riverbank'}, 'two': {'bank': 'bank'}}, {'A': 'one', 'B': 'two'}))
+        self.assertNotIn('deferred', A)
+        _, _, doc = converge.read_alignment(out, self.run, ATOMS)
+        self.assertEqual(doc['by_pass'], A['by_pass'])
+        # A reply with no decision by pass writes ALIGN.json as before: no "by_pass", no "passes".
+        merge = self.SHADE + [{'atoms': ['bank'], 'to': 'bank', 'why': 'one spelling', 'same_meaning': 'They share an English word.'}]
+        self.assertFalse({'by_pass', 'passes'} & set(read_json(self.aligned(merge, {'shade': 'shade from trees', 'bank': 'a bank'}))))
+
+    def test_a_split_that_does_not_cover_its_passes_once(self):
+        new = {'shade': 'shade from trees', 'riverbank': 'the side of a river', 'bank': 'a lender of money', 'lender': 'a lender'}
+        river = {'atoms': ['bank'], 'passes': ['A'], 'to': 'riverbank', 'why': 'w'}
+        lender = {'atoms': ['bank'], 'passes': ['B'], 'to': 'bank', 'why': 'w'}
+        for decisions, why in (
+                (self.SHADE + [river], 'bank is aligned by pass, and no decision aligns it in two'),
+                (self.SHADE + [dict(river, passes=['A', 'B']), lender], 'bank is in two decisions for two'),
+                (self.SHADE + [{'atoms': ['bank'], 'to': 'bank', 'why': 'w'}, river], 'bank is in two decisions'),
+                ([river, lender, {'atoms': ['shade'], 'passes': ['B'], 'to': 'shade', 'why': 'w'}],
+                 'decision 3 aligns shade in two, which did not propose it'),
+                (self.SHADE + [river, dict(lender, passes=['Z'])], 'decision 3 names Z, which is no pass of the task'),
+                (self.SHADE + [river, dict(lender, passes='B')], "decision 3 names its passes as 'B'"),
+                ([{'atoms': ['shade'], 'to': 'bank', 'why': 'w'}, river, dict(lender, to='lender')],
+                 'atoms are aligned to bank, which is itself aligned to lender, riverbank'),
+                (self.SHADE + [dict(river, to='shade'), lender], 'gives one atom to proposals of different English')):
+            with self.subTest(why=why):
+                with self.assertRaises(SystemExit) as e:
+                    self.aligned(decisions, {a: g for a, g in new.items() if any(d['to'] == a for d in decisions)})
+                self.assertIn(why, str(e.exception))
+
+
 # The review in the tree's order (D161): the kits in the tree's order, the levels and the parents file.
 
 def a_tree(tmp):

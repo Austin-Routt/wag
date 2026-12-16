@@ -295,6 +295,10 @@ Two more, 63205 and 63748, are multiple-choice, with 10 and 3 answers; they are 
   - **An atom whose proposals mean different things is deferred,** with its reason, not merged (W6, W7): the map
     is keyed by spelling, so it cannot align them apart. A target reading a deferred atom is unresolved, and every
     record that reads it is held until it is corrected.
+  - **The word match by pass** (the owner, 16 December 2026): where the meanings differ between passes, not within
+    one, a decision names its passes and aligns the atom in those passes only, a decision for each meaning, every
+    pass that proposed the atom in exactly one of them (`ALIGN.json`'s `by_pass`). One meaning, one atom holds in
+    each pass; only an atom whose meanings differ within one pass is still deferred.
 - **The lexicon's gap,** the share of atoms the passes use outside it, is reported per wave (K30).
 
 ## 4. What is annotated
