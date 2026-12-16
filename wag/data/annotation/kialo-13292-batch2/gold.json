@@ -133,7 +133,7 @@
   {
    "date": "2026-12-16",
    "by": "proposal D173, change 5 (recode_c5.py)",
-   "what": "Three schemes gain exceptions (proposal D173, change 5; walton.yml through edits.py, CHANGE5_D173): positive_consequences better_alternative(A,G) and net_cost(A), negative_consequences net_benefit(A), end_and_means_1 end_too_slight(X,Y). Every instance of the three lists them, status supplied (17 claims, each item's adjudication says so). No coding changed: the gold is project reference v1, which change 5's gate reads from its frozen copy, and its Other steps are the census's (D174). The pins of walton.yml and positions.json renewed."
+   "what": "Three schemes gain exceptions (proposal D173, change 5; walton.yml through edits.py, CHANGE5_D173): positive_consequences better_alternative(A,G) and net_cost(A), negative_consequences net_benefit(A), end_and_means_1 end_too_slight(X,Y). Every instance of the three lists them, status supplied (17 claims, each item's adjudication says so). No coding changed: the gold is project reference v1, which change 5's gate reads from its frozen copy, and its Other steps are the census's (D174). Their agreement in d086-rounds.json is carried to their new revisions, an exchange 'change 5' saying why. The pins of walton.yml and positions.json renewed."
   }
  ],
  "items": [

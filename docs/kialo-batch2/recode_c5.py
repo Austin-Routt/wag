@@ -12,7 +12,13 @@ project reference v1, which change 5's gate reads from its frozen copy, and its 
 made. It refuses to run on a gold already recoded, adds the gold's history entry, renews the gold's pins
 (validate.py --repin: walton.yml and positions.json change) and copies the result to the annotation engine's
 copy (wag/data/annotation/kialo-13292-batch2/).
+
+Each recoded item has a new revision, and the items agreed in d086-rounds.json at the revisions they have are gold v1
+(D086, amended 2026-12-04). The coding agreed is unchanged and the exceptions are the scheme's, supplied, so the
+agreement is carried to the new revision, its exchange saying so, as each draft recorded the revisions it agreed; an
+item agreed at another revision than the one it had before the recode is refused.
 """
+import hashlib
 import json
 import os
 import re
@@ -26,7 +32,7 @@ DOC = os.path.dirname(os.path.abspath(__file__)) + '/'
 REPO = os.path.normpath(DOC + '../..') + '/'
 WALTON = REPO + 'docs/scheme-registry/walton-clean/walton.yml'
 COPY = REPO + 'wag/data/annotation/kialo-13292-batch2/'
-GOLD, LEX = DOC + 'gold.json', DOC + 'lexicon.json'
+GOLD, LEX, ROUNDS = DOC + 'gold.json', DOC + 'lexicon.json', DOC + 'd086-rounds.json'
 gold = json.load(open(GOLD, encoding='utf-8'))
 lex = json.load(open(LEX, encoding='utf-8'))
 LANG = yaml.safe_load(open(WALTON, encoding='utf-8'))['language']
@@ -44,6 +50,12 @@ for k in ('better_alternative/2', 'net_cost/1', 'net_benefit/1', 'end_too_slight
         raise SystemExit(f'{WALTON} has no template {k}: apply proposal D173 to walton.yml first')
 
 
+def item_rev(it):
+    """validate.py's item revision: the item without its adjudication and verification, canonical."""
+    x = {k: v for k, v in it.items() if k not in ('adjudication', 'verified')}
+    return hashlib.sha256(json.dumps(x, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')).hexdigest()
+
+
 def nows(f):
     return re.sub(r'\s+', '', f or '')
 
@@ -58,6 +70,7 @@ def subst(f, b):
     return re.sub(r'\b([A-Z][A-Z0-9]*)\b', lambda m: b.get(m.group(1), m.group(1)), f)
 
 
+before = {it['kialo_claim_id']: item_rev(it) for it in gold['items']}
 done = []
 for it in gold['items']:
     cid = it['kialo_claim_id']
@@ -83,7 +96,29 @@ gold['history'].append({
              "end_and_means_1 end_too_slight(X,Y). Every instance of the three lists them, status supplied ("
              + str(len(done)) + " claims, each item's adjudication says so). No coding changed: the gold is project "
              "reference v1, which change 5's gate reads from its frozen copy, and its Other steps are the census's "
-             "(D174). The pins of walton.yml and positions.json renewed.")})
+             "(D174). Their agreement in d086-rounds.json is carried to their new revisions, an exchange 'change 5' "
+             "saying why. The pins of walton.yml and positions.json renewed.")})
+# d086-rounds.json: each recoded item agreed at the revision it had is agreed at its new one, its coding unchanged.
+rounds = json.load(open(ROUNDS, encoding='utf-8'))
+R = rounds['claims']
+G = {it['kialo_claim_id']: it for it in gold['items']}
+for cid in done:
+    e = R[cid]
+    if e['review'] != 'agreed' or e['agreed_rev'] != before[cid]:
+        raise SystemExit(f'{cid}: not agreed at the revision it had before this recode ({e["review"]}): carry nothing')
+    e.update(agreed_rev=item_rev(G[cid]), agreed_date=WHEN)
+    e.setdefault('exchanges', []).append({
+        'exchange': 'change 5', 'date': WHEN, 'draft': e['draft'],
+        'reviewer': "none: proposal D173 changes the catalogue, not this item's coding",
+        'developer': ('the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; '
+                      'the coding agreed is unchanged, so the agreement (' + e['agreed_by'] + ') is carried to the '
+                      'new revision'),
+        'record': 'docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py'})
+left = [c for c, e in R.items() if e['review'] == 'agreed' and e['agreed_rev'] != item_rev(G[c])]
+if left:
+    raise SystemExit(f'agreed at another revision than they have: {left}')
+with open(ROUNDS, 'w', encoding='utf-8') as fh:
+    fh.write(json.dumps(rounds, indent=1, ensure_ascii=False) + '\n')
 # Written as the gold is (indent 1, no newline at the end).
 with open(GOLD, 'w', encoding='utf-8') as fh:
     fh.write(json.dumps(gold, indent=1, ensure_ascii=False))

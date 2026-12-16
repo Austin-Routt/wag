@@ -187,9 +187,9 @@
    "fields": [],
    "draft": 1,
    "review": "agreed",
-   "agreed_rev": "092927859d517814efd214827773e60abad632271376866aa073651937746eca",
+   "agreed_rev": "e1bc54528809896bb21711579230d7ce1acf53daf23067240c048ec647d5128f",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-12-04",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -199,6 +199,14 @@
      "reviewer": "agreed: every field accepted, no objection (the second vote, D137; D086 §4: \"An item the reviewer agrees on is agreed\")",
      "developer": "agreed",
      "record": "wag-workspace verify/votes-2026-12-04/SECOND-VOTE.md and combined-all/ (D137): every field accepted by the voters of five providers, GPT-5.6 Sol, GPT-6 and GPT-6.2 among them, and none objected to"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 1,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -270,9 +278,9 @@
    "fields": [],
    "draft": 1,
    "review": "agreed",
-   "agreed_rev": "c6b2726c69947e61fce685c30507a29abcad4f1cf93bb01e2a3fc29139bcb465",
+   "agreed_rev": "746f0213596fbab017be9ab87c3bf72e09307f1d4bda7200998c2af3aa252a59",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-12-04",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -282,6 +290,14 @@
      "reviewer": "agreed: every field accepted, no objection (the second vote, D137; D086 §4: \"An item the reviewer agrees on is agreed\")",
      "developer": "agreed",
      "record": "wag-workspace verify/votes-2026-12-04/SECOND-VOTE.md and combined-all/ (D137): every field accepted by the voters of five providers, GPT-5.6 Sol, GPT-6 and GPT-6.2 among them, and none objected to"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 1,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -403,9 +419,9 @@
    "fields": [],
    "draft": 3,
    "review": "agreed",
-   "agreed_rev": "6af202557ef3bc25541b4a158dc860ce2c5616ddfa4d13a257b19e1c90b26f30",
+   "agreed_rev": "ae9987093dbde266fcdd89f2c8a6ddbebedc9ecea6df5f63b18b7f941c1f9fad",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-11-28",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "joined": 1,
    "joined_why": "its challenge record at the consequence premise named 13292.182 and .198, which answer its causal step 13292.180#2 now",
@@ -425,6 +441,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 3,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -434,9 +458,9 @@
    "fields": [],
    "draft": 3,
    "review": "agreed",
-   "agreed_rev": "f70929befbcae454130bc485ebce880c8c8a64e99dcdffb99d93b4dff17134b6",
+   "agreed_rev": "b39b62362c5bfde7ba9f5fce6c9fa428c46eb4d1ff53852befcde21ce2fda3bd",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-11-28",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -454,6 +478,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 3,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -472,9 +504,9 @@
    ],
    "draft": 4,
    "review": "agreed",
-   "agreed_rev": "924249808339ef6533648a149f6d55b058b75cf4138882cc31ddac7c24131b08",
+   "agreed_rev": "a2f2a11cb4223d435d981a818bd3d37cefbf6cfbd7999e2d0f37d67ba12fae68",
    "agreed_by": "the owner's choice",
-   "agreed_date": "2026-12-04",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -516,6 +548,14 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 4,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the owner's choice) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -583,9 +623,9 @@
    ],
    "draft": 2,
    "review": "agreed",
-   "agreed_rev": "d614ac34935ed5685467841a49c7df34d34c55f04d88899290feef0fee999f29",
+   "agreed_rev": "13f14d0f83b3a0fd989a3e0bf52fa8675f6f8b9cc6455ab3b2f9d29cfbf66a92",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-12-04",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -603,6 +643,14 @@
      "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
      "developer": "the corrections adopted as the check gave them",
      "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 2,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -660,9 +708,9 @@
    ],
    "draft": 4,
    "review": "agreed",
-   "agreed_rev": "9a8e70a6fe012e3582eacf1636917f39b045947e72382d10b85a8761cf4caa46",
+   "agreed_rev": "45b2f43b32c1941c81c05a054b86cb8d2584cab84273211d9161bb3431fcf78e",
    "agreed_by": "the owner's choice",
-   "agreed_date": "2026-12-04",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -704,6 +752,14 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 4,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the owner's choice) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -997,9 +1053,9 @@
    ],
    "draft": 3,
    "review": "agreed",
-   "agreed_rev": "01e859911e11752babd950e4d43088f5caa37dc5121b1de686d7643da81f0e8b",
+   "agreed_rev": "3c394b5b9d2afbe3bd19d956d3081ce054825d8ac6e71798b9c84d7bd809d483",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-11-28",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -1025,6 +1081,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 3,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -1198,9 +1262,9 @@
    "fields": [],
    "draft": 2,
    "review": "agreed",
-   "agreed_rev": "ce01bc1febd94df06f12e20f04c59df8ed49f7d23e7567f5e28d9886d2f6fab6",
+   "agreed_rev": "bc3a47ee7731573f0878ca506a702a2e2c12c789e50a47f2cfc1a40d9d0ffd91",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-12-04",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -1226,6 +1290,14 @@
      "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
      "developer": "the corrections adopted as the check gave them",
      "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 2,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -1318,9 +1390,9 @@
    ],
    "draft": 3,
    "review": "agreed",
-   "agreed_rev": "856e38a33cfa529bd9f03bc5d01124ddd647b71ab86d711ef30242c198850c2a",
+   "agreed_rev": "6f7d7dbf65eddb2c48de8e4049aed38fd8f57fab3d67dbb8b6c9aa557769a430",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-11-28",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -1338,6 +1410,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 3,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -1391,9 +1471,9 @@
    ],
    "draft": 2,
    "review": "agreed",
-   "agreed_rev": "c3562eef59b5553729a0f395d86fe480cf4be3a89cd2b01340925f4e158b8f64",
+   "agreed_rev": "78468988cc4ee3045a327841a516a1e76d7a82e8b6755a84e6b254674cd21500",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-12-04",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -1419,6 +1499,14 @@
      "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
      "developer": "the corrections adopted as the check gave them",
      "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 2,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -1432,9 +1520,9 @@
    ],
    "draft": 3,
    "review": "agreed",
-   "agreed_rev": "4f72fe0c2b747a029fc7bee5925386a53afd360bd157afafc744c70e4fdcf042",
+   "agreed_rev": "b49651ed1d6ce11fc1f66033683ca11850492178c4bb894fb5837a4afb197cf2",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-11-28",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -1460,6 +1548,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 3,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -1710,9 +1806,9 @@
    ],
    "draft": 2,
    "review": "agreed",
-   "agreed_rev": "d1c2ec6793780f770e5a03b153cf9ca89dff5be340f02f75939b15cb71c2aca8",
+   "agreed_rev": "31bf7a44793cd98d2adec06d82da6e0fb9be78f2064f2609796d54a3b09e1ead",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-12-04",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -1730,6 +1826,14 @@
      "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
      "developer": "the corrections adopted as the check gave them",
      "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 2,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -1783,9 +1887,9 @@
    ],
    "draft": 2,
    "review": "agreed",
-   "agreed_rev": "3b8ea122c563177450acab8e5ccc0269359af556b6273eb7e50df2979a4a2ade",
+   "agreed_rev": "7abf45baa7f21df4eb5f9f139d0e72744b0b2da1e2925c118366fe965899a570",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-12-04",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -1803,6 +1907,14 @@
      "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
      "developer": "the corrections adopted as the check gave them",
      "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 2,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -1816,9 +1928,9 @@
    ],
    "draft": 3,
    "review": "agreed",
-   "agreed_rev": "7f51b814330a2a546ed3d597cc884f1d87801f4b9f729b90657ccd44768f3db8",
+   "agreed_rev": "ae3809e95d4381af3d0d0f3da0dca0b4be588c8a41079f5f2c57b63607a992d3",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-11-28",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -1836,6 +1948,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 3,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -1845,9 +1965,9 @@
    "fields": [],
    "draft": 1,
    "review": "agreed",
-   "agreed_rev": "acff5ccffe602313d29894b196beac863daa4ad778f8e99f6fabb31c44f075ce",
+   "agreed_rev": "a5e835ce093bfe816bb8042daedc03c49395338ce9ac59ffc96a5e5b618288b3",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-12-04",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -1857,6 +1977,14 @@
      "reviewer": "agreed: every field accepted, no objection (the second vote, D137; D086 §4: \"An item the reviewer agrees on is agreed\")",
      "developer": "agreed",
      "record": "wag-workspace verify/votes-2026-12-04/SECOND-VOTE.md and combined-all/ (D137): every field accepted by the voters of five providers, GPT-5.6 Sol, GPT-6 and GPT-6.2 among them, and none objected to"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 1,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   },
@@ -1871,9 +1999,9 @@
    ],
    "draft": 5,
    "review": "agreed",
-   "agreed_rev": "e3f8d4756d7d067bfaef78151ff6536d70e76d89320728e1044d44ead3929a7a",
+   "agreed_rev": "8bc0d2136e7c16d7d599299d6c455d98e60b6f49e6c6786cec0f30b22262b10e",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-12-04",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -1923,6 +2051,14 @@
      "reviewer": "the independent check (Claude Sonnet and Claude Fable, under the owner's delegation, D086): objected, then confirmed the corrections",
      "developer": "the corrections adopted as the check gave them; this item by the same rule as 13292.45 and .118, confirmed",
      "record": "wag-workspace verify/goldcheck-2026-12-04 (the brief, the inputs, both checkers' findings, the dispositions and the confirmation)"
+    },
+    {
+     "exchange": "change 5",
+     "date": "2026-12-16",
+     "draft": 5,
+     "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
+     "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
     }
    ]
   }
