@@ -323,7 +323,8 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
        are of (`posterior_of`); each claim's `review` (its outcome, whether it has the reviewer's own reading,
        and why not, and whether the reviewer asked for a person) and `reasons_complete` (K22). For the run: `inputs`,
        the sha256 of each file it read, and of `converged.json` and `released.json`; each field's `training_units`;
-       each pass's `narrative_coverage`; and the alignment's `merges`, each with its `same_meaning`, and its
+       each pass's `narrative_coverage`; and the alignment's `merges`, each with its `same_meaning` (and its
+       `passes`, by name, where it was made by pass), its `by_pass`, the atoms each pass aligned by pass, and its
        `deferred` atoms, each with its English, its reason and the records that read it;
      - `release.json`, only the records whose every voted field is consensus or adjudicated, whose exact target is
        settled, whose targets are resolved, whose reviewer asked for no person, that read no deferred atom, and that
@@ -336,8 +337,8 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
      - `released.json`, the released records as a format-2 annotation file, for `validate.py` and the replay
        (`to_wag.py --status`);
      - `report.txt`, with agreement raw and aligned, each provider's replies by source, each field's own training
-       units, each pass's narrative-form coverage, the alignment's merges and deferred atoms with their reasons, and
-       each record held and why.
+       units, each pass's narrative-form coverage, the alignment's merges (a merge made by pass names its passes)
+       and deferred atoms with their reasons, and each record held and why.
 6. **Calibration** (K26). The same steps on the calibration kit (13292), with `converge.py … --gold
    ../kialo-batch2/gold.json`. It scores the assigned claims only: `sample.json`'s chosen claims, never its context
    items, each weighted by one over its inclusion probability, else the run's items. A `sample.json` whose chosen
@@ -524,7 +525,7 @@ records of that release.
     an order that already has every parent first is unchanged, and the flag goes with `--tree` only; `parents.py`
     gives the levels by depth, and builds a level's parents file from a
     convergence and a base release, refusing a convergence of another items.json or base release.
-- **`test_converge.py`** (126 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
+- **`test_converge.py`** (127 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
   cases, D161's review again (a parent record changed, or a parent shown "held" settled now) and a run against a base
   release.
 - **`test_ask_check.py`** (17 tests) checks that the key, version 2, states its unit and reaches every scheme of

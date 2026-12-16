@@ -626,15 +626,20 @@ def merges(doc, proposed):
     letters = (doc.get('passes') if isinstance(doc.get('passes'), dict) else None) or {}
     by_pass = doc.get('by_pass') if isinstance(doc.get('by_pass'), dict) else {}
 
-    def covered(d):
-        # A decision that names its passes (by the task's letters) gives its atom only their proposals; ALIGN.json's
-        # by_pass says which passes those are, where the letters are not kept (the word match by pass, 16 December).
-        atoms = {a for a in d['atoms'] if isinstance(a, str)}
+    def names(d):
+        # The passes a decision that names its passes is for, by name (None for a decision without passes): the task's
+        # letters, or, where ALIGN.json keeps none, the passes its by_pass gives the decision's atoms to its "to" (the
+        # word match by pass, 16 December).
         if not isinstance(d.get('passes'), list):
-            return {(p['pass'], p['atom']) for p in proposed if p['atom'] in atoms}
-        names = {letters.get(x, x) for x in d['passes']} if letters else {pn for pn, pm in by_pass.items()
-                                                                           if any(pm.get(a) == d.get('to') for a in atoms)}
-        return {(p['pass'], p['atom']) for p in proposed if p['atom'] in atoms and p['pass'] in names}
+            return None
+        if letters:
+            return sorted({letters.get(x, x) for x in d['passes'] if isinstance(x, str)})
+        return sorted(pn for pn, pm in by_pass.items() if any(pm.get(a) == d.get('to') for a in d['atoms'] if isinstance(a, str)))
+
+    def covered(d):
+        # A decision that names its passes gives its atom only their proposals.
+        atoms, ns = {a for a in d['atoms'] if isinstance(a, str)}, names(d)
+        return {(p['pass'], p['atom']) for p in proposed if p['atom'] in atoms and (ns is None or p['pass'] in ns)}
     given = collections.defaultdict(set)                 # the atom a decision gives -> every (pass, atom) given it
     for d in ds:
         given[canonical(d.get('to'))] |= covered(d)
@@ -645,7 +650,7 @@ def merges(doc, proposed):
         if len(english) > 1:
             out.append(dict({'atoms': sorted(a for a in d['atoms'] if isinstance(a, str)), 'to': d.get('to'),
                              'english': [english[k] for k in sorted(english)], 'same_meaning': d.get('same_meaning')},
-                            **({'passes': d['passes']} if isinstance(d.get('passes'), list) else {})))
+                            **({'passes': names(d)} if names(d) is not None else {})))
     return out
 
 
@@ -2539,8 +2544,9 @@ def main(argv):
             lines.append('  %s agrees with the drafter, raw and aligned: %s' % (n, '; '.join(
                 '%s %d/%d, %d/%d' % (f, *row[f]['raw'], *row[f]['aligned']) for f in AGREE)))
         lines.append('  decisions that map proposals with distinct English to one atom (W5): %d' % len(alignment['merges']))
-        lines += ['    %s -> %s: %s; same meaning: %s' % (', '.join(m_['atoms']), m_['to'], ' | '.join(repr(e) for e in m_['english']),
-                                                       m_['same_meaning'] if m_['same_meaning'] else 'no reason given')
+        lines += ['    %s%s -> %s: %s; same meaning: %s' % (
+            ', '.join(m_['atoms']), ' (in %s)' % ', '.join(m_['passes']) if m_.get('passes') else '', m_['to'],
+            ' | '.join(repr(e) for e in m_['english']), m_['same_meaning'] if m_['same_meaning'] else 'no reason given')
                   for m_ in alignment['merges']]
         if alignment['deferred']:                             # W6, W7: a file without "deferred" reports as before
             lines.append('  atoms the alignment deferred, their senses differing (W6, W7): %d; each record that reads one is held'

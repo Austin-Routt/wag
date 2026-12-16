@@ -2225,6 +2225,33 @@ class AlignmentOfTheReview(Case):
                 bad = AlignmentMadeFrom.alignment(self, run, ps, decisions, new_atoms=new, amap=amap, rv=rv, by_pass=bp, passes=letters)
                 self.assertIn(why, self.refused(run, '--align', bad))
 
+    def test_a_merge_by_pass_names_its_passes(self):
+        # A merge made in some passes says which: the reviewer's bank and b2's shore, two wordings of the land at a
+        # river, are given riverbank, the reviewer's in its own pass only (b1's bank, a lender, apart). The status and
+        # the report name the reviewer's pass, so that the merge does not read as every pass's bank.
+        ps = passes()
+        ps['b1']['13292.7']['proposed_atoms'] = {'bank': 'a financial institution'}
+        ps['b2']['13292.7']['proposed_atoms'] = {'shore': 'the land along a river'}
+        rv = reviewer_bank()
+        run = self.make(ps, reviews=rv)
+        same = 'both are the land at the edge of a river'
+        decisions = [{'atoms': ['bank'], 'passes': ['B'], 'to': 'financial_institution', 'why': 'b1 means a lender'},
+                     {'atoms': ['bank'], 'passes': ['D'], 'to': 'riverbank', 'why': 'the side of a river', 'same_meaning': same},
+                     {'atoms': ['shore'], 'to': 'riverbank', 'why': 'the land along a river', 'same_meaning': same}]
+        new = {'financial_institution': 'a financial institution', 'riverbank': 'land beside a river'}
+        by_pass = {'b1': {'bank': 'financial_institution'}, 'review:r': {'bank': 'riverbank'}}
+        letters = {'A': 'drafter', 'B': 'b1', 'C': 'b2', 'D': 'review:r'}
+        al = AlignmentMadeFrom.alignment(self, run, ps, decisions, new_atoms=new, amap={'shore': 'riverbank'}, rv=rv,
+                                         by_pass=by_pass, passes=letters)
+        st, _ = self.converge(run, '--align', al)
+        ms = {tuple(m['atoms']): m for m in st['alignment']['merges']}
+        self.assertEqual((sorted(ms), ms[('bank',)]['passes']), ([('bank',), ('shore',)], ['review:r']))
+        self.assertNotIn('passes', ms[('shore',)])
+        with open(os.path.join(self.out, 'report.txt'), encoding='utf-8') as fh:
+            report = fh.read()
+        self.assertIn('    bank (in review:r) -> riverbank: ', report)
+        self.assertIn('    shore -> riverbank: ', report)
+
     def test_a_reviewers_atom_that_no_pass_proposed(self):
         # The review's second case: an atom only the reviewer's record proposes was left unaligned, with no check: the run
         # converged without --align, and with an alignment of the passes' proposals. Before: both taken.
