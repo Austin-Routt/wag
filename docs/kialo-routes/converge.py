@@ -90,11 +90,23 @@ With --review-all, the finalizer uses the alignment task's same completion check
 owner declared, before it, a lexicon role that also codes or reviews (wave 0's deviation 1: five providers, not
 seven) gives the declaration with --deviations FILE (wag-declared-deviations/1): each deviation names its rule, its
 text, when and by whom it was declared, and the exact overlaps it allows, each a lexicon role (builder, checker or
-adjudicator), its provider and the overlap (codes or reviews). An overlap the receipt finds and a declaration allows
-is then not refused: the release says so (`tier`: "declared deviation", `deviations` with the file's sha256 and the
-overlaps applied), and status.json and the report say it too. Nothing else can be declared away: a diagnostic lexicon,
-a changed hash, an adjudicator other than the reviewer and roles the freezer itself refuses stay refused. A release
-with no deviation applied is `tier` "formal"; a --diagnostic run's is "diagnostic", and it releases nothing.
+adjudicator), its provider and the overlap (codes or reviews; or not_reviewer, an adjudicator of another provider than
+the review's, as when the owner gave the review to another provider after the lexicon was frozen: stage 2b's word
+lists, adjudicated by Claude before D171 made Gemini the reviewer, 16 December). A deviation may name the datasets it
+is for ("datasets"); without them it is for every dataset. An overlap the receipt finds and a declaration allows is
+then not refused: the release says so (`tier`: "declared deviation", `deviations` with the file's sha256 and the
+overlaps applied), and status.json and the report say it too. Nothing else can be declared away: a diagnostic
+lexicon, a changed hash and roles the freezer itself refuses stay refused. A release with no deviation applied is
+`tier` "formal"; a --diagnostic run's is "diagnostic", and it releases nothing.
+
+**A claim with no review, declared (K34; D166, the owner, 16 December).** --review-all refuses a run any of whose
+claims has no review with the reviewer's own reading before it. A deviation may name such claims ("unreviewed":
+[{"claim", "why"}], with "datasets"), as when the reviewer's own reading of one is refused and no review was asked
+(24252.41). Each must then be closed by the developer's vote (D166, a file declared as the developer's), which names
+the pass whose record it takes ("pass": the name), no review having lettered the readings; the claim's record is that
+pass's, every field it does not keep as every provider gave it "closed", and status.json, release.json and the report
+name it apart. A named claim with no such vote is still refused, and a vote on a claim with no review that no
+declaration names is refused.
 
 **D155's rule for reviews (--open-by-review, from change 4).** The register deferred D155's rule for a reading whose
 relation is open under D102 "for the next gated change" where the review, not a proxy, takes the reading. With
@@ -835,7 +847,13 @@ def closed_by_vote(voted, cid, A, rv, vote):
     open under D102 (d102_open): then its role, question and target are closed open, with no value (D155, amended 7
     December). Returns as settle does."""
     why = 'closed by the proxy vote for %s (D155): %s' % (vote['choice'], vote['reason'].strip())
-    if vote['choice'] == 'E':
+    if vote.get('pass') and (not rv or rv.get('error')):
+        # K34, D166: a declared claim with no review, closed by the developer's vote for one pass's record.
+        why = 'closed by the developer\'s vote for %s\'s record, the claim having no review (declared; K34, D166): %s' % (
+            vote['pass'], vote['reason'].strip())
+        src = vote['pass']
+        rec, fol = A[src][cid], src
+    elif vote['choice'] == 'E':
         rec, src = dict(rv['adjudicated'], kialo_claim_id=cid), 'reviewer'
         by, _ = decisions(rv)
         fol = by.get('target') if by.get('target') in A else None
@@ -865,6 +883,8 @@ def settle(cid, fs, A, drafter, rv, vote=None):
     the pass its targets follow)."""
     voted = {f: x for f, x in fs.items() if x.get('applicable', True)}
     d = A[drafter].get(cid)
+    if vote is not None and vote.get('pass') and (not rv or rv.get('error')):
+        return closed_by_vote(voted, cid, A, rv, vote)          # K34, D166: a declared claim with no review
 
     def unsettled(why):
         for x in voted.values():
@@ -1529,12 +1549,13 @@ def frozen_lexicon_receipt(ds, provider, reviewer, required):
         if named['adjudicator'] in coders:
             overlap('adjudicator', 'codes', 'lexicon adjudicator also codes this dataset (' + named['adjudicator'] + ')')
         if reviewer and named['adjudicator'] != prov(reviewer):
-            problems.append('lexicon adjudicator differs from the designated review provider')
+            overlap('adjudicator', 'not_reviewer', 'lexicon adjudicator differs from the designated review provider ('
+                    + named['adjudicator'] + ', the review ' + prov(reviewer) + ')')
     return {'status': 'checked', 'sha256': digest(path), 'roles': named}, problems, overlaps
 
 
 DEVIATION_KEYS = ('id', 'rule', 'text', 'declared', 'by')
-OVERLAP_ROLES, OVERLAP_KINDS = ('builder', 'checker', 'adjudicator'), ('codes', 'reviews')
+OVERLAP_ROLES, OVERLAP_KINDS = ('builder', 'checker', 'adjudicator'), ('codes', 'reviews', 'not_reviewer')
 
 
 def read_deviations(path):
@@ -1564,8 +1585,19 @@ def read_deviations(path):
             if 'allows' not in d:
                 d['allows'] = []
                 continue
+        if 'datasets' in d and (not isinstance(d['datasets'], list) or not d['datasets']
+                                or any(not isinstance(x, str) or not x.strip() for x in d['datasets'])):
+            raise SystemExit('--deviations %s: deviation %s names its datasets as a list of their ids' % (path, d['id']))
+        if 'unreviewed' in d:                                  # K34, D166: claims with no review, closed by the developer
+            un = d['unreviewed']
+            if not isinstance(un, list) or not un or any(
+                    not isinstance(u, dict) or any(not isinstance(u.get(k), str) or not u[k].strip() for k in ('claim', 'why'))
+                    for u in un) or 'datasets' not in d:
+                raise SystemExit('--deviations %s: deviation %s names claims with no review as a list of {"claim", "why"}, '
+                                 'with the datasets they are of' % (path, d['id']))
+            d.setdefault('allows', [])
         allows = d.get('allows')
-        if not isinstance(allows, list) or (not allows and 'proxy' not in d) or any(
+        if not isinstance(allows, list) or (not allows and 'proxy' not in d and 'unreviewed' not in d) or any(
                 not isinstance(a, dict) or a.get('role') not in OVERLAP_ROLES or a.get('overlap') not in OVERLAP_KINDS
                 or not isinstance(a.get('provider'), str) or not a['provider'].strip() for a in allows):
             raise SystemExit('--deviations %s: deviation %s must list the overlaps it allows, each a role (%s), its '
@@ -1573,9 +1605,26 @@ def read_deviations(path):
     return {'file': os.path.abspath(path), 'sha256': digest(path), 'deviations': devs}
 
 
-def allowed_by(declared, o):
-    """The id of the declared deviation that allows the overlap o, or None."""
+def for_dataset(d, dataset):
+    """Whether the declared deviation d is for DATASET: every dataset when it names none."""
+    return 'datasets' not in d or (dataset is not None and str(dataset) in d['datasets'])
+
+
+def unreviewed_declared(declared, dataset):
+    """{claim: (the deviation's id, why)} of the claims with no review that a declaration for DATASET names (K34, D166)."""
+    out = {}
     for d in (declared or {}).get('deviations') or []:
+        if for_dataset(d, dataset):
+            for u in d.get('unreviewed') or []:
+                out[u['claim']] = (d['id'], u['why'].strip())
+    return out
+
+
+def allowed_by(declared, o, dataset=None):
+    """The id of the declared deviation that allows the overlap o (for DATASET), or None."""
+    for d in (declared or {}).get('deviations') or []:
+        if not for_dataset(d, dataset):
+            continue
         for a in d['allows']:
             if (a['role'], prov(a['provider']), a['overlap']) == (o['role'], o['provider'], o['overlap']):
                 return d['id']
@@ -1805,7 +1854,8 @@ def main(argv):
     lexicon_receipt, lexicon_problems, overlaps = frozen_lexicon_receipt(
         ds, provider, rv_provider, '--require-frozen-lexicon' in flags)
     declared = read_deviations(opts.get('--deviations'))
-    applied = [dict(o, deviation=allowed_by(declared, o)) for o in overlaps if allowed_by(declared, o)]
+    applied = [dict(o, deviation=allowed_by(declared, o, st.get('dataset'))) for o in overlaps
+               if allowed_by(declared, o, st.get('dataset'))]
     for problem in lexicon_problems:
         if problem not in {o['problem'] for o in applied}:
             refused(problem)
@@ -1852,11 +1902,22 @@ def main(argv):
         if roles_:
             raise SystemExit('--proxy-votes: the proxy\'s provider %s has a role in the run (%s): a proxy is of a provider '
                              'with no other role (D155)' % (src_['proxy']['provider'], ', '.join(roles_)))
+    excused = unreviewed_declared(declared, st.get('dataset'))      # K34, D166: claims with no review, declared
     if proxy:
         for c, v in proxy['votes'].items():
             r = reviews.get(c)
             if c not in order:
                 raise SystemExit('--proxy-votes: %s is not a claim of the run' % c)
+            if (not r or r.get('error')) and c in excused:
+                # K34, D166 (the owner, 16 December): the developer's vote closes a declared claim that has no review,
+                # naming the pass whose record it takes, as no review lettered the readings.
+                if v['_src']['kind'] != 'developer':
+                    raise SystemExit('--proxy-votes: %s has no review: only the developer\'s vote (D166) closes such a claim, '
+                                     'declared (%s)' % (c, excused[c][0]))
+                if not isinstance(v.get('pass'), str) or v['pass'] not in A or c not in A[v['pass']]:
+                    raise SystemExit('--proxy-votes: %s has no review, so its vote names the pass whose record it takes '
+                                     '("pass"), and %r is no pass with a record of it' % (c, v.get('pass')))
+                continue
             if not r or r.get('error') or not r.get('needs_human'):
                 raise SystemExit('--proxy-votes: the review did not give %s to a person, so it is not voted (D155)' % c)
             letters = r.get('letters') if isinstance(r.get('letters'), dict) else {}
@@ -1875,7 +1936,8 @@ def main(argv):
     # Wave 0's run profile (K34): every claim reviewed, read first, by a panel of three providers besides the drafter's.
     dp = provider[drafter]
     if '--review-all' in flags:
-        unreviewed = [c for c in order if c not in reviewed or own[c]]
+        unreviewed = [c for c in order if (c not in reviewed or own[c]) and not (
+            c in excused and (proxy or {}).get('votes', {}).get(c, {}).get('pass'))]
         if unreviewed:
             refused('--review-all: %d of the run\'s %d claims have no review with the reviewer\'s own reading before it (K34, '
                     'K25: wave 0 reviews every claim): %s' % (len(unreviewed), len(order), ', '.join(unreviewed[:10])
@@ -2090,6 +2152,9 @@ def main(argv):
             status[cid]['proxy_vote'] = dict({'choice': vote['choice'], 'record': src, 'reason': vote['reason'].strip(),
                                               'proxy': vs_['proxy'], 'deviation': vs_['deviation'], 'blind': vs_['blind']},
                                              **({'kind': 'developer'} if vs_['kind'] == 'developer' else {}))
+            if vote.get('pass') and cid in excused and (rv_c is None or rv_c.get('error')):
+                status[cid]['proxy_vote']['pass'] = vote['pass']                     # K34, D166
+                review['declared'] = 'no review, declared by %s (K34): %s; closed by the developer\'s vote (D166)' % excused[cid]
             if any(x.get('open') == 'D102' for x in fs.values()):
                 status[cid]['proxy_vote']['relation'] = 'open (D102)'    # D155, amended 7 December
         if parts:
@@ -2314,12 +2379,17 @@ def main(argv):
     interim_doc = {'interim': {'why': 'a convergence between the levels of the review (D161): no release',
                                'unaligned_review_proposals': late,
                                'held': sorted(interim_held)}} if interim else {}
+    # K34, D166: the claims with no review that a declaration names, each closed by the developer's vote (or not).
+    unreviewed_rel = [{'claim': c, 'deviation': excused[c][0], 'why': excused[c][1],
+                       'closed_by_pass': (status.get(c, {}).get('proxy_vote') or {}).get('pass')}
+                      for c in order if c in excused]
     # The base release, named by its folder and the sha256 of its two files (a run without one writes as before).
     based = {'base_release': dict({k: base_rel[k] for k in ('dir', 'released.json', 'release.json')}, records=len(base_rel['records']),
                                   targets_resolved_into_it=base_rel['targets_resolved_into_it'])} if base_rel else {}
     with open(os.path.join(out, 'release.json'), 'w', encoding='utf-8') as fh:
         json.dump({'format': 'wag-release/1', 'run': os.path.abspath(run), 'drafter': drafter, 'diagnostic': diagnostic,
                    'tier': tier, 'deviations': deviations, 'proxy_votes': proxy_votes,
+                   **({'unreviewed_declared': unreviewed_rel} if unreviewed_rel else {}),
                    'formal_release': release_formal, 'lexicon_receipt': lexicon_receipt,
                    'items': [dict(view[c], status=status[c]) for c in released], 'held_back': held,
                    **({'second_links': second_rel} if second_rel else {}), **based, **interim_doc}, fh, ensure_ascii=False, indent=1)
@@ -2379,6 +2449,10 @@ def main(argv):
                                                s_['agreed_by'] or 'the owner', '' if s_['blind'] else
                                                '; not blind: the proxy read the readings before voting',
                                                s_['sha256'][:12]))
+    for u in unreviewed_rel:
+        lines.append('UNREVIEWED, DECLARED %s (K34, D166): %s has no review (%s); %s' % (
+            u['deviation'], u['claim'], u['why'], 'closed by the developer\'s vote for %s\'s record' % u['closed_by_pass']
+            if u['closed_by_pass'] else 'not closed by a vote'))
     if proxy and opened_:
         lines.append('  of them, %d with the relation open under D102, as the reading chosen leaves it (not played, not '
                      'scored as a relation): %s' % (len(opened_), ', '.join(opened_)))

@@ -277,8 +277,11 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
    - **`--deviations`** (D150) gives the owner's declaration of a lexicon role that also codes or reviews, declared
      before the run (`wag-declared-deviations/1`: each deviation's rule, text, date, author and the exact overlaps it
      allows). Those overlaps are then not refused: `release.json` and `status.json` say `tier` "declared deviation",
-     with the declaration's sha256 and each overlap applied, and the report says so. Nothing else can be declared away.
-     A release with none applied is `tier` "formal".
+     with the declaration's sha256 and each overlap applied, and the report says so. An adjudicator of another
+     provider than the review's is an overlap too (`not_reviewer`): stage 2b's word lists were adjudicated by Claude
+     before the owner gave the review to Gemini (D171), the owner declaring it on 16 December. A deviation may name its
+     `datasets`; without them it is for every dataset. Nothing else can be declared away. A release with none applied
+     is `tier` "formal".
    - **`--proxy-votes`** (D155) closes the claims the review gave to a person (K27) by the votes of a proxy the owner
      agreed to: one model of a provider with no other role in the run. The declaration in `--deviations` names the
      proxy's provider and the votes file's sha256 (`wag-proxy-votes/1`: the proxy, whether it voted blind, and each
@@ -418,7 +421,11 @@ settles from the literature at the owner's word, in a votes file of its own, dec
 D166), with every quote and step in the workspace. Each `--proxy-votes` file is given with its own flag. A child the
 sessions could not order after a parent of its own (a claim with more than one parent goes in the tree's order under its
 main one) the developer checks against that parent's settled record after the round, with the reason, in the sessions
-file's `"checked"` (D166): it is not held to be reviewed again for that parent.
+file's `"checked"` (D166): it is not held to be reviewed again for that parent. A claim that has no review at all (its
+reviewer's own reading refused, so it was never asked: 24252.41) refuses `--review-all` (K34), unless a deviation for
+its dataset names it (`"unreviewed": [{"claim", "why"}]`, with `"datasets"`) and the developer's vote closes it, naming
+the pass whose record it takes (`"pass"`), as no review lettered the readings (the owner, 16 December). The release
+lists it under `unreviewed_declared`, and the report says so.
 
 ## After convergence: a case's value words (D167) and a claim's own scheme (D168)
 
@@ -501,7 +508,7 @@ records of that release.
     an order that already has every parent first is unchanged, and the flag goes with `--tree` only; `parents.py`
     gives the levels by depth, and builds a level's parents file from a
     convergence and a base release, refusing a convergence of another items.json or base release.
-- **`test_converge.py`** (123 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
+- **`test_converge.py`** (125 tests) checks each rule of steps 5 and 6 on gold v1's records and on the reviews' own
   cases, D161's review again (a parent record changed, or a parent shown "held" settled now) and a run against a base
   release.
 - **`test_ask_check.py`** (17 tests) checks that the key, version 2, states its unit and reaches every scheme of

@@ -1431,6 +1431,104 @@ class RunProfile(Case):
         dump(doc, os.path.join(ds, 'lexicon.provenance.json'))
         self.assertIn('case hash differs', self.refused(run, '--review-all', '--deviations', dev))
 
+    def test_a_declaration_allows_an_adjudicator_of_another_provider_than_the_review(self):
+        # Stage 2b (the owner, 16 December): the word lists were adjudicated by a provider that now codes the discussion
+        # and is not its reviewer, the review having gone to another provider after the lists were frozen (D171). The
+        # receipt check refuses both; a declaration naming both overlaps, for the dataset, lets the release go ahead.
+        ps = passes()
+        ds = copy_dataset(self.tmp)
+        run = self.make(ps, reviews=self.every_claim(ps), dataset_dir=ds)
+        rj = os.path.join(run, 'run.json')
+        d = read(rj)
+        d.get('settings', d)['dataset'] = 'kialo-13292-batch2'
+        dump(d, rj)
+        doc = self.receipt(ds)
+        doc['from']['annotator']['provider'] = 'OpenAI'            # the adjudicator: the drafter's provider, not the review's
+        dump(doc, os.path.join(ds, 'lexicon.provenance.json'))
+        self.assertIn('lexicon adjudicator also codes this dataset (openai)', self.refused(run, '--review-all'))
+        one = self.deviations(('adjudicator', 'openai', 'codes'))
+        self.assertIn('lexicon adjudicator differs from the designated review provider (openai, the review alibaba)',
+                      self.refused(run, '--review-all', '--deviations', one))
+        both = self.deviations(('adjudicator', 'openai', 'codes'), ('adjudicator', 'openai', 'not_reviewer'),
+                               datasets=['kialo-13292-batch2'])
+        status, _ = self.converge(run, '--review-all', '--deviations', both)
+        self.assertGreater(status['released'], 0)
+        self.assertEqual(self.release['tier'], 'declared deviation')
+        self.assertEqual(sorted((a['overlap'], a['deviation']) for a in self.release['deviations']['applied']),
+                         [('codes', 'deviation 1'), ('not_reviewer', 'deviation 1')])
+        # A declaration for another dataset allows nothing here.
+        other = self.deviations(('adjudicator', 'openai', 'codes'), ('adjudicator', 'openai', 'not_reviewer'), datasets=['another'])
+        self.assertIn('also codes this dataset', self.refused(run, '--review-all', '--deviations', other))
+        bad = self.deviations(('adjudicator', 'openai', 'codes'), datasets=[])
+        self.assertIn('names its datasets as a list', self.refused(run, '--review-all', '--deviations', bad))
+
+    def unreviewed(self, claims, datasets=('kialo-13292-batch2',)):
+        """A declaration (K34; D166) naming CLAIMS, each with no review, for DATASETS."""
+        path = os.path.join(self.tmp, 'unreviewed%d.json' % len(os.listdir(self.tmp)))
+        return path, {'id': 'deviation 13', 'rule': 'K34', 'text': 'A claim with no review, settled by the developer.',
+                      'declared': '2026-12-16', 'by': 'owner', 'datasets': list(datasets),
+                      'unreviewed': [{'claim': c, 'why': 'its reviewer\'s own reading is refused'} for c in claims]}
+
+    def developer_votes(self, votes, provider='anthropic'):
+        """The developer's wag-proxy-votes/1 file: VOTES is [{claim, choice, reason, (pass)}]."""
+        vp = os.path.join(self.tmp, 'devvotes%d.json' % len(os.listdir(self.tmp)))
+        dump({'format': 'wag-proxy-votes/1', 'dataset': 'kialo-13292-batch2', 'proxy': {'provider': provider, 'model': 'the developer'},
+              'agreed_by': 'owner', 'blind': False, 'votes': votes}, vp)
+        return vp
+
+    def test_a_declared_claim_with_no_review_is_closed_by_the_developer(self):
+        # K34, D166 (the owner, 16 December): 24252.41's own reading was refused, so it had no review, and --review-all
+        # refuses the run. A declaration names the claim; the developer's vote closes it, naming the pass whose record it
+        # takes (no review lettered the readings); the release names it apart. Undeclared, unvoted or a proxy's: refused.
+        ps = passes()
+        c = '13292.13'
+        run = self.make(ps, reviews=self.every_claim(ps, but=(c,)))
+        rj = os.path.join(run, 'run.json')
+        d = read(rj)
+        d.get('settings', d)['dataset'] = 'kialo-13292-batch2'
+        dump(d, rj)
+        self.assertIn('have no review with the reviewer\'s own reading before it (K34', self.refused(run, '--review-all'))
+
+        def declared(votes_path, kind='developer', claims=(c,), datasets=('kialo-13292-batch2',), provider='anthropic'):
+            path, un = self.unreviewed(claims, datasets)
+            decl = {'id': 'deviation 9 (2b)', 'rule': 'D166', 'text': 'The developer settles from the literature.',
+                    'declared': '2026-12-16', 'by': 'owner', 'allows': [],
+                    'proxy': dict({'provider': provider, 'votes_sha256': sha(votes_path)}, **({'kind': kind} if kind else {}))}
+            dump({'format': 'wag-declared-deviations/1', 'deviations': [un, decl]}, path)
+            return path
+        vp = self.developer_votes([{'claim': c, 'choice': 'B', 'pass': 'b1', 'reason': 'the literature'}])
+        status, _ = self.converge(run, '--review-all', '--deviations', declared(vp), '--proxy-votes', vp)
+        s = status['claims'][c]
+        self.assertEqual((s['record'], s['proxy_vote']['pass'], s['proxy_vote']['kind']), ('b1', 'b1', 'developer'))
+        self.assertIn('no review, declared by deviation 13 (K34)', s['review']['declared'])
+        self.assertTrue(all(origin(x) in ('consensus', 'closed', 'not voted') for x in s['fields'].values()), s['fields'])
+        self.assertIn(c, [x['kialo_claim_id'] for x in self.release['items']])
+        self.assertEqual(self.release['unreviewed_declared'],
+                         [{'claim': c, 'deviation': 'deviation 13', 'why': 'its reviewer\'s own reading is refused', 'closed_by_pass': 'b1'}])
+        self.assertEqual(self.release['tier'], 'declared deviation')
+        self.assertIn('UNREVIEWED, DECLARED deviation 13 (K34, D166): %s has no review' % c, self.report)
+        # Declared, but not voted: still refused.
+        other = self.developer_votes([{'claim': '13292.7', 'choice': 'A', 'pass': 'drafter', 'reason': 'x'}])
+        self.assertIn('the review did not give 13292.7 to a person', self.refused(run, '--review-all', '--deviations',
+                                                                                  declared(other), '--proxy-votes', other))
+        # A vote with no pass, a pass with no record, a proxy's vote, an undeclared claim, another dataset: refused.
+        nopass = self.developer_votes([{'claim': c, 'choice': 'B', 'reason': 'x'}])
+        self.assertIn('names the pass whose record it takes', self.refused(run, '--review-all', '--deviations', declared(nopass),
+                                                                           '--proxy-votes', nopass))
+        wrong = self.developer_votes([{'claim': c, 'choice': 'B', 'pass': 'nobody', 'reason': 'x'}])
+        self.assertIn("'nobody' is no pass", self.refused(run, '--review-all', '--deviations', declared(wrong), '--proxy-votes', wrong))
+        px = self.developer_votes([{'claim': c, 'choice': 'B', 'pass': 'b1', 'reason': 'a proxy'}], provider='mistral')
+        self.assertIn('only the developer\'s vote (D166) closes such a claim',
+                      self.refused(run, '--review-all', '--deviations', declared(px, kind=None, provider='mistral'), '--proxy-votes', px))
+        self.assertIn('the review did not give %s to a person' % c,
+                      self.refused(run, '--review-all', '--deviations', declared(vp, claims=('13292.7',)), '--proxy-votes', vp))
+        self.assertIn('the review did not give %s to a person' % c,
+                      self.refused(run, '--review-all', '--deviations', declared(vp, datasets=('another',)), '--proxy-votes', vp))
+        path, un = self.unreviewed((c,))
+        del un['datasets']
+        dump({'format': 'wag-declared-deviations/1', 'deviations': [un]}, path)
+        self.assertIn('with the datasets they are of', self.refused(run, '--review-all', '--deviations', path))
+
     def test_a_malformed_declaration_is_refused(self):
         ps = passes()
         run = self.make(ps, reviews=self.every_claim(ps))
