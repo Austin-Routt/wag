@@ -197,6 +197,21 @@ contrasts:
 - scheme: finding_out_first
   text: ""
   status: todo
+- scheme: lesser_evil
+  text: ""
+  status: todo
+- scheme: slight_consequence
+  text: ""
+  status: todo
+- scheme: better_course
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_good
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad
+  text: ""
+  status: todo
 - scheme: practical_reasoning2
   text: In the book's account (p. 101), practical reasoning starts from a goal and
     looks for the action, while reasoning from consequences starts from the action

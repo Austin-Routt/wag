@@ -104,9 +104,11 @@ critical_questions:
   answer: 'The critic, who raises it with an argument. Against: showing that C would
     follow even if X were done (renewals take three months, so renewing would not
     bring the passport back before the wedding), which undercuts the argument through
-    fails_to_avert(X,C); it grants that C would be bad. Coded with Other (docs/kialo-batch2/guidelines.md
-    §3.1, OC13). For: showing that doing X does avert C, or makes it unlikely.'
-  status: drafted by Claude Code, 2026-11-25
+    fails_to_avert(X,C); it grants that C would be bad. No answer scheme concludes
+    it: coded by the guidelines'' §7, R5.4, the step from the claim''s reason a defeasible
+    modus ponens (with Other before change 5) (docs/kialo-batch2/guidelines.md §3.1,
+    OC13). For: showing that doing X does avert C, or makes it unlikely.'
+  status: drafted by Claude Code, 2026-12-16
 summary:
   text: ""
   status: todo
@@ -160,6 +162,21 @@ contrasts:
   text: ""
   status: todo
 - scheme: finding_out_first
+  text: ""
+  status: todo
+- scheme: lesser_evil
+  text: ""
+  status: todo
+- scheme: slight_consequence
+  text: ""
+  status: todo
+- scheme: better_course
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_good
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad
   text: ""
   status: todo
 examples:
@@ -333,3 +350,7 @@ history:
   by: Claude Code
   what: walton/fails_to_avert (D069), with the discrepancy on it; D074's objection;
     the proposal's examples, after proposal D008-D074
+- date: "2026-12-16"
+  by: Claude Code
+  what: 'change 5 (proposal D173): an answer with no answer scheme is coded by the
+    guidelines'' §7, R5.4'

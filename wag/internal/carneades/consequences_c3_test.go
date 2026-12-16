@@ -247,11 +247,12 @@ func TestConsequencesEveryExceptionOnEveryScheme(t *testing.T) {
 		exceptions    []string
 		shape         shape
 	}{
+		// Change 5 (proposal D173) adds better_alternative and net_cost to 33.1, net_benefit to 33.2; not to the modal forms.
 		{"positive_consequences", "should_be_performed(tax)", map[string]string{"A": "tax", "G": "g"},
-			[]string{"bad_outweighs(tax,g)", "too_slight(tax,g)", "gain_discounted_by_bearer(tax,g)"},
+			[]string{"bad_outweighs(tax,g)", "too_slight(tax,g)", "gain_discounted_by_bearer(tax,g)", "better_alternative(tax,g)", "net_cost(tax)"},
 			shape{[]string{"brings_about(A,G)", "good(G)"}, nil, []string{"should_be_performed(A)"}}},
 		{"negative_consequences", "¬should_be_performed(tax)", map[string]string{"A": "tax", "G": "g"},
-			[]string{"good_outweighs(tax,g)", "too_slight(tax,g)", "harm_discounted_by_bearer(tax,g)"},
+			[]string{"good_outweighs(tax,g)", "too_slight(tax,g)", "harm_discounted_by_bearer(tax,g)", "net_benefit(tax)"},
 			shape{[]string{"brings_about(A,G)", "bad(G)"}, nil, []string{"¬should_be_performed(A)"}}},
 		{"positive_consequences_modal", "may_be_worth_performing(tax,g)", map[string]string{"A": "tax", "G": "g"},
 			[]string{"bad_outweighs(tax,g)", "too_slight(tax,g)", "gain_discounted_by_bearer(tax,g)"},

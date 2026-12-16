@@ -135,6 +135,21 @@ contrasts:
 - scheme: finding_out_first
   text: ""
   status: todo
+- scheme: lesser_evil
+  text: ""
+  status: todo
+- scheme: slight_consequence
+  text: ""
+  status: todo
+- scheme: better_course
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_good
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad
+  text: ""
+  status: todo
 examples:
 - text: Either we reinforce the dyke this autumn or the polder floods in the winter
     storms. Flooding would be a disaster for us. So we must reinforce it.

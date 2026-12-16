@@ -130,9 +130,10 @@ critical_questions:
     over to the target?
   answer: 'The critic, who raises it with an argument. Against: a difference between
     C1 and C2 that tells against P2 (a feature that made P1 hold in C1 and is missing
-    in C2), which undercuts the argument through difference_against(C1,C2,P2). For:
-    showing that the differences do not bear on the claim, or that they favour it.'
-  status: drafted by Claude Code, 2026-10-22
+    in C2), which undercuts the argument through difference_against(C1,C2,P2); relevant_difference
+    concludes it (since change 5). For: showing that the differences do not bear on
+    the claim, or that they favour it.'
+  status: drafted by Claude Code, 2026-12-16
 - id: 7/CQ2
   book:
     entry: "7"
@@ -207,6 +208,24 @@ contrasts:
     case is cited for the rule it was decided by, and that rule's conclusion is applied
     here; choose analogy when a claim is carried from C1 to C2, with no rule in between.
   status: drafted by Claude Code, 2026-10-22
+- scheme: a_fortiori
+  text: a_fortiori carries a claim from one case to a stronger one, analogy to a like
+    one. Choose a_fortiori when the text says the second case has more of what made
+    the claim hold (all the more, certainly).
+  status: drafted by Claude Code, 2026-12-16
+- scheme: parallel_argument_refutation
+  text: parallel_argument_refutation compares two arguments of the same form, not
+    two cases, and concludes that the attacked one does not support its conclusion.
+  status: drafted by Claude Code, 2026-12-16
+- scheme: relevant_difference
+  text: 'relevant_difference answers analogy at difference_against: the cases differ
+    in a way that tells against the claim (7/CQ1).'
+  status: drafted by Claude Code, 2026-12-16
+- scheme: treat_alike
+  text: treat_alike attacks a criterion applied to one case and not to a like one;
+    analogy carries a claim from one case to another. Choose treat_alike for an objection
+    to unequal treatment.
+  status: drafted by Claude Code, 2026-12-16
 - scheme: from_example
   text: 'Choose from_example when a case is offered as support for a general rule;
     choose analogy when it is used to conclude something about one other case. One
@@ -470,3 +489,7 @@ history:
   by: Claude Code
   what: 'Step C5.2''s switch (docs/c5-game.md): the game''s texts are the paraphrases
     (D009); the game-questions discrepancy says so.'
+- date: "2026-12-16"
+  by: Claude Code
+  what: 'change 5 (proposal D173): relevant_difference named as the answer at difference_against;
+    contrasts with the new schemes of its family'

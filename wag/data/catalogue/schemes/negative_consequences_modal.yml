@@ -189,11 +189,11 @@ critical_questions:
   answer: 'The critic, who raises it with an argument. Against: showing that G, though
     real and bad, is too small to weigh in the decision on A (a burden as small as
     a change of diet, 13292.25), which undercuts the argument through too_slight(A,G);
-    a grave harm is not slight, however few it reaches. No scheme concludes it: a
-    claim that argues it is coded with Other (docs/kialo-batch2/guidelines.md §3.1,
-    OC9). For: showing that G is large enough to count: its size, how long it lasts,
-    or how much it matters to those it reaches.'
-  status: drafted by Claude Code, 2026-11-27
+    a grave harm is not slight, however few it reaches. slight_consequence concludes
+    it (since change 5; docs/kialo-batch2/guidelines.md §3.1, OC9). For: showing that
+    G is large enough to count: its size, how long it lasts, or how much it matters
+    to those it reaches.'
+  status: drafted by Claude Code, 2026-12-16
 - id: walton/harm_discounted_by_bearer
   game:
     id: CQ:harm_discounted
@@ -214,11 +214,12 @@ critical_questions:
     falls on those who cause what A is meant to remedy (the cost falls on the producers
     whose farms cause the harm the tax is for), so that it counts for less, which
     undercuts the argument through harm_discounted_by_bearer(A,G); it grants the harm.
-    Coded with Other (docs/kialo-batch2/guidelines.md §3.1, OC16). A right or a value
-    that rules A out whatever its consequences is not this question (OC5). For: showing
-    that those it falls on have no part in what A remedies, or that on whom it falls
-    does not lessen it here.'
-  status: drafted by Claude Code, 2026-11-25
+    No answer scheme concludes it: coded by the guidelines'' §7, R5.4, the step from
+    the claim''s reason a defeasible modus ponens (with Other before change 5) (docs/kialo-batch2/guidelines.md
+    §3.1, OC16). A right or a value that rules A out whatever its consequences is
+    not this question (OC5). For: showing that those it falls on have no part in what
+    A remedies, or that on whom it falls does not lessen it here.'
+  status: drafted by Claude Code, 2026-12-16
 summary:
   text: 'WAG''s modal variant of negative consequences (33.2; decision D008, 2026-11-25):
     from may_bring_about(A,G) and bad(G) it concludes may_be_unwise_to_perform(A,G),
@@ -294,6 +295,21 @@ contrasts:
   text: ""
   status: todo
 - scheme: finding_out_first
+  text: ""
+  status: todo
+- scheme: lesser_evil
+  text: ""
+  status: todo
+- scheme: slight_consequence
+  text: ""
+  status: todo
+- scheme: better_course
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_good
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad
   text: ""
   status: todo
 examples:
@@ -391,3 +407,7 @@ history:
     33/CQ3 (CQ:good_outweighs), walton/too_slight (CQ:too_slight, with the paraphrase
     its four schemes share, the refinement of D094) and walton/harm_discounted_by_bearer
     (CQ:harm_discounted).'
+- date: "2026-12-16"
+  by: Claude Code
+  what: 'change 5 (proposal D173): too_slight answered by slight_consequence, the
+    bearer exception by R5.4'

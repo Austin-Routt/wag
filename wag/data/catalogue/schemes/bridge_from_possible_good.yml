@@ -196,6 +196,21 @@ contrasts:
     in time and at a cost and risk worth bearing. Established, the exception takes
     this bridge away, and the other bridge about the same A and G, not the decision.'
   status: drafted by Claude Code, 2026-11-26
+- scheme: lesser_evil
+  text: ""
+  status: todo
+- scheme: slight_consequence
+  text: ""
+  status: todo
+- scheme: better_course
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_good
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad
+  text: ""
+  status: todo
 examples:
 - text: Switching to a four-day week might raise our productivity, and even the chance
     of that matters for a firm our size, so we should switch.

@@ -97,11 +97,12 @@ critical_questions:
   answer: 'The critic, who raises it with an argument. Against: a route to G open
     to P that uses none of the means in S, which undercuts the argument through goal_achievable_without_any(P,G,S):
     no means of the set is then needed. It has no answer scheme yet, so it is argued
-    with Other, and the engine accepts any argument concluding it; the answer contract
-    (a route P can take that reaches G and uses no member of S, D090) is the CQ answer
-    contract''s (stage 2, item F) and the game''s (step C5). For: showing that every
-    route to G passes through some member of S.'
-  status: drafted by Claude Code, 2026-11-24
+    by the guidelines'' §7, R5.4 (with Other before change 5), and the engine accepts
+    any argument concluding it; the answer contract (a route P can take that reaches
+    G and uses no member of S, D090) is the CQ answer contract''s (stage 2, item F)
+    and the game''s (step C5). For: showing that every route to G passes through some
+    member of S.'
+  status: drafted by Claude Code, 2026-12-16
 - id: 22.3/CQ2
   book:
     entry: "22.3"
@@ -392,3 +393,7 @@ history:
     was added; the summary, the contrast with the sufficient-condition scheme, two
     examples and the discrepancies on the alternatives premise, possible_action(A)
     and P and A2 follow; a discrepancy records the best-choice reading.'
+- date: "2026-12-16"
+  by: Claude Code
+  what: 'change 5 (proposal D173): an answer with no answer scheme is coded by the
+    guidelines'' §7, R5.4'

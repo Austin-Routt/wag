@@ -191,9 +191,10 @@ critical_questions:
     P that would reach S2, or realize G, more surely, sooner or at lower cost than
     A, which undercuts the argument through bring_about_more_effectively(P,S2,A) or
     realize_more_effectively(P,G,A); the second is argued with better_means (D075),
-    the first with Other until it has an answer scheme. For: a comparison showing
-    that A is the most efficient of P''s options.'
-  status: drafted by Claude Code, 2026-11-24
+    the first by the guidelines'' §7, R5.4 until it has an answer scheme (with Other
+    before change 5). For: a comparison showing that A is the most efficient of P''s
+    options.'
+  status: drafted by Claude Code, 2026-12-16
 - id: 22.1/CQ4
   book:
     entry: "22.1"
@@ -576,3 +577,7 @@ history:
     game/CQ:side_effect (D099 (1)), a question of semantic type action since the switch;
     sign''s answer to it here is outside the first profile (P5, D099 (3)); the question''s
     note and answer say so.'
+- date: "2026-12-16"
+  by: Claude Code
+  what: 'change 5 (proposal D173): an answer with no answer scheme is coded by the
+    guidelines'' §7, R5.4'

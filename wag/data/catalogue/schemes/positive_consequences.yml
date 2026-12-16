@@ -66,6 +66,8 @@ formulas:
   - bad_outweighs(A,G)
   - too_slight(A,G)
   - gain_discounted_by_bearer(A,G)
+  - better_alternative(A,G)
+  - net_cost(A)
   conclusions:
   - should_be_performed(A)
 book:
@@ -204,11 +206,11 @@ critical_questions:
   answer: 'The critic, who raises it with an argument. Against: showing that G, though
     real and good, is too small to weigh in the decision on A (a few minutes saved,
     a trivial convenience), which undercuts the argument through too_slight(A,G);
-    a great gain is not slight, however few it reaches. No scheme concludes it: a
-    claim that argues it is coded with Other (docs/kialo-batch2/guidelines.md §3.1,
-    OC9). For: showing that G is large enough to count: its size, how long it lasts,
-    or how much it matters to those it reaches.'
-  status: drafted by Claude Code, 2026-11-27
+    a great gain is not slight, however few it reaches. slight_consequence concludes
+    it (since change 5; docs/kialo-batch2/guidelines.md §3.1, OC9). For: showing that
+    G is large enough to count: its size, how long it lasts, or how much it matters
+    to those it reaches.'
+  status: drafted by Claude Code, 2026-12-16
 - id: walton/gain_discounted_by_bearer
   game:
     id: CQ:gain_discounted
@@ -227,11 +229,41 @@ critical_questions:
   answer: 'The critic, who raises it with an argument. Against: showing that the gain
     goes to those who need it least or have no claim to it (the savings go to well-off
     homeowners), so that it counts for less, which undercuts the argument through
-    gain_discounted_by_bearer(A,G); it grants the gain. Coded with Other (docs/kialo-batch2/guidelines.md
-    §3.1, OC16). A right or a value that rules A out whatever its consequences is
-    not this question (OC5). For: showing that those who gain have a claim to it,
-    or that who gains does not matter here.'
-  status: drafted by Claude Code, 2026-11-25
+    gain_discounted_by_bearer(A,G); it grants the gain. No answer scheme concludes
+    it: coded by the guidelines'' §7, R5.4, the step from the claim''s reason a defeasible
+    modus ponens (with Other before change 5) (docs/kialo-batch2/guidelines.md §3.1,
+    OC16). A right or a value that rules A out whatever its consequences is not this
+    question (OC5). For: showing that those who gain have a claim to it, or that who
+    gains does not matter here.'
+  status: drafted by Claude Code, 2026-12-16
+- id: walton/better_alternative
+  targets: [{formula: 'better_alternative(A,G)', locus: exception}]
+  note: 'C017''s question (proposal D173, change 5; decided under D047 in change 5''s
+    round): before it, D066 coded a course said to be better, against a consequence
+    argument, as Other naming C017. No question of the book or the game targets it
+    yet, so a claim at it is an undercutter (guidelines §3.1, OC6).'
+  paraphrase: Would another course bring about G at less cost, or more easily, than
+    A?
+  answer: 'The critic, who raises it with an argument. Against: another course that
+    brings about the same good at less cost or more easily (subsidising vegetables
+    brings the same health gain at less cost to the poor), which undercuts the argument
+    through better_alternative(A,G); better_course concludes it. It grants that A
+    would bring G. For: showing that no other course brings G as cheaply or as surely.'
+  status: drafted by Claude Code, 2026-12-16
+- id: walton/net_cost
+  targets: [{formula: net_cost(A), locus: exception}]
+  note: 'C004''s exception (decision D083; proposal D173, change 5): the balance of
+    all of A''s consequences, supported for the same action and context, never a count
+    of arguments. No question of the book or the game targets it yet, so a claim at
+    it is an undercutter (guidelines §3.1, OC14).'
+  paraphrase: All told, do the costs of doing A outweigh its benefits?
+  answer: 'The critic, who raises it with an argument. Against: a weighing of A''s
+    consequences as a whole that comes out against A (the tax''s costs to farmers
+    and the poor outweigh its health benefits), which undercuts the argument through
+    net_cost(A); one cost set against G is 33/CQ3 instead. No answer scheme concludes
+    it: coded by the guidelines'' §7, R5.4 (OC14). For: a weighing that comes out
+    for A.'
+  status: drafted by Claude Code, 2026-12-16
 summary:
   text: 'Use it when an action A is recommended because doing it would bring about
     an outcome G that is good, and the claim offers nothing more: no circumstances,
@@ -325,6 +357,28 @@ contrasts:
     each time (OC17). A claim that A prevents E is positive consequences.
   status: drafted by Claude Code, 2026-11-25
 - scheme: finding_out_first
+  text: ""
+  status: todo
+- scheme: lesser_evil
+  text: lesser_evil compares two courses, both bad, one of which must be taken; positive_consequences
+    argues from one course's good consequence. A claim that another course is less
+    bad, against an argument for this one, is lesser_evil, a rebuttal (OC6).
+  status: drafted by Claude Code, 2026-12-16
+- scheme: slight_consequence
+  text: 'slight_consequence answers this scheme at too_slight(A,G): it grants the
+    gain and argues that it is too slight to count (OC9).'
+  status: drafted by Claude Code, 2026-12-16
+- scheme: better_course
+  text: 'better_course answers this scheme at better_alternative(A,G): another course
+    would bring the same good at less cost. Choose it for a claim that compares the
+    two courses on the same good (OC6).'
+  status: drafted by Claude Code, 2026-12-16
+- scheme: pragmatic_evaluation_good
+  text: pragmatic_evaluation_good concludes that a thing or an event is good because
+    of a good it led to; positive_consequences that an action should be done. Choose
+    positive_consequences for a verdict on an action, whatever the word (OC1).
+  status: drafted by Claude Code, 2026-12-16
+- scheme: pragmatic_evaluation_bad
   text: ""
   status: todo
 - scheme: practical_reasoning2
@@ -694,3 +748,8 @@ history:
   what: 'Step C5.3''s switch (docs/c5-game.md): a backup edge lets negative_consequences
     answer game/CQ:side_effect (D099 (1)), a question of semantic type action since
     then; the game-questions discrepancy and the question''s answer say so.'
+- date: "2026-12-16"
+  by: Claude Code
+  what: 'change 5 (proposal D173): the questions of better_alternative and net_cost,
+    too_slight answered by slight_consequence, the bearer exception by R5.4, and contrasts
+    with the new schemes'

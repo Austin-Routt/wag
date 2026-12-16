@@ -194,6 +194,9 @@ contrasts:
     back along a causal link; sign infers a present state of affairs from an indicator
     and says nothing about chains or costs.'
   status: drafted by Claude Code, 2026-10-22
+- scheme: factor_interference
+  text: ""
+  status: todo
 - scheme: abduction
   text: Choose abduction when the text weighs rival explanations of what was observed
     and concludes that the best one holds; choose sign when it relies on a known link

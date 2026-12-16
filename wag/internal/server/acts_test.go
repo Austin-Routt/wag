@@ -535,7 +535,8 @@ func TestO16ARefusedAct(t *testing.T) {
 
 // O17: the argument revision of a1 equals the golden value:
 // wag-argument-revision/1 over AS:consequences, P and V in order,
-// should_be_performed(tax_meat), the three exceptions sorted, 0.65.
+// should_be_performed(tax_meat), the five exceptions sorted (two since change 5,
+// proposal D173), 0.65.
 func TestO17TheArgumentRevisionsGoldenValue(t *testing.T) {
 	g := newEG(t)
 	g.ok("A", claimAction)
@@ -547,10 +548,11 @@ func TestO17TheArgumentRevisionsGoldenValue(t *testing.T) {
 		Exceptions []string
 		Weight     float64
 	}{"wag-argument-revision/1", "AS:consequences", []string{premP, premV}, claimS,
-		[]string{excBad, "gain_discounted_by_bearer(tax_meat,lower_emissions)", "too_slight(tax_meat,lower_emissions)"}, 0.65})
+		[]string{excBad, "better_alternative(tax_meat,lower_emissions)", "gain_discounted_by_bearer(tax_meat,lower_emissions)",
+			"net_cost(tax_meat)", "too_slight(tax_meat,lower_emissions)"}, 0.65})
 	sum := sha256.Sum256(raw)
 	want := hex.EncodeToString(sum[:])
-	const golden = "92622d17f45a29c9c9f24ff68a54dd55ae38a6cd1b9eccdf275695e2c7001d04"
+	const golden = "7bf8636dfdc01a2fd2f98f271293cb4bb936077dc6c67f33e65ab89e27de84cd"
 	var got string
 	g.with(func(gs *game.GameState) { got, _ = gs.ArgumentRevision("a1") })
 	if got != want || got != golden {

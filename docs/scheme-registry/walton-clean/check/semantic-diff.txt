@@ -39,7 +39,7 @@ practical_sufficient_condition           exceptions   ['alternative_means(A,X)',
 practical_sufficient_condition           conclusions  ['bringing_about_action(X)'] -> ['should_be_performed(X)']
 practical_goal                           premises     ['contributing_action(X,G)', 'person_goal(P,G)'] -> ['contributing_action(X,G)', 'goal_of_agent(P,G)']
 practical_goal                           exceptions   [] -> ['realize_more_effectively(P,G,X)', 'incompatible_goal(P,G)', 'bad_outweighs(X,G)']
-end_and_means_1                          exceptions   [] -> ['means_bad_outweighs(X,Y)']
+end_and_means_1                          exceptions   [] -> ['means_bad_outweighs(X,Y)', 'end_too_slight(X,Y)']
 two_person_practical                     assumptions  ['possible_action(Y)'] -> ['possible_bring_about(A,Y)']
 two_person_practical                     exceptions   ['alternative_means(A,X)', 'goals_higher_priority(A,X)', 'side_effect_other_act(B,A)'] -> ['realize_more_effectively(A,X,Y)', 'incompatible_goal(A,X)', 'bad_outweighs(Y,X)']
 two_person_practical                     conclusions  ['should_carry_out(A,Y)'] -> ['should_do(A,Y)']
@@ -64,8 +64,8 @@ analogy                                  premises     ['similar_case(C)', 'in_ca
 analogy                                  exceptions   ['relevant_differences(C)', 'more_on_point(A,C)'] -> ['difference_against(C1,C2,P2)']
 analogy                                  conclusions  ['A'] -> ['P2']
 cause_to_effect                          exceptions   ['interference(E1)'] -> ['interference(E1,E2)']
-negative_consequences                    exceptions   [] -> ['good_outweighs(A,G)', 'too_slight(A,G)', 'harm_discounted_by_bearer(A,G)']
-positive_consequences                    exceptions   [] -> ['bad_outweighs(A,G)', 'too_slight(A,G)', 'gain_discounted_by_bearer(A,G)']
+negative_consequences                    exceptions   [] -> ['good_outweighs(A,G)', 'too_slight(A,G)', 'harm_discounted_by_bearer(A,G)', 'net_benefit(A)']
+positive_consequences                    exceptions   [] -> ['bad_outweighs(A,G)', 'too_slight(A,G)', 'gain_discounted_by_bearer(A,G)', 'better_alternative(A,G)', 'net_cost(A)']
 practical_reasoning1                     variables    ['A', 'S1', 'S2', 'G', 'V'] -> ['A', 'S1', 'S2', 'G', 'V', 'P']
 practical_reasoning1                     premises     ['current_circumstances(S1)', 'would_bring_about(A,S1,S2)', 'would_be_realized(G,S2)', 'would_promote_value(G,V)'] -> ['goal_of_agent(P,G)', 'current_circumstances(S1)', 'would_bring_about(A,S1,S2)', 'would_be_realized(G,S2)', 'would_promote_value(G,V)']
 practical_reasoning1                     assumptions  ['legitimate_value(V)', 'worthy_goal(G)', 'possible(A)'] -> ['legitimate_value(V)', 'worthy_goal(G)', 'possible_bring_about(P,A)']
@@ -76,21 +76,30 @@ practical_reasoning2                     assumptions  ['possible(A)', 'possible(
 practical_reasoning2                     exceptions   ['bring_about_more_effectively(S2,A)', 'realize_more_effectively(G,A)', 'intervening_actions(A,G)', 'side_effects(A,S1)', 'incompatible_goal(G)'] -> ['bring_about_more_effectively(P,S2,A)', 'realize_more_effectively(P,G,A)', 'intervening_actions(A,G)', 'bad_outweighs(A,G)', 'incompatible_goal(P,G)']
 slippery_slope_base_case                 conclusions  ['negative_consequences(A)'] -> ['¬should_be_performed(A)']
 77 scheme-level difference(s) after renames
-added by the owner's decision (not compared): whole_into_parts, end_and_means_bad, end_and_means_less_bad, bridge_from_agent, bridge_from_continuing, full_slippery_slope, precedent_slippery_slope, cause_to_effect_modal, negative_consequences_reasoning, bad_outweighs_good, good_outweighs_bad, positive_consequences_modal, negative_consequences_modal, bridge_from_possible_good, bridge_from_possible_harm, harm_reduction, finding_out_first, better_means, sunk_costs_precommitment
-language: 392 -> 459 keys; keys only in clean: 103, only in original: 35, same key with a changed template: 35
+added by the owner's decision (not compared): whole_into_parts, end_and_means_bad, end_and_means_less_bad, bridge_from_agent, bridge_from_continuing, full_slippery_slope, precedent_slippery_slope, cause_to_effect_modal, negative_consequences_reasoning, bad_outweighs_good, good_outweighs_bad, positive_consequences_modal, negative_consequences_modal, bridge_from_possible_good, bridge_from_possible_harm, harm_reduction, finding_out_first, better_means, sunk_costs_precommitment, a_fortiori, parallel_argument_refutation, incentive_prediction, lesser_evil, factor_interference, slight_consequence, relevant_difference, better_course, treat_alike, counterexample, pragmatic_evaluation_good, pragmatic_evaluation_bad
+language: 392 -> 492 keys; keys only in clean: 136, only in original: 35, same key with a changed template: 35
   +  accept_all_steps/2 'Opinion runs so that whoever comes to accept one case in the series from %s to %s will be carried on to accept the next.'
   +  accept_saying/0 'Therefore, you should accept what I say.'
   +  acceptable_action/2 'For %s, %s is an acceptable thing to do.'
+  +  acceptable_premises/1 'The premises of %s are plainly acceptable.'
   +  action_fit_quality/0 'Description of action actually fit the quality.'
   +  agent_bring_about/2 'Bringing about %s would lead to %s.'
+  +  alike_for/3 '%s and %s are alike in what %s is about.'
+  +  all_properties/2 'Everything that has property %s has property %s.'
   +  alternative_action/3 '%s can reasonably hold that at least one of the means %s is needed to bring about %s.'
   +  alternative_action_sufficient/3 '%s can reasonably hold that each of the means %s would be enough to bring about %s.'
+  +  applied_to/2 'The criterion %s is applied to %s.'
   +  attack_well_supported/0 'Allegation made in character attack premise evidence are well supported.'
   +  background/0 'The speaker is an ordinary person, that is, share a common background with the audience.'
   +  bad_for_goals/1 "%s would harm the agent's goals."
   +  bad_outweighs/2 'The action %s has bad consequences that outweigh %s.'
+  +  bad_outweighs_for/2 'What %s leads to that is bad matters more than %s.'
+  +  bears_against/2 'The difference %s tells against %s.'
   +  being_credible/0 'Therefore, you ought to take what I say as being more credible or acceptable.'
+  +  better_alternative/2 'Some course other than %s would bring about %s at less cost, or more easily.'
+  +  blocks/3 '%s would keep %s from bringing about %s.'
   +  bring_about_more_effectively/3 'There is a way for %s to reach the state %s more effectively than %s.'
+  +  can_do/2 '%s is in a position to undertake %s.'
   +  cannot_present_sametime/3 '%s cannot present %s and %s at the same time and in the same respect.'
   +  character_relevant/0 'In the type of dialogue in which the argument was used issue of character relevant.'
   +  choice_at/2 '%s, there is a choice between %s and not doing so.'
@@ -100,20 +109,28 @@ language: 392 -> 459 keys; keys only in clean: 103, only in original: 35, same k
   +  continues_trying/2 '%s would continue the effort to realize %s.'
   +  correctly_report/0 'Official rulebooks correctly report the rules in force.'
   +  corresponds/2 'In the other case, the counterpart of %s is %s.'
+  +  costs_less/2 '%s costs less, or is easier, than %s.'
   +  data_set/2 '%s is a set of data or supposed facts in case %s.'
   +  deliberating_agent/2 'It falls to %s to decide whether to go ahead with %s.'
   +  difference_against/3 '%s and %s differ in a way that tells against %s.'
   +  difference_for/3 '%s and %s differ in a way that tells in favour of %s.'
+  +  differs/3 '%s and %s differ in %s.'
   +  divisionally_hereditary/2 'If %s as a whole has property %s, each of its parts has it too.'
   +  do_obligator/0 'One must not do what is prohibited -obligatory-.'
   +  done_in_time/2 '%s can be done before the decision on action %s must be taken.'
+  +  either/2 'Either %s or %s must be done.'
+  +  end_too_slight/2 '%s serves %s, an end too slight to make it good.'
   +  excuse/0 'The agent has an adequate excuse or an overriding duty.'
+  +  expects/3 '%s expects %s to bring about %s.'
   +  fails_to_avert/2 'Doing %s would fail to avert %s.'
+  +  form_difference/2 '%s relies on a feature that %s lacks.'
   +  gain_discounted_by_bearer/2 'In deciding on action %s, the gain %s counts for less because of whom it would go to.'
+  +  generally_only/2 'The claim that whatever has %s has %s holds only for the most part, so one case against it does not refute it.'
   +  goal_achievable_without_any/3 '%s could reach %s without using any of the means %s.'
   +  goal_of_agent/2 'One of the goals of %s is %s.'
   +  goal_prestige/0 'Prestige is an important goal for you.'
   +  good_outweighs/2 'The action %s has good consequences that outweigh %s.'
+  +  good_outweighs_for/2 'What %s leads to that is good matters more than %s.'
   +  happens_anyway/2 'Whether or not %s is done, %s will happen.'
   +  harm_discounted_by_bearer/2 'In deciding on action %s, the harm %s counts for less because of whom it would fall on.'
   +  incompatible_consequences/3 'For %s, %s would have consequences that work against %s.'
@@ -121,10 +138,13 @@ language: 392 -> 459 keys; keys only in clean: 103, only in original: 35, same k
   +  initial_presumption/1 'At the outset, %s is presumed acceptable.'
   +  interference/2 'Another causal factor in this case keeps, or would keep, %s from bringing about %s.'
   +  intolerable_exception/2 'Making an exception of %s to the rule %s would be intolerable.'
+  +  leads_to/2 '%s leads to %s.'
   +  leads_to_next/3 'In the chain of cases from %s through %s to %s, every case brings on the following one, through causal, precedent or analogical links.'
   +  led_to_step/2 'Accepting a case in the series from %s to %s will in fact carry people on to the next one.'
+  +  less_bad/2 '%s is less bad than %s.'
   +  less_bad_as_means/2 'Being a means to the good end %[2]s would make %[1]s less bad.'
   +  less_harmful_per_occurrence/2 'Doing %s would make each occurrence of %s less harmful.'
+  +  likely_to_do/2 '%s is likely to undertake %s.'
   +  matters_more/2 '%s matters more than %s.'
   +  matters_to_decision/2 'The chance that action %s brings about %s is large enough, given what that consequence would be, to bear on whether the action should be performed.'
   +  may_be_unwise_to_perform/2 'Action %s may be unwise to perform because of %s.'
@@ -139,12 +159,15 @@ language: 392 -> 459 keys; keys only in clean: 103, only in original: 35, same k
   +  more_important_ends/0 'Ends are more important than the means used to achieve them.'
   +  more_reliable/0 'There are more reliable account for the sign.'
   +  necessary_action/4 '%s chose %s, among the means %s, as an acceptable or the best means needed for %s.'
+  +  net_benefit/1 'All told, the benefits of the action %s outweigh its costs.'
+  +  net_cost/1 'All told, the costs of the action %s outweigh its benefits.'
   +  no_net_reduction/2 'Doing %s would not lower the harm that %s does overall.'
   +  not_acceptable_step/1 '%s cannot be accepted after all, whatever the initial presumption.'
   +  not_necessarily_true/0 'First premise not necessary true.'
   +  not_normal/0 'Therefore, the situation is not normal.'
   +  official_rulebook/3 'In the official rulebook for %s -a rule governed institution, such as a game- it is stated that %s counts as %s.'
   +  other_consequences/1 'Doing %s also has consequences of the opposite kind that outweigh the ones cited.'
+  +  other_course/2 '%s is a course other than %s.'
   +  ought_to_continue/2 '%s ought to continue trying to realize %s.'
   +  part_is/2 'The part %s has %s.'
   +  part_whole/5 '%s can have %s only if at least one of %s, %s and %s has it.'
@@ -153,6 +176,7 @@ language: 392 -> 459 keys; keys only in clean: 103, only in original: 35, same k
   +  practicality_action/2 'As far as %s can tell, nothing that cannot be changed stands in the way of bringing about %s.'
   +  precedent_chain/3 'From %s to %s runs a chain of cases, each so like the next that an exception for one commits us to an exception for the next under the rule %s.'
   +  precommitted/4 'What %[1]s did or undertook %[3]s is a commitment, binding %[4]s, to %[2]s.'
+  +  present_factor/2 '%s is present, or would come with %s, in this case.'
   +  preventable_otherwise/2 'A course open to whoever would do %s could prevent %s.'
   +  promote_more_effectively/3 'There is a way for %s to promote the value %s more effectively than %s.'
   +  proper_sequence/0 'Sequence of proposition is dealt with in the appropriate order.'
@@ -163,24 +187,33 @@ language: 392 -> 459 keys; keys only in clean: 103, only in original: 35, same k
   +  reassessment_against_continuing/2 'Leaving aside past losses that cannot be recovered, a reassessment of the costs and benefits from now on goes against %s continuing to try to realize %s.'
   +  reference_class/0 'Reference class of other agents who also might have brought about this event and also have same character is sufficient.'
   +  rule_changed/0 'The rule has changed since the publication of the rulebook.'
+  +  same_form/2 '%s has the same form as %s.'
   +  same_meaning/3 'Speakers of %s believe that %s means the same as %s.'
   +  sets_precedent/3 'Making an exception of %s would commit us to making one of %s as well, since like cases must be treated alike under the rule %s.'
   +  settles_whether/3 '%s would settle, reliably enough for the decision, whether action %s brings about %s.'
   +  should_not/1 'Therefore you should not bring about %s.'
+  +  slight/2 'What the action %s would bring about of %s is slight: in size, in the number it reaches, or in how long it lasts.'
   +  speakers_correct/0 'Speakers of a language are generally correct about word definitions in that language.'
   +  strong_advocate/3 '%s advocate %s in a strong way indicating her personal commitment to %s.'
+  +  stronger_case/3 '%s is a stronger case than %s for %s.'
+  +  stronger_counter_incentive/2 '%s has a stronger reason not to undertake %s.'
   +  strongly_occur/1 "If you don't do %s consequences may strongly appear."
   +  strongly_occur/2 'If %s is not done, %s is likely to follow.'
   +  sufficient_action/4 '%s chose %s, among the means %s, as an acceptable or the best means that would be enough for %s.'
   +  sufficient_evidence/0 'search for the evidence progress is sufficient.'
   +  synonymous/0 'Whenever expressions are referentially coextensive, they are synonymous.'
+  +  third_option/2 'There is a course other than %s and %s.'
   +  too_slight/2 'In deciding on action %s, %s is too slight a consequence to count.'
+  +  unacceptable_conclusion/1 'The conclusion of %s is plainly unacceptable.'
+  +  undercut/1 '%s does not support its conclusion.'
   +  usually_properties/2 'Usually, whatever has property %s also has property %s.'
+  +  wants/2 '%s wants %s.'
   +  waste_bad_thing/2 'If all the previous efforts of %s to realize %s were wasted, that would be a bad thing.'
   +  whole_is/2 'The whole %s has %s.'
   +  whole_of/4 '%s is made up of the parts %s, %s and %s.'
   +  worth_finding_out_first/2 'It is worth finding out first whether action %s would bring about %s, and until then that possibility should not count in deciding on the action: it can be found out in time, reliably enough to settle the question, at a cost and risk worth bearing.'
   +  worth_its_costs/3 'The costs and risks of %s are worth bearing to know whether action %s brings about %s before that possibility counts in the decision.'
+  +  wrongly_spared/2 '%s should not have been spared %s.'
   -  accept_saying 'Therefore, you should accept what I say.'
   -  action_fit_quality/1 'Description of action actually fit the quality.'
   -  attack_well_supported 'Allegration made in character attack premise evidence are well supported.'

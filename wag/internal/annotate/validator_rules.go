@@ -514,7 +514,8 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 		osc, _ := own["scheme"].(map[string]any)
 		at := func(part string) bool { return len(act) > 0 && act["part"] == part }
 		switch w, _ := osc["walton_id"].(string); w {
-		case "bad_outweighs_good", "good_outweighs_bad", "better_means", "finding_out_first":
+		case "bad_outweighs_good", "good_outweighs_bad", "better_means", "finding_out_first",
+			"factor_interference", "slight_consequence", "relevant_difference", "better_course":
 			if !at("exception") && !(osc["fit"] == "fragment" && at("premise")) {
 				add("R11 its primary instance is the answer scheme %s, but it is not at an exception", w)
 			}
@@ -542,7 +543,8 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 		osc, _ := own["scheme"].(map[string]any)
 		answer := false
 		switch osc["walton_id"] {
-		case "bad_outweighs_good", "good_outweighs_bad", "better_means", "finding_out_first":
+		case "bad_outweighs_good", "good_outweighs_bad", "better_means", "finding_out_first",
+			"factor_interference", "slight_consequence", "relevant_difference", "better_course":
 			answer = true
 		}
 		if ins := lookupTarget(set, claim, act["instance"], d); own != nil && !answer && ins != nil && isText && (part == "conclusion" || part == "premise") && contains(formulasOf(ins, part), compact(f)) {

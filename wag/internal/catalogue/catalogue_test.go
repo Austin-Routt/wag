@@ -1117,7 +1117,8 @@ func TestCandidatesFindFaults(t *testing.T) {
 	}
 	sketch := &Sketch{
 		Schemes: []Scheme{{ID: "sketch_x", Variables: []string{"A", "G"},
-			Premises: []string{"brings_about(A,G)", "good(G)"}, Exceptions: []string{"bad_outweighs(A,G)", "too_slight(A,G)", "gain_discounted_by_bearer(A,G)", "tested_x(A)"},
+			Premises: []string{"brings_about(A,G)", "good(G)"}, Exceptions: []string{"bad_outweighs(A,G)", "too_slight(A,G)", "gain_discounted_by_bearer(A,G)",
+				"better_alternative(A,G)", "net_cost(A)", "tested_x(A)"},
 			Conclusions: []string{"should_be_performed(A)"}}},
 		Language:  map[string]string{"tested_x/1": "%s is tested."},
 		Questions: map[string][]PQuery{"sketch_x": {{ID: "C001/Q1", Asks: "Tested?", Target: "tested_x(A)"}}},
@@ -1201,7 +1202,7 @@ func TestCandidatesFindFaults(t *testing.T) {
 			s := *sketch
 			s.Schemes = []Scheme{s.Schemes[0]}
 			// two formulas from positive_consequences: it lacks bad_outweighs
-			s.Schemes[0].Exceptions = []string{"too_slight(A,G)", "gain_discounted_by_bearer(A,G)", "tested_x(A)"}
+			s.Schemes[0].Exceptions = []string{"too_slight(A,G)", "gain_discounted_by_bearer(A,G)", "better_alternative(A,G)", "net_cost(A)", "tested_x(A)"}
 			c.Sketch = &s
 			c.Kind = "scheme"
 			c.Relation = &Relation{Kind: "new", Why: "w"}
@@ -1209,7 +1210,7 @@ func TestCandidatesFindFaults(t *testing.T) {
 		{"a variant far from its base", func(c *Candidate) {
 			c.Kind = "scheme"
 			c.Relation = &Relation{Kind: "variant", Base: []string{"negative_consequences"}, Why: "w"}
-		}, "a variant changes or adds a few formulas of its base, but its sketch is 9 from the nearest", false},
+		}, "a variant changes or adds a few formulas of its base, but its sketch is 12 from the nearest", false},
 		{"a composition that shares nothing with a base", func(c *Candidate) {
 			c.Kind = "scheme"
 			c.Relation = &Relation{Kind: "composition", Base: []string{"positive_consequences", "analogy"}, Why: "w"}
@@ -1976,5 +1977,42 @@ func TestDivisionRunsFromTheWholeToItsParts(t *testing.T) {
 	}
 	if !found {
 		t.Error("links.json does not link 10.1 to division_generic")
+	}
+}
+
+// PC6: a candidate an earlier proposal sketched, and a later applied proposal
+// adopted unchanged into walton.yml, is that proposal's now: its sketch is the
+// record of how it began, not an error (D001-D028-D029's a_fortiori and
+// parallel_argument_refutation, D139's pragmatic schemes, all adopted by
+// D173). A sketch the later proposal changed is still refused.
+func TestCandidateAdoptedLater(t *testing.T) {
+	src := sources(t)
+	for _, name := range []string{"D001-D028-D029.yml", "D139.yml"} {
+		p, err := LoadProposal(filepath.Join("..", "..", "..", "docs", "proposals", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p.Candidates == nil || len(p.Candidates.Schemes) == 0 {
+			t.Fatalf("%s sketches no candidate", name)
+		}
+		for _, f := range CheckProposal(p, src) {
+			if f.Error {
+				t.Errorf("%s: %s", name, f.Msg)
+			}
+		}
+		changed := *p.Candidates
+		changed.Schemes = append([]Scheme(nil), p.Candidates.Schemes...)
+		changed.Schemes[0].Premises = append(append([]string(nil), changed.Schemes[0].Premises...), "in_case(Z,Z)")
+		q := *p
+		q.Candidates = &changed
+		found := false
+		for _, f := range CheckProposal(&q, src) {
+			if f.Error && strings.Contains(f.Msg, "a candidate is a new scheme") {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("%s: a sketch changed since its adoption is not refused", name)
+		}
 	}
 }

@@ -750,6 +750,17 @@ revision of the annotation package"; the workspace's `verify/owner-2026-12-05/OW
   four titles (`verbal_classification_vagueness`'s, `rule_mental_world`'s, `abduction`'s, and the one title that
   `slippery_slope_base_case` and `slippery_slope_inductive_step` shared); and D160's text in the guidelines, sections 3
   and 6 item 3 (D160, as the owner amended it on 10 December).
+- **Since 16 December** (D172, D173, D174): after wave 2's stage 2b, one change through the gate (change 5) moves out
+  of Other the steps a scheme fits: the guidelines' version 5 (§7: a scheme fits when the claim states or implies its
+  distinctive premise, the others supplied, as the literature reads an argument with missing parts; a reason that no
+  more specific scheme fits is `defeasible_modus_ponens`; a reply is coded by what it argues; an answer at an
+  exception; Other only where nothing fits, its pattern named), twelve schemes and four exceptions (proposal D173),
+  and the validators' new answer schemes and R23. Its gate is D121's API run on the calibration claims, with the
+  losses in the steps the change means to move out of Other counted apart, and a census of the 307 released Other
+  steps under the change (D174), whose pilot steps are its purpose test; Meta, or DeepSeek in its place, counts in
+  Claude's place where Claude reviewed the released records (D171, as the owner amended it on 16 December). If the
+  gate keeps it, stage 2c and the later waves code with it, and the census's settled codes are applied to the
+  released records as their release v2.
 - **Wave 1:** the target-complete samples of 31115 and 14258 (K14), seed 20261205, every stratum with a slot:
   - 31115: 40 scored claims and 18 context items, with the thesis (59 items);
   - 14258: 40 scored claims and 36 context items, with the thesis (77 items).

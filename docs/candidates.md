@@ -92,14 +92,11 @@ Arguments from one case to another. Analogy relies on the cases being alike; the
 
 **Kind:** scheme. **Decision:** D056 (decided). **Stage:** decided. **Found:** the first independent review of proposal D001-D028-D029, 2026-10-22; the second independent review of that proposal: more Kialo sightings. **Finder's confidence:** high.
 
-**Outcome:** add, 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D056: a WAG extension through the proposal path; decision recorded, implementation and source interpretation not approved by this bookkeeping change.
+**Outcome:** add, 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D056: a WAG extension through the proposal path. Applied by proposal D173 (change 5, 2026-12-16) as a_fortiori, through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind).
 
 A claim holds in one case, and another case is a stronger case for the same kind of claim, so the claim holds there all the more ("if a student may borrow ten books, a professor certainly may"); negatively, if it fails for the stronger case it fails still more for the weaker ("not enough for a state, let alone a country"). The cases are ordered on the respect that matters, not alike.
 
 **Relation:** variant of analogy (a scheme WAG has with a premise, the conclusion or the modality changed; usually: a domain version, or add it to the base's family). Analogy's form with its similarity premise replaced: the second case is stronger for the claim, so a difference between the cases is the reason, not a defeater. Its sketch is one premise from analogy's.
-
-**Nearest in `walton.yml`** (computed from the sketch's formulas):
-- `a_fortiori` is 2 from `analogy`, sharing 4 (adds premise stronger_case/3; lacks premise similar_to/2; the registry's relation: one-formula).
 
 **Closest, and why each falls short:**
 - analogy (7): Its premise is that the cases are similar, which is false here, and a difference between them is the reason, not a defeater.
@@ -118,99 +115,6 @@ A claim holds in one case, and another case is a stronger case for the same kind
 | kialo 13292 | 13292.186 | clean | The negated form; insect farming could not feed one US state, let alone a country. | second review of D001-D028-D029 | session check, 2026-10-22 |
 | kialo 2629 | 2629.8449 (archived) | strain | In a young universe we could not see most of our own galaxy, let alone others; an a fortiori step inside an argument from evidence. | second review of D001-D028-D029 | session check, 2026-10-22 |
 | kialo 2629 | 2629.7265 (archived); also C013 | clean | Good parents let a child suffer a little for a greater good, so how much more would a perfect God; it also argues the greater good (C013). | session check of C013's sightings, 2026-10-22 | session check, 2026-10-22 |
-
-**The sketch** (checked as a proposal's candidates are; not in `walton.yml`):
-
-As in proposal D001-D028-D029's candidates. It shares analogy's directional exception: a difference that tells against the claim defeats both, and the stronger-case difference, which favours the claim, defeats neither.
-
-#### `a_fortiori`: Argument a fortiori (candidate)
-
-A sketch: not in `walton.yml`.
-
-| Role | Proposed |
-|---|---|
-| variables | `P1`, `P2`, `C1`, `C2` |
-| premises | `in_case(P1,C1)`, `stronger_case(C2,C1,P2)`, `corresponds(P1,P2)` |
-| exceptions | `difference_against(C1,C2,P2)` |
-| conclusion | `P2` |
-
-| Question | Asks | Targets |
-|---|---|---|
-| walton/difference_against | Does a difference between the cases, other than the one the argument relies on, tell against the claim here? | `difference_against(C1,C2,P2)` (exception) |
-
-**Its templates:**
-
-- `stronger_case/3`: “%s is a stronger case than %s for %s.”
-
-**Examples, rendered:**
-
-#### 1. If not for a dog, then not for a child
-
-**as an argument**, with `a_fortiori`; a candidate; our own text.
-
-> We would never leave a dog alone in a hot car for an hour; all the more, we must not leave a child there for ten minutes.
-
-Bindings: P1 = “leaving the dog in the hot car for an hour is wrong”; P2 = “leaving the child in the hot car for ten minutes is wrong”; C1 = “a dog left in a hot car for an hour”; C2 = “a child left in a hot car for ten minutes”.
-
-- “Leaving the dog in the hot car for an hour is wrong” is true in case “a dog left in a hot car for an hour”.
-- “A child left in a hot car for ten minutes” is a stronger case than “a dog left in a hot car for an hour” for “leaving the child in the hot car for ten minutes is wrong”.
-- In the other case, the counterpart of “leaving the dog in the hot car for an hour is wrong” is “leaving the child in the hot car for ten minutes is wrong”.
-- *Unless:* “A dog left in a hot car for an hour” and “a child left in a hot car for ten minutes” differ in a way that tells against “leaving the child in the hot car for ten minutes is wrong”.
-- **So:** Leaving the child in the hot car for ten minutes is wrong.
-
-Pressed with its questions:
-
-- **Challenge** (CQ:premise_acceptable), at the premise ““A child left in a hot car for ten minutes” is a stronger case than “a dog left in a hot car for an hour” for “leaving the child in the hot car for ten minutes is wrong””: Ten minutes is far shorter than an hour; it is not clear that the child's case is the stronger one.
-
-#### 2. A professor's loans
-
-**as an argument**, with `a_fortiori`; a candidate; our own text.
-
-> If a first-year student may borrow ten books from the library, a professor certainly may.
-
-Bindings: P1 = “a first-year student may borrow ten books”; P2 = “a professor may borrow ten books”; C1 = “a first-year student borrowing ten books”; C2 = “a professor borrowing ten books”.
-
-- “A first-year student may borrow ten books” is true in case “a first-year student borrowing ten books”.
-- “A professor borrowing ten books” is a stronger case than “a first-year student borrowing ten books” for “a professor may borrow ten books”.
-- In the other case, the counterpart of “a first-year student may borrow ten books” is “a professor may borrow ten books”.
-- *Unless:* “A first-year student borrowing ten books” and “a professor borrowing ten books” differ in a way that tells against “a professor may borrow ten books”.
-- **So:** A professor may borrow ten books.
-
-Pressed with its questions:
-
-- **walton/difference_against**, at the exception ““A first-year student borrowing ten books” and “a professor borrowing ten books” differ in a way that tells against “a professor may borrow ten books””: Professors keep books for years; ten books lent to a professor are ten books gone from the shelves for the whole term.
-
-#### 3. Bread that would have been thrown away
-
-**as an argument**, with `a_fortiori`; a candidate; the negated ("false") form; our own text.
-
-> The court did not jail the man who stole bread to feed his children; still less should it jail the man who took bread that was about to be thrown away.
-
-Bindings: P1 = “jailing the man who stole bread to feed his children was not justified”; P2 = “jailing the man who took bread about to be thrown away is not justified”; C1 = “stealing bread to feed one's children”; C2 = “taking bread that was about to be thrown away”.
-
-- “Jailing the man who stole bread to feed his children was not justified” is true in case “stealing bread to feed one's children”.
-- “Taking bread that was about to be thrown away” is a stronger case than “stealing bread to feed one's children” for “jailing the man who took bread about to be thrown away is not justified”.
-- In the other case, the counterpart of “jailing the man who stole bread to feed his children was not justified” is “jailing the man who took bread about to be thrown away is not justified”.
-- *Unless:* “Stealing bread to feed one's children” and “taking bread that was about to be thrown away” differ in a way that tells against “jailing the man who took bread about to be thrown away is not justified”.
-- **So:** Jailing the man who took bread about to be thrown away is not justified.
-
-*Note:* The negated form, with the claim negated in the bindings, as in analogy's.
-
-#### 4. Staff loans, by likeness
-
-**a near miss** of `a_fortiori`: it is `analogy`; our own text.
-
-> Students may borrow ten books, and library staff are in the same position as students when they borrow, so staff may borrow ten books too.
-
-Bindings: P1 = “a student may borrow ten books”; P2 = “a member of staff may borrow ten books”; C1 = “a student borrowing ten books”; C2 = “a member of staff borrowing ten books”.
-
-- “A student borrowing ten books” is similar to “a member of staff borrowing ten books”.
-- “A student may borrow ten books” is true in case “a student borrowing ten books”.
-- In the other case, the counterpart of “a student may borrow ten books” is “a member of staff may borrow ten books”.
-- *Unless:* “A student borrowing ten books” and “a member of staff borrowing ten books” differ in a way that tells against “a member of staff may borrow ten books”.
-- **So:** A member of staff may borrow ten books.
-
-*Note:* The cases are said to be alike, not ordered; nothing makes the staff member's case the stronger one, so it is analogy. Compare example 2.
 
 **What WAG's engine showed:**
 - Proposal D001-D028-D029's version 3 test (TestV3AFortioriBesideAnalogy, in the private workspace) and its second review's R13: a difference that tells against the claim defeats an a fortiori and an analogy argued for the same claim from the same cases; the stronger-case difference defeats neither.
@@ -241,14 +145,11 @@ Replies that do not deny an argument's premises or conclusion but say that its p
 
 **Kind:** scheme. **Decision:** D056 (decided). **Stage:** decided. **Found:** the first independent review of proposal D001-D028-D029, 2026-10-22; the second independent review of that proposal: more Kialo sightings. **Finder's confidence:** high.
 
-**Outcome:** add, 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D056: a WAG extension through the proposal path; decision recorded, implementation and source interpretation not approved by this bookkeeping change.
+**Outcome:** add, 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D056: a WAG extension through the proposal path. Applied by proposal D173 (change 5, 2026-12-16) as parallel_argument_refutation, through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind).
 
 An argument is attacked by citing a parallel argument of the same form, with plainly acceptable premises and a plainly unacceptable conclusion; the attacked argument's inference is thereby undercut ("by that reasoning, destroying an acorn would be as bad as felling an oak"). Its conclusion is about an argument, not a case. Also called refutation by logical analogy, or by parity of reasoning.
 
 **Relation:** new (a pattern of its own: no scheme WAG has is its form; usually: add). It concludes that another argument is undercut, from a parallel argument of the same form whose premises are acceptable and whose conclusion is not; its sketch shares no formula with any scheme of walton.yml. The literature treats it as a technique of its own (sources).
-
-**Nearest in `walton.yml`** (computed from the sketch's formulas):
-- `parallel_argument_refutation` shares no formula with any scheme of `walton.yml`.
 
 **Closest, and why each falls short:**
 - analogy (7), played as an undercutter: In play the game already accepts analogy bound to the attacked argument's undercutter; in annotation, analogy about cases can only rebut the conclusion, and the parallel argument it cites appears in no formula.
@@ -273,103 +174,6 @@ An argument is attacked by citing a parallel argument of the same form, with pla
 | kialo 5637 | 5637.4457 (archived) | clean | By the same logic, if burglaries happen anyway they should be made safe for the burglars; a parallel argument against 5637.26 (C022). | review of D055-D059 v3 | session check, 2026-10-23 |
 | kialo 5637 | 5637.4558 | clean | No one would refuse to regulate guns because people would buy them illegally, so the argument fails for abortion too; it answers 5637.15. | review of D055-D059 v3 | session check, 2026-10-23 |
 | kialo 5637 | 5637.4645 (archived) | strain | The same logic would undo every law against an immoral act; a parallel argument joined to a weighing of the lives at stake. | review of D055-D059 v3 | session check, 2026-10-23 |
-
-**The sketch** (checked as a proposal's candidates are; not in `walton.yml`):
-
-As in proposal D001-D028-D029's candidates. A names an argument on the board, which walton.yml's formulas never do.
-
-#### `parallel_argument_refutation`: Refutation by parallel argument (candidate)
-
-A sketch: not in `walton.yml`.
-
-| Role | Proposed |
-|---|---|
-| variables | `A`, `B` |
-| premises | `same_form(B,A)`, `acceptable_premises(B)`, `unacceptable_conclusion(B)` |
-| exceptions | `form_difference(A,B)` |
-| conclusion | `undercut(A)` |
-
-| Question | Asks | Targets |
-|---|---|---|
-| walton/form_difference | Does the attacked argument rely on a feature that the parallel argument lacks? | `form_difference(A,B)` (exception) |
-
-**Its templates:**
-
-- `acceptable_premises/1`: “The premises of %s are plainly acceptable.”
-- `form_difference/2`: “%s relies on a feature that %s lacks.”
-- `same_form/2`: “%s has the same form as %s.”
-- `unacceptable_conclusion/1`: “The conclusion of %s is plainly unacceptable.”
-- `undercut/1`: “%s does not support its conclusion.”
-
-**Examples, rendered:**
-
-#### 1. Acorns and oaks
-
-**as an argument**, with `parallel_argument_refutation`; a candidate; Kialo 5637.12201.
-
-> By the same logic, destroying an acorn should be morally equivalent to destroying a tree. As these are not morally equivalent, the former case is likewise not morally equivalent.
-
-Bindings: A = “argument a12 on the board, that a zygote is a whole human, so destroying it is immoral”; B = “the argument that an acorn is a whole oak, so destroying an acorn is as bad as felling an oak”.
-
-- “The argument that an acorn is a whole oak, so destroying an acorn is as bad as felling an oak” has the same form as “argument a12 on the board, that a zygote is a whole human, so destroying it is immoral”.
-- The premises of “the argument that an acorn is a whole oak, so destroying an acorn is as bad as felling an oak” are plainly acceptable.
-- The conclusion of “the argument that an acorn is a whole oak, so destroying an acorn is as bad as felling an oak” is plainly unacceptable.
-- *Unless:* “Argument a12 on the board, that a zygote is a whole human, so destroying it is immoral” relies on a feature that “the argument that an acorn is a whole oak, so destroying an acorn is as bad as felling an oak” lacks.
-- **So:** “Argument a12 on the board, that a zygote is a whole human, so destroying it is immoral” does not support its conclusion.
-
-Pressed with its questions:
-
-- **walton/form_difference**, at the exception ““Argument a12 on the board, that a zygote is a whole human, so destroying it is immoral” relies on a feature that “the argument that an acorn is a whole oak, so destroying an acorn is as bad as felling an oak” lacks”: A zygote may become a being with interests and a life of its own; an acorn becomes a tree with neither. The attacked argument relies on that.
-
-#### 2. Airplanes made by wind and chance
-
-**as an argument**, with `parallel_argument_refutation`; a candidate; Kialo 2629.18591.
-
-> Arguing that natural selection, the laws of physics, and chance explain the origins of life is akin to claiming that airplanes were created by wind and chance alone, and not by the work of a creator.
-
-Bindings: A = “argument a7 on the board, that natural selection, physical law and chance explain the origin of life”; B = “the argument that wind and chance explain the origin of airplanes”.
-
-- “The argument that wind and chance explain the origin of airplanes” has the same form as “argument a7 on the board, that natural selection, physical law and chance explain the origin of life”.
-- The premises of “the argument that wind and chance explain the origin of airplanes” are plainly acceptable.
-- The conclusion of “the argument that wind and chance explain the origin of airplanes” is plainly unacceptable.
-- *Unless:* “Argument a7 on the board, that natural selection, physical law and chance explain the origin of life” relies on a feature that “the argument that wind and chance explain the origin of airplanes” lacks.
-- **So:** “Argument a7 on the board, that natural selection, physical law and chance explain the origin of life” does not support its conclusion.
-
-Pressed with its questions:
-
-- **Challenge** (CQ:premise_acceptable), at the premise ““The argument that wind and chance explain the origin of airplanes” has the same form as “argument a7 on the board, that natural selection, physical law and chance explain the origin of life””: Airplanes do not reproduce; natural selection works only on things that copy themselves with variation, so the two arguments do not share a form.
-
-#### 3. Crashes near home, deaths in bed
-
-**as an argument**, with `parallel_argument_refutation`; a candidate; our own text.
-
-> You say that most crashes happen within five miles of home, so those are the most dangerous roads. By that reasoning, since most people die in bed, beds would be the most dangerous place to be.
-
-Bindings: A = “argument a3 on the board, that most crashes happen within five miles of home, so those roads are the most dangerous”; B = “the argument that most people die in bed, so beds are the most dangerous place to be”.
-
-- “The argument that most people die in bed, so beds are the most dangerous place to be” has the same form as “argument a3 on the board, that most crashes happen within five miles of home, so those roads are the most dangerous”.
-- The premises of “the argument that most people die in bed, so beds are the most dangerous place to be” are plainly acceptable.
-- The conclusion of “the argument that most people die in bed, so beds are the most dangerous place to be” is plainly unacceptable.
-- *Unless:* “Argument a3 on the board, that most crashes happen within five miles of home, so those roads are the most dangerous” relies on a feature that “the argument that most people die in bed, so beds are the most dangerous place to be” lacks.
-- **So:** “Argument a3 on the board, that most crashes happen within five miles of home, so those roads are the most dangerous” does not support its conclusion.
-
-*Note:* Both arguments count events without asking how much time is spent where; the parallel argument shows the flaw by giving it an absurd conclusion.
-
-#### 4. Acorns, as a counter-analogy
-
-**a near miss** of `parallel_argument_refutation`: it is `analogy`; our own text.
-
-> Destroying an acorn is nothing like felling an oak, and a zygote stands to a person as an acorn stands to an oak, so destroying a zygote is nothing like killing a person.
-
-Bindings: P1 = “destroying the acorn is not as bad as felling an oak”; P2 = “destroying the zygote is not as bad as killing a person”; C1 = “an acorn being destroyed”; C2 = “a zygote being destroyed”.
-
-- “An acorn being destroyed” is similar to “a zygote being destroyed”.
-- “Destroying the acorn is not as bad as felling an oak” is true in case “an acorn being destroyed”.
-- In the other case, the counterpart of “destroying the acorn is not as bad as felling an oak” is “destroying the zygote is not as bad as killing a person”.
-- *Unless:* “An acorn being destroyed” and “a zygote being destroyed” differ in a way that tells against “destroying the zygote is not as bad as killing a person”.
-- **So:** Destroying the zygote is not as bad as killing a person.
-
-*Note:* It argues for the opposite claim, a rebuttal, rather than showing that the attacked argument's reasoning fails; compare example 1.
 
 **What WAG's engine showed:**
 - The second review of D001-D028-D029 (R9, R9b, R9c, R12): it works as an answer at the argument locus; it undercuts the attacked argument, and its own exception, once proven, reinstates it.
@@ -496,15 +300,11 @@ An argument that a consequence H of an action matters more than the consequence 
 
 **Kind:** exception. **Decision:** D083 (decided). **Stage:** decided. **Found:** the independent review of proposal D055-D059, version 1, 2026-10-22. **Finder's confidence:** medium.
 
-**Outcome:** merge (positive_consequences and negative_consequences, as the exceptions net_cost(A) and net_benefit(A)), 2026-12-13, by ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12); recorded in docs/decisions.yml D083; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument.
+**Outcome:** merge (positive_consequences and negative_consequences, as the exceptions net_cost(A) and net_benefit(A)), 2026-12-13, by ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12); recorded in docs/decisions.yml D083. Applied by proposal D173 (change 5, 2026-12-16), as the exceptions net_cost(A) of positive_consequences and net_benefit(A) of negative_consequences, through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind).
 
 A claim that, all told, an action's costs outweigh its benefits, or the reverse, naming no single consequence. Under D055's sided exceptions it has to be argued once against each argument of the other side (D055-D059, example 17); a side-level exception would let one proof answer them all.
 
 **Relation:** addition to positive_consequences, negative_consequences (one premise, assumption, exception or question added to a scheme WAG has; usually: merge into the base). A side-level exception added to each consequence scheme (net_cost, net_benefit): the favourable or unfavourable balance ND describes (p. 170).
-
-**Nearest in `walton.yml`** (computed from the sketch's formulas):
-- `positive_consequences_balance` is 1 from `positive_consequences`, sharing 6 (adds exception net_cost/1; the registry's relation: extends).
-- `negative_consequences_balance` is 1 from `negative_consequences`, sharing 6 (adds exception net_benefit/1; the registry's relation: extends).
 
 **Closest, and why each falls short:**
 - D055's bad_outweighs(A,G) and good_outweighs(A,G): Each names one consequence, so a global claim is many instances.
@@ -529,124 +329,6 @@ A claim that, all told, an action's costs outweigh its benefits, or the reverse,
 | kialo 5637 | 5637.1557 (archived); also C019 | strain | A ban would mean fewer lives lost overall, counting the women and the foetuses; a net sum across two groups. | review of D055-D059 v3 | session check, 2026-10-23 |
 | kialo 13292 | 13292.149; also C017, C018 | strain | Rationing would likely cost more than it brings in; a net loss of the other course, which the guidelines code as a negative consequence of rationing, not a balance claim (§3.1, OC6, OC14; rule-cases.yml OC6-a). | review of D055-D059 v2 | session check, 2026-10-23 |
 
-**The sketch** (checked as a proposal's candidates are; not in `walton.yml`):
-
-Sided side-level exceptions beside D055's, on D055-D059 version 2's forms, with the exceptions of proposal D008-D074 since 2026-11-25.
-
-#### `positive_consequences_balance`: Positive consequences with a balance exception (candidate)
-
-A sketch: not in `walton.yml`.
-
-| Role | Proposed |
-|---|---|
-| variables | `A`, `G` |
-| premises | `brings_about(A,G)`, `good(G)` |
-| exceptions | `bad_outweighs(A,G)`, `too_slight(A,G)`, `gain_discounted_by_bearer(A,G)`, `net_cost(A)` |
-| conclusion | `should_be_performed(A)` |
-
-| Question | Asks | Targets |
-|---|---|---|
-| C004/Q1 | All told, do the costs of doing A outweigh its benefits? | `net_cost(A)` (exception) |
-
-#### `negative_consequences_balance`: Negative consequences with a balance exception (candidate)
-
-A sketch: not in `walton.yml`.
-
-| Role | Proposed |
-|---|---|
-| variables | `A`, `G` |
-| premises | `brings_about(A,G)`, `bad(G)` |
-| exceptions | `good_outweighs(A,G)`, `too_slight(A,G)`, `harm_discounted_by_bearer(A,G)`, `net_benefit(A)` |
-| conclusion | `¬should_be_performed(A)` |
-
-| Question | Asks | Targets |
-|---|---|---|
-| C004/Q1 | All told, do the benefits of doing A outweigh its costs? | `net_benefit(A)` (exception) |
-
-**Its templates:**
-
-- `net_benefit/1`: “All told, the benefits of the action %s outweigh its costs.”
-- `net_cost/1`: “All told, the costs of the action %s outweigh its benefits.”
-
-**Examples, rendered:**
-
-#### 1. A bypass
-
-**as an argument**, with `positive_consequences_balance`; a candidate; our own text.
-
-> A bypass would take the lorries out of the town centre, so the county should build it.
-
-Bindings: A = “the county building the bypass”; G = “lorries kept out of the town centre”.
-
-- The action “the county building the bypass” brings about “lorries kept out of the town centre”.
-- “Lorries kept out of the town centre” is good.
-- *Unless:* The action “the county building the bypass” has bad consequences that outweigh “lorries kept out of the town centre”.
-- *Unless:* In deciding on action “the county building the bypass”, “lorries kept out of the town centre” is too slight a consequence to count.
-- *Unless:* In deciding on action “the county building the bypass”, the gain “lorries kept out of the town centre” counts for less because of whom it would go to.
-- *Unless:* All told, the costs of the action “the county building the bypass” outweigh its benefits.
-- **So:** Action “the county building the bypass” should be performed.
-
-Pressed with its questions:
-
-- **C004/Q1**, at the exception “All told, the costs of the action “the county building the bypass” outweigh its benefits”: Count everything, the price, the lost farmland and three years of roadworks, and the bypass costs more than it gives.
-
-#### 2. Longer lives through enhancement
-
-**as an argument**, with `positive_consequences_balance`; a candidate; our own text.
-
-> Enhancing our bodies with technology would let people live far longer, so we should pursue it.
-
-Bindings: A = “people enhancing their bodies with technology”; G = “people living far longer”.
-
-- The action “people enhancing their bodies with technology” brings about “people living far longer”.
-- “People living far longer” is good.
-- *Unless:* The action “people enhancing their bodies with technology” has bad consequences that outweigh “people living far longer”.
-- *Unless:* In deciding on action “people enhancing their bodies with technology”, “people living far longer” is too slight a consequence to count.
-- *Unless:* In deciding on action “people enhancing their bodies with technology”, the gain “people living far longer” counts for less because of whom it would go to.
-- *Unless:* All told, the costs of the action “people enhancing their bodies with technology” outweigh its benefits.
-- **So:** Action “people enhancing their bodies with technology” should be performed.
-
-Pressed with its questions:
-
-- **C004/Q1**, at the exception “All told, the costs of the action “people enhancing their bodies with technology” outweigh its benefits”: As Kialo 13564.400 puts it in its own words, once the pros and cons are weighed the gain may not be worth what it costs to get there.
-
-#### 3. Saturday school
-
-**as an argument**, with `negative_consequences_balance`; a candidate; our own text.
-
-> Opening the school on Saturdays would wear the teachers out, so it should not be done.
-
-Bindings: A = “the school opening on Saturdays”; G = “the teachers being worn out”.
-
-- The action “the school opening on Saturdays” brings about “the teachers being worn out”.
-- “The teachers being worn out” is bad.
-- *Unless:* The action “the school opening on Saturdays” has good consequences that outweigh “the teachers being worn out”.
-- *Unless:* In deciding on action “the school opening on Saturdays”, “the teachers being worn out” is too slight a consequence to count.
-- *Unless:* In deciding on action “the school opening on Saturdays”, the harm “the teachers being worn out” counts for less because of whom it would fall on.
-- *Unless:* All told, the benefits of the action “the school opening on Saturdays” outweigh its costs.
-- **So:** It is not the case that action “the school opening on Saturdays” should be performed.
-
-Pressed with its questions:
-
-- **C004/Q1**, at the exception “All told, the benefits of the action “the school opening on Saturdays” outweigh its costs”: Counting everything, the extra teaching, the free childcare and the catch-up for weaker pupils, the benefits outweigh the costs.
-
-#### 4. A stadium's trade
-
-**a near miss** of `positive_consequences_balance`: it is `positive_consequences`; our own text.
-
-> The new stadium's benefits outweigh its costs, because it will bring forty home games a year of trade to local businesses.
-
-Bindings: A = “the city building the stadium”; G = “forty home games a year bringing trade to local businesses”.
-
-- The action “the city building the stadium” brings about “forty home games a year bringing trade to local businesses”.
-- “Forty home games a year bringing trade to local businesses” is good.
-- *Unless:* The action “the city building the stadium” has bad consequences that outweigh “forty home games a year bringing trade to local businesses”.
-- *Unless:* In deciding on action “the city building the stadium”, “forty home games a year bringing trade to local businesses” is too slight a consequence to count.
-- *Unless:* In deciding on action “the city building the stadium”, the gain “forty home games a year bringing trade to local businesses” counts for less because of whom it would go to.
-- **So:** Action “the city building the stadium” should be performed.
-
-*Note:* It uses the words of a balance claim but argues from one consequence, so it is positive consequences; the weighing words are its own claim about its exception.
-
 **What WAG's engine showed:**
 - The review of D055-D059 v1, test RD2: under D055's sided exceptions a balance claim proven against one positive argument leaves the others standing; the claim stays tied until each is answered.
 
@@ -662,14 +344,11 @@ Bindings: A = “the city building the stadium”; G = “forty home games a yea
 
 **Kind:** scheme. **Decision:** D083 (decided). **Stage:** decided. **Found:** the independent review of proposal D055-D059, version 1, 2026-10-22. **Finder's confidence:** medium.
 
-**Outcome:** add, 2026-12-13, by ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12); recorded in docs/decisions.yml D083: lesser_evil, a WAG extension; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument.
+**Outcome:** add, 2026-12-13, by ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12); recorded in docs/decisions.yml D083: lesser_evil, a WAG extension. Applied by proposal D173 (change 5, 2026-12-16), through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind).
 
 Of two courses, one of which must be taken and both of which have bad consequences, take the one whose consequences are less bad. The comparison is between two courses, not between consequences of one, and its weak point is a third course (slipping between the horns).
 
 **Relation:** composition of pragmatic_alternative, C003 (two schemes or candidates chained or combined; usually: merge, as a rule for coding the chain, or reject). A forced choice between two courses (the alternatives of 34, or a dilemma) combined with a weighing of their bad consequences (C003): Aristotle's topic of the lesser evil (ND p. 168), and the dilemma that ND evaluates with practical reasoning, whose third course is this sketch's exception (pp. 160-161).
-
-**Nearest in `walton.yml`** (computed from the sketch's formulas):
-- `lesser_evil` is 8 from `bad_outweighs_good`, sharing 2 (adds exception third_option/2, premise bad/1, premise brings_about/2, premise either/2, premise less_bad/2, conclusion should_be_performed/1; lacks premise matters_more/2, conclusion bad_outweighs/2).
 
 **Closest, and why each falls short:**
 - pragmatic argument from alternatives (34): It says that one course is bad, so the other should be taken; it compares nothing.
@@ -691,107 +370,6 @@ Of two courses, one of which must be taken and both of which have bad consequenc
 | kialo 5637 | 5637.14334 | strain | If equality costs allowing abortion, an unequal society may be better; two bad courses compared, also a weighing. | review of D055-D059 v1 | session check, 2026-10-22 |
 | kialo 2629 | 2629.7306 | clean | God may have chosen suffering over another way to the same goal that would be worse. | review of D055-D059 v1 | session check, 2026-10-22 |
 | kialo 5637 | 5637.135; also C017 | strain | Adoption, though imperfect, is better than abortion because the child lives; two courses compared, the first conceded to have costs. | review of D055-D059 v2 | session check, 2026-10-23 |
-
-**The sketch** (checked as a proposal's candidates are; not in `walton.yml`):
-
-#### `lesser_evil`: The lesser evil (candidate)
-
-A sketch: not in `walton.yml`.
-
-| Role | Proposed |
-|---|---|
-| variables | `A`, `B`, `G1`, `G2` |
-| premises | `either(A,B)`, `brings_about(A,G1)`, `brings_about(B,G2)`, `bad(G1)`, `bad(G2)`, `less_bad(G1,G2)` |
-| exceptions | `third_option(A,B)` |
-| conclusion | `should_be_performed(A)` |
-
-| Question | Asks | Targets |
-|---|---|---|
-| C010/Q1 | Is there a third course, so that neither A nor B need be taken? | `third_option(A,B)` (exception) |
-| C010/Q2 | Is G1 really less bad than G2? | `less_bad(G1,G2)` (premise) |
-
-**Its templates:**
-
-- `either/2`: “Either %s or %s must be done.”
-- `less_bad/2`: “%s is less bad than %s.”
-- `third_option/2`: “There is a course other than %s and %s.”
-
-**Examples, rendered:**
-
-#### 1. When both would die
-
-**as an argument**, with `lesser_evil`; a candidate; Kialo 5637.208.
-
-> When a pregnant person's life is at risk and the foetus would not survive on its own, an abortion is better than letting both the woman and the foetus die.
-
-Bindings: A = “ending the pregnancy”; B = “letting the pregnancy continue”; G1 = “the foetus dying”; G2 = “both the woman and the foetus dying”.
-
-- Either “ending the pregnancy” or “letting the pregnancy continue” must be done.
-- The action “ending the pregnancy” brings about “the foetus dying”.
-- The action “letting the pregnancy continue” brings about “both the woman and the foetus dying”.
-- “The foetus dying” is bad.
-- “Both the woman and the foetus dying” is bad.
-- “The foetus dying” is less bad than “both the woman and the foetus dying”.
-- *Unless:* There is a course other than “ending the pregnancy” and “letting the pregnancy continue”.
-- **So:** Action “ending the pregnancy” should be performed.
-
-*Note:* The Kialo text is condensed.
-
-#### 2. The leg
-
-**as an argument**, with `lesser_evil`; a candidate; our own text.
-
-> Either we take off the leg or the infection spreads; losing a leg is terrible, but losing your life is worse, so we operate.
-
-Bindings: A = “amputating the leg”; B = “leaving the leg”; G1 = “the patient losing a leg”; G2 = “the infection spreading and killing the patient”.
-
-- Either “amputating the leg” or “leaving the leg” must be done.
-- The action “amputating the leg” brings about “the patient losing a leg”.
-- The action “leaving the leg” brings about “the infection spreading and killing the patient”.
-- “The patient losing a leg” is bad.
-- “The infection spreading and killing the patient” is bad.
-- “The patient losing a leg” is less bad than “the infection spreading and killing the patient”.
-- *Unless:* There is a course other than “amputating the leg” and “leaving the leg”.
-- **So:** Action “amputating the leg” should be performed.
-
-Pressed with its questions:
-
-- **C010/Q1**, at the exception “There is a course other than “amputating the leg” and “leaving the leg””: A new antibiotic has cleared infections like this in half the cases; try it for two days before deciding.
-
-#### 3. Hours or jobs
-
-**as an argument**, with `lesser_evil`; a candidate; our own text.
-
-> The firm must either cut everyone's hours by a tenth or lay off a fifth of the staff; shorter hours hurt less, so it should cut hours.
-
-Bindings: A = “cutting everyone's hours by a tenth”; B = “laying off a fifth of the staff”; G1 = “everyone earning a tenth less”; G2 = “a fifth of the staff losing their jobs”.
-
-- Either “cutting everyone's hours by a tenth” or “laying off a fifth of the staff” must be done.
-- The action “cutting everyone's hours by a tenth” brings about “everyone earning a tenth less”.
-- The action “laying off a fifth of the staff” brings about “a fifth of the staff losing their jobs”.
-- “Everyone earning a tenth less” is bad.
-- “A fifth of the staff losing their jobs” is bad.
-- “Everyone earning a tenth less” is less bad than “a fifth of the staff losing their jobs”.
-- *Unless:* There is a course other than “cutting everyone's hours by a tenth” and “laying off a fifth of the staff”.
-- **So:** Action “cutting everyone's hours by a tenth” should be performed.
-
-Pressed with its questions:
-
-- **C010/Q2**, at the premise ““Everyone earning a tenth less” is less bad than “a fifth of the staff losing their jobs””: The staff who would be laid off are mostly near retirement and would take a generous package; for them a layoff is not worse.
-
-#### 4. The last train
-
-**a near miss** of `lesser_evil`: it is `pragmatic_alternative`; our own text.
-
-> Either you leave now or you miss the last train, and you don't want to miss it, so leave now.
-
-Bindings: A = “your leaving now”; B = “your missing the last train”.
-
-- Either you must bring about “your leaving now”, or “your missing the last train” will occur.
-- “Your missing the last train” is bad or undesirable, from your point of view.
-- **So:** Action “your leaving now” should be performed.
-
-*Note:* Only one course is said to be bad; nothing is compared, so it is the pragmatic argument from alternatives (34).
 
 **What implementing it needs:**
 - A warrant that one of the courses must be taken, and the feasible alternatives: two bad courses alone do not show that either must be chosen. (ChatGPT's stage review, 2026-11-22; D083 waits for the sketch)
@@ -930,6 +508,8 @@ Bindings: A = “the parents having the child vaccinated”; G = “the child be
 - *Unless:* The action “the parents having the child vaccinated” has bad consequences that outweigh “the child being protected from measles”.
 - *Unless:* In deciding on action “the parents having the child vaccinated”, “the child being protected from measles” is too slight a consequence to count.
 - *Unless:* In deciding on action “the parents having the child vaccinated”, the gain “the child being protected from measles” counts for less because of whom it would go to.
+- *Unless:* Some course other than “the parents having the child vaccinated” would bring about “the child being protected from measles” at less cost, or more easily.
+- *Unless:* All told, the costs of the action “the parents having the child vaccinated” outweigh its benefits.
 - **So:** Action “the parents having the child vaccinated” should be performed.
 
 *Note:* It cites a good consequence but sets it against no harm, so it is positive consequences.
@@ -1061,7 +641,7 @@ How bad a consequence is, beside how likely it is. The book's questions on conse
 
 **Kind:** question. **Decision:** D065 (decided). **Stage:** decided. **Found:** the independent review of proposal D055-D059, version 1, 2026-10-22. **Finder's confidence:** medium.
 
-**Outcome:** merge (positive_consequences and negative_consequences, as a question (how serious)), 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D065: applied by proposal D008-D074 (2026-11-25), as the exception too_slight(A,G) of 33.1, 33.2 and their modal variants, neutral as to polarity (D053); the sketch and its examples left the registry then (the proposal keeps examples of its kind).
+**Outcome:** merge (positive_consequences and negative_consequences, as a question (how serious)), 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D065: applied by proposal D008-D074 (2026-11-25), as the exception too_slight(A,G) of 33.1, 33.2 and their modal variants, neutral as to polarity (D053); the sketch and its examples left the registry then (the proposal keeps examples of its kind). Change 5 (proposal D173, 2026-12-16) adds the answer scheme slight_consequence and proposes the question at a good end, end_too_slight(X,Y) on end_and_means_1, decided under D047 in change 5's round.
 
 A question that the book's three questions on consequences do not ask: is the cited consequence good or bad enough, and for enough people, to bear on whether the action should be done? In WAG good(G) and bad(G) are yes-or-no, so a minimising reply ("the burden is small") can only deny them or be a bare challenge.
 
@@ -1229,6 +809,7 @@ Bindings: A = “building the dam”; G = “the valley's farms being flooded”
 - *Unless:* The action “building the dam” has good consequences that outweigh “the valley's farms being flooded”.
 - *Unless:* In deciding on action “building the dam”, “the valley's farms being flooded” is too slight a consequence to count.
 - *Unless:* In deciding on action “building the dam”, the harm “the valley's farms being flooded” counts for less because of whom it would fall on.
+- *Unless:* All told, the benefits of the action “building the dam” outweigh its costs.
 - **So:** It is not the case that action “building the dam” should be performed.
 
 *Note:* The harm is certain and not catastrophic; nothing is weighed against a small chance, so it is negative consequences.
@@ -1330,7 +911,7 @@ A reply to a negative consequence argument that keeps the action but adds a meas
 **Relation:** addition to negative_consequences (one premise, assumption, exception or question added to a scheme WAG has; usually: merge into the base). One exception added to negative consequences: the cited consequence can be avoided by carrying out the same action another way.
 
 **Nearest in `walton.yml`** (computed from the sketch's formulas):
-- `negative_consequences_mitigation` is 1 from `negative_consequences`, sharing 6 (adds exception avoidable/2; the registry's relation: extends).
+- `negative_consequences_mitigation` is 2 from `negative_consequences`, sharing 6 (adds exception avoidable/2; lacks exception net_benefit/1; the registry's relation: one-formula).
 
 **Closest, and why each falls short:**
 - 33/CQ1: It doubts that the consequence follows from the action as it is, not that it follows from the action as it could be done.
@@ -1457,6 +1038,8 @@ Bindings: A = “governments funding cheaper plant protein”; G = “people eat
 - *Unless:* The action “governments funding cheaper plant protein” has bad consequences that outweigh “people eating less meat without food prices rising”.
 - *Unless:* In deciding on action “governments funding cheaper plant protein”, “people eating less meat without food prices rising” is too slight a consequence to count.
 - *Unless:* In deciding on action “governments funding cheaper plant protein”, the gain “people eating less meat without food prices rising” counts for less because of whom it would go to.
+- *Unless:* Some course other than “governments funding cheaper plant protein” would bring about “people eating less meat without food prices rising” at less cost, or more easily.
+- *Unless:* All told, the costs of the action “governments funding cheaper plant protein” outweigh its benefits.
 - **So:** Action “governments funding cheaper plant protein” should be performed.
 
 *Note:* It proposes another action, argued for on its own, not the same action changed; an alternative, not a mitigation.
@@ -1469,14 +1052,11 @@ Bindings: A = “governments funding cheaper plant protein”; G = “people eat
 
 **Kind:** exception. **Decision:** D066 (decided). **Stage:** decided. **Found:** the second independent review of proposal D055-D059, 2026-10-22. **Finder's confidence:** medium.
 
-**Outcome:** merge (practical reasoning's better-means exception, answered by D075's answer scheme), 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D066; its coding rule in the guidelines since 2026-11-25 (proposal D008-D074): against practical reasoning, better_means; against a consequence argument, Other naming C017 for a course said to be better, and a proposal of another course (action_amendment, move alternative_means) for one only put forward (kialo-batch2/guidelines.md §3.1, OC6).
+**Outcome:** merge (practical reasoning's better-means exception, answered by D075's answer scheme), 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D066; its coding rule in the guidelines since 2026-11-25 (proposal D008-D074): against practical reasoning, better_means; against a consequence argument, Other naming C017 for a course said to be better, and a proposal of another course (action_amendment, move alternative_means) for one only put forward (kialo-batch2/guidelines.md §3.1, OC6). Change 5 (proposal D173, 2026-12-16) proposes, in place of that Other, the exception better_alternative(A,G) on positive consequences with its answer scheme better_course, decided under D047 in change 5's round (a rejection removes it before the merge); the sketch and its examples left the registry with it.
 
 A reply to a positive consequences argument that another action would bring the same good at less cost, or more easily. ND lists alternative courses of action among the questions on consequences; the book's three questions do not ask it, and walton.yml gives it only to practical reasoning.
 
 **Relation:** addition to positive_consequences (one premise, assumption, exception or question added to a scheme WAG has; usually: merge into the base). One exception added to positive consequences: another action brings the same good at less cost. Practical reasoning has the question (ND p. 155; the compendium's 22.1 CQ2 and CQ3).
-
-**Nearest in `walton.yml`** (computed from the sketch's formulas):
-- `positive_consequences_alternative` is 1 from `positive_consequences`, sharing 6 (adds exception better_alternative/2; the registry's relation: extends).
 
 **Closest, and why each falls short:**
 - practical reasoning's realize_more_effectively(P,G,A) (CQ:other_means; (G,A) until 2026-11-24): The question exists, but only for practical reasoning; replies to a consequence argument have none.
@@ -1505,114 +1085,6 @@ A reply to a positive consequences argument that another action would bring the 
 | kialo 5637 | 5637.908 (archived) | clean | Cutting each person's carbon footprint does more, and matters more, than having fewer people; another course for the same good. | review of D055-D059 v4 | session check, 2026-10-23 |
 | kialo 5637 | 5637.151 (archived); also C005 | strain | Changes in technology and ways of life would do far more for resources than fewer births; another course, with minimising. | review of D055-D059 v4 | session check, 2026-10-23 |
 
-**The sketch** (checked as a proposal's candidates are; not in `walton.yml`):
-
-The exception on positive consequences, on D055-D059 version 2's form; none on the negative schemes, since another action is no defeater of a reason against this one.
-
-#### `positive_consequences_alternative`: Positive consequences with an alternatives exception (candidate)
-
-A sketch: not in `walton.yml`.
-
-| Role | Proposed |
-|---|---|
-| variables | `A`, `G` |
-| premises | `brings_about(A,G)`, `good(G)` |
-| exceptions | `bad_outweighs(A,G)`, `too_slight(A,G)`, `gain_discounted_by_bearer(A,G)`, `better_alternative(A,G)` |
-| conclusion | `should_be_performed(A)` |
-
-| Question | Asks | Targets |
-|---|---|---|
-| C017/Q1 | Would another action bring about G at less cost, or more easily, than A? | `better_alternative(A,G)` (exception) |
-
-**Its templates:**
-
-- `better_alternative/2`: “Some action other than %s would bring about %s at less cost.”
-
-**Examples, rendered:**
-
-#### 1. Subsidies instead of a tax
-
-**as an argument**, with `positive_consequences_alternative`; a candidate; our own text.
-
-> A meat tax would cut emissions from farming, so governments should bring one in.
-
-Bindings: A = “governments putting a tax on meat”; G = “lower emissions from farming”.
-
-- The action “governments putting a tax on meat” brings about “lower emissions from farming”.
-- “Lower emissions from farming” is good.
-- *Unless:* The action “governments putting a tax on meat” has bad consequences that outweigh “lower emissions from farming”.
-- *Unless:* In deciding on action “governments putting a tax on meat”, “lower emissions from farming” is too slight a consequence to count.
-- *Unless:* In deciding on action “governments putting a tax on meat”, the gain “lower emissions from farming” counts for less because of whom it would go to.
-- *Unless:* Some action other than “governments putting a tax on meat” would bring about “lower emissions from farming” at less cost.
-- **So:** Action “governments putting a tax on meat” should be performed.
-
-Pressed with its questions:
-
-- **C017/Q1**, at the exception “Some action other than “governments putting a tax on meat” would bring about “lower emissions from farming” at less cost”: Ending the subsidies that keep meat cheap would cut the same emissions and anger fewer voters, as Kialo 13292.171 argues.
-
-#### 2. A new lane
-
-**as an argument**, with `positive_consequences_alternative`; a candidate; our own text.
-
-> A new motorway lane would cut journey times, so the region should build it.
-
-Bindings: A = “the region building a new motorway lane”; G = “shorter journey times”.
-
-- The action “the region building a new motorway lane” brings about “shorter journey times”.
-- “Shorter journey times” is good.
-- *Unless:* The action “the region building a new motorway lane” has bad consequences that outweigh “shorter journey times”.
-- *Unless:* In deciding on action “the region building a new motorway lane”, “shorter journey times” is too slight a consequence to count.
-- *Unless:* In deciding on action “the region building a new motorway lane”, the gain “shorter journey times” counts for less because of whom it would go to.
-- *Unless:* Some action other than “the region building a new motorway lane” would bring about “shorter journey times” at less cost.
-- **So:** Action “the region building a new motorway lane” should be performed.
-
-Pressed with its questions:
-
-- **C017/Q1**, at the exception “Some action other than “the region building a new motorway lane” would bring about “shorter journey times” at less cost”: Retiming the lights at the two junctions would save the same minutes for a fraction of the price.
-
-#### 3. A birth bonus
-
-**as an argument**, with `positive_consequences_alternative`; a candidate; our own text.
-
-> Paying families a bonus for each child would raise the birth rate, so the state should pay it.
-
-Bindings: A = “the state paying a bonus for each child”; G = “a higher birth rate”.
-
-- The action “the state paying a bonus for each child” brings about “a higher birth rate”.
-- “A higher birth rate” is good.
-- *Unless:* The action “the state paying a bonus for each child” has bad consequences that outweigh “a higher birth rate”.
-- *Unless:* In deciding on action “the state paying a bonus for each child”, “a higher birth rate” is too slight a consequence to count.
-- *Unless:* In deciding on action “the state paying a bonus for each child”, the gain “a higher birth rate” counts for less because of whom it would go to.
-- *Unless:* Some action other than “the state paying a bonus for each child” would bring about “a higher birth rate” at less cost.
-- **So:** Action “the state paying a bonus for each child” should be performed.
-
-Pressed with its questions:
-
-- **C017/Q1**, at the exception “Some action other than “the state paying a bonus for each child” would bring about “a higher birth rate” at less cost”: Cheaper childcare raises the birth rate as much and lets parents keep working, in the spirit of Kialo 5637.14546.
-
-#### 4. Clean air by the cheapest means
-
-**a near miss** of `positive_consequences_alternative`: it is `practical_reasoning2`; our own text.
-
-> The city's goal is clean air by 2030, and a congestion charge is the way to get there, so it should bring one in.
-
-Bindings: A = “bringing in a congestion charge”; S1 = “the city's air being dirty”; S2 = “the city's air being clean”; G = “clean air by 2030”; P = “the city”.
-
-- One of the goals of “the city” is “clean air by 2030”.
-- “The city's air being dirty” is the case in the current circumstances.
-- Performing “bringing in a congestion charge” in “the city's air being dirty” would bring about “the city's air being clean”.
-- “Clean air by 2030” would be realized in “the city's air being clean”.
-- *Presumed:* It is possible for “the city” to bring about “bringing in a congestion charge”.
-- *Presumed:* “Clean air by 2030” is possible.
-- *Unless:* There is a way for “the city” to reach the state “the city's air being clean” more effectively than “bringing in a congestion charge”.
-- *Unless:* There is a way for “the city” to realize the goal “clean air by 2030” more effectively than “bringing in a congestion charge”.
-- *Unless:* Intervening actions are needed after performing “bringing in a congestion charge” to achieve “clean air by 2030”.
-- *Unless:* The action “bringing in a congestion charge” has bad consequences that outweigh “clean air by 2030”.
-- *Unless:* Another goal of “the city” is incompatible with “clean air by 2030”.
-- **So:** Action “bringing in a congestion charge” should be performed.
-
-*Note:* Against practical reasoning the question exists already (realize_more_effectively, CQ:other_means).
-
 **Open questions:**
 - An exception on positive consequences and the prudential form only, or a question the game borrows from practical reasoning (D023)?
 - The batch-2 gold answers CQ:other_means only where the parent is practical reasoning (13292.104, 13292.123; 13292.147 until 2026-11-24, when it became a proposal of another course, since it claims no better means, D006).
@@ -1628,7 +1100,7 @@ A reply that the action cannot be carried out, being impractical, politically ou
 **Relation:** addition to positive_consequences (one premise, assumption, exception or question added to a scheme WAG has; usually: merge into the base). One assumption added to positive consequences: the action can be carried out. Practical reasoning has it (ND p. 155, the practicality premise; walton.yml's possible_bring_about(P,A), possible(A) until 2026-11-24).
 
 **Nearest in `walton.yml`** (computed from the sketch's formulas):
-- `positive_consequences_feasible` is 1 from `positive_consequences`, sharing 6 (adds assumption possible/1; the registry's relation: extends).
+- `positive_consequences_feasible` is 3 from `positive_consequences`, sharing 6 (adds assumption possible/1; lacks exception better_alternative/2, exception net_cost/1; the registry's relation: close).
 
 **Closest, and why each falls short:**
 - practical reasoning's possible_bring_about(P,A) (CQ:possibility; possible(A) until 2026-11-24): The assumption exists, but only for practical reasoning.
@@ -1744,6 +1216,7 @@ Bindings: A = “building a high-speed line to the north”; G = “the line cos
 - *Unless:* The action “building a high-speed line to the north” has good consequences that outweigh “the line costing billions”.
 - *Unless:* In deciding on action “building a high-speed line to the north”, “the line costing billions” is too slight a consequence to count.
 - *Unless:* In deciding on action “building a high-speed line to the north”, the harm “the line costing billions” counts for less because of whom it would fall on.
+- *Unless:* All told, the benefits of the action “building a high-speed line to the north” outweigh its costs.
 - **So:** It is not the case that action “building a high-speed line to the north” should be performed.
 
 *Note:* A cost is a consequence of doing the action, argued against it; it does not say that the action cannot be done.
@@ -1772,7 +1245,7 @@ A consequence argument answered by a right, a duty or a value rather than by ano
 **Relation:** addition to positive_consequences, negative_consequences (one premise, assumption, exception or question added to a scheme WAG has; usually: merge into the base). One exception added: a right or a duty rules the action in or out whatever its consequences.
 
 **Nearest in `walton.yml`** (computed from the sketch's formulas):
-- `positive_consequences_rights` is 1 from `positive_consequences`, sharing 6 (adds exception forbidden/1; the registry's relation: extends).
+- `positive_consequences_rights` is 3 from `positive_consequences`, sharing 6 (adds exception forbidden/1; lacks exception better_alternative/2, exception net_cost/1; the registry's relation: close).
 
 **Closest, and why each falls short:**
 - practical reasoning's side-effect exception (side_effects(A,S1) until 2026-11-24, now bad_outweighs(A,G)): It weighed a value that the action demotes, inside practical reasoning only; since proposal D004-D075 it is the claim that the bad consequences outweigh the goal (D070, D091).
@@ -1897,6 +1370,7 @@ Bindings: A = “governments putting a tax on meat”; G = “people resenting t
 - *Unless:* The action “governments putting a tax on meat” has good consequences that outweigh “people resenting the state for policing their food”.
 - *Unless:* In deciding on action “governments putting a tax on meat”, “people resenting the state for policing their food” is too slight a consequence to count.
 - *Unless:* In deciding on action “governments putting a tax on meat”, the harm “people resenting the state for policing their food” counts for less because of whom it would fall on.
+- *Unless:* All told, the benefits of the action “governments putting a tax on meat” outweigh its costs.
 - **So:** It is not the case that action “governments putting a tax on meat” should be performed.
 
 *Note:* It cites a consequence of the tax, people's resentment, not a right that rules it out, so it is negative consequences.
@@ -1929,7 +1403,7 @@ An action should be done because, if it is not, a bad outcome befalls others or 
 **Relation:** variant of positive_consequences, negative_consequences_prudential (a scheme WAG has with a premise, the conclusion or the modality changed; usually: a domain version, or add it to the base's family). Positive consequences with the harm of not acting cited as such (omission_leads_to, bad) instead of its not happening as a good; or the prudential form for a harm to others. The guidelines code it as positive consequences (kialo-batch2/guidelines.md §3.1, OC13). Need for help (38) and distress (39) argue from a third party's harm too (the book p. 101), but their conclusions meet nothing (D063), so they are closest items, not its base.
 
 **Nearest in `walton.yml`** (computed from the sketch's formulas):
-- `harm_of_inaction` is 4 from `positive_consequences`, sharing 4 (adds premise bad/1, premise omission_leads_to/2; lacks premise brings_about/2, premise good/1).
+- `harm_of_inaction` is 6 from `positive_consequences`, sharing 4 (adds premise bad/1, premise omission_leads_to/2; lacks exception better_alternative/2, exception net_cost/1, premise brings_about/2, premise good/1).
 
 **Closest, and why each falls short:**
 - positive consequences (33.1), with G the harm's not happening: It fits, but restates the harm as a good ("the streets staying dry"), and its likelihood question then asks about the action's effect, not about what happens without it.
@@ -2427,14 +1901,11 @@ Predictions of an agent's action from the agent's reasons: what the agent expect
 
 **Kind:** scheme. **Decision:** D068 (decided). **Stage:** decided. **Found:** the independent review of proposal D055-D059, version 1, 2026-10-22. **Finder's confidence:** medium.
 
-**Outcome:** add, 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D068: a scheme of its own, through the proposal path.
+**Outcome:** add, 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D068: a scheme of its own, through the proposal path. Applied by proposal D173 (change 5, 2026-12-16) as incentive_prediction, through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind).
 
 A prediction that an agent will (or will not) do something because the agent expects it to bring something the agent wants (or fears). Predictive debates use it to support a factual claim, not a recommendation, so it must not meet should_be_performed.
 
 **Relation:** new (a pattern of its own: no scheme WAG has is its form; usually: add). It concludes a prediction of what an agent will do, from what the agent expects an action to bring and wants; its sketch shares no formula with any scheme of walton.yml. Practical reasoning concludes what should be done, and 31.4 predicts from character.
-
-**Nearest in `walton.yml`** (computed from the sketch's formulas):
-- `incentive_prediction` shares no formula with any scheme of `walton.yml`.
 
 **Closest, and why each falls short:**
 - practical reasoning (22, 22.1): It concludes what an agent should do, not what the agent will do.
@@ -2455,107 +1926,6 @@ A prediction that an agent will (or will not) do something because the agent exp
 | kialo 5637 | 5637.10799 | strain | Access to abortion can encourage promiscuity, citing a study; an incentive effect cited as a consequence. | review of D055-D059 v2 | session check, 2026-10-23 |
 | kialo 5637 | 5637.12060 | strain | When abortion cost teenagers more, they had safer sex; a prediction from incentives, as evidence. | review of D055-D059 v2 | session check, 2026-10-23 |
 | kialo 13564 | 13564.33 | clean | People want control over their lives, and enhancement gives it, so they will likely embrace it. | review of D055-D059 v4 | session check, 2026-10-23 |
-
-**The sketch** (checked as a proposal's candidates are; not in `walton.yml`):
-
-#### `incentive_prediction`: Prediction from an agent's incentives (candidate)
-
-A sketch: not in `walton.yml`.
-
-| Role | Proposed |
-|---|---|
-| variables | `P`, `A`, `G` |
-| premises | `can_do(P,A)`, `expects(P,A,G)`, `wants(P,G)` |
-| exceptions | `stronger_counter_incentive(P,A)` |
-| conclusion | `likely_to_do(P,A)` |
-
-| Question | Asks | Targets |
-|---|---|---|
-| C009/Q1 | Does P have a stronger reason not to do A? | `stronger_counter_incentive(P,A)` (exception) |
-| C009/Q2 | Does P really expect A to bring about G? | `expects(P,A,G)` (premise) |
-
-**Its templates:**
-
-- `can_do/2`: “%s is in a position to undertake %s.”
-- `expects/3`: “%s expects %s to bring about %s.”
-- `likely_to_do/2`: “%s is likely to undertake %s.”
-- `stronger_counter_incentive/2`: “%s has a stronger reason not to undertake %s.”
-- `wants/2`: “%s wants %s.”
-
-**Examples, rendered:**
-
-#### 1. A race for AGI
-
-**as an argument**, with `incentive_prediction`; a candidate; Kialo 27150.197.
-
-> The military applications of AGI would ensure that governments devote resources to developing it before other governments do.
-
-Bindings: P = “governments”; A = “developing AGI”; G = “military advantage over other governments”.
-
-- “Governments” is in a position to undertake “developing AGI”.
-- “Governments” expects “developing AGI” to bring about “military advantage over other governments”.
-- “Governments” wants “military advantage over other governments”.
-- *Unless:* “Governments” has a stronger reason not to undertake “developing AGI”.
-- **So:** “Governments” is likely to undertake “developing AGI”.
-
-Pressed with its questions:
-
-- **C009/Q1**, at the exception ““Governments” has a stronger reason not to undertake “developing AGI””: An arms-control treaty with inspections would make a secret programme costlier than falling behind.
-
-#### 2. Curiosity about consciousness
-
-**as an argument**, with `incentive_prediction`; a candidate; Kialo 13564.430.
-
-> Our curiosity and obsession in the search for human consciousness will lead us to figuring out how to be transhuman.
-
-Bindings: P = “researchers”; A = “pursuing ways to become transhuman”; G = “understanding human consciousness”.
-
-- “Researchers” is in a position to undertake “pursuing ways to become transhuman”.
-- “Researchers” expects “pursuing ways to become transhuman” to bring about “understanding human consciousness”.
-- “Researchers” wants “understanding human consciousness”.
-- *Unless:* “Researchers” has a stronger reason not to undertake “pursuing ways to become transhuman”.
-- **So:** “Researchers” is likely to undertake “pursuing ways to become transhuman”.
-
-Pressed with its questions:
-
-- **C009/Q2**, at the premise ““Researchers” expects “pursuing ways to become transhuman” to bring about “understanding human consciousness””: Research on consciousness studies brains as they are; nothing suggests that its researchers expect enhancement to answer their questions.
-
-#### 3. A price war
-
-**as an argument**, with `incentive_prediction`; a candidate; our own text.
-
-> If we cut prices, the supermarket next door will cut theirs too, since it expects to lose its customers otherwise and it wants to keep them.
-
-Bindings: P = “the supermarket next door”; A = “cutting its prices”; G = “keeping its customers”.
-
-- “The supermarket next door” is in a position to undertake “cutting its prices”.
-- “The supermarket next door” expects “cutting its prices” to bring about “keeping its customers”.
-- “The supermarket next door” wants “keeping its customers”.
-- *Unless:* “The supermarket next door” has a stronger reason not to undertake “cutting its prices”.
-- **So:** “The supermarket next door” is likely to undertake “cutting its prices”.
-
-#### 4. Governments should build AGI
-
-**a near miss** of `incentive_prediction`: it is `practical_reasoning2`; our own text.
-
-> Governments want military superiority, and developing AGI is how to get it, so they should develop it.
-
-Bindings: A = “governments developing AGI”; S1 = “governments lacking military superiority”; S2 = “governments having military superiority”; G = “military superiority”; P = “governments”.
-
-- One of the goals of “governments” is “military superiority”.
-- “Governments lacking military superiority” is the case in the current circumstances.
-- Performing “governments developing AGI” in “governments lacking military superiority” would bring about “governments having military superiority”.
-- “Military superiority” would be realized in “governments having military superiority”.
-- *Presumed:* It is possible for “governments” to bring about “governments developing AGI”.
-- *Presumed:* “Military superiority” is possible.
-- *Unless:* There is a way for “governments” to reach the state “governments having military superiority” more effectively than “governments developing AGI”.
-- *Unless:* There is a way for “governments” to realize the goal “military superiority” more effectively than “governments developing AGI”.
-- *Unless:* Intervening actions are needed after performing “governments developing AGI” to achieve “military superiority”.
-- *Unless:* The action “governments developing AGI” has bad consequences that outweigh “military superiority”.
-- *Unless:* Another goal of “governments” is incompatible with “military superiority”.
-- **So:** Action “governments developing AGI” should be performed.
-
-*Note:* It recommends the action from a goal; the candidate predicts the action from the agent's reasons.
 
 **Open questions:**
 - Its conclusion is a prediction; how does it meet the practical claims (it should not) and the factual claims about the future (cause to effect's will_occur)?

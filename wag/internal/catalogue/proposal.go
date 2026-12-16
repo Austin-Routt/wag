@@ -272,7 +272,11 @@ func CheckProposal(p *Proposal, src *Sources) []Finding {
 	all := append([]Scheme{}, p.Schemes...)
 	if c := p.Candidates; c != nil {
 		for _, s := range c.Schemes {
-			if _, ok := findWalton(src, s.ID); ok || p.Questions[s.ID] != nil || in(schemeIDs(p.Schemes), s.ID) {
+			// A candidate that a later applied proposal added to walton.yml
+			// is that proposal's now; its sketch here is the record of how
+			// it began (case PC6: D001-D028-D029's a_fortiori, added by D173).
+			_, inWalton := findWalton(src, s.ID)
+			if later := inWalton && src.laterScheme(p, s) != nil; !later && (inWalton || p.Questions[s.ID] != nil || in(schemeIDs(p.Schemes), s.ID)) {
 				bad("candidate %s: a candidate is a new scheme, neither in walton.yml nor proposed", s.ID)
 			}
 			all = append(all, s)
@@ -280,7 +284,7 @@ func CheckProposal(p *Proposal, src *Sources) []Finding {
 		for k := range c.Language {
 			if _, ok := p.Language[k]; ok {
 				bad("candidates: template %s is also proposed", k)
-			} else if _, ok := src.Language[k]; ok {
+			} else if _, ok := src.Language[k]; ok && src.laterCandidateTemplate(p, k) == nil {
 				bad("candidates: template %s is already in walton.yml", k)
 			}
 		}

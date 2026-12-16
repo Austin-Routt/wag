@@ -89,13 +89,14 @@ critical_questions:
   answer: 'The critic, who raises it with an argument. Against: a factor in this case,
     present now or coming with E1, that keeps E1 from bringing about E2, such as a
     stronger opposing cause or a countermeasure already in place, which undercuts
-    the argument through interference(E1,E2). The exception names the effect (D071,
-    D097), so another argument from E1 to another effect is not touched. A countermeasure
-    the agent would add to a policy argues for the amended policy, an action amendment
-    (OC6), not this exception; a factor that only makes E2 smaller, while E2 still
-    follows, answers neither this question nor the first. For: showing that no such
-    factor is present, or that it cannot keep E2 from following.'
-  status: drafted by Claude Code, 2026-11-28
+    the argument through interference(E1,E2); factor_interference concludes it (since
+    change 5). The exception names the effect (D071, D097), so another argument from
+    E1 to another effect is not touched. A countermeasure the agent would add to a
+    policy argues for the amended policy, an action amendment (OC6), not this exception;
+    a factor that only makes E2 smaller, while E2 still follows, answers neither this
+    question nor the first. For: showing that no such factor is present, or that it
+    cannot keep E2 from following.'
+  status: drafted by Claude Code, 2026-12-16
 summary:
   text: Use it to predict, or to explain, that an event E2 happens or will happen
     in a case because an event E1 happens there, and events like E1 generally bring
@@ -129,6 +130,12 @@ contrasts:
     with no bad end and no proposal to reject is a series of cause_to_effect arguments
     (cause_to_effect_modal when the first cause is only proposed or possible).
   status: drafted by Claude Code, 2026-10-22
+- scheme: factor_interference
+  text: 'factor_interference answers this scheme at interference(E1,E2): a factor
+    in the case keeps E1 from bringing about E2 (28/CQ3). Choose it for a reply that
+    names the factor; a denial that events like E1 bring about events like E2 attacks
+    causes(E1,E2) (28/CQ1).'
+  status: drafted by Claude Code, 2026-12-16
 - scheme: positive_consequences
   text: Choose positive_consequences when the effect is cited to argue that an action
     should be done; choose cause_to_effect when the point is only that the effect
@@ -337,3 +344,6 @@ history:
     it still follows, answers neither the first question nor the exception (at a cited
     consequence, too_slight); a safeguard the agent would add to the policy is an
     amendment (OC6); the proposal''s sewage example added'
+- date: "2026-12-16"
+  by: Claude Code
+  what: 'change 5 (proposal D173): factor_interference named as the answer at interference'

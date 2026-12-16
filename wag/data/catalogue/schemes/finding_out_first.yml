@@ -169,6 +169,21 @@ contrasts:
 - scheme: harm_reduction
   text: ""
   status: todo
+- scheme: lesser_evil
+  text: ""
+  status: todo
+- scheme: slight_consequence
+  text: ""
+  status: todo
+- scheme: better_course
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_good
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad
+  text: ""
+  status: todo
 - scheme: ignorance
   text: 'The argument from ignorance concludes that a claim is false because it would
     be known if it were true and is not; in Walton''s account it is the argument of

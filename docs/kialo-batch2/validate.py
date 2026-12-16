@@ -1,6 +1,10 @@
 """Validate gold.json and lexicon.json (or another annotation file).
 
     python3 -I validate.py [ANNOTATIONS.json] [--case CASE.json] [--items ITEMS.json] [--lexicon LEXICON.json]
+                           [--named-other]
+
+--named-other adds R23, a rule of the records made under the guidelines' version 5 (§7, R5.5): an item with an
+`other` instance names its pattern in notes.candidate_pattern.
 
 Everything it reads is in the repository: walton.yml
 (docs/scheme-registry/walton-clean/), the compendium links
@@ -46,6 +50,12 @@ go_load, spellings = _gojson.load, _gojson.spellings
 DOC = os.path.dirname(os.path.abspath(__file__)) + '/'
 REPO = os.path.normpath(DOC + '../..') + '/'
 ARGS = sys.argv[1:]
+# R23 (guidelines §7, R5.5; change 5, D172): an item with an `other` instance names its pattern in
+# notes.candidate_pattern. A rule of the records made under the guidelines' version 5, so it is asked for
+# (--named-other): records made before it, the gold among them, were not held to it.
+NAMED_OTHER = '--named-other' in ARGS
+if NAMED_OTHER:
+    ARGS.remove('--named-other')
 REPIN = '--repin' in ARGS
 if REPIN:
     ARGS.remove('--repin')
@@ -146,8 +156,10 @@ cqs = json.load(open(NASCQ + 'critical_questions.json'))
 WAG2W = {k: v['carneades_id'] for k, v in json.load(open(NASCQ + 'schemes.json')).items()}
 # The game's scheme that plays each walton.yml scheme (R16: an instance's wag_id).
 GAME_OF = {w: k for k, w in WAG2W.items()}
-# The answer schemes (D075): each concludes an exception of another scheme.
-ANSWER_SCHEMES = ('bad_outweighs_good', 'good_outweighs_bad', 'better_means', 'finding_out_first')
+# The answer schemes (D075): each concludes an exception of another scheme. Since change 5 (proposal D173,
+# 2026-12-16) also factor_interference, slight_consequence, relevant_difference and better_course.
+ANSWER_SCHEMES = ('bad_outweighs_good', 'good_outweighs_bad', 'better_means', 'finding_out_first',
+                  'factor_interference', 'slight_consequence', 'relevant_difference', 'better_course')
 errors, unresolved_values = [], []
 def err(m): errors.append(m)
 
@@ -874,6 +886,11 @@ for it in gold['items']:
         elif ad['changed_fields'] == [] and ad['reason'] != 'agreed':
             err(f'{cid}: empty changes but reason != agreed')
     thesis = cid == THESIS_ID
+    # R23 (asked for with --named-other; guidelines §7, R5.5): an item with an `other` instance names its pattern.
+    if NAMED_OTHER and any((ins.get('scheme') or {}).get('walton_id') == 'other' for ins in it.get('instances') or []):
+        cp = (it.get('notes') or {}).get('candidate_pattern')
+        if not (isinstance(cp, str) and cp.strip()):
+            err(f'{cid}: R23 it has an other instance but names no pattern in notes.candidate_pattern (guidelines §7, R5.5)')
     # R12 (format 2): every instance has an id of its own claim, used once and
     # never retired.
     if F2:

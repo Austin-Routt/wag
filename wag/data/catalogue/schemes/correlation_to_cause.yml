@@ -120,6 +120,9 @@ contrasts:
     given and passes horrible costs back along it; it never argues that the link exists.
     Choose correlation_to_cause only when the text argues for the link from co-occurrence.'
   status: drafted by Claude Code, 2026-10-22
+- scheme: factor_interference
+  text: ""
+  status: todo
 examples:
 - text: Regions where people eat the most red meat also have the highest rates of
     heart disease, so red meat causes heart disease.

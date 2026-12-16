@@ -108,6 +108,21 @@ contrasts:
 - scheme: finding_out_first
   text: ""
   status: todo
+- scheme: lesser_evil
+  text: ""
+  status: todo
+- scheme: slight_consequence
+  text: ""
+  status: todo
+- scheme: better_course
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_good
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad
+  text: ""
+  status: todo
 examples:
 - text: Pay the parking fine by Friday, or I will have your car towed. You don't want
     that. So pay by Friday.

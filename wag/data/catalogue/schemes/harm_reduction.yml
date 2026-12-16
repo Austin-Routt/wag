@@ -44,9 +44,11 @@ critical_questions:
   answer: 'The critic, who raises it with an argument. Against: a course open to the
     same agent that would prevent E, not only make it less harmful, named in the answer
     (education that stops the drinking), which undercuts the argument through preventable_otherwise(A,E).
-    Coded with Other (docs/kialo-batch2/guidelines.md §3.1, OC17). For: showing that
-    no such course is open, or that it would not prevent E.'
-  status: drafted by Claude Code, 2026-11-25
+    No answer scheme concludes it: coded by the guidelines'' §7, R5.4, the step from
+    the claim''s reason a defeasible modus ponens (with Other before change 5) (docs/kialo-batch2/guidelines.md
+    §3.1, OC17). For: showing that no such course is open, or that it would not prevent
+    E.'
+  status: drafted by Claude Code, 2026-12-16
 - id: walton/no_net_reduction
   targets: [{formula: 'no_net_reduction(A,E)', locus: exception}]
   note: 'Neither the book nor the game asks it: the scheme is WAG''s (D072, candidate
@@ -57,10 +59,12 @@ critical_questions:
     E does overall would not fall, for instance because A makes E so much more frequent
     (more festival-goers take pills once they can test them), which undercuts the
     argument through no_net_reduction(A,E). A more frequent E need not offset the
-    gain: 15 occurrences at a harm of 20 are less than 10 at 100. Coded with Other
-    (docs/kialo-batch2/guidelines.md §3.1, OC17). For: showing that the harm overall
-    does fall: E would not grow so much, or the harm per occurrence falls by more.'
-  status: drafted by Claude Code, 2026-11-25
+    gain: 15 occurrences at a harm of 20 are less than 10 at 100. No answer scheme
+    concludes it: coded by the guidelines'' §7, R5.4, the step from the claim''s reason
+    a defeasible modus ponens (with Other before change 5) (docs/kialo-batch2/guidelines.md
+    §3.1, OC17). For: showing that the harm overall does fall: E would not grow so
+    much, or the harm per occurrence falls by more.'
+  status: drafted by Claude Code, 2026-12-16
 summary:
   text: 'WAG''s argument from what happens anyway (D072, 2026-11-25; candidate C022):
     E happens whether or not A is done (happens_anyway(A,E)), and doing A makes each
@@ -133,6 +137,21 @@ contrasts:
 - scheme: finding_out_first
   text: ""
   status: todo
+- scheme: lesser_evil
+  text: ""
+  status: todo
+- scheme: slight_consequence
+  text: ""
+  status: todo
+- scheme: better_course
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_good
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad
+  text: ""
+  status: todo
 examples:
 - text: People will take drugs at the festival whether or not it offers pill testing.
     Free pill testing would make each time less dangerous. The festival should offer
@@ -197,3 +216,11 @@ history:
   by: Claude Code
   what: 'drafted after proposal D008-D074: the questions, summary, the contrasts with
     its close relatives, the decisions on its discrepancies and the proposal''s examples'
+- date: "2026-12-16"
+  by: Claude Code
+  what: 'change 5 (proposal D173): an answer with no answer scheme is coded by the
+    guidelines'' §7, R5.4'
+- date: "2026-12-16"
+  by: Claude Code
+  what: 'change 5 (proposal D173): an answer with no answer scheme is coded by the
+    guidelines'' §7, R5.4'
