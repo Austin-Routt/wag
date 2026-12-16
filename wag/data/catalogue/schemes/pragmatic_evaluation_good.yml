@@ -17,9 +17,9 @@ walton:
     an event by what it leads to (Chaim Perelman and Lucie Olbrechts-Tyteca, The New
     Rhetoric, 1969, p. 266, as Douglas Walton, The Place of Emotion in Argument, 1992,
     p. 167, quotes it). D139''s sketch (decision D139, version 2c, 2026-12-14), applied
-    by change 5 (proposal D173) and to be decided under D047 in change 5''s round.
-    For things and events: a verdict on an act is a consequence argument (OC1). Not
-    in the compendium.'
+    by change 5 (proposal D173) for an effect the thing is said to lead to, and to
+    be decided under D047 in change 5''s round. For things and events: a verdict on
+    an act is a consequence argument (OC1). Not in the compendium.'
 formulas:
   variables: [X, G]
   premises:
@@ -44,21 +44,23 @@ critical_questions:
 - id: walton/bad_outweighs_for
   targets: [{formula: 'bad_outweighs_for(X,G)', locus: exception}]
   note: D139's sketch (proposal D139, version 2c; applied by proposal D173, decided
-    under D047 in change 5's round).
+    under D047 in change 5's round). A verdict for someone carries its scope in X,
+    so the question weighs within it.
   paraphrase: Does X lead to something bad that matters more than G?
   answer: 'The critic, who raises it with an argument. Against: a bad effect of X
-    that matters more than G, for the same people or for others (the takeover drove
-    away the moderators), which undercuts the argument through bad_outweighs_for(X,G).
-    For: showing that the bad effects are smaller, or fall outside what the claim
-    weighs.'
+    that matters more than G, within the verdict''s scope (the ash also buried the
+    farmers'' orchards for a decade), which undercuts the argument through bad_outweighs_for(X,G).
+    For: showing that the bad effects are smaller, or fall outside the verdict''s
+    scope.'
   status: drafted by Claude Code, 2026-12-16
 summary:
   text: Use it when a thing or an event X is judged good because it leads to G, which
     is good, and G is no one's aim (the eruption was good for the farmers, because
     its ash enriched their soil). It concludes good(X), the pragmatic argument in
-    its evaluative form (Perelman and Olbrechts-Tyteca 1969, p. 266); an end someone
-    aims at is ends and means, and a verdict on an action is a consequence argument
-    (OC1, D139).
+    its evaluative form (Perelman and Olbrechts-Tyteca 1969, p. 266). A verdict for
+    someone carries its scope in X (the eruption, for the farmers). An effect the
+    thing may lead to is pragmatic_evaluation_good_modal; an end someone aims at is
+    ends and means; a verdict on an action is a consequence argument (OC1, D139).
   status: drafted by Claude Code, 2026-12-16
 contrasts:
 - scheme: positive_consequences
@@ -130,28 +132,37 @@ contrasts:
 - scheme: pragmatic_evaluation_bad
   text: ""
   status: todo
+- scheme: pragmatic_evaluation_good_modal
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
 - scheme: end_and_means_1
   text: end_and_means_1 values a thing for an end it serves, someone's aim; pragmatic_evaluation_good
-    for an effect that is no one's aim (OC1, D139). Choose end_and_means_1 for news,
-    an aim of social media's users; choose pragmatic_evaluation_good for new shops
-    by a motorway, which no one built it for.
+    for an effect that is no one's aim (OC1, D139). Choose end_and_means_1 for a library
+    valued for the reading it serves, an aim of its users; choose pragmatic_evaluation_good
+    for new shops by a motorway, which no one built it for.
   status: drafted by Claude Code, 2026-12-16
 examples:
 - text: This will help rid Twitter of the accusation that its algorithms promote certain
     content over others.
   kialo: "58092.196"
   coding: 'X = Musk''s takeover of Twitter; G = Twitter rid of the accusation that
-    its algorithms favour some content. The effect is no one''s aim in the claim:
-    it does not say the takeover was made to end the accusation (D139). Were it an
-    aim of the one who made the takeover, it would be an end the takeover serves:
-    ends and means.'
+    its algorithms favour some content. 58092''s thesis judges the takeover, a value
+    thesis with no action (D139): X is the takeover as an event, not an act the discussion
+    decides (OC1). The effect is no one''s aim in the claim or its parent: neither
+    says the takeover was made to end the accusation. Were it an aim of the one who
+    made the takeover, it would be an end the takeover serves: ends and means.'
   status: drafted by Claude Code, 2026-12-16
 - text: The eruption was good for the island's farmers in the end, because its ash
     enriched their soil.
-  coding: X = the eruption; G = the island's soil enriched by the ash. An event no
-    one made, judged by an effect that was no one's aim (D139's example). Its scope,
-    the farmers, stays in G's words and the note; a greater effect the other way is
-    the exception.
+  coding: X = the eruption, for the island's farmers; G = the farmers' soil enriched
+    by the ash. An event no one made, judged by an effect that was no one's aim (D139's
+    example). The verdict is for the farmers, so X carries that scope and the conclusion
+    keeps it. A harm to others, the fishermen whose harbour the ash silted, bears
+    on another verdict, the eruption for the fishermen, not on this one; an overall
+    verdict on the eruption is a further step that weighs both.
   status: drafted by Claude Code, 2026-12-16
 - text: Curbing meat consumption would reduce health care costs.
   kialo: "13292.3"
@@ -169,9 +180,9 @@ discrepancies:
     by what it leads to (Chaim Perelman and Lucie Olbrechts-Tyteca, The New Rhetoric,
     1969, p. 266, as Douglas Walton, The Place of Emotion in Argument, 1992, p. 167,
     quotes it). D139''s sketch (decision D139, version 2c, 2026-12-14), applied by
-    change 5 (proposal D173) and to be decided under D047 in change 5''s round. For
-    things and events: a verdict on an act is a consequence argument (OC1). Not in
-    the compendium.'
+    change 5 (proposal D173) for an effect the thing is said to lead to, and to be
+    decided under D047 in change 5''s round. For things and events: a verdict on an
+    act is a consequence argument (OC1). Not in the compendium.'
   decision: ""
   status: generated
 classification:
@@ -198,3 +209,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D173 (change
     5)
+- date: "2026-12-16"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 2, after the named model's review of its first version (D047)

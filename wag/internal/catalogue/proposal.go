@@ -275,8 +275,18 @@ func CheckProposal(p *Proposal, src *Sources) []Finding {
 			// A candidate that a later applied proposal added to walton.yml
 			// is that proposal's now; its sketch here is the record of how
 			// it began (case PC6: D001-D028-D029's a_fortiori, added by D173).
+			// An applied proposal's sketch that the later proposal changed
+			// (D173's second version changed C002's parallel argument after
+			// its review) is that record too, and the change is named.
 			_, inWalton := findWalton(src, s.ID)
-			if later := inWalton && src.laterScheme(p, s) != nil; !later && (inWalton || p.Questions[s.ID] != nil || in(schemeIDs(p.Schemes), s.ID)) {
+			later := inWalton && src.laterScheme(p, s) != nil
+			if inWalton && !later {
+				if at := src.laterSchemeChanged(p, s); at != nil {
+					later = true
+					warn("candidate %s: adopted by %s (%s) with changes; this sketch is the record of how it began", s.ID, at.Title, at.Date)
+				}
+			}
+			if !later && (inWalton || p.Questions[s.ID] != nil || in(schemeIDs(p.Schemes), s.ID)) {
 				bad("candidate %s: a candidate is a new scheme, neither in walton.yml nor proposed", s.ID)
 			}
 			all = append(all, s)
@@ -285,7 +295,11 @@ func CheckProposal(p *Proposal, src *Sources) []Finding {
 			if _, ok := p.Language[k]; ok {
 				bad("candidates: template %s is also proposed", k)
 			} else if _, ok := src.Language[k]; ok && src.laterCandidateTemplate(p, k) == nil {
-				bad("candidates: template %s is already in walton.yml", k)
+				if at := src.laterTemplate(p, k); at != nil {
+					warn("candidates: template %s: %s (%s) set walton.yml's text later; this sketch's text is the record of how it began", k, at.Title, at.Date)
+				} else {
+					bad("candidates: template %s is already in walton.yml", k)
+				}
 			}
 		}
 	}

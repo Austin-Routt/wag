@@ -42,9 +42,9 @@ NEW_EXC = {'positive_consequences': ['better_alternative(A,G)', 'net_cost(A)'],
            'negative_consequences': ['net_benefit(A)'],
            'end_and_means_1': ['end_too_slight(X,Y)']}
 NOTE = ('exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all '
-        "of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) "
-        'and, at a good end, an end too slight to make its means good (C005\'s question) are exceptions, the critic\'s '
-        'to support.')
+        "of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing "
+        "the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a "
+        "favourable verdict on its means (C005's question) are exceptions, the critic's to support.")
 for k in ('better_alternative/2', 'net_cost/1', 'net_benefit/1', 'end_too_slight/2'):
     if k not in LANG:
         raise SystemExit(f'{WALTON} has no template {k}: apply proposal D173 to walton.yml first')

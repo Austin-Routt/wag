@@ -90,9 +90,9 @@ contrasts:
   text: pragmatic_evaluation_bad judges a thing by an effect that is no one's aim;
     end_and_means_bad by a bad end it serves, an aim of those who make, use or misuse
     it (OC1, D139). The two differ by a premise (leads_to for means_to_end) and an
-    exception. Choose end_and_means_bad for radicalising people, an aim of those who
-    misuse social media; choose pragmatic_evaluation_bad for harm to its users' health,
-    which no one aims at.
+    exception. Choose end_and_means_bad for a lock-pick, a means to burglary for those
+    who misuse it; choose pragmatic_evaluation_bad for a factory's smoke, which no
+    one aims at.
   status: drafted by Claude Code, 2026-12-16
 examples:
 - text: Rigging the vote is the means to keeping a corrupt mayor in office, and that
@@ -153,3 +153,7 @@ history:
   by: Claude Code
   what: D139's sentence in the summary (applied with change 5); the contrast with
     pragmatic_evaluation_bad
+- date: "2026-12-16"
+  by: Claude Code
+  what: revised with proposal D173 version 2, after the named model's review of its
+    first version (D047)

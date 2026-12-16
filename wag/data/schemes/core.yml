@@ -2,7 +2,7 @@
 # the entries' game parts and formulas, and game/), with the NASCQ files beside
 # it. Do not edit them: edit the catalogue and generate them again
 # (docs/c5-game.md).
-# catalogue: 4eb163b3733aa884
+# catalogue: 6632dc17a46e85d4
 #
 # WAG Core Argumentation Schemes for Carneades-4
 #
@@ -62,8 +62,8 @@ language:
   ¬too_slight/2: "In deciding on action %s, %s is not too slight a consequence to count."
   gain_discounted_by_bearer/2: "In deciding on action %s, the gain %s counts for less because of whom it would go to."
   ¬gain_discounted_by_bearer/2: "In deciding on action %s, the gain %s does not count for less because of whom it would go to."
-  better_alternative/2: "Some course other than %s would bring about %s at less cost, or more easily."
-  ¬better_alternative/2: "No course other than %s would bring about %s at less cost, or more easily."
+  better_alternative/2: "A course that could be taken in place of %s would bring about %s as fully, at less cost or more easily."
+  ¬better_alternative/2: "No course that could be taken in place of %s would bring about %s as fully, at less cost or more easily."
   net_cost/1: "All told, the costs of the action %s outweigh its benefits."
   ¬net_cost/1: "All told, the costs of the action %s do not outweigh its benefits."
   bad/1: "%s is bad."

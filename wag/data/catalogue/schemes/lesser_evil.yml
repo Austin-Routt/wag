@@ -13,14 +13,18 @@ tier: 2
 walton:
   id: lesser_evil
   title: The lesser evil
-  source: WAG's scheme from candidate C010 (decision D083, 2026-12-13; applied by
-    change 5, proposal D173). Of two courses, one of which must be taken, both bad,
-    the less bad one should be taken; its weak point is a third course. Not in the
-    compendium.
+  source: 'WAG''s scheme from candidate C010 (decision D083, 2026-12-13; applied by
+    change 5, proposal D173). A supported forced choice between feasible courses for
+    one decision maker (D083): P must take one of A and B and can take either, both
+    bring about something bad, and A''s is the less bad, so A should be taken. Its
+    exceptions are a third course open to P, so that neither need be taken (the sketch''s
+    weak point), and a balance that the compared harms leave out, A worse all told
+    (as C004''s balance is an exception, D083). An omission keeps D069''s coding unless
+    the claim asserts the forced choice (D083). Not in the compendium.'
 formulas:
-  variables: [A, B, G1, G2]
+  variables: [P, A, B, G1, G2]
   premises:
-  - either(A,B)
+  - forced_choice(P,A,B)
   - brings_about(A,G1)
   - brings_about(B,G2)
   - bad(G1)
@@ -28,6 +32,7 @@ formulas:
   - less_bad(G1,G2)
   exceptions:
   - third_option(A,B)
+  - worse_all_told(A,B)
   conclusions:
   - should_be_performed(A)
 book: []
@@ -36,26 +41,45 @@ families:
   name: Consequences, alternatives, threat and fear
   relation: related
   note: 'the lesser evil (decision D083, candidate C010; change 5, proposal D173):
-    a forced choice between two bad courses, which a third course defeats'
+    one decision maker''s forced choice between two feasible courses, both bad, which
+    a third course open to that decision maker defeats'
   status: generated
 premise_map: []
 critical_questions:
 - id: walton/third_option
   targets: [{formula: 'third_option(A,B)', locus: exception}]
   note: C010's first question (decision D083; proposal D173). Its second, whether
-    G1 is really less bad than G2, is a challenge of the premise less_bad(G1,G2).
-  paraphrase: Is there a third course, so that neither A nor B need be taken?
+    G1 is really less bad than G2, is a challenge of the premise less_bad(G1,G2);
+    whether P must and can take one of the two is a challenge of forced_choice(P,A,B).
+  paraphrase: Is there a third course, open to P, so that neither A nor B need be
+    taken?
   answer: 'The critic, who raises it with an argument. Against: a feasible course
-    other than A and B (support that lets the mother raise the child), which undercuts
-    the argument through third_option(A,B). For: showing that A and B are the only
-    courses open.'
+    open to P, other than A and B, that makes both avoidable (the pumps can keep the
+    ship afloat until the tug arrives), which undercuts the argument through third_option(A,B).
+    A step that P can take as well as A or B is no third course. For: showing that
+    A and B are the only courses open.'
+  status: drafted by Claude Code, 2026-12-16
+- id: walton/worse_all_told
+  targets: [{formula: 'worse_all_told(A,B)', locus: exception}]
+  note: 'Proposal D173, after the review of its first version: a comparison of the
+    cited harms can leave others out, and the balance is the critic''s to support,
+    as C004''s is (D083).'
+  paraphrase: All told, with the harms the comparison leaves out, would A be worse
+    than B?
+  answer: 'The critic, who raises it with an argument. Against: harms of A, or goods
+    of B, that the comparison of G1 and G2 leaves out and that reverse it (the factories
+    rationing would close), which undercuts the argument through worse_all_told(A,B).
+    For: showing that the cited harms decide the comparison.'
   status: drafted by Claude Code, 2026-12-16
 summary:
-  text: Use it when one of two courses A and B must be taken, both bring about something
-    bad, and A's harm G1 is less bad than B's G2 (rationing is hard, but blackouts
-    in hospitals are worse). It concludes that A should be done, from a forced choice
-    between harms; a third course defeats it. Unlike the consequence schemes it compares
-    two courses, not two consequences of one.
+  text: 'Use it when one decision maker P must take one of two courses A and B and
+    can take either, both bring about something bad, and A''s harm G1 is less bad
+    than B''s G2 (the captain must run the ship aground or let it sink: a wrecked
+    hull is less bad than a drowned crew). It concludes that A should be done. A third
+    course open to P, so that neither need be taken, defeats it, and so does a balance
+    of the harms the comparison leaves out. Unlike the consequence schemes it compares
+    two courses, not two consequences of one; an omission keeps D069''s coding unless
+    the claim asserts the forced choice (D083).'
   status: drafted by Claude Code, 2026-12-16
 contrasts:
 - scheme: positive_consequences
@@ -63,9 +87,9 @@ contrasts:
   status: todo
 - scheme: negative_consequences
   text: negative_consequences argues against one course from its bad consequence;
-    lesser_evil compares the bad consequences of two courses, one of which must be
-    taken, and concludes for the less bad. Choose lesser_evil only when the claim
-    says both courses are bad and one must be taken (OC6).
+    lesser_evil compares the bad consequences of two courses, one of which one decision
+    maker must take, and concludes for the less bad. Choose lesser_evil only when
+    the claim says that the two courses are the choice and both are bad (OC6).
   status: drafted by Claude Code, 2026-12-16
 - scheme: negative_consequences_reasoning
   text: ""
@@ -129,22 +153,34 @@ contrasts:
 - scheme: pragmatic_evaluation_bad
   text: ""
   status: todo
+- scheme: pragmatic_evaluation_good_modal
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
 examples:
-- text: 'Adoption, though not perfect, is better than abortion: both are hard on the
-    mother, but one ends a life.'
-  coding: A = adoption; B = abortion; G1 = the hardship of adoption; G2 = the loss
-    of a life. Coded with lesser_evil.
+- text: The ship is taking water, and the captain must either run her aground or let
+    her sink at sea; running aground wrecks the hull, but sinking at sea drowns the
+    crew, so the captain should run her aground.
+  coding: 'P = the captain; A = running the ship aground; B = letting the ship sink
+    at sea; G1 = a wrecked hull; G2 = a drowned crew. The forced choice is stated:
+    one decision maker, two courses, either open to the captain. Radioing for help,
+    which the captain can do as well as either course, is no third option: one of
+    the two must still be taken.'
   status: drafted by Claude Code, 2026-12-16
-- text: We must either ration power this winter or risk blackouts; rationing hurts,
-    but blackouts hurt hospitals.
-  coding: A = rationing power; B = risking blackouts; G1 = the hardship of rationing;
-    G2 = blackouts in hospitals. Coded with lesser_evil.
+- text: This winter the country must either ration power or leave it unrationed and
+    run a risk of blackouts; rationing is a hardship, but a risk of blackouts in hospitals
+    is worse.
+  coding: P = the country; A = rationing power this winter; B = leaving power unrationed
+    this winter; G1 = the hardship of rationing; G2 = a risk of blackouts in hospitals.
+    G2 is the risk, as the claim says, not blackouts themselves.
   status: drafted by Claude Code, 2026-12-16
 - text: Human-based studies reach the goal of safe medicine more surely than animal
     tests, so they should be used instead.
   coding: 'Near miss: better_means (P = researchers; A2 = human-based studies; G =
-    safe medicine; A = animal testing). A better means to a goal, not a choice between
-    two bad courses.'
+    safe medicine; A = animal testing). A better means to a goal, not a forced choice
+    between two bad courses.'
   near_miss: true
   status: drafted by Claude Code, 2026-12-16
 discrepancies:
@@ -152,8 +188,13 @@ discrepancies:
   about: lesser_evil
   detail: 'The compendium (ch. 9) lists no scheme this formalizes. walton.yml cites:
     WAG''s scheme from candidate C010 (decision D083, 2026-12-13; applied by change
-    5, proposal D173). Of two courses, one of which must be taken, both bad, the less
-    bad one should be taken; its weak point is a third course. Not in the compendium.'
+    5, proposal D173). A supported forced choice between feasible courses for one
+    decision maker (D083): P must take one of A and B and can take either, both bring
+    about something bad, and A''s is the less bad, so A should be taken. Its exceptions
+    are a third course open to P, so that neither need be taken (the sketch''s weak
+    point), and a balance that the compared harms leave out, A worse all told (as
+    C004''s balance is an exception, D083). An omission keeps D069''s coding unless
+    the claim asserts the forced choice (D083). Not in the compendium.'
   decision: ""
   status: generated
 classification:
@@ -180,3 +221,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D173 (change
     5)
+- date: "2026-12-16"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 2, after the named model's review of its first version (D047)

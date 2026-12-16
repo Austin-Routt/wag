@@ -211,6 +211,12 @@ contrasts:
 - scheme: pragmatic_evaluation_bad
   text: ""
   status: todo
+- scheme: pragmatic_evaluation_good_modal
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
 examples:
 - text: Switching to a four-day week might raise our productivity, and even the chance
     of that matters for a firm our size, so we should switch.

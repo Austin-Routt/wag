@@ -122,6 +122,12 @@ contrasts:
 - scheme: pragmatic_evaluation_bad
   text: ""
   status: todo
+- scheme: pragmatic_evaluation_good_modal
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
 examples:
 - text: If you take the boat out in this storm, it will capsize. Capsizing in this
     sea is a danger to you. So, on balance, you should not take it out.

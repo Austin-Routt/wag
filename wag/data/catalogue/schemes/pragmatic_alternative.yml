@@ -150,6 +150,12 @@ contrasts:
 - scheme: pragmatic_evaluation_bad
   text: ""
   status: todo
+- scheme: pragmatic_evaluation_good_modal
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
 examples:
 - text: Either we reinforce the dyke this autumn or the polder floods in the winter
     storms. Flooding would be a disaster for us. So we must reinforce it.

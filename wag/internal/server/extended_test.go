@@ -167,7 +167,7 @@ func TestAnExtendedGameNamesTheDataItReads(t *testing.T) {
 	s, _ := newExtendedServer(t)
 	ts := newHandlerServer(t, s)
 	base := Data{YAML: data.CoreYAML, Schemes: data.SchemesJSON, CQs: data.CQsJSON, Edges: data.EdgesJSON}
-	if s.data.For(false).Hash() != base.Hash() || base.Hash() != "7bc96a5ecbb3bc61" {
+	if s.data.For(false).Hash() != base.Hash() || base.Hash() != "8768b69a348c00dc" {
 		t.Fatalf("the base data's fingerprint changed: %s, %s", s.data.For(false).Hash(), base.Hash())
 	}
 	if s.data.For(true).Hash() == base.Hash() {

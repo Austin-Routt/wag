@@ -162,11 +162,20 @@ retired:
     now: "explicit: the text states its premises (its premise-role formulas) and its conclusion (guidelines §2 item 2, §5 item 6)"
     why: "D135's second wording (the reader's re-check): the premises could be read as wider than §5 item 6's premise-role formulas"
   - phrase: name candidate C010 or C017
-    now: lesser_evil for two bad courses, one of which must be taken, and better_course at better_alternative(A,G) for the same good at less cost (OC6)
+    now: lesser_evil for one decision maker's forced choice between two bad courses, and better_course at better_alternative(A,G) for a course that could be taken in A's place and brings the same good as fully, at less cost (OC6)
     why: change 5 (decisions D172 and D173, proposal D173), 2026-12-16
   - phrase: No scheme concludes `too_slight(A,G)`
     now: slight_consequence concludes it (OC9)
     why: change 5 (proposal D173), 2026-12-16
+  - phrase: A possible effect, an aim or not, is coded as an actual one would be
+    now: an effect a thing may lead to is coded with pragmatic_evaluation_good_modal or pragmatic_evaluation_bad_modal (OC1)
+    why: proposal D173 version 2, after the named model's review of version 1 (D047), 2026-12-16
+  - phrase: stay in G's words
+    now: a verdict for someone carries its scope in X (OC1)
+    why: proposal D173 version 2, after the named model's review of version 1 (D047), 2026-12-16
+  - phrase: its exception is that the claim was meant only for the most part
+    now: counterexample answers a universal claim only; a claim meant for the most part is not its target (R22; §7)
+    why: proposal D173 version 2, after the named model's review of version 1 (D047), 2026-12-16
   - phrase: a claim that argues it is coded with Other
     now: the answer scheme that concludes the exception, else the guidelines' §7, R5.4
     why: change 5 (decision D172), 2026-12-16
@@ -365,6 +374,29 @@ cases:
       end the thing serves: ends and means, its negative reading (OC1, D139),
       not the pragmatic argument, which takes an effect that is no one's aim
       (OC1-f).
+
+  - id: OC1-h
+    rules: [OC1]
+    claim: (constructed) In a discussion of whether the new dam is good for the valley - the dam could fail in a strong earthquake and flood the towns below, a risk too grave to set aside, so it is bad for the valley.
+    target: the thesis, good(new_dam_for_the_valley), at its conclusion
+    coding:
+      instances:
+      - primary: true
+        scheme: {walton_id: pragmatic_evaluation_bad_modal, fit: reconstructed}
+        bindings: {X: new_dam_for_the_valley, G: towns_below_flooded}
+        premises:
+        - {role: premise, formula: 'may_lead_to(new_dam_for_the_valley,towns_below_flooded)'}
+        - {role: premise, formula: 'bad(towns_below_flooded)'}
+        - {role: premise, formula: 'weighs_in_judging(new_dam_for_the_valley,towns_below_flooded)'}
+        - {role: exception, formula: 'good_outweighs_for(new_dam_for_the_valley,towns_below_flooded)'}
+        conclusion: {formula: 'bad(new_dam_for_the_valley)'}
+      role: {kind: rebuttal, cq: null, polarity: against}
+    why: >-
+      The flood is a possible effect ("could"), and no one's aim, so the
+      modal pragmatic argument (OC1; §3, the mood of the link), whose premise
+      weighs_in_judging says that the prospect is serious enough to count, as
+      the claim's "too grave to set aside" does. The verdict is for the
+      valley, which X carries, as the thesis does.
 
   - id: OC2-a
     rules: [OC2, OC15]
@@ -673,7 +705,7 @@ cases:
         scheme: {walton_id: better_course, fit: reconstructed}
         bindings: {A: ration_meat_via_carbon_budgets, B: tax_meat, G: meat_emissions_cut}
         premises:
-        - {role: premise, formula: 'other_course(tax_meat,ration_meat_via_carbon_budgets)'}
+        - {role: premise, formula: 'substitute_for(tax_meat,ration_meat_via_carbon_budgets)'}
         - {role: premise, formula: 'brings_about(tax_meat,meat_emissions_cut)'}
         - {role: premise, formula: 'costs_less(tax_meat,ration_meat_via_carbon_budgets)'}
         conclusion: {formula: 'better_alternative(ration_meat_via_carbon_budgets,meat_emissions_cut)'}

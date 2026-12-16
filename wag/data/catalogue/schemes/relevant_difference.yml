@@ -37,7 +37,9 @@ summary:
   text: 'Use it to answer an analogy, or an argument a fortiori, at its exception:
     the cases C1 and C2 differ in D, and D tells against the claim P2 about C2. It
     concludes difference_against(C1,C2,P2), the book''s 7/CQ1 made out, as an answer
-    scheme on D095''s model (change 5).'
+    scheme on D095''s model (change 5). Bind D with its direction (that the second
+    case needs far more of what the claim depends on), so that the difference says
+    which way it cuts.'
   status: drafted by Claude Code, 2026-12-16
 contrasts:
 - scheme: analogy
@@ -50,14 +52,17 @@ examples:
     Twitter to a not-for-profit now could fail because of the sudden financial burden.
   kialo: "58092.443"
   coding: C1 = Wikipedia run by a not-for-profit; C2 = Twitter run by a not-for-profit;
-    P2 = a not-for-profit could run Twitter; D = slow growth against a sudden handover.
-    Coded with relevant_difference.
+    P2 = a not-for-profit could run Twitter; D = that Wikipedia grew slowly while
+    Twitter would be handed over at once. Coded with relevant_difference.
   status: drafted by Claude Code, 2026-12-16
 - text: Wikipedia is claimed to occupy roughly 25 GB. Its size and platform characteristics
     require significantly less server investment.
   kialo: "58092.457"
   coding: C1 = Wikipedia; C2 = Twitter; P2 = a not-for-profit could run Twitter; D
-    = the server investment each needs. Coded with relevant_difference.
+    = that Twitter needs far more server investment than Wikipedia. Its parent, 58092.443,
+    argues that handing Twitter to a not-for-profit could fail under a sudden financial
+    burden; that the larger investment tells against a not-for-profit's running Twitter
+    (bears_against(D,P2)) is supplied from it (R5.1).
   status: drafted by Claude Code, 2026-12-16
 - text: Wikipedia is run by a not-for-profit, so Twitter could be too.
   coding: 'Near miss: analogy (C1 = Wikipedia; C2 = Twitter; P1 = a not-for-profit
@@ -98,3 +103,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D173 (change
     5)
+- date: "2026-12-16"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 2, after the named model's review of its first version (D047)

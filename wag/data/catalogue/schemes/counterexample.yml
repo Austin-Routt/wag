@@ -13,18 +13,18 @@ tier: 2
 walton:
   id: counterexample
   title: Argument from a Counterexample
-  source: WAG's scheme from draft D-01 (the Other analysis, 16 December 2026; to be
-    decided under D047 in change 5's round). A general claim denied by a case that
-    has the first property and lacks the second; in mathematics the move Lakatos describes
-    (Aberdein 2020, arXiv 2011.13845, p. 5). A claim meant to hold only for the most
-    part is not refuted by one case, which is its exception. Not in the compendium.
+  source: 'WAG''s scheme from draft D-01 (the Other analysis, 16 December 2026; to
+    be decided under D047 in change 5''s round). A general claim, that whatever has
+    the first property has the second, denied by a case that has the first and lacks
+    the second; in mathematics the move Lakatos describes (Aberdein 2020, arXiv 2011.13845,
+    p. 5). It answers a universal claim: a claim meant to hold only for the most part
+    is not refuted by one case, which the attack''s target settles (the guidelines''
+    R22), not an exception. Not in the compendium.'
 formulas:
   variables: [A, P1, P2]
   premises:
   - has_property(A,P1)
   - ¬has_property(A,P2)
-  exceptions:
-  - generally_only(P1,P2)
   conclusions:
   - ¬all_properties(P1,P2)
 book: []
@@ -38,27 +38,14 @@ families:
     failed prediction'
   status: generated
 premise_map: []
-critical_questions:
-- id: walton/generally_only
-  targets: [{formula: 'generally_only(P1,P2)', locus: exception}]
-  note: 'Proposal D173 (draft D-01, decided under D047 in change 5''s round): a counterexample
-    refutes a strict generalization, not a defeasible one, which from_example concludes
-    (usually_properties).'
-  paraphrase: Was the general claim meant only to hold for the most part, so that
-    one case against it does not refute it?
-  answer: 'The critic, who raises it with an argument. Against: showing that the claim
-    attacked says only that what has P1 usually has P2 (most animal testing is medical),
-    which undercuts the counterexample through generally_only(P1,P2): one case does
-    not refute a generalization meant to hold for the most part. For: showing that
-    the claim was meant without exception.'
-  status: drafted by Claude Code, 2026-12-16
+critical_questions: []
 summary:
-  text: Use it when a reply denies a general claim, that whatever has P1 has P2, by
-    a case A that has P1 and lacks P2 (rats and mice are research animals, and are
-    not covered by the law). It concludes ¬all_properties(P1,P2); a claim meant to
-    hold only for the most part is not refuted by one case, which is its exception.
-    Unlike from_example it argues against a generalization, and unlike parallel_argument_refutation
-    it offers a case, not an argument.
+  text: 'Use it when a reply denies a general claim, that whatever has P1 has P2,
+    by a case A that has P1 and lacks P2 (a black swan against the claim that all
+    swans are white). It concludes ¬all_properties(P1,P2) and answers a universal
+    claim only: against a claim meant to hold for the most part, one case concludes
+    nothing against its target (R22). Unlike from_example it argues against a generalization,
+    and unlike parallel_argument_refutation it offers a case, not an argument.'
   status: drafted by Claude Code, 2026-12-16
 contrasts:
 - scheme: abductive_backward
@@ -70,24 +57,41 @@ contrasts:
     property and lacks the second. Choose counterexample when the reply names the
     case.
   status: drafted by Claude Code, 2026-12-16
+- scheme: from_example
+  text: from_example supports a generalization that holds for the most part from a
+    typical case; counterexample denies a universal claim by a case that has the first
+    property and lacks the second. Choose counterexample only against a claim that
+    admits no exception.
+  status: drafted by Claude Code, 2026-12-16
 examples:
 - text: The Animal Welfare Act is the only US federal law that covers animals in research.
     Rats and mice are the most common laboratory animals and make up 85-90% of all
     animals used. Rats and mice are not covered under the Animal Welfare Act.
   kialo: "14258.52"
-  coding: A = rats and mice in research; P1 = being animals used in research; P2 =
-    being covered by federal law. Coded with counterexample.
+  coding: 'A = rats and mice used in US research; P1 = being an animal used in US
+    research; P2 = being covered by a federal law that requires a committee to oversee
+    its use. The universal it denies is its parent''s: US research institutions are
+    legally required to have a committee oversee all work with research animals. One
+    uncovered kind denies it; the 85-90% share is no part of the counterexample, and
+    would be separate evidence only against a claim about most research animals.'
   status: drafted by Claude Code, 2026-12-16
 - text: Not all animal testing is done for medical purposes. Animals are often tested
     on by cosmetic companies.
   kialo: "14258.23"
-  coding: A = cosmetic animal testing; P1 = being animal testing; P2 = being necessary
-    for medicine. Coded with counterexample.
+  coding: 'A = animal tests by cosmetic companies, done for a cosmetic purpose; P1
+    = being animal testing; P2 = being done for medical purposes. The universal it
+    denies is the one its parent''s inference needs: that animal testing is necessary
+    for medical development is a reason against banning all of it only if all of it
+    is done for medical purposes. That the cosmetic companies'' tests are done for
+    a cosmetic purpose is the claim''s, read so (R5.1). Against a weaker claim, that
+    most animal testing is done for medical purposes, the cosmetic tests are no counterexample:
+    an attack concludes against its target (R22).'
   status: drafted by Claude Code, 2026-12-16
-- text: Fialuridine passed all animal trials and then killed human subjects.
-  coding: 'Near miss: from_example (A = fialuridine; P1 = passing animal trials; P2
-    = being safe in humans). Read as an example for a generalization (usually_properties);
-    read against a general claim, it is a counterexample.'
+- text: The swan on our lake is white; swans are usually white.
+  coding: 'Near miss: from_example (A = the swan on our lake; P1 = being a swan; P2
+    = being white). A typical case offered for a generalization that holds for the
+    most part (usually_properties). A black swan offered against the claim that all
+    swans are white is a counterexample.'
   near_miss: true
   status: drafted by Claude Code, 2026-12-16
 discrepancies:
@@ -95,10 +99,12 @@ discrepancies:
   about: counterexample
   detail: 'The compendium (ch. 9) lists no scheme this formalizes. walton.yml cites:
     WAG''s scheme from draft D-01 (the Other analysis, 16 December 2026; to be decided
-    under D047 in change 5''s round). A general claim denied by a case that has the
-    first property and lacks the second; in mathematics the move Lakatos describes
-    (Aberdein 2020, arXiv 2011.13845, p. 5). A claim meant to hold only for the most
-    part is not refuted by one case, which is its exception. Not in the compendium.'
+    under D047 in change 5''s round). A general claim, that whatever has the first
+    property has the second, denied by a case that has the first and lacks the second;
+    in mathematics the move Lakatos describes (Aberdein 2020, arXiv 2011.13845, p.
+    5). It answers a universal claim: a claim meant to hold only for the most part
+    is not refuted by one case, which the attack''s target settles (the guidelines''
+    R22), not an exception. Not in the compendium.'
   decision: ""
   status: generated
 classification:
@@ -125,3 +131,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D173 (change
     5)
+- date: "2026-12-16"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 2, after the named model's review of its first version (D047)

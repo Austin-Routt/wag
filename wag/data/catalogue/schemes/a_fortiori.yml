@@ -16,7 +16,8 @@ walton:
   source: WAG's scheme from candidate C001 (decision D056, 2026-11-22; applied by
     change 5, proposal D173). The argument a fortiori, which the book's analogy (7)
     fits badly (the guidelines' analogy section); it shares analogy's exception difference_against.
-    Not in the compendium.
+    A reply that the comparison runs the other way challenges its premise stronger_case(C2,C1,P2),
+    not the exception. Not in the compendium.
 formulas:
   variables: [P1, P2, C1, C2]
   premises:
@@ -46,16 +47,17 @@ critical_questions:
   answer: 'The critic, who raises it with an argument. Against: a feature of C2 that
     C1 lacks and that tells against P2 (professors keep books for years), which undercuts
     the argument through difference_against(C1,C2,P2); relevant_difference concludes
-    it. For: showing that the difference does not bear on P2, or that C2 is stronger
-    in that respect too.'
+    it. For: showing that the difference does not bear on P2. A reply that the comparison
+    itself runs the other way, that C2 is not the stronger case, challenges the premise
+    stronger_case(C2,C1,P2) instead.'
   status: drafted by Claude Code, 2026-12-16
 summary:
   text: Use it when a claim P1 holds in a case C1 and a second case C2 is said to
-    be a stronger case for the corresponding claim P2 (if a student may borrow ten
-    books, a professor certainly may). It concludes P2 because C2 has more of what
-    made P1 hold, not because the cases are alike, which sets it apart from analogy;
-    a difference between the cases that tells against P2 defeats it, as it defeats
-    an analogy.
+    be a stronger case for the corresponding claim P2 (students may borrow ten books,
+    so a professor certainly may). It concludes P2 because C2 has more of what made
+    P1 hold, not because the cases are alike, which sets it apart from analogy. A
+    reply that the comparison runs the other way challenges stronger_case(C2,C1,P2);
+    a further difference that tells against P2 is the exception it shares with analogy.
   status: drafted by Claude Code, 2026-12-16
 contrasts:
 - scheme: analogy
@@ -67,26 +69,32 @@ contrasts:
 - scheme: relevant_difference
   text: 'relevant_difference answers an a fortiori argument, as it answers an analogy:
     it argues that a difference between the cases tells against the claim, the exception
-    a_fortiori shares with analogy.'
+    a_fortiori shares with analogy. A reply that the comparison runs the other way
+    challenges stronger_case instead.'
   status: drafted by Claude Code, 2026-12-16
 examples:
-- text: If a student may borrow ten books from the library, a professor certainly
-    may.
-  coding: C1 = a student borrowing ten books; C2 = a professor borrowing ten books;
-    P1 = a student may borrow ten books; P2 = a professor may borrow ten books. Coded
-    with a_fortiori.
+- text: Students may borrow ten books from the library, so a professor certainly may.
+  coding: 'C1 = a student borrowing from the library; C2 = a professor borrowing from
+    the library; P1 = a student may borrow ten books; P2 = a professor may borrow
+    ten books. The first case is granted: students may borrow ten books. The respect
+    in which the second case is stronger is the borrower''s standing. A reply that
+    the comparison runs the other way challenges stronger_case(C2,C1,P2); difference_against
+    is a further difference that tells against P2.'
   status: drafted by Claude Code, 2026-12-16
-- text: If smoking was banned in bars to protect adult staff, it should all the more
-    be banned in cars carrying children, who cannot leave.
-  coding: C1 = smoking in bars; C2 = smoking in cars carrying children; P1 = smoking
-    in bars should be banned; P2 = smoking in cars carrying children should be banned.
-    Coded with a_fortiori.
+- text: Smoking was rightly banned in bars to protect the adult staff, who can at
+    least take other work; it should all the more be banned in cars carrying children,
+    who cannot leave.
+  coding: C1 = bars, whose adult staff can take other work; C2 = cars carrying children,
+    who cannot leave; P1 = smoking in bars should be banned; P2 = smoking in cars
+    carrying children should be banned. The first ban is granted as justified; the
+    stronger reason in the second case is that children cannot leave. The reply that
+    the comparison runs the other way challenges stronger_case, not the exception.
   status: drafted by Claude Code, 2026-12-16
-- text: If a small tax on sugary drinks cut their sales, a larger tax on meat will
-    cut meat sales all the more.
-  coding: C1 = a small tax on sugary drinks; C2 = a larger tax on meat; P1 = a small
-    tax on sugary drinks cut their sales; P2 = a larger tax on meat cuts meat sales.
-    Coded with a_fortiori.
+- text: A small tax on sugary drinks cut their consumption; taxing meat, at a higher
+    rate, will cut meat consumption all the more.
+  coding: C1 = a small tax on sugary drinks; C2 = taxing meat at a higher rate; P1
+    = a small tax on sugary drinks cut their consumption; P2 = the action taxing meat
+    brings about less meat consumption. Coded with a_fortiori.
   status: drafted by Claude Code, 2026-12-16
 - text: A tax for tobacco significantly reduced its consumption, so a tax on meat
     would reduce meat consumption.
@@ -103,7 +111,8 @@ discrepancies:
     WAG''s scheme from candidate C001 (decision D056, 2026-11-22; applied by change
     5, proposal D173). The argument a fortiori, which the book''s analogy (7) fits
     badly (the guidelines'' analogy section); it shares analogy''s exception difference_against.
-    Not in the compendium.'
+    A reply that the comparison runs the other way challenges its premise stronger_case(C2,C1,P2),
+    not the exception. Not in the compendium.'
   decision: ""
   status: generated
 classification:
@@ -130,3 +139,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D173 (change
     5)
+- date: "2026-12-16"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 2, after the named model's review of its first version (D047)

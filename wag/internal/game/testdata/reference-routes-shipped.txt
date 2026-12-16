@@ -1,25 +1,25 @@
-data 7bc96a5ecbb3bc61 profile {"agent":"decider","actors":[{"id":"decider","text":"the one who decides whether to take the actions argued about"},{"id":"farmers","text":"farmers"}],"actions":[{"id":"tax_meat","actor":"decider","aliases":["meat_tax"]},{"id":"subsidy_plants","actor":"decider"},{"id":"farmers_strike","actor":"farmers"}],"situation":"the present one"}
-A1.1 bad_outweighs_good at a consequence: moves=2 digest=2f9515288fa24a20567167221396c346efee65e9d9a11a8f9a9d5f7b0f7fa8f0 state=e0b2595c3e7c2fbacda368ae5c25f7267956dcdbfa76adb06fad46164d8dfe43
-A1.2 one weighing for consequences and practical reasoning: moves=4 digest=3a2788c6f61e8a95daa015d6a5c235456e5a1c638897b44852e35f7d54dc699e state=c24faaf26cd7c3ce40c822204c3f83815d9bf257ec8ceb276c22dc1abf0dc51f
+data 8768b69a348c00dc profile {"agent":"decider","actors":[{"id":"decider","text":"the one who decides whether to take the actions argued about"},{"id":"farmers","text":"farmers"}],"actions":[{"id":"tax_meat","actor":"decider","aliases":["meat_tax"]},{"id":"subsidy_plants","actor":"decider"},{"id":"farmers_strike","actor":"farmers"}],"situation":"the present one"}
+A1.1 bad_outweighs_good at a consequence: moves=2 digest=2f9515288fa24a20567167221396c346efee65e9d9a11a8f9a9d5f7b0f7fa8f0 state=52a81b6f758dbc181945d66a6557acccbdf52ace24b3f08d89534d2c377cc8b5
+A1.2 one weighing for consequences and practical reasoning: moves=4 digest=3a2788c6f61e8a95daa015d6a5c235456e5a1c638897b44852e35f7d54dc699e state=7b642b8f288e70c43749e347f2a01c73356c32238ec61fa0160c6e8028040754
 A2.2 good_outweighs_bad for both negative arguments: moves=5 digest=408e0b705aa97065c96b2c1c139463dd182969098cc2594aceb667f92a6614e4 state=bf104f9c650d0d00088c336c3a23cf4aca72711aec8c611df8b2850a915451f8
 A3.1 better_means, sooner: moves=2 digest=774f60220504701099d4432bec68b196552857857e8f40d752545687178e5bd7 state=690eecbcca07e433eafcda97ce6058f41da2be546ac59cfd7979191764bd19a1
-A4.1 finding_out_first for both bridges: moves=8 digest=7c8115bafb2286c1d2b054ebaa1ce58329a9748a60dd4d686666d1bfe737576a state=e7b53db2f2d577809fc8fcfbcfc14b577fa1139da9221c34710f88feecaa962c
+A4.1 finding_out_first for both bridges: moves=8 digest=7c8115bafb2286c1d2b054ebaa1ce58329a9748a60dd4d686666d1bfe737576a state=c6e55421dd241b949ec7e7fa95b96042d6a4a95da52a27b0bec5349ae32c544d
 A4.4 an expert at the bridges' question, then CQ:expertise: moves=5 digest=64b1380907e6a5b7f266c40b86b088868de392b5acd6a38d2ef27d83cb6d34a8 state=8af6293ce3b11df887ed686aec1ae655fc0460ef0fecbe740cf080390ffeff08
 A4.11 a bridge before its modal argument: moves=3 digest=4dec1eebb8c15d8315dcec3a0830786e5df9deab2e8cce5eabbfc153707d951e state=6e14da7d366facfd3000fc92b24b9db2075ee29be0c9127720b4b48b409f603a
-A5.1 sign at CQ:side_effect: moves=2 digest=aeacf85835a840df4ac9c3eb88c63e61bc4a9dfa28c4484c81df89e0151ad581 state=907e3a531f3470c0629bd5f6d8707102d55a02c853ed0d57ac46fbd8b90bf0b7
+A5.1 sign at CQ:side_effect: moves=2 digest=aeacf85835a840df4ac9c3eb88c63e61bc4a9dfa28c4484c81df89e0151ad581 state=632fb0518b3507c44ea24827045fd1cde3d93aab35b961e7530414f98d91b5cd
 A5.2 sign at CQ:possibility: moves=2 digest=e4288a64efc8259d54682560a207ab7705ced0d170ef61fcf64bc73119550dbb state=5b474627417bd42c268b9068be40e71e4c42b383d7d0ac85c6113257b0050c61
 A5.3 sign at CQ:goal_possible: moves=2 digest=832b7a487e70a140e1dc62034c68d5818bf082df9f077fd4a6a6b9bc0a04712b state=6587eaf38ff248470806d7be19538138cbe8859dc9c2ce739ffe959eee17495f
-A6.1 consequences at CQ:opposite_consequences: moves=3 digest=962538c24cf806e593d186440dbf2ce71dcc8cfb1a09a11025e30a63619be9fa state=060aa4100bc2f5d82913bc208410c397e94d7888dd49792b9e10ad545b3b4c91
-A7.1 negative consequences at CQ:side_effect: moves=2 digest=38de964f36e518495620932ccaa4c98ef8365edf716c1ab3f2b68189bc8e8c73 state=c93eaa5db3b3bd69bd15d656ba89e352c83868c485d092a334b1d80d00621b3f
-B1 Other at CQ:too_slight: moves=2 digest=a30423c4ed71355006e40599306dc11755f8b58821c28b7651ca52960f7288b5 state=877868f6097f0bba4ab98bda3fd166623169ead3e4edb2244b1489726cd9f0de
-B2 too_slight on both sides: moves=4 digest=2196476ba9fbd2c3c70bd4ac29f6085f0f9d71f9776aec91ee15bb5e69866266 state=b060aecb8412f2814d1d0694b16cf28be49e2293a16c8e696d608d393640ef28
-B3 CQ:relevance asked of Other: moves=3 digest=790ae35656587e7f3e13ae6afe3e1f2a8ddf675a5ad1a88f9e85f2c5ff657644 state=358a5a53456f5767c713c49c0eec086b3a8dfe94bcb67b5d26da0ef904a3d2d1
-B6 D074's undercutter, with independent support: moves=5 digest=a66a47a18df86a02f4447c215d3f2c575695b1d7f19e7031aa96a10071c3bcb7 state=7da31087fe737ffc98e9aa8bf6839dbd8e83f09d6140aeb64e2bcef29306be5b
-C2 CQ:likelihood and CQ:evidence answered by one argument: moves=5 digest=664306fcc02463a2b560ea8b05ff5548d68372bdf44fa57728dcf36236cf39b5 state=58ffe7262794dfc7af748b5ccd0e0804d94fbfda00f75ade78503a8c1dfc3fcd
+A6.1 consequences at CQ:opposite_consequences: moves=3 digest=962538c24cf806e593d186440dbf2ce71dcc8cfb1a09a11025e30a63619be9fa state=16017952fe52b417bd83e3db7b94030cef328085f3fd72939580dd9bf268fdbf
+A7.1 negative consequences at CQ:side_effect: moves=2 digest=38de964f36e518495620932ccaa4c98ef8365edf716c1ab3f2b68189bc8e8c73 state=e28736117ddfd39f85cf7a7696bff7ca0201d9e3ec29476c8d3f684044c0cf43
+B1 Other at CQ:too_slight: moves=2 digest=a30423c4ed71355006e40599306dc11755f8b58821c28b7651ca52960f7288b5 state=686e1428bf15b11249ecbef242927ef525f0d19fdd92d761a6ce5c174c3542dc
+B2 too_slight on both sides: moves=4 digest=2196476ba9fbd2c3c70bd4ac29f6085f0f9d71f9776aec91ee15bb5e69866266 state=b53d36405f1d6b0b3d1218dd6d1e387f1af0dc5682905442925c0a4213524eba
+B3 CQ:relevance asked of Other: moves=3 digest=790ae35656587e7f3e13ae6afe3e1f2a8ddf675a5ad1a88f9e85f2c5ff657644 state=0ad3c4daa69e1bedc2d4a6d42b7604b032025b3da6681faf4c7d284993cbe48e
+B6 D074's undercutter, with independent support: moves=5 digest=a66a47a18df86a02f4447c215d3f2c575695b1d7f19e7031aa96a10071c3bcb7 state=98903b48c062439e312c817ad4107545fdda52fb1fe597500b1aa7c3c51fc0be
+C2 CQ:likelihood and CQ:evidence answered by one argument: moves=5 digest=664306fcc02463a2b560ea8b05ff5548d68372bdf44fa57728dcf36236cf39b5 state=461a48b188be8f0e0855de94f01bb2fa110c3250df34c7a9c903739542fa1731
 C3 CQ:possibility asked: moves=2 digest=ab0cedc1441dfabb29da78b6d7aed78f617dc2fdade1a1b344ac0a2c03d802c2 state=81b226496a1e4a308b1c9b84d1a4cbbfec1d648a40fe704330fbefcc4b5ddf0e
-C6 a tie at too_slight: moves=3 digest=e60cf5b47dc804050b729a2f3a64aa4d6ceef3c9e29d884ff1bf87b70e1ac22f state=b96f9b217525813d1890bf2e1bac3fcaba2d2dc83ce8fd3d67acbf2427523fdf
-D2 a direct rebuttal by negative consequences: moves=2 digest=721e32738390b96541463752118be37d7f4f2a271db837253b655bc1708bf22f state=c93eaa5db3b3bd69bd15d656ba89e352c83868c485d092a334b1d80d00621b3f
-E3 an alias, and a new action declared: moves=2 digest=5ec44585a01272cd196d97e2caa48e36355bbae7cf29fc105e21a50b1d6d4621 state=d2bc58101e36846b8a19b9a24b26630d381622251878f1883bdb27011ea4b193
+C6 a tie at too_slight: moves=3 digest=e60cf5b47dc804050b729a2f3a64aa4d6ceef3c9e29d884ff1bf87b70e1ac22f state=6f10677be4f3fbbaf925ec384cfa4bca01cad252dd925881167089d6a469bcf3
+D2 a direct rebuttal by negative consequences: moves=2 digest=721e32738390b96541463752118be37d7f4f2a271db837253b655bc1708bf22f state=e28736117ddfd39f85cf7a7696bff7ca0201d9e3ec29476c8d3f684044c0cf43
+E3 an alias, and a new action declared: moves=2 digest=5ec44585a01272cd196d97e2caa48e36355bbae7cf29fc105e21a50b1d6d4621 state=52fb7fcb01316a8bc44dc67528aeb8c067f53b7e82f3078fe44ab4df248c0218
 CQ:modal_likelihood and CQ:modal_evidence asked: moves=5 digest=e56d3490a5f19d9ae0c6f14442f62ed6c4fc19d392ef6ef71ff6e8103417b227 state=72dc327f80d252af368c6a34de190586d25a287db0330d12077fb19b791332f2
 Other at a modal argument's too_slight and gain_discounted: moves=4 digest=e698f4ddaa453b62308297df3c1187ef6af24434c532b1cc61cd321aabc8fef7 state=b5602201b14fad2f4abcc1c2641e14735ea44d8780df7aabad24b7b75f8c1a38
 Other at CQ:harm_discounted: moves=3 digest=f0c1de4e81e83efcf2211ebac99813ae101057e54ff7448800052e2ea8d835a7 state=15d2e9e3266451ae68a305a57dc855d32c271fcb8701c8d4ad8a17d28516e1ed

@@ -37,7 +37,7 @@ critical_questions: []
 summary:
   text: 'Use it to answer a causal argument at its exception: a factor F, present
     in the case or coming with the cause E1, would keep E1 from bringing about E2
-    (sanctions keep open editing from ruining reliability). It concludes interference(E1,E2),
+    (a seawall keeps the storm from flooding the town). It concludes interference(E1,E2),
     the exception of cause_to_effect and its modal form (the book''s 28/CQ3), as an
     answer scheme on D095''s model, so the claim is coded with it and not with Other
     (change 5).'
@@ -73,11 +73,12 @@ examples:
   coding: E1 = everyone can edit; E2 = disruptive edits impair reliability; F = the
     ability to revert to older content. Coded with factor_interference.
   status: drafted by Claude Code, 2026-12-16
-- text: Eating more beans and lentils would supply iron, so less meat may not mean
-    less iron.
-  coding: 'Near miss: cause_to_effect_modal (E1 = eating more beans and lentils; E2
-    = enough iron in the diet). A causal step of its own; the step to the exception
-    is factor_interference''s.'
+- text: The new seawall may hold back a storm surge.
+  coding: 'Near miss: cause_to_effect_modal (E1 = the new seawall standing in a storm;
+    E2 = a storm surge held back). The causal step alone. Offered against a causal
+    argument that a storm will flood the town, the further claim, that the seawall
+    keeps the storm from bringing about the flood, is the step to that argument''s
+    exception interference(E1,E2): factor_interference''s, with F the seawall.'
   near_miss: true
   status: drafted by Claude Code, 2026-12-16
 discrepancies:
@@ -114,3 +115,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D173 (change
     5)
+- date: "2026-12-16"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 2, after the named model's review of its first version (D047)

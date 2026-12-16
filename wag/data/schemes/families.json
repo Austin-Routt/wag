@@ -200,7 +200,7 @@
     {
      "scheme": "parallel_argument_refutation",
      "relation": "related",
-     "note": "refutation by a parallel argument of the same form (decision D056, candidate C002; change 5, proposal D173): it compares arguments, not cases, and concludes that the attacked one does not support its conclusion"
+     "note": "refutation by a parallel argument that reasons by the same warrant (decision D056, candidate C002; change 5, proposal D173): it compares arguments, not cases, and concludes that the attacked one does not support its conclusion; a relevant disanalogy, in either direction, is its exception"
     },
     {
      "scheme": "relevant_difference",
@@ -210,7 +210,7 @@
     {
      "scheme": "treat_alike",
      "relation": "related",
-     "note": "treating like cases alike, Perelman's rule of justice (draft D-04; change 5, proposal D173, decided under D047 in change 5's round): a criterion applied to one case and not to a like one; also F20"
+     "note": "treating like cases alike, Perelman's rule of justice (draft D-04; change 5, proposal D173, decided under D047 in change 5's round): a criterion applied to one case and not to a like one should not decide the first; also F20"
     }
    ]
   },
@@ -831,12 +831,12 @@
     {
      "scheme": "lesser_evil",
      "relation": "related",
-     "note": "the lesser evil (decision D083, candidate C010; change 5, proposal D173): a forced choice between two bad courses, which a third course defeats"
+     "note": "the lesser evil (decision D083, candidate C010; change 5, proposal D173): one decision maker's forced choice between two feasible courses, both bad, which a third course open to that decision maker defeats"
     },
     {
      "scheme": "slight_consequence",
      "relation": "related",
-     "note": "WAG's answer scheme for the consequence schemes' exception too_slight(A,G), candidate C005's question (decision D065; change 5, proposal D173)"
+     "note": "WAG's answer scheme for the consequence schemes' exception too_slight(A,G), candidate C005's question (decision D065; change 5, proposal D173): a small effect that, by the criteria that bear on the decision, does not count"
     },
     {
      "scheme": "better_course",
@@ -852,6 +852,16 @@
      "scheme": "pragmatic_evaluation_bad",
      "relation": "counterpart",
      "note": "of pragmatic_evaluation_good, its negative reading; a sided flip, not a D053 polarity pair: the two conclude good(X) and bad(X)"
+    },
+    {
+     "scheme": "pragmatic_evaluation_good_modal",
+     "relation": "variant",
+     "note": "of pragmatic_evaluation_good in the modal mood: an effect the thing may lead to, with the premise that the prospect is likely or serious enough to count in judging it (proposal D173, after the review of its first version; WAG keeps a consequence's mood so, D008); to pragmatic_evaluation_bad_modal a sided flip, not a D053 polarity pair"
+    },
+    {
+     "scheme": "pragmatic_evaluation_bad_modal",
+     "relation": "variant",
+     "note": "of pragmatic_evaluation_bad in the modal mood (proposal D173); to pragmatic_evaluation_good_modal a sided flip, not a D053 polarity pair"
     }
    ]
   },
@@ -1088,7 +1098,7 @@
     {
      "scheme": "treat_alike",
      "relation": "related",
-     "note": "it concludes ¬applicable(R), against established_rule's premise applicable(R); also F04"
+     "note": "it concludes ¬decides(R,C1), that the criterion should not decide this case, undercutting the argument that applies it there; also F04"
     }
    ]
   },

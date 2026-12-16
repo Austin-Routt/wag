@@ -65,9 +65,11 @@ func TestPromptsRefusesAnUnknownDataset(t *testing.T) {
 
 // The annotators' instrument is frozen for its gate: `wag-llm prompts
 // --dataset kialo-13292-batch2` writes, byte for byte, what change 5 wrote
-// (decisions D172 and D173, 2026-12-16: its system prompt 314,126 characters,
-// sha256 6ca7bad5…), which change 5's gate runs; change 4's, at commit
-// 2b268b5, was 290,486 characters, sha256 0f2c068a….
+// (decisions D172 and D173, 2026-12-16, proposal D173's version 2: its system
+// prompt 321,822 characters, sha256 83572182…), which change 5's gate runs;
+// version 1's, which its review stopped before any run, was 314,126
+// characters, sha256 6ca7bad5…; change 4's, at commit 2b268b5, was 290,486
+// characters, sha256 0f2c068a….
 // The game's extended schemes and its new moves (docs/game-rules.md §9, §10)
 // are the game's alone: the prompt embeds the NASCQ files, the question map,
 // the families, walton.yml and the guidelines, none of which they change. A
@@ -85,10 +87,10 @@ func TestTheAnnotatorsInstrumentIsFrozen(t *testing.T) {
 	if err := json.Unmarshal(b, &pf); err != nil {
 		t.Fatal(err)
 	}
-	const system = "6ca7bad53c700cf0fbafec3d54b5532a68a371734f635314790c98210f8bd81e"
-	const file = "e4d6f4496653c3e354f3a444bd394538ffd14d321fba6dd35d3ba7b693e899e1"
-	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 314126 {
-		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 314126", pf.SystemSHA256, len([]rune(pf.System)), system)
+	const system = "835721820896ea180b3c7bcf08adcf0f6ecc2969b72bdd5f052892ac0147428d"
+	const file = "2f67d6eb66b3aa67aa016082d9854e03e0e35af76592efc6b268b47a3d20b26e"
+	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 321822 {
+		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 321822", pf.SystemSHA256, len([]rune(pf.System)), system)
 	}
 	if h := sha256.Sum256(b); hex.EncodeToString(h[:]) != file {
 		t.Errorf("the prompts file changed: sha256 %s, frozen %s", hex.EncodeToString(h[:]), file)

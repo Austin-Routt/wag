@@ -15,11 +15,15 @@ walton:
   title: Argument from a Slight Consequence
   source: 'WAG''s answer scheme for the consequence schemes'' exception too_slight(A,G)
     (proposal D173, change 5), on D095''s model: candidate C005''s question (how serious
-    is the cited consequence?; decision D065, 2026-11-22) made out. Not in the compendium.'
+    is the cited consequence?; decision D065, 2026-11-22) made out. D065 sets no threshold
+    of reach (one grave consequence can decide), so the scheme has two premises: what
+    A would bring about of G is small, and, judged by the criteria that bear on the
+    decision on A, so small an effect does not count. Not in the compendium.'
 formulas:
   variables: [A, G]
   premises:
   - slight(A,G)
+  - negligible_for_decision(A,G)
   conclusions:
   - too_slight(A,G)
 book: []
@@ -27,29 +31,34 @@ families:
 - family: F15
   name: Consequences, alternatives, threat and fear
   relation: related
-  note: WAG's answer scheme for the consequence schemes' exception too_slight(A,G),
-    candidate C005's question (decision D065; change 5, proposal D173)
+  note: 'WAG''s answer scheme for the consequence schemes'' exception too_slight(A,G),
+    candidate C005''s question (decision D065; change 5, proposal D173): a small effect
+    that, by the criteria that bear on the decision, does not count'
   status: generated
 premise_map: []
 critical_questions: []
 summary:
   text: 'Use it to answer a consequence argument at its exception too_slight(A,G):
-    what A would bring about of G is slight, in size, in reach or in how long it lasts
-    (a change of diet, a few minutes more on the road). It concludes the exception,
-    candidate C005''s question (D065), as an answer scheme on D095''s model; it grants
-    that G would follow, which sets it apart from a denial of brings_about(A,G), and
-    a grave consequence is not slight however few it reaches.'
+    what A would bring about of G is small, and, judged by the criteria that bear
+    on the decision on A, so small an effect does not count (three minutes more on
+    a commute that varies by ten). It concludes the exception, candidate C005''s question
+    (D065), as an answer scheme on D095''s model. It grants that G would follow, which
+    sets it apart from a denial of brings_about(A,G). Small size or few people reached
+    is not enough: D065 sets no threshold, and a grave consequence for one person
+    can decide.'
   status: drafted by Claude Code, 2026-12-16
 contrasts:
 - scheme: positive_consequences
   text: positive_consequences argues for A from a good consequence; slight_consequence
-    answers it, granting the gain and arguing that it is too slight to count (OC9).
+    answers it, granting the gain and arguing that it is small and, by the criteria
+    that bear on the decision, does not count (OC9).
   status: drafted by Claude Code, 2026-12-16
 - scheme: negative_consequences
   text: negative_consequences argues against A from a bad consequence; slight_consequence
-    answers it, granting the consequence and arguing that it is too slight to count.
-    Choose slight_consequence when the claim says the cited harm is small, not that
-    it would not happen or is not bad (OC9).
+    answers it, granting the consequence and arguing that it is small and, by the
+    criteria that bear on the decision, does not count. Choose slight_consequence
+    when the claim says why the cited harm does not count, not that it would not happen
+    or is not bad (OC9).
   status: drafted by Claude Code, 2026-12-16
 - scheme: negative_consequences_reasoning
   text: ""
@@ -111,15 +120,27 @@ contrasts:
 - scheme: pragmatic_evaluation_bad
   text: ""
   status: todo
+- scheme: pragmatic_evaluation_good_modal
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
 examples:
-- text: The additional burden that a meat tax would put on people who cannot afford
-    food could be as small as their having to change their food consumption pattern.
-  kialo: "13292.25"
-  coding: A = taxing meat; G = food becoming less affordable for the poor. Coded with
-    slight_consequence.
+- text: A meat tax would add about one percent to a poor household's food bill, and
+    the rebate planned with it repays that; so small a rise, repaid, does not count
+    against the tax.
+  coding: 'A = taxing meat; G = food becoming less affordable for the poor. Both premises
+    are stated: the size, and why, by the criterion of this decision (that households
+    can afford food, with the rebate), so small a rise does not count.'
   status: drafted by Claude Code, 2026-12-16
-- text: The new route adds only a few minutes to the commute, too little to matter.
-  coding: A = closing the bridge; G = longer commutes. Coded with slight_consequence.
+- text: Closing the bridge for repairs would add three minutes to the average commute,
+    less than the daily swing in traffic, so the delay is too slight to count against
+    the repairs.
+  coding: 'A = closing the bridge for repairs; G = longer commutes. The reply grants
+    the size and denies that it does not count: a grave consequence for one person
+    can decide (D065). The same answer meets the modal argument, that closing the
+    bridge may lengthen commutes: too_slight(A,G) is an exception of both.'
   status: drafted by Claude Code, 2026-12-16
 - text: A sin tax on meat would make food more expensive, and many cannot afford food.
   coding: 'Near miss: negative_consequences (A = taxing meat; G = food becoming less
@@ -133,7 +154,10 @@ discrepancies:
   detail: 'The compendium (ch. 9) lists no scheme this formalizes. walton.yml cites:
     WAG''s answer scheme for the consequence schemes'' exception too_slight(A,G) (proposal
     D173, change 5), on D095''s model: candidate C005''s question (how serious is
-    the cited consequence?; decision D065, 2026-11-22) made out. Not in the compendium.'
+    the cited consequence?; decision D065, 2026-11-22) made out. D065 sets no threshold
+    of reach (one grave consequence can decide), so the scheme has two premises: what
+    A would bring about of G is small, and, judged by the criteria that bear on the
+    decision on A, so small an effect does not count. Not in the compendium.'
   decision: ""
   status: generated
 classification:
@@ -160,3 +184,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D173 (change
     5)
+- date: "2026-12-16"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 2, after the named model's review of its first version (D047)

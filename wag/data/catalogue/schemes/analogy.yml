@@ -214,8 +214,9 @@ contrasts:
     the claim hold (all the more, certainly).
   status: drafted by Claude Code, 2026-12-16
 - scheme: parallel_argument_refutation
-  text: parallel_argument_refutation compares two arguments of the same form, not
-    two cases, and concludes that the attacked one does not support its conclusion.
+  text: parallel_argument_refutation compares two arguments that reason by the same
+    warrant, not two cases, and concludes that the attacked one does not support its
+    conclusion.
   status: drafted by Claude Code, 2026-12-16
 - scheme: relevant_difference
   text: 'relevant_difference answers analogy at difference_against: the cases differ
@@ -493,3 +494,7 @@ history:
   by: Claude Code
   what: 'change 5 (proposal D173): relevant_difference named as the answer at difference_against;
     contrasts with the new schemes of its family'
+- date: "2026-12-16"
+  by: Claude Code
+  what: revised with proposal D173 version 2, after the named model's review of its
+    first version (D047)

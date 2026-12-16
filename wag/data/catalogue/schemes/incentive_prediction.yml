@@ -15,7 +15,8 @@ walton:
   title: Prediction from an agent's incentives
   source: WAG's scheme from candidate C009 (decision D068, 2026-11-22; applied by
     change 5, proposal D173). A prediction of what an agent will do from what the
-    agent expects an action to bring and wants. Not in the compendium, the book's
+    agent expects an action to bring and wants; its exception is a reason not to do
+    the action that outweighs the incentive cited. Not in the compendium, the book's
     pp. 1-138 or ND (the registry's search of 2026-10-23).
 formulas:
   variables: [P, A, G]
@@ -24,7 +25,7 @@ formulas:
   - expects(P,A,G)
   - wants(P,G)
   exceptions:
-  - stronger_counter_incentive(P,A)
+  - stronger_counter_incentive(P,A,G)
   conclusions:
   - likely_to_do(P,A)
 book: []
@@ -39,21 +40,24 @@ families:
 premise_map: []
 critical_questions:
 - id: walton/stronger_counter_incentive
-  targets: [{formula: 'stronger_counter_incentive(P,A)', locus: exception}]
-  note: C009's first question (decision D068; proposal D173). Its second, whether
-    P really expects A to bring G, is a challenge of the premise expects(P,A,G).
-  paraphrase: Does P have a stronger reason not to do A?
-  answer: 'The critic, who raises it with an argument. Against: a stronger reason
-    P has not to do A (a cost, a rule, a rival goal), which undercuts the prediction
-    through stronger_counter_incentive(P,A). For: showing that P''s reasons for A
-    outweigh it.'
+  targets: [{formula: 'stronger_counter_incentive(P,A,G)', locus: exception}]
+  note: C009's first question (decision D068; proposal D173), naming the incentive
+    it outweighs, so that a prediction of the same act from another gain is not touched.
+    Its second, whether P really expects A to bring G, is a challenge of the premise
+    expects(P,A,G).
+  paraphrase: Does P have a reason not to do A that outweighs G?
+  answer: 'The critic, who raises it with an argument. Against: a reason P has not
+    to do A (a cost, a rule, a rival goal) that outweighs the incentive G, which undercuts
+    the prediction through stronger_counter_incentive(P,A,G). For: showing that G
+    outweighs it.'
   status: drafted by Claude Code, 2026-12-16
 summary:
   text: Use it when a claim predicts that an agent P will do A because P can do it,
-    expects A to bring about G and wants G (firms will invest in cheaper alternatives).
-    It concludes likely_to_do(P,A), a prediction and never a recommendation, which
-    sets it apart from practical reasoning, and it reasons from the agent's incentives,
-    not from character as abductive_character_to_action does.
+    expects A to bring about G and wants G (the firm will invest in the cheaper tests
+    because it wants to cut its costs). It concludes likely_to_do(P,A), a prediction
+    and never a recommendation, which sets it apart from practical reasoning, and
+    it reasons from the agent's incentives, not from character as abductive_character_to_action
+    does. A reason not to do A that outweighs G is its exception.
   status: drafted by Claude Code, 2026-12-16
 contrasts:
 - scheme: practical_inference
@@ -66,14 +70,17 @@ examples:
 - text: Musk is a businessman. Musk will seek to reduce harmful behavior to attract
     more users and generate greater profits.
   kialo: "58092.102"
-  coding: P = Musk; A = reducing harmful behaviour on Twitter; G = more users and
-    greater profits. Coded with incentive_prediction.
+  coding: P = Musk; A = efforts to reduce harmful behaviour on Twitter; G = more users
+    and greater profits. The claim predicts an attempt ('will seek to reduce'), so
+    A is the efforts and their success stays open. As an attack on its parent's premise
+    that harmful behaviour will increase, the prediction needs a further step, from
+    the efforts to their effect.
   status: drafted by Claude Code, 2026-12-16
-- text: Animal testing is more expensive than alternatives to animal testing. Therefore
-    corporations are interested in investing in alternatives to animal testing.
-  kialo: "14258.656"
-  coding: P = corporations; A = investing in alternatives to animal testing; G = lower
-    testing costs. Coded with incentive_prediction.
+- text: The firm's animal tests now cost more than the cell-based tests that could
+    replace them, and the firm wants to cut its costs, so it will invest in the cell-based
+    tests.
+  coding: P = the firm; A = investing in cell-based tests; G = lower testing costs.
+    Coded with incentive_prediction.
   status: drafted by Claude Code, 2026-12-16
 - text: Musk is a businessman, so he will act like one.
   coding: 'Near miss: abductive_character_to_action (A = Musk). A prediction from
@@ -87,7 +94,8 @@ discrepancies:
   detail: 'The compendium (ch. 9) lists no scheme this formalizes. walton.yml cites:
     WAG''s scheme from candidate C009 (decision D068, 2026-11-22; applied by change
     5, proposal D173). A prediction of what an agent will do from what the agent expects
-    an action to bring and wants. Not in the compendium, the book''s pp. 1-138 or
+    an action to bring and wants; its exception is a reason not to do the action that
+    outweighs the incentive cited. Not in the compendium, the book''s pp. 1-138 or
     ND (the registry''s search of 2026-10-23).'
   decision: ""
   status: generated
@@ -115,3 +123,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D173 (change
     5)
+- date: "2026-12-16"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 2, after the named model's review of its first version (D047)

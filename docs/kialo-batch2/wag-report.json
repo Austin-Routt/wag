@@ -32,8 +32,8 @@
   "not_played": 0,
   "revealed": 1
  },
- "data_sha256": "47ce9f682f0dcb3d",
- "annotation_sha256": "9803a23e5b8aa5c6ac487310a8477da77560b8b82f6d5f437737b51bd4be6f23",
+ "data_sha256": "17956e4a6b65354b",
+ "annotation_sha256": "50b05682f15a7a8f724c08a07a75a7d61a2d34dd21ef7241cdfd470c86eb93e5",
  "items_sha256": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
  "case_sha256": "89c477cb96cba28f4df3291ccd368a4e02181b403dec565b91a988dbb87094d9",
  "annotation_preservation": {
@@ -193,7 +193,7 @@
        "formula": "net_benefit(tax_meat)",
        "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -587,16 +587,16 @@
       {
        "role": "exception",
        "formula": "better_alternative(tax_meat,reduced_unhealthy_meat_consumption)",
-       "en": "Some course other than 'governments put a tax on meat' would bring about 'unhealthy meat consumption is reduced' at less cost, or more easily.",
+       "en": "A course that could be taken in place of 'governments put a tax on meat' would bring about 'unhealthy meat consumption is reduced' as fully, at less cost or more easily.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       },
       {
        "role": "exception",
        "formula": "net_cost(tax_meat)",
        "en": "All told, the costs of the action 'governments put a tax on meat' outweigh its benefits.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -1175,7 +1175,7 @@
        "formula": "net_benefit(tax_meat)",
        "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -1338,7 +1338,7 @@
        "formula": "net_benefit(tax_meat)",
        "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -1879,16 +1879,16 @@
       {
        "role": "exception",
        "formula": "better_alternative(tax_meat_and_fund_synthetic_meat_research,synthetic_meat_development_advanced)",
-       "en": "Some course other than 'governments tax meat and use some of the revenue to encourage research into synthetic meats' would bring about 'the development of synthetic meats is advanced' at less cost, or more easily.",
+       "en": "A course that could be taken in place of 'governments tax meat and use some of the revenue to encourage research into synthetic meats' would bring about 'the development of synthetic meats is advanced' as fully, at less cost or more easily.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       },
       {
        "role": "exception",
        "formula": "net_cost(tax_meat_and_fund_synthetic_meat_research)",
        "en": "All told, the costs of the action 'governments tax meat and use some of the revenue to encourage research into synthetic meats' outweigh its benefits.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -2167,16 +2167,16 @@
       {
        "role": "exception",
        "formula": "better_alternative(regulate_animal_farming_industry,meat_problems_resolved)",
-       "en": "Some course other than 'governments regulate the animal farming industry' would bring about 'the problems associated with meat production and consumption are resolved' at less cost, or more easily.",
+       "en": "A course that could be taken in place of 'governments regulate the animal farming industry' would bring about 'the problems associated with meat production and consumption are resolved' as fully, at less cost or more easily.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       },
       {
        "role": "exception",
        "formula": "net_cost(regulate_animal_farming_industry)",
        "en": "All told, the costs of the action 'governments regulate the animal farming industry' outweigh its benefits.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -3816,9 +3816,9 @@
       {
        "role": "exception",
        "formula": "end_too_slight(reduced_unhealthy_meat_consumption,reduced_health_care_costs)",
-       "en": "'unhealthy meat consumption is reduced' serves 'health care costs are reduced', an end too slight to make it good.",
+       "en": "In judging 'unhealthy meat consumption is reduced', the benefit of serving the end 'health care costs are reduced' is too slight to justify a favourable verdict.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -4208,16 +4208,16 @@
       {
        "role": "exception",
        "formula": "better_alternative(ration_meat_via_carbon_budgets,carbon_emissions_reduced)",
-       "en": "Some course other than 'governments ration meat through personal carbon budgets (a small amount for everyone, larger amounts at extra cost, very large amounts barred or very expensive)' would bring about 'carbon emissions are reduced' at less cost, or more easily.",
+       "en": "A course that could be taken in place of 'governments ration meat through personal carbon budgets (a small amount for everyone, larger amounts at extra cost, very large amounts barred or very expensive)' would bring about 'carbon emissions are reduced' as fully, at less cost or more easily.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       },
       {
        "role": "exception",
        "formula": "net_cost(ration_meat_via_carbon_budgets)",
        "en": "All told, the costs of the action 'governments ration meat through personal carbon budgets (a small amount for everyone, larger amounts at extra cost, very large amounts barred or very expensive)' outweigh its benefits.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -4478,16 +4478,16 @@
       {
        "role": "exception",
        "formula": "better_alternative(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
-       "en": "Some course other than 'governments tax only the highest-emitting meats, such as beef, rather than all meat' would bring about 'greenhouse gas emissions from meat are reduced' at less cost, or more easily.",
+       "en": "A course that could be taken in place of 'governments tax only the highest-emitting meats, such as beef, rather than all meat' would bring about 'greenhouse gas emissions from meat are reduced' as fully, at less cost or more easily.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       },
       {
        "role": "exception",
        "formula": "net_cost(tax_only_highest_emitting_meats)",
        "en": "All told, the costs of the action 'governments tax only the highest-emitting meats, such as beef, rather than all meat' outweigh its benefits.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -4626,16 +4626,16 @@
       {
        "role": "exception",
        "formula": "better_alternative(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
-       "en": "Some course other than 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier' would bring about 'domestic meat producers are not pushed out of the market by cheaper imported meat' at less cost, or more easily.",
+       "en": "A course that could be taken in place of 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier' would bring about 'domestic meat producers are not pushed out of the market by cheaper imported meat' as fully, at less cost or more easily.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       },
       {
        "role": "exception",
        "formula": "net_cost(tax_meat_with_import_safeguards)",
        "en": "All told, the costs of the action 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier' outweigh its benefits.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -5383,16 +5383,16 @@
       {
        "role": "exception",
        "formula": "better_alternative(tax_meat_with_accompanying_measures,unhealthy_underconsumption_prevented)",
-       "en": "Some course other than 'governments tax meat together with targeted accompanying measures against unhealthy underconsumption' would bring about 'unhealthy underconsumption of meat is prevented' at less cost, or more easily.",
+       "en": "A course that could be taken in place of 'governments tax meat together with targeted accompanying measures against unhealthy underconsumption' would bring about 'unhealthy underconsumption of meat is prevented' as fully, at less cost or more easily.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       },
       {
        "role": "exception",
        "formula": "net_cost(tax_meat_with_accompanying_measures)",
        "en": "All told, the costs of the action 'governments tax meat together with targeted accompanying measures against unhealthy underconsumption' outweigh its benefits.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -5695,7 +5695,7 @@
        "formula": "net_benefit(tax_meat)",
        "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -5848,7 +5848,7 @@
        "formula": "net_benefit(tax_meat)",
        "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -6011,16 +6011,16 @@
       {
        "role": "exception",
        "formula": "better_alternative(abolish_meat_subsidies,meat_price_reflects_real_costs)",
-       "en": "Some course other than 'governments abolish meat subsidies (or at least exempt meat from them)' would bring about 'the consumer price of meat reflects the real costs of meat consumption' at less cost, or more easily.",
+       "en": "A course that could be taken in place of 'governments abolish meat subsidies (or at least exempt meat from them)' would bring about 'the consumer price of meat reflects the real costs of meat consumption' as fully, at less cost or more easily.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       },
       {
        "role": "exception",
        "formula": "net_cost(abolish_meat_subsidies)",
        "en": "All told, the costs of the action 'governments abolish meat subsidies (or at least exempt meat from them)' outweigh its benefits.",
        "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course with the same good at less cost (C017's question) and, at a good end, an end too slight to make its means good (C005's question) are exceptions, the critic's to support."
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },

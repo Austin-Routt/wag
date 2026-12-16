@@ -73,14 +73,17 @@ critical_questions:
   note: 'C005''s question at a good end (proposal D173, change 5; decided under D047
     in change 5''s round). It is not too_slight(A,G): the consequence schemes'' A
     is an action (positions.json types its place), and a means may be a thing, so
-    the exception has a formula of its own, as means_bad_outweighs has (D023). No
-    question targets it yet: a claim at it is an undercutter.'
-  paraphrase: Is the good end Y too slight to make X good?
-  answer: 'The critic, who raises it with an argument. Against: showing that Y, though
-    good and served by X, is too small to make X good (its value as a public good
-    is marginal), which undercuts the argument through end_too_slight(X,Y). No answer
-    scheme concludes it: coded by the guidelines'' §7, R5.4 (OC9). For: showing that
-    Y matters enough.'
+    the exception has a formula of its own, as means_bad_outweighs has (D023). The
+    core game asks no question at it; the game''s extended layer asks this one. A
+    claim at it is an undercutter.'
+  paraphrase: Is the benefit of serving the end Y too slight to justify a favourable
+    verdict on X?
+  answer: 'The critic, who raises it with an argument. Against: granting that X serves
+    Y, showing that the benefit makes no material difference by the standard X is
+    judged by (a second way to the same care, where the clinic already sends a nurse),
+    which undercuts the argument through end_too_slight(X,Y). No answer scheme concludes
+    it: coded by the guidelines'' §7, R5.4 (OC9). For: showing that the benefit matters
+    by that standard.'
   status: drafted by Claude Code, 2026-12-16
 summary:
   text: Use it when a thing or measure X is valued because it is the means to an end
@@ -100,9 +103,9 @@ contrasts:
 - scheme: pragmatic_evaluation_good
   text: pragmatic_evaluation_good values a thing for an effect that is no one's aim;
     end_and_means_1 for an end it serves, an aim of those who make, use or misuse
-    it (OC1, D139). Choose end_and_means_1 for news, an aim of social media's users;
-    choose pragmatic_evaluation_good for new shops by a motorway, which no one built
-    it for.
+    it (OC1, D139). Choose end_and_means_1 for a library valued for the reading it
+    serves, an aim of its users; choose pragmatic_evaluation_good for new shops by
+    a motorway, which no one built it for.
   status: drafted by Claude Code, 2026-12-16
 - scheme: end_and_means_3
   text: Both rest on means_to_end(X,Y) but run in opposite directions. Choose end_and_means_1
@@ -232,3 +235,7 @@ history:
   what: D139's two sentences in the contrasts and its 13292.3 example aligned with
     the gold (draft 7), applied with change 5; the question of end_too_slight (proposal
     D173)
+- date: "2026-12-16"
+  by: Claude Code
+  what: revised with proposal D173 version 2, after the named model's review of its
+    first version (D047)

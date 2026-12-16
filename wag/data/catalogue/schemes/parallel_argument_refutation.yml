@@ -14,10 +14,12 @@ walton:
   id: parallel_argument_refutation
   title: Refutation by parallel argument
   source: 'WAG''s scheme from candidate C002 (decision D056, 2026-11-22; applied by
-    change 5, proposal D173). Refutation by a parallel argument of the same form,
-    with plainly acceptable premises and a plainly unacceptable conclusion (Walton
-    1995, A Pragmatic Theory of Fallacy, PDF p. 90: refutation by counterexample,
-    after Massey 1975). Not in the compendium.'
+    change 5, proposal D173). Refutation by a parallel argument that reasons by the
+    same warrant, with plainly acceptable premises and a plainly unacceptable conclusion
+    (Walton 1995, A Pragmatic Theory of Fallacy, PDF p. 90: refutation by counterexample,
+    after Massey 1975). Its exception, since the review of D173''s first version,
+    is a relevant disanalogy in either direction: a difference between the two arguments
+    that bears on whether their premises support their conclusions. Not in the compendium.'
 formulas:
   variables: [A, B]
   premises:
@@ -25,7 +27,7 @@ formulas:
   - acceptable_premises(B)
   - unacceptable_conclusion(B)
   exceptions:
-  - form_difference(A,B)
+  - relevant_disanalogy(A,B)
   conclusions:
   - undercut(A)
 book: []
@@ -33,60 +35,76 @@ families:
 - family: F04
   name: Analogy and case-based arguments
   relation: related
-  note: 'refutation by a parallel argument of the same form (decision D056, candidate
-    C002; change 5, proposal D173): it compares arguments, not cases, and concludes
-    that the attacked one does not support its conclusion'
+  note: 'refutation by a parallel argument that reasons by the same warrant (decision
+    D056, candidate C002; change 5, proposal D173): it compares arguments, not cases,
+    and concludes that the attacked one does not support its conclusion; a relevant
+    disanalogy, in either direction, is its exception'
   status: generated
 premise_map: []
 critical_questions:
-- id: walton/form_difference
-  targets: [{formula: 'form_difference(A,B)', locus: exception}]
-  note: C002's question (decision D056; proposal D173).
-  paraphrase: Does A rely on a feature that the parallel argument B lacks, so that
-    the two are not of one form?
-  answer: 'The critic, who raises it with an argument. Against: a feature of A on
-    which its inference rests and that B lacks (the parallel case involves a person,
-    whose rights the theory itself respects), which undercuts the refutation through
-    form_difference(A,B). For: showing that the feature is not what A''s inference
-    rests on.'
+- id: walton/relevant_disanalogy
+  targets: [{formula: 'relevant_disanalogy(A,B)', locus: exception}]
+  note: C002's question (decision D056; proposal D173), asked in either direction
+    since the review of D173's first version. A reply that the two do not share a
+    warrant at all is a challenge of the premise same_form(B,A).
+  paraphrase: Do the two arguments differ, in either direction, in a respect that
+    bears on whether their premises support their conclusions?
+  answer: 'The critic, who raises it with an argument. Against: a respect in which
+    the arguments differ that bears on their support, either a feature of A that makes
+    its premises support its conclusion where B''s do not, or a feature of B alone
+    that explains its unacceptable conclusion (operations cure an illness whose harm
+    outweighs their risks; the implant cures nothing), which undercuts the refutation
+    through relevant_disanalogy(A,B). For: showing that the difference does not bear
+    on the warrant the two share.'
   status: drafted by Claude Code, 2026-12-16
 summary:
   text: 'Use it when a reply answers an argument A by setting out a parallel argument
-    B of the same form, whose premises are plainly acceptable and whose conclusion
-    is plainly unacceptable: if A worked, B would too. It concludes undercut(A), that
-    A does not support its conclusion, not that A''s conclusion is false, which sets
-    it apart from a counterexample, which offers a case, not an argument.'
+    B that reasons by the same warrant, whose premises are plainly acceptable and
+    whose conclusion is plainly unacceptable: if A worked, B would too (by that reasoning
+    no operation should be offered, since every operation carries risks). It concludes
+    undercut(A), that A does not support its conclusion, not that the conclusion is
+    false: an undercutter at A''s inference. A relevant disanalogy between the two,
+    in either direction, is its exception. Unlike a counterexample it offers an argument,
+    not a case.'
   status: drafted by Claude Code, 2026-12-16
 contrasts:
 - scheme: analogy
   text: analogy argues from a like case to a claim; parallel_argument_refutation compares
     two arguments, not two cases, and concludes only that the attacked argument does
-    not support its conclusion. Choose it when the reply sets out an argument of the
-    same form with an absurd conclusion.
+    not support its conclusion. Choose it when the reply sets out an argument that
+    reasons by the same warrant to an absurd conclusion.
   status: drafted by Claude Code, 2026-12-16
 examples:
 - text: Utilitarianism's use in supporting animal testing is limited. Utilitarianism's
     justification of sacrificing one healthy individual to save many others is one
     of its commonly criticised positions.
   kialo: "14258.421"
-  coding: A = the utilitarian argument that animal testing is permissible; B = the
-    utilitarian argument for sacrificing one healthy person to save many. Coded with
-    parallel_argument_refutation.
+  coding: 'A = the argument that utilitarianism permits animal testing because it
+    maximizes human well-being; B = the argument that utilitarianism permits sacrificing
+    one healthy person to save many, because it maximizes well-being. Its parent argues
+    that utilitarian theory permits animal testing because it maximizes human well-being.
+    The claim states B''s conclusion and that it is commonly criticised (unacceptable_conclusion(B));
+    B''s premise, that the sacrifice maximizes well-being, is the theory''s own, and
+    that B argues by A''s warrant is supplied from the parent (R5.1). The reply names
+    a feature of B alone that explains its unacceptable conclusion: a relevant disanalogy,
+    the exception.'
   status: drafted by Claude Code, 2026-12-16
-- text: 'All scientific or medical procedures done on human beings carry risks. Fully
-    connecting our brains to computers, as such a procedure, would not be an exception:
-    it too would carry risks.'
-  kialo: "31115.164"
-  coding: A = the argument that connecting brains to computers is risky, so it should
-    not be done; B = the same argument against every medical procedure. Coded with
-    parallel_argument_refutation.
+- text: You say the brain implant should not be offered because it carries risks.
+    By that reasoning no operation should be offered, since every operation carries
+    risks; yet operations are rightly offered every day.
+  coding: 'A = the argument that the brain implant should not be offered because it
+    carries risks; B = the argument that no operation should be offered because every
+    operation carries risks. The text sets out B: the same rule, that what carries
+    risks should not be offered, applied to every accepted operation, its premise
+    plainly acceptable and its conclusion plainly unacceptable.'
   status: drafted by Claude Code, 2026-12-16
 - text: Not all animal testing is done for medical purposes. Animals are often tested
     on by cosmetic companies.
   kialo: "14258.23"
-  coding: 'Near miss: counterexample (A = cosmetic animal testing; P1 = being animal
-    testing; P2 = being done for medical purposes). A counterexample to a general
-    claim, not a parallel argument: no argument of the same form is offered.'
+  coding: 'Near miss: counterexample (A = animal tests by cosmetic companies, done
+    for a cosmetic purpose; P1 = being animal testing; P2 = being done for medical
+    purposes). A counterexample to a general claim, not a parallel argument: no argument
+    by the same warrant is offered.'
   near_miss: true
   status: drafted by Claude Code, 2026-12-16
 discrepancies:
@@ -94,10 +112,12 @@ discrepancies:
   about: parallel_argument_refutation
   detail: 'The compendium (ch. 9) lists no scheme this formalizes. walton.yml cites:
     WAG''s scheme from candidate C002 (decision D056, 2026-11-22; applied by change
-    5, proposal D173). Refutation by a parallel argument of the same form, with plainly
-    acceptable premises and a plainly unacceptable conclusion (Walton 1995, A Pragmatic
-    Theory of Fallacy, PDF p. 90: refutation by counterexample, after Massey 1975).
-    Not in the compendium.'
+    5, proposal D173). Refutation by a parallel argument that reasons by the same
+    warrant, with plainly acceptable premises and a plainly unacceptable conclusion
+    (Walton 1995, A Pragmatic Theory of Fallacy, PDF p. 90: refutation by counterexample,
+    after Massey 1975). Its exception, since the review of D173''s first version,
+    is a relevant disanalogy in either direction: a difference between the two arguments
+    that bears on whether their premises support their conclusions. Not in the compendium.'
   decision: ""
   status: generated
 classification:
@@ -124,3 +144,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D173 (change
     5)
+- date: "2026-12-16"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 2, after the named model's review of its first version (D047)

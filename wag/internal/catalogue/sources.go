@@ -408,6 +408,26 @@ func (s *Sources) laterScheme(p *Proposal, sc Scheme) *AppliedTemplate {
 	return nil
 }
 
+// laterSchemeChanged returns the applied proposal, other than p and applied on
+// p's date or later, whose scheme with sc's id is walton.yml's now and differs
+// from the applied proposal p's candidate sketch sc, or nil: the adoption with
+// changes of a sketch that p's record keeps as it was (case PC6). An
+// unapplied proposal's sketch gets nil, so that its candidates stay new.
+func (s *Sources) laterSchemeChanged(p *Proposal, sc Scheme) *AppliedTemplate {
+	since := appliedDate(p.Applied)
+	cur, ok := s.scheme(sc.ID)
+	if since == "" || !ok {
+		return nil
+	}
+	for i := range s.AppliedSchemes[sc.ID] {
+		at := &s.AppliedSchemes[sc.ID][i]
+		if at.Title != p.Title && at.Date != "" && at.Date >= since && at.Formulas != formulaKey(sc) && at.Formulas == formulaKey(cur) {
+			return at
+		}
+	}
+	return nil
+}
+
 // laterCandidateTemplate returns the applied proposal, other than p, that set
 // walton.yml's template for a key p's candidates sketched (on p's date or
 // later, when p is applied), or nil (case PC6).

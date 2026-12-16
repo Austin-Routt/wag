@@ -241,10 +241,11 @@ critical_questions:
     §3.1, OC14).
   paraphrase: All told, do the benefits of doing A outweigh its costs?
   answer: 'The critic, who raises it with an argument. Against: a weighing of A''s
-    consequences as a whole that comes out for A (the health and climate benefits
-    outweigh the cost), which undercuts the argument through net_benefit(A); one good
-    consequence set against G is 33/CQ3 instead. No answer scheme concludes it: coded
-    by the guidelines'' §7, R5.4 (OC14). For: a weighing that comes out against A.'
+    consequences as a whole that comes out for A (counting the cleaner air and the
+    lower bills it brings as well, the benefits are larger), which undercuts the argument
+    through net_benefit(A); one good consequence set against G is 33/CQ3 instead.
+    No answer scheme concludes it: coded by the guidelines'' §7, R5.4 (OC14). For:
+    a weighing that comes out against A.'
   status: drafted by Claude Code, 2026-12-16
 summary:
   text: Use it when an action A is argued against because doing it would bring about
@@ -345,13 +346,14 @@ contrasts:
   text: ""
   status: todo
 - scheme: lesser_evil
-  text: lesser_evil compares two courses, both bad, one of which must be taken, and
-    concludes for the less bad; negative_consequences argues against one course from
-    its harm (OC6).
+  text: lesser_evil compares two courses, both bad, one of which one decision maker
+    must take, and concludes for the less bad; negative_consequences argues against
+    one course from its harm (OC6).
   status: drafted by Claude Code, 2026-12-16
 - scheme: slight_consequence
   text: 'slight_consequence answers this scheme at too_slight(A,G): it grants the
-    harm and argues that it is too slight to count (OC9).'
+    harm and argues that it is small and, by the criteria that bear on the decision,
+    does not count (OC9).'
   status: drafted by Claude Code, 2026-12-16
 - scheme: better_course
   text: ""
@@ -364,6 +366,12 @@ contrasts:
     of a harm it led to; negative_consequences that an action should not be done.
     Choose negative_consequences for a verdict on an action, whatever the word (OC1).
   status: drafted by Claude Code, 2026-12-16
+- scheme: pragmatic_evaluation_good_modal
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
 - scheme: cause_to_effect
   text: Choose cause_to_effect when the claim's point is that the effect will happen
     from a cause that has occurred, for instance when it explains how a consequence
@@ -708,3 +716,7 @@ history:
   what: 'change 5 (proposal D173): the question of net_benefit, too_slight answered
     by slight_consequence, the bearer exception by R5.4, and contrasts with the new
     schemes'
+- date: "2026-12-16"
+  by: Claude Code
+  what: revised with proposal D173 version 2, after the named model's review of its
+    first version (D047)

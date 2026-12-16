@@ -34,8 +34,9 @@
 # family, and ask_check.py reports exact agreement beside it. A scheme may sit in more than one leaf, where two routes
 # can lead to it. test_ask_check.py checks that every node is reached, that every reference resolves, that every
 # scheme of walton.yml is in some leaf, and that the regression items reach the reference's scheme by the path their
-# record implies. Change 5 (proposal D173, 2026-12-16) put its twelve schemes in the leaves of their families, with no
-# new question: the pragmatic schemes beside ends and means, the answer schemes beside the schemes they answer.
+# record implies. Change 5 (proposal D173, 2026-12-16) put its fourteen schemes in the leaves of their families, with
+# no new question: the pragmatic schemes beside ends and means (k17a asks for an effect that may follow too), the
+# answer schemes beside the schemes they answer.
 format: wag-scheme-key/1
 version: 2
 unit: >-
@@ -121,13 +122,13 @@ nodes:
     if_yes: k18
     if_no: k17a
   k17a:
-    ask: Is the conclusion that a thing, an event or a state, not an action, is good or bad because of the end it serves or what it brings about?
+    ask: Is the conclusion that a thing, an event or a state, not an action, is good or bad because of the end it serves or what it brings about, or may bring about?
     if_yes: k17b
     if_no: k32
   k17b:
     ask: Is that end, or what it brings about, good, so that the thing is good (rather than bad, so that the thing is bad)?
-    if_yes: {schemes: [end_and_means_1, end_and_means_less_bad, pragmatic_evaluation_good]}
-    if_no: {schemes: [end_and_means_bad, pragmatic_evaluation_bad]}
+    if_yes: {schemes: [end_and_means_1, end_and_means_less_bad, pragmatic_evaluation_good, pragmatic_evaluation_good_modal]}
+    if_no: {schemes: [end_and_means_bad, pragmatic_evaluation_bad, pragmatic_evaluation_bad_modal]}
   k18:
     ask: Does the reason weigh a good consequence against a bad one (that the action's good outweighs its bad, or the reverse)?
     if_yes: {schemes: [good_outweighs_bad, bad_outweighs_good, slight_consequence]}

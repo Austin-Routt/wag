@@ -754,7 +754,8 @@ revision of the annotation package"; the workspace's `verify/owner-2026-12-05/OW
   of Other the steps a scheme fits: the guidelines' version 5 (§7: a scheme fits when the claim states or implies its
   distinctive premise, the others supplied, as the literature reads an argument with missing parts; a reason that no
   more specific scheme fits is `defeasible_modus_ponens`; a reply is coded by what it argues; an answer at an
-  exception; Other only where nothing fits, its pattern named), twelve schemes and four exceptions (proposal D173),
+  exception; Other only where nothing fits, its pattern named), fourteen schemes and four exceptions (proposal D173,
+  version 2, after the named model's review of version 1),
   and the validators' new answer schemes and R23. Its gate is D121's API run on the calibration claims, with the
   losses in the steps the change means to move out of Other counted apart, and a census of the 307 released Other
   steps under the change (D174), whose pilot steps are its purpose test; Meta, or DeepSeek in its place, counts in

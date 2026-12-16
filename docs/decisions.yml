@@ -5400,14 +5400,29 @@ decisions:
       on D095's model: factor_interference, slight_consequence and
       relevant_difference. Pending, decided in change 5's round under D047,
       and removed before the merge if rejected: treat_alike (draft D-04),
-      counterexample (draft D-01), D139's pragmatic_evaluation_good and
-      pragmatic_evaluation_bad, end_too_slight(X,Y) on end_and_means_1
-      (C005's question at a good end), and better_alternative(A,G) on
-      positive consequences with better_course (C017's question; it would
-      amend D066). The same package holds the proposal whole for the
-      independent review that D056 and D068 ask for. The batch-2 gold lists
-      the new exceptions (recode_c5.py) and is otherwise unchanged.
-    recorded: "docs/proposals/D173.yml and D173.md; walton.yml and its derived files; positions.json, families.json, the catalogue's entries, the game's core.yml and extended schemes; docs/candidates.yml; docs/kialo-batch2/recode_c5.py"
+      counterexample (draft D-01), D139's pragmatic argument
+      (pragmatic_evaluation_good and pragmatic_evaluation_bad, and their
+      modal pair for an effect the thing may lead to), end_too_slight(X,Y) on
+      end_and_means_1 (C005's question at a good end), and
+      better_alternative(A,G) on positive consequences with better_course
+      (C017's question; it would amend D066). The same package holds the
+      proposal whole for the independent review that D056 and D068 ask for.
+      The batch-2 gold lists the new exceptions (recode_c5.py) and is
+      otherwise unchanged. Revised the same day as version 2, after that
+      review found version 1 unsound (29 faults, 10 blocking, each verified
+      against the decisions it cites): lesser_evil states D083's forced
+      choice as one premise and has a second exception for a balance the
+      compared harms leave out; slight_consequence has D065's second
+      premise, that by the decision's criteria so small an effect does not
+      count; treat_alike concludes that the criterion should not decide this
+      case; counterexample answers a universal claim and has no exception;
+      the pragmatic argument keeps the mood of the link in a modal pair and
+      a scoped verdict's scope in X; better_course needs a course that could
+      be taken in A's place; parallel_argument_refutation's exception is a
+      relevant disanalogy in either direction; incentive_prediction's names
+      the incentive it outweighs. The named model reviews version 2 against
+      its faults before the API run.
+    recorded: "docs/proposals/D173.yml and D173.md (version 2); walton.yml and its derived files; positions.json, families.json, the catalogue's entries, the game's core.yml and extended schemes; docs/candidates.yml; docs/kialo-batch2/recode_c5.py; the review and its verification, wag-workspace verify/change5-2026-12-16/d047 (received/, read/VERIFY-REVIEW.md)"
 
 - id: D174
   title: "The census of the released Other steps, and release v2"

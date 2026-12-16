@@ -184,6 +184,12 @@ contrasts:
 - scheme: pragmatic_evaluation_bad
   text: ""
   status: todo
+- scheme: pragmatic_evaluation_good_modal
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
 - scheme: ignorance
   text: 'The argument from ignorance concludes that a claim is false because it would
     be known if it were true and is not; in Walton''s account it is the argument of

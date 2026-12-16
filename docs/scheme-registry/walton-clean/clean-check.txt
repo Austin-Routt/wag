@@ -3,7 +3,7 @@ walton-check walton.yml
 == 1. import ==
 strict YAML decode (unknown or duplicate keys): 0 error(s)
 stderr during import: ""
-schemes: 142, language keys: 492
+schemes: 144, language keys: 496
 
 == 2. Carneades validator ==
 before instantiation: 5 problem(s)
@@ -153,16 +153,18 @@ after instantiating every scheme: 5 problem(s)
 131 a_fortiori                                 PASS  args=1/1 premises+assumptions=3 exceptions=1
 132 parallel_argument_refutation               PASS  args=1/1 premises+assumptions=3 exceptions=1
 133 incentive_prediction                       PASS  args=1/1 premises+assumptions=3 exceptions=1
-134 lesser_evil                                PASS  args=1/1 premises+assumptions=6 exceptions=1
+134 lesser_evil                                PASS  args=1/1 premises+assumptions=6 exceptions=2
 135 factor_interference                        PASS  args=1/1 premises+assumptions=2 exceptions=0
-136 slight_consequence                         PASS  args=1/1 premises+assumptions=1 exceptions=0
+136 slight_consequence                         PASS  args=1/1 premises+assumptions=2 exceptions=0
 137 relevant_difference                        PASS  args=1/1 premises+assumptions=2 exceptions=0
 138 better_course                              PASS  args=1/1 premises+assumptions=3 exceptions=0
 139 treat_alike                                PASS  args=1/1 premises+assumptions=3 exceptions=1
-140 counterexample                             PASS  args=1/1 premises+assumptions=2 exceptions=1
+140 counterexample                             PASS  args=1/1 premises+assumptions=2 exceptions=0
 141 pragmatic_evaluation_good                  PASS  args=1/1 premises+assumptions=2 exceptions=1
 142 pragmatic_evaluation_bad                   PASS  args=1/1 premises+assumptions=2 exceptions=1
-schemes failing instantiation: 0 of 142
+143 pragmatic_evaluation_good_modal            PASS  args=1/1 premises+assumptions=3 exceptions=1
+144 pragmatic_evaluation_bad_modal             PASS  args=1/1 premises+assumptions=3 exceptions=1
+schemes failing instantiation: 0 of 144
 
 == 4. language ==
 0 problem(s)
@@ -170,7 +172,7 @@ schemes failing instantiation: 0 of 142
 declared variables used in no formula (informational): 0
 
 == per scheme (checks 2-4) ==
-schemes passing every check: 140 of 142
+schemes passing every check: 142 of 144
   FAIL ad_hominem (2 problem(s))
   FAIL regulative_rule (2 problem(s))
 problems not tied to one scheme (language keys etc.): 0

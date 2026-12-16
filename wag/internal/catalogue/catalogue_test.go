@@ -1984,7 +1984,9 @@ func TestDivisionRunsFromTheWholeToItsParts(t *testing.T) {
 // adopted unchanged into walton.yml, is that proposal's now: its sketch is the
 // record of how it began, not an error (D001-D028-D029's a_fortiori and
 // parallel_argument_refutation, D139's pragmatic schemes, all adopted by
-// D173). A sketch the later proposal changed is still refused.
+// D173). An applied proposal's sketch that the later proposal changed is that
+// record too, the change named in a warning (D173's second version changed
+// C002's parallel argument); an unapplied proposal's changed sketch is refused.
 func TestCandidateAdoptedLater(t *testing.T) {
 	src := sources(t)
 	for _, name := range []string{"D001-D028-D029.yml", "D139.yml"} {
@@ -2005,14 +2007,22 @@ func TestCandidateAdoptedLater(t *testing.T) {
 		changed.Schemes[0].Premises = append(append([]string(nil), changed.Schemes[0].Premises...), "in_case(Z,Z)")
 		q := *p
 		q.Candidates = &changed
-		found := false
+		refused, named := false, false
 		for _, f := range CheckProposal(&q, src) {
 			if f.Error && strings.Contains(f.Msg, "a candidate is a new scheme") {
-				found = true
+				refused = true
+			}
+			if !f.Error && strings.Contains(f.Msg, "with changes") {
+				named = true
 			}
 		}
-		if !found {
-			t.Errorf("%s: a sketch changed since its adoption is not refused", name)
+		switch {
+		case p.Applied != "" && (refused || !named):
+			// An applied proposal's sketch is its record: a later
+			// adoption with changes is named, not refused.
+			t.Errorf("%s: a sketch the later proposal changed is refused (%v) or not named (%v)", name, refused, !named)
+		case p.Applied == "" && !refused:
+			t.Errorf("%s: an unapplied proposal's sketch changed since its adoption is not refused", name)
 		}
 	}
 }

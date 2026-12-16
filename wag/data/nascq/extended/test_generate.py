@@ -127,10 +127,10 @@ class Generate(unittest.TestCase):
             else:
                 self.assertEqual(locus, 'premise', cid)
         self.assertEqual(sorted(k for k, v in n['critical_questions'].items() if v.get('provisional')), n['provisional'])
-        # 21 until change 5; its proposal D173 added eight exceptions of a kind the game types nowhere (counterexample's,
-        # end_too_slight, incentive_prediction's, lesser_evil's, parallel_argument_refutation's, the pragmatic
-        # schemes' two and treat_alike's), each kept as walton.yml types it, provisionally.
-        self.assertEqual(len(n['provisional']), 29)
+        # 21 until change 5; its proposal D173 (version 2) added ten exceptions of a kind the game types nowhere
+        # (end_too_slight, incentive_prediction's, lesser_evil's two, parallel_argument_refutation's, the four
+        # pragmatic schemes' and treat_alike's), each kept as walton.yml types it, provisionally.
+        self.assertEqual(len(n['provisional']), 31)
 
     def test_reading_fills_templates_as_go_does(self):
         self.assertEqual(gen.go_sprintf('I will bring about %[2]s if you go ahead with %[1]s.', ['{A}', '{B}']),

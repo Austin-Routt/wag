@@ -123,6 +123,12 @@ contrasts:
 - scheme: pragmatic_evaluation_bad
   text: ""
   status: todo
+- scheme: pragmatic_evaluation_good_modal
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
 examples:
 - text: Pay the parking fine by Friday, or I will have your car towed. You don't want
     that. So pay by Friday.

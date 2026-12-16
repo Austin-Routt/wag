@@ -24,7 +24,7 @@
 +  agent_bring_about/2: "Bringing about %s would lead to %s."
    agent_event/1: "An observed event appears to have been brought about by some agent %s."
    agent_quality/2: "%s has %s."
-+  alike_for/3: "%s and %s are alike in what %s is about."
++  alike_for/3: "%s and %s are alike in every respect that matters to the criterion %s."
    all_has/3: "If %s, has %s, then %s has it too."
    all_parts_has/2: "Every part that composes %s has property %s"
 -  all_parts_propert/2: "All the parts %s have the property %s."
@@ -74,7 +74,7 @@
    believes/2: "%s believes %s to be true."
 -  beyond_contetion/2: "It is clearly beyond contention that %s , has %s."
 -  biased/1: "%s is biased."
-+  better_alternative/2: "Some course other than %s would bring about %s at less cost, or more easily."
++  better_alternative/2: "A course that could be taken in place of %s would bring about %s as fully, at less cost or more easily."
 +  beyond_contention/2: "It is clearly beyond contention that %s , has %s."
    biased/1: "Arguer %s is biased."
    biased_not_take_part/3: "Person %s 's bias is a failure to honestly take part in a type of dialogue %s, that %s is part of."
@@ -149,6 +149,7 @@
    data_account/2: "Each one of a set of accounts %s s is successful in explaining %s."
    data_set/1: "%s is a set of data or supposed facts in a case."
 +  data_set/2: "%s is a set of data or supposed facts in case %s."
++  decides/2: "The criterion %s should decide the case of %s."
    defeasibly_implies/2: "If %s is true then presumably %s is also true."
    deliberate/2: "Group %s has deliberated intelligently and extensively on whether to accept proposition %s or not."
 +  deliberating_agent/2: "It falls to %s to decide whether to go ahead with %s."
@@ -168,13 +169,12 @@
    doubting_general/1: "There are some strong reasons for doubting %s is generally true."
 -  easy_to_achive/1: "%s is easy to achive."
 +  easy_to_achieve/1: "%s is easy to achieve."
-+  either/2: "Either %s or %s must be done."
    elite_group/1: "This group %s is elite, that is, everyone who belongs to it has prestige."
-+  end_too_slight/2: "%s serves %s, an end too slight to make it good."
++  end_too_slight/2: "In judging %s, the benefit of serving the end %s is too slight to justify a favourable verdict."
    ends_important/1: "%s should be regarded as highly important."
    evaluation/3: "If %s is the case, then an evaluation %s is justified/conduct %s is required."
    evaluation_justified/2: "Therefore, evaluation %s is justified/conduct %s is required."
-@@ -127,29 +158,37 @@
+@@ -127,29 +158,36 @@
    event_quality/1: "The bringing about of this event fits a certain character quality %s."
    event_question/1: "%s brought about the event in question"
    event_true/1: "%s has been observed to be true, in a given instance."
@@ -195,11 +195,10 @@
 +  favor/1: "If %s is generally accepted as true that gives a reason in favor of it."
    feasible/1: "It is feasible to perform the action %s."
    finding_true/1: "Finding %s is true in this situation."
-+  form_difference/2: "%s relies on a feature that %s lacks."
++  forced_choice/3: "%s must take one of the courses %s and %s, and can take either."
    future_losses_outweigh/1: "Future losses of completing the action %s outweigh its value."
 +  gain_discounted_by_bearer/2: "In deciding on action %s, the gain %s counts for less because of whom it would go to."
    generally_accepted/1: "%s generally accepted as true."
-+  generally_only/2: "The claim that whatever has %s has %s holds only for the most part, so one case against it does not refute it."
    generally_true/1: "%s is generally accepted as true."
 +  goal_achievable_without_any/3: "%s could reach %s without using any of the means %s."
    goal_good_group/1: "Your goal is to be a good person, or a member of a group %s with good qualities."
@@ -218,7 +217,7 @@
    great_sacrifice/3: "If a great sacrifice %s has been made for %s, then the value %s of it will be greater."
    great_sacrifice_made/2: "A great sacrifice %s has been made for %s."
    great_side_effects/2: "There will be too great negative side effects of %s bringing about %s."
-@@ -162,11 +201,13 @@
+@@ -162,11 +200,13 @@
    group_member/2: "%s is a member,idea, habit, custom, product or method of %s."
    group_member_quality/3: "If %s has %s, its members ideas, habits, customs, products or methods %s will have it as well."
    group_quality/2: "Group %s has the quality %s."
@@ -233,7 +232,7 @@
    have_goal/1: "I have a goal %s."
    have_grounds_think/1: "Large majority have justified grounds to think %s is acceptable."
    help_needed/2: "All the %s ought to help all the %s. if it is in a situation needs help, and giving help would not be too costly."
-@@ -183,7 +224,9 @@
+@@ -183,7 +223,9 @@
    inadequate_definition/2: "%s is an inadequate definition of %s."
    inapplicable_rule/1: "Rule %s is inapplicable in this case."
    incompatible_consequences/2: "Bringing about %s has incompatible consequences with %s."
@@ -243,7 +242,7 @@
    inconsistent_commitment/1: "%s's commitments are inconsistent."
    inconsistent_with_known_facts/1: "%s is inconsistent with the known facts."
    inconsistent_with_other_experts/1:  "%s is inconsistent with what other experts assert."
-@@ -191,44 +234,68 @@
+@@ -191,44 +233,70 @@
    indicated_true/2: "%s is generally indicated as true when its sign %s is true."
    individual_property/2: "Individual %s, has property %s."
    individual_property_false/2: "But quite clearly it is false that %s has %s."
@@ -282,6 +281,7 @@
 -  means_end: "Means %s should be regarded as an end."
 +  may_occur/1: "An event %s has happened, or could happen."
 +  means_bad_outweighs/2: "As a means to the good end %[2]s, %[1]s would have bad consequences that matter more than that end."
++  may_lead_to/2: "%s may lead to %s."
 +  means_end/1: "Means %s should be regarded as an end."
 +  means_good_outweighs/2: "As a means to the bad end %[2]s, %[1]s would have good consequences that matter more than that end."
    means_same/2: "%s means the same as %s"
@@ -316,6 +316,7 @@
    negative_consequences/1: "Performing action %s would have negative consequences."
 -  normal_true/1: "If thte situation were normal, %s would he true."
 +  no_net_reduction/2: "Doing %s would not lower the harm that %s does overall."
++  negligible_for_decision/2: "Judged by the criteria that bear on the decision on action %s, so small an effect on %s does not count."
 +  net_benefit/1: "All told, the benefits of the action %s outweigh its costs."
 +  net_cost/1: "All told, the costs of the action %s outweigh its benefits."
 +  normal_true/1: "If the situation were normal, %s would be true."
@@ -323,7 +324,7 @@
    not_bring_about/1: "Therefore, you had better not bring about %s"
    not_character_action/1: "Agent %s has some actions that don't fit into defined character."  
    not_do_appear/2: "If you do not bring about %s, then %s will occur."
-@@ -236,30 +303,33 @@
+@@ -236,30 +304,32 @@
    not_excuse/1: "%s does not fall under a recognized category and this pose a problem in future cases." 
    not_fit_action/1: "Agent %s actions definition fit the definition of quality." 
    not_given_credibility/1: "Therefore, %s should not be given as much credibility as it would have without the bias."
@@ -354,7 +355,6 @@
 -  other_consequences_presumption/2: "If I act on the presum ption that %s is not true, and A %s true, consequences %s will follow."
 +  other_consequences/1: "Doing %s also has consequences of the opposite kind that outweigh the ones cited."
 +  other_consequences_presumption/2: "If I act on the presumption that %s is not true, and it is true, consequences %s will follow."
-+  other_course/2: "%s is a course other than %s."
    other_credible_sources_disagree/1: "Other credible source disagree with %s."
    other_goals_conflict/1: "Other goals that might conflict with %s."
    ought_to_bring_about/1: "Therefore, you ought to bring about %s."
@@ -383,7 +383,7 @@
    positive_affects/3: "The fact that value %s is positive affects the interpretation and therefore the evaluation of goal %s of agent %s, if value is good, it supports commitment to goal."
    positive_consequences/1: "Performing action %s would have positive consequences."
    possible/1: "Action %s is possible."
-@@ -288,29 +358,38 @@
+@@ -288,109 +358,140 @@
    possible_carry_out/2: "It is possible for %s to carry out %s." 
    possible_goal/1: "%s is possible."
    practicality_action/1: "Nothing unchangeable prevents me from bringing about %s, as far as I know."
@@ -430,8 +430,9 @@
    reference_group_accepted/2: "Everybody in particular group %s accepts %s"
    relation_converse_relation/4: "If %s is in relation %s with %s they can be in the converse relation %s."
    relation_with/3: "%s is in relation %s with %s."
-@@ -318,79 +397,97 @@
+   relevant_differences/1: "There are relevant differences between case %s and the current case."
    relevant_differences/2: "There are relevant differences between case %s and case %s."
++  relevant_disanalogy/2: "%s and %s differ in a respect that bears on whether their premises support their conclusions."
    relieve/2: "If %s brings about %s, it will relieve or help to relieve this distress."
    respondent_member/1: "You, the respondent are a member of this audience, group %s."
 -  right_to_do/2: "The right thing to do in %s, was to carry out action %s."
@@ -447,7 +448,7 @@
 -  sacrifice_value/2: "%s has a great value."
 -  same_meaning/2: "Speakers of %s believe that %s means the same as %s."
 +  sacrifice_value/2: "%s has a great value %s."
-+  same_form/2: "%s has the same form as %s."
++  same_form/2: "%s argues from its premises to its conclusion by the same warrant as %s."
 +  same_meaning/3: "Speakers of %s believe that %s means the same as %s."
    same_properties/3: "In this case, %s has property %s and %s."
    satisfies_definition/2: "%s satisfies definition %s."
@@ -468,7 +469,7 @@
    situation_help/3: "%s is in a situation where some action %s by %s would help."
 -  situation_necessiy/4: "As %s sets the situation, %s is a necessary or sufficient condition for caryying out %s, and tells %s this."
 +  situation_necessity/4: "In the view of %s, %s would be a necessary or sufficient condition for realizing %s, a view reported to %s."
-+  slight/2: "What the action %s would bring about of %s is slight: in size, in the number it reaches, or in how long it lasts."
++  slight/2: "What the action %s would bring about of %s is small."
    smaller_part_property/3: " %s is less %s then %s because it's a smaller part of it."
 -  speakers_correct: "Speakers of a language are generally correct about word definitions in that language."
 +  speakers_correct/0: "Speakers of a language are generally correct about word definitions in that language."
@@ -485,7 +486,7 @@
 +  strong_advocate/3: "%s advocate %s in a strong way indicating her personal commitment to %s."
    strong_correlation/2: "Correlation of %s and %s is strong."
 +  stronger_case/3: "%s is a stronger case than %s for %s."
-+  stronger_counter_incentive/2: "%s has a stronger reason not to undertake %s."
++  stronger_counter_incentive/3: "%s has a reason not to undertake %s that outweighs %s."
    stronger_than_character/1: "There are some strong evidences that supported %s more than than the character issue."
 -  strongly_occur: "If you don't do %s consequences %s may strongly appear."
 +  strongly_occur/1: "If you don't do %s consequences may strongly appear."
@@ -494,6 +495,7 @@
 -  succesful_account/2: "%s , is the account that explains %s most successfully."
 -  succesful_diagram/1: "The most plausible -strongest- argument is represented by %s."
 -  sufficient_account/2: "%s itself as an explanation of %s apart from other alternative explanations availablle so far, is sufficient."
++  substitute_for/2: "%s could be taken in place of %s, by the same agent, in this decision."
 +  successful_account/2: "%s , is the account that explains %s most successfully."
 +  successful_diagram/1: "The most plausible -strongest- argument is represented by %s."
 +  sufficient_account/2: "%s itself as an explanation of %s apart from other alternative explanations available so far, is sufficient."
@@ -508,7 +510,7 @@
 +  synonymous/0: "Whenever expressions are referentially coextensive, they are synonymous."
 +  tells_intend/3: "%s, intending to realize %s, told %s so."
    therefore_true/1: "Therefore %s is true."
-+  third_option/2: "There is a course other than %s and %s."
++  third_option/2: "A course other than %s and %s is open, so that neither need be taken."
    to_think_acceptable/1: "That gives a reason to think that %s is acceptable."
    too_high_to_waste/1: "The sunk costs of %s are too high to waste."
 +  too_slight/2: "In deciding on action %s, %s is too slight a consequence to count."
@@ -542,25 +544,27 @@
 +  waste_bad_thing/2: "If all the previous efforts of %s to realize %s were wasted, that would be a bad thing."
 +  whole_is/2: "The whole %s has %s."
 +  whole_of/4: "%s is made up of the parts %s, %s and %s."
++  weighs_in_judging/2: "In judging %s, the prospect of %s is likely or serious enough to count."
    will_occur/1: "An event %s will occur."
    without_correcting/1: "Speakers are able to use the word %s in the correct physical and grammatical context without being correct about the nature of its referent or property."
 +  worth_finding_out_first/2: "It is worth finding out first whether action %s would bring about %s, and until then that possibility should not count in deciding on the action: it can be found out in time, reliably enough to settle the question, at a cost and risk worth bearing."
++  worse_all_told/2: "All told, %s would be worse than %s."
    worth_imitated/2: "Then %s worth being imitated by %s."
 +  worth_its_costs/3: "The costs and risks of %s are worth bearing to know whether action %s brings about %s before that possibility counts in the decision."
    worthy_goal/1: "%s is a worthy goal."
    would_achieve/2: "Performing action %s would achieve goal %s."
    would_be_known/1: "%s would be known if it were true."
-@@ -399,7 +496,8 @@
+@@ -399,7 +500,8 @@
    would_demote_value/2: "Achieving the goal %s would demote the value %s."
    would_promote_value/2:  "Achieving the goal %s would promote the value %s."
    would_realize/2: "Performing %s would realize event %s."
 -  wrong_to_do/2: "The wrong thing to do in %s, was to carry out action %s."
 +  wrong_to_do/2: "In %s, %s was the wrong course."
-+  wrongly_spared/2: "%s should not have been spared %s."
++  wrongly_spared/2: "%s should not have been spared the criterion %s."
    
  argument_schemes:
    - id: popular_opinion
-@@ -407,7 +505,7 @@
+@@ -407,7 +509,7 @@
        title: Argument From Popular Opinion
        source: >
                Douglas Walton, Fundamentals of Critical Argumentation. New York: Cambridge University Press, 2006, p. 91.
@@ -569,7 +573,7 @@
                Douglas Walton, Appeal to Popular Opinion. University Park: Pennsylvania State University Press, 1999, pp. 223-226.
      variables: [A]
      conclusions:
-@@ -415,7 +513,7 @@
+@@ -415,7 +517,7 @@
      premises:
        - generally_true(A)
        - favor(A)
@@ -578,7 +582,7 @@
        - generally_accepted(A)
      exceptions:
        - doubting_general(A)
-@@ -428,7 +526,7 @@
+@@ -428,7 +530,7 @@
                Argumentation Schemes. Cambridge University Press, p. 311. 
      variables: [A,G]
      conclusions:
@@ -587,7 +591,7 @@
        - should_accept(A)
      premises:
        - reference_group_accepted(G,A)
-@@ -493,8 +591,8 @@
+@@ -493,8 +595,8 @@
                Argumentation Schemes. Cambridge University Press, p. 312.
      variables: [G,X,A]
      conclusions:
@@ -597,7 +601,7 @@
        - group_does(G,X,A)
        - acceptable_norm(X,A,G)
        - group_member(G)
-@@ -522,7 +620,7 @@
+@@ -522,7 +624,7 @@
                Argumentation Schemes. Cambridge University Press, p. 312.
      variables: [G,A,X]
      conclusions:
@@ -606,7 +610,7 @@
      premises:
        - admired_people(G,A)
        - group_action(X,G)
-@@ -566,9 +664,9 @@
+@@ -566,9 +668,9 @@
        - group_background(G)
        - respondent_member(G)
        
@@ -618,7 +622,7 @@
        source: >
                Douglas Walton , Fundamentals of Critical Argumentation. New York: Cambridge
                University Press, 2006, p. 93.
-@@ -576,7 +674,7 @@
+@@ -576,7 +678,7 @@
      conclusions:
        - acceptable_in_case(A)
      premises:
@@ -627,7 +631,7 @@
        - to_think_acceptable(A)
      assumptions: 
       - have_grounds_think(A)
-@@ -585,13 +683,14 @@
+@@ -585,13 +687,14 @@
      meta:
        title: Argument From Example
        source: >
@@ -646,7 +650,7 @@
      exceptions:
        - impair_general(A)
      assumptions: 
-@@ -621,7 +720,7 @@
+@@ -621,7 +724,7 @@
        - should_do(B,X)
      premises:
        - prestigious_individual(A,B)
@@ -655,7 +659,7 @@
        - worth_imitated(X,B)
  
    - id: from_antimodel
-@@ -642,36 +741,42 @@
+@@ -642,36 +745,42 @@
      meta:
        title: Practical Reasoning From Analogy - Positive Schema
        source: >
@@ -708,7 +712,7 @@
      assumptions: 
       - all_parts_has(A,P)
  
-@@ -681,14 +786,14 @@
+@@ -681,14 +790,14 @@
        source: >
               Ch. Perelman and L.Olbrechts-Tyteca, The New Rhetoric: A Treatise on Argumentation.
               Notre Dame, Ind.: University of Notre Dame Press, 1969, pp.231-233,234-241.
@@ -726,7 +730,7 @@
    
    - id: division_generic
      meta:
-@@ -697,11 +802,25 @@
+@@ -697,11 +806,25 @@
               Douglas Walton, Argument: The Logic of Fallacies, Toronto: McGraw-Hill Ryerson, 1982, pp.206-208.
      variables: [A,P]
      conclusions:
@@ -755,7 +759,7 @@
       
    - id: opposition-descriptive_1
      meta:
-@@ -709,11 +828,11 @@
+@@ -709,11 +832,11 @@
        source: >
                Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
                Argumentation Schemes. Cambridge University Press, p. 317. 
@@ -770,7 +774,7 @@
        - presents(A,P)
   
    - id: opposition-descriptive_2
-@@ -722,24 +841,24 @@
+@@ -722,24 +845,24 @@
        source: >
                Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
                Argumentation Schemes. Cambridge University Press, p. 317.
@@ -803,7 +807,7 @@
        - ¬presents(A,P)
  
    - id: opposition-normative
-@@ -748,12 +867,12 @@
+@@ -748,12 +871,12 @@
        source: >
                Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
                Argumentation Schemes. Cambridge University Press, p. 318.
@@ -820,7 +824,7 @@
  
    - id: rhetorical_oppositions_normative
      meta:
-@@ -761,11 +880,11 @@
+@@ -761,11 +884,11 @@
        source: >
               Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
               Argumentation Schemes. Cambridge University Press, p. 318.
@@ -835,7 +839,7 @@
        - treatment_required(X,A)
  
    - id: rhetorical_oppositions_descriptive
-@@ -774,18 +893,18 @@
+@@ -774,18 +897,18 @@
        source: >
               Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
               Argumentation Schemes. Cambridge University Press, p. 318.
@@ -858,7 +862,7 @@
                Stuttgart-Bad Cannstatt: Frommann-Holzboog, 1992, p.306.
               
      variables: [A,B]
-@@ -799,7 +918,7 @@
+@@ -799,7 +922,7 @@
      meta:
        title: Argument From Alternatives - Normative Schemes
        source: >
@@ -867,7 +871,7 @@
                Stuttgart-Bad Cannstatt: Frommann-Holzboog, 1992, p.306.
      variables: [A,B]
      conclusions:
-@@ -810,32 +929,32 @@
+@@ -810,32 +933,32 @@
  
    - id:  verbal_classification_vagueness
      meta: 
@@ -908,7 +912,7 @@
        - arbitrary_property(F,A)
  
    - id: interaction_act_person_1
-@@ -866,12 +985,12 @@
+@@ -866,12 +989,12 @@
  
    - id: positive_value
      meta: 
@@ -924,7 +928,7 @@
      variables: [V,A,G]
      conclusions: 
        - reason_retaining_goal(V,G)
-@@ -881,15 +1000,15 @@
+@@ -881,15 +1004,15 @@
  
    - id: negative_value
      meta:
@@ -944,7 +948,7 @@
      premises: 
        - judged_negative_value(V,A)
        - negative_affects(V,G,A)
-@@ -898,14 +1017,14 @@
+@@ -898,14 +1021,14 @@
      meta:
        title: Argumentation From Sacrifice 
        source: >
@@ -961,7 +965,7 @@
        - great_sacrifice_made(S,A)
  
    - id: group_1
-@@ -930,7 +1049,7 @@
+@@ -930,7 +1053,7 @@
                 Notre Dame, Ind.: University of Notre Dame Press, 1969, pp. 321-326. 
      variables: [G,Q,M]
      conclusions: 
@@ -970,7 +974,7 @@
      premises: 
        - group_quality(G,Q)
        - group_member(M,G)
-@@ -946,18 +1065,19 @@
+@@ -946,18 +1069,19 @@
               Douglas Walton, "Actions and Inconsistency: The Closure Problem of Practical Reasoning.
               "In Contemporary Action Theory, vol.1 , ed. Ghita Holmstrom-Hintikka and Raimo Tuomela. Dordrecht: Kluwer, 1997, p. 164.
               Douglas Walton, Slippery Slope Arguments. Newport News, Va.: Vale Press, 1992, pp. 89-90.
@@ -997,7 +1001,7 @@
       - possible_goal(G)
       
    - id: practical_necessary_condition
-@@ -970,23 +1090,24 @@
+@@ -970,23 +1094,24 @@
               Douglas Walton, "Actions and Inconsistency: The Closure Problem of Practical Reasoning.
               "In Contemporary Action Theory, vol.1 , ed. Ghita Holmstrom-Hintikka and Raimo Tuomela. Dordrecht: Kluwer, 1997, p. 164.
               Douglas Walton, Slippery Slope Arguments. Newport News, Va.: Vale Press, 1992, pp. 89-90.
@@ -1037,7 +1041,7 @@
  
    - id: practical_sufficient_condition
      meta:
-@@ -998,43 +1119,47 @@
+@@ -998,43 +1123,47 @@
               Douglas Walton, "Actions and Inconsistency: The Closure Problem of Practical Reasoning.
               "In Contemporary Action Theory, vol.1 , ed. Ghita Holmstrom-Hintikka and Raimo Tuomela. Dordrecht: Kluwer, 1997, p. 164.
               Douglas Walton, Slippery Slope Arguments. Newport News, Va.: Vale Press, 1992, pp. 89-90.
@@ -1103,7 +1107,7 @@
                Notre Dame, Ind.: University of Notre Dame Press, 1969, pp. 273-278.
      variables: [X,Y]
      conclusions:
-@@ -1042,12 +1167,49 @@
+@@ -1042,12 +1171,49 @@
      premises:
        - means_to_end(X,Y)
        - good(Y)
@@ -1154,7 +1158,7 @@
                Notre Dame, Ind.: University of Notre Dame Press, 1969, pp. 273-278.
      variables: [X]
      conclusions:
-@@ -1060,14 +1222,14 @@
+@@ -1060,14 +1226,14 @@
      meta:
        title: Practical Reasoning - Argument From Ends and Means 3
        source: >
@@ -1171,7 +1175,7 @@
  
    - id: two_person_practical
      meta:
-@@ -1077,16 +1239,16 @@
+@@ -1077,16 +1243,16 @@
               Pennsylvania State University Press. 1997 p. 163.
      variables: [A,B,X,Y]
      conclusions:
@@ -1194,7 +1198,7 @@
       
    - id: waste
      meta:
-@@ -1102,13 +1264,52 @@
+@@ -1102,13 +1268,52 @@
        - stop_realize_wasted(A,X)
        - waste_bad_thing(A,X)
      assumptions: 
@@ -1249,7 +1253,7 @@
               Pennsylvania State University Press, 1996, pp. 84,86.
               Douglas Walton, A Pragmatic Theory of Fallacy. Tuscaloosa and London: 
               University of Alabama Press, 1995. p. 150.
-@@ -1124,7 +1325,7 @@
+@@ -1124,7 +1329,7 @@
      meta:
        title: Negative Practical Reasoning
        source: >
@@ -1258,7 +1262,7 @@
               Pennsylvania State University Press, 1996, pp. 84,86.
               Douglas Walton, A Pragmatic Theory of Fallacy. Tuscaloosa and London: 
               University of Alabama Press, 1995. p. 150.
-@@ -1140,12 +1341,12 @@
+@@ -1140,12 +1345,12 @@
      assumptions: 
       - sufficient_evidence   
       
@@ -1274,7 +1278,7 @@
      variables: [A,D,K]
      conclusions:
        - plausible_false(D,A)
-@@ -1184,7 +1385,7 @@
+@@ -1184,7 +1389,7 @@
        - plausible_hypothesis(A1)
      premises:
        - data_set(D,A)
@@ -1283,7 +1287,7 @@
      assumptions: 
       - sufficient_account(A1,D)
        
-@@ -1200,7 +1401,7 @@
+@@ -1200,7 +1405,7 @@
      premises:
        - data_set(D)
        - diagram_set(G,D,C)
@@ -1292,7 +1296,7 @@
  
    - id: abductive_action_to_character
      meta:
-@@ -1270,12 +1471,12 @@
+@@ -1270,12 +1475,12 @@
               Douglas Walton, Argumentation Schemes for Presumptive Reasoning. Mahwah, N.J.: Erlbaum, 1996, pp. 67-70.             
      variables: [H,A]
      conclusions:
@@ -1307,7 +1311,7 @@
  
    - id: negative_consequences_prudential
      meta:
-@@ -1286,14 +1487,15 @@
+@@ -1286,14 +1491,15 @@
               Douglas Walton, Scare Tactics. Dordrecht: Kluwer, 2000, p. 123.
      variables: [X,C]
      conclusions:
@@ -1326,7 +1330,7 @@
  
    - id: pragmatic_alternative
      meta:
-@@ -1302,33 +1504,33 @@
+@@ -1302,33 +1508,33 @@
               Douglas Walton, Scare Tactics. Dordrecht: Kluwer, 2000, p. 142.
      variables: [A,B]
      conclusions:
@@ -1368,7 +1372,7 @@
      premises:
        - alternative_bad(X,Y)
        - undesirable(Y)
-@@ -1340,7 +1542,7 @@
+@@ -1340,7 +1546,7 @@
               Douglas Walton, Scare Tactics. Dordrecht: Kluwer, 2000, p. 22.             
      variables: [X,Y]
      conclusions:
@@ -1377,7 +1381,7 @@
      premises:
        - not_do_appear(X,Y)
        - bad_for_you(Y)
-@@ -1354,7 +1556,7 @@
+@@ -1354,7 +1560,7 @@
               Douglas Walton, Scare Tactics. Dordrecht: Kluwer, 2000, p. 173.             
      variables: [X,Y]
      conclusions:
@@ -1386,7 +1390,7 @@
      premises:
        - occur(X,Y)
        - danger(Y)
-@@ -1385,7 +1587,7 @@
+@@ -1385,7 +1591,7 @@
               Douglas Walton, Appeal to Pity. Albany: State University of New York Press, 1991, pp. 105,155.
      variables: [B,X,A]
      conclusions:
@@ -1395,7 +1399,7 @@
      premises:
        - distress(A)
        - relieve(B,X)
-@@ -1405,7 +1607,7 @@
+@@ -1405,7 +1611,7 @@
               Argumentation 16 (2002), p. 490.
      variables: [A,X,Y]
      conclusions:
@@ -1404,7 +1408,7 @@
      premises:
        - committed(A,X)
        - also_committed(X,Y)
-@@ -1448,7 +1650,7 @@
+@@ -1448,7 +1654,7 @@
        - stronger_than_character(S)
      assumptions: 
       - attack_well_supported
@@ -1413,7 +1417,7 @@
  
    - id: pragmatic_inconsistency
      meta:
-@@ -1458,7 +1660,7 @@
+@@ -1458,7 +1664,7 @@
               Tuscaloosa: University of Alabama Press, 1998, pp. 218, 251.
      variables: [A,S,X]
      conclusions:
@@ -1422,7 +1426,7 @@
      premises:
        - advocates_conclusion(A,S,X)
        - opposite_action(A,S,¬X)
-@@ -1479,7 +1681,7 @@
+@@ -1479,7 +1685,7 @@
        - initial_commitment(A,S)
        - opposed_commitment(A,S)
      exceptions:
@@ -1431,7 +1435,7 @@
  
    - id: circumstantial_ad_hominem
      meta:
-@@ -1494,7 +1696,7 @@
+@@ -1494,7 +1700,7 @@
        - plausibility_decreased(A,S)
      premises:
        - advocates_conclusion(A,S,C)
@@ -1440,7 +1444,7 @@
        - credibility_questioned(A)
      assumptions: 
       - character_issue(A)  
-@@ -1547,14 +1749,14 @@
+@@ -1547,14 +1753,14 @@
      meta:
        title: Sorites Slippery Slope Argument
        source: >
@@ -1458,7 +1462,7 @@
        
    - id: verbal_slippery_slope
      meta:
-@@ -1562,18 +1764,48 @@
+@@ -1562,18 +1768,48 @@
        source: >
               Douglas Walton, A Pragmatic Theory of Fallacy. 
               Tuscaloosa and London: University of Alabama Press, 1995, p. 160.
@@ -1511,7 +1515,7 @@
        source: >
                Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
                Argumentation Schemes. Cambridge University Press, p. 342.             
-@@ -1581,14 +1813,14 @@
+@@ -1581,14 +1817,14 @@
      conclusions:
        - means_same(W,D)
      premises:
@@ -1529,7 +1533,7 @@
        source: >
                Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
                Argumentation Schemes. Cambridge University Press, p. 342.             
-@@ -1596,16 +1828,16 @@
+@@ -1596,16 +1832,16 @@
      conclusions:
        - counts_as(D,W)
      premises:
@@ -1550,7 +1554,7 @@
      variables: [W,D,L]
      conclusions:
        - means_same(W,D)
-@@ -1642,7 +1874,7 @@
+@@ -1642,7 +1878,7 @@
      exceptions:
        - excuse
  
@@ -1559,7 +1563,7 @@
      meta:
        title: Argument For An Exceptional Case
        source: >
-@@ -1696,11 +1928,16 @@
+@@ -1696,11 +1932,16 @@
               J.L. Pollock, "Defeasible Reasoning." Cognitive Science 11 (1987), pp. 481-518.
      variables: [P,M]
      conclusions:
@@ -1577,7 +1581,7 @@
      variables: [S,T,H]
      conclusions: [H]
      premises:
-@@ -1716,14 +1953,14 @@
+@@ -1716,14 +1957,14 @@
        source: >
          Douglas Walton, Fundamentals of Critical Argumentation,
          Cambridge University Press, New York 2006, p. 96-97.
@@ -1598,7 +1602,7 @@
  
    - id: appearance
      meta:
-@@ -1738,6 +1975,10 @@
+@@ -1738,6 +1979,10 @@
    - id: cause_to_effect
      meta:
        title: Argument from Cause to Effect
@@ -1609,7 +1613,7 @@
      variables: [E1,E2]
      conclusions:
        - will_occur(E2)
-@@ -1745,7 +1986,22 @@
+@@ -1745,7 +1990,22 @@
        - has_occurred(E1)
        - causes(E1,E2)
      exceptions:
@@ -1633,7 +1637,7 @@
  
    - id: correlation_to_cause
      meta:
-@@ -1894,6 +2150,27 @@
+@@ -1894,6 +2154,27 @@
      premises:
        - brings_about(A,G)
        - bad(G)
@@ -1661,7 +1665,7 @@
        
    - id: position_to_know
      meta:
-@@ -1923,6 +2200,149 @@
+@@ -1923,6 +2204,149 @@
      premises:
        - brings_about(A,G)
        - good(G)
@@ -1811,7 +1815,7 @@
  
    - id: practical_reasoning1
      meta:
-@@ -1932,10 +2352,11 @@
+@@ -1932,10 +2356,11 @@
          Practical reasoning as presumptive argumentation using action
          based alternating transition systems. Artificial Intelligence 171,
          10-15 (2007), 855–874.
@@ -1824,7 +1828,7 @@
        - current_circumstances(S1)
        - would_bring_about(A,S1,S2)
        - would_be_realized(G,S2)
-@@ -1943,12 +2364,13 @@
+@@ -1943,12 +2368,13 @@
      assumptions:
        - legitimate_value(V)
        - worthy_goal(G)
@@ -1843,7 +1847,7 @@
  
    - id: practical_reasoning2
      meta:
-@@ -1956,24 +2378,42 @@
+@@ -1956,24 +2382,42 @@
        source: >
          Walton, Douglas (2015). Goal-Based Reasoning for Argumentation. 
          Cambridge University Press.
@@ -1871,7 +1875,8 @@
 -      - incompatible_goal(G)
 +      - bad_outweighs(A,G)
 +      - incompatible_goal(P,G)
-+
+ 
+-  - id: exeption_to_rule
 +  - id: better_means
 +    meta:
 +      title: Argument from a Better Means
@@ -1888,13 +1893,12 @@
 +      - possible_bring_about(P,A2)
 +      - brings_about(A2,G)
 +      - more_effective_means(P,A2,G,A)
- 
--  - id: exeption_to_rule
++
 +  - id: exception_to_rule
      meta:
        title: Argument From Exception to a Rule
        source: >
-@@ -1992,21 +2432,21 @@
+@@ -1992,21 +2436,21 @@
  
    - id: slippery_slope_base_case
      meta:
@@ -1921,7 +1925,7 @@
      variables: [E1,E2]
      conclusions:
        - horrible_costs(E1)
-@@ -2031,6 +2471,21 @@
+@@ -2031,6 +2475,21 @@
      exceptions:
        - future_losses_outweigh(A)
          
@@ -1943,7 +1947,7 @@
    - id: verbal_classification
      meta:
        title: Argument from Verbal Classification
-@@ -2066,3 +2521,202 @@
+@@ -2066,3 +2525,255 @@
        - biased(W)
        - implausible(S)
  
@@ -1954,7 +1958,8 @@
 +      source: >
 +        WAG's scheme from candidate C001 (decision D056, 2026-11-22; applied by change 5, proposal D173). The
 +        argument a fortiori, which the book's analogy (7) fits badly (the guidelines' analogy section); it
-+        shares analogy's exception difference_against. Not in the compendium.
++        shares analogy's exception difference_against. A reply that the comparison runs the other way
++        challenges its premise stronger_case(C2,C1,P2), not the exception. Not in the compendium.
 +    variables: [P1,P2,C1,C2]
 +    conclusions:
 +      - P2
@@ -1970,9 +1975,11 @@
 +      title: Refutation by parallel argument
 +      source: >
 +        WAG's scheme from candidate C002 (decision D056, 2026-11-22; applied by change 5, proposal D173).
-+        Refutation by a parallel argument of the same form, with plainly acceptable premises and a plainly
-+        unacceptable conclusion (Walton 1995, A Pragmatic Theory of Fallacy, PDF p. 90: refutation by
-+        counterexample, after Massey 1975). Not in the compendium.
++        Refutation by a parallel argument that reasons by the same warrant, with plainly acceptable premises
++        and a plainly unacceptable conclusion (Walton 1995, A Pragmatic Theory of Fallacy, PDF p. 90:
++        refutation by counterexample, after Massey 1975). Its exception, since the review of D173's first
++        version, is a relevant disanalogy in either direction: a difference between the two arguments that
++        bears on whether their premises support their conclusions. Not in the compendium.
 +    variables: [A,B]
 +    conclusions:
 +      - undercut(A)
@@ -1981,15 +1988,16 @@
 +      - acceptable_premises(B)
 +      - unacceptable_conclusion(B)
 +    exceptions:
-+      - form_difference(A,B)
++      - relevant_disanalogy(A,B)
 +
 +  - id: incentive_prediction
 +    meta:
 +      title: Prediction from an agent's incentives
 +      source: >
 +        WAG's scheme from candidate C009 (decision D068, 2026-11-22; applied by change 5, proposal D173). A
-+        prediction of what an agent will do from what the agent expects an action to bring and wants. Not in
-+        the compendium, the book's pp. 1-138 or ND (the registry's search of 2026-10-23).
++        prediction of what an agent will do from what the agent expects an action to bring and wants; its
++        exception is a reason not to do the action that outweighs the incentive cited. Not in the compendium,
++        the book's pp. 1-138 or ND (the registry's search of 2026-10-23).
 +    variables: [P,A,G]
 +    conclusions:
 +      - likely_to_do(P,A)
@@ -1998,20 +2006,24 @@
 +      - expects(P,A,G)
 +      - wants(P,G)
 +    exceptions:
-+      - stronger_counter_incentive(P,A)
++      - stronger_counter_incentive(P,A,G)
 +
 +  - id: lesser_evil
 +    meta:
 +      title: The lesser evil
 +      source: >
-+        WAG's scheme from candidate C010 (decision D083, 2026-12-13; applied by change 5, proposal D173). Of
-+        two courses, one of which must be taken, both bad, the less bad one should be taken; its weak point is
-+        a third course. Not in the compendium.
-+    variables: [A,B,G1,G2]
++        WAG's scheme from candidate C010 (decision D083, 2026-12-13; applied by change 5, proposal D173). A
++        supported forced choice between feasible courses for one decision maker (D083): P must take one of A
++        and B and can take either, both bring about something bad, and A's is the less bad, so A should be
++        taken. Its exceptions are a third course open to P, so that neither need be taken (the sketch's weak
++        point), and a balance that the compared harms leave out, A worse all told (as C004's balance is an
++        exception, D083). An omission keeps D069's coding unless the claim asserts the forced choice (D083).
++        Not in the compendium.
++    variables: [P,A,B,G1,G2]
 +    conclusions:
 +      - should_be_performed(A)
 +    premises:
-+      - either(A,B)
++      - forced_choice(P,A,B)
 +      - brings_about(A,G1)
 +      - brings_about(B,G2)
 +      - bad(G1)
@@ -2019,6 +2031,7 @@
 +      - less_bad(G1,G2)
 +    exceptions:
 +      - third_option(A,B)
++      - worse_all_told(A,B)
 +
 +  - id: factor_interference
 +    meta:
@@ -2040,12 +2053,15 @@
 +      source: >
 +        WAG's answer scheme for the consequence schemes' exception too_slight(A,G) (proposal D173, change 5),
 +        on D095's model: candidate C005's question (how serious is the cited consequence?; decision D065,
-+        2026-11-22) made out. Not in the compendium.
++        2026-11-22) made out. D065 sets no threshold of reach (one grave consequence can decide), so the
++        scheme has two premises: what A would bring about of G is small, and, judged by the criteria that bear
++        on the decision on A, so small an effect does not count. Not in the compendium.
 +    variables: [A,G]
 +    conclusions:
 +      - too_slight(A,G)
 +    premises:
 +      - slight(A,G)
++      - negligible_for_decision(A,G)
 +
 +  - id: relevant_difference
 +    meta:
@@ -2066,15 +2082,16 @@
 +      title: Argument from a Better Course
 +      source: >
 +        WAG's answer scheme for the exception better_alternative(A,G) that proposal D173 (change 5) adds to
-+        positive consequences, candidate C017's question: another course would bring about the same good at
-+        less cost or more easily. D066 (2026-11-22) coded such a course, said to be better, as Other naming
-+        C017 against a consequence argument; this amends it, to be decided under D047 in change 5's round. Not
-+        in the compendium.
++        positive consequences, candidate C017's question: another course, which could be taken in A's place in
++        the same decision, would bring about the same good as fully, at less cost or more easily. D066
++        (2026-11-22) coded such a course, said to be better, as Other naming C017 against a consequence
++        argument; this amends it, to be decided under D047 in change 5's round. A reply that only proposes
++        another course, or amends A, keeps its route under D066. Not in the compendium.
 +    variables: [A,B,G]
 +    conclusions:
 +      - better_alternative(A,G)
 +    premises:
-+      - other_course(B,A)
++      - substitute_for(B,A)
 +      - brings_about(B,G)
 +      - costs_less(B,A)
 +
@@ -2085,11 +2102,12 @@
 +        WAG's scheme from draft D-04 (the Other analysis, 16 December 2026: three verified sightings in three
 +        discussions; to be decided under D047 in change 5's round). Perelman and Olbrechts-Tyteca's argument
 +        from the rule of justice, that beings in the same category should be treated alike (as Walton and
-+        Macagno 2015, A classification system for argumentation schemes, PDF p. 4, reports it). Its exception
-+        is the draft's second question: the other case was the mistake. Not in the compendium.
++        Macagno 2015, A classification system for argumentation schemes, PDF p. 4, reports it). It concludes
++        that the criterion should not decide this case; its exception is the draft's second question, that the
++        other case was the mistake. Not in the compendium.
 +    variables: [R,C1,C2]
 +    conclusions:
-+      - ¬applicable(R)
++      - ¬decides(R,C1)
 +    premises:
 +      - applied_to(R,C1)
 +      - ¬applied_to(R,C2)
@@ -2102,17 +2120,17 @@
 +      title: Argument from a Counterexample
 +      source: >
 +        WAG's scheme from draft D-01 (the Other analysis, 16 December 2026; to be decided under D047 in change
-+        5's round). A general claim denied by a case that has the first property and lacks the second; in
-+        mathematics the move Lakatos describes (Aberdein 2020, arXiv 2011.13845, p. 5). A claim meant to hold
-+        only for the most part is not refuted by one case, which is its exception. Not in the compendium.
++        5's round). A general claim, that whatever has the first property has the second, denied by a case
++        that has the first and lacks the second; in mathematics the move Lakatos describes (Aberdein 2020,
++        arXiv 2011.13845, p. 5). It answers a universal claim: a claim meant to hold only for the most part is
++        not refuted by one case, which the attack's target settles (the guidelines' R22), not an exception.
++        Not in the compendium.
 +    variables: [A,P1,P2]
 +    conclusions:
 +      - ¬all_properties(P1,P2)
 +    premises:
 +      - has_property(A,P1)
 +      - ¬has_property(A,P2)
-+    exceptions:
-+      - generally_only(P1,P2)
 +
 +  - id: pragmatic_evaluation_good
 +    meta:
@@ -2121,8 +2139,9 @@
 +        The pragmatic argument in its evaluative form, which judges a thing or an event by what it leads to
 +        (Chaim Perelman and Lucie Olbrechts-Tyteca, The New Rhetoric, 1969, p. 266, as Douglas Walton, The
 +        Place of Emotion in Argument, 1992, p. 167, quotes it). D139's sketch (decision D139, version 2c,
-+        2026-12-14), applied by change 5 (proposal D173) and to be decided under D047 in change 5's round. For
-+        things and events: a verdict on an act is a consequence argument (OC1). Not in the compendium.
++        2026-12-14), applied by change 5 (proposal D173) for an effect the thing is said to lead to, and to be
++        decided under D047 in change 5's round. For things and events: a verdict on an act is a consequence
++        argument (OC1). Not in the compendium.
 +    variables: [X,G]
 +    conclusions:
 +      - good(X)
@@ -2144,5 +2163,43 @@
 +    premises:
 +      - leads_to(X,G)
 +      - bad(G)
++    exceptions:
++      - good_outweighs_for(X,G)
++
++  - id: pragmatic_evaluation_good_modal
++    meta:
++      title: The Pragmatic Argument from a Possible Effect (positive, evaluative)
++      source: >
++        The pragmatic argument in its evaluative form (as pragmatic_evaluation_good), from an effect the thing
++        or event may lead to. D139 left the mood of the link to its application; WAG keeps the mood of a
++        consequence (D008), so a possible effect has a scheme of its own, whose premise
++        weighs_in_judging(X,G), that the prospect is likely or serious enough to count in judging X, is its
++        arguer's to support. D008's modal consequence schemes reach a practical conclusion through a bridge,
++        since a decision can wait until the possibility is found out; an evaluation decides nothing, so the
++        condition is a premise here. Proposal D173 (change 5), after the review of its first version; to be
++        decided under D047 in change 5's round. Not in the compendium.
++    variables: [X,G]
++    conclusions:
++      - good(X)
++    premises:
++      - may_lead_to(X,G)
++      - good(G)
++      - weighs_in_judging(X,G)
++    exceptions:
++      - bad_outweighs_for(X,G)
++
++  - id: pragmatic_evaluation_bad_modal
++    meta:
++      title: The Pragmatic Argument from a Possible Effect (negative, evaluative)
++      source: >
++        The pragmatic argument in its evaluative form, from an effect the thing or event may lead to, its
++        negative reading (as pragmatic_evaluation_good_modal). Not in the compendium.
++    variables: [X,G]
++    conclusions:
++      - bad(X)
++    premises:
++      - may_lead_to(X,G)
++      - bad(G)
++      - weighs_in_judging(X,G)
 +    exceptions:
 +      - good_outweighs_for(X,G)

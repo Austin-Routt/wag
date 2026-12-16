@@ -17,9 +17,9 @@ walton:
     verified sightings in three discussions; to be decided under D047 in change 5''s
     round). Perelman and Olbrechts-Tyteca''s argument from the rule of justice, that
     beings in the same category should be treated alike (as Walton and Macagno 2015,
-    A classification system for argumentation schemes, PDF p. 4, reports it). Its
-    exception is the draft''s second question: the other case was the mistake. Not
-    in the compendium.'
+    A classification system for argumentation schemes, PDF p. 4, reports it). It concludes
+    that the criterion should not decide this case; its exception is the draft''s
+    second question, that the other case was the mistake. Not in the compendium.'
 formulas:
   variables: [R, C1, C2]
   premises:
@@ -29,7 +29,7 @@ formulas:
   exceptions:
   - wrongly_spared(C2,R)
   conclusions:
-  - ¬applicable(R)
+  - ¬decides(R,C1)
 book: []
 families:
 - family: F04
@@ -37,13 +37,13 @@ families:
   relation: related
   note: 'treating like cases alike, Perelman''s rule of justice (draft D-04; change
     5, proposal D173, decided under D047 in change 5''s round): a criterion applied
-    to one case and not to a like one; also F20'
+    to one case and not to a like one should not decide the first; also F20'
   status: generated
 - family: F20
   name: Rules, exceptions and excuses
   relation: related
-  note: it concludes ¬applicable(R), against established_rule's premise applicable(R);
-    also F04
+  note: it concludes ¬decides(R,C1), that the criterion should not decide this case,
+    undercutting the argument that applies it there; also F04
   status: generated
 premise_map: []
 critical_questions:
@@ -51,22 +51,23 @@ critical_questions:
   targets: [{formula: 'wrongly_spared(C2,R)', locus: exception}]
   note: Draft D-04's second question (the Other analysis, 16 December 2026; proposal
     D173, decided under D047 in change 5's round). Its first, whether the cases are
-    relevantly alike, is a challenge of the premise alike_for(C1,C2,R).
+    alike in every respect that matters to R, is a challenge of the premise alike_for(C1,C2,R).
   paraphrase: Should C2 have been held to R as well, so that the mistake lies in sparing
     it, not in applying R here?
   answer: 'The critic, who raises it with an argument. Against: showing that C2 was
-    wrongly spared the criterion (the members admitted under laxer rules should not
-    have been), which undercuts the argument through wrongly_spared(C2,R): an inconsistency
-    is then a reason to correct the earlier case, not to drop R. For: showing that
-    C2 was rightly treated, so that R is applied unequally.'
+    wrongly spared the criterion (the cafés should have been fined too), which undercuts
+    the argument through wrongly_spared(C2,R): an inconsistency is then a reason to
+    correct the other case, not to spare this one. For: showing that C2 was rightly
+    treated, so that R is applied unequally.'
   status: drafted by Claude Code, 2026-12-16
 summary:
   text: 'Use it when a reply attacks a criterion R that is applied to one case C1
-    and not to a like case C2: members that fall short were admitted, so the standard
-    cannot be held against the applicant. It concludes that R does not apply here,
-    from Perelman''s rule of justice that like cases are treated alike, which meets
-    established_rule''s premise applicable(R); unlike an analogy, it attacks an inconsistent
-    application, and its exception is that the other case was the mistake.'
+    and not to a like case C2 (the council fines the food stalls that block the pavement
+    and lets the cafés do the same). It concludes ¬decides(R,C1), that R should not
+    decide C1''s case, from Perelman''s rule of justice that like cases are treated
+    alike: an undercutter at the inference of the argument that applies R to C1, which
+    leaves R''s application to other cases as it was. Unlike an analogy, it attacks
+    an inconsistent application; its exception is that the other case was the mistake.'
   status: drafted by Claude Code, 2026-12-16
 contrasts:
 - scheme: analogy
@@ -80,21 +81,28 @@ contrasts:
   status: todo
 - scheme: established_rule
   text: established_rule concludes from a rule that applies; treat_alike concludes
-    that a rule does not apply here, because it is not applied to a like case. A reply
-    coded with treat_alike meets established_rule at its premise applicable(R).
+    that a criterion should not decide this case, because it is not applied to a like
+    one. A reply coded with treat_alike undercuts the argument that applies the criterion
+    here, at its inference.
   status: drafted by Claude Code, 2026-12-16
 examples:
 - text: There are already states in the European Union that do not meet the European
     Union's standards and expectations.
   kialo: "24252.293"
-  coding: R = the EU standards criterion; C1 = Turkey; C2 = states already in the
-    EU. Coded with treat_alike.
+  coding: 'R = that a state meets the EU''s standards and expectations; C1 = Turkey;
+    C2 = the states already in the EU. Its parent holds the criterion against Turkey
+    (Turkey does not meet the EU''s standards and expectations for membership): applied_to(R,C1).
+    The claim states that members fall short; that the criterion is not applied to
+    them, since they stay members, and that the cases are alike for it are supplied
+    from the claim and its parent (R5.1). The step undercuts the parent''s inference,
+    from Turkey''s falling short to its staying out; the criterion''s application
+    to another applicant is untouched.'
   status: drafted by Claude Code, 2026-12-16
-- text: Musk is in at least as good a position as any other majority shareholder of
-    Twitter to make decisions for the company.
-  kialo: "58092.54"
-  coding: R = the criterion that one person cannot judge a public good; C1 = Musk;
-    C2 = other majority shareholders. Coded with treat_alike.
+- text: The council fines the food stalls that block the pavement, yet lets the cafés
+    on the square put their tables across it; it cannot fine the stalls for blocking
+    the pavement while the cafés do the same unfined.
+  coding: R = that whoever blocks the pavement is fined; C1 = the food stalls; C2
+    = the cafés on the square. Coded with treat_alike.
   status: drafted by Claude Code, 2026-12-16
 - text: Romania was admitted with weaker institutions, so Turkey should be admitted.
   coding: 'Near miss: practical_analogy_positive (A1 = Romania''s accession; A2 =
@@ -111,8 +119,9 @@ discrepancies:
     sightings in three discussions; to be decided under D047 in change 5''s round).
     Perelman and Olbrechts-Tyteca''s argument from the rule of justice, that beings
     in the same category should be treated alike (as Walton and Macagno 2015, A classification
-    system for argumentation schemes, PDF p. 4, reports it). Its exception is the
-    draft''s second question: the other case was the mistake. Not in the compendium.'
+    system for argumentation schemes, PDF p. 4, reports it). It concludes that the
+    criterion should not decide this case; its exception is the draft''s second question,
+    that the other case was the mistake. Not in the compendium.'
   decision: ""
   status: generated
 classification:
@@ -139,3 +148,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D173 (change
     5)
+- date: "2026-12-16"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 2, after the named model's review of its first version (D047)

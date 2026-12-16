@@ -240,15 +240,18 @@ critical_questions:
   targets: [{formula: 'better_alternative(A,G)', locus: exception}]
   note: 'C017''s question (proposal D173, change 5; decided under D047 in change 5''s
     round): before it, D066 coded a course said to be better, against a consequence
-    argument, as Other naming C017. No question of the book or the game targets it
-    yet, so a claim at it is an undercutter (guidelines §3.1, OC6).'
-  paraphrase: Would another course bring about G at less cost, or more easily, than
-    A?
-  answer: 'The critic, who raises it with an argument. Against: another course that
-    brings about the same good at less cost or more easily (subsidising vegetables
-    brings the same health gain at less cost to the poor), which undercuts the argument
+    argument, as Other naming C017. No question of the book or the core game targets
+    it yet, so a claim at it is an undercutter (guidelines §3.1, OC6). A reply that
+    only proposes another course, or amends A, keeps its route under D066.'
+  paraphrase: Would a course that could be taken in A's place bring about G as fully,
+    at less cost or more easily?
+  answer: 'The critic, who raises it with an argument. Against: another course, which
+    could be taken in A''s place in the same decision, that brings about the same
+    good as fully at less cost or more easily (a bus lane in place of a new road,
+    for the same shorter journeys at a tenth of the cost), which undercuts the argument
     through better_alternative(A,G); better_course concludes it. It grants that A
-    would bring G. For: showing that no other course brings G as cheaply or as surely.'
+    would bring G. For: showing that no such course exists, that it could not be taken
+    in A''s place, or that it would not bring G as fully.'
   status: drafted by Claude Code, 2026-12-16
 - id: walton/net_cost
   targets: [{formula: net_cost(A), locus: exception}]
@@ -258,11 +261,11 @@ critical_questions:
     it is an undercutter (guidelines §3.1, OC14).'
   paraphrase: All told, do the costs of doing A outweigh its benefits?
   answer: 'The critic, who raises it with an argument. Against: a weighing of A''s
-    consequences as a whole that comes out against A (the tax''s costs to farmers
-    and the poor outweigh its health benefits), which undercuts the argument through
-    net_cost(A); one cost set against G is 33/CQ3 instead. No answer scheme concludes
-    it: coded by the guidelines'' §7, R5.4 (OC14). For: a weighing that comes out
-    for A.'
+    consequences as a whole that comes out against A (counting the road''s cost, its
+    noise and the land it takes against its shorter journeys, the costs are larger),
+    which undercuts the argument through net_cost(A); one cost set against G is 33/CQ3
+    instead. No answer scheme concludes it: coded by the guidelines'' §7, R5.4 (OC14).
+    For: a weighing that comes out for A.'
   status: drafted by Claude Code, 2026-12-16
 summary:
   text: 'Use it when an action A is recommended because doing it would bring about
@@ -360,18 +363,21 @@ contrasts:
   text: ""
   status: todo
 - scheme: lesser_evil
-  text: lesser_evil compares two courses, both bad, one of which must be taken; positive_consequences
-    argues from one course's good consequence. A claim that another course is less
-    bad, against an argument for this one, is lesser_evil, a rebuttal (OC6).
+  text: lesser_evil compares two courses, both bad, one of which one decision maker
+    must take; positive_consequences argues from one course's good consequence. A
+    claim that another course is less bad, against an argument for this one, is lesser_evil,
+    a rebuttal (OC6).
   status: drafted by Claude Code, 2026-12-16
 - scheme: slight_consequence
   text: 'slight_consequence answers this scheme at too_slight(A,G): it grants the
-    gain and argues that it is too slight to count (OC9).'
+    gain and argues that it is small and, by the criteria that bear on the decision,
+    does not count (OC9).'
   status: drafted by Claude Code, 2026-12-16
 - scheme: better_course
-  text: 'better_course answers this scheme at better_alternative(A,G): another course
-    would bring the same good at less cost. Choose it for a claim that compares the
-    two courses on the same good (OC6).'
+  text: 'better_course answers this scheme at better_alternative(A,G): another course,
+    which could be taken in A''s place, would bring the same good as fully, at less
+    cost or more easily. Choose it for a claim that compares the two courses on the
+    same good (OC6).'
   status: drafted by Claude Code, 2026-12-16
 - scheme: pragmatic_evaluation_good
   text: pragmatic_evaluation_good concludes that a thing or an event is good because
@@ -379,6 +385,12 @@ contrasts:
     positive_consequences for a verdict on an action, whatever the word (OC1).
   status: drafted by Claude Code, 2026-12-16
 - scheme: pragmatic_evaluation_bad
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_good_modal
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad_modal
   text: ""
   status: todo
 - scheme: practical_reasoning2
@@ -753,3 +765,7 @@ history:
   what: 'change 5 (proposal D173): the questions of better_alternative and net_cost,
     too_slight answered by slight_consequence, the bearer exception by R5.4, and contrasts
     with the new schemes'
+- date: "2026-12-16"
+  by: Claude Code
+  what: revised with proposal D173 version 2, after the named model's review of its
+    first version (D047)

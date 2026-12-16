@@ -43,7 +43,7 @@ negations:
   bad/1: '%s is not bad.'
   bad_outweighs/2: The action %s has no bad consequences that outweigh %s.
   based_on_evidence/1: '%s, but this is not based on evidence.'
-  better_alternative/2: No course other than %s would bring about %s at less cost, or more easily.
+  better_alternative/2: No course that could be taken in place of %s would bring about %s as fully, at less cost or more easily.
   biased/1: '%s is not biased.'
   bring_about_more_effectively/3: There is no way for %s to reach the state %s more effectively than %s.
   brings_about/2: Doing %s does not bring about %s.

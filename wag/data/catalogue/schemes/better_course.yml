@@ -15,14 +15,15 @@ walton:
   title: Argument from a Better Course
   source: 'WAG''s answer scheme for the exception better_alternative(A,G) that proposal
     D173 (change 5) adds to positive consequences, candidate C017''s question: another
-    course would bring about the same good at less cost or more easily. D066 (2026-11-22)
-    coded such a course, said to be better, as Other naming C017 against a consequence
-    argument; this amends it, to be decided under D047 in change 5''s round. Not in
-    the compendium.'
+    course, which could be taken in A''s place in the same decision, would bring about
+    the same good as fully, at less cost or more easily. D066 (2026-11-22) coded such
+    a course, said to be better, as Other naming C017 against a consequence argument;
+    this amends it, to be decided under D047 in change 5''s round. A reply that only
+    proposes another course, or amends A, keeps its route under D066. Not in the compendium.'
 formulas:
   variables: [A, B, G]
   premises:
-  - other_course(B,A)
+  - substitute_for(B,A)
   - brings_about(B,G)
   - costs_less(B,A)
   conclusions:
@@ -40,17 +41,20 @@ premise_map: []
 critical_questions: []
 summary:
   text: 'Use it to answer a positive consequences argument at its exception better_alternative(A,G):
-    another course B would bring about the same good G at less cost, or more easily.
-    It concludes the exception, C017''s question, and grants that A would bring G;
-    against practical reasoning the better means is better_means, and a course offered
-    as merely as good is a proposal of another course (OC6).'
+    another course B, which could be taken in A''s place in the same decision, would
+    bring about the same good G as fully, at less cost or more easily (a bus lane
+    in place of a new road, for the same shorter journeys). It concludes the exception,
+    C017''s question, and grants that A would bring G; against practical reasoning
+    the better means is better_means, and a reply that only proposes another course,
+    or amends A, keeps its route under D066 (OC6).'
   status: drafted by Claude Code, 2026-12-16
 contrasts:
 - scheme: positive_consequences
   text: positive_consequences argues for A from a good it brings; better_course answers
-    it, arguing that another course would bring the same good at less cost or more
-    easily (C017's question). Choose better_course when the claim compares the two
-    courses on the same good; a further bad consequence of A is a rebuttal (OC2).
+    it, arguing that another course, which could be taken in A's place, would bring
+    the same good as fully, at less cost or more easily (C017's question). Choose
+    better_course when the claim compares the two courses on the same good; a further
+    bad consequence of A is a rebuttal (OC2).
   status: drafted by Claude Code, 2026-12-16
 - scheme: negative_consequences
   text: ""
@@ -115,25 +119,38 @@ contrasts:
 - scheme: pragmatic_evaluation_bad
   text: ""
   status: todo
+- scheme: pragmatic_evaluation_good_modal
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
 examples:
-- text: To both tax and subsidise a good is an incoherent policy. Instead, the distortions
-    that subsidies cause should be removed by abolishing those subsidies, or at least
-    exempting meat from them.
-  kialo: "13292.123"
-  coding: A = taxing meat; B = abolishing meat subsidies; G = meat prices that reflect
-    their costs. Coded with better_course.
+- text: Meat eaters likely outnumber meat farmers, and hence it would be easier to
+    remove subsidies than to tax meat since the latter would directly affect more
+    voters.
+  kialo: "13292.171"
+  coding: 'A = taxing meat; B = removing meat subsidies; G = a consumer price of meat
+    that reflects the real costs of meat consumption. The argument it answers is 13292.118''s,
+    a positive consequence argument for the tax: taxing meat would raise the consumer
+    price to reflect the real costs of meat consumption (A and G as bound here). The
+    claim states the comparison, costs_less(B,A). That removing the subsidies could
+    be done in the tax''s place (substitute_for(B,A)) and would bring about G (brings_about(B,G))
+    is supplied from its parent, 13292.169 (taxing meat would be an ineffective means
+    to that end), and from 13292.123, which proposes the removal (R5.1).'
   status: drafted by Claude Code, 2026-12-16
-- text: It is much more effective to use human parts that a person has consented to
-    donate.
-  kialo: "14258.131"
-  coding: A = testing on willing human participants; B = testing on donated human
-    tissue; G = reliable data on human reactions. Coded with better_course.
+- text: Subsidising vegetables, which the government could do instead of taxing meat,
+    would lower average cholesterol as fully, at less cost to the poor.
+  coding: A = taxing meat; B = subsidising vegetables; G = lower average cholesterol.
+    It answers the positive consequence argument 'Tax for lower cholesterol' at its
+    exception better_alternative(A,G), with the same A and G.
   status: drafted by Claude Code, 2026-12-16
 - text: To reach safe medicine, tissue studies serve better than animal tests.
   coding: 'Near miss: better_means (P = regulators; A2 = tissue studies; G = safe
     medicine; A = animal tests). Against practical reasoning the better means answers
     realize_more_effectively; against a consequence argument the better course answers
-    better_alternative.'
+    better_alternative. A reply that only proposes another course, or amends A, keeps
+    its route under D066.'
   near_miss: true
   status: drafted by Claude Code, 2026-12-16
 discrepancies:
@@ -142,10 +159,11 @@ discrepancies:
   detail: 'The compendium (ch. 9) lists no scheme this formalizes. walton.yml cites:
     WAG''s answer scheme for the exception better_alternative(A,G) that proposal D173
     (change 5) adds to positive consequences, candidate C017''s question: another
-    course would bring about the same good at less cost or more easily. D066 (2026-11-22)
-    coded such a course, said to be better, as Other naming C017 against a consequence
-    argument; this amends it, to be decided under D047 in change 5''s round. Not in
-    the compendium.'
+    course, which could be taken in A''s place in the same decision, would bring about
+    the same good as fully, at less cost or more easily. D066 (2026-11-22) coded such
+    a course, said to be better, as Other naming C017 against a consequence argument;
+    this amends it, to be decided under D047 in change 5''s round. A reply that only
+    proposes another course, or amends A, keeps its route under D066. Not in the compendium.'
   decision: ""
   status: generated
 classification:
@@ -172,3 +190,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D173 (change
     5)
+- date: "2026-12-16"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 2, after the named model's review of its first version (D047)

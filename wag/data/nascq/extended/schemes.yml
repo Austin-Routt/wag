@@ -14,7 +14,7 @@ language:
   admired_people/2: "Everybody in this group of admired, popular people %s accepts %s."
   advocates_conclusion/3: "%s advocates argument %s , which has proposition %s as its conclusion."
   agent_bring_about/2: "Bringing about %s would lead to %s."
-  alike_for/3: "%s and %s are alike in what %s is about."
+  alike_for/3: "%s and %s are alike in every respect that matters to the criterion %s."
   all_has/3: "If %s, has %s, then %s has it too."
   all_parts_has/2: "Every part that composes %s has property %s"
   all_parts_property/2: "All the parts %s have the property %s."
@@ -86,6 +86,7 @@ language:
   data_account/2: "Each one of a set of accounts %s s is successful in explaining %s."
   data_set/1: "%s is a set of data or supposed facts in a case."
   data_set/2: "%s is a set of data or supposed facts in case %s."
+  decides/2: "The criterion %s should decide the case of %s."
   deliberate/2: "Group %s has deliberated intelligently and extensively on whether to accept proposition %s or not."
   deliberating_agent/2: "It falls to %s to decide whether to go ahead with %s."
   descriptions_opposite/2: "Description of action imply that %s is personally committed to the opposite of %s."
@@ -98,8 +99,7 @@ language:
   divisionally_hereditary/2: "If %s as a whole has property %s, each of its parts has it too."
   doubting_general/1: "There are some strong reasons for doubting %s is generally true."
   easy_to_achieve/1: "%s is easy to achieve."
-  either/2: "Either %s or %s must be done."
-  end_too_slight/2: "%s serves %s, an end too slight to make it good."
+  end_too_slight/2: "In judging %s, the benefit of serving the end %s is too slight to justify a favourable verdict."
   evaluation/3: "If %s is the case, then an evaluation %s is justified/conduct %s is required."
   evaluation_justified/2: "Therefore, evaluation %s is justified/conduct %s is required."
   event_false/1: "%s has been observed to be false, in a given instance."
@@ -115,10 +115,9 @@ language:
   fails_to_avert/2: "Doing %s would fail to avert %s."
   favor/1: "If %s is generally accepted as true that gives a reason in favor of it."
   feasible/1: "It is feasible to perform the action %s."
-  form_difference/2: "%s relies on a feature that %s lacks."
+  forced_choice/3: "%s must take one of the courses %s and %s, and can take either."
   future_losses_outweigh/1: "Future losses of completing the action %s outweigh its value."
   generally_accepted/1: "%s generally accepted as true."
-  generally_only/2: "The claim that whatever has %s has %s holds only for the most part, so one case against it does not refute it."
   generally_true/1: "%s is generally accepted as true."
   goal_achievable_without_any/3: "%s could reach %s without using any of the means %s."
   goal_good_group/1: "Your goal is to be a good person, or a member of a group %s with good qualities."
@@ -176,6 +175,7 @@ language:
   likely_to_do/2: "%s is likely to undertake %s."
   looks_like/2: "%s looks like a %s."
   may_have/2: "%s, may have %s, for all we know or can prove."
+  may_lead_to/2: "%s may lead to %s."
   may_occur/1: "An event %s has happened, or could happen."
   means_bad_outweighs/2: "As a means to the good end %[2]s, %[1]s would have bad consequences that matter more than that end."
   means_good_outweighs/2: "As a means to the bad end %[2]s, %[1]s would have good consequences that matter more than that end."
@@ -191,6 +191,7 @@ language:
   necessary_action/4: "%s chose %s, among the means %s, as an acceptable or the best means needed for %s."
   needed_nonarbitrary/2: "%s occurs in a context of dialogue that requires a nonarbitrary definition for a key property %s that occurs in argument."
   negative_affects/3: "That value %s is negative bears on how goal %s of agent %s is judged: a bad value counts against commitment to the goal."
+  negligible_for_decision/2: "Judged by the criteria that bear on the decision on action %s, so small an effect on %s does not count."
   no_net_reduction/2: "Doing %s would not lower the harm that %s does overall."
   not_acceptable_step/1: "%s cannot be accepted after all, whatever the initial presumption."
   not_character_action/1: "Agent %s has some actions that don't fit into defined character."
@@ -210,7 +211,6 @@ language:
   only_way_prevent/2: "The only way for you to prevent %s is %s."
   opposed_commitment/2: "Other evidence in this particular case shows that %s is not really committed to %s."
   opposite_action/3: "%s has carried out an action, or set of actions, that imply that %s is personally committed to %s."
-  other_course/2: "%s is a course other than %s."
   ought_to_continue/2: "%s ought to continue trying to realize %s."
   out_group_not_accept/2: "If you do not accept %s, you will be out of this group %s."
   part_is/2: "The part %s has %s."
@@ -258,6 +258,7 @@ language:
   relation_converse_relation/4: "If %s is in relation %s with %s they can be in the converse relation %s."
   relation_with/3: "%s is in relation %s with %s."
   relevant_differences/2: "There are relevant differences between case %s and case %s."
+  relevant_disanalogy/2: "%s and %s differ in a respect that bears on whether their premises support their conclusions."
   relieve/2: "If %s brings about %s, it will relieve or help to relieve this distress."
   right_to_do/2: "In %s, %s was the right course."
   rule_can_waived/1: "If the case of %s is an exception, then the established rule can be waived in the case."
@@ -266,7 +267,7 @@ language:
   rule_waived/1: "Therefore, the established rule can be waived in the case of %s."
   sacrifice_made/2: "For the thing %s, sacrifice %s is made."
   sacrifice_value/2: "%s has a great value %s."
-  same_form/2: "%s has the same form as %s."
+  same_form/2: "%s argues from its premises to its conclusion by the same warrant as %s."
   same_properties/3: "In this case, %s has property %s and %s."
   satisfies_definition/2: "%s satisfies definition %s."
   sets_precedent/3: "Making an exception of %s would commit us to making one of %s as well, since like cases must be treated alike under the rule %s."
@@ -275,7 +276,7 @@ language:
   similar_to/2: "%s is similar to %s."
   situation_help/3: "%s is in a situation where some action %s by %s would help."
   situation_necessity/4: "In the view of %s, %s would be a necessary or sufficient condition for realizing %s, a view reported to %s."
-  slight/2: "What the action %s would bring about of %s is slight: in size, in the number it reaches, or in how long it lasts."
+  slight/2: "What the action %s would bring about of %s is small."
   smaller_part_property/3: "%s is less %s then %s because it's a smaller part of it."
   special_circumstances/1: "But I can cite special circumstances that constitute an excuse %s."
   special_in/2: "%s is in %s."
@@ -286,9 +287,10 @@ language:
   stop_realize_wasted/2: "If %s stopped trying to realize %s now, all the previous efforts would be wasted."
   strong_advocate/3: "%s advocate %s in a strong way indicating her personal commitment to %s."
   stronger_case/3: "%s is a stronger case than %s for %s."
-  stronger_counter_incentive/2: "%s has a stronger reason not to undertake %s."
+  stronger_counter_incentive/3: "%s has a reason not to undertake %s that outweighs %s."
   strongly_occur/2: "If %s is not done, %s is likely to follow."
   subclass/2: "%s is a subclass of %s."
+  substitute_for/2: "%s could be taken in place of %s, by the same agent, in this decision."
   successful_diagram/1: "The most plausible -strongest- argument is represented by %s."
   sufficient_account/2: "%s itself as an explanation of %s apart from other alternative explanations available so far, is sufficient."
   sufficient_action/4: "%s chose %s, among the means %s, as an acceptable or the best means that would be enough for %s."
@@ -296,7 +298,7 @@ language:
   sunk_costs/2: "The costs incurred performing %s thus far are %s."
   tells_intend/3: "%s, intending to realize %s, told %s so."
   therefore_true/1: "Therefore %s is true."
-  third_option/2: "There is a course other than %s and %s."
+  third_option/2: "A course other than %s and %s is open, so that neither need be taken."
   to_think_acceptable/1: "That gives a reason to think that %s is acceptable."
   too_high_to_waste/1: "The sunk costs of %s are too high to waste."
   treatment_required/2: "The treatment %s is required for the subject %s."
@@ -317,14 +319,16 @@ language:
   want_to_be_different/2: "%s want to be different from %s."
   wants/2: "%s wants %s."
   waste_bad_thing/2: "If all the previous efforts of %s to realize %s were wasted, that would be a bad thing."
+  weighs_in_judging/2: "In judging %s, the prospect of %s is likely or serious enough to count."
   whole_is/2: "The whole %s has %s."
   whole_of/4: "%s is made up of the parts %s, %s and %s."
   will_occur/1: "An event %s will occur."
+  worse_all_told/2: "All told, %s would be worse than %s."
   worth_imitated/2: "Then %s worth being imitated by %s."
   would_be_known/1: "%s would be known if it were true."
   would_realize/2: "Performing %s would realize event %s."
   wrong_to_do/2: "In %s, %s was the wrong course."
-  wrongly_spared/2: "%s should not have been spared %s."
+  wrongly_spared/2: "%s should not have been spared the criterion %s."
 argument_schemes:
   - id: popular_opinion
     meta:
@@ -1484,7 +1488,7 @@ argument_schemes:
   - id: a_fortiori
     meta:
       title: "Argument a fortiori"
-      source: "WAG's scheme from candidate C001 (decision D056, 2026-11-22; applied by change 5, proposal D173). The argument a fortiori, which the book's analogy (7) fits badly (the guidelines' analogy section); it shares analogy's exception difference_against. Not in the compendium."
+      source: "WAG's scheme from candidate C001 (decision D056, 2026-11-22; applied by change 5, proposal D173). The argument a fortiori, which the book's analogy (7) fits badly (the guidelines' analogy section); it shares analogy's exception difference_against. A reply that the comparison runs the other way challenges its premise stronger_case(C2,C1,P2), not the exception. Not in the compendium."
     variables: [P1, P2, C1, C2]
     conclusions:
     - "P2"
@@ -1497,7 +1501,7 @@ argument_schemes:
   - id: parallel_argument_refutation
     meta:
       title: "Refutation by parallel argument"
-      source: "WAG's scheme from candidate C002 (decision D056, 2026-11-22; applied by change 5, proposal D173). Refutation by a parallel argument of the same form, with plainly acceptable premises and a plainly unacceptable conclusion (Walton 1995, A Pragmatic Theory of Fallacy, PDF p. 90: refutation by counterexample, after Massey 1975). Not in the compendium."
+      source: "WAG's scheme from candidate C002 (decision D056, 2026-11-22; applied by change 5, proposal D173). Refutation by a parallel argument that reasons by the same warrant, with plainly acceptable premises and a plainly unacceptable conclusion (Walton 1995, A Pragmatic Theory of Fallacy, PDF p. 90: refutation by counterexample, after Massey 1975). Its exception, since the review of D173's first version, is a relevant disanalogy in either direction: a difference between the two arguments that bears on whether their premises support their conclusions. Not in the compendium."
     variables: [A, B]
     conclusions:
     - "undercut(A)"
@@ -1506,11 +1510,11 @@ argument_schemes:
     - "acceptable_premises(B)"
     - "unacceptable_conclusion(B)"
     exceptions:
-    - "form_difference(A,B)"
+    - "relevant_disanalogy(A,B)"
   - id: incentive_prediction
     meta:
       title: "Prediction from an agent's incentives"
-      source: "WAG's scheme from candidate C009 (decision D068, 2026-11-22; applied by change 5, proposal D173). A prediction of what an agent will do from what the agent expects an action to bring and wants. Not in the compendium, the book's pp. 1-138 or ND (the registry's search of 2026-10-23)."
+      source: "WAG's scheme from candidate C009 (decision D068, 2026-11-22; applied by change 5, proposal D173). A prediction of what an agent will do from what the agent expects an action to bring and wants; its exception is a reason not to do the action that outweighs the incentive cited. Not in the compendium, the book's pp. 1-138 or ND (the registry's search of 2026-10-23)."
     variables: [P, A, G]
     conclusions:
     - "likely_to_do(P,A)"
@@ -1519,16 +1523,16 @@ argument_schemes:
     - "expects(P,A,G)"
     - "wants(P,G)"
     exceptions:
-    - "stronger_counter_incentive(P,A)"
+    - "stronger_counter_incentive(P,A,G)"
   - id: lesser_evil
     meta:
       title: "The lesser evil"
-      source: "WAG's scheme from candidate C010 (decision D083, 2026-12-13; applied by change 5, proposal D173). Of two courses, one of which must be taken, both bad, the less bad one should be taken; its weak point is a third course. Not in the compendium."
-    variables: [A, B, G1, G2]
+      source: "WAG's scheme from candidate C010 (decision D083, 2026-12-13; applied by change 5, proposal D173). A supported forced choice between feasible courses for one decision maker (D083): P must take one of A and B and can take either, both bring about something bad, and A's is the less bad, so A should be taken. Its exceptions are a third course open to P, so that neither need be taken (the sketch's weak point), and a balance that the compared harms leave out, A worse all told (as C004's balance is an exception, D083). An omission keeps D069's coding unless the claim asserts the forced choice (D083). Not in the compendium."
+    variables: [P, A, B, G1, G2]
     conclusions:
     - "should_be_performed(A)"
     premises:
-    - "either(A,B)"
+    - "forced_choice(P,A,B)"
     - "brings_about(A,G1)"
     - "brings_about(B,G2)"
     - "bad(G1)"
@@ -1536,6 +1540,7 @@ argument_schemes:
     - "less_bad(G1,G2)"
     exceptions:
     - "third_option(A,B)"
+    - "worse_all_told(A,B)"
   - id: factor_interference
     meta:
       title: "Argument from an Interfering Factor"
@@ -1549,12 +1554,13 @@ argument_schemes:
   - id: slight_consequence
     meta:
       title: "Argument from a Slight Consequence"
-      source: "WAG's answer scheme for the consequence schemes' exception too_slight(A,G) (proposal D173, change 5), on D095's model: candidate C005's question (how serious is the cited consequence?; decision D065, 2026-11-22) made out. Not in the compendium."
+      source: "WAG's answer scheme for the consequence schemes' exception too_slight(A,G) (proposal D173, change 5), on D095's model: candidate C005's question (how serious is the cited consequence?; decision D065, 2026-11-22) made out. D065 sets no threshold of reach (one grave consequence can decide), so the scheme has two premises: what A would bring about of G is small, and, judged by the criteria that bear on the decision on A, so small an effect does not count. Not in the compendium."
     variables: [A, G]
     conclusions:
     - "too_slight(A,G)"
     premises:
     - "slight(A,G)"
+    - "negligible_for_decision(A,G)"
   - id: relevant_difference
     meta:
       title: "Argument from a Relevant Difference"
@@ -1568,21 +1574,21 @@ argument_schemes:
   - id: better_course
     meta:
       title: "Argument from a Better Course"
-      source: "WAG's answer scheme for the exception better_alternative(A,G) that proposal D173 (change 5) adds to positive consequences, candidate C017's question: another course would bring about the same good at less cost or more easily. D066 (2026-11-22) coded such a course, said to be better, as Other naming C017 against a consequence argument; this amends it, to be decided under D047 in change 5's round. Not in the compendium."
+      source: "WAG's answer scheme for the exception better_alternative(A,G) that proposal D173 (change 5) adds to positive consequences, candidate C017's question: another course, which could be taken in A's place in the same decision, would bring about the same good as fully, at less cost or more easily. D066 (2026-11-22) coded such a course, said to be better, as Other naming C017 against a consequence argument; this amends it, to be decided under D047 in change 5's round. A reply that only proposes another course, or amends A, keeps its route under D066. Not in the compendium."
     variables: [A, B, G]
     conclusions:
     - "better_alternative(A,G)"
     premises:
-    - "other_course(B,A)"
+    - "substitute_for(B,A)"
     - "brings_about(B,G)"
     - "costs_less(B,A)"
   - id: treat_alike
     meta:
       title: "Argument from Treating Like Cases Alike"
-      source: "WAG's scheme from draft D-04 (the Other analysis, 16 December 2026: three verified sightings in three discussions; to be decided under D047 in change 5's round). Perelman and Olbrechts-Tyteca's argument from the rule of justice, that beings in the same category should be treated alike (as Walton and Macagno 2015, A classification system for argumentation schemes, PDF p. 4, reports it). Its exception is the draft's second question: the other case was the mistake. Not in the compendium."
+      source: "WAG's scheme from draft D-04 (the Other analysis, 16 December 2026: three verified sightings in three discussions; to be decided under D047 in change 5's round). Perelman and Olbrechts-Tyteca's argument from the rule of justice, that beings in the same category should be treated alike (as Walton and Macagno 2015, A classification system for argumentation schemes, PDF p. 4, reports it). It concludes that the criterion should not decide this case; its exception is the draft's second question, that the other case was the mistake. Not in the compendium."
     variables: [R, C1, C2]
     conclusions:
-    - "¬applicable(R)"
+    - "¬decides(R,C1)"
     premises:
     - "applied_to(R,C1)"
     - "¬applied_to(R,C2)"
@@ -1592,19 +1598,17 @@ argument_schemes:
   - id: counterexample
     meta:
       title: "Argument from a Counterexample"
-      source: "WAG's scheme from draft D-01 (the Other analysis, 16 December 2026; to be decided under D047 in change 5's round). A general claim denied by a case that has the first property and lacks the second; in mathematics the move Lakatos describes (Aberdein 2020, arXiv 2011.13845, p. 5). A claim meant to hold only for the most part is not refuted by one case, which is its exception. Not in the compendium."
+      source: "WAG's scheme from draft D-01 (the Other analysis, 16 December 2026; to be decided under D047 in change 5's round). A general claim, that whatever has the first property has the second, denied by a case that has the first and lacks the second; in mathematics the move Lakatos describes (Aberdein 2020, arXiv 2011.13845, p. 5). It answers a universal claim: a claim meant to hold only for the most part is not refuted by one case, which the attack's target settles (the guidelines' R22), not an exception. Not in the compendium."
     variables: [A, P1, P2]
     conclusions:
     - "¬all_properties(P1,P2)"
     premises:
     - "has_property(A,P1)"
     - "¬has_property(A,P2)"
-    exceptions:
-    - "generally_only(P1,P2)"
   - id: pragmatic_evaluation_good
     meta:
       title: "The Pragmatic Argument (positive, evaluative)"
-      source: "The pragmatic argument in its evaluative form, which judges a thing or an event by what it leads to (Chaim Perelman and Lucie Olbrechts-Tyteca, The New Rhetoric, 1969, p. 266, as Douglas Walton, The Place of Emotion in Argument, 1992, p. 167, quotes it). D139's sketch (decision D139, version 2c, 2026-12-14), applied by change 5 (proposal D173) and to be decided under D047 in change 5's round. For things and events: a verdict on an act is a consequence argument (OC1). Not in the compendium."
+      source: "The pragmatic argument in its evaluative form, which judges a thing or an event by what it leads to (Chaim Perelman and Lucie Olbrechts-Tyteca, The New Rhetoric, 1969, p. 266, as Douglas Walton, The Place of Emotion in Argument, 1992, p. 167, quotes it). D139's sketch (decision D139, version 2c, 2026-12-14), applied by change 5 (proposal D173) for an effect the thing is said to lead to, and to be decided under D047 in change 5's round. For things and events: a verdict on an act is a consequence argument (OC1). Not in the compendium."
     variables: [X, G]
     conclusions:
     - "good(X)"
@@ -1623,5 +1627,31 @@ argument_schemes:
     premises:
     - "leads_to(X,G)"
     - "bad(G)"
+    exceptions:
+    - "good_outweighs_for(X,G)"
+  - id: pragmatic_evaluation_good_modal
+    meta:
+      title: "The Pragmatic Argument from a Possible Effect (positive, evaluative)"
+      source: "The pragmatic argument in its evaluative form (as pragmatic_evaluation_good), from an effect the thing or event may lead to. D139 left the mood of the link to its application; WAG keeps the mood of a consequence (D008), so a possible effect has a scheme of its own, whose premise weighs_in_judging(X,G), that the prospect is likely or serious enough to count in judging X, is its arguer's to support. D008's modal consequence schemes reach a practical conclusion through a bridge, since a decision can wait until the possibility is found out; an evaluation decides nothing, so the condition is a premise here. Proposal D173 (change 5), after the review of its first version; to be decided under D047 in change 5's round. Not in the compendium."
+    variables: [X, G]
+    conclusions:
+    - "good(X)"
+    premises:
+    - "may_lead_to(X,G)"
+    - "good(G)"
+    - "weighs_in_judging(X,G)"
+    exceptions:
+    - "bad_outweighs_for(X,G)"
+  - id: pragmatic_evaluation_bad_modal
+    meta:
+      title: "The Pragmatic Argument from a Possible Effect (negative, evaluative)"
+      source: "The pragmatic argument in its evaluative form, from an effect the thing or event may lead to, its negative reading (as pragmatic_evaluation_good_modal). Not in the compendium."
+    variables: [X, G]
+    conclusions:
+    - "bad(X)"
+    premises:
+    - "may_lead_to(X,G)"
+    - "bad(G)"
+    - "weighs_in_judging(X,G)"
     exceptions:
     - "good_outweighs_for(X,G)"

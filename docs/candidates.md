@@ -145,7 +145,7 @@ Replies that do not deny an argument's premises or conclusion but say that its p
 
 **Kind:** scheme. **Decision:** D056 (decided). **Stage:** decided. **Found:** the first independent review of proposal D001-D028-D029, 2026-10-22; the second independent review of that proposal: more Kialo sightings. **Finder's confidence:** high.
 
-**Outcome:** add, 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D056: a WAG extension through the proposal path. Applied by proposal D173 (change 5, 2026-12-16) as parallel_argument_refutation, through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind).
+**Outcome:** add, 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D056: a WAG extension through the proposal path. Applied by proposal D173 (change 5, 2026-12-16) as parallel_argument_refutation, through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind). After the named model's review of the proposal's first version (D047), the two arguments share a warrant (same_form(B,A)), and the exception is a relevant disanalogy in either direction, relevant_disanalogy(A,B), for form_difference(A,B).
 
 An argument is attacked by citing a parallel argument of the same form, with plainly acceptable premises and a plainly unacceptable conclusion; the attacked argument's inference is thereby undercut ("by that reasoning, destroying an acorn would be as bad as felling an oak"). Its conclusion is about an argument, not a case. Also called refutation by logical analogy, or by parity of reasoning.
 
@@ -344,7 +344,7 @@ A claim that, all told, an action's costs outweigh its benefits, or the reverse,
 
 **Kind:** scheme. **Decision:** D083 (decided). **Stage:** decided. **Found:** the independent review of proposal D055-D059, version 1, 2026-10-22. **Finder's confidence:** medium.
 
-**Outcome:** add, 2026-12-13, by ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12); recorded in docs/decisions.yml D083: lesser_evil, a WAG extension. Applied by proposal D173 (change 5, 2026-12-16), through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind).
+**Outcome:** add, 2026-12-13, by ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12); recorded in docs/decisions.yml D083: lesser_evil, a WAG extension. Applied by proposal D173 (change 5, 2026-12-16), through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind). After the named model's review of the proposal's first version (D047), the forced choice is one premise, forced_choice(P,A,B), for either(A,B): one decision maker must take one of two courses and can take either, as D083 asks; a balance that the compared harms leave out, worse_all_told(A,B), is a second exception.
 
 Of two courses, one of which must be taken and both of which have bad consequences, take the one whose consequences are less bad. The comparison is between two courses, not between consequences of one, and its weak point is a third course (slipping between the horns).
 
@@ -508,7 +508,7 @@ Bindings: A = “the parents having the child vaccinated”; G = “the child be
 - *Unless:* The action “the parents having the child vaccinated” has bad consequences that outweigh “the child being protected from measles”.
 - *Unless:* In deciding on action “the parents having the child vaccinated”, “the child being protected from measles” is too slight a consequence to count.
 - *Unless:* In deciding on action “the parents having the child vaccinated”, the gain “the child being protected from measles” counts for less because of whom it would go to.
-- *Unless:* Some course other than “the parents having the child vaccinated” would bring about “the child being protected from measles” at less cost, or more easily.
+- *Unless:* A course that could be taken in place of “the parents having the child vaccinated” would bring about “the child being protected from measles” as fully, at less cost or more easily.
 - *Unless:* All told, the costs of the action “the parents having the child vaccinated” outweigh its benefits.
 - **So:** Action “the parents having the child vaccinated” should be performed.
 
@@ -641,7 +641,7 @@ How bad a consequence is, beside how likely it is. The book's questions on conse
 
 **Kind:** question. **Decision:** D065 (decided). **Stage:** decided. **Found:** the independent review of proposal D055-D059, version 1, 2026-10-22. **Finder's confidence:** medium.
 
-**Outcome:** merge (positive_consequences and negative_consequences, as a question (how serious)), 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D065: applied by proposal D008-D074 (2026-11-25), as the exception too_slight(A,G) of 33.1, 33.2 and their modal variants, neutral as to polarity (D053); the sketch and its examples left the registry then (the proposal keeps examples of its kind). Change 5 (proposal D173, 2026-12-16) adds the answer scheme slight_consequence and proposes the question at a good end, end_too_slight(X,Y) on end_and_means_1, decided under D047 in change 5's round.
+**Outcome:** merge (positive_consequences and negative_consequences, as a question (how serious)), 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D065: applied by proposal D008-D074 (2026-11-25), as the exception too_slight(A,G) of 33.1, 33.2 and their modal variants, neutral as to polarity (D053); the sketch and its examples left the registry then (the proposal keeps examples of its kind). Change 5 (proposal D173, 2026-12-16) adds the answer scheme slight_consequence (two premises after the named model's review of the proposal's first version (D047): the effect is small, and by the criteria that bear on the decision so small an effect does not count, since D065 sets no threshold) and proposes the question at a good end, end_too_slight(X,Y) on end_and_means_1, decided under D047 in change 5's round.
 
 A question that the book's three questions on consequences do not ask: is the cited consequence good or bad enough, and for enough people, to bear on whether the action should be done? In WAG good(G) and bad(G) are yes-or-no, so a minimising reply ("the burden is small") can only deny them or be a bare challenge.
 
@@ -1038,7 +1038,7 @@ Bindings: A = “governments funding cheaper plant protein”; G = “people eat
 - *Unless:* The action “governments funding cheaper plant protein” has bad consequences that outweigh “people eating less meat without food prices rising”.
 - *Unless:* In deciding on action “governments funding cheaper plant protein”, “people eating less meat without food prices rising” is too slight a consequence to count.
 - *Unless:* In deciding on action “governments funding cheaper plant protein”, the gain “people eating less meat without food prices rising” counts for less because of whom it would go to.
-- *Unless:* Some course other than “governments funding cheaper plant protein” would bring about “people eating less meat without food prices rising” at less cost, or more easily.
+- *Unless:* A course that could be taken in place of “governments funding cheaper plant protein” would bring about “people eating less meat without food prices rising” as fully, at less cost or more easily.
 - *Unless:* All told, the costs of the action “governments funding cheaper plant protein” outweigh its benefits.
 - **So:** Action “governments funding cheaper plant protein” should be performed.
 
@@ -1052,7 +1052,7 @@ Bindings: A = “governments funding cheaper plant protein”; G = “people eat
 
 **Kind:** exception. **Decision:** D066 (decided). **Stage:** decided. **Found:** the second independent review of proposal D055-D059, 2026-10-22. **Finder's confidence:** medium.
 
-**Outcome:** merge (practical reasoning's better-means exception, answered by D075's answer scheme), 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D066; its coding rule in the guidelines since 2026-11-25 (proposal D008-D074): against practical reasoning, better_means; against a consequence argument, Other naming C017 for a course said to be better, and a proposal of another course (action_amendment, move alternative_means) for one only put forward (kialo-batch2/guidelines.md §3.1, OC6). Change 5 (proposal D173, 2026-12-16) proposes, in place of that Other, the exception better_alternative(A,G) on positive consequences with its answer scheme better_course, decided under D047 in change 5's round (a rejection removes it before the merge); the sketch and its examples left the registry with it.
+**Outcome:** merge (practical reasoning's better-means exception, answered by D075's answer scheme), 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D066; its coding rule in the guidelines since 2026-11-25 (proposal D008-D074): against practical reasoning, better_means; against a consequence argument, Other naming C017 for a course said to be better, and a proposal of another course (action_amendment, move alternative_means) for one only put forward (kialo-batch2/guidelines.md §3.1, OC6). Change 5 (proposal D173, 2026-12-16) proposes, in place of that Other, the exception better_alternative(A,G) on positive consequences with its answer scheme better_course, decided under D047 in change 5's round (a rejection removes it before the merge); the sketch and its examples left the registry with it. After the named model's review of the proposal's first version (D047), the other course is one that could be taken in A's place in the same decision (substitute_for(B,A)) and brings about G as fully.
 
 A reply to a positive consequences argument that another action would bring the same good at less cost, or more easily. ND lists alternative courses of action among the questions on consequences; the book's three questions do not ask it, and walton.yml gives it only to practical reasoning.
 
@@ -1901,7 +1901,7 @@ Predictions of an agent's action from the agent's reasons: what the agent expect
 
 **Kind:** scheme. **Decision:** D068 (decided). **Stage:** decided. **Found:** the independent review of proposal D055-D059, version 1, 2026-10-22. **Finder's confidence:** medium.
 
-**Outcome:** add, 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D068: a scheme of its own, through the proposal path. Applied by proposal D173 (change 5, 2026-12-16) as incentive_prediction, through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind).
+**Outcome:** add, 2026-11-22, by owner (standing rule of 2026-11-22); recorded in docs/decisions.yml D068: a scheme of its own, through the proposal path. Applied by proposal D173 (change 5, 2026-12-16) as incentive_prediction, through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind). After the named model's review of the proposal's first version (D047), the exception names the incentive it outweighs, stronger_counter_incentive(P,A,G).
 
 A prediction that an agent will (or will not) do something because the agent expects it to bring something the agent wants (or fears). Predictive debates use it to support a factual claim, not a recommendation, so it must not meet should_be_performed.
 
