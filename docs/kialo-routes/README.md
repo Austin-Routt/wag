@@ -269,7 +269,8 @@ and the lexicon; the passes; the reviewer's own reading and its review; the alig
      - with `--review-all`, wave 0's run profile unmet: a claim with no review and its own reading before it, a coding
        pass with a claim's record missing (the alignment task's own completeness check), or fewer than three providers
        besides the drafter's (K34), unless the owner declared fewer for the dataset (a deviation with `"rule": "K34"`
-       and `"panel": {"min", "datasets"}`: wave 2's deviation 7, three coders from 34335 on);
+       and `"panel": {"min": 1 to 3, "datasets"}`, which may allow no overlap: wave 2's deviation 7, three coders from
+       34335 on; deviation 11, stage 2's three voters, D171);
      - a lexicon whose receipt (`lexicon.provenance.json` beside the dataset) does not match the dataset's case,
        items and lexicon, says it was frozen with `--diagnostic`, or has a builder or checker that also codes or reviews
        the run, or an adjudicator other than the reviewer (K12; `--require-frozen-lexicon` refuses a dataset with no

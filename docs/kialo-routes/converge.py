@@ -1596,8 +1596,17 @@ def read_deviations(path):
                 raise SystemExit('--deviations %s: deviation %s names claims with no review as a list of {"claim", "why"}, '
                                  'with the datasets they are of' % (path, d['id']))
             d.setdefault('allows', [])
+        if 'panel' in d:                                       # K34: the owner narrows the panel for named datasets
+            pn = d['panel']
+            if d.get('rule') != 'K34' or not isinstance(pn, dict) or isinstance(pn.get('min'), bool) \
+                    or not isinstance(pn.get('min'), int) or not 1 <= pn['min'] <= 3 \
+                    or not isinstance(pn.get('datasets'), list) or not pn['datasets'] \
+                    or any(not isinstance(x, str) or not x.strip() for x in pn['datasets']):
+                raise SystemExit('--deviations %s: deviation %s narrows K34\'s panel as {"min": 1 to 3, "datasets": [their '
+                                 'ids]}, under rule K34' % (path, d['id']))
+            d.setdefault('allows', [])
         allows = d.get('allows')
-        if not isinstance(allows, list) or (not allows and 'proxy' not in d and 'unreviewed' not in d) or any(
+        if not isinstance(allows, list) or (not allows and not {'proxy', 'unreviewed', 'panel'} & set(d)) or any(
                 not isinstance(a, dict) or a.get('role') not in OVERLAP_ROLES or a.get('overlap') not in OVERLAP_KINDS
                 or not isinstance(a.get('provider'), str) or not a['provider'].strip() for a in allows):
             raise SystemExit('--deviations %s: deviation %s must list the overlaps it allows, each a role (%s), its '

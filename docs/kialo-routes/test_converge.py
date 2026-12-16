@@ -1179,6 +1179,21 @@ class RunProfile(Case):
         self.assertIn("fewer than the three of wave 0's panel",
                       self.refused(run, '--review-all', '--deviations', panel(['another'])))
 
+        # A panel is a deviation of its own (wave 2's deviation 11, D171: stage 2's three voters), which allows no
+        # overlap; a malformed one, or one under another rule, is refused.
+        def bare(pn, rule='K34'):
+            path = os.path.join(self.tmp, 'panel%d.json' % len(os.listdir(self.tmp)))
+            dump({'format': 'wag-declared-deviations/1', 'deviations': [
+                {'id': 'deviation 11', 'rule': rule, 'text': 'Stage 2\'s voters.', 'declared': '2026-12-14', 'by': 'owner',
+                 'allows': [], 'panel': pn}]}, path)
+            return path
+        status, _ = self.converge(run, '--review-all', '--deviations', bare({'min': 1, 'datasets': ['kialo-13292-batch2']}))
+        self.assertTrue(status['claims'])
+        for pn, rule in (({'min': 0, 'datasets': ['kialo-13292-batch2']}, 'K34'), ({'min': 1, 'datasets': []}, 'K34'),
+                         ({'min': True, 'datasets': ['kialo-13292-batch2']}, 'K34'), ('two', 'K34'),
+                         ({'min': 1, 'datasets': ['kialo-13292-batch2']}, 'K12')):
+            self.assertIn("narrows K34's panel", self.refused(run, '--review-all', '--deviations', bare(pn, rule)))
+
     def test_an_interim_convergence_takes_the_votes(self):
         # D161 as amended (13 December): a vote closes a claim between the levels, so its children are shown its record.
         ps = passes()

@@ -5335,4 +5335,4 @@ decisions:
       (D143, reaffirmed); every release states its voters and its tier
       shares (D170). Stage 2 aims to finalize its discussions, and the
       Luisto dataset, in few rounds: one final round per stage (D161).
-    recorded: "wag-workspace verify/meta-review-2026-12-13/08-LUISTO.md and 07-STAGE2.md"
+    recorded: "wag-workspace verify/meta-review-2026-12-13/08-LUISTO.md and 07-STAGE2.md; declared to converge.py as wave 2's deviation 11 for stage 2b's release (16 December): K34's panel narrowed to two providers besides the drafter's for 24252, 58092 and 50879, a deviation that allows no overlap (docs/kialo-routes/converge.py, read_deviations)"
