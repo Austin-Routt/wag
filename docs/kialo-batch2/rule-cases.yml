@@ -716,28 +716,19 @@ cases:
         - {role: exception, formula: 'harm_discounted_by_bearer(ration_meat_via_carbon_budgets,rationing_costs_more_than_it_raises)'}
         - {role: exception, formula: 'net_benefit(ration_meat_via_carbon_budgets)'}
         conclusion: {formula: '¬should_be_performed(ration_meat_via_carbon_budgets)'}
-      - primary: false
-        scheme: {walton_id: better_course, fit: reconstructed}
-        bindings: {A: ration_meat_via_carbon_budgets, B: tax_meat, G: meat_emissions_cut}
-        premises:
-        - {role: premise, formula: 'substitute_for(tax_meat,ration_meat_via_carbon_budgets)'}
-        - {role: premise, formula: 'brings_about_as_fully(tax_meat,meat_emissions_cut,ration_meat_via_carbon_budgets)'}
-        - {role: premise, formula: 'costs_less(tax_meat,ration_meat_via_carbon_budgets)'}
-        conclusion: {formula: 'better_alternative(ration_meat_via_carbon_budgets,meat_emissions_cut)'}
       role: {kind: rebuttal, cq: null, polarity: against}
       target: {actual: {claim: '13292.147', part: conclusion}}
     why: >-
-      Comparing rationing with a plain tax compares two courses, not two
-      consequences: since change 5, better_course, concluding the exception
-      better_alternative of 13292.147's argument (C017's question; OC6), not
-      the outweighing exception. Its cost clause sets the scheme's
-      costs against its revenue, not against the emission cuts 13292.147
-      cites, so it is a further bad consequence of rationing, a rebuttal (OC2),
-      not a balance claim (OC14). The rebuttal reaches the target's
-      conclusion, so it is primary (§5 item 5). That the tax would cut meat's
-      emissions at least as fully as rationing is supplied from the
-      discussion, where both are offered for that aim (R5.1): a reply that
-      rationing cuts them further challenges that premise.
+      Its cost clause sets the scheme's costs against its revenue, not against
+      the emission cuts 13292.147 cites, so it is a further bad consequence of
+      rationing, a rebuttal (OC2), not a balance claim (OC14). The rebuttal
+      reaches the target's conclusion, so it is primary (§5 item 5). The
+      comparison with a plain tax names another course, but it does not make
+      out better_course: that needs the tax to cut meat's emissions at least
+      as fully as rationing, and neither the claim nor its parents compare the
+      cuts. That both courses are offered for the same aim does not supply it
+      (R5.1). A claim that says so is coded with better_course, concluding the
+      exception better_alternative of the argument it answers (OC6-h).
 
   - id: OC6-b
     rules: [OC6]
@@ -900,10 +891,17 @@ cases:
 
   - id: OC6-g
     rules: [OC6]
-    claim: (constructed) Against "the country should leave power unrationed this winter, since rationing is a hardship" - this winter the country must either ration power or leave it unrationed and run a risk of blackouts in hospitals; rationing is a hardship, but that risk is worse.
+    claim: (constructed) Against "the country should leave power unrationed this winter, since rationing is a hardship" - this winter the country must either ration power or leave it unrationed and run a risk of blackouts in hospitals; rationing is a hardship, but that risk is worse, so the country should ration power.
     target: that argument for leaving power unrationed; its conclusion
     coding:
       instances:
+      - primary: true
+        scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
+        bindings: {A: 'should_be_performed(ration_power_this_winter)', B: '¬should_be_performed(leave_power_unrationed_this_winter)'}
+        premises:
+        - {role: premise, formula: 'implies(should_be_performed(ration_power_this_winter),¬should_be_performed(leave_power_unrationed_this_winter))'}
+        - {role: premise, formula: 'should_be_performed(ration_power_this_winter)'}
+        conclusion: {formula: '¬should_be_performed(leave_power_unrationed_this_winter)'}
       - primary: false
         scheme: {walton_id: lesser_evil, fit: explicit}
         bindings: {P: country, A: ration_power_this_winter, B: leave_power_unrationed_this_winter, G1: hardship_of_rationing, G2: risk_of_hospital_blackouts}
@@ -917,27 +915,51 @@ cases:
         - {role: exception, formula: 'third_option(country,ration_power_this_winter,leave_power_unrationed_this_winter)'}
         - {role: exception, formula: 'no_better_all_told(ration_power_this_winter,leave_power_unrationed_this_winter)'}
         conclusion: {formula: 'should_be_performed(ration_power_this_winter)'}
-      - primary: true
-        scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
-        bindings: {A: 'should_be_performed(ration_power_this_winter)', B: '¬should_be_performed(leave_power_unrationed_this_winter)'}
-        premises:
-        - {role: premise, formula: 'implies(should_be_performed(ration_power_this_winter),¬should_be_performed(leave_power_unrationed_this_winter))'}
-        - {role: premise, formula: 'should_be_performed(ration_power_this_winter)'}
-        conclusion: {formula: '¬should_be_performed(leave_power_unrationed_this_winter)'}
       role: {kind: rebuttal, cq: null, polarity: against}
     why: >-
-      The claim argues the lesser evil for rationing, its forced choice and its
-      comparison stated: lesser_evil, concluding should_be_performed(A). Its
-      target argues for the other course, whose conclusion is
-      should_be_performed(B), and should_be_performed(A) is not that
-      conclusion's opposite (§6 item 3). The claim takes the two courses to
-      exclude each other, so the step from rationing's being the course to take
-      to leaving power unrationed not being taken is the primary instance, a
-      rebuttal at the target's conclusion, with defeasible modus ponens and its
-      conditional supplied (R5.2, M8); lesser_evil is secondary. Against an
-      argument against rationing, lesser_evil would itself be the rebuttal.
-      Each proposition-valued binding is the exact formula it must match
-      (§4).
+      The claim argues the lesser evil for rationing, its forced choice, its
+      comparison and its recommendation stated: lesser_evil, concluding
+      should_be_performed(A), explicit. Its target argues for the other
+      course, whose conclusion is should_be_performed(B), and
+      should_be_performed(A) is not that conclusion's opposite (§6 item 3).
+      The claim takes the two courses to exclude each other, so the step from
+      rationing's being the course to take to leaving power unrationed not
+      being taken is the primary instance, listed first (§4), a rebuttal at
+      the target's conclusion, with defeasible modus ponens: its conditional
+      is supplied from the forced choice (implicit, R5.2, M8), and its other
+      premise is lesser_evil's conclusion. lesser_evil is secondary. Against
+      an argument against rationing, lesser_evil would itself be the
+      rebuttal. Each proposition-valued binding is the exact formula it must
+      match (§4).
+
+  - id: OC6-h
+    rules: [OC6]
+    claim: (constructed) Against "the city should ration meat through personal carbon budgets, since that would cut meat's emissions" - there is a better way to that cut; the city could tax meat instead, which by its own estimate would cut meat's emissions at least as much, at far less cost to run.
+    target: that argument for rationing meat; its exception better_alternative
+    coding:
+      instances:
+      - primary: true
+        scheme: {walton_id: better_course, fit: explicit}
+        bindings: {A: ration_meat_via_carbon_budgets, B: tax_meat, G: meat_emissions_cut}
+        premises:
+        - {role: premise, formula: 'substitute_for(tax_meat,ration_meat_via_carbon_budgets)'}
+        - {role: premise, formula: 'brings_about_as_fully(tax_meat,meat_emissions_cut,ration_meat_via_carbon_budgets)'}
+        - {role: premise, formula: 'costs_less(tax_meat,ration_meat_via_carbon_budgets)'}
+        conclusion: {formula: 'better_alternative(ration_meat_via_carbon_budgets,meat_emissions_cut)'}
+      role: {kind: undercutter, cq: null, polarity: against}
+    why: >-
+      Comparing rationing with a plain tax compares two courses, not two
+      consequences: better_course, concluding the exception
+      better_alternative(A,G) of the argument for rationing (C017's question;
+      OC6), not the outweighing exception. The claim states each premise:
+      that the city could take the tax in rationing's place, that the tax
+      would cut meat's emissions at least as much, and that it costs less, and
+      it states the conclusion, so the fit is explicit. No question of the
+      book or of the core game targets better_alternative, so the claim is an
+      undercutter, with no cq (§3.1). A reply that rationing cuts the
+      emissions further challenges brings_about_as_fully; one that the tax
+      cannot be had in the city challenges substitute_for. Compare OC6-a,
+      whose claim compares no cuts.
   - id: OC8-a
     rules: [OC8]
     claim: (constructed) True, a meat tax would cut emissions, but the jobs it would cost matter more.

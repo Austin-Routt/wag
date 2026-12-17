@@ -134,14 +134,14 @@ examples:
     are stated: the size, and why, under the criterion of this decision (that households
     can afford food), so small a rise does not count.'
   status: drafted by Claude Code, 2026-12-17
-- text: Closing the bridge for repairs would add three minutes to the average journey
-    over it, less than the daily swing in traffic, so the delay is too slight to count
-    against the repairs.
-  coding: 'A = closing the bridge for repairs; G = longer journeys over the bridge.
-    The reply grants the size and denies that it does not count: a grave consequence
-    for one person can decide (D065). The same answer meets the modal argument, that
-    closing the bridge may lengthen the journeys: too_slight(A,G) is an exception
-    of both.'
+- text: Closing one lane of the bridge for repairs would add three minutes to every
+    journey over it, less than the daily swing in traffic, so the delay is too slight
+    to count against the repairs.
+  coding: 'A = closing one lane of the bridge for repairs; G = longer journeys over
+    the bridge. The reply grants the size and denies that it does not count: a grave
+    consequence for one person can decide (D065). The same answer meets the modal
+    argument, that closing one lane may lengthen the journeys: too_slight(A,G) is
+    an exception of both.'
   status: drafted by Claude Code, 2026-12-17
 - text: A sin tax on meat would make food more expensive, and many cannot afford food.
   coding: 'Near miss: negative_consequences (A = taxing meat; G = food becoming less
@@ -193,3 +193,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted again from proposal D173
     version 3, after the named model's review of its second version (D047)
+- date: "2026-12-17"
+  by: Claude Code
+  what: examples corrected from proposal D173 version 3, after the named model's third
+    review (D047), which found minor faults in them

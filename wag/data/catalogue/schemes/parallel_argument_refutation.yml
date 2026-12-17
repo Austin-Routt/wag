@@ -84,13 +84,14 @@ examples:
     one healthy person to save many, because it maximizes well-being. Its parent argues
     that utilitarian theory permits animal testing because it maximizes human well-being.
     The claim states B''s conclusion and that it is commonly criticised, offered as
-    the sign that the conclusion is unacceptable: unacceptable_conclusion(B) is inferred
-    from those words (R5.1), and a reply that the conclusion is disputed but not plainly
-    unacceptable challenges that premise. That B''s premise, that the sacrifice maximizes
-    well-being, is granted is supplied (acceptable_premises(B)), and a reply that
-    the audience does not grant it challenges that premise; that B argues by A''s
-    warrant is supplied from the parent (R5.1). The reply below names a feature of
-    B alone that explains its unacceptable conclusion: a relevant disanalogy, the
+    the sign that the conclusion is unacceptable: unacceptable_conclusion(B) is supplied,
+    with those words as its reason (R5.1): common criticism is a sign of it, short
+    of plain unacceptability, and a reply that the conclusion is disputed but not
+    plainly unacceptable challenges that premise. That B''s premise, that the sacrifice
+    maximizes well-being, is granted is supplied (acceptable_premises(B)), and a reply
+    that the audience does not grant it challenges that premise; that B argues by
+    A''s warrant is supplied from the parent (R5.1). The reply above names a feature
+    of B alone that explains its unacceptable conclusion: a relevant disanalogy, the
     exception.'
   status: drafted by Claude Code, 2026-12-17
 - text: You say the brain implant should not be offered because it carries risks.
@@ -104,10 +105,10 @@ examples:
   status: drafted by Claude Code, 2026-12-17
 - text: 'You say every animal test is done for a medical purpose; not so: the tests
     that cosmetic firms run on new eyeshadows serve none.'
-  coding: 'Near miss: counterexample (A = cosmetic firms'' animal tests of new eyeshadows;
-    P1 = being an animal test; P2 = being done for a medical purpose). A counterexample
-    to a general claim, not a parallel argument: no argument by the same warrant is
-    offered.'
+  coding: 'Near miss: counterexample (A = an animal test that a cosmetic firm ran
+    on a new eyeshadow; P1 = being an animal test; P2 = being done for a medical purpose).
+    A counterexample to a general claim, not a parallel argument: no argument by the
+    same warrant is offered. A is one of the tests the claim names, a single witness.'
   near_miss: true
   status: drafted by Claude Code, 2026-12-17
 discrepancies:
@@ -155,3 +156,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted again from proposal D173
     version 3, after the named model's review of its second version (D047)
+- date: "2026-12-17"
+  by: Claude Code
+  what: examples corrected from proposal D173 version 3, after the named model's third
+    review (D047), which found minor faults in them

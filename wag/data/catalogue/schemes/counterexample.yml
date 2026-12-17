@@ -68,33 +68,37 @@ examples:
     Rats and mice are the most common laboratory animals and make up 85-90% of all
     animals used. Rats and mice are not covered under the Animal Welfare Act.
   kialo: "14258.52"
-  coding: 'A = rats and mice used in US research; P1 = being an animal used in US
-    research; P2 = being covered by a legal requirement that a committee oversee its
-    use. The universal it denies is its parent''s (14258.1662): US research institutions
-    are legally required to have a committee oversee all work with research animals.
-    The parent names no law; the claim reads the requirement as federal law, and its
-    first sentence, that the Animal Welfare Act is the only federal law covering research
-    animals, carries the witness: by it no such requirement covers rats and mice.
-    One uncovered kind denies the universal; the 85-90% share is no part of the counterexample.
-    The challenge denies the witness''s premise for the rats and mice in publicly
-    funded research: it narrows the witness without removing it, since on its own
-    account those in privately funded research stay uncovered.'
+  coding: 'A = a rat used in US research; P1 = being an animal used in US research;
+    P2 = being covered by a federal law that requires a committee to oversee its use.
+    The universal it denies is its parent''s (14258.1662) as the claim reads it. The
+    parent says that US research institutions are legally required to have a committee
+    oversee all work with research animals, and names no law; the claim takes the
+    requirement to be federal law. Its first and third sentences carry the witness:
+    the Animal Welfare Act is the only federal law that covers research animals, and
+    it does not cover rats and mice, so no federal law requires a committee to oversee
+    a rat''s use. A is one such rat, a single witness; the 85-90% share is no part
+    of the counterexample. The step meets the parent only on that reading: a duty
+    from another source, such as a condition of funding, would leave the parent''s
+    universal standing. The challenge denies the witness''s premise for rats in publicly
+    funded research and says nothing of the rest: the counterexample stands only with
+    a use shown to be uncovered.'
   status: drafted by Claude Code, 2026-12-17
 - text: 'You say every animal test is done for a medical purpose; not so: the tests
     that cosmetic firms run on new eyeshadows serve none.'
-  coding: 'A = cosmetic firms'' animal tests of new eyeshadows; P1 = being an animal
-    test; P2 = being done for a medical purpose. It denies the universal its target
-    states, that every animal test is done for a medical purpose: all_properties(P1,P2)
-    (R22). Against a weaker claim, that most animal tests are, one case concludes
-    nothing. In 14258 the words of 14258.23, ''Not all animal testing is done for
-    medical purposes; animals are often tested on by cosmetic companies'', answer
-    14258.4, that animal testing is necessary for medical development, offered against
-    banning it. That reason states no universal and needs none: a ban on all testing
-    would stop the medical tests whatever share of testing they are. There the claim
-    denies nothing its target states, so it is not coded as a counterexample against
-    it: it is coded by what it argues there, a gap in the reason''s scope, with other
-    naming that pattern where no scheme fits (R5.5). A narrower ban, on the tests
-    that are not medical, would need a step of its own.'
+  coding: 'A = an animal test that a cosmetic firm ran on a new eyeshadow; P1 = being
+    an animal test; P2 = being done for a medical purpose. It denies the universal
+    its target states, that every animal test is done for a medical purpose: all_properties(P1,P2)
+    (R22). A is one of the tests the claim names, a single witness. Against a weaker
+    claim, that most animal tests are, one case concludes nothing. In 14258 the words
+    of 14258.23, ''Not all animal testing is done for medical purposes; animals are
+    often tested on by cosmetic companies'', answer 14258.4, that animal testing is
+    necessary for medical development, offered against banning it. That reason states
+    no universal and needs none: a ban on all testing would stop the medical tests
+    whatever share of testing they are. There the claim denies nothing its target
+    states, so it is not coded as a counterexample against it: it is coded by what
+    it argues there, a gap in the reason''s scope, with other naming that pattern
+    where no scheme fits (R5.5). A narrower ban, on the tests that are not medical,
+    would need a step of its own.'
   status: drafted by Claude Code, 2026-12-17
 - text: The swan on our lake is white; swans are usually white.
   coding: 'Near miss: from_example (A = the swan on our lake; P1 = being a swan; P2
@@ -148,3 +152,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted again from proposal D173
     version 3, after the named model's review of its second version (D047)
+- date: "2026-12-17"
+  by: Claude Code
+  what: examples corrected from proposal D173 version 3, after the named model's third
+    review (D047), which found minor faults in them

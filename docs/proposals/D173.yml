@@ -23,7 +23,7 @@ summary: |-
   - *Ends and means.* An end is an aim of those who make, use or misuse the thing or, at good(G) or bad(G), of the one who acts in the argument the claim backs (D139). The pragmatic schemes take an effect that is no one's aim; coding one records that the effect is not used as an end. Whose aim an effect would be is read from the claim and its parent, and the notes say so where it is reconstructed: a claim's silence about aims is not proof that no one had one.
   - *Rule.* The argument from a rule needs a general principle the text invokes; the pragmatic argument invokes none (D139).
   - *Acts, 33.1 and 33.2.* A verdict on an act, whatever the word, is a consequence argument (OC1's first case; 13292.190). X is a thing or an event, never an action the case decides; X is not typed, so the coder checks the reading in context, as 58092's thesis judges Musk's takeover as an event (D139).
-  - *The mood of the link.* An effect the thing leads to is leads_to(X,G); one it may lead to is may_lead_to(X,G), with the modal schemes, whose premise weighs_in_judging(X,G), that the prospect is likely or serious enough to count in judging X, the arguer supports. WAG keeps the mood of a consequence the same way (D008); its modal consequence schemes reach a practical conclusion through a bridge, since a decision can wait until the possibility is found out, while an evaluation decides nothing, so the condition is a premise here. The modal schemes' exceptions weigh what X leads to against the prospect of G (bad_outweighs_prospect, good_outweighs_prospect): a good can outweigh a remote prospect and not the effect itself, and the modal schemes conclude a verdict outright, which only such a weighing undoes. D008's modal consequence schemes keep the categorical exceptions: they conclude that A may be worth performing or may be unwise to perform, which a good that outweighs only the prospect does not undo, and the decision weighs the prospect at the bridge and against the arguments for A.
+  - *The mood of the link.* An effect the thing leads to is leads_to(X,G); one it may lead to is may_lead_to(X,G), with the modal schemes, whose premise weighs_in_judging(X,G), that the prospect is likely or serious enough to count in judging X, the arguer supports. WAG keeps the mood of a consequence the same way (D008); its modal consequence schemes reach a practical conclusion through a bridge, since a decision can wait until the possibility is found out, while an evaluation decides nothing, so the condition is a premise here. The modal schemes' exceptions weigh what X leads to against the prospect of G (bad_outweighs_prospect, good_outweighs_prospect): a good can outweigh a remote prospect and not the effect itself, and the modal schemes conclude a verdict outright, which only such a weighing undoes. D008's modal action schemes keep three of the categorical exceptions, the outweighing exception, too_slight and the bearer exception of their side (OC15): they conclude that A may be worth performing or may be unwise to perform, which a good that outweighs only the prospect does not undo. Their bridge is an entry condition, not a weight: it asks whether the possibility matters to the decision (matters_to_decision(A,G), whose exception is worth_finding_out_first(A,G)), and the practical conclusion it reaches then meets the arguments against A.
   - *The scope of the verdict.* The conclusion is good(X) or bad(X), the formula a value thesis or its declared contrary states (D140, D163). A verdict for someone carries its scope in X ("the eruption, for the island's farmers"), so the effect, the conclusion, its contrary and the outweighing exception keep it, and a harm to others bears on another verdict, not this one. An unscoped verdict binds X to the thing: one effect is a defeasible reason for it, as one consequence is for 33.1's and 33.2's verdicts, and a greater effect the other way is the exception. A move from a scoped verdict to an overall one is a further step with its own support.
 
   **How the records play the new conclusions.** parallel_argument_refutation's undercut(A) and treat_alike's ¬decides(R,C1) are undercutters at the inference of the argument they answer: role undercutter, target part inference, the instance named (§4), so that argument loses that inference's support, and other arguments for its conclusion stand, as for OC18's undercutter (the engine's tests TestChange5UndercuttersReachOneArgument, for these two schemes, and TestConsequencesAppealUndercutsOneArgument, for OC18's; and the game's shipped reference route B6, D074's undercutter with independent support). The binding of A, and treat_alike's of R and C1, name the argument the target names. treat_alike leaves the criterion's application to other cases as it was. counterexample concludes ¬all_properties(P1,P2): against a claim that holds only for the most part it concludes nothing against its target, which R22 refuses.
@@ -32,7 +32,7 @@ summary: |-
 
   **Not changed.** C013 is coded with good_outweighs_bad and C008 with negative_consequences_modal (D083, domain versions); C007 with the value schemes (D067); C018 as a challenge to brings_about(A,G) and C006 as an amended action (D066).
 
-  **The review.** D056 and D068 apply their schemes after a proposal check and an independent review. The named model's package (D047) held the first version whole for that review, and a second package the second version against its faults; those faults, and the ones that second review found, each verified against the decisions it cites (the workspace's d047/read/VERIFY-REVIEW.md and VERIFY-REVIEW2.md), are taken in here, and the named model reviews this version against them before the API run.
+  **The review.** D056 and D068 apply their schemes after a proposal check and an independent review. The named model's package (D047) held the first version whole for that review, and a second package the second version against its faults; those faults, and the ones that second review found, each verified against the decisions it cites (the workspace's d047/read/VERIFY-REVIEW.md and VERIFY-REVIEW2.md), are taken in here. The named model reviewed this version against them before the API run and found it sound with fixes (17 December); the minor faults it found in the examples are corrected here (VERIFY-REVIEW3.md), which changes nothing the annotator reads.
 effects:
 - walton.yml, through walton-clean/tools/edits.py (CHANGE5_D173), with its CHANGELOG rows; check/run.sh regenerates the derived
   files; the annotation engine's copy, wag/data/annotation/walton.yml, is copied.
@@ -587,11 +587,11 @@ examples:
       testing are not usually held to have such rights, so B fails for a reason A lacks.
   note: 'Its parent argues that utilitarian theory permits animal testing because it maximizes human well-being. The claim
     states B''s conclusion and that it is commonly criticised, offered as the sign that the conclusion is unacceptable: unacceptable_conclusion(B)
-    is inferred from those words (R5.1), and a reply that the conclusion is disputed but not plainly unacceptable challenges
-    that premise. That B''s premise, that the sacrifice maximizes well-being, is granted is supplied (acceptable_premises(B)),
-    and a reply that the audience does not grant it challenges that premise; that B argues by A''s warrant is supplied from
-    the parent (R5.1). The reply below names a feature of B alone that explains its unacceptable conclusion: a relevant disanalogy,
-    the exception.'
+    is supplied, with those words as its reason (R5.1): common criticism is a sign of it, short of plain unacceptability,
+    and a reply that the conclusion is disputed but not plainly unacceptable challenges that premise. That B''s premise, that
+    the sacrifice maximizes well-being, is granted is supplied (acceptable_premises(B)), and a reply that the audience does
+    not grant it challenges that premise; that B argues by A''s warrant is supplied from the parent (R5.1). The reply above
+    names a feature of B alone that explains its unacceptable conclusion: a relevant disanalogy, the exception.'
 - scheme: parallel_argument_refutation
   title: Every operation carries risks
   invented: true
@@ -615,10 +615,11 @@ examples:
   text: 'You say every animal test is done for a medical purpose; not so: the tests that cosmetic firms run on new eyeshadows
     serve none.'
   bindings:
-    A: cosmetic firms' animal tests of new eyeshadows
+    A: an animal test that a cosmetic firm ran on a new eyeshadow
     P1: being an animal test
     P2: being done for a medical purpose
-  note: 'A counterexample to a general claim, not a parallel argument: no argument by the same warrant is offered.'
+  note: 'A counterexample to a general claim, not a parallel argument: no argument by the same warrant is offered. A is one
+    of the tests the claim names, a single witness.'
 - scheme: incentive_prediction
   title: Profits and harmful behaviour
   kialo: '58092.102'
@@ -777,18 +778,18 @@ examples:
   title: Three minutes longer
   invented: true
   use: argument
-  text: Closing the bridge for repairs would add three minutes to the average journey over it, less than the daily swing in
-    traffic, so the delay is too slight to count against the repairs.
+  text: Closing one lane of the bridge for repairs would add three minutes to every journey over it, less than the daily swing
+    in traffic, so the delay is too slight to count against the repairs.
   bindings:
-    A: closing the bridge for repairs
+    A: closing one lane of the bridge for repairs
     G: longer journeys over the bridge
   attacks:
   - question: CQ:premise_acceptable
-    text: 'Three minutes matter for the ambulances among those journeys, which cross the bridge to the hospital: one death
-      the delay causes would decide it.'
+    text: 'Three minutes matter for the ambulances among those journeys, which cross the bridge to the hospital and are slowed
+      as much: one death the delay causes would decide it.'
     target: negligible_for_decision(A,G)
   note: 'The reply grants the size and denies that it does not count: a grave consequence for one person can decide (D065).
-    The same answer meets the modal argument, that closing the bridge may lengthen the journeys: too_slight(A,G) is an exception
+    The same answer meets the modal argument, that closing one lane may lengthen the journeys: too_slight(A,G) is an exception
     of both.'
 - scheme: negative_consequences
   title: Food becomes dearer
@@ -893,22 +894,22 @@ examples:
   use: argument
   text: There are already states in the European Union that do not meet the European Union's standards and expectations.
   bindings:
-    R: that a state meets the EU's standards and expectations
+    R: that a state meets the EU's standards and expectations, as a condition of membership
     C1: Turkey
     C2: the member states that fall short of the EU's standards
   attacks:
   - question: CQ:premise_acceptable
-    text: The EU does hold its members to the standards, through infringement procedures and suspended funds, short of expulsion.
-    target: ¬applied_to(R,C2)
-  - question: CQ:premise_acceptable
-    text: 'Joining and staying are different decisions: the treaties set the standards for joining and have no way to expel
-      a member, so the cases are not alike for the criterion.'
+    text: 'Joining and staying are different decisions: the treaties make the standards a condition of joining, and hold members
+      to them through infringement procedures and suspended funds, not by expulsion, which they do not provide; so the cases
+      are not alike for the criterion.'
     target: alike_for(C1,C2,R)
   note: 'Its parent holds the criterion against Turkey (Turkey does not meet the EU''s standards and expectations for membership):
-    applied_to(R,C1). The claim states that some members fall short. That the criterion is not applied to them, read from
-    their keeping their membership, and that the cases are alike for it are supplied from the claim and its parent (R5.1);
-    each is a premise a reply can deny, as the two above do. The step undercuts the parent''s inference, from Turkey''s falling
-    short to its staying out; the criterion''s application to another applicant is untouched.'
+    applied_to(R,C1). R is the criterion as a condition of membership, the respect in which the parent applies it. The claim
+    states that some states in the EU fall short of the standards: they are members all the same, so the condition is not
+    applied to them, ¬applied_to(R,C2), supplied from the claim''s words (R5.1). That the cases are alike for the criterion
+    is supplied from the claim and its parent (R5.1), a premise a reply can deny, as the one above does. The step undercuts
+    the parent''s inference, from Turkey''s falling short to its staying out; the criterion''s application to another applicant
+    is untouched.'
 - scheme: treat_alike
   title: Fines for the stalls
   invented: true
@@ -941,20 +942,22 @@ examples:
   text: The Animal Welfare Act is the only US federal law that covers animals in research. Rats and mice are the most common
     laboratory animals and make up 85-90% of all animals used. Rats and mice are not covered under the Animal Welfare Act.
   bindings:
-    A: rats and mice used in US research
+    A: a rat used in US research
     P1: being an animal used in US research
-    P2: being covered by a legal requirement that a committee oversee its use
+    P2: being covered by a federal law that requires a committee to oversee its use
   attacks:
   - question: CQ:premise_acceptable
     text: The Health Research Extension Act of 1985, a federal law, requires the committees' oversight of all vertebrate animals
       in publicly funded research, rats and mice included.
     target: ¬has_property(A,P2)
-  note: 'The universal it denies is its parent''s (14258.1662): US research institutions are legally required to have a committee
-    oversee all work with research animals. The parent names no law; the claim reads the requirement as federal law, and its
-    first sentence, that the Animal Welfare Act is the only federal law covering research animals, carries the witness: by
-    it no such requirement covers rats and mice. One uncovered kind denies the universal; the 85-90% share is no part of the
-    counterexample. The challenge denies the witness''s premise for the rats and mice in publicly funded research: it narrows
-    the witness without removing it, since on its own account those in privately funded research stay uncovered.'
+  note: 'The universal it denies is its parent''s (14258.1662) as the claim reads it. The parent says that US research institutions
+    are legally required to have a committee oversee all work with research animals, and names no law; the claim takes the
+    requirement to be federal law. Its first and third sentences carry the witness: the Animal Welfare Act is the only federal
+    law that covers research animals, and it does not cover rats and mice, so no federal law requires a committee to oversee
+    a rat''s use. A is one such rat, a single witness; the 85-90% share is no part of the counterexample. The step meets the
+    parent only on that reading: a duty from another source, such as a condition of funding, would leave the parent''s universal
+    standing. The challenge denies the witness''s premise for rats in publicly funded research and says nothing of the rest:
+    the counterexample stands only with a use shown to be uncovered.'
 - scheme: counterexample
   title: Not every animal test is medical
   invented: true
@@ -962,7 +965,7 @@ examples:
   text: 'You say every animal test is done for a medical purpose; not so: the tests that cosmetic firms run on new eyeshadows
     serve none.'
   bindings:
-    A: cosmetic firms' animal tests of new eyeshadows
+    A: an animal test that a cosmetic firm ran on a new eyeshadow
     P1: being an animal test
     P2: being done for a medical purpose
   attacks:
@@ -970,13 +973,13 @@ examples:
     text: 'Eyeshadow tests check that the product does not harm the eye: protecting health is a medical purpose.'
     target: ¬has_property(A,P2)
   note: 'It denies the universal its target states, that every animal test is done for a medical purpose: all_properties(P1,P2)
-    (R22). Against a weaker claim, that most animal tests are, one case concludes nothing. In 14258 the words of 14258.23,
-    ''Not all animal testing is done for medical purposes; animals are often tested on by cosmetic companies'', answer 14258.4,
-    that animal testing is necessary for medical development, offered against banning it. That reason states no universal
-    and needs none: a ban on all testing would stop the medical tests whatever share of testing they are. There the claim
-    denies nothing its target states, so it is not coded as a counterexample against it: it is coded by what it argues there,
-    a gap in the reason''s scope, with other naming that pattern where no scheme fits (R5.5). A narrower ban, on the tests
-    that are not medical, would need a step of its own.'
+    (R22). A is one of the tests the claim names, a single witness. Against a weaker claim, that most animal tests are, one
+    case concludes nothing. In 14258 the words of 14258.23, ''Not all animal testing is done for medical purposes; animals
+    are often tested on by cosmetic companies'', answer 14258.4, that animal testing is necessary for medical development,
+    offered against banning it. That reason states no universal and needs none: a ban on all testing would stop the medical
+    tests whatever share of testing they are. There the claim denies nothing its target states, so it is not coded as a counterexample
+    against it: it is coded by what it argues there, a gap in the reason''s scope, with other naming that pattern where no
+    scheme fits (R5.5). A narrower ban, on the tests that are not medical, would need a step of its own.'
 - scheme: from_example
   title: White swans
   invented: true
@@ -1207,8 +1210,9 @@ examples:
     text: 'Granted that food gets dearer for the poor, it gets dearer only by the meat they buy, whose production causes the
       emissions the tax is for: a cost that falls on those who cause the harm counts for less.'
   - question: walton/net_benefit
-    text: Counting all the tax's effects in this decision, the health and climate gains on one side and the dearer food, the
-      farmers' losses and the cost of collecting the tax on the other, the benefits are larger all told.
+    text: 'Counting all the tax''s effects in this decision, the health and climate gains on one side and the dearer food,
+      the farmers'' losses and the cost of collecting the tax on the other, the benefits are larger all told: the health gain
+      comes to everyone who eats less meat, year after year, while the food bill rises by a few cents a week.'
 - scheme: negative_consequences
   title: Lost jobs
   invented: true

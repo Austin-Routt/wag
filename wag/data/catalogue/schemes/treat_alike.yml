@@ -89,15 +89,18 @@ examples:
 - text: There are already states in the European Union that do not meet the European
     Union's standards and expectations.
   kialo: "24252.293"
-  coding: 'R = that a state meets the EU''s standards and expectations; C1 = Turkey;
-    C2 = the member states that fall short of the EU''s standards. Its parent holds
-    the criterion against Turkey (Turkey does not meet the EU''s standards and expectations
-    for membership): applied_to(R,C1). The claim states that some members fall short.
-    That the criterion is not applied to them, read from their keeping their membership,
-    and that the cases are alike for it are supplied from the claim and its parent
-    (R5.1); each is a premise a reply can deny, as the two above do. The step undercuts
-    the parent''s inference, from Turkey''s falling short to its staying out; the
-    criterion''s application to another applicant is untouched.'
+  coding: 'R = that a state meets the EU''s standards and expectations, as a condition
+    of membership; C1 = Turkey; C2 = the member states that fall short of the EU''s
+    standards. Its parent holds the criterion against Turkey (Turkey does not meet
+    the EU''s standards and expectations for membership): applied_to(R,C1). R is the
+    criterion as a condition of membership, the respect in which the parent applies
+    it. The claim states that some states in the EU fall short of the standards: they
+    are members all the same, so the condition is not applied to them, ¬applied_to(R,C2),
+    supplied from the claim''s words (R5.1). That the cases are alike for the criterion
+    is supplied from the claim and its parent (R5.1), a premise a reply can deny,
+    as the one above does. The step undercuts the parent''s inference, from Turkey''s
+    falling short to its staying out; the criterion''s application to another applicant
+    is untouched.'
   status: drafted by Claude Code, 2026-12-17
 - text: The council fines the food stalls that block the pavement, yet lets the cafés
     on the square put their tables across it; it cannot fine the stalls for blocking
@@ -157,3 +160,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted again from proposal D173
     version 3, after the named model's review of its second version (D047)
+- date: "2026-12-17"
+  by: Claude Code
+  what: examples corrected from proposal D173 version 3, after the named model's third
+    review (D047), which found minor faults in them

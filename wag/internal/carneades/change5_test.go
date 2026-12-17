@@ -12,7 +12,11 @@ import (
 // named). The engine undercuts the argument the target names, whatever the
 // undercutter's conclusion formula: that argument loses its support, and a
 // second argument for the same conclusion keeps it In, as for OC18's
-// undercutter (TestConsequencesAppealUndercutsOneArgument).
+// undercutter (TestConsequencesAppealUndercutsOneArgument). It does not, and
+// cannot, check that the undercutter's premises name the argument its target
+// names (the refutation's A, treat_alike's R and C1): the engine reads the
+// target, not the constants in the premises. A record ties them only by the
+// guidelines' binding rule (§3), which no validator checks.
 func TestChange5UndercuttersReachOneArgument(t *testing.T) {
 	for _, u := range []struct {
 		scheme   string

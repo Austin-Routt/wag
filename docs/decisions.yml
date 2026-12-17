@@ -5436,8 +5436,15 @@ decisions:
       corrected or replaced; an engine test plays the new undercutters. The
       named model reviews version 3 against those points before the API run;
       if it stops the run again, the owner decides between a further version
-      and taking the faulted schemes out of change 5.
-    recorded: "docs/proposals/D173.yml and D173.md (version 3); walton.yml and its derived files; positions.json, families.json, the catalogue's entries, the game's core.yml and extended schemes; docs/candidates.yml; docs/kialo-batch2/recode_c5.py and rule-cases.yml; the engine's TestChange5UndercuttersReachOneArgument; the reviews and their verification, wag-workspace verify/change5-2026-12-16/d047 (received/ and received2/, read/VERIFY-REVIEW.md and VERIFY-REVIEW2.md)"
+      and taking the faulted schemes out of change 5. On 2026-12-17 it found
+      version 3 sound with fixes: the three blocking faults are fixed, and
+      the faults left are minor. The API run and the census go ahead with
+      version 3. The minor faults in the examples, in rule cases OC6-a and
+      OC6-g (OC6-h added) and in the engine test's comment are corrected
+      without changing anything the annotator reads; the one in the
+      guidelines' wording of the game's questions (§4, §5 item 3) waits for
+      the next change that touches them.
+    recorded: "docs/proposals/D173.yml and D173.md (version 3, its examples corrected after the third review); walton.yml and its derived files; positions.json, families.json, the catalogue's entries, the game's core.yml and extended schemes; docs/candidates.yml; docs/kialo-batch2/recode_c5.py and rule-cases.yml; the engine's TestChange5UndercuttersReachOneArgument; the reviews and their verification, wag-workspace verify/change5-2026-12-16/d047 (received/, received2/ and received3/, read/VERIFY-REVIEW.md, VERIFY-REVIEW2.md and VERIFY-REVIEW3.md)"
 
 - id: D174
   title: "The census of the released Other steps, and release v2"
