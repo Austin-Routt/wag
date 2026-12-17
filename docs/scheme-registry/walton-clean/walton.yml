@@ -65,6 +65,7 @@ language:
   bad_not_accepted/2: "%s 's argument %s should not be accepted."
   bad_outweighs/2: "The action %s has bad consequences that outweigh %s."
   bad_outweighs_for/2: "What %s leads to that is bad matters more than %s."
+  bad_outweighs_prospect/2: "What %s leads to that is bad matters more than the prospect of %s."
   based_on_evidence/1: "The assertion %s is based on evidence."
   bears_against/2: "The difference %s tells against %s."
   being_credible/0: "Therefore, you ought to take what I say as being more credible or acceptable."
@@ -81,6 +82,7 @@ language:
   bring_relief/2: "Therefore, %s ought to bring about %s."
   bringing_about_action/1: "Therefore, it is required that I bring about %s."
   brings_about/2: "The action %s brings about %s."
+  brings_about_as_fully/3: "The action %s would bring about %s at least as fully as the action %s."
   can_be_case/2: "Either %s or %s can be the case."
   can_be_required/2: "Either %s or %s can be required."
   can_carry_out/2: "%s can carry out %s."
@@ -194,6 +196,7 @@ language:
   good_moral_character/1: "%s is of good moral character."
   good_outweighs/2: "The action %s has good consequences that outweigh %s."
   good_outweighs_for/2: "What %s leads to that is good matters more than %s."
+  good_outweighs_prospect/2: "What %s leads to that is good matters more than the prospect of %s."
   great_sacrifice/3: "If a great sacrifice %s has been made for %s, then the value %s of it will be greater."
   great_sacrifice_made/2: "A great sacrifice %s has been made for %s."
   great_side_effects/2: "There will be too great negative side effects of %s bringing about %s."
@@ -298,9 +301,10 @@ language:
   negative_affects/3: "That value %s is negative bears on how goal %s of agent %s is judged: a bad value counts against commitment to the goal."
   negative_consequences/1: "Performing action %s would have negative consequences."
   no_net_reduction/2: "Doing %s would not lower the harm that %s does overall."
-  negligible_for_decision/2: "Judged by the criteria that bear on the decision on action %s, so small an effect on %s does not count."
+  negligible_for_decision/2: "Under the criteria for deciding on action %s, the outcome %s, at so small an extent, does not count."
   net_benefit/1: "All told, the benefits of the action %s outweigh its costs."
   net_cost/1: "All told, the costs of the action %s outweigh its benefits."
+  no_better_all_told/2: "All told, %s would be no better than %s."
   normal_true/1: "If the situation were normal, %s would be true."
   not_acceptable_step/1: "%s cannot be accepted after all, whatever the initial presumption."
   not_bring_about/1: "Therefore, you had better not bring about %s"
@@ -461,7 +465,7 @@ language:
   synonymous/0: "Whenever expressions are referentially coextensive, they are synonymous."
   tells_intend/3: "%s, intending to realize %s, told %s so."
   therefore_true/1: "Therefore %s is true."
-  third_option/2: "A course other than %s and %s is open, so that neither need be taken."
+  third_option/3: "%s has a course open other than %s and %s, so that neither need be taken."
   to_think_acceptable/1: "That gives a reason to think that %s is acceptable."
   too_high_to_waste/1: "The sunk costs of %s are too high to waste."
   too_slight/2: "In deciding on action %s, %s is too slight a consequence to count."
@@ -495,7 +499,6 @@ language:
   will_occur/1: "An event %s will occur."
   without_correcting/1: "Speakers are able to use the word %s in the correct physical and grammatical context without being correct about the nature of its referent or property."
   worth_finding_out_first/2: "It is worth finding out first whether action %s would bring about %s, and until then that possibility should not count in deciding on the action: it can be found out in time, reliably enough to settle the question, at a cost and risk worth bearing."
-  worse_all_told/2: "All told, %s would be worse than %s."
   worth_imitated/2: "Then %s worth being imitated by %s."
   worth_its_costs/3: "The costs and risks of %s are worth bearing to know whether action %s brings about %s before that possibility counts in the decision."
   worthy_goal/1: "%s is a worthy goal."
@@ -2538,8 +2541,10 @@ argument_schemes:
       source: >
         WAG's scheme from candidate C001 (decision D056, 2026-11-22; applied by change 5, proposal D173). The
         argument a fortiori, which the book's analogy (7) fits badly (the guidelines' analogy section); it
-        shares analogy's exception difference_against. A reply that the comparison runs the other way
-        challenges its premise stronger_case(C2,C1,P2), not the exception. Not in the compendium.
+        shares analogy's exception difference_against. A reply that denies the ranking, in the respect the
+        argument relies on (which the cases' bindings carry), challenges its premise stronger_case(C2,C1,P2);
+        one that grants the ranking and names another respect that tells against the claim argues the
+        exception. Not in the compendium.
     variables: [P1,P2,C1,C2]
     conclusions:
       - P2
@@ -2596,8 +2601,10 @@ argument_schemes:
         supported forced choice between feasible courses for one decision maker (D083): P must take one of A
         and B and can take either, both bring about something bad, and A's is the less bad, so A should be
         taken. Its exceptions are a third course open to P, so that neither need be taken (the sketch's weak
-        point), and a balance that the compared harms leave out, A worse all told (as C004's balance is an
-        exception, D083). An omission keeps D069's coding unless the claim asserts the forced choice (D083).
+        point), and a balance that the compared harms leave out, by which A would be no better than B all told
+        (as C004's balance is an exception, D083). It concludes that A should be taken: a rebuttal of an
+        argument against A, while against an argument for B it backs the step to B's not being taken (the
+        guidelines' OC6). An omission keeps D069's coding unless the claim asserts the forced choice (D083).
         Not in the compendium.
     variables: [P,A,B,G1,G2]
     conclusions:
@@ -2610,8 +2617,8 @@ argument_schemes:
       - bad(G2)
       - less_bad(G1,G2)
     exceptions:
-      - third_option(A,B)
-      - worse_all_told(A,B)
+      - third_option(P,A,B)
+      - no_better_all_told(A,B)
 
   - id: factor_interference
     meta:
@@ -2634,8 +2641,8 @@ argument_schemes:
         WAG's answer scheme for the consequence schemes' exception too_slight(A,G) (proposal D173, change 5),
         on D095's model: candidate C005's question (how serious is the cited consequence?; decision D065,
         2026-11-22) made out. D065 sets no threshold of reach (one grave consequence can decide), so the
-        scheme has two premises: what A would bring about of G is small, and, judged by the criteria that bear
-        on the decision on A, so small an effect does not count. Not in the compendium.
+        scheme has two premises: what A would bring about of G is small, and, under the criteria for deciding
+        on A, the outcome at so small an extent does not count. Not in the compendium.
     variables: [A,G]
     conclusions:
       - too_slight(A,G)
@@ -2663,8 +2670,8 @@ argument_schemes:
       source: >
         WAG's answer scheme for the exception better_alternative(A,G) that proposal D173 (change 5) adds to
         positive consequences, candidate C017's question: another course, which could be taken in A's place in
-        the same decision, would bring about the same good as fully, at less cost or more easily. D066
-        (2026-11-22) coded such a course, said to be better, as Other naming C017 against a consequence
+        the same decision, would bring about the same good at least as fully, at less cost or more easily.
+        D066 (2026-11-22) coded such a course, said to be better, as Other naming C017 against a consequence
         argument; this amends it, to be decided under D047 in change 5's round. A reply that only proposes
         another course, or amends A, keeps its route under D066. Not in the compendium.
     variables: [A,B,G]
@@ -2672,7 +2679,7 @@ argument_schemes:
       - better_alternative(A,G)
     premises:
       - substitute_for(B,A)
-      - brings_about(B,G)
+      - brings_about_as_fully(B,G,A)
       - costs_less(B,A)
 
   - id: treat_alike
@@ -2756,8 +2763,10 @@ argument_schemes:
         weighs_in_judging(X,G), that the prospect is likely or serious enough to count in judging X, is its
         arguer's to support. D008's modal consequence schemes reach a practical conclusion through a bridge,
         since a decision can wait until the possibility is found out; an evaluation decides nothing, so the
-        condition is a premise here. Proposal D173 (change 5), after the review of its first version; to be
-        decided under D047 in change 5's round. Not in the compendium.
+        condition is a premise here. Its exception weighs what X leads to against the prospect of G, not
+        against G, since a good can outweigh a remote prospect and not the effect itself; that the prospect
+        does not count at all is a challenge to weighs_in_judging. Proposal D173 (change 5), after the reviews
+        of its first and second versions; to be decided under D047 in change 5's round. Not in the compendium.
     variables: [X,G]
     conclusions:
       - good(X)
@@ -2766,14 +2775,15 @@ argument_schemes:
       - good(G)
       - weighs_in_judging(X,G)
     exceptions:
-      - bad_outweighs_for(X,G)
+      - bad_outweighs_prospect(X,G)
 
   - id: pragmatic_evaluation_bad_modal
     meta:
       title: The Pragmatic Argument from a Possible Effect (negative, evaluative)
       source: >
         The pragmatic argument in its evaluative form, from an effect the thing or event may lead to, its
-        negative reading (as pragmatic_evaluation_good_modal). Not in the compendium.
+        negative reading (as pragmatic_evaluation_good_modal), whose exception weighs what X leads to that is
+        good against the prospect of G. Not in the compendium.
     variables: [X,G]
     conclusions:
       - bad(X)
@@ -2782,4 +2792,4 @@ argument_schemes:
       - bad(G)
       - weighs_in_judging(X,G)
     exceptions:
-      - good_outweighs_for(X,G)
+      - good_outweighs_prospect(X,G)

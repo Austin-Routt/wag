@@ -14,7 +14,8 @@ walton:
   id: pragmatic_evaluation_bad_modal
   title: The Pragmatic Argument from a Possible Effect (negative, evaluative)
   source: The pragmatic argument in its evaluative form, from an effect the thing
-    or event may lead to, its negative reading (as pragmatic_evaluation_good_modal).
+    or event may lead to, its negative reading (as pragmatic_evaluation_good_modal),
+    whose exception weighs what X leads to that is good against the prospect of G.
     Not in the compendium.
 formulas:
   variables: [X, G]
@@ -23,7 +24,7 @@ formulas:
   - bad(G)
   - weighs_in_judging(X,G)
   exceptions:
-  - good_outweighs_for(X,G)
+  - good_outweighs_prospect(X,G)
   conclusions:
   - bad(X)
 book: []
@@ -36,25 +37,28 @@ families:
   status: generated
 premise_map: []
 critical_questions:
-- id: walton/good_outweighs_for
-  targets: [{formula: 'good_outweighs_for(X,G)', locus: exception}]
-  note: Proposal D173 after the review of its first version (decided under D047 in
-    change 5's round), as pragmatic_evaluation_good's.
-  paraphrase: Does X lead to something good that matters more than G?
+- id: walton/good_outweighs_prospect
+  targets: [{formula: 'good_outweighs_prospect(X,G)', locus: exception}]
+  note: 'Proposal D173 after the reviews of its first and second versions (decided
+    under D047 in change 5''s round): it weighs against the prospect of G, which the
+    categorical scheme''s question does not.'
+  paraphrase: Does X lead to something good that matters more than the prospect of
+    G?
   answer: 'The critic, who raises it with an argument. Against: a good effect of X
     that matters more than the prospect of G (the dam brings power and water to a
-    million people), which undercuts the argument through good_outweighs_for(X,G).
+    million people), which undercuts the argument through good_outweighs_prospect(X,G).
     For: showing that the good effects are smaller. Whether the prospect is likely
     or serious enough to count is a challenge of the premise weighs_in_judging(X,G).'
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 summary:
   text: Use it when a thing or an event X is judged bad because it may lead to G,
     which is bad and no one's aim, and the prospect is likely or serious enough to
     count in judging X (the dam could fail in an earthquake and flood the towns below).
-    It concludes bad(X), the negative reading of pragmatic_evaluation_good_modal;
-    an effect the thing is said to lead to is pragmatic_evaluation_bad, and an action's
-    possible consequence is negative_consequences_modal (OC1, OC15).
-  status: drafted by Claude Code, 2026-12-16
+    It concludes bad(X), the negative reading of pragmatic_evaluation_good_modal,
+    whose exception weighs X's good effects against the prospect of G; an effect the
+    thing is said to lead to is pragmatic_evaluation_bad, and an action's possible
+    consequence is negative_consequences_modal (OC1, OC15).
+  status: drafted by Claude Code, 2026-12-17
 contrasts:
 - scheme: positive_consequences
   text: ""
@@ -100,7 +104,7 @@ contrasts:
     of a harm it may bring; pragmatic_evaluation_bad_modal that a thing is bad for
     a harm it may lead to. Choose negative_consequences_modal for a verdict on an
     action (OC1).
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 - scheme: bridge_from_possible_good
   text: ""
   status: todo
@@ -129,20 +133,24 @@ contrasts:
   text: pragmatic_evaluation_bad takes an effect the thing is said to lead to; pragmatic_evaluation_bad_modal
     one it may lead to, with the premise that the prospect counts. Choose by the claim's
     mood (the guidelines' mood of the link).
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 - scheme: pragmatic_evaluation_good_modal
   text: ""
   status: todo
 examples:
 - text: The new dam could fail in a strong earthquake and flood the towns below; a
     risk that grave makes it a bad dam.
-  coding: X = the new dam; G = the towns below flooded. Coded with pragmatic_evaluation_bad_modal.
-  status: drafted by Claude Code, 2026-12-16
+  coding: 'X = the new dam; G = the towns below flooded. Beside it, an argument that
+    the dam will flood the towns below, pragmatic_evaluation_bad with the same X and
+    G, has the exception good_outweighs_for(X,G): power and water matter more than
+    the flood itself. That is another formula, which the first answer here does not
+    prove: a good can outweigh a remote prospect of a flood and not the flood.'
+  status: drafted by Claude Code, 2026-12-17
 - text: The heat wave may kill thousands of the old before it breaks; that alone makes
     it a disaster.
   coding: X = the heat wave; G = thousands of the old killed. A possible effect, grave
     enough to count (weighs_in_judging); a heat wave is an event no one made.
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 - text: Building the dam could flood the towns below, so it may be unwise to build
     it.
   coding: 'Near miss: negative_consequences_modal (A = building the dam; G = the towns
@@ -150,13 +158,14 @@ examples:
     modal consequence argument and its bridge (OC15), not the pragmatic argument,
     which judges the dam once built.'
   near_miss: true
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 discrepancies:
 - kind: not-in-book
   about: pragmatic_evaluation_bad_modal
   detail: 'The compendium (ch. 9) lists no scheme this formalizes. walton.yml cites:
     The pragmatic argument in its evaluative form, from an effect the thing or event
-    may lead to, its negative reading (as pragmatic_evaluation_good_modal). Not in
+    may lead to, its negative reading (as pragmatic_evaluation_good_modal), whose
+    exception weighs what X leads to that is good against the prospect of G. Not in
     the compendium.'
   decision: ""
   status: generated
@@ -184,3 +193,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D173 (change
     5)
+- date: "2026-12-17"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 3, after the named model's review of its second version (D047)

@@ -56,7 +56,7 @@ critical_questions:
     outweighs their risks; the implant cures nothing), which undercuts the refutation
     through relevant_disanalogy(A,B). For: showing that the difference does not bear
     on the warrant the two share.'
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 summary:
   text: 'Use it when a reply answers an argument A by setting out a parallel argument
     B that reasons by the same warrant, whose premises are plainly acceptable and
@@ -66,14 +66,14 @@ summary:
     false: an undercutter at A''s inference. A relevant disanalogy between the two,
     in either direction, is its exception. Unlike a counterexample it offers an argument,
     not a case.'
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 contrasts:
 - scheme: analogy
   text: analogy argues from a like case to a claim; parallel_argument_refutation compares
     two arguments, not two cases, and concludes only that the attacked argument does
     not support its conclusion. Choose it when the reply sets out an argument that
     reasons by the same warrant to an absurd conclusion.
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 examples:
 - text: Utilitarianism's use in supporting animal testing is limited. Utilitarianism's
     justification of sacrificing one healthy individual to save many others is one
@@ -83,12 +83,16 @@ examples:
     maximizes human well-being; B = the argument that utilitarianism permits sacrificing
     one healthy person to save many, because it maximizes well-being. Its parent argues
     that utilitarian theory permits animal testing because it maximizes human well-being.
-    The claim states B''s conclusion and that it is commonly criticised (unacceptable_conclusion(B));
-    B''s premise, that the sacrifice maximizes well-being, is the theory''s own, and
-    that B argues by A''s warrant is supplied from the parent (R5.1). The reply names
-    a feature of B alone that explains its unacceptable conclusion: a relevant disanalogy,
-    the exception.'
-  status: drafted by Claude Code, 2026-12-16
+    The claim states B''s conclusion and that it is commonly criticised, offered as
+    the sign that the conclusion is unacceptable: unacceptable_conclusion(B) is inferred
+    from those words (R5.1), and a reply that the conclusion is disputed but not plainly
+    unacceptable challenges that premise. That B''s premise, that the sacrifice maximizes
+    well-being, is granted is supplied (acceptable_premises(B)), and a reply that
+    the audience does not grant it challenges that premise; that B argues by A''s
+    warrant is supplied from the parent (R5.1). The reply below names a feature of
+    B alone that explains its unacceptable conclusion: a relevant disanalogy, the
+    exception.'
+  status: drafted by Claude Code, 2026-12-17
 - text: You say the brain implant should not be offered because it carries risks.
     By that reasoning no operation should be offered, since every operation carries
     risks; yet operations are rightly offered every day.
@@ -97,16 +101,15 @@ examples:
     operation carries risks. The text sets out B: the same rule, that what carries
     risks should not be offered, applied to every accepted operation, its premise
     plainly acceptable and its conclusion plainly unacceptable.'
-  status: drafted by Claude Code, 2026-12-16
-- text: Not all animal testing is done for medical purposes. Animals are often tested
-    on by cosmetic companies.
-  kialo: "14258.23"
-  coding: 'Near miss: counterexample (A = animal tests by cosmetic companies, done
-    for a cosmetic purpose; P1 = being animal testing; P2 = being done for medical
-    purposes). A counterexample to a general claim, not a parallel argument: no argument
-    by the same warrant is offered.'
+  status: drafted by Claude Code, 2026-12-17
+- text: 'You say every animal test is done for a medical purpose; not so: the tests
+    that cosmetic firms run on new eyeshadows serve none.'
+  coding: 'Near miss: counterexample (A = cosmetic firms'' animal tests of new eyeshadows;
+    P1 = being an animal test; P2 = being done for a medical purpose). A counterexample
+    to a general claim, not a parallel argument: no argument by the same warrant is
+    offered.'
   near_miss: true
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 discrepancies:
 - kind: not-in-book
   about: parallel_argument_refutation
@@ -148,3 +151,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted again from proposal D173
     version 2, after the named model's review of its first version (D047)
+- date: "2026-12-17"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 3, after the named model's review of its second version (D047)

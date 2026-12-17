@@ -20,8 +20,11 @@ walton:
     prospect is likely or serious enough to count in judging X, is its arguer's to
     support. D008's modal consequence schemes reach a practical conclusion through
     a bridge, since a decision can wait until the possibility is found out; an evaluation
-    decides nothing, so the condition is a premise here. Proposal D173 (change 5),
-    after the review of its first version; to be decided under D047 in change 5's
+    decides nothing, so the condition is a premise here. Its exception weighs what
+    X leads to against the prospect of G, not against G, since a good can outweigh
+    a remote prospect and not the effect itself; that the prospect does not count
+    at all is a challenge to weighs_in_judging. Proposal D173 (change 5), after the
+    reviews of its first and second versions; to be decided under D047 in change 5's
     round. Not in the compendium.
 formulas:
   variables: [X, G]
@@ -30,7 +33,7 @@ formulas:
   - good(G)
   - weighs_in_judging(X,G)
   exceptions:
-  - bad_outweighs_for(X,G)
+  - bad_outweighs_prospect(X,G)
   conclusions:
   - good(X)
 book: []
@@ -46,26 +49,30 @@ families:
   status: generated
 premise_map: []
 critical_questions:
-- id: walton/bad_outweighs_for
-  targets: [{formula: 'bad_outweighs_for(X,G)', locus: exception}]
-  note: Proposal D173 after the review of its first version (decided under D047 in
-    change 5's round), as pragmatic_evaluation_good's.
-  paraphrase: Does X lead to something bad that matters more than G?
+- id: walton/bad_outweighs_prospect
+  targets: [{formula: 'bad_outweighs_prospect(X,G)', locus: exception}]
+  note: 'Proposal D173 after the reviews of its first and second versions (decided
+    under D047 in change 5''s round): it weighs against the prospect of G, which the
+    categorical scheme''s question does not.'
+  paraphrase: Does X lead to something bad that matters more than the prospect of
+    G?
   answer: 'The critic, who raises it with an argument. Against: a bad effect of X
     that matters more than the prospect of G (the reading room took the space of the
-    children''s library), which undercuts the argument through bad_outweighs_for(X,G).
+    children''s library), which undercuts the argument through bad_outweighs_prospect(X,G).
     For: showing that the bad effects are smaller. Whether the prospect is likely
     or serious enough to count is a challenge of the premise weighs_in_judging(X,G).'
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 summary:
   text: Use it when a thing or an event X is judged good because it may lead to G,
     which is good and no one's aim, and the prospect is likely or serious enough to
     count in judging X (the new reading room may draw young people back to books,
     a prospect real enough to count). It concludes good(X), keeping the mood of the
     link in its premises, may_lead_to(X,G) and weighs_in_judging(X,G), which the arguer
-    supports. An effect the thing is said to lead to is pragmatic_evaluation_good;
-    an action's possible consequence is positive_consequences_modal (OC1, OC15).
-  status: drafted by Claude Code, 2026-12-16
+    supports. Its exception weighs X's bad effects against the prospect of G, not
+    against G; that the prospect does not count at all is a challenge to weighs_in_judging.
+    An effect the thing is said to lead to is pragmatic_evaluation_good; an action's
+    possible consequence is positive_consequences_modal (OC1, OC15).
+  status: drafted by Claude Code, 2026-12-17
 contrasts:
 - scheme: positive_consequences
   text: ""
@@ -108,7 +115,7 @@ contrasts:
     a good it may bring; pragmatic_evaluation_good_modal that a thing is good for
     a good it may lead to. Choose positive_consequences_modal for a verdict on an
     action (OC1).
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 - scheme: negative_consequences_modal
   text: ""
   status: todo
@@ -138,7 +145,7 @@ contrasts:
     one it may lead to, with the premise that the prospect counts. Choose by the claim''s
     mood: does, did or will against may, could or might (the guidelines'' mood of
     the link).'
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 - scheme: pragmatic_evaluation_bad
   text: ""
   status: todo
@@ -148,15 +155,17 @@ contrasts:
 examples:
 - text: The library's new reading room may well draw young people back to books, a
     prospect real enough to count, so the room is good for the town.
-  coding: X = the library's new reading room, for the town; G = young people drawn
-    back to books. Coded with pragmatic_evaluation_good_modal.
-  status: drafted by Claude Code, 2026-12-16
+  coding: 'X = the library''s new reading room, for the town; G = young people drawn
+    back to books. The first answer grants that the prospect counts and weighs a certain
+    loss against it: the modal exception. The second denies that the prospect counts
+    at all: a challenge to weighs_in_judging.'
+  status: drafted by Claude Code, 2026-12-17
 - text: The new canal may bring trade back to the valley's towns, and on the canal
     company's figures that is likely, so the canal is good for the valley.
   coding: 'X = the new canal, for the valley; G = trade back in the valley''s towns.
     A possible effect, and a reason that it counts (the figures): may_lead_to and
     weighs_in_judging.'
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 - text: Building the canal may bring trade back to the valley, so it may be worth
     building.
   coding: 'Near miss: positive_consequences_modal (A = building the canal; G = trade
@@ -164,7 +173,7 @@ examples:
     it: the modal consequence argument, which reaches a practical conclusion through
     its bridge (OC15). The pragmatic argument judges a thing, the canal once built.'
   near_miss: true
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 discrepancies:
 - kind: not-in-book
   about: pragmatic_evaluation_good_modal
@@ -176,8 +185,11 @@ discrepancies:
     prospect is likely or serious enough to count in judging X, is its arguer''s to
     support. D008''s modal consequence schemes reach a practical conclusion through
     a bridge, since a decision can wait until the possibility is found out; an evaluation
-    decides nothing, so the condition is a premise here. Proposal D173 (change 5),
-    after the review of its first version; to be decided under D047 in change 5''s
+    decides nothing, so the condition is a premise here. Its exception weighs what
+    X leads to against the prospect of G, not against G, since a good can outweigh
+    a remote prospect and not the effect itself; that the prospect does not count
+    at all is a challenge to weighs_in_judging. Proposal D173 (change 5), after the
+    reviews of its first and second versions; to be decided under D047 in change 5''s
     round. Not in the compendium.'
   decision: ""
   status: generated
@@ -205,3 +217,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D173 (change
     5)
+- date: "2026-12-17"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 3, after the named model's review of its second version (D047)

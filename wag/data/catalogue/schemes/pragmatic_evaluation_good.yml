@@ -52,7 +52,7 @@ critical_questions:
     farmers'' orchards for a decade), which undercuts the argument through bad_outweighs_for(X,G).
     For: showing that the bad effects are smaller, or fall outside the verdict''s
     scope.'
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 summary:
   text: Use it when a thing or an event X is judged good because it leads to G, which
     is good, and G is no one's aim (the eruption was good for the farmers, because
@@ -61,14 +61,14 @@ summary:
     someone carries its scope in X (the eruption, for the farmers). An effect the
     thing may lead to is pragmatic_evaluation_good_modal; an end someone aims at is
     ends and means; a verdict on an action is a consequence argument (OC1, D139).
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 contrasts:
 - scheme: positive_consequences
   text: positive_consequences concludes that an action should be done because of a
     good it brings; pragmatic_evaluation_good concludes that a thing or an event is
     good because of a good it led to. Choose positive_consequences for a verdict on
     an action, whatever the word (OC1).
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 - scheme: negative_consequences
   text: ""
   status: todo
@@ -143,7 +143,7 @@ contrasts:
     for an effect that is no one's aim (OC1, D139). Choose end_and_means_1 for a library
     valued for the reading it serves, an aim of its users; choose pragmatic_evaluation_good
     for new shops by a motorway, which no one built it for.
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 examples:
 - text: This will help rid Twitter of the accusation that its algorithms promote certain
     content over others.
@@ -151,10 +151,12 @@ examples:
   coding: 'X = Musk''s takeover of Twitter; G = Twitter rid of the accusation that
     its algorithms favour some content. 58092''s thesis judges the takeover, a value
     thesis with no action (D139): X is the takeover as an event, not an act the discussion
-    decides (OC1). The effect is no one''s aim in the claim or its parent: neither
-    says the takeover was made to end the accusation. Were it an aim of the one who
-    made the takeover, it would be an end the takeover serves: ends and means.'
-  status: drafted by Claude Code, 2026-12-16
+    decides (OC1). Neither the claim nor its parent presents the effect as anyone''s
+    aim: neither says the takeover was made to end the accusation, so the coder reads
+    it as a side effect and says so in notes, since silence is no proof that no one
+    aimed at it (OC1). Were it an aim of the one who made the takeover, it would be
+    an end the takeover serves: ends and means.'
+  status: drafted by Claude Code, 2026-12-17
 - text: The eruption was good for the island's farmers in the end, because its ash
     enriched their soil.
   coding: X = the eruption, for the island's farmers; G = the farmers' soil enriched
@@ -163,15 +165,16 @@ examples:
     keeps it. A harm to others, the fishermen whose harbour the ash silted, bears
     on another verdict, the eruption for the fishermen, not on this one; an overall
     verdict on the eruption is a further step that weighs both.
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 - text: Curbing meat consumption would reduce health care costs.
   kialo: "13292.3"
   coding: 'Near miss: end_and_means_1 (X = unhealthy meat consumption being reduced;
     Y = lower health care costs). Lower health care costs are a gain the claim offers
-    for the tax 13292.115 argues for, an aim of the one who acts there (OC13): an
-    end the reduction serves, ends and means, as the gold codes it (D139).'
+    for the tax that its parent, 13292.115, argues for: an aim of the one who acts
+    there, reconstructed from that parent (OC13), so an end the reduction serves:
+    ends and means, as the gold codes it (D139).'
   near_miss: true
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 discrepancies:
 - kind: not-in-book
   about: pragmatic_evaluation_good
@@ -213,3 +216,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted again from proposal D173
     version 2, after the named model's review of its first version (D047)
+- date: "2026-12-17"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 3, after the named model's review of its second version (D047)

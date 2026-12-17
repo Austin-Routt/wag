@@ -194,6 +194,21 @@ retired:
   - phrase: X is good, as the gold reads
     now: X is good for an end it serves (OC1), as the gold reads
     why: D139 (version 2c), its sentence in the catalogue, applied with change 5, 2026-12-16
+  - phrase: a `rebuttal` at the conclusion of the argument for the other course
+    now: a rebuttal of an argument against A; against an argument for the other course, the step to its ¬should_be_performed is the primary instance and lesser_evil a secondary one (OC6)
+    why: proposal D173 version 3, after the named model's review of version 2 (D047), 2026-12-17
+  - phrase: with the exceptions of the categorical scheme of its side
+    now: the modal variants' exceptions, named, the outweighing exception, too_slight(A,G) and the bearer exception of their side (OC15)
+    why: proposal D173 version 3, after the named model's review of version 2 (D047), 2026-12-17
+  - phrase: worse_all_told
+    now: no_better_all_told(A,B), so that a tie defeats the lesser evil too (OC6)
+    why: proposal D173 version 3, after the named model's review of version 2 (D047), 2026-12-17
+  - phrase: the comparison runs the other way
+    now: a reply that denies the ranking in the claim's own respect challenges stronger_case (guidelines §3)
+    why: proposal D173 version 3, after the named model's review of version 2 (D047), 2026-12-17
+  - phrase: so small an effect does not count
+    now: under the criteria for deciding on A, the outcome G, at so small an extent, does not count (OC9)
+    why: proposal D173 version 3, after the named model's review of version 2 (D047), 2026-12-17
 cases:
   - id: OC1-a
     rules: [OC1]
@@ -388,7 +403,7 @@ cases:
         - {role: premise, formula: 'may_lead_to(new_dam_for_the_valley,towns_below_flooded)'}
         - {role: premise, formula: 'bad(towns_below_flooded)'}
         - {role: premise, formula: 'weighs_in_judging(new_dam_for_the_valley,towns_below_flooded)'}
-        - {role: exception, formula: 'good_outweighs_for(new_dam_for_the_valley,towns_below_flooded)'}
+        - {role: exception, formula: 'good_outweighs_prospect(new_dam_for_the_valley,towns_below_flooded)'}
         conclusion: {formula: 'bad(new_dam_for_the_valley)'}
       role: {kind: rebuttal, cq: null, polarity: against}
     why: >-
@@ -706,7 +721,7 @@ cases:
         bindings: {A: ration_meat_via_carbon_budgets, B: tax_meat, G: meat_emissions_cut}
         premises:
         - {role: premise, formula: 'substitute_for(tax_meat,ration_meat_via_carbon_budgets)'}
-        - {role: premise, formula: 'brings_about(tax_meat,meat_emissions_cut)'}
+        - {role: premise, formula: 'brings_about_as_fully(tax_meat,meat_emissions_cut,ration_meat_via_carbon_budgets)'}
         - {role: premise, formula: 'costs_less(tax_meat,ration_meat_via_carbon_budgets)'}
         conclusion: {formula: 'better_alternative(ration_meat_via_carbon_budgets,meat_emissions_cut)'}
       role: {kind: rebuttal, cq: null, polarity: against}
@@ -719,7 +734,10 @@ cases:
       costs against its revenue, not against the emission cuts 13292.147
       cites, so it is a further bad consequence of rationing, a rebuttal (OC2),
       not a balance claim (OC14). The rebuttal reaches the target's
-      conclusion, so it is primary (§5 item 5).
+      conclusion, so it is primary (§5 item 5). That the tax would cut meat's
+      emissions at least as fully as rationing is supplied from the
+      discussion, where both are offered for that aim (R5.1): a reply that
+      rationing cuts them further challenges that premise.
 
   - id: OC6-b
     rules: [OC6]
@@ -828,6 +846,7 @@ cases:
       id, not the weighing 13292.127#1, whose conclusion is the outweighing
       exception, not a verdict on the tax.
 
+
   - id: OC6-f
     rules: [OC6]
     kialo: "13292.45"
@@ -879,6 +898,46 @@ cases:
       concludes the added measure alone, is secondary (the independent review
       of D098, W3).
 
+  - id: OC6-g
+    rules: [OC6]
+    claim: (constructed) Against "the country should leave power unrationed this winter, since rationing is a hardship" - this winter the country must either ration power or leave it unrationed and run a risk of blackouts in hospitals; rationing is a hardship, but that risk is worse.
+    target: that argument for leaving power unrationed; its conclusion
+    coding:
+      instances:
+      - primary: false
+        scheme: {walton_id: lesser_evil, fit: explicit}
+        bindings: {P: country, A: ration_power_this_winter, B: leave_power_unrationed_this_winter, G1: hardship_of_rationing, G2: risk_of_hospital_blackouts}
+        premises:
+        - {role: premise, formula: 'forced_choice(country,ration_power_this_winter,leave_power_unrationed_this_winter)'}
+        - {role: premise, formula: 'brings_about(ration_power_this_winter,hardship_of_rationing)'}
+        - {role: premise, formula: 'brings_about(leave_power_unrationed_this_winter,risk_of_hospital_blackouts)'}
+        - {role: premise, formula: 'bad(hardship_of_rationing)'}
+        - {role: premise, formula: 'bad(risk_of_hospital_blackouts)'}
+        - {role: premise, formula: 'less_bad(hardship_of_rationing,risk_of_hospital_blackouts)'}
+        - {role: exception, formula: 'third_option(country,ration_power_this_winter,leave_power_unrationed_this_winter)'}
+        - {role: exception, formula: 'no_better_all_told(ration_power_this_winter,leave_power_unrationed_this_winter)'}
+        conclusion: {formula: 'should_be_performed(ration_power_this_winter)'}
+      - primary: true
+        scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
+        bindings: {A: 'should_be_performed(ration_power_this_winter)', B: '¬should_be_performed(leave_power_unrationed_this_winter)'}
+        premises:
+        - {role: premise, formula: 'implies(should_be_performed(ration_power_this_winter),¬should_be_performed(leave_power_unrationed_this_winter))'}
+        - {role: premise, formula: 'should_be_performed(ration_power_this_winter)'}
+        conclusion: {formula: '¬should_be_performed(leave_power_unrationed_this_winter)'}
+      role: {kind: rebuttal, cq: null, polarity: against}
+    why: >-
+      The claim argues the lesser evil for rationing, its forced choice and its
+      comparison stated: lesser_evil, concluding should_be_performed(A). Its
+      target argues for the other course, whose conclusion is
+      should_be_performed(B), and should_be_performed(A) is not that
+      conclusion's opposite (§6 item 3). The claim takes the two courses to
+      exclude each other, so the step from rationing's being the course to take
+      to leaving power unrationed not being taken is the primary instance, a
+      rebuttal at the target's conclusion, with defeasible modus ponens and its
+      conditional supplied (R5.2, M8); lesser_evil is secondary. Against an
+      argument against rationing, lesser_evil would itself be the rebuttal.
+      Each proposition-valued binding is the exact formula it must match
+      (§4).
   - id: OC8-a
     rules: [OC8]
     claim: (constructed) True, a meat tax would cut emissions, but the jobs it would cost matter more.

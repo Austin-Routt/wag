@@ -46,7 +46,7 @@ critical_questions:
     enriched the region''s fields for years), which undercuts the argument through
     good_outweighs_for(X,G). For: showing that the good effects are smaller, or fall
     outside the verdict''s scope.'
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 summary:
   text: Use it when a thing or an event X is judged bad because it leads to G, which
     is bad, and G is no one's aim (the flood was a disaster for the region, because
@@ -54,7 +54,7 @@ summary:
     argument; a verdict for someone carries its scope in X. A possible effect is pragmatic_evaluation_bad_modal;
     a bad end that someone aims at is end_and_means_bad, and a verdict on an action
     is negative_consequences (OC1, D139).
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 contrasts:
 - scheme: positive_consequences
   text: ""
@@ -64,7 +64,7 @@ contrasts:
     of a harm it brings; pragmatic_evaluation_bad concludes that a thing or an event
     is bad because of a harm it led to. Choose negative_consequences for a verdict
     on an action, whatever the word (OC1).
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 - scheme: negative_consequences_reasoning
   text: ""
   status: todo
@@ -135,20 +135,21 @@ contrasts:
   text: end_and_means_bad condemns a thing for a bad end it serves, an aim of those
     who make, use or misuse it; pragmatic_evaluation_bad for a bad effect that is
     no one's aim (OC1, D139).
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 examples:
 - text: Harmful behavior will increase on Twitter under Musk.
   kialo: "58092.11"
   coding: 'X = Musk''s takeover of Twitter; G = more harmful behaviour on Twitter.
-    An actual effect: ''will increase'' predicts it. No one aims at more harmful behaviour,
-    so the pragmatic argument, not end_and_means_bad (D139); X is the takeover as
-    an event, as in 58092.196.'
-  status: drafted by Claude Code, 2026-12-16
+    An actual effect: ''will increase'' predicts it. The claim presents more harmful
+    behaviour as an effect of the takeover, not as anyone''s aim, so the pragmatic
+    argument, not end_and_means_bad (D139, OC1); X is the takeover as an event, as
+    in 58092.196.'
+  status: drafted by Claude Code, 2026-12-17
 - text: The spring flood was a disaster for the region, because it ruined the harvest.
   coding: X = the spring flood, for the region; G = the region's harvest ruined. An
     event no one made, judged by what it brought about (D139's example); its verdict
     is for the region, which X carries.
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 - text: Meat production creates significant greenhouse gas emissions which contribute
     to climate change.
   kialo: "13292.2"
@@ -158,7 +159,7 @@ examples:
     harmful to the environment: a verdict label, which the thing''s doings in other
     respects cannot undo, is a classification (§5 item 5, D139).'
   near_miss: true
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 discrepancies:
 - kind: not-in-book
   about: pragmatic_evaluation_bad
@@ -195,3 +196,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted again from proposal D173
     version 2, after the named model's review of its first version (D047)
+- date: "2026-12-17"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 3, after the named model's review of its second version (D047)

@@ -50,7 +50,7 @@ critical_questions:
     to do A (a cost, a rule, a rival goal) that outweighs the incentive G, which undercuts
     the prediction through stronger_counter_incentive(P,A,G). For: showing that G
     outweighs it.'
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 summary:
   text: Use it when a claim predicts that an agent P will do A because P can do it,
     expects A to bring about G and wants G (the firm will invest in the cheaper tests
@@ -58,14 +58,14 @@ summary:
     and never a recommendation, which sets it apart from practical reasoning, and
     it reasons from the agent's incentives, not from character as abductive_character_to_action
     does. A reason not to do A that outweighs G is its exception.
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 contrasts:
 - scheme: practical_inference
   text: practical_inference concludes that an agent should do A; incentive_prediction
     that the agent is likely to. Choose incentive_prediction when the claim forecasts
     what someone will do from what they stand to gain; choose practical reasoning
     when it recommends.
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 examples:
 - text: Musk is a businessman. Musk will seek to reduce harmful behavior to attract
     more users and generate greater profits.
@@ -75,19 +75,19 @@ examples:
     A is the efforts and their success stays open. As an attack on its parent's premise
     that harmful behaviour will increase, the prediction needs a further step, from
     the efforts to their effect.
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 - text: The firm's animal tests now cost more than the cell-based tests that could
     replace them, and the firm wants to cut its costs, so it will invest in the cell-based
     tests.
   coding: P = the firm; A = investing in cell-based tests; G = lower testing costs.
     Coded with incentive_prediction.
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 - text: Musk is a businessman, so he will act like one.
   coding: 'Near miss: abductive_character_to_action (A = Musk). A prediction from
     character, not from what the agent expects an action to bring and wants (31.4;
     the registry''s closest scheme to C009).'
   near_miss: true
-  status: drafted by Claude Code, 2026-12-16
+  status: drafted by Claude Code, 2026-12-17
 discrepancies:
 - kind: not-in-book
   about: incentive_prediction
@@ -127,3 +127,7 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted again from proposal D173
     version 2, after the named model's review of its first version (D047)
+- date: "2026-12-17"
+  by: Claude Code
+  what: summary, questions, contrasts and examples drafted again from proposal D173
+    version 3, after the named model's review of its second version (D047)

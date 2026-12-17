@@ -5421,8 +5421,23 @@ decisions:
       be taken in A's place; parallel_argument_refutation's exception is a
       relevant disanalogy in either direction; incentive_prediction's names
       the incentive it outweighs. The named model reviews version 2 against
-      its faults before the API run.
-    recorded: "docs/proposals/D173.yml and D173.md (version 2); walton.yml and its derived files; positions.json, families.json, the catalogue's entries, the game's core.yml and extended schemes; docs/candidates.yml; docs/kialo-batch2/recode_c5.py; the review and its verification, wag-workspace verify/change5-2026-12-16/d047 (received/, read/VERIFY-REVIEW.md)"
+      its faults before the API run. Revised again as version 3 on 2026-12-17,
+      after that review found version 2 unsound (eight new faults, three
+      blocking; of the first review's faults 15 fixed and 14 partly fixed),
+      each point verified: the modal pragmatic pair weighs against the
+      prospect of G (bad_outweighs_prospect, good_outweighs_prospect);
+      lesser_evil rebuts an argument against A, and against one for the other
+      course backs the step to its not being taken, with the exceptions
+      third_option(P,A,B) and no_better_all_told(A,B); better_course's second
+      premise is brings_about_as_fully(B,G,A); slight_consequence's second
+      premise has a new sentence; the guidelines say how a proposition-valued
+      variable is bound, which answer scheme answers which exception, and
+      which questions are the core game's; the examples the review faulted are
+      corrected or replaced; an engine test plays the new undercutters. The
+      named model reviews version 3 against those points before the API run;
+      if it stops the run again, the owner decides between a further version
+      and taking the faulted schemes out of change 5.
+    recorded: "docs/proposals/D173.yml and D173.md (version 3); walton.yml and its derived files; positions.json, families.json, the catalogue's entries, the game's core.yml and extended schemes; docs/candidates.yml; docs/kialo-batch2/recode_c5.py and rule-cases.yml; the engine's TestChange5UndercuttersReachOneArgument; the reviews and their verification, wag-workspace verify/change5-2026-12-16/d047 (received/ and received2/, read/VERIFY-REVIEW.md and VERIFY-REVIEW2.md)"
 
 - id: D174
   title: "The census of the released Other steps, and release v2"

@@ -253,6 +253,17 @@
   "reason": "template for proposal D173's schemes, in our own words"
  },
  {
+  "line": 49,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  bad_outweighs_prospect/2: \"What %s leads to that is bad matters more than the prospect of %s.\"",
+  "reason": "template for proposal D173's schemes, in our own words"
+ },
+ {
   "line": 50,
   "change": "edit",
   "scheme": "language",
@@ -372,6 +383,17 @@
   "before": "  bring_relive/2: \"Therefore, %s ought to bring about %s.\"",
   "after": "  bring_relief/2: \"Therefore, %s ought to bring about %s.\"",
   "reason": "misspelled predicate ('relive' for 'relief')"
+ },
+ {
+  "line": 63,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  brings_about_as_fully/3: \"The action %s would bring about %s at least as fully as the action %s.\"",
+  "reason": "template for proposal D173's schemes, in our own words"
  },
  {
   "line": 66,
@@ -924,6 +946,17 @@
   "reason": "template for proposal D173's schemes, in our own words"
  },
  {
+  "line": 152,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  good_outweighs_prospect/2: \"What %s leads to that is good matters more than the prospect of %s.\"",
+  "reason": "template for proposal D173's schemes, in our own words"
+ },
+ {
   "line": 164,
   "change": "insert after",
   "scheme": "language",
@@ -1360,7 +1393,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  negligible_for_decision/2: \"Judged by the criteria that bear on the decision on action %s, so small an effect on %s does not count.\"",
+  "after": "  negligible_for_decision/2: \"Under the criteria for deciding on action %s, the outcome %s, at so small an extent, does not count.\"",
   "reason": "template for proposal D173's schemes, in our own words"
  },
  {
@@ -1383,6 +1416,17 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "  net_cost/1: \"All told, the costs of the action %s outweigh its benefits.\"",
+  "reason": "template for proposal D173's schemes, in our own words"
+ },
+ {
+  "line": 230,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  no_better_all_told/2: \"All told, %s would be no better than %s.\"",
   "reason": "template for proposal D173's schemes, in our own words"
  },
  {
@@ -2229,7 +2273,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  third_option/2: \"A course other than %s and %s is open, so that neither need be taken.\"",
+  "after": "  third_option/3: \"%s has a course open other than %s and %s, so that neither need be taken.\"",
   "reason": "template for proposal D173's schemes, in our own words"
  },
  {
@@ -2396,17 +2440,6 @@
   "before": "",
   "after": "  worth_finding_out_first/2: \"It is worth finding out first whether action %s would bring about %s, and until then that possibility should not count in deciding on the action: it can be found out in time, reliably enough to settle the question, at a cost and risk worth bearing.\"",
   "reason": "template for the consequences' new formulas (D008, D065, D069, D072), in our own words"
- },
- {
-  "line": 392,
-  "change": "insert after",
-  "scheme": "language",
-  "scheme_after": "language",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "  worse_all_told/2: \"All told, %s would be worse than %s.\"",
-  "reason": "template for proposal D173's schemes, in our own words"
  },
  {
   "line": 393,
@@ -8631,7 +8664,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        shares analogy's exception difference_against. A reply that the comparison runs the other way",
+  "after": "        shares analogy's exception difference_against. A reply that denies the ranking, in the respect the",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -8642,7 +8675,29 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        challenges its premise stronger_case(C2,C1,P2), not the exception. Not in the compendium.",
+  "after": "        argument relies on (which the cases' bindings carry), challenges its premise stronger_case(C2,C1,P2);",
+  "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "a_fortiori",
+  "scheme_after": "a_fortiori",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        one that grants the ranking and names another respect that tells against the claim argues the",
+  "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "a_fortiori",
+  "scheme_after": "a_fortiori",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        exception. Not in the compendium.",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -9269,7 +9324,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        point), and a balance that the compared harms leave out, A worse all told (as C004's balance is an",
+  "after": "        point), and a balance that the compared harms leave out, by which A would be no better than B all told",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -9280,7 +9335,29 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        exception, D083). An omission keeps D069's coding unless the claim asserts the forced choice (D083).",
+  "after": "        (as C004's balance is an exception, D083). It concludes that A should be taken: a rebuttal of an",
+  "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "lesser_evil",
+  "scheme_after": "lesser_evil",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        argument against A, while against an argument for B it backs the step to B's not being taken (the",
+  "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "lesser_evil",
+  "scheme_after": "lesser_evil",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        guidelines' OC6). An omission keeps D069's coding unless the claim asserts the forced choice (D083).",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -9423,7 +9500,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "      - third_option(A,B)",
+  "after": "      - third_option(P,A,B)",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -9434,7 +9511,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "      - worse_all_told(A,B)",
+  "after": "      - no_better_all_told(A,B)",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -9687,7 +9764,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        scheme has two premises: what A would bring about of G is small, and, judged by the criteria that bear",
+  "after": "        scheme has two premises: what A would bring about of G is small, and, under the criteria for deciding",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -9698,7 +9775,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        on the decision on A, so small an effect does not count. Not in the compendium.",
+  "after": "        on A, the outcome at so small an extent does not count. Not in the compendium.",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -10006,7 +10083,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        the same decision, would bring about the same good as fully, at less cost or more easily. D066",
+  "after": "        the same decision, would bring about the same good at least as fully, at less cost or more easily.",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -10017,7 +10094,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        (2026-11-22) coded such a course, said to be better, as Other naming C017 against a consequence",
+  "after": "        D066 (2026-11-22) coded such a course, said to be better, as Other naming C017 against a consequence",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -10105,7 +10182,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "      - brings_about(B,G)",
+  "after": "      - brings_about_as_fully(B,G,A)",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -11029,7 +11106,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        condition is a premise here. Proposal D173 (change 5), after the review of its first version; to be",
+  "after": "        condition is a premise here. Its exception weighs what X leads to against the prospect of G, not",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -11040,7 +11117,29 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        decided under D047 in change 5's round. Not in the compendium.",
+  "after": "        against G, since a good can outweigh a remote prospect and not the effect itself; that the prospect",
+  "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "pragmatic_evaluation_good_modal",
+  "scheme_after": "pragmatic_evaluation_good_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        does not count at all is a challenge to weighs_in_judging. Proposal D173 (change 5), after the reviews",
+  "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "pragmatic_evaluation_good_modal",
+  "scheme_after": "pragmatic_evaluation_good_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        of its first and second versions; to be decided under D047 in change 5's round. Not in the compendium.",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -11139,7 +11238,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "      - bad_outweighs_for(X,G)",
+  "after": "      - bad_outweighs_prospect(X,G)",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -11216,7 +11315,18 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        negative reading (as pragmatic_evaluation_good_modal). Not in the compendium.",
+  "after": "        negative reading (as pragmatic_evaluation_good_modal), whose exception weighs what X leads to that is",
+  "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "pragmatic_evaluation_bad_modal",
+  "scheme_after": "pragmatic_evaluation_bad_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        good against the prospect of G. Not in the compendium.",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -11315,7 +11425,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "      - good_outweighs_for(X,G)",
+  "after": "      - good_outweighs_prospect(X,G)",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
  }
 ]
