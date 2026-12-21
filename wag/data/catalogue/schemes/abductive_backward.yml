@@ -119,6 +119,9 @@ contrasts:
 - scheme: evidence_hypothesis_falsification
   text: ""
   status: todo
+- scheme: counterexample
+  text: ""
+  status: todo
 examples: []
 discrepancies:
 - kind: partial-link

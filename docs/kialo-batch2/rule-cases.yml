@@ -161,6 +161,54 @@ retired:
   - phrase: the text states the premises and the conclusion, which follows from them by the scheme
     now: "explicit: the text states its premises (its premise-role formulas) and its conclusion (guidelines §2 item 2, §5 item 6)"
     why: "D135's second wording (the reader's re-check): the premises could be read as wider than §5 item 6's premise-role formulas"
+  - phrase: name candidate C010 or C017
+    now: lesser_evil for one decision maker's forced choice between two bad courses, and better_course at better_alternative(A,G) for a course that could be taken in A's place and brings the same good as fully, at less cost (OC6)
+    why: change 5 (decisions D172 and D173, proposal D173), 2026-12-16
+  - phrase: No scheme concludes `too_slight(A,G)`
+    now: slight_consequence concludes it (OC9)
+    why: change 5 (proposal D173), 2026-12-16
+  - phrase: A possible effect, an aim or not, is coded as an actual one would be
+    now: an effect a thing may lead to is coded with pragmatic_evaluation_good_modal or pragmatic_evaluation_bad_modal (OC1)
+    why: proposal D173 version 2, after the named model's review of version 1 (D047), 2026-12-16
+  - phrase: stay in G's words
+    now: a verdict for someone carries its scope in X (OC1)
+    why: proposal D173 version 2, after the named model's review of version 1 (D047), 2026-12-16
+  - phrase: its exception is that the claim was meant only for the most part
+    now: counterexample answers a universal claim only; a claim meant for the most part is not its target (R22; §7)
+    why: proposal D173 version 2, after the named model's review of version 1 (D047), 2026-12-16
+  - phrase: a claim that argues it is coded with Other
+    now: the answer scheme that concludes the exception, else the guidelines' §7, R5.4
+    why: change 5 (decision D172), 2026-12-16
+  - phrase: so it is argued with Other
+    now: argued by the guidelines' §7, R5.4, until an answer scheme concludes it
+    why: change 5 (decision D172), 2026-12-16
+  - phrase: coded with `other` concluding the exception (R8)
+    now: factor_interference, concluding interference(E1,E2) (guidelines §5 item 11)
+    why: change 5 (proposal D173), 2026-12-16
+  - phrase: coded `other` and `reconstructed` where no scheme concludes it
+    now: the scheme that concludes the target's formula, else defeasible_modus_ponens with its conditional supplied (guidelines §6 item 3, §7 R5.2)
+    why: change 5 (decision D172), 2026-12-16
+  - phrase: praises X for what it leads to
+    now: praises X for an end it serves, someone's aim (OC1)
+    why: D139 (version 2c), its sentence in the catalogue, applied with change 5, 2026-12-16
+  - phrase: X is good, as the gold reads
+    now: X is good for an end it serves (OC1), as the gold reads
+    why: D139 (version 2c), its sentence in the catalogue, applied with change 5, 2026-12-16
+  - phrase: a `rebuttal` at the conclusion of the argument for the other course
+    now: a rebuttal of an argument against A; against an argument for the other course, the step to its ¬should_be_performed is the primary instance and lesser_evil a secondary one (OC6)
+    why: proposal D173 version 3, after the named model's review of version 2 (D047), 2026-12-17
+  - phrase: with the exceptions of the categorical scheme of its side
+    now: the modal variants' exceptions, named, the outweighing exception, too_slight(A,G) and the bearer exception of their side (OC15)
+    why: proposal D173 version 3, after the named model's review of version 2 (D047), 2026-12-17
+  - phrase: worse_all_told
+    now: no_better_all_told(A,B), so that a tie defeats the lesser evil too (OC6)
+    why: proposal D173 version 3, after the named model's review of version 2 (D047), 2026-12-17
+  - phrase: the comparison runs the other way
+    now: a reply that denies the ranking in the claim's own respect challenges stronger_case (guidelines §3)
+    why: proposal D173 version 3, after the named model's review of version 2 (D047), 2026-12-17
+  - phrase: so small an effect does not count
+    now: under the criteria for deciding on A, the outcome G, at so small an extent, does not count (OC9)
+    why: proposal D173 version 3, after the named model's review of version 2 (D047), 2026-12-17
 cases:
   - id: OC1-a
     rules: [OC1]
@@ -178,6 +226,7 @@ cases:
         - {role: exception, formula: 'good_outweighs(pursuing_agi,resources_wasted_on_unforeseeable_risks)'}
         - {role: exception, formula: 'too_slight(pursuing_agi,resources_wasted_on_unforeseeable_risks)'}
         - {role: exception, formula: 'harm_discounted_by_bearer(pursuing_agi,resources_wasted_on_unforeseeable_risks)'}
+        - {role: exception, formula: 'net_benefit(pursuing_agi)'}
         conclusion: {formula: '¬should_be_performed(pursuing_agi)'}
       role: {kind: independent_con, cq: null, polarity: against}
       target: {actual: {claim: '27150.1', part: conclusion}}
@@ -205,6 +254,8 @@ cases:
         - {role: exception, formula: 'bad_outweighs(believing_in_god,psychosocial_benefits_of_religion)'}
         - {role: exception, formula: 'too_slight(believing_in_god,psychosocial_benefits_of_religion)'}
         - {role: exception, formula: 'gain_discounted_by_bearer(believing_in_god,psychosocial_benefits_of_religion)'}
+        - {role: exception, formula: 'better_alternative(believing_in_god,psychosocial_benefits_of_religion)'}
+        - {role: exception, formula: 'net_cost(believing_in_god)'}
         conclusion: {formula: 'should_be_performed(believing_in_god)'}
       role: {kind: independent_con, cq: null, polarity: against}
       target: {actual: {claim: '2629.9032', part: conclusion}}
@@ -230,6 +281,8 @@ cases:
         - {role: exception, formula: 'bad_outweighs(tax_meat_and_fund_synthetic_meat_research,synthetic_meat_development_advanced)'}
         - {role: exception, formula: 'too_slight(tax_meat_and_fund_synthetic_meat_research,synthetic_meat_development_advanced)'}
         - {role: exception, formula: 'gain_discounted_by_bearer(tax_meat_and_fund_synthetic_meat_research,synthetic_meat_development_advanced)'}
+        - {role: exception, formula: 'better_alternative(tax_meat_and_fund_synthetic_meat_research,synthetic_meat_development_advanced)'}
+        - {role: exception, formula: 'net_cost(tax_meat_and_fund_synthetic_meat_research)'}
         conclusion: {formula: 'should_be_performed(tax_meat_and_fund_synthetic_meat_research)'}
       role: {kind: action_amendment, cq: null, polarity: against}
       target: {actual: {claim: '13292.13', part: conclusion}}
@@ -293,6 +346,73 @@ cases:
       It concludes what is the case from the consequences of believing it, so
       it is not coded with a consequence scheme: other, naming C011.
 
+  - id: OC1-f
+    rules: [OC1]
+    claim: (constructed) In a discussion of whether social media has been good for humanity - social media harms the health of many of its users, so it has not been good for humanity.
+    target: the thesis, good(social_media), at its conclusion
+    coding:
+      instances:
+      - primary: true
+        scheme: {walton_id: pragmatic_evaluation_bad, fit: reconstructed}
+        bindings: {X: social_media, G: harm_to_users_health}
+        premises:
+        - {role: premise, formula: 'leads_to(social_media,harm_to_users_health)'}
+        - {role: premise, formula: 'bad(harm_to_users_health)'}
+        - {role: exception, formula: 'good_outweighs_for(social_media,harm_to_users_health)'}
+        conclusion: {formula: 'bad(social_media)'}
+      role: {kind: rebuttal, cq: null, polarity: against}
+    why: >-
+      It concludes that a thing is bad from what it brings about, not a verdict
+      on an action, so it is not a consequence argument (OC1). Harm to its
+      users' health is no one's aim, so it is no end the thing serves: the
+      pragmatic argument (D139's sketch, since change 5), concluding bad(X),
+      the declared contrary of the thesis's good(X) (§6 item 3). Before
+      change 5 it was other, naming the pragmatic argument (D139).
+
+  - id: OC1-g
+    rules: [OC1]
+    claim: (constructed) In the same discussion - social media is a tool for radicalisation, so it has been bad for humanity.
+    target: the thesis, good(social_media), at its conclusion
+    coding:
+      instances:
+      - primary: true
+        scheme: {walton_id: end_and_means_bad, fit: reconstructed}
+        bindings: {X: social_media, 'Y': more_people_radicalised}
+        premises:
+        - {role: premise, formula: 'means_to_end(social_media,more_people_radicalised)'}
+        - {role: premise, formula: 'bad(more_people_radicalised)'}
+        - {role: exception, formula: 'means_good_outweighs(social_media,more_people_radicalised)'}
+        conclusion: {formula: 'bad(social_media)'}
+      role: {kind: rebuttal, cq: null, polarity: against}
+    why: >-
+      Radicalising people is an aim of those who misuse the thing, so it is an
+      end the thing serves: ends and means, its negative reading (OC1, D139),
+      not the pragmatic argument, which takes an effect that is no one's aim
+      (OC1-f).
+
+  - id: OC1-h
+    rules: [OC1]
+    claim: (constructed) In a discussion of whether the new dam is good for the valley - the dam could fail in a strong earthquake and flood the towns below, a risk too grave to set aside, so it is bad for the valley.
+    target: the thesis, good(new_dam_for_the_valley), at its conclusion
+    coding:
+      instances:
+      - primary: true
+        scheme: {walton_id: pragmatic_evaluation_bad_modal, fit: reconstructed}
+        bindings: {X: new_dam_for_the_valley, G: towns_below_flooded}
+        premises:
+        - {role: premise, formula: 'may_lead_to(new_dam_for_the_valley,towns_below_flooded)'}
+        - {role: premise, formula: 'bad(towns_below_flooded)'}
+        - {role: premise, formula: 'weighs_in_judging(new_dam_for_the_valley,towns_below_flooded)'}
+        - {role: exception, formula: 'good_outweighs_prospect(new_dam_for_the_valley,towns_below_flooded)'}
+        conclusion: {formula: 'bad(new_dam_for_the_valley)'}
+      role: {kind: rebuttal, cq: null, polarity: against}
+    why: >-
+      The flood is a possible effect ("could"), and no one's aim, so the
+      modal pragmatic argument (OC1; §3, the mood of the link), whose premise
+      weighs_in_judging says that the prospect is serious enough to count, as
+      the claim's "too grave to set aside" does. The verdict is for the
+      valley, which X carries, as the thesis does.
+
   - id: OC2-a
     rules: [OC2, OC15]
     kialo: "13292.121"
@@ -344,6 +464,7 @@ cases:
         - {role: exception, formula: 'good_outweighs(tax_meat,protein_intake_of_millions_reduced)'}
         - {role: exception, formula: 'too_slight(tax_meat,protein_intake_of_millions_reduced)'}
         - {role: exception, formula: 'harm_discounted_by_bearer(tax_meat,protein_intake_of_millions_reduced)'}
+        - {role: exception, formula: 'net_benefit(tax_meat)'}
         conclusion: {formula: '¬should_be_performed(tax_meat)'}
       - primary: false
         scheme: {walton_id: negative_consequences, fit: reconstructed}
@@ -354,6 +475,7 @@ cases:
         - {role: exception, formula: 'good_outweighs(tax_meat,government_push_for_insect_protein)'}
         - {role: exception, formula: 'too_slight(tax_meat,government_push_for_insect_protein)'}
         - {role: exception, formula: 'harm_discounted_by_bearer(tax_meat,government_push_for_insect_protein)'}
+        - {role: exception, formula: 'net_benefit(tax_meat)'}
         conclusion: {formula: '¬should_be_performed(tax_meat)'}
       role: {kind: independent_pro, cq: null, polarity: for}
       target: {actual: {claim: '13292.7', instance: '13292.7#1', part: conclusion}}
@@ -429,6 +551,8 @@ cases:
         - {role: exception, formula: 'bad_outweighs(access_to_abortion,seekers_avoid_worse_outcomes)'}
         - {role: exception, formula: 'too_slight(access_to_abortion,seekers_avoid_worse_outcomes)'}
         - {role: exception, formula: 'gain_discounted_by_bearer(access_to_abortion,seekers_avoid_worse_outcomes)'}
+        - {role: exception, formula: 'better_alternative(access_to_abortion,seekers_avoid_worse_outcomes)'}
+        - {role: exception, formula: 'net_cost(access_to_abortion)'}
         conclusion: {formula: 'should_be_performed(access_to_abortion)'}
       role: {kind: independent_pro, cq: null, polarity: for}
       target: {actual: {claim: '5637.1', part: conclusion}}
@@ -464,6 +588,7 @@ cases:
         - {role: exception, formula: 'good_outweighs(tax_meat,starvation_from_reduced_meat_access)'}
         - {role: exception, formula: 'too_slight(tax_meat,starvation_from_reduced_meat_access)'}
         - {role: exception, formula: 'harm_discounted_by_bearer(tax_meat,starvation_from_reduced_meat_access)'}
+        - {role: exception, formula: 'net_benefit(tax_meat)'}
         conclusion: {formula: '¬should_be_performed(tax_meat)'}
       role: {kind: cq_answer, cq: 'CQ:bad_outweighs', polarity: against}
       target: {actual: {claim: '13292.1', part: exception, formula: 'bad_outweighs(tax_meat,environmental_harm_from_meat_reduced)'}}
@@ -589,22 +714,21 @@ cases:
         - {role: exception, formula: 'good_outweighs(ration_meat_via_carbon_budgets,rationing_costs_more_than_it_raises)'}
         - {role: exception, formula: 'too_slight(ration_meat_via_carbon_budgets,rationing_costs_more_than_it_raises)'}
         - {role: exception, formula: 'harm_discounted_by_bearer(ration_meat_via_carbon_budgets,rationing_costs_more_than_it_raises)'}
+        - {role: exception, formula: 'net_benefit(ration_meat_via_carbon_budgets)'}
         conclusion: {formula: '¬should_be_performed(ration_meat_via_carbon_budgets)'}
-      - primary: false
-        scheme: {walton_id: other, fit: reconstructed}
-        bindings: {}
-        premises:
-        - {role: premise, formula: 'harder_to_implement(ration_meat_via_carbon_budgets,tax_meat)'}
-        conclusion: {formula: 'better_course(tax_meat,ration_meat_via_carbon_budgets)'}
       role: {kind: rebuttal, cq: null, polarity: against}
       target: {actual: {claim: '13292.147', part: conclusion}}
     why: >-
-      Comparing rationing with a plain tax compares two courses: other, naming
-      C017 and C018, not the exception. Its cost clause sets the scheme's
-      costs against its revenue, not against the emission cuts 13292.147
-      cites, so it is a further bad consequence of rationing, a rebuttal (OC2),
-      not a balance claim (OC14). The rebuttal reaches the target's
-      conclusion, so it is primary (§5 item 5).
+      Its cost clause sets the scheme's costs against its revenue, not against
+      the emission cuts 13292.147 cites, so it is a further bad consequence of
+      rationing, a rebuttal (OC2), not a balance claim (OC14). The rebuttal
+      reaches the target's conclusion, so it is primary (§5 item 5). The
+      comparison with a plain tax names another course, but it does not make
+      out better_course: that needs the tax to cut meat's emissions at least
+      as fully as rationing, and neither the claim nor its parents compare the
+      cuts. That both courses are offered for the same aim does not supply it
+      (R5.1). A claim that says so is coded with better_course, concluding the
+      exception better_alternative of the argument it answers (OC6-h).
 
   - id: OC6-b
     rules: [OC6]
@@ -622,6 +746,8 @@ cases:
         - {role: exception, formula: 'bad_outweighs(tax_meat_with_accompanying_measures,unhealthy_underconsumption_prevented)'}
         - {role: exception, formula: 'too_slight(tax_meat_with_accompanying_measures,unhealthy_underconsumption_prevented)'}
         - {role: exception, formula: 'gain_discounted_by_bearer(tax_meat_with_accompanying_measures,unhealthy_underconsumption_prevented)'}
+        - {role: exception, formula: 'better_alternative(tax_meat_with_accompanying_measures,unhealthy_underconsumption_prevented)'}
+        - {role: exception, formula: 'net_cost(tax_meat_with_accompanying_measures)'}
         conclusion: {formula: 'should_be_performed(tax_meat_with_accompanying_measures)'}
       role: {kind: action_amendment, cq: null, polarity: against}
       target: {actual: {claim: '13292.121', part: conclusion}}
@@ -640,9 +766,10 @@ cases:
     coding:
       instances:
       - primary: true
-        scheme: {walton_id: other, fit: reconstructed}
-        bindings: {}
+        scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
+        bindings: {A: meat_tax_cannot_be_collected, B: '¬brings_about(tax_meat,emissions_cut)'}
         premises:
+        - {role: premise, formula: 'implies(meat_tax_cannot_be_collected,¬brings_about(tax_meat,emissions_cut))'}
         - {role: premise, formula: 'meat_tax_cannot_be_collected'}
         conclusion: {formula: '¬brings_about(tax_meat,emissions_cut)'}
       role: {kind: cq_answer, cq: 'CQ:likelihood', polarity: against}
@@ -651,7 +778,9 @@ cases:
       the likelihood question at brings_about(A,G) (33/CQ1; the game's
       CQ:likelihood), not an exception (C018, D066). A claim that the tax would
       be hard or costly to collect would be a further bad consequence (OC2), as
-      in OC6-a.
+      in OC6-a. It gives its reason and leaves the step from it unsaid: since
+      change 5, defeasible modus ponens with the conditional supplied (§7,
+      R5.2), not other.
 
   - id: OC6-d
     rules: [OC6]
@@ -670,6 +799,8 @@ cases:
         - {role: exception, formula: 'bad_outweighs(tax_meat_with_food_support,food_security_kept)'}
         - {role: exception, formula: 'too_slight(tax_meat_with_food_support,food_security_kept)'}
         - {role: exception, formula: 'gain_discounted_by_bearer(tax_meat_with_food_support,food_security_kept)'}
+        - {role: exception, formula: 'better_alternative(tax_meat_with_food_support,food_security_kept)'}
+        - {role: exception, formula: 'net_cost(tax_meat_with_food_support)'}
         conclusion: {formula: 'should_be_performed(tax_meat_with_food_support)'}
       role: {kind: action_amendment, cq: null, polarity: against}
       target: {actual: {claim: '13292.36', part: conclusion}}
@@ -706,6 +837,7 @@ cases:
       id, not the weighing 13292.127#1, whose conclusion is the outweighing
       exception, not a verdict on the tax.
 
+
   - id: OC6-f
     rules: [OC6]
     kialo: "13292.45"
@@ -739,6 +871,8 @@ cases:
         - {role: exception, formula: 'bad_outweighs(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)'}
         - {role: exception, formula: 'too_slight(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)'}
         - {role: exception, formula: 'gain_discounted_by_bearer(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)'}
+        - {role: exception, formula: 'better_alternative(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)'}
+        - {role: exception, formula: 'net_cost(tax_meat_with_import_safeguards)'}
         conclusion: {formula: 'should_be_performed(tax_meat_with_import_safeguards)'}
       role: {kind: action_amendment, cq: null, polarity: against}
       target: {actual: {claim: '13292.12', instance: '13292.12#3', part: conclusion}}
@@ -755,6 +889,77 @@ cases:
       concludes the added measure alone, is secondary (the independent review
       of D098, W3).
 
+  - id: OC6-g
+    rules: [OC6]
+    claim: (constructed) Against "the country should leave power unrationed this winter, since rationing is a hardship" - this winter the country must either ration power or leave it unrationed and run a risk of blackouts in hospitals; rationing is a hardship, but that risk is worse, so the country should ration power.
+    target: that argument for leaving power unrationed; its conclusion
+    coding:
+      instances:
+      - primary: true
+        scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
+        bindings: {A: 'should_be_performed(ration_power_this_winter)', B: '¬should_be_performed(leave_power_unrationed_this_winter)'}
+        premises:
+        - {role: premise, formula: 'implies(should_be_performed(ration_power_this_winter),¬should_be_performed(leave_power_unrationed_this_winter))'}
+        - {role: premise, formula: 'should_be_performed(ration_power_this_winter)'}
+        conclusion: {formula: '¬should_be_performed(leave_power_unrationed_this_winter)'}
+      - primary: false
+        scheme: {walton_id: lesser_evil, fit: explicit}
+        bindings: {P: country, A: ration_power_this_winter, B: leave_power_unrationed_this_winter, G1: hardship_of_rationing, G2: risk_of_hospital_blackouts}
+        premises:
+        - {role: premise, formula: 'forced_choice(country,ration_power_this_winter,leave_power_unrationed_this_winter)'}
+        - {role: premise, formula: 'brings_about(ration_power_this_winter,hardship_of_rationing)'}
+        - {role: premise, formula: 'brings_about(leave_power_unrationed_this_winter,risk_of_hospital_blackouts)'}
+        - {role: premise, formula: 'bad(hardship_of_rationing)'}
+        - {role: premise, formula: 'bad(risk_of_hospital_blackouts)'}
+        - {role: premise, formula: 'less_bad(hardship_of_rationing,risk_of_hospital_blackouts)'}
+        - {role: exception, formula: 'third_option(country,ration_power_this_winter,leave_power_unrationed_this_winter)'}
+        - {role: exception, formula: 'no_better_all_told(ration_power_this_winter,leave_power_unrationed_this_winter)'}
+        conclusion: {formula: 'should_be_performed(ration_power_this_winter)'}
+      role: {kind: rebuttal, cq: null, polarity: against}
+    why: >-
+      The claim argues the lesser evil for rationing, its forced choice, its
+      comparison and its recommendation stated: lesser_evil, concluding
+      should_be_performed(A), explicit. Its target argues for the other
+      course, whose conclusion is should_be_performed(B), and
+      should_be_performed(A) is not that conclusion's opposite (§6 item 3).
+      The claim takes the two courses to exclude each other, so the step from
+      rationing's being the course to take to leaving power unrationed not
+      being taken is the primary instance, listed first (§4), a rebuttal at
+      the target's conclusion, with defeasible modus ponens: its conditional
+      is supplied from the forced choice (implicit, R5.2, M8), and its other
+      premise is lesser_evil's conclusion. lesser_evil is secondary. Against
+      an argument against rationing, lesser_evil would itself be the
+      rebuttal. Each proposition-valued binding is the exact formula it must
+      match (§4).
+
+  - id: OC6-h
+    rules: [OC6]
+    claim: (constructed) Against "the city should ration meat through personal carbon budgets, since that would cut meat's emissions" - there is a better way to that cut; the city could tax meat instead, which by its own estimate would cut meat's emissions at least as much, at far less cost to run.
+    target: that argument for rationing meat; its exception better_alternative
+    coding:
+      instances:
+      - primary: true
+        scheme: {walton_id: better_course, fit: explicit}
+        bindings: {A: ration_meat_via_carbon_budgets, B: tax_meat, G: meat_emissions_cut}
+        premises:
+        - {role: premise, formula: 'substitute_for(tax_meat,ration_meat_via_carbon_budgets)'}
+        - {role: premise, formula: 'brings_about_as_fully(tax_meat,meat_emissions_cut,ration_meat_via_carbon_budgets)'}
+        - {role: premise, formula: 'costs_less(tax_meat,ration_meat_via_carbon_budgets)'}
+        conclusion: {formula: 'better_alternative(ration_meat_via_carbon_budgets,meat_emissions_cut)'}
+      role: {kind: undercutter, cq: null, polarity: against}
+    why: >-
+      Comparing rationing with a plain tax compares two courses, not two
+      consequences: better_course, concluding the exception
+      better_alternative(A,G) of the argument for rationing (C017's question;
+      OC6), not the outweighing exception. The claim states each premise:
+      that the city could take the tax in rationing's place, that the tax
+      would cut meat's emissions at least as much, and that it costs less, and
+      it states the conclusion, so the fit is explicit. No question of the
+      book or of the core game targets better_alternative, so the claim is an
+      undercutter, with no cq (§3.1). A reply that rationing cuts the
+      emissions further challenges brings_about_as_fully; one that the tax
+      cannot be had in the city challenges substitute_for. Compare OC6-a,
+      whose claim compares no cuts.
   - id: OC8-a
     rules: [OC8]
     claim: (constructed) True, a meat tax would cut emissions, but the jobs it would cost matter more.
@@ -778,6 +983,7 @@ cases:
         - {role: exception, formula: 'good_outweighs(tax_meat,jobs_lost)'}
         - {role: exception, formula: 'too_slight(tax_meat,jobs_lost)'}
         - {role: exception, formula: 'harm_discounted_by_bearer(tax_meat,jobs_lost)'}
+        - {role: exception, formula: 'net_benefit(tax_meat)'}
         conclusion: {formula: '¬should_be_performed(tax_meat)'}
       role: {kind: cq_answer, cq: 'CQ:bad_outweighs', polarity: against}
     why: >-
@@ -810,6 +1016,8 @@ cases:
       the answer to the game's CQ:too_slight, which asks it since step C5.2
       (R2; an undercutter before). Its own hedge ("could be") is in its note and confidence. Until
       2026-11-25 it was coded as an attack on bad(G), as OC9 then said.
+      Since change 5 such a claim is coded with slight_consequence (OC9; §7,
+      R5.4); the gold, project reference v1, keeps version 4's coding.
 
   - id: OC10-a
     rules: [OC10]
@@ -835,7 +1043,10 @@ cases:
       attack, not an argument that nothing outweighs the environmental
       argument's goal (13292.1#2). It is at the weighing's own premise
       (13292.127#1), though the claim's starvation argument (13292.127#2) has
-      the same premise: it is the weighing it answers (D098).
+      the same premise: it is the weighing it answers (D098). Since change 5 a
+      step that stops short of its target and that no scheme concludes is
+      defeasible modus ponens (§6 item 3, §7 R5.2); the gold, project reference
+      v1, keeps version 4's other.
 
   - id: OC11-a
     rules: [OC11]
@@ -852,6 +1063,8 @@ cases:
         - {role: exception, formula: 'bad_outweighs(congestion_charge,cleaner_air)'}
         - {role: exception, formula: 'too_slight(congestion_charge,cleaner_air)'}
         - {role: exception, formula: 'gain_discounted_by_bearer(congestion_charge,cleaner_air)'}
+        - {role: exception, formula: 'better_alternative(congestion_charge,cleaner_air)'}
+        - {role: exception, formula: 'net_cost(congestion_charge)'}
         conclusion: {formula: 'should_be_performed(congestion_charge)'}
       - primary: false
         scheme: {walton_id: positive_consequences, fit: explicit}
@@ -862,6 +1075,8 @@ cases:
         - {role: exception, formula: 'bad_outweighs(congestion_charge,fewer_accidents)'}
         - {role: exception, formula: 'too_slight(congestion_charge,fewer_accidents)'}
         - {role: exception, formula: 'gain_discounted_by_bearer(congestion_charge,fewer_accidents)'}
+        - {role: exception, formula: 'better_alternative(congestion_charge,fewer_accidents)'}
+        - {role: exception, formula: 'net_cost(congestion_charge)'}
         conclusion: {formula: 'should_be_performed(congestion_charge)'}
       role: {kind: independent_pro, cq: null, polarity: for}
     why: >-
@@ -884,6 +1099,8 @@ cases:
         - {role: exception, formula: 'bad_outweighs(fix_roof_now,attic_staying_dry)'}
         - {role: exception, formula: 'too_slight(fix_roof_now,attic_staying_dry)'}
         - {role: exception, formula: 'gain_discounted_by_bearer(fix_roof_now,attic_staying_dry)'}
+        - {role: exception, formula: 'better_alternative(fix_roof_now,attic_staying_dry)'}
+        - {role: exception, formula: 'net_cost(fix_roof_now)'}
         conclusion: {formula: 'should_be_performed(fix_roof_now)'}
       role: {kind: independent_pro, cq: null, polarity: for}
     why: >-
@@ -908,6 +1125,8 @@ cases:
         - {role: exception, formula: 'bad_outweighs(access_to_abortion,abuse_victims_able_to_leave)'}
         - {role: exception, formula: 'too_slight(access_to_abortion,abuse_victims_able_to_leave)'}
         - {role: exception, formula: 'gain_discounted_by_bearer(access_to_abortion,abuse_victims_able_to_leave)'}
+        - {role: exception, formula: 'better_alternative(access_to_abortion,abuse_victims_able_to_leave)'}
+        - {role: exception, formula: 'net_cost(access_to_abortion)'}
         conclusion: {formula: 'should_be_performed(access_to_abortion)'}
       role: {kind: independent_pro, cq: null, polarity: for}
       target: {actual: {claim: '5637.1', part: conclusion}}
@@ -951,35 +1170,40 @@ cases:
     coding:
       instances:
       - primary: true
-        scheme: {walton_id: other, fit: reconstructed}
-        bindings: {}
+        scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
+        bindings: {A: renewal_takes_three_months, B: 'fails_to_avert(renew_passport,miss_sisters_wedding)'}
         premises:
+        - {role: premise, formula: 'implies(renewal_takes_three_months,fails_to_avert(renew_passport,miss_sisters_wedding))'}
         - {role: premise, formula: 'renewal_takes_three_months'}
         conclusion: {formula: 'fails_to_avert(renew_passport,miss_sisters_wedding)'}
       role: {kind: undercutter, cq: null, polarity: against}
     why: >-
       It grants that missing the wedding would be bad, and denies only that
       renewing would avert it: 33.4's exception fails_to_avert(X,C) (D069), the
-      critic's to support. No scheme concludes it: other, an undercutter.
+      critic's to support. No answer scheme concludes it, so since change 5 the
+      step from its reason to the exception is defeasible modus ponens, the
+      conditional supplied (§7, R5.4), an undercutter.
 
   - id: OC14-a
-    rules: [OC14, OC7]
+    rules: [OC14]
     claim: (constructed) Against "a four-day week would leave staff more rested, so the firm should try it" - all told, the costs of a four-day week to the firm outweigh its benefits.
-    target: the positive consequences argument for trying a four-day week
+    target: the positive consequences argument for trying a four-day week; its exception net_cost
     coding:
       instances:
       - primary: true
-        scheme: {walton_id: other, fit: reconstructed}
+        scheme: {walton_id: none, fit: none}
         bindings: {}
-        premises:
-        - {role: premise, formula: 'four_day_week_costs_exceed_benefits'}
-        conclusion: {formula: 'bad_outweighs(try_four_day_week,staff_more_rested)'}
-      role: {kind: cq_answer, cq: 'CQ:bad_outweighs', polarity: against}
+        premises: []
+        conclusion: {formula: 'net_cost(try_four_day_week)'}
+      role: {kind: undercutter, cq: null, polarity: against}
     why: >-
-      A balance claim names no single consequence, so it weighs against every
-      positive argument about the four-day week on the board, one instance
-      each; one proof leaves the others standing (C004). Under the gold's one
-      target, one instance, against the argument it replies to.
+      A balance claim names no single consequence: since change 5 it argues the
+      side-level exception net_cost(A) of the argument it answers (C004, D083),
+      not an outweighing exception, which needs a consequence H. It states the
+      exception and gives no reason, so it is none, concluding it (§7, R5.4);
+      no question targets net_cost yet, so it is an undercutter. A reason
+      given for the balance would be coded by its own scheme, and the step to
+      net_cost by R5.4.
 
   - id: OC15-a
     rules: [OC15]
@@ -1015,7 +1239,9 @@ cases:
       game asks nothing of the modal variants yet. It argues from expert
       opinion, so it has that source scheme's instance; since the gold's draft 4
       (M8, §5 item 5) its primary is an other instance that concludes the
-      negation of the modal premise, the expert opinion secondary.
+      negation of the modal premise, the expert opinion secondary. Since change
+      5 that step is defeasible modus ponens (§6 item 3, §7 R5.2); the gold,
+      project reference v1, keeps version 4's other.
 
   - id: OC15-b
     rules: [OC15]
@@ -1024,11 +1250,11 @@ cases:
     coding:
       instances:
       - primary: true
-        scheme: {walton_id: other, fit: reconstructed}
-        bindings: {}
+        scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
+        bindings: {A: closures_remote_and_loss_modest, B: '¬matters_to_decision(tax_meat,butchers_close)'}
         premises:
-        - {role: premise, formula: 'butcher_closures_remote'}
-        - {role: premise, formula: 'butcher_closures_modest_loss'}
+        - {role: premise, formula: 'implies(closures_remote_and_loss_modest,¬matters_to_decision(tax_meat,butchers_close))'}
+        - {role: premise, formula: 'closures_remote_and_loss_modest'}
         conclusion: {formula: '¬matters_to_decision(tax_meat,butchers_close)'}
       role: {kind: premise_attack, cq: null, polarity: against}
     why: >-
@@ -1037,7 +1263,8 @@ cases:
       matters_to_decision(A,G), a premise attack (no question targets it). A
       denial that the possibility is real would answer 33.2 CQ1 at the modal
       instance (OC15-a), and one that the loss is slight, whatever its chance,
-      would argue too_slight(A,G) (OC9).
+      would argue too_slight(A,G) (OC9). Its reason and the step from it are
+      defeasible modus ponens since change 5 (§7, R5.2).
 
   - id: OC15-c
     rules: [OC15]
@@ -1125,9 +1352,10 @@ cases:
     coding:
       instances:
       - primary: true
-        scheme: {walton_id: other, fit: reconstructed}
-        bindings: {}
+        scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
+        bindings: {A: regional_trial_ends_after_budget_vote, B: '¬done_in_time(regional_trial,tax_meat)'}
         premises:
+        - {role: premise, formula: 'implies(regional_trial_ends_after_budget_vote,¬done_in_time(regional_trial,tax_meat))'}
         - {role: premise, formula: 'regional_trial_ends_after_budget_vote'}
         conclusion: {formula: '¬done_in_time(regional_trial,tax_meat)'}
       role: {kind: premise_attack, cq: null, polarity: against}
@@ -1136,9 +1364,10 @@ cases:
       would do so in time: the reply's premise done_in_time(I,A), a premise
       attack (no question targets it). At equal weight the premise no longer
       holds, so the exception is not proved, since a tie goes against the
-      critic (D003), and the bridge stands: a test that comes too late does
-      not make out the exception. Against a bare reply coded with other, the
-      same objection rebuts its conclusion (OC15-g).
+      critic (D003), and the bridge stands: a test that comes too late does not
+      make out the exception. Against a bare reply coded with other, the same
+      objection rebuts its conclusion (OC15-g). Since change 5 the step from
+      its reason is defeasible modus ponens (§7, R5.2).
 
   - id: OC15-g
     rules: [OC15]
@@ -1230,9 +1459,10 @@ cases:
     coding:
       instances:
       - primary: true
-        scheme: {walton_id: other, fit: reconstructed}
-        bindings: {}
+        scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
+        bindings: {A: costs_fall_on_polluting_producers, B: 'harm_discounted_by_bearer(tax_meat,costs_raised_for_large_producers)'}
         premises:
+        - {role: premise, formula: 'implies(costs_fall_on_polluting_producers,harm_discounted_by_bearer(tax_meat,costs_raised_for_large_producers))'}
         - {role: premise, formula: 'costs_fall_on_polluting_producers'}
         conclusion: {formula: 'harm_discounted_by_bearer(tax_meat,costs_raised_for_large_producers)'}
       role: {kind: cq_answer, cq: 'CQ:harm_discounted', polarity: against}
@@ -1241,7 +1471,9 @@ cases:
       bearer exception of the argument's side, harm_discounted_by_bearer(A,G)
       (D065, C021). The same fact is a reason for the tax, which is why the
       exception is sided: an argument for the tax has no harm to discount
-      (D053). The game asks it as CQ:harm_discounted (step C5.2; R2).
+      (D053). The game asks it as CQ:harm_discounted (step C5.2; R2). No answer
+      scheme concludes it, so since change 5 the step from its reason is
+      defeasible modus ponens (§7, R5.4).
 
   - id: OC16-b
     rules: [OC16]
@@ -1250,9 +1482,10 @@ cases:
     coding:
       instances:
       - primary: true
-        scheme: {walton_id: other, fit: reconstructed}
-        bindings: {}
+        scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
+        bindings: {A: savings_go_to_well_off_homeowners, B: 'gain_discounted_by_bearer(heat_pump_grant,energy_bills_cut)'}
         premises:
+        - {role: premise, formula: 'implies(savings_go_to_well_off_homeowners,gain_discounted_by_bearer(heat_pump_grant,energy_bills_cut))'}
         - {role: premise, formula: 'savings_go_to_well_off_homeowners'}
         conclusion: {formula: 'gain_discounted_by_bearer(heat_pump_grant,energy_bills_cut)'}
       role: {kind: cq_answer, cq: 'CQ:gain_discounted', polarity: against}
@@ -1261,7 +1494,8 @@ cases:
       exception of an argument for A, gain_discounted_by_bearer(A,G), which the
       game asks as CQ:gain_discounted (step C5.2; R2). A claim that the poor
       have a right to such help whatever its effects would be OC5's, naming
-      C007.
+      C007. Since change 5 the step from its reason is defeasible modus ponens
+      (§7, R5.4).
 
   - id: OC17-a
     rules: [OC17]
@@ -1346,6 +1580,8 @@ cases:
         - {role: exception, formula: 'bad_outweighs(believing_in_god,comfort_in_hard_times)'}
         - {role: exception, formula: 'too_slight(believing_in_god,comfort_in_hard_times)'}
         - {role: exception, formula: 'gain_discounted_by_bearer(believing_in_god,comfort_in_hard_times)'}
+        - {role: exception, formula: 'better_alternative(believing_in_god,comfort_in_hard_times)'}
+        - {role: exception, formula: 'net_cost(believing_in_god)'}
         conclusion: {formula: 'should_be_performed(believing_in_god)'}
       role: {kind: independent_pro, cq: null, polarity: for}
     why: >-

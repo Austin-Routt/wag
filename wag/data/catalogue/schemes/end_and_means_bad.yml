@@ -77,14 +77,23 @@ summary:
   text: 'Use it when a means is judged bad because the end it serves is bad: X is
     the means to the end Y, Y is bad, so X is bad (the negative reading of 22.6.1,
     D022). It evaluates the means; a text that concludes that an action should not
-    be done for a bad consequence is negative_consequences.'
-  status: drafted by Claude Code, 2026-11-26
+    be done for a bad consequence is negative_consequences. A bad effect that is no
+    one''s aim is not an end X serves (OC1).'
+  status: drafted by Claude Code, 2026-12-16
 contrasts:
 - scheme: practical_inference
   text: practical_inference argues forward from a goal to the action that realizes
     it and recommends the action; end_and_means_bad judges a means by the badness
     of its end and recommends nothing.
   status: drafted by Claude Code, 2026-11-26
+- scheme: pragmatic_evaluation_bad
+  text: pragmatic_evaluation_bad judges a thing by an effect that is no one's aim;
+    end_and_means_bad by a bad end it serves, an aim of those who make, use or misuse
+    it (OC1, D139). The two differ by a premise (leads_to for means_to_end) and an
+    exception. Choose end_and_means_bad for a lock-pick, a means to burglary for those
+    who misuse it; choose pragmatic_evaluation_bad for a factory's smoke, which no
+    one aims at.
+  status: drafted by Claude Code, 2026-12-16
 examples:
 - text: Rigging the vote is the means to keeping a corrupt mayor in office, and that
     is bad. So rigging the vote is bad.
@@ -140,3 +149,11 @@ history:
   by: Claude Code
   what: 'after proposal D022-D093: its questions, summary, contrasts, discrepancies
     and examples, as the proposal changed them'
+- date: "2026-12-16"
+  by: Claude Code
+  what: D139's sentence in the summary (applied with change 5); the contrast with
+    pragmatic_evaluation_bad
+- date: "2026-12-16"
+  by: Claude Code
+  what: revised with proposal D173 version 2, after the named model's review of its
+    first version (D047)

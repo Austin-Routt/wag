@@ -107,6 +107,9 @@ contrasts:
     fall back on defeasible_modus_ponens only when no scheme with a fitting conditional
     applies.
   status: drafted by Claude Code, 2026-10-22
+- scheme: treat_alike
+  text: ""
+  status: todo
 - scheme: positive_value
   text: Choose positive_value when a value the agent holds is offered as a reason
     to keep a goal; choose rule when a principle is applied to a case to conclude

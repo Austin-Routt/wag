@@ -187,7 +187,7 @@ candidates:
       date: "2026-11-22"
       by: owner (standing rule of 2026-11-22)
       result: add
-      recorded: "docs/decisions.yml D056: a WAG extension through the proposal path; decision recorded, implementation and source interpretation not approved by this bookkeeping change"
+      recorded: "docs/decisions.yml D056: a WAG extension through the proposal path. Applied by proposal D173 (change 5, 2026-12-16) as a_fortiori, through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind)"
     found:
       - "the first independent review of proposal D001-D028-D029, 2026-10-22"
       - "the second independent review of that proposal: more Kialo sightings"
@@ -241,79 +241,6 @@ candidates:
         note: Good parents let a child suffer a little for a greater good, so how much more would a perfect God; it also argues the greater good (C013).
         found: session check of C013's sightings, 2026-10-22
         verified: session check, 2026-10-22
-    sketch:
-      note: >-
-        As in proposal D001-D028-D029's candidates. It shares analogy's
-        directional exception: a difference that tells against the claim
-        defeats both, and the stronger-case difference, which favours the
-        claim, defeats neither.
-      schemes:
-        - id: a_fortiori
-          meta:
-            title: Argument a fortiori (candidate)
-            source: Candidate C001, not in the compendium; see D056.
-          variables: [P1, P2, C1, C2]
-          premises: ["in_case(P1,C1)", "stronger_case(C2,C1,P2)", "corresponds(P1,P2)"]
-          assumptions: []
-          exceptions: ["difference_against(C1,C2,P2)"]
-          conclusions: ["P2"]
-      language:
-        stronger_case/3: "%s is a stronger case than %s for %s."
-      questions:
-        a_fortiori:
-          - {id: walton/difference_against, asks: "Does a difference between the cases, other than the one the argument relies on, tell against the claim here?", target: "difference_against(C1,C2,P2)"}
-    examples:
-      - scheme: a_fortiori
-        title: If not for a dog, then not for a child
-        invented: true
-        use: argument
-        text: We would never leave a dog alone in a hot car for an hour; all the more, we must not leave a child there for ten minutes.
-        bindings:
-          C1: a dog left in a hot car for an hour
-          C2: a child left in a hot car for ten minutes
-          P1: leaving the dog in the hot car for an hour is wrong
-          P2: leaving the child in the hot car for ten minutes is wrong
-        attacks:
-          - question: CQ:premise_acceptable
-            target: stronger_case(C2,C1,P2)
-            text: Ten minutes is far shorter than an hour; it is not clear that the child's case is the stronger one.
-      - scheme: a_fortiori
-        title: A professor's loans
-        invented: true
-        use: argument
-        text: If a first-year student may borrow ten books from the library, a professor certainly may.
-        bindings:
-          C1: a first-year student borrowing ten books
-          C2: a professor borrowing ten books
-          P1: a first-year student may borrow ten books
-          P2: a professor may borrow ten books
-        attacks:
-          - question: walton/difference_against
-            text: Professors keep books for years; ten books lent to a professor are ten books gone from the shelves for the whole term.
-      - scheme: a_fortiori
-        title: Bread that would have been thrown away
-        invented: true
-        use: argument
-        form: negated
-        text: The court did not jail the man who stole bread to feed his children; still less should it jail the man who took bread that was about to be thrown away.
-        bindings:
-          C1: stealing bread to feed one's children
-          C2: taking bread that was about to be thrown away
-          P1: jailing the man who stole bread to feed his children was not justified
-          P2: jailing the man who took bread about to be thrown away is not justified
-        note: The negated form, with the claim negated in the bindings, as in analogy's.
-      - scheme: analogy
-        title: Staff loans, by likeness
-        invented: true
-        use: near-miss
-        near_miss_of: a_fortiori
-        text: Students may borrow ten books, and library staff are in the same position as students when they borrow, so staff may borrow ten books too.
-        bindings:
-          C1: a student borrowing ten books
-          C2: a member of staff borrowing ten books
-          P1: a student may borrow ten books
-          P2: a member of staff may borrow ten books
-        note: The cases are said to be alike, not ordered; nothing makes the staff member's case the stronger one, so it is analogy. Compare example 2.
     engine:
       - "Proposal D001-D028-D029's version 3 test (TestV3AFortioriBesideAnalogy, in the private workspace) and its second review's R13: a difference that tells against the claim defeats an a fortiori and an analogy argued for the same claim from the same cases; the stronger-case difference defeats neither."
       - "With version 2's undirected exception it would have forced a change to analogy (the second review's R10)."
@@ -344,7 +271,7 @@ candidates:
       date: "2026-11-22"
       by: owner (standing rule of 2026-11-22)
       result: add
-      recorded: "docs/decisions.yml D056: a WAG extension through the proposal path; decision recorded, implementation and source interpretation not approved by this bookkeeping change"
+      recorded: "docs/decisions.yml D056: a WAG extension through the proposal path. Applied by proposal D173 (change 5, 2026-12-16) as parallel_argument_refutation, through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind). After the named model's review of the proposal's first version (D047), the two arguments share a warrant (same_form(B,A)), and the exception is a relevant disanalogy in either direction, relevant_disanalogy(A,B), for form_difference(A,B)"
     found:
       - "the first independent review of proposal D001-D028-D029, 2026-10-22"
       - "the second independent review of that proposal: more Kialo sightings"
@@ -432,74 +359,6 @@ candidates:
         note: The same logic would undo every law against an immoral act; a parallel argument joined to a weighing of the lives at stake.
         found: review of D055-D059 v3
         verified: session check, 2026-10-23
-    sketch:
-      note: >-
-        As in proposal D001-D028-D029's candidates. A names an argument on
-        the board, which walton.yml's formulas never do.
-      schemes:
-        - id: parallel_argument_refutation
-          meta:
-            title: Refutation by parallel argument (candidate)
-            source: Candidate C002, not in the compendium; see D056.
-          variables: [A, B]
-          premises: ["same_form(B,A)", "acceptable_premises(B)", "unacceptable_conclusion(B)"]
-          assumptions: []
-          exceptions: ["form_difference(A,B)"]
-          conclusions: ["undercut(A)"]
-      language:
-        same_form/2: "%s has the same form as %s."
-        acceptable_premises/1: "The premises of %s are plainly acceptable."
-        unacceptable_conclusion/1: "The conclusion of %s is plainly unacceptable."
-        form_difference/2: "%s relies on a feature that %s lacks."
-        undercut/1: "%s does not support its conclusion."
-      questions:
-        parallel_argument_refutation:
-          - {id: walton/form_difference, asks: "Does the attacked argument rely on a feature that the parallel argument lacks?", target: "form_difference(A,B)"}
-    examples:
-      - scheme: parallel_argument_refutation
-        title: Acorns and oaks
-        kialo: "5637.12201"
-        use: argument
-        text: By the same logic, destroying an acorn should be morally equivalent to destroying a tree. As these are not morally equivalent, the former case is likewise not morally equivalent.
-        bindings:
-          A: argument a12 on the board, that a zygote is a whole human, so destroying it is immoral
-          B: the argument that an acorn is a whole oak, so destroying an acorn is as bad as felling an oak
-        attacks:
-          - question: walton/form_difference
-            text: A zygote may become a being with interests and a life of its own; an acorn becomes a tree with neither. The attacked argument relies on that.
-      - scheme: parallel_argument_refutation
-        title: Airplanes made by wind and chance
-        kialo: "2629.18591"
-        use: argument
-        text: Arguing that natural selection, the laws of physics, and chance explain the origins of life is akin to claiming that airplanes were created by wind and chance alone, and not by the work of a creator.
-        bindings:
-          A: argument a7 on the board, that natural selection, physical law and chance explain the origin of life
-          B: the argument that wind and chance explain the origin of airplanes
-        attacks:
-          - question: CQ:premise_acceptable
-            target: same_form(B,A)
-            text: Airplanes do not reproduce; natural selection works only on things that copy themselves with variation, so the two arguments do not share a form.
-      - scheme: parallel_argument_refutation
-        title: Crashes near home, deaths in bed
-        invented: true
-        use: argument
-        text: You say that most crashes happen within five miles of home, so those are the most dangerous roads. By that reasoning, since most people die in bed, beds would be the most dangerous place to be.
-        bindings:
-          A: argument a3 on the board, that most crashes happen within five miles of home, so those roads are the most dangerous
-          B: the argument that most people die in bed, so beds are the most dangerous place to be
-        note: Both arguments count events without asking how much time is spent where; the parallel argument shows the flaw by giving it an absurd conclusion.
-      - scheme: analogy
-        title: Acorns, as a counter-analogy
-        invented: true
-        use: near-miss
-        near_miss_of: parallel_argument_refutation
-        text: Destroying an acorn is nothing like felling an oak, and a zygote stands to a person as an acorn stands to an oak, so destroying a zygote is nothing like killing a person.
-        bindings:
-          C1: an acorn being destroyed
-          C2: a zygote being destroyed
-          P1: destroying the acorn is not as bad as felling an oak
-          P2: destroying the zygote is not as bad as killing a person
-        note: It argues for the opposite claim, a rebuttal, rather than showing that the attacked argument's reasoning fails; compare example 1.
     engine:
       - "The second review of D001-D028-D029 (R9, R9b, R9c, R12): it works as an answer at the argument locus; it undercuts the attacked argument, and its own exception, once proven, reinstates it."
       - "As a support move it never applies: the adapter files its main argument as an exception argument, with no owner and no presumed premises. The move check (S9) refuses it at the inference locus, since it has no answer variable."
@@ -781,7 +640,7 @@ candidates:
       by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12)"
       result: merge
       into: "positive_consequences and negative_consequences, as the exceptions net_cost(A) and net_benefit(A)"
-      recorded: "docs/decisions.yml D083; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument"
+      recorded: "docs/decisions.yml D083. Applied by proposal D173 (change 5, 2026-12-16), as the exceptions net_cost(A) of positive_consequences and net_benefit(A) of negative_consequences, through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind)"
     found:
       - "the independent review of proposal D055-D059, version 1, 2026-10-22"
     confidence: medium
@@ -852,79 +711,6 @@ candidates:
         note: Rationing would likely cost more than it brings in; a net loss of the other course, which the guidelines code as a negative consequence of rationing, not a balance claim (§3.1, OC6, OC14; rule-cases.yml OC6-a).
         found: review of D055-D059 v2
         verified: session check, 2026-10-23
-    sketch:
-      note: Sided side-level exceptions beside D055's, on D055-D059 version 2's forms, with the exceptions of proposal D008-D074 since 2026-11-25.
-      schemes:
-        - id: positive_consequences_balance
-          meta:
-            title: Positive consequences with a balance exception (candidate)
-            source: Candidate C004.
-          variables: [A, G]
-          premises: ["brings_about(A,G)", "good(G)"]
-          assumptions: []
-          exceptions: ["bad_outweighs(A,G)", "too_slight(A,G)", "gain_discounted_by_bearer(A,G)", "net_cost(A)"]
-          conclusions: ["should_be_performed(A)"]
-        - id: negative_consequences_balance
-          meta:
-            title: Negative consequences with a balance exception (candidate)
-            source: Candidate C004.
-          variables: [A, G]
-          premises: ["brings_about(A,G)", "bad(G)"]
-          assumptions: []
-          exceptions: ["good_outweighs(A,G)", "too_slight(A,G)", "harm_discounted_by_bearer(A,G)", "net_benefit(A)"]
-          conclusions: ["¬should_be_performed(A)"]
-      language:
-        net_cost/1: "All told, the costs of the action %s outweigh its benefits."
-        net_benefit/1: "All told, the benefits of the action %s outweigh its costs."
-      questions:
-        positive_consequences_balance:
-          - {id: C004/Q1, asks: "All told, do the costs of doing A outweigh its benefits?", target: "net_cost(A)"}
-        negative_consequences_balance:
-          - {id: C004/Q1, asks: "All told, do the benefits of doing A outweigh its costs?", target: "net_benefit(A)"}
-    examples:
-      - scheme: positive_consequences_balance
-        title: A bypass
-        invented: true
-        use: argument
-        text: A bypass would take the lorries out of the town centre, so the county should build it.
-        bindings:
-          A: the county building the bypass
-          G: lorries kept out of the town centre
-        attacks:
-          - question: C004/Q1
-            text: Count everything, the price, the lost farmland and three years of roadworks, and the bypass costs more than it gives.
-      - scheme: positive_consequences_balance
-        title: Longer lives through enhancement
-        invented: true
-        use: argument
-        text: Enhancing our bodies with technology would let people live far longer, so we should pursue it.
-        bindings:
-          A: people enhancing their bodies with technology
-          G: people living far longer
-        attacks:
-          - question: C004/Q1
-            text: As Kialo 13564.400 puts it in its own words, once the pros and cons are weighed the gain may not be worth what it costs to get there.
-      - scheme: negative_consequences_balance
-        title: Saturday school
-        invented: true
-        use: argument
-        text: Opening the school on Saturdays would wear the teachers out, so it should not be done.
-        bindings:
-          A: the school opening on Saturdays
-          G: the teachers being worn out
-        attacks:
-          - question: C004/Q1
-            text: Counting everything, the extra teaching, the free childcare and the catch-up for weaker pupils, the benefits outweigh the costs.
-      - scheme: positive_consequences
-        title: A stadium's trade
-        invented: true
-        use: near-miss
-        near_miss_of: positive_consequences_balance
-        text: The new stadium's benefits outweigh its costs, because it will bring forty home games a year of trade to local businesses.
-        bindings:
-          A: the city building the stadium
-          G: forty home games a year bringing trade to local businesses
-        note: It uses the words of a balance claim but argues from one consequence, so it is positive consequences; the weighing words are its own claim about its exception.
     engine:
       - "The review of D055-D059 v1, test RD2: under D055's sided exceptions a balance claim proven against one positive argument leaves the others standing; the claim stays tied until each is answered."
     needs:
@@ -952,7 +738,7 @@ candidates:
       date: "2026-12-13"
       by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12)"
       result: add
-      recorded: "docs/decisions.yml D083: lesser_evil, a WAG extension; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument"
+      recorded: "docs/decisions.yml D083: lesser_evil, a WAG extension. Applied by proposal D173 (change 5, 2026-12-16), through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind). After the named model's review of the proposal's first version (D047), the forced choice is one premise, forced_choice(P,A,B), for either(A,B): one decision maker must take one of two courses and can take either, as D083 asks; a balance that the compared harms leave out is a second exception. After the review of its second version, the exceptions are third_option(P,A,B), open to P, and no_better_all_told(A,B), so that a tie defeats it too; it rebuts an argument against A, and against one for B backs the step to B's not being taken (OC6)"
     found:
       - "the independent review of proposal D055-D059, version 1, 2026-10-22"
     confidence: medium
@@ -1003,73 +789,6 @@ candidates:
         note: Adoption, though imperfect, is better than abortion because the child lives; two courses compared, the first conceded to have costs.
         found: review of D055-D059 v2
         verified: session check, 2026-10-23
-    sketch:
-      schemes:
-        - id: lesser_evil
-          meta:
-            title: The lesser evil (candidate)
-            source: Candidate C010, not in the compendium.
-          variables: [A, B, G1, G2]
-          premises: ["either(A,B)", "brings_about(A,G1)", "brings_about(B,G2)", "bad(G1)", "bad(G2)", "less_bad(G1,G2)"]
-          assumptions: []
-          exceptions: ["third_option(A,B)"]
-          conclusions: ["should_be_performed(A)"]
-      language:
-        either/2: "Either %s or %s must be done."
-        less_bad/2: "%s is less bad than %s."
-        third_option/2: "There is a course other than %s and %s."
-      questions:
-        lesser_evil:
-          - {id: C010/Q1, asks: "Is there a third course, so that neither A nor B need be taken?", target: "third_option(A,B)"}
-          - {id: C010/Q2, asks: "Is G1 really less bad than G2?", target: "less_bad(G1,G2)"}
-    examples:
-      - scheme: lesser_evil
-        title: When both would die
-        kialo: "5637.208"
-        use: argument
-        text: When a pregnant person's life is at risk and the foetus would not survive on its own, an abortion is better than letting both the woman and the foetus die.
-        bindings:
-          A: ending the pregnancy
-          B: letting the pregnancy continue
-          G1: the foetus dying
-          G2: both the woman and the foetus dying
-        note: The Kialo text is condensed.
-      - scheme: lesser_evil
-        title: The leg
-        invented: true
-        use: argument
-        text: Either we take off the leg or the infection spreads; losing a leg is terrible, but losing your life is worse, so we operate.
-        bindings:
-          A: amputating the leg
-          B: leaving the leg
-          G1: the patient losing a leg
-          G2: the infection spreading and killing the patient
-        attacks:
-          - question: C010/Q1
-            text: A new antibiotic has cleared infections like this in half the cases; try it for two days before deciding.
-      - scheme: lesser_evil
-        title: Hours or jobs
-        invented: true
-        use: argument
-        text: The firm must either cut everyone's hours by a tenth or lay off a fifth of the staff; shorter hours hurt less, so it should cut hours.
-        bindings:
-          A: cutting everyone's hours by a tenth
-          B: laying off a fifth of the staff
-          G1: everyone earning a tenth less
-          G2: a fifth of the staff losing their jobs
-        attacks:
-          - question: C010/Q2
-            text: The staff who would be laid off are mostly near retirement and would take a generous package; for them a layoff is not worse.
-      - scheme: pragmatic_alternative
-        title: The last train
-        invented: true
-        use: near-miss
-        near_miss_of: lesser_evil
-        text: Either you leave now or you miss the last train, and you don't want to miss it, so leave now.
-        bindings:
-          A: your leaving now
-          B: your missing the last train
-        note: Only one course is said to be bad; nothing is compared, so it is the pragmatic argument from alternatives (34).
     needs:
       - "A warrant that one of the courses must be taken, and the feasible alternatives: two bad courses alone do not show that either must be chosen. (ChatGPT's stage review, 2026-11-22; D083 waits for the sketch)"
     open:
@@ -1242,7 +961,7 @@ candidates:
       by: owner (standing rule of 2026-11-22)
       result: merge
       into: "positive_consequences and negative_consequences, as a question (how serious)"
-      recorded: "docs/decisions.yml D065: applied by proposal D008-D074 (2026-11-25), as the exception too_slight(A,G) of 33.1, 33.2 and their modal variants, neutral as to polarity (D053); the sketch and its examples left the registry then (the proposal keeps examples of its kind)"
+      recorded: "docs/decisions.yml D065: applied by proposal D008-D074 (2026-11-25), as the exception too_slight(A,G) of 33.1, 33.2 and their modal variants, neutral as to polarity (D053); the sketch and its examples left the registry then (the proposal keeps examples of its kind). Change 5 (proposal D173, 2026-12-16) adds the answer scheme slight_consequence (two premises after the named model's review of the proposal's first version (D047): the effect is small, and under the criteria for deciding on the action the outcome, at so small an extent, does not count, since D065 sets no threshold) and proposes the question at a good end, end_too_slight(X,Y) on end_and_means_1, decided under D047 in change 5's round"
     found:
       - "the independent review of proposal D055-D059, version 1, 2026-10-22"
     confidence: medium
@@ -1952,7 +1671,7 @@ candidates:
       date: "2026-11-22"
       by: owner (standing rule of 2026-11-22)
       result: add
-      recorded: "docs/decisions.yml D068: a scheme of its own, through the proposal path"
+      recorded: "docs/decisions.yml D068: a scheme of its own, through the proposal path. Applied by proposal D173 (change 5, 2026-12-16) as incentive_prediction, through change 5's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind). After the named model's review of the proposal's first version (D047), the exception names the incentive it outweighs, stronger_counter_incentive(P,A,G)"
     found:
       - "the independent review of proposal D055-D059, version 1, 2026-10-22"
     confidence: medium
@@ -2019,74 +1738,6 @@ candidates:
         note: People want control over their lives, and enhancement gives it, so they will likely embrace it.
         found: review of D055-D059 v4
         verified: session check, 2026-10-23
-    sketch:
-      schemes:
-        - id: incentive_prediction
-          meta:
-            title: Prediction from an agent's incentives (candidate)
-            source: Candidate C009, not in the compendium.
-          variables: [P, A, G]
-          premises: ["can_do(P,A)", "expects(P,A,G)", "wants(P,G)"]
-          assumptions: []
-          exceptions: ["stronger_counter_incentive(P,A)"]
-          conclusions: ["likely_to_do(P,A)"]
-      language:
-        can_do/2: "%s is in a position to undertake %s."
-        expects/3: "%s expects %s to bring about %s."
-        wants/2: "%s wants %s."
-        likely_to_do/2: "%s is likely to undertake %s."
-        stronger_counter_incentive/2: "%s has a stronger reason not to undertake %s."
-      questions:
-        incentive_prediction:
-          - {id: C009/Q1, asks: "Does P have a stronger reason not to do A?", target: "stronger_counter_incentive(P,A)"}
-          - {id: C009/Q2, asks: "Does P really expect A to bring about G?", target: "expects(P,A,G)"}
-    examples:
-      - scheme: incentive_prediction
-        title: A race for AGI
-        kialo: "27150.197"
-        use: argument
-        text: The military applications of AGI would ensure that governments devote resources to developing it before other governments do.
-        bindings:
-          P: governments
-          A: developing AGI
-          G: military advantage over other governments
-        attacks:
-          - question: C009/Q1
-            text: An arms-control treaty with inspections would make a secret programme costlier than falling behind.
-      - scheme: incentive_prediction
-        title: Curiosity about consciousness
-        kialo: "13564.430"
-        use: argument
-        text: Our curiosity and obsession in the search for human consciousness will lead us to figuring out how to be transhuman.
-        bindings:
-          P: researchers
-          A: pursuing ways to become transhuman
-          G: understanding human consciousness
-        attacks:
-          - question: C009/Q2
-            text: Research on consciousness studies brains as they are; nothing suggests that its researchers expect enhancement to answer their questions.
-      - scheme: incentive_prediction
-        title: A price war
-        invented: true
-        use: argument
-        text: If we cut prices, the supermarket next door will cut theirs too, since it expects to lose its customers otherwise and it wants to keep them.
-        bindings:
-          P: the supermarket next door
-          A: cutting its prices
-          G: keeping its customers
-      - scheme: practical_reasoning2
-        title: Governments should build AGI
-        invented: true
-        use: near-miss
-        near_miss_of: incentive_prediction
-        text: Governments want military superiority, and developing AGI is how to get it, so they should develop it.
-        bindings:
-          P: governments
-          A: governments developing AGI
-          S1: governments lacking military superiority
-          S2: governments having military superiority
-          G: military superiority
-        note: It recommends the action from a goal; the candidate predicts the action from the agent's reasons.
     open:
       - "Its conclusion is a prediction; how does it meet the practical claims (it should not) and the factual claims about the future (cause to effect's will_occur)?"
       - "Is it the practical inference (22.1) used for prediction, a domain version rather than a new scheme?"
@@ -2373,7 +2024,7 @@ candidates:
       by: owner (standing rule of 2026-11-22)
       result: merge
       into: "practical reasoning's better-means exception, answered by D075's answer scheme"
-      recorded: "docs/decisions.yml D066; its coding rule in the guidelines since 2026-11-25 (proposal D008-D074): against practical reasoning, better_means; against a consequence argument, Other naming C017 for a course said to be better, and a proposal of another course (action_amendment, move alternative_means) for one only put forward (kialo-batch2/guidelines.md §3.1, OC6)"
+      recorded: "docs/decisions.yml D066; its coding rule in the guidelines since 2026-11-25 (proposal D008-D074): against practical reasoning, better_means; against a consequence argument, Other naming C017 for a course said to be better, and a proposal of another course (action_amendment, move alternative_means) for one only put forward (kialo-batch2/guidelines.md §3.1, OC6). Change 5 (proposal D173, 2026-12-16) proposes, in place of that Other, the exception better_alternative(A,G) on positive consequences with its answer scheme better_course, decided under D047 in change 5's round (a rejection removes it before the merge); the sketch and its examples left the registry with it. After the named model's review of the proposal's first version (D047), the other course is one that could be taken in A's place in the same decision (substitute_for(B,A)) and brings about G as fully; after the review of the second version, a premise says so, brings_about_as_fully(B,G,A)"
     found:
       - "the second independent review of proposal D055-D059, 2026-10-22"
     confidence: medium
@@ -2463,70 +2114,6 @@ candidates:
         note: Changes in technology and ways of life would do far more for resources than fewer births; another course, with minimising.
         found: review of D055-D059 v4
         verified: session check, 2026-10-23
-    sketch:
-      note: The exception on positive consequences, on D055-D059 version 2's form; none on the negative schemes, since another action is no defeater of a reason against this one.
-      schemes:
-        - id: positive_consequences_alternative
-          meta:
-            title: Positive consequences with an alternatives exception (candidate)
-            source: Candidate C017.
-          variables: [A, G]
-          premises: ["brings_about(A,G)", "good(G)"]
-          assumptions: []
-          exceptions: ["bad_outweighs(A,G)", "too_slight(A,G)", "gain_discounted_by_bearer(A,G)", "better_alternative(A,G)"]
-          conclusions: ["should_be_performed(A)"]
-      language:
-        better_alternative/2: "Some action other than %s would bring about %s at less cost."
-      questions:
-        positive_consequences_alternative:
-          - {id: C017/Q1, asks: "Would another action bring about G at less cost, or more easily, than A?", target: "better_alternative(A,G)"}
-    examples:
-      - scheme: positive_consequences_alternative
-        title: Subsidies instead of a tax
-        invented: true
-        use: argument
-        text: A meat tax would cut emissions from farming, so governments should bring one in.
-        bindings:
-          A: governments putting a tax on meat
-          G: lower emissions from farming
-        attacks:
-          - question: C017/Q1
-            text: Ending the subsidies that keep meat cheap would cut the same emissions and anger fewer voters, as Kialo 13292.171 argues.
-      - scheme: positive_consequences_alternative
-        title: A new lane
-        invented: true
-        use: argument
-        text: A new motorway lane would cut journey times, so the region should build it.
-        bindings:
-          A: the region building a new motorway lane
-          G: shorter journey times
-        attacks:
-          - question: C017/Q1
-            text: Retiming the lights at the two junctions would save the same minutes for a fraction of the price.
-      - scheme: positive_consequences_alternative
-        title: A birth bonus
-        invented: true
-        use: argument
-        text: Paying families a bonus for each child would raise the birth rate, so the state should pay it.
-        bindings:
-          A: the state paying a bonus for each child
-          G: a higher birth rate
-        attacks:
-          - question: C017/Q1
-            text: Cheaper childcare raises the birth rate as much and lets parents keep working, in the spirit of Kialo 5637.14546.
-      - scheme: practical_reasoning2
-        title: Clean air by the cheapest means
-        invented: true
-        use: near-miss
-        near_miss_of: positive_consequences_alternative
-        text: The city's goal is clean air by 2030, and a congestion charge is the way to get there, so it should bring one in.
-        bindings:
-          P: the city
-          A: bringing in a congestion charge
-          S1: the city's air being dirty
-          S2: the city's air being clean
-          G: clean air by 2030
-        note: Against practical reasoning the question exists already (realize_more_effectively, CQ:other_means).
     open:
       - "An exception on positive consequences and the prudential form only, or a question the game borrows from practical reasoning (D023)?"
       - "The batch-2 gold answers CQ:other_means only where the parent is practical reasoning (13292.104, 13292.123; 13292.147 until 2026-11-24, when it became a proposal of another course, since it claims no better means, D006)."

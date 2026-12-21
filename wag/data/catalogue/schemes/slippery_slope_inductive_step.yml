@@ -145,6 +145,9 @@ contrasts:
   text: 'Not a close relative: sign infers what an observed indicator shows, with
     no claim that one event brings on the other and no evaluation passed along.'
   status: drafted by Claude Code, 2026-10-22
+- scheme: factor_interference
+  text: ""
+  status: todo
 - scheme: slippery_slope_base_case
   text: The two halves of one book scheme. Use slippery_slope_base_case once, for
     the link from the action to the first event, and slippery_slope_inductive_step

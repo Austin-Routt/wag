@@ -82,12 +82,27 @@ type Sources struct {
 	// that walton.yml no longer has is a later decision's when a later
 	// applied proposal has walton.yml's (CheckProposal; cases PC4, PC5).
 	Applied map[string][]AppliedTemplate
+	// AppliedSchemes are the schemes the applied proposals added or changed,
+	// by id, each with its formulas: a candidate an earlier proposal sketched
+	// and a later one adopted unchanged is that proposal's (CheckProposal;
+	// case PC6).
+	AppliedSchemes map[string][]AppliedTemplate
 }
 
 // AppliedTemplate is a template an applied proposal set, with the proposal's
 // title and the date it was applied (the start of its "applied").
 type AppliedTemplate struct {
 	Title, Date, Template string
+	// Formulas is an applied scheme's formulas, in one string (formulaKey);
+	// empty for a template.
+	Formulas string
+}
+
+// formulaKey is a scheme's variables and formulas by role, in one string, to
+// compare a candidate's sketch with the scheme a proposal adopted.
+func formulaKey(sc Scheme) string {
+	return strings.Join([]string{strings.Join(sc.Variables, ","), strings.Join(sc.Premises, ";"),
+		strings.Join(sc.Assumptions, ";"), strings.Join(sc.Exceptions, ";"), strings.Join(sc.Conclusions, ";")}, "|")
 }
 
 // Scheme is a Carneades scheme as walton.yml and core.yml write it.
@@ -353,17 +368,17 @@ func Load(root string) (*Sources, error) {
 	if err != nil {
 		return nil, err
 	}
-	s.Applied = appliedTemplates(filepath.Join(root, "docs", "proposals"))
+	s.Applied, s.AppliedSchemes = appliedTemplates(filepath.Join(root, "docs", "proposals"))
 	return s, nil
 }
 
-// appliedTemplates reads the templates of the applied proposals in a folder.
-// A file that is not a proposal is left out: TestCommittedProposals and
-// wag-cli --proposal report it.
-func appliedTemplates(dir string) map[string][]AppliedTemplate {
+// appliedTemplates reads the templates of the applied proposals in a folder,
+// and the schemes they added or changed. A file that is not a proposal is
+// left out: TestCommittedProposals and wag-cli --proposal report it.
+func appliedTemplates(dir string) (map[string][]AppliedTemplate, map[string][]AppliedTemplate) {
 	files, _ := filepath.Glob(filepath.Join(dir, "*.yml"))
 	sort.Strings(files)
-	out := map[string][]AppliedTemplate{}
+	out, schemes := map[string][]AppliedTemplate{}, map[string][]AppliedTemplate{}
 	for _, f := range files {
 		p, err := LoadProposal(f)
 		if err != nil || p.Applied == "" {
@@ -372,8 +387,63 @@ func appliedTemplates(dir string) map[string][]AppliedTemplate {
 		for k, v := range p.Language {
 			out[k] = append(out[k], AppliedTemplate{Title: p.Title, Date: appliedDate(p.Applied), Template: strings.TrimSpace(v)})
 		}
+		for _, sc := range p.Schemes {
+			schemes[sc.ID] = append(schemes[sc.ID], AppliedTemplate{Title: p.Title, Date: appliedDate(p.Applied), Formulas: formulaKey(sc)})
+		}
 	}
-	return out
+	return out, schemes
+}
+
+// laterScheme returns the applied proposal, other than p, that adopted p's
+// candidate sketch sc unchanged into walton.yml (on p's date or later, when p
+// is applied), or nil (case PC6).
+func (s *Sources) laterScheme(p *Proposal, sc Scheme) *AppliedTemplate {
+	since := appliedDate(p.Applied)
+	for i := range s.AppliedSchemes[sc.ID] {
+		at := &s.AppliedSchemes[sc.ID][i]
+		if at.Title != p.Title && at.Date != "" && (since == "" || at.Date >= since) && at.Formulas == formulaKey(sc) {
+			return at
+		}
+	}
+	return nil
+}
+
+// laterSchemeChanged returns the applied proposal, other than p and applied on
+// p's date or later, whose scheme with sc's id is walton.yml's now and differs
+// from the applied proposal p's candidate sketch sc, or nil: the adoption with
+// changes of a sketch that p's record keeps as it was (case PC6). An
+// unapplied proposal's sketch gets nil, so that its candidates stay new.
+func (s *Sources) laterSchemeChanged(p *Proposal, sc Scheme) *AppliedTemplate {
+	since := appliedDate(p.Applied)
+	cur, ok := s.scheme(sc.ID)
+	if since == "" || !ok {
+		return nil
+	}
+	for i := range s.AppliedSchemes[sc.ID] {
+		at := &s.AppliedSchemes[sc.ID][i]
+		if at.Title != p.Title && at.Date != "" && at.Date >= since && at.Formulas != formulaKey(sc) && at.Formulas == formulaKey(cur) {
+			return at
+		}
+	}
+	return nil
+}
+
+// laterCandidateTemplate returns the applied proposal, other than p, that set
+// walton.yml's template for a key p's candidates sketched (on p's date or
+// later, when p is applied), or nil (case PC6).
+func (s *Sources) laterCandidateTemplate(p *Proposal, key string) *AppliedTemplate {
+	cur, ok := s.Language[key]
+	if !ok || p.Candidates == nil || strings.TrimSpace(p.Candidates.Language[key]) != strings.TrimSpace(cur) {
+		return nil
+	}
+	since := appliedDate(p.Applied)
+	for i := range s.Applied[key] {
+		at := &s.Applied[key][i]
+		if at.Title != p.Title && at.Date != "" && (since == "" || at.Date >= since) && at.Template == strings.TrimSpace(cur) {
+			return at
+		}
+	}
+	return nil
 }
 
 // appliedDate is the date an "applied" record starts with (YYYY-MM-DD), or "".

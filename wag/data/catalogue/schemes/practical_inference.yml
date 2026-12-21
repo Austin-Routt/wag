@@ -119,13 +119,13 @@ critical_questions:
   note: 'Practical inference''s own objection, which D091 keeps apart from the side
     effect that outweighs G (22.1/CQ5): doing A would work against G itself. Scoped
     to the agent since 2026-11-24; no answer scheme concludes it yet, so it is argued
-    with Other. One such claim defeats this scheme and leaves practical_reasoning2
-    for the same A, G and P standing.'
+    by the guidelines'' §7, R5.4 (with Other before change 5). One such claim defeats
+    this scheme and leaves practical_reasoning2 for the same A, G and P standing.'
   paraphrase: Would doing A work against G itself, undoing what it is meant to achieve?
   answer: 'The critic, who raises it with an argument. Against: a consequence of doing
     A that sets back G itself, which undercuts the argument through incompatible_consequences(P,A,G).
     For: showing that A''s consequences leave G untouched, or serve it.'
-  status: drafted by Claude Code, 2026-11-24
+  status: drafted by Claude Code, 2026-12-16
 - id: walton/possible_goal
   targets: [{formula: possible_goal(G), locus: assumption}]
   note: 'Neither the book nor the game asks it: the goal''s possibility, apart from
@@ -199,6 +199,9 @@ contrasts:
 - scheme: bridge_from_continuing
   text: ""
   status: todo
+- scheme: incentive_prediction
+  text: ""
+  status: todo
 examples: []
 discrepancies:
 - kind: partial-link
@@ -233,3 +236,7 @@ history:
   by: Claude Code
   what: Drafted walton/incompatible_consequences and walton/possible_goal (proposal
     D004-D075, D088, D091).
+- date: "2026-12-16"
+  by: Claude Code
+  what: 'change 5 (proposal D173): an answer with no answer scheme is coded by the
+    guidelines'' §7, R5.4'

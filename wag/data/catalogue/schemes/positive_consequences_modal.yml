@@ -189,11 +189,11 @@ critical_questions:
   answer: 'The critic, who raises it with an argument. Against: showing that G, though
     real and good, is too small to weigh in the decision on A (a few minutes saved,
     a trivial convenience), which undercuts the argument through too_slight(A,G);
-    a great gain is not slight, however few it reaches. No scheme concludes it: a
-    claim that argues it is coded with Other (docs/kialo-batch2/guidelines.md §3.1,
-    OC9). For: showing that G is large enough to count: its size, how long it lasts,
-    or how much it matters to those it reaches.'
-  status: drafted by Claude Code, 2026-11-27
+    a great gain is not slight, however few it reaches. slight_consequence concludes
+    it (since change 5; docs/kialo-batch2/guidelines.md §3.1, OC9). For: showing that
+    G is large enough to count: its size, how long it lasts, or how much it matters
+    to those it reaches.'
+  status: drafted by Claude Code, 2026-12-16
 - id: walton/gain_discounted_by_bearer
   game:
     id: CQ:gain_discounted
@@ -212,11 +212,13 @@ critical_questions:
   answer: 'The critic, who raises it with an argument. Against: showing that the gain
     goes to those who need it least or have no claim to it (the savings go to well-off
     homeowners), so that it counts for less, which undercuts the argument through
-    gain_discounted_by_bearer(A,G); it grants the gain. Coded with Other (docs/kialo-batch2/guidelines.md
-    §3.1, OC16). A right or a value that rules A out whatever its consequences is
-    not this question (OC5). For: showing that those who gain have a claim to it,
-    or that who gains does not matter here.'
-  status: drafted by Claude Code, 2026-11-25
+    gain_discounted_by_bearer(A,G); it grants the gain. No answer scheme concludes
+    it: coded by the guidelines'' §7, R5.4, the step from the claim''s reason a defeasible
+    modus ponens (with Other before change 5) (docs/kialo-batch2/guidelines.md §3.1,
+    OC16). A right or a value that rules A out whatever its consequences is not this
+    question (OC5). For: showing that those who gain have a claim to it, or that who
+    gains does not matter here.'
+  status: drafted by Claude Code, 2026-12-16
 summary:
   text: 'WAG''s modal variant of positive consequences (33.1; decision D008, 2026-11-25),
     as cause_to_effect_modal is of 28: from may_bring_about(A,G) and good(G) it concludes
@@ -288,6 +290,27 @@ contrasts:
   text: ""
   status: todo
 - scheme: finding_out_first
+  text: ""
+  status: todo
+- scheme: lesser_evil
+  text: ""
+  status: todo
+- scheme: slight_consequence
+  text: ""
+  status: todo
+- scheme: better_course
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_good
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_good_modal
+  text: ""
+  status: todo
+- scheme: pragmatic_evaluation_bad_modal
   text: ""
   status: todo
 examples:
@@ -379,3 +402,7 @@ history:
     33/CQ3 (CQ:bad_outweighs), walton/too_slight (CQ:too_slight, with the paraphrase
     its four schemes share, the refinement of D094) and walton/gain_discounted_by_bearer
     (CQ:gain_discounted).'
+- date: "2026-12-16"
+  by: Claude Code
+  what: 'change 5 (proposal D173): too_slight answered by slight_consequence, the
+    bearer exception by R5.4'

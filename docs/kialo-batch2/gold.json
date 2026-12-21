@@ -6,10 +6,10 @@
   "items.json": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
   "lexicon.json": "3faab058f275808dc551a4743d8955198f9b7f7d78e90b291378ebe59740e1e5",
   "case.json": "89c477cb96cba28f4df3291ccd368a4e02181b403dec565b91a988dbb87094d9",
-  "walton.yml": "baa9f6e50ed06415b6677c489b94dba455b7e9a6101b408195e1a58aedd68d3b",
+  "walton.yml": "a46f57a98b763ba34c37a5b9dea41936c1627b2be9ab7a8fe1c1696622aa9ee3",
   "id-migrations.json": "a0c5bb7afa7cace779ed58fdcccc5a3e416987627f73bc270d40aa0ce3314995",
   "links.json": "740147a2110248131b1b06181620a24dfc37654126a2a96e11a088f2c7dde2b5",
-  "positions.json": "d631e3b9633787b26dbd874caa0c4c8c84886f02ac74a6b9e6b4e3474b6858ee",
+  "positions.json": "b381694e6832de379580372821b1a3e756ee5a0666dfdd0ef2962871045377df",
   "nascq/schemes.json": "7e4dd0b560fbbf8cc416dbe0644e64cee8d48fd271577a3fb14405bc6979c4f8",
   "nascq/critical_questions.json": "29168977843f2efcb2ff8c243b72547feda814eb68e359a6073a44bb3386d160",
   "nascq/edges.json": "96117e79baf130f53eb24b97d253a40665d28ca3038ed1bbe89ec020dd7f6b47"
@@ -129,6 +129,11 @@
    "date": "2026-12-10",
    "by": "change 4 revised (the independent review of change 4, finding 6; walton-clean/tools/edits.py, TITLES_D154)",
    "what": "abduction's title becomes entry 31's name with a marker of our own, \"Abductive Argumentation Scheme (Carneades' form)\", where change 4 had given it our own \"Generic Abduction\"; links.json's reason of 31.1 says so. No formula, link or map changed, and no instance uses abduction. The gold was checked again on the new files and the pins of walton.yml and links.json renewed (validate.py --repin). No coding changed."
+  },
+  {
+   "date": "2026-12-16",
+   "by": "proposal D173, change 5 (recode_c5.py)",
+   "what": "Three schemes gain exceptions (proposal D173, change 5; walton.yml through edits.py, CHANGE5_D173): positive_consequences better_alternative(A,G) and net_cost(A), negative_consequences net_benefit(A), end_and_means_1 end_too_slight(X,Y). Every instance of the three lists them, status supplied (17 claims, each item's adjudication says so). No coding changed: the gold is project reference v1, which change 5's gate reads from its frozen copy, and its Other steps are the census's (D174). Their agreement in d086-rounds.json is carried to their new revisions, an exchange 'change 5' saying why. The pins of walton.yml and positions.json renewed."
   }
  ],
  "items": [
@@ -511,6 +516,13 @@
        "en": "In deciding on action 'governments put a tax on meat', the harm 'food becomes more expensive for the many people who cannot afford it' counts for less because of whom it would fall on.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_benefit(tax_meat)",
+       "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -615,6 +627,14 @@
        "challenges"
       ],
       "what": "the challenge 33.2 CQ3 at the good_outweighs of 13292.7#1 names CQ:good_outweighs, the game's question there (R2); the challenge severity at the too_slight of 13292.7#1 names CQ:too_slight, the game's question there (R2)"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -1182,6 +1202,20 @@
        "en": "In deciding on action 'governments put a tax on meat', the gain 'unhealthy meat consumption is reduced' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(tax_meat,reduced_unhealthy_meat_consumption)",
+       "en": "A course that could be taken in place of 'governments put a tax on meat' would bring about 'unhealthy meat consumption is reduced' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(tax_meat)",
+       "en": "All told, the costs of the action 'governments put a tax on meat' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -1282,6 +1316,14 @@
        "challenges"
       ],
       "what": "the challenge 33.1 CQ3 at the bad_outweighs of 13292.115#1 names CQ:bad_outweighs, the game's question there (R2)"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -1869,6 +1911,13 @@
        "en": "In deciding on action 'governments put a tax on meat', the harm 'cases of anemia increase' counts for less because of whom it would fall on.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_benefit(tax_meat)",
+       "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -2079,6 +2128,14 @@
        "instances.premises"
       ],
       "what": "13292.180#2's exception names its effect: interference(reduced_meat_consumption,more_anemia_cases) (D071, D097); the challenge at 28 CQ3 of 13292.180#2 names interference(reduced_meat_consumption,more_anemia_cases)"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -2140,6 +2197,13 @@
        "en": "In deciding on action 'governments put a tax on meat', the harm 'the country's food security decreases' counts for less because of whom it would fall on.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_benefit(tax_meat)",
+       "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -2339,6 +2403,14 @@
        "instances.premises"
       ],
       "what": "13292.36#2's exception names its effect: interference(tax_meat,food_production_costs_increased) (D071, D097); 13292.36#3's exception names its effect: interference(food_production_costs_increased,food_security_decreased) (D071, D097); its challenge at 28 CQ3 no longer cites 13292.24, a safeguard added to the policy (an action amendment, OC6), as interference; the challenge at 28 CQ3 of 13292.36#3 names interference(food_production_costs_increased,food_security_decreased)"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -2448,6 +2520,13 @@
        "en": "In deciding on action 'governments put a tax on meat', the harm 'people starve because the tax reduces their access to meat' counts for less because of whom it would fall on.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_benefit(tax_meat)",
+       "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -2618,6 +2697,14 @@
        "target"
       ],
       "what": "an accepted reading at 13292.115#1's exception, CQ:bad_outweighs (D115; OC7)"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -3092,6 +3179,20 @@
        "en": "In deciding on action 'governments tax meat and use some of the revenue to encourage research into synthetic meats', the gain 'the development of synthetic meats is advanced' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(tax_meat_and_fund_synthetic_meat_research,synthetic_meat_development_advanced)",
+       "en": "A course that could be taken in place of 'governments tax meat and use some of the revenue to encourage research into synthetic meats' would bring about 'the development of synthetic meats is advanced' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(tax_meat_and_fund_synthetic_meat_research)",
+       "en": "All told, the costs of the action 'governments tax meat and use some of the revenue to encourage research into synthetic meats' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -3172,6 +3273,14 @@
        "challenges"
       ],
       "what": "challenge at good(G): type severity or value (was efficacy)"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -3474,6 +3583,20 @@
        "en": "In deciding on action 'governments regulate the animal farming industry', the gain 'the problems associated with meat production and consumption are resolved' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(regulate_animal_farming_industry,meat_problems_resolved)",
+       "en": "A course that could be taken in place of 'governments regulate the animal farming industry' would bring about 'the problems associated with meat production and consumption are resolved' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(regulate_animal_farming_industry)",
+       "en": "All told, the costs of the action 'governments regulate the animal farming industry' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -3661,6 +3784,14 @@
        "notes"
       ],
       "what": "a proposal of another course, not said to do better: 13292.104#2 (positive_consequences) primary, 13292.104#1 (better_means) retired, action_amendment (move alternative_means) at 13292.1#2's conclusion (D006, D089, OC6)"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    },
@@ -5179,6 +5310,13 @@
        "en": "In deciding on action 'governments put a tax on meat', the harm 'domestic meat producers are pushed out of the market' counts for less because of whom it would fall on.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_benefit(tax_meat)",
+       "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -5332,6 +5470,14 @@
        "notes"
       ],
       "what": "its records say that 13292.45, like 13292.194, is at 13292.12#3's conclusion (D098)"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -6204,6 +6350,13 @@
        "en": "As a means to the good end 'health care costs are reduced', 'unhealthy meat consumption is reduced' would have bad consequences that matter more than that end.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-26 (decision D023, proposal D022-D093): end_and_means_1 borrows the consequence schemes' question of the opposite value, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "end_too_slight(reduced_unhealthy_meat_consumption,reduced_health_care_costs)",
+       "en": "In judging 'unhealthy meat consumption is reduced', the benefit of serving the end 'health care costs are reduced' is too slight to justify a favourable verdict.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -6293,6 +6446,14 @@
        "challenges"
       ],
       "what": "means_to_end: supplied, implicit (was inferred, cite 13292.8); good(reduced_health_care_costs): its note; the opposite-consequences challenge: its formula, the exception it presses"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -6656,6 +6817,20 @@
        "en": "In deciding on action 'governments ration meat through personal carbon budgets (a small amount for everyone, larger amounts at extra cost, very large amounts barred or very expensive)', the gain 'carbon emissions are reduced' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(ration_meat_via_carbon_budgets,carbon_emissions_reduced)",
+       "en": "A course that could be taken in place of 'governments ration meat through personal carbon budgets (a small amount for everyone, larger amounts at extra cost, very large amounts barred or very expensive)' would bring about 'carbon emissions are reduced' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(ration_meat_via_carbon_budgets)",
+       "en": "All told, the costs of the action 'governments ration meat through personal carbon budgets (a small amount for everyone, larger amounts at extra cost, very large amounts barred or very expensive)' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -6783,6 +6958,14 @@
        "target"
       ],
       "what": "its target is the discussion's argument 13292.1#2 (D096), at the same conclusion"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -7018,6 +7201,20 @@
        "en": "In deciding on action 'governments tax only the highest-emitting meats, such as beef, rather than all meat', the gain 'greenhouse gas emissions from meat are reduced' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
+       "en": "A course that could be taken in place of 'governments tax only the highest-emitting meats, such as beef, rather than all meat' would bring about 'greenhouse gas emissions from meat are reduced' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(tax_only_highest_emitting_meats)",
+       "en": "All told, the costs of the action 'governments tax only the highest-emitting meats, such as beef, rather than all meat' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -7137,6 +7334,14 @@
        "challenges"
       ],
       "what": "brings_about: supplied, implicit, with the grounds (was explicit); CQ:side_effect: 13292.149 no longer cited (it answers 13292.147)"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -7207,6 +7412,20 @@
        "en": "In deciding on action 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier', the gain 'domestic meat producers are not pushed out of the market by cheaper imported meat' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
+       "en": "A course that could be taken in place of 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier' would bring about 'domestic meat producers are not pushed out of the market by cheaper imported meat' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(tax_meat_with_import_safeguards)",
+       "en": "All told, the costs of the action 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -7347,6 +7566,14 @@
        "notes"
       ],
       "what": "its note says that 13292.45 is at the same place, not coded the same way"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -8393,6 +8620,20 @@
        "en": "In deciding on action 'governments tax meat together with targeted accompanying measures against unhealthy underconsumption', the gain 'unhealthy underconsumption of meat is prevented' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(tax_meat_with_accompanying_measures,unhealthy_underconsumption_prevented)",
+       "en": "A course that could be taken in place of 'governments tax meat together with targeted accompanying measures against unhealthy underconsumption' would bring about 'unhealthy underconsumption of meat is prevented' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(tax_meat_with_accompanying_measures)",
+       "en": "All told, the costs of the action 'governments tax meat together with targeted accompanying measures against unhealthy underconsumption' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -8482,6 +8723,14 @@
        "challenges"
       ],
       "what": "good(G): inferred, cite 13292.121 (was supplied, without a note)"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -8840,6 +9089,20 @@
        "en": "In deciding on action 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier', the gain 'domestic meat producers are not pushed out of the market by cheaper imported meat' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
+       "en": "A course that could be taken in place of 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier' would bring about 'domestic meat producers are not pushed out of the market by cheaper imported meat' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(tax_meat_with_import_safeguards)",
+       "en": "All told, the costs of the action 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -9005,6 +9268,14 @@
        "challenges"
       ],
       "what": "goal_of_agent: supplied, implicit (was inferred, cite 13292.12); more_acceptable_bringing: its note; brings_about of the amended tax: supplied, implicit (was inferred, cite 13292.12); challenge at realize_more_effectively: type other means (was better means); 22.2 CQ3: type possibility (was efficacy); 22.2 CQ5: type conflicting goals (was severity or value); CQ:side_effect: 13292.149 no longer cited (it answers 13292.147)"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -9065,6 +9336,13 @@
        "en": "In deciding on action 'governments put a tax on meat', the harm 'regenerative agriculture, which produces both meat and environmental benefits, is deterred' counts for less because of whom it would fall on.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_benefit(tax_meat)",
+       "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -9176,6 +9454,14 @@
        "target"
       ],
       "what": "its target is the discussion's argument 13292.1#2 (D096), at the same conclusion"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -9236,6 +9522,13 @@
        "en": "In deciding on action 'governments put a tax on meat', the harm 'the protein intake of millions of people is reduced' counts for less because of whom it would fall on.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_benefit(tax_meat)",
+       "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -9298,6 +9591,13 @@
        "en": "In deciding on action 'governments put a tax on meat', the harm 'governments push to incentivize eating insects as a protein alternative' counts for less because of whom it would fall on.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_benefit(tax_meat)",
+       "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -9370,6 +9670,14 @@
        "instances"
       ],
       "what": "the new exceptions of its consequence scheme (D065), supplied"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }
@@ -9442,6 +9750,20 @@
        "en": "In deciding on action 'governments abolish meat subsidies (or at least exempt meat from them)', the gain 'the consumer price of meat reflects the real costs of meat consumption' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(abolish_meat_subsidies,meat_price_reflects_real_costs)",
+       "en": "A course that could be taken in place of 'governments abolish meat subsidies (or at least exempt meat from them)' would bring about 'the consumer price of meat reflects the real costs of meat consumption' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(abolish_meat_subsidies)",
+       "en": "All told, the costs of the action 'governments abolish meat subsidies (or at least exempt meat from them)' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ],
      "conclusion": {
@@ -9765,6 +10087,14 @@
        "challenges"
       ],
       "what": "22.1 CQ4: type possibility (was efficacy), as at 13292.45 and .118; its note no longer names a better_means instance the record has not had since draft 5 (checker F); CQ:side_effect: 13292.149 no longer cited (it answers 13292.147)"
+     },
+     {
+      "date": "2026-12-16",
+      "by": "proposal D173, change 5 (recode_c5.py)",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
      }
     ]
    }

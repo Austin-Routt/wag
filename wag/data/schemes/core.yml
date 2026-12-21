@@ -2,7 +2,7 @@
 # the entries' game parts and formulas, and game/), with the NASCQ files beside
 # it. Do not edit them: edit the catalogue and generate them again
 # (docs/c5-game.md).
-# catalogue: b1e263a9c94efb9e
+# catalogue: 6632dc17a46e85d4
 #
 # WAG Core Argumentation Schemes for Carneades-4
 #
@@ -62,12 +62,18 @@ language:
   ¬too_slight/2: "In deciding on action %s, %s is not too slight a consequence to count."
   gain_discounted_by_bearer/2: "In deciding on action %s, the gain %s counts for less because of whom it would go to."
   ¬gain_discounted_by_bearer/2: "In deciding on action %s, the gain %s does not count for less because of whom it would go to."
+  better_alternative/2: "A course that could be taken in place of %s would bring about %s as fully, at less cost or more easily."
+  ¬better_alternative/2: "No course that could be taken in place of %s would bring about %s as fully, at less cost or more easily."
+  net_cost/1: "All told, the costs of the action %s outweigh its benefits."
+  ¬net_cost/1: "All told, the costs of the action %s do not outweigh its benefits."
   bad/1: "%s is bad."
   ¬bad/1: "%s is not bad."
   good_outweighs/2: "The action %s has good consequences that outweigh %s."
   ¬good_outweighs/2: "The action %s has no good consequences that outweigh %s."
   harm_discounted_by_bearer/2: "In deciding on action %s, the harm %s counts for less because of whom it would fall on."
   ¬harm_discounted_by_bearer/2: "In deciding on action %s, the harm %s does not count for less because of whom it would fall on."
+  net_benefit/1: "All told, the benefits of the action %s outweigh its costs."
+  ¬net_benefit/1: "All told, the benefits of the action %s do not outweigh its costs."
   reason_retaining_goal/2: "%s is a reason to keep the goal %s."
   ¬reason_retaining_goal/2: "%s is no reason to keep the goal %s."
   judged_positive_value/2: "%s is a positive value for %s."
@@ -209,6 +215,8 @@ argument_schemes:
     - bad_outweighs(A,G)
     - too_slight(A,G)
     - gain_discounted_by_bearer(A,G)
+    - better_alternative(A,G)
+    - net_cost(A)
 
   # As in walton.yml (the book's 33.2): the counterpart of positive
   # consequences; it concludes the opposite of should_be_performed(A), so it
@@ -229,6 +237,7 @@ argument_schemes:
     - good_outweighs(A,G)
     - too_slight(A,G)
     - harm_discounted_by_bearer(A,G)
+    - net_benefit(A)
 
   - id: positive_value
     meta:

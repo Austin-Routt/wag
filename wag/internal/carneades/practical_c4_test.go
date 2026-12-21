@@ -63,7 +63,7 @@ var c4schemes = []c4shape{
 	{"sunk_costs_precommitment", "should_do(priya,race)", map[string]string{"P": "priya", "A": "race", "T1": "march", "T2": "october"},
 		[]string{"choice_at(T2,A)", "precommitted(P,A,T1,T2)"}, nil, nil, []string{"should_do(P,A)"}},
 	{"end_and_means_1", "good(cooking)", map[string]string{"X": "cooking", "Y": "eating_well"},
-		[]string{"means_to_end(X,Y)", "good(Y)"}, nil, []string{"means_bad_outweighs(X,Y)"}, []string{"good(X)"}},
+		[]string{"means_to_end(X,Y)", "good(Y)"}, nil, []string{"means_bad_outweighs(X,Y)", "end_too_slight(X,Y)"}, []string{"good(X)"}},
 	{"end_and_means_bad", "bad(rigging)", map[string]string{"X": "rigging", "Y": "corrupt_mayor"},
 		[]string{"means_to_end(X,Y)", "bad(Y)"}, nil, []string{"means_good_outweighs(X,Y)"}, []string{"bad(X)"}},
 	{"end_and_means_less_bad", "less_bad_as_means(injection,recovery)", map[string]string{"X": "injection", "Y": "recovery"},

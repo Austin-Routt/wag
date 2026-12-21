@@ -63,9 +63,13 @@ func TestPromptsRefusesAnUnknownDataset(t *testing.T) {
 	}
 }
 
-// The annotators' instrument for wave 2 is frozen for its gate: `wag-llm
-// prompts --dataset kialo-13292-batch2` writes, byte for byte, what it wrote
-// at commit 2b268b5 (its system prompt 290,486 characters, sha256 0f2c068a…).
+// The annotators' instrument is frozen for its gate: `wag-llm prompts
+// --dataset kialo-13292-batch2` writes, byte for byte, what change 5 wrote
+// (decisions D172 and D173, 2026-12-17, proposal D173's version 3: its system
+// prompt 325,872 characters, sha256 342caede…), which change 5's gate runs;
+// versions 1 and 2, which their reviews stopped before any run, were 314,126
+// characters, sha256 6ca7bad5…, and 321,822, sha256 83572182…; change 4's, at
+// commit 2b268b5, was 290,486 characters, sha256 0f2c068a….
 // The game's extended schemes and its new moves (docs/game-rules.md §9, §10)
 // are the game's alone: the prompt embeds the NASCQ files, the question map,
 // the families, walton.yml and the guidelines, none of which they change. A
@@ -83,10 +87,10 @@ func TestTheAnnotatorsInstrumentIsFrozen(t *testing.T) {
 	if err := json.Unmarshal(b, &pf); err != nil {
 		t.Fatal(err)
 	}
-	const system = "0f2c068a280f3ee7304dd8b0fb235bdd2a1d7f5c0d3a11d6b3337fac6001d20e"
-	const file = "42831adf282a424e11bb66008abab4c44a89e9fbf53e82faf83159821106e466"
-	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 290486 {
-		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 290486", pf.SystemSHA256, len([]rune(pf.System)), system)
+	const system = "342caededf36780eeb966ff8a6802f6ad8fcb5992328680f66fdddff90bfb50e"
+	const file = "907c9609779cfdfcb35a83f71cfd537ac896bc4b6dbd64b7fbe97187b40b1e86"
+	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 325872 {
+		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 325872", pf.SystemSHA256, len([]rune(pf.System)), system)
 	}
 	if h := sha256.Sum256(b); hex.EncodeToString(h[:]) != file {
 		t.Errorf("the prompts file changed: sha256 %s, frozen %s", hex.EncodeToString(h[:]), file)

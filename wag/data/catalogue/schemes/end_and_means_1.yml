@@ -22,6 +22,7 @@ formulas:
   - good(Y)
   exceptions:
   - means_bad_outweighs(X,Y)
+  - end_too_slight(X,Y)
   conclusions:
   - good(X)
 book:
@@ -67,6 +68,23 @@ critical_questions:
     through means_bad_outweighs(X,Y). For: showing that they are smaller than the
     end''s good, or avoidable.'
   status: drafted by Claude Code, 2026-11-26
+- id: walton/end_too_slight
+  targets: [{formula: 'end_too_slight(X,Y)', locus: exception}]
+  note: 'C005''s question at a good end (proposal D173, change 5; decided under D047
+    in change 5''s round). It is not too_slight(A,G): the consequence schemes'' A
+    is an action (positions.json types its place), and a means may be a thing, so
+    the exception has a formula of its own, as means_bad_outweighs has (D023). The
+    core game asks no question at it; the game''s extended layer asks this one. A
+    claim at it is an undercutter.'
+  paraphrase: Is the benefit of serving the end Y too slight to justify a favourable
+    verdict on X?
+  answer: 'The critic, who raises it with an argument. Against: granting that X serves
+    Y, showing that the benefit makes no material difference by the standard X is
+    judged by (a second way to the same care, where the clinic already sends a nurse),
+    which undercuts the argument through end_too_slight(X,Y). No answer scheme concludes
+    it: coded by the guidelines'' §7, R5.4 (OC9). For: showing that the benefit matters
+    by that standard.'
+  status: drafted by Claude Code, 2026-12-16
 summary:
   text: Use it when a thing or measure X is valued because it is the means to an end
     Y that is good, to conclude that X is good as well. It concludes an evaluation
@@ -78,9 +96,17 @@ contrasts:
 - scheme: practical_inference
   text: practical_inference concludes that the agent should carry out the means; end_and_means_1
     concludes only that the means is good. Choose end_and_means_1 when the text praises
-    X for what it leads to without recommending that anyone do it; choose practical_inference
-    when it recommends X to an agent who holds the goal.
-  status: drafted by Claude Code, 2026-10-22
+    X for an end it serves, someone's aim (OC1), without recommending that anyone
+    do it; choose practical_inference when it recommends X to an agent who holds the
+    goal.
+  status: drafted by Claude Code, 2026-12-16
+- scheme: pragmatic_evaluation_good
+  text: pragmatic_evaluation_good values a thing for an effect that is no one's aim;
+    end_and_means_1 for an end it serves, an aim of those who make, use or misuse
+    it (OC1, D139). Choose end_and_means_1 for a library valued for the reading it
+    serves, an aim of its users; choose pragmatic_evaluation_good for new shops by
+    a motorway, which no one built it for.
+  status: drafted by Claude Code, 2026-12-16
 - scheme: end_and_means_3
   text: Both rest on means_to_end(X,Y) but run in opposite directions. Choose end_and_means_1
     when the end's goodness is the reason to value the means; choose end_and_means_3
@@ -89,21 +115,21 @@ contrasts:
 - scheme: positive_consequences
   text: positive_consequences concludes that an action should be performed because
     it brings about something good. Choose end_and_means_1 when the conclusion is
-    only that X is good, as the gold reads 13292.3; choose positive_consequences when
-    the text goes on to recommend X.
-  status: drafted by Claude Code, 2026-10-22
+    only that X is good for an end it serves (OC1), as the gold reads 13292.3; choose
+    positive_consequences when the text goes on to recommend X.
+  status: drafted by Claude Code, 2026-12-16
 examples:
 - text: Curbing meat consumption would reduce health care costs.
   kialo: "13292.3"
-  coding: 'X = reduced meat consumption; Y = reduced health-care costs. Stated: means_to_end(X,Y).
-    Supplied: good(Y). Conclusion: good(X). Since 2026-11-26 the instance lists the
-    exception means_bad_outweighs(X,Y) (D023); pressed: less meat in poor households
-    means less protein and iron where diets are already short of them, which matters
-    more than the savings on health care. The gold records 13292.121''s further consequence
-    without a formula: it ranks nothing, so it is a rebuttal (OC2). In Kialo it backs
-    the claim that less meat eating is good (13292.115''s good(G)), so the conclusion
-    is an evaluation, not an action.'
-  status: drafted by Claude Code, 2026-11-26
+  coding: 'X = reduced unhealthy meat consumption; Y = reduced health-care costs.
+    Supplied: means_to_end(X,Y), its note beginning ''implicit:'' (the claim states
+    the link for itself), and good(Y). Conclusion: good(X). The instance lists the
+    exceptions means_bad_outweighs(X,Y) (D023) and, since change 5, end_too_slight(X,Y).
+    In Kialo it backs the claim that less meat eating is good (13292.115''s good(G)):
+    lower health care costs are a gain it offers for the tax 13292.115 argues for,
+    an aim of the one who acts there (OC13), so an end the reduction serves, and the
+    conclusion is an evaluation, not an action (the gold''s draft 7; D139).'
+  status: drafted by Claude Code, 2026-12-16
 - text: 'The new water-treatment plant is a good thing: it is how the bay will get
     clean again, and a clean bay benefits everyone who lives here.'
   coding: 'X = the new water-treatment plant; Y = a clean bay. Stated: means_to_end(X,Y),
@@ -204,3 +230,12 @@ history:
   by: Claude Code
   what: 'after proposal D022-D093: its questions, summary, contrasts, discrepancies
     and examples, as the proposal changed them'
+- date: "2026-12-16"
+  by: Claude Code
+  what: D139's two sentences in the contrasts and its 13292.3 example aligned with
+    the gold (draft 7), applied with change 5; the question of end_too_slight (proposal
+    D173)
+- date: "2026-12-16"
+  by: Claude Code
+  what: revised with proposal D173 version 2, after the named model's review of its
+    first version (D047)

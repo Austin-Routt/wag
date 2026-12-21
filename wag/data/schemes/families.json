@@ -191,6 +191,26 @@
      "relation": "related",
      "compendium": "57",
      "note": "walton.yml content applies the rule of a precedent case similar to the current one (similar_case/1, which analogy also used until its two-case form of 2026-10-22)"
+    },
+    {
+     "scheme": "a_fortiori",
+     "relation": "related",
+     "note": "WAG's argument a fortiori (decision D056, candidate C001; change 5, proposal D173): the second case is a stronger case for the claim, not one like the first; it shares analogy's exception difference_against"
+    },
+    {
+     "scheme": "parallel_argument_refutation",
+     "relation": "related",
+     "note": "refutation by a parallel argument that reasons by the same warrant (decision D056, candidate C002; change 5, proposal D173): it compares arguments, not cases, and concludes that the attacked one does not support its conclusion; a relevant disanalogy, in either direction, is its exception"
+    },
+    {
+     "scheme": "relevant_difference",
+     "relation": "related",
+     "note": "WAG's answer scheme for analogy's exception difference_against(C1,C2,P2), the book's 7/CQ1 made out (change 5, proposal D173)"
+    },
+    {
+     "scheme": "treat_alike",
+     "relation": "related",
+     "note": "treating like cases alike, Perelman's rule of justice (draft D-04; change 5, proposal D173, decided under D047 in change 5's round): a criterion applied to one case and not to a like one should not decide the first; also F20"
     }
    ]
   },
@@ -528,6 +548,11 @@
      "scheme": "bridge_from_continuing",
      "relation": "related",
      "note": "a bridge (decision D063, 2026-11-26): from waste's ought_to_continue(P,G) to should_be_performed(A) for an action that continues the effort, with deliberating_agent(P,A) and practical reasoning's questions of the means (D093)"
+    },
+    {
+     "scheme": "incentive_prediction",
+     "relation": "related",
+     "note": "prediction from an agent's incentives (decision D068, candidate C009; change 5, proposal D173): a prospective conclusion, likely_to_do(P,A), never a practical claim"
     }
    ]
   },
@@ -628,6 +653,11 @@
      "relation": "related",
      "compendium": "49",
      "note": "causal chain (F17)"
+    },
+    {
+     "scheme": "factor_interference",
+     "relation": "related",
+     "note": "WAG's answer scheme for cause to effect's exception interference(E1,E2), the book's 28/CQ3 made out (change 5, proposal D173)"
     }
    ]
   },
@@ -683,6 +713,11 @@
      "relation": "counterpart",
      "compendium": "32.2",
      "note": "of 32.1"
+    },
+    {
+     "scheme": "counterexample",
+     "relation": "related",
+     "note": "a counterexample to a general claim (draft D-01; change 5, proposal D173, decided under D047 in change 5's round): one case with the first property that lacks the second; evidence_hypothesis_falsification refutes a hypothesis by a failed prediction"
     }
    ]
   },
@@ -792,6 +827,41 @@
      "scheme": "finding_out_first",
      "relation": "related",
      "note": "WAG's answer scheme for the bridges' exception worth_finding_out_first(A,G), from the conditions of the owner's declaration under D053 (decision D095, 2026-11-26)"
+    },
+    {
+     "scheme": "lesser_evil",
+     "relation": "related",
+     "note": "the lesser evil (decision D083, candidate C010; change 5, proposal D173): one decision maker's forced choice between two feasible courses, both bad, which a third course open to that decision maker defeats"
+    },
+    {
+     "scheme": "slight_consequence",
+     "relation": "related",
+     "note": "WAG's answer scheme for the consequence schemes' exception too_slight(A,G), candidate C005's question (decision D065; change 5, proposal D173): a small effect that, by the criteria that bear on the decision, does not count"
+    },
+    {
+     "scheme": "better_course",
+     "relation": "related",
+     "note": "WAG's answer scheme for positive consequences' exception better_alternative(A,G), candidate C017's question (change 5, proposal D173, decided under D047 in change 5's round)"
+    },
+    {
+     "scheme": "pragmatic_evaluation_good",
+     "relation": "related",
+     "note": "the pragmatic argument in its evaluative form (Perelman and Olbrechts-Tyteca 1969, p. 266): a thing or an event judged by an effect that is no one's aim (D139's sketch; change 5, proposal D173, decided under D047 in change 5's round); an end someone aims at is ends and means (F10)"
+    },
+    {
+     "scheme": "pragmatic_evaluation_bad",
+     "relation": "counterpart",
+     "note": "of pragmatic_evaluation_good, its negative reading; a sided flip, not a D053 polarity pair: the two conclude good(X) and bad(X)"
+    },
+    {
+     "scheme": "pragmatic_evaluation_good_modal",
+     "relation": "variant",
+     "note": "of pragmatic_evaluation_good in the modal mood: an effect the thing may lead to, with the premise that the prospect is likely or serious enough to count in judging it (proposal D173, after the review of its first version; WAG keeps a consequence's mood so, D008); to pragmatic_evaluation_bad_modal a sided flip, not a D053 polarity pair"
+    },
+    {
+     "scheme": "pragmatic_evaluation_bad_modal",
+     "relation": "variant",
+     "note": "of pragmatic_evaluation_bad in the modal mood (proposal D173); to pragmatic_evaluation_good_modal a sided flip, not a D053 polarity pair"
     }
    ]
   },
@@ -1024,6 +1094,11 @@
      "scheme": "defeasible_modus_ponens",
      "relation": "related",
      "note": "generic defeasible rule application, upstream Carneades"
+    },
+    {
+     "scheme": "treat_alike",
+     "relation": "related",
+     "note": "it concludes ¬decides(R,C1), that the criterion should not decide this case, undercutting the argument that applies it there; also F04"
     }
    ]
   },

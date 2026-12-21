@@ -43,6 +43,7 @@ negations:
   bad/1: '%s is not bad.'
   bad_outweighs/2: The action %s has no bad consequences that outweigh %s.
   based_on_evidence/1: '%s, but this is not based on evidence.'
+  better_alternative/2: No course that could be taken in place of %s would bring about %s as fully, at less cost or more easily.
   biased/1: '%s is not biased.'
   bring_about_more_effectively/3: There is no way for %s to reach the state %s more effectively than %s.
   brings_about/2: Doing %s does not bring about %s.
@@ -76,6 +77,8 @@ negations:
   more_effective_means/4: 'For %s, %s would not realize %s more effectively than %s: not more surely, sooner or
     at lower cost.'
   more_on_point/2: '%s is not false in any case more on point than %s.'
+  net_benefit/1: All told, the benefits of the action %s do not outweigh its costs.
+  net_cost/1: All told, the costs of the action %s do not outweigh its benefits.
   other_credible_sources_disagree/1: No other credible source disputes %s.
   position_to_know/2: '%s is not in a position to know about %s.'
   positive_affects/3: '%s does not support the goal %s for %s.'

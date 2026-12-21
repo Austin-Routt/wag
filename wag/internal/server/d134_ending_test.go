@@ -16,7 +16,9 @@ import (
 // game was recorded as over. (testdata/d134-forfeit-before was recorded by
 // the build of bf7ed52: Ann's bridge, Ben's question about its premise, Ann's
 // argument for that premise naming nothing; then "Ann left CQ:premise_acceptable
-// about a1 unanswered".)
+// about a1 unanswered".) It was recorded on the data a0352a9944190d8b, which
+// change 5 changed (proposal D173 added exceptions to the consequence
+// schemes): it loads on that data's frozen copy, as a game recorded then does.
 func TestD134AForfeitRecordedBeforeLoadsAsNotOver(t *testing.T) {
 	b, err := os.ReadFile("testdata/d134-forfeit-before/game.export.json")
 	if err != nil {
@@ -29,7 +31,15 @@ func TestD134AForfeitRecordedBeforeLoadsAsNotOver(t *testing.T) {
 	if e.State == nil || !e.State.Over || e.State.Outcome == nil || !strings.Contains(e.State.Outcome.Reason, "unanswered") {
 		t.Fatalf("the fixture is not the forfeit it should record: %+v", e.State)
 	}
-	s, ts := newTestServerWith(t)
+	frozen, err := ReadData("../../data/frozen/a0352a9944190d8b")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := New(frozen, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := newHandlerServer(t, s)
 	var st State
 	if code := call(t, ts, "POST", "/api/load", string(b), &st); code != 200 {
 		t.Fatalf("load: %d", code)

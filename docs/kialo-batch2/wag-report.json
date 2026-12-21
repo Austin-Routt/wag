@@ -32,8 +32,8 @@
   "not_played": 0,
   "revealed": 1
  },
- "data_sha256": "9cf4faf5bcde488b",
- "annotation_sha256": "ab8543a352f70599bc3f997a8c2e96808f709a61a2a3612f39f19b33f8830ef5",
+ "data_sha256": "f74cef88556ed4e8",
+ "annotation_sha256": "a3a469e11e2ea96ba76004b4bad35fe71db758a5ee40abe76206e87e56204b66",
  "items_sha256": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
  "case_sha256": "89c477cb96cba28f4df3291ccd368a4e02181b403dec565b91a988dbb87094d9",
  "annotation_preservation": {
@@ -187,6 +187,13 @@
        "en": "In deciding on action 'governments put a tax on meat', the harm 'food becomes more expensive for the many people who cannot afford it' counts for less because of whom it would fall on.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_benefit(tax_meat)",
+       "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
@@ -205,7 +212,8 @@
      "exceptions": [
       "good_outweighs(tax_meat,food_less_affordable_for_poor)",
       "too_slight(tax_meat,food_less_affordable_for_poor)",
-      "harm_discounted_by_bearer(tax_meat,food_less_affordable_for_poor)"
+      "harm_discounted_by_bearer(tax_meat,food_less_affordable_for_poor)",
+      "net_benefit(tax_meat)"
      ]
     },
     "bindings_compared": true,
@@ -242,7 +250,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a20",
+   "arg": "a21",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:bridge_possible_harm",
@@ -250,7 +258,7 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "attack",
-    "arg": "a20",
+    "arg": "a21",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "secondary": [
@@ -261,7 +269,7 @@
      "premise": "may_be_unwise_to_perform(tax_meat,tax_revenue_reduced)",
      "played": true,
      "how": "statement",
-     "arg": "a23",
+     "arg": "a24",
      "conclusion": "may_be_unwise_to_perform(tax_meat,tax_revenue_reduced)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -273,7 +281,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a29",
+     "arg": "a30",
      "conclusion": "may_occur(meat_industry_harmed)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -285,7 +293,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a33",
+     "arg": "a34",
      "conclusion": "may_occur(tax_revenue_reduced)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -345,7 +353,7 @@
      ]
     },
     "executed": {
-     "argument": "a20",
+     "argument": "a21",
      "scheme": "AS:bridge_possible_harm",
      "bindings": {
       "A": "tax_meat",
@@ -394,7 +402,7 @@
     "conclusion": null
    },
    "played": "other",
-   "arg": "a37",
+   "arg": "a38",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -402,7 +410,7 @@
     "target_arg": null,
     "target_stmt": "current_circumstances(meat_production_and_consumption_harm_environment)",
     "type": "support",
-    "arg": "a37",
+    "arg": "a38",
     "conclusion": "current_circumstances(meat_production_and_consumption_harm_environment)"
    },
    "integration": "as_intended",
@@ -453,7 +461,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a37",
+     "argument": "a38",
      "scheme": "AS:other",
      "bindings": {
       "C": "current_circumstances(meat_production_and_consumption_harm_environment)",
@@ -503,7 +511,7 @@
     "conclusion": "should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a39",
+   "arg": "a40",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:consequences",
@@ -511,7 +519,7 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "support",
-    "arg": "a39",
+    "arg": "a40",
     "conclusion": "should_be_performed(tax_meat)"
    },
    "integration": "as_intended",
@@ -575,11 +583,25 @@
        "en": "In deciding on action 'governments put a tax on meat', the gain 'unhealthy meat consumption is reduced' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(tax_meat,reduced_unhealthy_meat_consumption)",
+       "en": "A course that could be taken in place of 'governments put a tax on meat' would bring about 'unhealthy meat consumption is reduced' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(tax_meat)",
+       "en": "All told, the costs of the action 'governments put a tax on meat' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
     "executed": {
-     "argument": "a39",
+     "argument": "a40",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "tax_meat",
@@ -593,7 +615,9 @@
      "exceptions": [
       "bad_outweighs(tax_meat,reduced_unhealthy_meat_consumption)",
       "too_slight(tax_meat,reduced_unhealthy_meat_consumption)",
-      "gain_discounted_by_bearer(tax_meat,reduced_unhealthy_meat_consumption)"
+      "gain_discounted_by_bearer(tax_meat,reduced_unhealthy_meat_consumption)",
+      "better_alternative(tax_meat,reduced_unhealthy_meat_consumption)",
+      "net_cost(tax_meat)"
      ]
     },
     "bindings_compared": true,
@@ -630,7 +654,7 @@
     "conclusion": "should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a45",
+   "arg": "a48",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:practical_reasoning_goal",
@@ -638,7 +662,7 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "support",
-    "arg": "a45",
+    "arg": "a48",
     "conclusion": "should_be_performed(tax_meat)"
    },
    "integration": "as_intended",
@@ -753,7 +777,7 @@
      ]
     },
     "executed": {
-     "argument": "a45",
+     "argument": "a48",
      "scheme": "AS:practical_reasoning_goal",
      "bindings": {
       "A": "tax_meat",
@@ -813,7 +837,7 @@
     "conclusion": "too_slight(tax_meat,food_less_affordable_for_poor)"
    },
    "played": "cq-other",
-   "arg": "a56",
+   "arg": "a59",
    "executed": {
     "how": "cq-other",
     "scheme_id": "AS:other",
@@ -821,7 +845,7 @@
     "target_arg": "a14",
     "target_stmt": null,
     "type": "attack",
-    "arg": "a56",
+    "arg": "a59",
     "conclusion": "too_slight(tax_meat,food_less_affordable_for_poor)",
     "formula_of": {
      "text_317ea929b1c28c98": "means_to_end(change_food_consumption_pattern,avoid_meat_tax_burden)",
@@ -876,7 +900,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a56",
+     "argument": "a59",
      "scheme": "AS:other",
      "bindings": {
       "C": "too_slight(tax_meat,food_less_affordable_for_poor)",
@@ -932,7 +956,7 @@
     "conclusion": "¬brings_about(tax_meat,food_less_affordable_for_poor)"
    },
    "played": "cq-other",
-   "arg": "a59",
+   "arg": "a62",
    "executed": {
     "how": "cq-other",
     "scheme_id": "AS:other",
@@ -940,7 +964,7 @@
     "target_arg": "a14",
     "target_stmt": null,
     "type": "attack",
-    "arg": "a59",
+    "arg": "a62",
     "conclusion": "¬brings_about(tax_meat,food_less_affordable_for_poor)",
     "formula_of": {
      "text_07f35af16d7a2f72": "other_protein_cheaper_than_meat",
@@ -996,7 +1020,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a59",
+     "argument": "a62",
      "scheme": "AS:other",
      "bindings": {
       "C": "¬brings_about(tax_meat,food_less_affordable_for_poor)",
@@ -1054,7 +1078,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a63",
+   "arg": "a66",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:negative_consequences",
@@ -1062,7 +1086,7 @@
     "target_arg": null,
     "target_stmt": "¬should_be_performed(tax_meat)",
     "type": "support",
-    "arg": "a63",
+    "arg": "a66",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "secondary": [
@@ -1073,7 +1097,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a69",
+     "arg": "a73",
      "conclusion": "may_occur(more_anemia_cases)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -1145,11 +1169,18 @@
        "en": "In deciding on action 'governments put a tax on meat', the harm 'cases of anemia increase' counts for less because of whom it would fall on.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_benefit(tax_meat)",
+       "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
     "executed": {
-     "argument": "a63",
+     "argument": "a66",
      "scheme": "AS:negative_consequences",
      "bindings": {
       "A": "tax_meat",
@@ -1163,7 +1194,8 @@
      "exceptions": [
       "good_outweighs(tax_meat,more_anemia_cases)",
       "too_slight(tax_meat,more_anemia_cases)",
-      "harm_discounted_by_bearer(tax_meat,more_anemia_cases)"
+      "harm_discounted_by_bearer(tax_meat,more_anemia_cases)",
+      "net_benefit(tax_meat)"
      ]
     },
     "bindings_compared": true,
@@ -1200,7 +1232,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a73",
+   "arg": "a77",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:negative_consequences",
@@ -1208,7 +1240,7 @@
     "target_arg": null,
     "target_stmt": "¬should_be_performed(tax_meat)",
     "type": "support",
-    "arg": "a73",
+    "arg": "a77",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "secondary": [
@@ -1219,7 +1251,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a79",
+     "arg": "a84",
      "conclusion": "may_occur(food_production_costs_increased)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -1231,7 +1263,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a83",
+     "arg": "a88",
      "conclusion": "may_occur(food_security_decreased)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -1300,11 +1332,18 @@
        "en": "In deciding on action 'governments put a tax on meat', the harm 'the country's food security decreases' counts for less because of whom it would fall on.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_benefit(tax_meat)",
+       "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
     "executed": {
-     "argument": "a73",
+     "argument": "a77",
      "scheme": "AS:negative_consequences",
      "bindings": {
       "A": "tax_meat",
@@ -1318,7 +1357,8 @@
      "exceptions": [
       "good_outweighs(tax_meat,food_security_decreased)",
       "too_slight(tax_meat,food_security_decreased)",
-      "harm_discounted_by_bearer(tax_meat,food_security_decreased)"
+      "harm_discounted_by_bearer(tax_meat,food_security_decreased)",
+      "net_benefit(tax_meat)"
      ]
     },
     "bindings_compared": true,
@@ -1355,7 +1395,7 @@
     "conclusion": "bad_outweighs(tax_meat,environmental_harm_from_meat_reduced)"
    },
    "played": "cq",
-   "arg": "a87",
+   "arg": "a92",
    "executed": {
     "how": "cq",
     "scheme_id": "AS:bad_outweighs_good",
@@ -1363,7 +1403,7 @@
     "target_arg": "a1",
     "target_stmt": null,
     "type": "attack",
-    "arg": "a87",
+    "arg": "a92",
     "conclusion": "bad_outweighs(tax_meat,environmental_harm_from_meat_reduced)"
    },
    "secondary": [
@@ -1374,7 +1414,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a91",
+     "arg": "a96",
      "conclusion": "¬should_be_performed(tax_meat)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -1432,7 +1472,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a87",
+     "argument": "a92",
      "scheme": "AS:bad_outweighs_good",
      "bindings": {
       "A": "tax_meat",
@@ -1481,7 +1521,7 @@
     "conclusion": "would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption)"
    },
    "played": "other",
-   "arg": "a95",
+   "arg": "a101",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -1489,7 +1529,7 @@
     "target_arg": null,
     "target_stmt": "¬would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption)",
     "type": "attack",
-    "arg": "a95",
+    "arg": "a101",
     "conclusion": "would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption)",
     "formula_of": {
      "text_83513a1adc12dbd9": "causes(higher_meat_price,reduced_meat_consumption)",
@@ -1504,7 +1544,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a98",
+     "arg": "a104",
      "conclusion": "may_occur(reduced_meat_consumption)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -1516,7 +1556,7 @@
      "premise": "may_occur(higher_meat_price)",
      "played": true,
      "how": "statement",
-     "arg": "a102",
+     "arg": "a108",
      "conclusion": "may_occur(higher_meat_price)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -1566,7 +1606,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a95",
+     "argument": "a101",
      "scheme": "AS:other",
      "bindings": {
       "C": "would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption)",
@@ -1620,7 +1660,7 @@
     "conclusion": "would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption)"
    },
    "played": "other",
-   "arg": "a105",
+   "arg": "a111",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -1628,7 +1668,7 @@
     "target_arg": null,
     "target_stmt": "¬would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption)",
     "type": "attack",
-    "arg": "a105",
+    "arg": "a111",
     "conclusion": "would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption)",
     "formula_of": {
      "text_238085c06ad1f76e": "similar_to(tobacco_tax_case,meat_tax_case)",
@@ -1702,7 +1742,7 @@
      ]
     },
     "executed": {
-     "argument": "a105",
+     "argument": "a111",
      "scheme": "AS:other",
      "bindings": {
       "C": "would_bring_about(tax_meat,meat_production_and_consumption_harm_environment,reduced_meat_consumption)",
@@ -1762,7 +1802,7 @@
     "conclusion": "should_be_performed(tax_meat_and_fund_synthetic_meat_research)"
    },
    "played": "new",
-   "arg": "a109",
+   "arg": "a115",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -1770,7 +1810,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a109",
+    "arg": "a115",
     "conclusion": "should_be_performed(tax_meat_and_fund_synthetic_meat_research)"
    },
    "integration": "as_intended",
@@ -1835,11 +1875,25 @@
        "en": "In deciding on action 'governments tax meat and use some of the revenue to encourage research into synthetic meats', the gain 'the development of synthetic meats is advanced' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(tax_meat_and_fund_synthetic_meat_research,synthetic_meat_development_advanced)",
+       "en": "A course that could be taken in place of 'governments tax meat and use some of the revenue to encourage research into synthetic meats' would bring about 'the development of synthetic meats is advanced' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(tax_meat_and_fund_synthetic_meat_research)",
+       "en": "All told, the costs of the action 'governments tax meat and use some of the revenue to encourage research into synthetic meats' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
     "executed": {
-     "argument": "a109",
+     "argument": "a115",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "tax_meat_and_fund_synthetic_meat_research",
@@ -1853,7 +1907,9 @@
      "exceptions": [
       "bad_outweighs(tax_meat_and_fund_synthetic_meat_research,synthetic_meat_development_advanced)",
       "too_slight(tax_meat_and_fund_synthetic_meat_research,synthetic_meat_development_advanced)",
-      "gain_discounted_by_bearer(tax_meat_and_fund_synthetic_meat_research,synthetic_meat_development_advanced)"
+      "gain_discounted_by_bearer(tax_meat_and_fund_synthetic_meat_research,synthetic_meat_development_advanced)",
+      "better_alternative(tax_meat_and_fund_synthetic_meat_research,synthetic_meat_development_advanced)",
+      "net_cost(tax_meat_and_fund_synthetic_meat_research)"
      ]
     },
     "bindings_compared": true,
@@ -1890,7 +1946,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a115",
+   "arg": "a123",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:bridge_possible_harm",
@@ -1898,7 +1954,7 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "attack",
-    "arg": "a115",
+    "arg": "a123",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "secondary": [
@@ -1909,7 +1965,7 @@
      "premise": "may_be_unwise_to_perform(tax_meat,more_dangerous_meat_production)",
      "played": true,
      "how": "statement",
-     "arg": "a118",
+     "arg": "a126",
      "conclusion": "may_be_unwise_to_perform(tax_meat,more_dangerous_meat_production)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -1967,7 +2023,7 @@
      ]
     },
     "executed": {
-     "argument": "a115",
+     "argument": "a123",
      "scheme": "AS:bridge_possible_harm",
      "bindings": {
       "A": "tax_meat",
@@ -2016,7 +2072,7 @@
     "conclusion": "should_be_performed(regulate_animal_farming_industry)"
    },
    "played": "new",
-   "arg": "a124",
+   "arg": "a132",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -2024,7 +2080,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a124",
+    "arg": "a132",
     "conclusion": "should_be_performed(regulate_animal_farming_industry)"
    },
    "secondary": [
@@ -2035,7 +2091,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a130",
+     "arg": "a140",
      "conclusion": "not_required(tax_meat)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -2107,11 +2163,25 @@
        "en": "In deciding on action 'governments regulate the animal farming industry', the gain 'the problems associated with meat production and consumption are resolved' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(regulate_animal_farming_industry,meat_problems_resolved)",
+       "en": "A course that could be taken in place of 'governments regulate the animal farming industry' would bring about 'the problems associated with meat production and consumption are resolved' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(regulate_animal_farming_industry)",
+       "en": "All told, the costs of the action 'governments regulate the animal farming industry' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
     "executed": {
-     "argument": "a124",
+     "argument": "a132",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "regulate_animal_farming_industry",
@@ -2125,7 +2195,9 @@
      "exceptions": [
       "bad_outweighs(regulate_animal_farming_industry,meat_problems_resolved)",
       "too_slight(regulate_animal_farming_industry,meat_problems_resolved)",
-      "gain_discounted_by_bearer(regulate_animal_farming_industry,meat_problems_resolved)"
+      "gain_discounted_by_bearer(regulate_animal_farming_industry,meat_problems_resolved)",
+      "better_alternative(regulate_animal_farming_industry,meat_problems_resolved)",
+      "net_cost(regulate_animal_farming_industry)"
      ]
     },
     "bindings_compared": true,
@@ -2192,7 +2264,7 @@
     "conclusion": null
    },
    "played": "other",
-   "arg": "a134",
+   "arg": "a144",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -2200,7 +2272,7 @@
     "target_arg": null,
     "target_stmt": "would_be_realized(meat_price_reflects_real_costs,higher_meat_price)",
     "type": "support",
-    "arg": "a134",
+    "arg": "a144",
     "conclusion": "would_be_realized(meat_price_reflects_real_costs,higher_meat_price)"
    },
    "integration": "as_intended",
@@ -2259,7 +2331,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a134",
+     "argument": "a144",
      "scheme": "AS:other",
      "bindings": {
       "C": "would_be_realized(meat_price_reflects_real_costs,higher_meat_price)",
@@ -2307,7 +2379,7 @@
     "conclusion": null
    },
    "played": "other",
-   "arg": "a135",
+   "arg": "a145",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -2315,7 +2387,7 @@
     "target_arg": null,
     "target_stmt": "current_circumstances(meat_price_below_real_costs)",
     "type": "support",
-    "arg": "a135",
+    "arg": "a145",
     "conclusion": "current_circumstances(meat_price_below_real_costs)"
    },
    "secondary": [
@@ -2326,7 +2398,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a137",
+     "arg": "a147",
      "conclusion": "will_occur(meat_price_below_real_costs)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -2382,7 +2454,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a135",
+     "argument": "a145",
      "scheme": "AS:other",
      "bindings": {
       "C": "current_circumstances(meat_price_below_real_costs)",
@@ -2432,15 +2504,15 @@
     "conclusion": "good_outweighs(tax_meat,tax_revenue_reduced)"
    },
    "played": "cq",
-   "arg": "a141",
+   "arg": "a151",
    "executed": {
     "how": "cq",
     "scheme_id": "AS:good_outweighs_bad",
     "cq": "CQ:good_outweighs",
-    "target_arg": "a23",
+    "target_arg": "a24",
     "target_stmt": null,
     "type": "attack",
-    "arg": "a141",
+    "arg": "a151",
     "conclusion": "good_outweighs(tax_meat,tax_revenue_reduced)"
    },
    "integration": "as_intended",
@@ -2496,7 +2568,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a141",
+     "argument": "a151",
      "scheme": "AS:good_outweighs_bad",
      "bindings": {
       "A": "tax_meat",
@@ -2545,7 +2617,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a145",
+   "arg": "a155",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:bridge_possible_harm",
@@ -2553,7 +2625,7 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "attack",
-    "arg": "a145",
+    "arg": "a155",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "secondary": [
@@ -2564,7 +2636,7 @@
      "premise": "may_be_unwise_to_perform(tax_meat,unhealthy_meat_underconsumption)",
      "played": true,
      "how": "statement",
-     "arg": "a148",
+     "arg": "a158",
      "conclusion": "may_be_unwise_to_perform(tax_meat,unhealthy_meat_underconsumption)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -2622,7 +2694,7 @@
      ]
     },
     "executed": {
-     "argument": "a145",
+     "argument": "a155",
      "scheme": "AS:bridge_possible_harm",
      "bindings": {
       "A": "tax_meat",
@@ -2677,7 +2749,7 @@
     "polarity": "against",
     "target_stmt": "current_circumstances(meat_production_and_consumption_harm_environment)",
     "target_arg": null,
-    "arg": "a155",
+    "arg": "a165",
     "conclusion": "meat_harm_less_than_other_pollution"
    },
    "conclusion_preserved": true,
@@ -2707,7 +2779,7 @@
     "polarity": "against",
     "target_stmt": "current_circumstances(meat_production_and_consumption_harm_environment)",
     "target_arg": null,
-    "arg": "a157",
+    "arg": "a167",
     "conclusion": "meat_can_be_produced_sustainably"
    },
    "conclusion_preserved": true,
@@ -2731,7 +2803,7 @@
     "conclusion": "instance(meat_production,environmentally_harmful_activity)"
    },
    "played": "other",
-   "arg": "a158",
+   "arg": "a168",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -2739,7 +2811,7 @@
     "target_arg": null,
     "target_stmt": "current_circumstances(meat_production_and_consumption_harm_environment)",
     "type": "support",
-    "arg": "a158",
+    "arg": "a168",
     "conclusion": "current_circumstances(meat_production_and_consumption_harm_environment)",
     "formula_of": {
      "text_6d9bdbdb9f5eb7c3": "subclass(significant_ghg_source,environmentally_harmful_activity)",
@@ -2757,7 +2829,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a161",
+     "arg": "a171",
      "conclusion": "will_occur(significant_ghg_emissions)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -2769,7 +2841,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a165",
+     "arg": "a175",
      "conclusion": "will_occur(climate_change_driven)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -2823,7 +2895,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a158",
+     "argument": "a168",
      "scheme": "AS:other",
      "bindings": {
       "C": "current_circumstances(meat_production_and_consumption_harm_environment)",
@@ -2877,7 +2949,7 @@
     "conclusion": null
    },
    "played": "other",
-   "arg": "a169",
+   "arg": "a179",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -2885,7 +2957,7 @@
     "target_arg": null,
     "target_stmt": "would_be_realized(environmental_harm_from_meat_reduced,reduced_meat_consumption)",
     "type": "support",
-    "arg": "a169",
+    "arg": "a179",
     "conclusion": "would_be_realized(environmental_harm_from_meat_reduced,reduced_meat_consumption)",
     "formula_of": {
      "text_82eaa9e69341d25c": "would_be_realized(deforestation_slowed,reduced_meat_consumption)"
@@ -2940,7 +3012,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a169",
+     "argument": "a179",
      "scheme": "AS:other",
      "bindings": {
       "C": "would_be_realized(environmental_harm_from_meat_reduced,reduced_meat_consumption)",
@@ -2990,7 +3062,7 @@
     "conclusion": "may_occur(domestic_meat_industry_pushed_out)"
    },
    "played": "other",
-   "arg": "a171",
+   "arg": "a181",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -2998,7 +3070,7 @@
     "target_arg": null,
     "target_stmt": "causes(tax_meat,meat_industry_harmed)",
     "type": "support",
-    "arg": "a171",
+    "arg": "a181",
     "conclusion": "causes(tax_meat,meat_industry_harmed)",
     "formula_of": {
      "text_496b53bb194cc6d9": "may_occur(imported_meat_relatively_cheaper)",
@@ -3016,7 +3088,7 @@
      "premise": "text_496b53bb194cc6d9",
      "played": true,
      "how": "other",
-     "arg": "a174",
+     "arg": "a184",
      "conclusion": "text_496b53bb194cc6d9",
      "conclusion_preserved": true,
      "integration": "failed",
@@ -3031,7 +3103,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a176",
+     "arg": "a186",
      "conclusion": "¬should_be_performed(tax_meat)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -3092,7 +3164,7 @@
      ]
     },
     "executed": {
-     "argument": "a171",
+     "argument": "a181",
      "scheme": "AS:other",
      "bindings": {
       "C": "causes(tax_meat,meat_industry_harmed)",
@@ -3148,7 +3220,7 @@
     "conclusion": "instance(meat_production,environmentally_harmful_activity)"
    },
    "played": "other",
-   "arg": "a182",
+   "arg": "a193",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -3156,7 +3228,7 @@
     "target_arg": null,
     "target_stmt": "current_circumstances(meat_production_and_consumption_harm_environment)",
     "type": "support",
-    "arg": "a182",
+    "arg": "a193",
     "conclusion": "current_circumstances(meat_production_and_consumption_harm_environment)",
     "formula_of": {
      "text_918da76807edc42e": "instance(meat_production,soil_devastating_activity)",
@@ -3174,7 +3246,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a185",
+     "arg": "a196",
      "conclusion": "will_occur(feed_monocultures)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -3186,7 +3258,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a188",
+     "arg": "a199",
      "conclusion": "will_occur(global_soil_health_devastated)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -3240,7 +3312,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a182",
+     "argument": "a193",
      "scheme": "AS:other",
      "bindings": {
       "C": "current_circumstances(meat_production_and_consumption_harm_environment)",
@@ -3299,17 +3371,17 @@
     "formula": "the claim states a condition 13292.115's premise presupposes (excess consumption for the tax to reduce), not the premise; no recorded argument connects them (D102)"
    },
    "played": "statement",
-   "arg": "a193",
+   "arg": "a204",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:verbal_classification",
     "target_stmt": "instance(north_american_meat_consumption,unhealthy_meat_consumption)",
     "type": "support",
-    "arg": "a193",
+    "arg": "a204",
     "conclusion": "instance(north_american_meat_consumption,unhealthy_meat_consumption)",
     "revealed": {
      "statement": "instance(north_american_meat_consumption,unhealthy_meat_consumption)",
-     "arg": "a39"
+     "arg": "a40"
     }
    },
    "secondary": [
@@ -3320,7 +3392,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a196",
+     "arg": "a207",
      "conclusion": "eating_more_meat_than_recommended_is_unhealthy",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -3372,7 +3444,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a193",
+     "argument": "a204",
      "scheme": "AS:verbal_classification",
      "bindings": {
       "F": "meat consumption above guidelines",
@@ -3420,7 +3492,7 @@
     "conclusion": "evaluation_justified(beef_warrants_higher_tax,tax_beef_more_than_wild_game)"
    },
    "played": "new",
-   "arg": "a203",
+   "arg": "a214",
    "executed": {
     "how": "new",
     "scheme_id": "AS:rule",
@@ -3428,7 +3500,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a203",
+    "arg": "a214",
     "conclusion": "evaluation_justified(beef_warrants_higher_tax,tax_beef_more_than_wild_game)"
    },
    "integration": "as_intended",
@@ -3481,7 +3553,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a203",
+     "argument": "a214",
      "scheme": "AS:rule",
      "bindings": {
       "A": "beef impact far greater",
@@ -3529,7 +3601,7 @@
     "conclusion": "¬would_be_realized(deforestation_slowed,reduced_meat_consumption)"
    },
    "played": "other",
-   "arg": "a206",
+   "arg": "a217",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -3537,7 +3609,7 @@
     "target_arg": null,
     "target_stmt": "text_82eaa9e69341d25c",
     "type": "attack",
-    "arg": "a206",
+    "arg": "a217",
     "conclusion": "¬text_82eaa9e69341d25c",
     "formula_of": {
      "text_6b58fc664b4e651d": "causes(crop_production_increased,deforestation_for_cropland)",
@@ -3554,7 +3626,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a210",
+     "arg": "a221",
      "conclusion": "may_occur(crop_production_increased)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -3566,7 +3638,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a214",
+     "arg": "a225",
      "conclusion": "may_occur(deforestation_for_cropland)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -3621,7 +3693,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a206",
+     "argument": "a217",
      "scheme": "AS:other",
      "bindings": {
       "C": "¬text_82eaa9e69341d25c",
@@ -3679,7 +3751,7 @@
     "conclusion": "good(reduced_unhealthy_meat_consumption)"
    },
    "played": "statement",
-   "arg": "a218",
+   "arg": "a229",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:end_and_means_1",
@@ -3687,7 +3759,7 @@
     "target_arg": null,
     "target_stmt": "good(reduced_unhealthy_meat_consumption)",
     "type": "support",
-    "arg": "a218",
+    "arg": "a229",
     "conclusion": "good(reduced_unhealthy_meat_consumption)"
    },
    "integration": "as_intended",
@@ -3740,11 +3812,18 @@
        "en": "As a means to the good end 'health care costs are reduced', 'unhealthy meat consumption is reduced' would have bad consequences that matter more than that end.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-26 (decision D023, proposal D022-D093): end_and_means_1 borrows the consequence schemes' question of the opposite value, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "end_too_slight(reduced_unhealthy_meat_consumption,reduced_health_care_costs)",
+       "en": "In judging 'unhealthy meat consumption is reduced', the benefit of serving the end 'health care costs are reduced' is too slight to justify a favourable verdict.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
     "executed": {
-     "argument": "a218",
+     "argument": "a229",
      "scheme": "AS:end_and_means_1",
      "bindings": {
       "X": "reduced_unhealthy_meat_consumption",
@@ -3756,7 +3835,8 @@
       "good(reduced_health_care_costs)"
      ],
      "exceptions": [
-      "means_bad_outweighs(reduced_unhealthy_meat_consumption,reduced_health_care_costs)"
+      "means_bad_outweighs(reduced_unhealthy_meat_consumption,reduced_health_care_costs)",
+      "end_too_slight(reduced_unhealthy_meat_consumption,reduced_health_care_costs)"
      ]
     },
     "bindings_compared": true,
@@ -3793,7 +3873,7 @@
     "conclusion": "should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a222",
+   "arg": "a234",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:practical_analogy_positive",
@@ -3801,7 +3881,7 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "support",
-    "arg": "a222",
+    "arg": "a234",
     "conclusion": "should_be_performed(tax_meat)"
    },
    "integration": "as_intended",
@@ -3870,7 +3950,7 @@
      ]
     },
     "executed": {
-     "argument": "a222",
+     "argument": "a234",
      "scheme": "AS:practical_analogy_positive",
      "bindings": {
       "A1": "eco damaging business case",
@@ -3922,7 +4002,7 @@
     "conclusion": "will_occur(significant_ghg_emissions)"
    },
    "played": "other",
-   "arg": "a227",
+   "arg": "a239",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -3930,7 +4010,7 @@
     "target_arg": null,
     "target_stmt": "causes(meat_production,significant_ghg_emissions)",
     "type": "support",
-    "arg": "a227",
+    "arg": "a239",
     "conclusion": "causes(meat_production,significant_ghg_emissions)",
     "formula_of": {
      "text_434d7750d98d2c05": "causes(meat_production_energy_intensive,significant_ghg_emissions)",
@@ -3992,7 +4072,7 @@
      ]
     },
     "executed": {
-     "argument": "a227",
+     "argument": "a239",
      "scheme": "AS:other",
      "bindings": {
       "C": "causes(meat_production,significant_ghg_emissions)",
@@ -4048,7 +4128,7 @@
     "conclusion": "should_be_performed(ration_meat_via_carbon_budgets)"
    },
    "played": "new",
-   "arg": "a230",
+   "arg": "a242",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -4056,7 +4136,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a230",
+    "arg": "a242",
     "conclusion": "should_be_performed(ration_meat_via_carbon_budgets)"
    },
    "integration": "as_intended",
@@ -4124,11 +4204,25 @@
        "en": "In deciding on action 'governments ration meat through personal carbon budgets (a small amount for everyone, larger amounts at extra cost, very large amounts barred or very expensive)', the gain 'carbon emissions are reduced' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(ration_meat_via_carbon_budgets,carbon_emissions_reduced)",
+       "en": "A course that could be taken in place of 'governments ration meat through personal carbon budgets (a small amount for everyone, larger amounts at extra cost, very large amounts barred or very expensive)' would bring about 'carbon emissions are reduced' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(ration_meat_via_carbon_budgets)",
+       "en": "All told, the costs of the action 'governments ration meat through personal carbon budgets (a small amount for everyone, larger amounts at extra cost, very large amounts barred or very expensive)' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
     "executed": {
-     "argument": "a230",
+     "argument": "a242",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "ration_meat_via_carbon_budgets",
@@ -4142,7 +4236,9 @@
      "exceptions": [
       "bad_outweighs(ration_meat_via_carbon_budgets,carbon_emissions_reduced)",
       "too_slight(ration_meat_via_carbon_budgets,carbon_emissions_reduced)",
-      "gain_discounted_by_bearer(ration_meat_via_carbon_budgets,carbon_emissions_reduced)"
+      "gain_discounted_by_bearer(ration_meat_via_carbon_budgets,carbon_emissions_reduced)",
+      "better_alternative(ration_meat_via_carbon_budgets,carbon_emissions_reduced)",
+      "net_cost(ration_meat_via_carbon_budgets)"
      ]
     },
     "bindings_compared": true,
@@ -4179,7 +4275,7 @@
     "conclusion": "interference(reduced_meat_consumption,more_anemia_cases)"
    },
    "played": "other",
-   "arg": "a236",
+   "arg": "a250",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -4187,7 +4283,7 @@
     "target_arg": null,
     "target_stmt": "interference(reduced_meat_consumption,more_anemia_cases)",
     "type": "support",
-    "arg": "a236",
+    "arg": "a250",
     "conclusion": "interference(reduced_meat_consumption,more_anemia_cases)",
     "formula_of": {
      "text_1b65cbbd867bdc01": "possible(buy_iron_supplements)",
@@ -4242,7 +4338,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a236",
+     "argument": "a250",
      "scheme": "AS:other",
      "bindings": {
       "C": "interference(reduced_meat_consumption,more_anemia_cases)",
@@ -4300,7 +4396,7 @@
     "conclusion": "should_be_performed(tax_only_highest_emitting_meats)"
    },
    "played": "new",
-   "arg": "a240",
+   "arg": "a254",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -4308,7 +4404,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a240",
+    "arg": "a254",
     "conclusion": "should_be_performed(tax_only_highest_emitting_meats)"
    },
    "integration": "as_intended",
@@ -4378,11 +4474,25 @@
        "en": "In deciding on action 'governments tax only the highest-emitting meats, such as beef, rather than all meat', the gain 'greenhouse gas emissions from meat are reduced' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
+       "en": "A course that could be taken in place of 'governments tax only the highest-emitting meats, such as beef, rather than all meat' would bring about 'greenhouse gas emissions from meat are reduced' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(tax_only_highest_emitting_meats)",
+       "en": "All told, the costs of the action 'governments tax only the highest-emitting meats, such as beef, rather than all meat' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
     "executed": {
-     "argument": "a240",
+     "argument": "a254",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "tax_only_highest_emitting_meats",
@@ -4396,7 +4506,9 @@
      "exceptions": [
       "bad_outweighs(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
       "too_slight(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
-      "gain_discounted_by_bearer(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)"
+      "gain_discounted_by_bearer(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
+      "better_alternative(tax_only_highest_emitting_meats,meat_ghg_emissions_reduced)",
+      "net_cost(tax_only_highest_emitting_meats)"
      ]
     },
     "bindings_compared": true,
@@ -4433,7 +4545,7 @@
     "conclusion": "should_be_performed(tax_meat_with_import_safeguards)"
    },
    "played": "new",
-   "arg": "a246",
+   "arg": "a262",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -4441,7 +4553,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a246",
+    "arg": "a262",
     "conclusion": "should_be_performed(tax_meat_with_import_safeguards)"
    },
    "integration": "as_intended",
@@ -4510,11 +4622,25 @@
        "en": "In deciding on action 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier', the gain 'domestic meat producers are not pushed out of the market by cheaper imported meat' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
+       "en": "A course that could be taken in place of 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier' would bring about 'domestic meat producers are not pushed out of the market by cheaper imported meat' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(tax_meat_with_import_safeguards)",
+       "en": "All told, the costs of the action 'governments tax meat and require imported meat to meet environmental and animal-welfare standards or to pass a high tariff barrier' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
     "executed": {
-     "argument": "a246",
+     "argument": "a262",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "tax_meat_with_import_safeguards",
@@ -4528,7 +4654,9 @@
      "exceptions": [
       "bad_outweighs(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
       "too_slight(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
-      "gain_discounted_by_bearer(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)"
+      "gain_discounted_by_bearer(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
+      "better_alternative(tax_meat_with_import_safeguards,domestic_producers_protected_from_imports)",
+      "net_cost(tax_meat_with_import_safeguards)"
      ]
     },
     "bindings_compared": true,
@@ -4565,7 +4693,7 @@
     "conclusion": "interference(reduced_meat_consumption,more_anemia_cases)"
    },
    "played": "other",
-   "arg": "a252",
+   "arg": "a270",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -4573,7 +4701,7 @@
     "target_arg": null,
     "target_stmt": "interference(reduced_meat_consumption,more_anemia_cases)",
     "type": "support",
-    "arg": "a252",
+    "arg": "a270",
     "conclusion": "interference(reduced_meat_consumption,more_anemia_cases)",
     "formula_of": {
      "text_b7b68b9f7e99a31f": "meat_reducers_would_eat_iron_rich_plant_foods",
@@ -4631,7 +4759,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a252",
+     "argument": "a270",
      "scheme": "AS:other",
      "bindings": {
       "C": "interference(reduced_meat_consumption,more_anemia_cases)",
@@ -4695,7 +4823,7 @@
     "polarity": "against",
     "target_stmt": "¬should_be_performed(tax_meat)",
     "target_arg": null,
-    "arg": "a257",
+    "arg": "a275",
     "conclusion": "should_be_performed(tax_meat_outside_poor_countries)"
    },
    "conclusion_preserved": true,
@@ -4719,7 +4847,7 @@
     "conclusion": "¬brings_about(tax_meat,starvation_from_reduced_meat_access)"
    },
    "played": "other",
-   "arg": "a258",
+   "arg": "a276",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -4727,7 +4855,7 @@
     "target_arg": null,
     "target_stmt": "brings_about(tax_meat,starvation_from_reduced_meat_access)",
     "type": "attack",
-    "arg": "a258",
+    "arg": "a276",
     "conclusion": "¬brings_about(tax_meat,starvation_from_reduced_meat_access)",
     "formula_of": {
      "text_b6a7b533115d3463": "at_risk_people_eat_little_meat",
@@ -4786,7 +4914,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a258",
+     "argument": "a276",
      "scheme": "AS:other",
      "bindings": {
       "C": "¬brings_about(tax_meat,starvation_from_reduced_meat_access)",
@@ -4847,7 +4975,7 @@
    "executed": {
     "how": "challenge",
     "cq": "CQ:likelihood",
-    "target_arg": "a124",
+    "target_arg": "a132",
     "premise": "brings_about(regulate_animal_farming_industry,meat_problems_resolved)",
     "accepted": true,
     "error": null
@@ -4872,7 +5000,7 @@
     "conclusion": "external_ghg_costs_highest_for_animal_products"
    },
    "played": "statement",
-   "arg": "a263",
+   "arg": "a281",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:expert_opinion",
@@ -4880,7 +5008,7 @@
     "target_arg": null,
     "target_stmt": "current_circumstances(meat_price_below_real_costs)",
     "type": "support",
-    "arg": "a263",
+    "arg": "a281",
     "conclusion": "current_circumstances(meat_price_below_real_costs)"
    },
    "secondary": [
@@ -4891,7 +5019,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a270",
+     "arg": "a288",
      "conclusion": "policy_to_close_food_price_gap_urgent",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -4978,7 +5106,7 @@
      ]
     },
     "executed": {
-     "argument": "a263",
+     "argument": "a281",
      "scheme": "AS:expert_opinion",
      "bindings": {
       "D": "external costs of food",
@@ -5048,15 +5176,15 @@
     "conclusion": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)"
    },
    "played": "cq-other",
-   "arg": "a276",
+   "arg": "a294",
    "executed": {
     "how": "cq-other",
     "scheme_id": "AS:other",
     "cq": "CQ:modal_likelihood",
-    "target_arg": "a148",
+    "target_arg": "a158",
     "target_stmt": null,
     "type": "attack",
-    "arg": "a276",
+    "arg": "a294",
     "conclusion": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)",
     "formula_of": {
      "text_7bda9e849a21daf3": "brings_about(tax_meat,reduced_meat_consumption)",
@@ -5071,7 +5199,7 @@
      "premise": "text_b3c79f5816712325",
      "played": true,
      "how": "statement",
-     "arg": "a279",
+     "arg": "a297",
      "conclusion": "text_b3c79f5816712325",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -5123,7 +5251,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a276",
+     "argument": "a294",
      "scheme": "AS:other",
      "bindings": {
       "C": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)",
@@ -5177,7 +5305,7 @@
     "conclusion": "should_be_performed(tax_meat_with_accompanying_measures)"
    },
    "played": "new",
-   "arg": "a286",
+   "arg": "a304",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -5185,7 +5313,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a286",
+    "arg": "a304",
     "conclusion": "should_be_performed(tax_meat_with_accompanying_measures)"
    },
    "integration": "as_intended",
@@ -5251,11 +5379,25 @@
        "en": "In deciding on action 'governments tax meat together with targeted accompanying measures against unhealthy underconsumption', the gain 'unhealthy underconsumption of meat is prevented' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(tax_meat_with_accompanying_measures,unhealthy_underconsumption_prevented)",
+       "en": "A course that could be taken in place of 'governments tax meat together with targeted accompanying measures against unhealthy underconsumption' would bring about 'unhealthy underconsumption of meat is prevented' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(tax_meat_with_accompanying_measures)",
+       "en": "All told, the costs of the action 'governments tax meat together with targeted accompanying measures against unhealthy underconsumption' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
     "executed": {
-     "argument": "a286",
+     "argument": "a304",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "tax_meat_with_accompanying_measures",
@@ -5269,7 +5411,9 @@
      "exceptions": [
       "bad_outweighs(tax_meat_with_accompanying_measures,unhealthy_underconsumption_prevented)",
       "too_slight(tax_meat_with_accompanying_measures,unhealthy_underconsumption_prevented)",
-      "gain_discounted_by_bearer(tax_meat_with_accompanying_measures,unhealthy_underconsumption_prevented)"
+      "gain_discounted_by_bearer(tax_meat_with_accompanying_measures,unhealthy_underconsumption_prevented)",
+      "better_alternative(tax_meat_with_accompanying_measures,unhealthy_underconsumption_prevented)",
+      "net_cost(tax_meat_with_accompanying_measures)"
      ]
     },
     "bindings_compared": true,
@@ -5306,7 +5450,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "other",
-   "arg": "a292",
+   "arg": "a312",
    "executed": {
     "how": "other",
     "scheme_id": "AS:other",
@@ -5314,7 +5458,7 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "attack",
-    "arg": "a292",
+    "arg": "a312",
     "conclusion": "¬should_be_performed(tax_meat)",
     "formula_of": {
      "text_57e47ae88cb56d8c": "tax_meat_involves_state_in_meat_eating",
@@ -5329,7 +5473,7 @@
      "premise": "text_6cd4d1bcf67f7910",
      "played": true,
      "how": "other",
-     "arg": "a295",
+     "arg": "a315",
      "conclusion": "text_6cd4d1bcf67f7910",
      "conclusion_preserved": true,
      "integration": "failed",
@@ -5380,7 +5524,7 @@
      "exceptions": []
     },
     "executed": {
-     "argument": "a292",
+     "argument": "a312",
      "scheme": "AS:other",
      "bindings": {
       "C": "¬should_be_performed(tax_meat)",
@@ -5433,9 +5577,9 @@
     "target_formula": "¬should_be_performed(tax_meat)",
     "conclusion": "should_be_performed(tax_meat_with_import_safeguards)"
    },
-   "played": "no: new: G1: this argument is already in the graph as a246",
+   "played": "no: new: G1: this argument is already in the graph as a262",
    "executed": null,
-   "duplicate_of": "a246",
+   "duplicate_of": "a262",
    "secondary": [
     {
      "instance": "13292.45#1",
@@ -5444,7 +5588,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a298",
+     "arg": "a318",
      "conclusion": "should_be_performed(raise_import_standards)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -5470,7 +5614,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a311",
+   "arg": "a331",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:negative_consequences",
@@ -5478,7 +5622,7 @@
     "target_arg": null,
     "target_stmt": "should_be_performed(tax_meat)",
     "type": "attack",
-    "arg": "a311",
+    "arg": "a331",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "integration": "as_intended",
@@ -5545,11 +5689,18 @@
        "en": "In deciding on action 'governments put a tax on meat', the harm 'regenerative agriculture, which produces both meat and environmental benefits, is deterred' counts for less because of whom it would fall on.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_benefit(tax_meat)",
+       "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
     "executed": {
-     "argument": "a311",
+     "argument": "a331",
      "scheme": "AS:negative_consequences",
      "bindings": {
       "A": "tax_meat",
@@ -5563,7 +5714,8 @@
      "exceptions": [
       "good_outweighs(tax_meat,regenerative_agriculture_deterred)",
       "too_slight(tax_meat,regenerative_agriculture_deterred)",
-      "harm_discounted_by_bearer(tax_meat,regenerative_agriculture_deterred)"
+      "harm_discounted_by_bearer(tax_meat,regenerative_agriculture_deterred)",
+      "net_benefit(tax_meat)"
      ]
     },
     "bindings_compared": true,
@@ -5600,7 +5752,7 @@
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "played": "statement",
-   "arg": "a317",
+   "arg": "a338",
    "executed": {
     "how": "statement",
     "scheme_id": "AS:negative_consequences",
@@ -5608,7 +5760,7 @@
     "target_arg": null,
     "target_stmt": "¬should_be_performed(tax_meat)",
     "type": "support",
-    "arg": "a317",
+    "arg": "a338",
     "conclusion": "¬should_be_performed(tax_meat)"
    },
    "secondary": [
@@ -5619,7 +5771,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a323",
+     "arg": "a345",
      "conclusion": "¬should_be_performed(tax_meat)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -5690,11 +5842,18 @@
        "en": "In deciding on action 'governments put a tax on meat', the harm 'the protein intake of millions of people is reduced' counts for less because of whom it would fall on.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_benefit(tax_meat)",
+       "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
     "executed": {
-     "argument": "a317",
+     "argument": "a338",
      "scheme": "AS:negative_consequences",
      "bindings": {
       "A": "tax_meat",
@@ -5708,7 +5867,8 @@
      "exceptions": [
       "good_outweighs(tax_meat,protein_intake_of_millions_reduced)",
       "too_slight(tax_meat,protein_intake_of_millions_reduced)",
-      "harm_discounted_by_bearer(tax_meat,protein_intake_of_millions_reduced)"
+      "harm_discounted_by_bearer(tax_meat,protein_intake_of_millions_reduced)",
+      "net_benefit(tax_meat)"
      ]
     },
     "bindings_compared": true,
@@ -5745,7 +5905,7 @@
     "conclusion": "should_be_performed(abolish_meat_subsidies)"
    },
    "played": "new",
-   "arg": "a329",
+   "arg": "a352",
    "executed": {
     "how": "new",
     "scheme_id": "AS:consequences",
@@ -5753,7 +5913,7 @@
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
-    "arg": "a329",
+    "arg": "a352",
     "conclusion": "should_be_performed(abolish_meat_subsidies)"
    },
    "secondary": [
@@ -5764,7 +5924,7 @@
      "premise": null,
      "played": true,
      "how": "new",
-     "arg": "a335",
+     "arg": "a360",
      "conclusion": "should_be_performed(abolish_meat_subsidies)",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -5776,7 +5936,7 @@
      "premise": null,
      "played": true,
      "how": "other-new",
-     "arg": "a347",
+     "arg": "a372",
      "conclusion": "text_6c7cb3742313959d",
      "conclusion_preserved": true,
      "integration": "as_intended"
@@ -5847,11 +6007,25 @@
        "en": "In deciding on action 'governments abolish meat subsidies (or at least exempt meat from them)', the gain 'the consumer price of meat reflects the real costs of meat consumption' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(abolish_meat_subsidies,meat_price_reflects_real_costs)",
+       "en": "A course that could be taken in place of 'governments abolish meat subsidies (or at least exempt meat from them)' would bring about 'the consumer price of meat reflects the real costs of meat consumption' as fully, at less cost or more easily.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(abolish_meat_subsidies)",
+       "en": "All told, the costs of the action 'governments abolish meat subsidies (or at least exempt meat from them)' outweigh its benefits.",
+       "status": "supplied",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-16 (proposal D173, change 5): the balance of all of the action's consequences (C004, D083), another course, which could be taken in the action's place, bringing the same good as fully at less cost (C017's question) and, at a good end, a benefit too slight to justify a favourable verdict on its means (C005's question) are exceptions, the critic's to support."
       }
      ]
     },
     "executed": {
-     "argument": "a329",
+     "argument": "a352",
      "scheme": "AS:consequences",
      "bindings": {
       "A": "abolish_meat_subsidies",
@@ -5865,7 +6039,9 @@
      "exceptions": [
       "bad_outweighs(abolish_meat_subsidies,meat_price_reflects_real_costs)",
       "too_slight(abolish_meat_subsidies,meat_price_reflects_real_costs)",
-      "gain_discounted_by_bearer(abolish_meat_subsidies,meat_price_reflects_real_costs)"
+      "gain_discounted_by_bearer(abolish_meat_subsidies,meat_price_reflects_real_costs)",
+      "better_alternative(abolish_meat_subsidies,meat_price_reflects_real_costs)",
+      "net_cost(abolish_meat_subsidies)"
      ]
     },
     "bindings_compared": true,

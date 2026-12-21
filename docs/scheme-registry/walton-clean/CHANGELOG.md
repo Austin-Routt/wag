@@ -1,6 +1,6 @@
 # walton.yml cleanup: changelog
 
-Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (2487 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): the same 111 schemes in the same order, 34 of them changed by the owner's decisions (`ad_baculum`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `danger`, `division_generic`, `end_and_means_1`, `evidence_hypothesis_falsification`, `fear`, `from_example`, `group_2`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `waste`), and 19 added by them (`bad_outweighs_good`, `better_means`, `bridge_from_agent`, `bridge_from_continuing`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `end_and_means_bad`, `end_and_means_less_bad`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `harm_reduction`, `negative_consequences_modal`, `negative_consequences_reasoning`, `positive_consequences_modal`, `precedent_slippery_slope`, `sunk_costs_precommitment`, `whole_into_parts`); 130 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
+Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (2790 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): the same 111 schemes in the same order, 34 of them changed by the owner's decisions (`ad_baculum`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `danger`, `division_generic`, `end_and_means_1`, `evidence_hypothesis_falsification`, `fear`, `from_example`, `group_2`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `waste`), and 33 added by them (`a_fortiori`, `bad_outweighs_good`, `better_course`, `better_means`, `bridge_from_agent`, `bridge_from_continuing`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `counterexample`, `end_and_means_bad`, `end_and_means_less_bad`, `factor_interference`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `harm_reduction`, `incentive_prediction`, `lesser_evil`, `negative_consequences_modal`, `negative_consequences_reasoning`, `parallel_argument_refutation`, `positive_consequences_modal`, `pragmatic_evaluation_bad`, `pragmatic_evaluation_bad_modal`, `pragmatic_evaluation_good`, `pragmatic_evaluation_good_modal`, `precedent_slippery_slope`, `relevant_difference`, `slight_consequence`, `sunk_costs_precommitment`, `treat_alike`, `whole_into_parts`); 144 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
 
 ## Gate
 
@@ -12,14 +12,14 @@ Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (
 | 1 strict-decode errors | 1 | 3 | 0 | 0 |
 | 1 stderr during import | none | yes | none | none |
 | 2 validator problems (before / after instantiation) | – | 142 / 155 | 5 / 5 | 0 / 0 |
-| 3 schemes failing InstantiateScheme checks | – | 34 of 111 | 0 of 130 | 0 of 130 |
+| 3 schemes failing InstantiateScheme checks | – | 34 of 111 | 0 of 144 | 0 of 144 |
 | 4 language problems | – | 93 | 0 | 0 |
-| schemes passing checks 2–4 | – | 66 of 111 | 128 of 130 | 130 of 130 |
+| schemes passing checks 2–4 | – | 66 of 111 | 142 of 144 | 144 of 144 |
 | **GATE** | **FAIL** | **FAIL** | **FAIL** | **PASS** |
 
 (The validator count before instantiation for the syntax-only file includes one entry for the term-parser errors printed to stderr, and 4 for the reserved names `is` (D084) and `true` (repaired by the cleaning), which the engine's validator has reported since 2026-11-22; the audit's 137 is the same list without these 5.)
 
-**The cleaned file does not pass the whole gate.** Checks 1, 3 and 4 pass for all 130 schemes, and check 2 passes for 128. Two fail one validator rule only: every variable must occur in a premise. In `ad_hominem` and `regulative_rule`, a variable occurs only in the conclusion or an exception. Fixing that means adding or changing a premise, which the rules for this cleanup forbid. See [Schemes that cannot pass without a change of meaning](#schemes-that-cannot-pass-without-a-change-of-meaning). D084 renamed the reserved predicate `is/2` to `is_a/2` in `group_2`, `rule_physical_world_1` and the language key, preserving the template and argument order. The engine reported three related reserved-name problems before this migration; they are now gone. These schemes still instantiate correctly (check 3), and WAG's loader does not run the validator.
+**The cleaned file does not pass the whole gate.** Checks 1, 3 and 4 pass for all 144 schemes, and check 2 passes for 142. Two fail one validator rule only: every variable must occur in a premise. In `ad_hominem` and `regulative_rule`, a variable occurs only in the conclusion or an exception. Fixing that means adding or changing a premise, which the rules for this cleanup forbid. See [Schemes that cannot pass without a change of meaning](#schemes-that-cannot-pass-without-a-change-of-meaning). D084 renamed the reserved predicate `is/2` to `is_a/2` in `group_2`, `rule_physical_world_1` and the language key, preserving the template and argument order. The engine reported three related reserved-name problems before this migration; they are now gone. These schemes still instantiate correctly (check 3), and WAG's loader does not run the validator.
 
 WAG's own lint (`wag-cli --lint --data DIR`, with the cleaned file as `schemes/core.yml` and a copy of WAG's NASCQ data) reports **0 errors and 1 warning** for the cleaned file. The warning is `no template for ¬/1`: WAG's convention is a `¬p/n` key per negated predicate, and without one a negation reads "it is not the case that …". WAG's lint no longer loads the syntax-only file, since the engine's import became strict (`check/wag-lint-syntax-only.txt`; before 2026-11-22 it reported 58 language findings). Its NASCQ findings come from WAG's data, which targets `core.yml`, and are not about this file.
 
@@ -34,11 +34,11 @@ WAG's own lint (`wag-cli --lint --data DIR`, with the cleaned file as `schemes/c
 | variable | 24 | 22 |
 | template | 46 | 44 |
 | repair — needs approval | 0 | 0 |
-| repair — owner decision | 180 | 154 |
-| addition — owner decision | 355 | 38 |
-| **total** | **736** | **337** distinct lines (a line can carry edits of several categories) |
+| repair — owner decision | 184 | 154 |
+| addition — owner decision | 654 | 64 |
+| **total** | **1039** | **352** distinct lines (a line can carry edits of several categories) |
 
-Unified diff against the original (`walton.diff`): 279 lines removed, 697 added. That is 273 lines changed in place, 6 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), 7 inserted (the templates `cannot_present_sametime/3` and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); 535 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
+Unified diff against the original (`walton.diff`): 279 lines removed, 1000 added. That is 273 lines changed in place, 6 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), 7 inserted (the templates `cannot_present_sametime/3` and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); 838 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
 
 Typo edits by kind: predicate names (incl. 1 key deleted) 48, template words 26, sources 22, titles 16, scheme ids 4, other 1. The `popular_practise` rename also renames the scheme id (counted under predicate names). The titles count includes the 5 lines inserted for `abduction`'s `meta` block (D154): its key, its title, and its source's key and two lines.
 
@@ -147,15 +147,24 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **13** [insert after] · addition — owner decision · template for full_slippery_slope (53), in our own words (the category file's repeats the book) (used by: full_slippery_slope)
   - before: _(none)_
   - after: `  accept_all_steps/2: "Opinion runs so that whoever comes to accept one case in the series from %s to %s will be carried on to accept the next."`
+- **13** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: parallel_argument_refutation)
+  - before: _(none)_
+  - after: `  acceptable_premises/1: "The premises of %s are plainly acceptable."`
 - **17** · template · template has no %s for arity 1; no scheme uses the predicate, so the arity is set to fit the template instead of inventing an argument (used by: no scheme)
   - before: `  action_fit_quality/1: "Description of action actually fit the quality."`
   - after: `  action_fit_quality/0: "Description of action actually fit the quality."`
 - **21** [insert after] · addition — owner decision · template for the 33.3 scheme added below, in our own words (the category file's repeats the book) (used by: negative_consequences_reasoning)
   - before: _(none)_
   - after: `  agent_bring_about/2: "Bringing about %s would lead to %s."`
+- **23** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: treat_alike)
+  - before: _(none)_
+  - after: `  alike_for/3: "%s and %s are alike in every respect that matters to the criterion %s."`
 - **26** · typo · misspelled predicate (used by: composition_generic, division_generic)
   - before: `  all_parts_propert/2: "All the parts %s have the property %s."`
   - after: `  all_parts_property/2: "All the parts %s have the property %s."`
+- **26** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: counterexample)
+  - before: _(none)_
+  - after: `  all_properties/2: "Everything that has property %s has property %s."`
 - **27** · typo · template word 'commined' (used by: commitment1)
   - before: `  also_committed/2: "Generally, when an arguer is committed to %s, it can be inferred that he is also commined to %s."`
   - after: `  also_committed/2: "Generally, when an arguer is committed to %s, it can be inferred that he is also committed to %s."`
@@ -168,6 +177,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **29** [insert after] · repair — owner decision · template for practical reasoning's agent-scoped formulas and the answer schemes (D004, D005, D030, D064, D075, D088-D091), in our own words (used by: practical_sufficient_condition)
   - before: _(none)_
   - after: `  alternative_action_sufficient/3: "%s can reasonably hold that each of the means %s would be enough to bring about %s."`
+- **34** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: treat_alike)
+  - before: _(none)_
+  - after: `  applied_to/2: "The criterion %s is applied to %s."`
 - **38** · typo · misspelled predicate (used by: pragmatic_inconsistency)
   - before: `  arguement_not_accepted/2: "Therefore, %s's argument %s should not be accepted."`
   - after: `  argument_not_accepted/2: "Therefore, %s's argument %s should not be accepted."`
@@ -192,18 +204,33 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **49** [insert after] · repair — owner decision · template for the consequence schemes' sided exceptions (D055, D059), in our own words (used by: bad_outweighs_good, bridge_from_continuing, negative_consequences_prudential, positive_consequences, positive_consequences_modal, practical_goal, practical_inference, practical_necessary_condition, practical_reasoning1, practical_reasoning2, practical_sufficient_condition, two_person_practical)
   - before: _(none)_
   - after: `  bad_outweighs/2: "The action %s has bad consequences that outweigh %s."`
+- **49** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: pragmatic_evaluation_good)
+  - before: _(none)_
+  - after: `  bad_outweighs_for/2: "What %s leads to that is bad matters more than %s."`
+- **49** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: pragmatic_evaluation_good_modal)
+  - before: _(none)_
+  - after: `  bad_outweighs_prospect/2: "What %s leads to that is bad matters more than the prospect of %s."`
 - **50** · template · '%v' is not a %s verb (WAG lint error) (used by: expert_opinion)
   - before: `  based_on_evidence/1: "The assertion %v is based on evidence."`
   - after: `  based_on_evidence/1: "The assertion %s is based on evidence."`
+- **50** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: relevant_difference)
+  - before: _(none)_
+  - after: `  bears_against/2: "The difference %s tells against %s."`
 - **51** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses being_credible with 0 argument(s) and the template has 0 %s (used by: common_folk_ad_populum)
   - before: `  being_credible: "Therefore, you ought to take what I say as being more credible or acceptable."`
   - after: `  being_credible/0: "Therefore, you ought to take what I say as being more credible or acceptable."`
+- **53** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: better_course, positive_consequences)
+  - before: _(none)_
+  - after: `  better_alternative/2: "A course that could be taken in place of %s would bring about %s as fully, at less cost or more easily."`
 - **54** · typo · misspelled predicate (used by: sorites_slippery_slope)
   - before: `  beyond_contetion/2: "It is clearly beyond contention that %s , has %s."`
   - after: `  beyond_contention/2: "It is clearly beyond contention that %s , has %s."`
 - **55** [delete] · syntax · duplicate key biased/1 (also line 56); YAML keeps only the later one, so this line was never used; deleting it leaves the loaded language unchanged (used by: bias, credible_source, witness_testimony)
   - before: `  biased/1: "%s is biased."`
   - after: _(none)_
+- **57** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: factor_interference)
+  - before: _(none)_
+  - after: `  blocks/3: "%s would keep %s from bringing about %s."`
 - **58** [delete] · repair — owner decision · template for the rule over any individual (D014), in our own words; both_properties/3 goes with its only use (used by: no scheme)
   - before: `  both_properties/3: "Therefore, generally, if %s has property %s then it also has property %s."`
   - after: _(none)_
@@ -216,6 +243,12 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **61** · typo · misspelled predicate ('relive' for 'relief') (used by: distress)
   - before: `  bring_relive/2: "Therefore, %s ought to bring about %s."`
   - after: `  bring_relief/2: "Therefore, %s ought to bring about %s."`
+- **63** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: better_course)
+  - before: _(none)_
+  - after: `  brings_about_as_fully/3: "The action %s would bring about %s at least as fully as the action %s."`
+- **66** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: incentive_prediction)
+  - before: _(none)_
+  - after: `  can_do/2: "%s is in a position to undertake %s."`
 - **68** [insert after] · template · opposition-normative uses cannot_present_sametime(A,X,X2) with 3 arguments; only /2 had a template (used by: opposition-descriptive_1, opposition-normative)
   - before: _(none)_
   - after: `  cannot_present_sametime/3: "%s cannot present %s and %s at the same time and in the same respect."`
@@ -270,21 +303,30 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **102** · typo · template words 'Oflicial rulelebooks' (OCR) (used by: rule_physical_world_2)
   - before: `  correctly_report/0: "Oflicial rulelebooks correctly report the rules in force."`
   - after: `  correctly_report/0: "Official rulebooks correctly report the rules in force."`
-- **103** [insert after] · repair — owner decision · template for the analogy family's two-case form (D001, D028, D029), in our own words (used by: analogy, practical_analogy_negative, practical_analogy_positive)
+- **103** [insert after] · repair — owner decision · template for the analogy family's two-case form (D001, D028, D029), in our own words (used by: a_fortiori, analogy, practical_analogy_negative, practical_analogy_positive)
   - before: _(none)_
   - after: `  corresponds/2: "In the other case, the counterpart of %s is %s."`
+- **103** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: better_course)
+  - before: _(none)_
+  - after: `  costs_less/2: "%s costs less, or is easier, than %s."`
 - **110** [insert after] · template · abductive_backward uses data_set(D,A) with 2 arguments; only data_set/1 had a template (used by: abductive_backward, abductive_forward)
   - before: _(none)_
   - after: `  data_set/2: "%s is a set of data or supposed facts in case %s."`
+- **110** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: treat_alike)
+  - before: _(none)_
+  - after: `  decides/2: "The criterion %s should decide the case of %s."`
 - **112** [insert after] · addition — owner decision · template for the formulas of proposal D022-D093, in our own words (used by: bridge_from_agent, bridge_from_continuing)
   - before: _(none)_
   - after: `  deliberating_agent/2: "It falls to %s to decide whether to go ahead with %s."`
-- **115** [insert after] · repair — owner decision · template for the analogy family's two-case form (D001, D028, D029), in our own words (used by: analogy, practical_analogy_positive)
+- **115** [insert after] · repair — owner decision · template for the analogy family's two-case form (D001, D028, D029), in our own words (used by: a_fortiori, analogy, practical_analogy_positive, relevant_difference)
   - before: _(none)_
   - after: `  difference_against/3: "%s and %s differ in a way that tells against %s."`
 - **115** [insert after] · repair — owner decision · template for the analogy family's two-case form (D001, D028, D029), in our own words (used by: practical_analogy_negative)
   - before: _(none)_
   - after: `  difference_for/3: "%s and %s differ in a way that tells in favour of %s."`
+- **115** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: relevant_difference)
+  - before: _(none)_
+  - after: `  differs/3: "%s and %s differ in %s."`
 - **117** [insert after] · repair — owner decision · template for division's heredity assumption (D042), in our own words (used by: division_generic)
   - before: _(none)_
   - after: `  divisionally_hereditary/2: "If %s as a whole has property %s, each of its parts has it too."`
@@ -303,6 +345,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **121** · typo · misspelled predicate (used by: end_and_means_3)
   - before: `  easy_to_achive/1: "%s is easy to achieve."`
   - after: `  easy_to_achieve/1: "%s is easy to achieve."`
+- **122** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: end_and_means_1)
+  - before: _(none)_
+  - after: `  end_too_slight/2: "In judging %s, the benefit of serving the end %s is too slight to justify a favourable verdict."`
 - **130** · typo · misspelled predicate (used by: inconsistent_commitment)
   - before: `  evidence_not_commited/2: "There are evidence in this particular case shows that %s is not committed to %s." `
   - after: `  evidence_not_committed/2: "There are evidence in this particular case shows that %s is not committed to %s." `
@@ -312,6 +357,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **132** · template · excuse is used with 0 arguments, so the template may not contain %s (used by: plea_for_excuse, regulative_rule)
   - before: `  excuse/0: "%s has an adequate excuse or an overriding duty."`
   - after: `  excuse/0: "The agent has an adequate excuse or an overriding duty."`
+- **134** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: incentive_prediction)
+  - before: _(none)_
+  - after: `  expects/3: "%s expects %s to bring about %s."`
 - **138** [insert after] · repair — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: negative_consequences_prudential)
   - before: _(none)_
   - after: `  fails_to_avert/2: "Doing %s would fail to avert %s."`
@@ -321,6 +369,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **139** · typo · template word 'truei' (used by: popular_opinion)
   - before: `  favor/1: "If %s is generally accepted as truei that gives a reason in favor of it."`
   - after: `  favor/1: "If %s is generally accepted as true that gives a reason in favor of it."`
+- **141** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: lesser_evil)
+  - before: _(none)_
+  - after: `  forced_choice/3: "%s must take one of the courses %s and %s, and can take either."`
 - **142** [insert after] · repair — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: positive_consequences, positive_consequences_modal)
   - before: _(none)_
   - after: `  gain_discounted_by_bearer/2: "In deciding on action %s, the gain %s counts for less because of whom it would go to."`
@@ -333,7 +384,7 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **147** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses goal_prestige with 0 argument(s) and the template has 0 %s (used by: snob_appeal_ad_populum)
   - before: `  goal_prestige: "Prestige is an important goal for you."`
   - after: `  goal_prestige/0: "Prestige is an important goal for you."`
-- **150** [delete] · syntax · duplicate key good/1, identical to line 149 (used by: end_and_means_1, end_and_means_3, end_and_means_less_bad, good_outweighs_bad, positive_consequences, positive_consequences_modal)
+- **150** [delete] · syntax · duplicate key good/1, identical to line 149 (used by: end_and_means_1, end_and_means_3, end_and_means_less_bad, good_outweighs_bad, positive_consequences, positive_consequences_modal, pragmatic_evaluation_good, pragmatic_evaluation_good_modal)
   - before: `  good/1: "%s is good."`
   - after: _(none)_
 - **151** · typo · template word 'represen ts' (OCR) (used by: moral_justification_ad_populum)
@@ -342,13 +393,19 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **152** [insert after] · repair — owner decision · template for the consequence schemes' sided exceptions (D055, D059), in our own words (used by: good_outweighs_bad, negative_consequences, negative_consequences_modal, negative_consequences_reasoning)
   - before: _(none)_
   - after: `  good_outweighs/2: "The action %s has good consequences that outweigh %s."`
+- **152** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: pragmatic_evaluation_bad)
+  - before: _(none)_
+  - after: `  good_outweighs_for/2: "What %s leads to that is good matters more than %s."`
+- **152** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: pragmatic_evaluation_bad_modal)
+  - before: _(none)_
+  - after: `  good_outweighs_prospect/2: "What %s leads to that is good matters more than the prospect of %s."`
 - **164** [insert after] · addition — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: harm_reduction)
   - before: _(none)_
   - after: `  happens_anyway/2: "Whether or not %s is done, %s will happen."`
 - **164** [insert after] · repair — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: negative_consequences, negative_consequences_modal)
   - before: _(none)_
   - after: `  harm_discounted_by_bearer/2: "In deciding on action %s, the harm %s counts for less because of whom it would fall on."`
-- **169** · repair — owner decision · D042: has_property(A,P) is division's premise now as well as composition's conclusion, so its template drops the conclusion's 'Therefore,' (a premise whose template opens 'Therefore' reads as a conclusion; see the semantic concerns); the statement is unchanged (proposal D042-D154) (used by: composition_generic, division_generic)
+- **169** · repair — owner decision · D042: has_property(A,P) is division's premise now as well as composition's conclusion, so its template drops the conclusion's 'Therefore,' (a premise whose template opens 'Therefore' reads as a conclusion; see the semantic concerns); the statement is unchanged (proposal D042-D154) (used by: composition_generic, counterexample, division_generic)
   - before: `  has_property/2: "Therefore, %s has property %s."`
   - after: `  has_property/2: "%s has property %s."`
 - **185** [insert after] · repair — owner decision · template for practical reasoning's agent-scoped formulas and the answer schemes (D004, D005, D030, D064, D075, D088-D091), in our own words (used by: practical_inference)
@@ -366,7 +423,7 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **195** [insert after] · addition — owner decision · template for full_slippery_slope (53), in our own words (the category file's repeats the book) (used by: full_slippery_slope)
   - before: _(none)_
   - after: `  initial_presumption/1: "At the outset, %s is presumed acceptable."`
-- **197** · repair — owner decision · template for the two-place exception (D071, D097), in our own words (used by: cause_to_effect, cause_to_effect_modal)
+- **197** · repair — owner decision · template for the two-place exception (D071, D097), in our own words (used by: cause_to_effect, cause_to_effect_modal, factor_interference)
   - before: `  interference/1: "An event has occurred which interferes with event %s."`
   - after: `  interference/2: "Another causal factor in this case keeps, or would keep, %s from bringing about %s."`
 - **199** [insert after] · addition — owner decision · template for precedent_slippery_slope (50), in our own words (used by: precedent_slippery_slope)
@@ -384,12 +441,21 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **204** [insert after] · addition — owner decision · template for full_slippery_slope (53), in our own words (the category file's repeats the book) (used by: full_slippery_slope)
   - before: _(none)_
   - after: `  led_to_step/2: "Accepting a case in the series from %s to %s will in fact carry people on to the next one."`
+- **204** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: pragmatic_evaluation_bad, pragmatic_evaluation_good)
+  - before: _(none)_
+  - after: `  leads_to/2: "%s leads to %s."`
 - **205** [insert after] · addition — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: harm_reduction)
   - before: _(none)_
   - after: `  less_harmful_per_occurrence/2: "Doing %s would make each occurrence of %s less harmful."`
 - **205** [insert after] · addition — owner decision · template for the formulas of proposal D022-D093, in our own words (used by: end_and_means_less_bad)
   - before: _(none)_
   - after: `  less_bad_as_means/2: "Being a means to the good end %[2]s would make %[1]s less bad."`
+- **205** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: lesser_evil)
+  - before: _(none)_
+  - after: `  less_bad/2: "%s is less bad than %s."`
+- **205** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: incentive_prediction)
+  - before: _(none)_
+  - after: `  likely_to_do/2: "%s is likely to undertake %s."`
 - **206** [insert after] · addition — owner decision · template for the answer schemes (D064, D075, D089), in our own words (used by: bad_outweighs_good, good_outweighs_bad)
   - before: _(none)_
   - after: `  matters_more/2: "%s matters more than %s."`
@@ -411,6 +477,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **207** [insert after] · repair — owner decision · template for the formulas of proposal D022-D093, in our own words (used by: end_and_means_1)
   - before: _(none)_
   - after: `  means_bad_outweighs/2: "As a means to the good end %[2]s, %[1]s would have bad consequences that matter more than that end."`
+- **207** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: pragmatic_evaluation_bad_modal, pragmatic_evaluation_good_modal)
+  - before: _(none)_
+  - after: `  may_lead_to/2: "%s may lead to %s."`
 - **208** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses means_end with 1 argument(s) and the template has 1 %s (used by: end_and_means_2)
   - before: `  means_end: "Means %s should be regarded as an end."`
   - after: `  means_end/1: "Means %s should be regarded as an end."`
@@ -447,6 +516,18 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **230** [insert after] · addition — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: harm_reduction)
   - before: _(none)_
   - after: `  no_net_reduction/2: "Doing %s would not lower the harm that %s does overall."`
+- **230** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: slight_consequence)
+  - before: _(none)_
+  - after: `  negligible_for_decision/2: "Under the criteria for deciding on action %s, the outcome %s, at so small an extent, does not count."`
+- **230** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: negative_consequences)
+  - before: _(none)_
+  - after: `  net_benefit/1: "All told, the benefits of the action %s outweigh its costs."`
+- **230** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: positive_consequences)
+  - before: _(none)_
+  - after: `  net_cost/1: "All told, the costs of the action %s outweigh its benefits."`
+- **230** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: lesser_evil)
+  - before: _(none)_
+  - after: `  no_better_all_told/2: "All told, %s would be no better than %s."`
 - **231** · typo · template word 'thte' (used by: negative_normal_expectations)
   - before: `  normal_true/1: "If thte situation were normal, %s would he true."`
   - after: `  normal_true/1: "If the situation were normal, %s would he true."`
@@ -531,6 +612,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **290** [insert after] · addition — owner decision · template for the formulas of proposal D022-D093, in our own words (used by: sunk_costs_precommitment)
   - before: _(none)_
   - after: `  precommitted/4: "What %[1]s did or undertook %[3]s is a commitment, binding %[4]s, to %[2]s."`
+- **290** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: factor_interference)
+  - before: _(none)_
+  - after: `  present_factor/2: "%s is present, or would come with %s, in this case."`
 - **295** [insert after] · addition — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: harm_reduction)
   - before: _(none)_
   - after: `  preventable_otherwise/2: "A course open to whoever would do %s could prevent %s."`
@@ -578,6 +662,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **313** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses reference_class with 0 argument(s) and the template has 0 %s (used by: retroductive)
   - before: `  reference_class: "Reference class of other agents who also might have brought about this event and also have same character is sufficient."`
   - after: `  reference_class/0: "Reference class of other agents who also might have brought about this event and also have same character is sufficient."`
+- **318** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: parallel_argument_refutation)
+  - before: _(none)_
+  - after: `  relevant_disanalogy/2: "%s and %s differ in a respect that bears on whether their premises support their conclusions."`
 - **321** · repair — owner decision · the template nearly repeated the book's premise and had a stray comma; rewritten in our own words for the two-case form (D028, D029) (used by: practical_analogy_positive)
   - before: `  right_to_do/2: "The right thing to do in %s, was to carry out action %s."`
   - after: `  right_to_do/2: "In %s, %s was the right course."`
@@ -590,6 +677,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **328** · template · sacrifice_value is used with 2 arguments (A,V); the value V was printed as '%!(EXTRA ...)' (used by: sacrifice)
   - before: `  sacrifice_value/2: "%s has a great value."`
   - after: `  sacrifice_value/2: "%s has a great value %s."`
+- **328** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: parallel_argument_refutation)
+  - before: _(none)_
+  - after: `  same_form/2: "%s argues from its premises to its conclusion by the same warrant as %s."`
 - **329** · template · the template has 3 %s and the scheme uses same_meaning(L,W,D) (used by: rule_mental_world)
   - before: `  same_meaning/2: "Speakers of %s believe that %s means the same as %s."`
   - after: `  same_meaning/3: "Speakers of %s believe that %s means the same as %s."`
@@ -611,6 +701,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **344** · repair — owner decision · D093: found in drafting step C4 and in the review of its first version: practical reasoning's formulas for the goal and the questions, the goal's possibility, and the templates of the changed schemes. Decided under the owner's instruction of 2026-11-25 to go with the recommended choices (proposal D022-D093) The template, in our own words. (used by: two_person_practical)
   - before: `  situation_necessity/4: "As %s sets the situation, %s is a necessary or sufficient condition for carrying out %s, and tells %s this."`
   - after: `  situation_necessity/4: "In the view of %s, %s would be a necessary or sufficient condition for realizing %s, a view reported to %s."`
+- **344** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: slight_consequence)
+  - before: _(none)_
+  - after: `  slight/2: "What the action %s would bring about of %s is small."`
 - **346** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses speakers_correct with 0 argument(s) and the template has 0 %s (used by: rule_mental_world)
   - before: `  speakers_correct: "Speakers of a language are generally correct about word definitions in that language."`
   - after: `  speakers_correct/0: "Speakers of a language are generally correct about word definitions in that language."`
@@ -626,6 +719,12 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **354** · typo · template word 'stron' (used by: pragmatic_inconsistency)
   - before: `  strong_advocate/3: "%s advocate %s in a stron way indicating her personal commitment to %s."`
   - after: `  strong_advocate/3: "%s advocate %s in a strong way indicating her personal commitment to %s."`
+- **355** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: a_fortiori)
+  - before: _(none)_
+  - after: `  stronger_case/3: "%s is a stronger case than %s for %s."`
+- **355** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: incentive_prediction)
+  - before: _(none)_
+  - after: `  stronger_counter_incentive/3: "%s has a reason not to undertake %s that outweighs %s."`
 - **357** · template · language key without /arity; negative_consequences_prudential uses strongly_occur(X) with 1 argument (used by: negative_consequences_prudential)
   - before: `  strongly_occur: "If you don't do %s consequences %s may strongly appear."`
   - after: `  strongly_occur/1: "If you don't do %s consequences %s may strongly appear."`
@@ -635,6 +734,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **357** [insert after] · repair — owner decision · template for the consequence schemes' sided exceptions (D055, D059), in our own words (used by: negative_consequences_prudential)
   - before: _(none)_
   - after: `  strongly_occur/2: "If %s is not done, %s is likely to follow."`
+- **358** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: better_course)
+  - before: _(none)_
+  - after: `  substitute_for/2: "%s could be taken in place of %s, by the same agent, in this decision."`
 - **359** · typo · misspelled predicate (used by: no scheme)
   - before: `  succesful_account/2: "%s , is the account that explains %s most successfully."`
   - after: `  successful_account/2: "%s , is the account that explains %s most successfully."`
@@ -656,7 +758,10 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **367** · repair — owner decision · D093: found in drafting step C4 and in the review of its first version: practical reasoning's formulas for the goal and the questions, the goal's possibility, and the templates of the changed schemes. Decided under the owner's instruction of 2026-11-25 to go with the recommended choices (proposal D022-D093) The template, in our own words. (used by: two_person_practical)
   - before: `  tells_intend/3: "%s intends to realize %s, and tells %s this."`
   - after: `  tells_intend/3: "%s, intending to realize %s, told %s so."`
-- **370** [insert after] · repair — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: negative_consequences, negative_consequences_modal, positive_consequences, positive_consequences_modal)
+- **368** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: lesser_evil)
+  - before: _(none)_
+  - after: `  third_option/3: "%s has a course open other than %s and %s, so that neither need be taken."`
+- **370** [insert after] · repair — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: negative_consequences, negative_consequences_modal, positive_consequences, positive_consequences_modal, slight_consequence)
   - before: _(none)_
   - after: `  too_slight/2: "In deciding on action %s, %s is too slight a consequence to count."`
 - **372** · syntax · 'true' is the boolean constant to the Carneades term parser, so 'true/1' is not a predicate symbol (validator); predicate renamed is_true, same template (used by: pop_scheme)
@@ -668,12 +773,21 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **378** · typo · template article 'an typical' (the review of proposal D014-D054, N5) (used by: from_example)
   - before: `  typical_example/1: "Example %s is an typical example of the kinds of cases the generalization covers."`
   - after: `  typical_example/1: "Example %s is a typical example of the kinds of cases the generalization covers."`
+- **378** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: parallel_argument_refutation)
+  - before: _(none)_
+  - after: `  unacceptable_conclusion/1: "The conclusion of %s is plainly unacceptable."`
+- **378** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: parallel_argument_refutation)
+  - before: _(none)_
+  - after: `  undercut/1: "%s does not support its conclusion."`
 - **381** [insert after] · repair — owner decision · template for the rule over any individual (D014), in our own words; both_properties/3 goes with its only use (used by: from_example, illustration)
   - before: _(none)_
   - after: `  usually_properties/2: "Usually, whatever has property %s also has property %s."`
 - **385** · typo · misspelled predicate (used by: verbal_classification_vagueness)
   - before: `  vaguness_recejted/1: " Therefore, %s ought to be rejected as deficient."`
   - after: `  vagueness_rejected/1: " Therefore, %s ought to be rejected as deficient."`
+- **389** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: incentive_prediction)
+  - before: _(none)_
+  - after: `  wants/2: "%s wants %s."`
 - **390** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses waste_bad_thing with 2 argument(s) and the template has 2 %s (used by: waste)
   - before: `  waste_bad_thing: "If all %s 's previous attempts to realize %s are wasted, that would be a bad thing."`
   - after: `  waste_bad_thing/2: "If all %s 's previous attempts to realize %s are wasted, that would be a bad thing."`
@@ -690,6 +804,9 @@ Format: **line** · category · reason, then the line before and after. An inser
   - after: `  waste_bad_thing/2: "If all the previous efforts of %s to realize %s were wasted, that would be a bad thing."
   whole_is/2: "The whole %s has %s."
   whole_of/4: "%s is made up of the parts %s, %s and %s."`
+- **390** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: pragmatic_evaluation_bad_modal, pragmatic_evaluation_good_modal)
+  - before: _(none)_
+  - after: `  weighs_in_judging/2: "In judging %s, the prospect of %s is likely or serious enough to count."`
 - **392** [insert after] · addition — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: bridge_from_possible_good, bridge_from_possible_harm, finding_out_first)
   - before: _(none)_
   - after: `  worth_finding_out_first/2: "It is worth finding out first whether action %s would bring about %s, and until then that possibility should not count in deciding on the action: it can be found out in time, reliably enough to settle the question, at a cost and risk worth bearing."`
@@ -699,6 +816,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **402** · repair — owner decision · the template nearly repeated the book's premise and had a stray comma; rewritten in our own words for the two-case form (D028, D029) (used by: practical_analogy_negative)
   - before: `  wrong_to_do/2: "The wrong thing to do in %s, was to carry out action %s."`
   - after: `  wrong_to_do/2: "In %s, %s was the wrong course."`
+- **402** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: treat_alike)
+  - before: _(none)_
+  - after: `  wrongly_spared/2: "%s should not have been spared the criterion %s."`
 
 ### popular_opinion
 
@@ -1219,6 +1339,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **1044** [insert after] · repair — owner decision · D023: a question borrowed from a related scheme, its source recorded in the proposal. Decided under the owner's standing rule of 2026-11-22 (proposal D022-D093)
   - before: _(none)_
   - after: `      - means_bad_outweighs(X,Y)`
+- **1044** [insert after] · repair — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - end_too_slight(X,Y)`
 
 ### end_and_means_bad
 
@@ -1967,6 +2090,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **1896** [insert after] · repair — owner decision · D065: the consequence schemes gain too_slight(A,G) (how serious), neutral as to polarity (D053, declared by the owner), and the bearer exception of their side (on whom), a sided flip. Decided under the owner's standing rule of 2026-11-22, refined by the owner on 2026-11-25 (proposal D008-D074, version 5)
   - before: _(none)_
   - after: `      - harm_discounted_by_bearer(A,G)`
+- **1896** [insert after] · repair — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - net_benefit(A)`
 
 ### negative_consequences_reasoning
 
@@ -2075,6 +2201,12 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **1925** [insert after] · repair — owner decision · D065: the consequence schemes gain too_slight(A,G) (how serious), neutral as to polarity (D053, declared by the owner), and the bearer exception of their side (on whom), a sided flip. Decided under the owner's standing rule of 2026-11-22, refined by the owner on 2026-11-25 (proposal D008-D074, version 5)
   - before: _(none)_
   - after: `      - gain_discounted_by_bearer(A,G)`
+- **1925** [insert after] · repair — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - better_alternative(A,G)`
+- **1925** [insert after] · repair — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - net_cost(A)`
 
 ### bad_outweighs_good
 
@@ -2693,6 +2825,825 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **2033** [insert after] · addition — owner decision · D031: the commitment form of sunk costs (25), a scheme of its own. Decided under the owner's standing rule of 2026-11-22 (proposal D022-D093)
   - before: _(none)_
   - after: _(none)_
+
+### a_fortiori
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: a_fortiori`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: Argument a fortiori`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's scheme from candidate C001 (decision D056, 2026-11-22; applied by change 5, proposal D173). The`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        argument a fortiori, which the book's analogy (7) fits badly (the guidelines' analogy section); it`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        shares analogy's exception difference_against. A reply that denies the ranking, in the respect the`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        argument relies on (which the cases' bindings carry), challenges its premise stronger_case(C2,C1,P2);`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        one that grants the ranking and names another respect that tells against the claim argues the`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        exception. Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [P1,P2,C1,C2]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - P2`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - in_case(P1,C1)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - stronger_case(C2,C1,P2)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - corresponds(P1,P2)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - difference_against(C1,C2,P2)`
+
+### parallel_argument_refutation
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: parallel_argument_refutation`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: Refutation by parallel argument`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's scheme from candidate C002 (decision D056, 2026-11-22; applied by change 5, proposal D173).`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        Refutation by a parallel argument that reasons by the same warrant, with plainly acceptable premises`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        and a plainly unacceptable conclusion (Walton 1995, A Pragmatic Theory of Fallacy, PDF p. 90:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        refutation by counterexample, after Massey 1975). Its exception, since the review of D173's first`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        version, is a relevant disanalogy in either direction: a difference between the two arguments that`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        bears on whether their premises support their conclusions. Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [A,B]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - undercut(A)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - same_form(B,A)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - acceptable_premises(B)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - unacceptable_conclusion(B)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - relevant_disanalogy(A,B)`
+
+### incentive_prediction
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: incentive_prediction`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: Prediction from an agent's incentives`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's scheme from candidate C009 (decision D068, 2026-11-22; applied by change 5, proposal D173). A`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        prediction of what an agent will do from what the agent expects an action to bring and wants; its`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        exception is a reason not to do the action that outweighs the incentive cited. Not in the compendium,`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        the book's pp. 1-138 or ND (the registry's search of 2026-10-23).`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [P,A,G]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - likely_to_do(P,A)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - can_do(P,A)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - expects(P,A,G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - wants(P,G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - stronger_counter_incentive(P,A,G)`
+
+### lesser_evil
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: lesser_evil`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: The lesser evil`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's scheme from candidate C010 (decision D083, 2026-12-13; applied by change 5, proposal D173). A`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        supported forced choice between feasible courses for one decision maker (D083): P must take one of A`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        and B and can take either, both bring about something bad, and A's is the less bad, so A should be`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        taken. Its exceptions are a third course open to P, so that neither need be taken (the sketch's weak`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        point), and a balance that the compared harms leave out, by which A would be no better than B all told`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        (as C004's balance is an exception, D083). It concludes that A should be taken: a rebuttal of an`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        argument against A, while against an argument for B it backs the step to B's not being taken (the`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        guidelines' OC6). An omission keeps D069's coding unless the claim asserts the forced choice (D083).`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [P,A,B,G1,G2]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - should_be_performed(A)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - forced_choice(P,A,B)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - brings_about(A,G1)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - brings_about(B,G2)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - bad(G1)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - bad(G2)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - less_bad(G1,G2)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - third_option(P,A,B)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - no_better_all_told(A,B)`
+
+### factor_interference
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: factor_interference`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: Argument from an Interfering Factor`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's answer scheme for cause to effect's exception interference(E1,E2) (proposal D173, change 5), on`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        D095's model: it concludes the exception from a factor present in the case and its blocking the`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        effect, the book's 28/CQ3 made out (D071, D097). Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [E1,E2,F]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - interference(E1,E2)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - present_factor(F,E1)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - blocks(F,E1,E2)`
+
+### slight_consequence
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: slight_consequence`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: Argument from a Slight Consequence`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's answer scheme for the consequence schemes' exception too_slight(A,G) (proposal D173, change 5),`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        on D095's model: candidate C005's question (how serious is the cited consequence?; decision D065,`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        2026-11-22) made out. D065 sets no threshold of reach (one grave consequence can decide), so the`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        scheme has two premises: what A would bring about of G is small, and, under the criteria for deciding`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        on A, the outcome at so small an extent does not count. Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [A,G]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - too_slight(A,G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - slight(A,G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - negligible_for_decision(A,G)`
+
+### relevant_difference
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: relevant_difference`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: Argument from a Relevant Difference`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's answer scheme for analogy's exception difference_against(C1,C2,P2) (proposal D173, change 5), on`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        D095's model: the book's 7/CQ1 (a difference between the cases that tells against the claim) made out.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [C1,C2,P2,D]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - difference_against(C1,C2,P2)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - differs(C1,C2,D)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - bears_against(D,P2)`
+
+### better_course
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: better_course`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: Argument from a Better Course`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's answer scheme for the exception better_alternative(A,G) that proposal D173 (change 5) adds to`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        positive consequences, candidate C017's question: another course, which could be taken in A's place in`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        the same decision, would bring about the same good at least as fully, at less cost or more easily.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        D066 (2026-11-22) coded such a course, said to be better, as Other naming C017 against a consequence`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        argument; this amends it, to be decided under D047 in change 5's round. A reply that only proposes`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        another course, or amends A, keeps its route under D066. Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [A,B,G]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - better_alternative(A,G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - substitute_for(B,A)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - brings_about_as_fully(B,G,A)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - costs_less(B,A)`
+
+### treat_alike
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: treat_alike`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: Argument from Treating Like Cases Alike`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's scheme from draft D-04 (the Other analysis, 16 December 2026: three verified sightings in three`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        discussions; to be decided under D047 in change 5's round). Perelman and Olbrechts-Tyteca's argument`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        from the rule of justice, that beings in the same category should be treated alike (as Walton and`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        Macagno 2015, A classification system for argumentation schemes, PDF p. 4, reports it). It concludes`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        that the criterion should not decide this case; its exception is the draft's second question, that the`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        other case was the mistake. Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [R,C1,C2]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - ¬decides(R,C1)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - applied_to(R,C1)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - ¬applied_to(R,C2)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - alike_for(C1,C2,R)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - wrongly_spared(C2,R)`
+
+### counterexample
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: counterexample`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: Argument from a Counterexample`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's scheme from draft D-01 (the Other analysis, 16 December 2026; to be decided under D047 in change`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        5's round). A general claim, that whatever has the first property has the second, denied by a case`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        that has the first and lacks the second; in mathematics the move Lakatos describes (Aberdein 2020,`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        arXiv 2011.13845, p. 5). It answers a universal claim: a claim meant to hold only for the most part is`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        not refuted by one case, which the attack's target settles (the guidelines' R22), not an exception.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [A,P1,P2]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - ¬all_properties(P1,P2)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - has_property(A,P1)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - ¬has_property(A,P2)`
+
+### pragmatic_evaluation_good
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: pragmatic_evaluation_good`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: The Pragmatic Argument (positive, evaluative)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        The pragmatic argument in its evaluative form, which judges a thing or an event by what it leads to`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        (Chaim Perelman and Lucie Olbrechts-Tyteca, The New Rhetoric, 1969, p. 266, as Douglas Walton, The`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        Place of Emotion in Argument, 1992, p. 167, quotes it). D139's sketch (decision D139, version 2c,`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        2026-12-14), applied by change 5 (proposal D173) for an effect the thing is said to lead to, and to be`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        decided under D047 in change 5's round. For things and events: a verdict on an act is a consequence`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        argument (OC1). Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [X,G]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - good(X)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - leads_to(X,G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - good(G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - bad_outweighs_for(X,G)`
+
+### pragmatic_evaluation_bad
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: pragmatic_evaluation_bad`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: The Pragmatic Argument (negative, evaluative)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        The pragmatic argument in its evaluative form, its negative reading (as pragmatic_evaluation_good;`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        D139's sketch, applied by change 5, proposal D173). Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [X,G]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - bad(X)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - leads_to(X,G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - bad(G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - good_outweighs_for(X,G)`
+
+### pragmatic_evaluation_good_modal
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: pragmatic_evaluation_good_modal`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: The Pragmatic Argument from a Possible Effect (positive, evaluative)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        The pragmatic argument in its evaluative form (as pragmatic_evaluation_good), from an effect the thing`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        or event may lead to. D139 left the mood of the link to its application; WAG keeps the mood of a`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        consequence (D008), so a possible effect has a scheme of its own, whose premise`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        weighs_in_judging(X,G), that the prospect is likely or serious enough to count in judging X, is its`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        arguer's to support. D008's modal consequence schemes reach a practical conclusion through a bridge,`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        since a decision can wait until the possibility is found out; an evaluation decides nothing, so the`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        condition is a premise here. Its exception weighs what X leads to against the prospect of G, not`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        against G, since a good can outweigh a remote prospect and not the effect itself; that the prospect`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        does not count at all is a challenge to weighs_in_judging. Proposal D173 (change 5), after the reviews`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        of its first and second versions; to be decided under D047 in change 5's round. Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [X,G]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - good(X)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - may_lead_to(X,G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - good(G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - weighs_in_judging(X,G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - bad_outweighs_prospect(X,G)`
+
+### pragmatic_evaluation_bad_modal
+
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: pragmatic_evaluation_bad_modal`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: The Pragmatic Argument from a Possible Effect (negative, evaluative)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        The pragmatic argument in its evaluative form, from an effect the thing or event may lead to, its`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        negative reading (as pragmatic_evaluation_good_modal), whose exception weighs what X leads to that is`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        good against the prospect of G. Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [X,G]`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - bad(X)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - may_lead_to(X,G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - bad(G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - weighs_in_judging(X,G)`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - good_outweighs_prospect(X,G)`
 
 ## Schemes that cannot pass without a change of meaning
 

@@ -1,0 +1,1266 @@
+# Proposal for decision D173 (docs/decisions.md): change 5's catalogue, the schemes and exceptions that
+# the Other analysis and its pilot census (16 December 2026) found the coders needed. It goes with D172,
+# the guidelines' version 5, and D174, the census of the released Other steps and release v2. Written by the
+# workspace's verify/change5-2026-12-16/tools/make_d173.py from the registry's sketches and our own texts;
+# `wag-cli --proposal` checks it and writes D173.md. How proposals work: process.md §5.
+decisions:
+- D173
+title: 'Change 5''s catalogue: the decided candidates, answer schemes for four exceptions, and the pending candidates'
+applied: 2026-12-16, through walton-clean/tools/edits.py (CHANGE5_D173), on change 5's branch, merged only if change 5's gate
+  keeps it (the workspace's REGISTER-C5.md); the candidates pending under D047 are removed before the merge if the round rejects
+  them, and the named model's review is taken in first
+summary: |-
+  **What changes.** Change 5 (the Other analysis and its pilot census, 16 December 2026) adds fourteen schemes and four exceptions, so that a step coded Other because no scheme concluded it can be coded with a scheme. This is the proposal's third version: the named model's reviews of the first and the second (D047; the workspace's verify/change5-2026-12-16/d047) found each unsound, and their faults are taken in as the effects and the schemes below say.
+  - Decided candidates, from the registry's sketches: a_fortiori and parallel_argument_refutation (C001, C002; D056), incentive_prediction (C009; D068) and lesser_evil (C010; D083), and C004's exceptions, net_cost(A) on positive consequences and net_benefit(A) on negative consequences (D083). lesser_evil states as one premise the forced choice D083 requires, forced_choice(P,A,B): one decision maker must take one of two courses and can take either; a third course open to P (third_option(P,A,B)), and a balance that the compared harms leave out, by which A would be no better than B all told (no_better_all_told(A,B)), are its exceptions. It concludes should_be_performed(A): a rebuttal of an argument against A; against an argument for B, the step to ¬should_be_performed(B) is the primary instance, which it backs (the guidelines' OC6). parallel_argument_refutation's exception is a relevant disanalogy in either direction, and incentive_prediction's a reason not to act that outweighs the incentive cited.
+  - Answer schemes on D095's model, for exceptions the guidelines answered with Other (section 5 item 11, R8): factor_interference (interference(E1,E2), the book's 28/CQ3), slight_consequence (too_slight(A,G), C005's question, D065) and relevant_difference (difference_against(C1,C2,P2), the book's 7/CQ1). D065 sets no threshold of reach, so slight_consequence has two premises: the effect is small, and, under the criteria for deciding on the action, the outcome at so small an extent does not count.
+  - Pending, decided in change 5's round under D047; a rejected one is removed before the merge:
+    - treat_alike (draft D-04), which concludes that a criterion should not decide this case, and counterexample (draft D-01), which answers a universal claim;
+    - D139's own sketch of the pragmatic argument: pragmatic_evaluation_good and pragmatic_evaluation_bad for an effect the thing leads to, pragmatic_evaluation_good_modal and pragmatic_evaluation_bad_modal for one it may lead to, whose exceptions weigh against the prospect of the effect;
+    - C005's question at a good end, end_too_slight(X,Y) on end_and_means_1;
+    - C017's question on positive consequences, better_alternative(A,G), with its answer scheme better_course: B could be taken in A's place in the same decision, would bring about G at least as fully as A, and costs less. It would amend D066, under which a course said to be better is coded Other naming C017 against a consequence argument; a reply that only proposes another course, or amends A, keeps its route under D066.
+
+  **What D139 left open, settled for its sketch.**
+  - *Ends and means.* An end is an aim of those who make, use or misuse the thing or, at good(G) or bad(G), of the one who acts in the argument the claim backs (D139). The pragmatic schemes take an effect that is no one's aim; coding one records that the effect is not used as an end. Whose aim an effect would be is read from the claim and its parent, and the notes say so where it is reconstructed: a claim's silence about aims is not proof that no one had one.
+  - *Rule.* The argument from a rule needs a general principle the text invokes; the pragmatic argument invokes none (D139).
+  - *Acts, 33.1 and 33.2.* A verdict on an act, whatever the word, is a consequence argument (OC1's first case; 13292.190). X is a thing or an event, never an action the case decides; X is not typed, so the coder checks the reading in context, as 58092's thesis judges Musk's takeover as an event (D139).
+  - *The mood of the link.* An effect the thing leads to is leads_to(X,G); one it may lead to is may_lead_to(X,G), with the modal schemes, whose premise weighs_in_judging(X,G), that the prospect is likely or serious enough to count in judging X, the arguer supports. WAG keeps the mood of a consequence the same way (D008); its modal consequence schemes reach a practical conclusion through a bridge, since a decision can wait until the possibility is found out, while an evaluation decides nothing, so the condition is a premise here. The modal schemes' exceptions weigh what X leads to against the prospect of G (bad_outweighs_prospect, good_outweighs_prospect): a good can outweigh a remote prospect and not the effect itself, and the modal schemes conclude a verdict outright, which only such a weighing undoes. D008's modal action schemes keep three of the categorical exceptions, the outweighing exception, too_slight and the bearer exception of their side (OC15): they conclude that A may be worth performing or may be unwise to perform, which a good that outweighs only the prospect does not undo. Their bridge is an entry condition, not a weight: it asks whether the possibility matters to the decision (matters_to_decision(A,G), whose exception is worth_finding_out_first(A,G)), and the practical conclusion it reaches then meets the arguments against A.
+  - *The scope of the verdict.* The conclusion is good(X) or bad(X), the formula a value thesis or its declared contrary states (D140, D163). A verdict for someone carries its scope in X ("the eruption, for the island's farmers"), so the effect, the conclusion, its contrary and the outweighing exception keep it, and a harm to others bears on another verdict, not this one. An unscoped verdict binds X to the thing: one effect is a defeasible reason for it, as one consequence is for 33.1's and 33.2's verdicts, and a greater effect the other way is the exception. A move from a scoped verdict to an overall one is a further step with its own support.
+
+  **How the records play the new conclusions.** parallel_argument_refutation's undercut(A) and treat_alike's ¬decides(R,C1) are undercutters at the inference of the argument they answer: role undercutter, target part inference, the instance named (§4), so that argument loses that inference's support, and other arguments for its conclusion stand, as for OC18's undercutter (the engine's tests TestChange5UndercuttersReachOneArgument, for these two schemes, and TestConsequencesAppealUndercutsOneArgument, for OC18's; and the game's shipped reference route B6, D074's undercutter with independent support). The binding of A, and treat_alike's of R and C1, name the argument the target names. treat_alike leaves the criterion's application to other cases as it was. counterexample concludes ¬all_properties(P1,P2): against a claim that holds only for the most part it concludes nothing against its target, which R22 refuses.
+
+  **Why.** In the released records, 307 of 750 instances were Other. A census of 60 of them by three models settled 46 (26 by chance): 23 were catalogue schemes read as the literature reads them, 10 a candidate, 6 a pattern of its own and 7 generic support. Decided candidates had not been built, and the guidelines required Other for exception answers and for C010, C017 and D139's pattern. The coding rules that go with this proposal are D172 (the guidelines' version 5).
+
+  **Not changed.** C013 is coded with good_outweighs_bad and C008 with negative_consequences_modal (D083, domain versions); C007 with the value schemes (D067); C018 as a challenge to brings_about(A,G) and C006 as an amended action (D066).
+
+  **The review.** D056 and D068 apply their schemes after a proposal check and an independent review. The named model's package (D047) held the first version whole for that review, and a second package the second version against its faults; those faults, and the ones that second review found, each verified against the decisions it cites (the workspace's d047/read/VERIFY-REVIEW.md and VERIFY-REVIEW2.md), are taken in here. The named model reviewed this version against them before the API run and found it sound with fixes (17 December); the minor faults it found in the examples are corrected here (VERIFY-REVIEW3.md), which changes nothing the annotator reads.
+effects:
+- walton.yml, through walton-clean/tools/edits.py (CHANGE5_D173), with its CHANGELOG rows; check/run.sh regenerates the derived
+  files; the annotation engine's copy, wag/data/annotation/walton.yml, is copied.
+- 'positions.json types the agent and action places of the new predicates: incentive_prediction''s P and A (can_do, expects,
+  likely_to_do, stronger_counter_incentive), lesser_evil''s decision maker and courses (forced_choice, third_option), better_course''s
+  courses (substitute_for, brings_about_as_fully, costs_less), and the action of slight, negligible_for_decision, net_cost,
+  net_benefit and better_alternative. R14 reads them as it reads practical reasoning''s. The pragmatic schemes'' X, counterexample''s
+  A, treat_alike''s cases and end_too_slight''s X are not typed: a thing need not be an action.'
+- 'families.json: F04 gains a_fortiori, parallel_argument_refutation, relevant_difference and treat_alike; F10 incentive_prediction;
+  F13 factor_interference; F14 counterexample; F15 lesser_evil, slight_consequence, better_course and the four pragmatic schemes;
+  F20 treat_alike too. questions.json is unchanged: it maps the book''s and the game''s questions, and the new ones are walton.yml''s
+  exceptions (wag-cli --questions).'
+- validate.py's ANSWER_SCHEMES gains factor_interference, slight_consequence, relevant_difference and better_course, so that
+  R11 holds them, with the test that every scheme concluding an exception is in the list.
+- 'The catalogue: fourteen new entries (--catalogue-gen, then drafted), the three changed schemes'' entries, and D139''s three
+  sentences in end_and_means_1 and end_and_means_bad, which D139 left for the instrument change after stage 2. A summary''s
+  illustration is our own text, never a claim the census of D174 reads.'
+- 'The guidelines (D172, version 5): OC1''s third case from D139, coding the pattern with the pragmatic schemes, and change
+  5''s rules.'
+- 'rule-cases.yml: D139''s cases, the pragmatic schemes in place of Other, and lesser_evil against an argument for the other
+  course (OC6).'
+- 'An engine test (wag/internal/carneades, TestChange5UndercuttersReachOneArgument) plays parallel_argument_refutation''s
+  and treat_alike''s undercutters: each undercuts one of two arguments for the same conclusion, which the other keeps In.'
+- 'docs/candidates.yml: C001, C002, C009, C010 and C004 marked applied, their sketches leaving the registry, with the review''s
+  repairs noted; C005''s and C017''s entries name the pending extensions. D-04, D-01 and D139''s pattern are not registry
+  candidates: their sightings are in the workspace''s verify/other-analysis-2026-12-16 (read/registry-drafts.yml), and the
+  D047 round decides them.'
+- 'The batch-2 gold: each instance of the three changed schemes lists the new exceptions, supplied (docs/kialo-batch2/recode_c5.py,
+  as recode_c3.py did for D065''s), and the gold is re-pinned; no coding changes: it is project reference v1, and change 5''s
+  gate reads its frozen copy.'
+- 'The game: core.yml''s consequence schemes gain net_cost(A), better_alternative(A,G) and net_benefit(A) as exceptions, with
+  the negations'' sentences in the catalogue''s game/language.yml; the game asks no question at them yet, which is the game''s
+  decision (docs/c5-game.md). The game''s extended layer (wag/data/nascq/extended/generate.py), which the game loads and the
+  annotators'' prompt does not, is generated again: it gains the new schemes, each with its questions, and end_and_means_1,
+  which it already holds, gains end_too_slight(X,Y) and its question (CQ:end_and_means_1:walton.end_too_slight), worded with
+  walton.yml''s sentence; a negation without a sentence of its own reads ''It is not the case that: ...'' (the engine''s adapter).
+  The core game''s questions stay the game''s to decide.'
+schemes:
+- id: a_fortiori
+  meta:
+    title: Argument a fortiori
+    source: |-
+      WAG's scheme from candidate C001 (decision D056, 2026-11-22; applied by change 5, proposal D173). The argument a fortiori, which the book's analogy (7) fits badly (the guidelines' analogy section); it shares analogy's exception difference_against. A reply that denies the ranking, in the respect the argument relies on (which the cases' bindings carry), challenges its premise stronger_case(C2,C1,P2); one that grants the ranking and names another respect that tells against the claim argues the exception. Not in the compendium.
+  variables:
+  - P1
+  - P2
+  - C1
+  - C2
+  premises:
+  - in_case(P1,C1)
+  - stronger_case(C2,C1,P2)
+  - corresponds(P1,P2)
+  assumptions: []
+  exceptions:
+  - difference_against(C1,C2,P2)
+  conclusions:
+  - P2
+- id: parallel_argument_refutation
+  meta:
+    title: Refutation by parallel argument
+    source: |-
+      WAG's scheme from candidate C002 (decision D056, 2026-11-22; applied by change 5, proposal D173). Refutation by a parallel argument that reasons by the same warrant, with plainly acceptable premises and a plainly unacceptable conclusion (Walton 1995, A Pragmatic Theory of Fallacy, PDF p. 90: refutation by counterexample, after Massey 1975). Its exception, since the review of D173's first version, is a relevant disanalogy in either direction: a difference between the two arguments that bears on whether their premises support their conclusions. Not in the compendium.
+  variables:
+  - A
+  - B
+  premises:
+  - same_form(B,A)
+  - acceptable_premises(B)
+  - unacceptable_conclusion(B)
+  assumptions: []
+  exceptions:
+  - relevant_disanalogy(A,B)
+  conclusions:
+  - undercut(A)
+- id: incentive_prediction
+  meta:
+    title: Prediction from an agent's incentives
+    source: |-
+      WAG's scheme from candidate C009 (decision D068, 2026-11-22; applied by change 5, proposal D173). A prediction of what an agent will do from what the agent expects an action to bring and wants; its exception is a reason not to do the action that outweighs the incentive cited. Not in the compendium, the book's pp. 1-138 or ND (the registry's search of 2026-10-23).
+  variables:
+  - P
+  - A
+  - G
+  premises:
+  - can_do(P,A)
+  - expects(P,A,G)
+  - wants(P,G)
+  assumptions: []
+  exceptions:
+  - stronger_counter_incentive(P,A,G)
+  conclusions:
+  - likely_to_do(P,A)
+- id: lesser_evil
+  meta:
+    title: The lesser evil
+    source: |-
+      WAG's scheme from candidate C010 (decision D083, 2026-12-13; applied by change 5, proposal D173). A supported forced choice between feasible courses for one decision maker (D083): P must take one of A and B and can take either, both bring about something bad, and A's is the less bad, so A should be taken. Its exceptions are a third course open to P, so that neither need be taken (the sketch's weak point), and a balance that the compared harms leave out, by which A would be no better than B all told (as C004's balance is an exception, D083). It concludes that A should be taken: a rebuttal of an argument against A, while against an argument for B it backs the step to B's not being taken (the guidelines' OC6). An omission keeps D069's coding unless the claim asserts the forced choice (D083). Not in the compendium.
+  variables:
+  - P
+  - A
+  - B
+  - G1
+  - G2
+  premises:
+  - forced_choice(P,A,B)
+  - brings_about(A,G1)
+  - brings_about(B,G2)
+  - bad(G1)
+  - bad(G2)
+  - less_bad(G1,G2)
+  assumptions: []
+  exceptions:
+  - third_option(P,A,B)
+  - no_better_all_told(A,B)
+  conclusions:
+  - should_be_performed(A)
+- id: factor_interference
+  meta:
+    title: Argument from an Interfering Factor
+    source: |-
+      WAG's answer scheme for cause to effect's exception interference(E1,E2) (proposal D173, change 5), on D095's model: it concludes the exception from a factor present in the case and its blocking the effect, the book's 28/CQ3 made out (D071, D097). Not in the compendium.
+  variables:
+  - E1
+  - E2
+  - F
+  premises:
+  - present_factor(F,E1)
+  - blocks(F,E1,E2)
+  assumptions: []
+  exceptions: []
+  conclusions:
+  - interference(E1,E2)
+- id: slight_consequence
+  meta:
+    title: Argument from a Slight Consequence
+    source: |-
+      WAG's answer scheme for the consequence schemes' exception too_slight(A,G) (proposal D173, change 5), on D095's model: candidate C005's question (how serious is the cited consequence?; decision D065, 2026-11-22) made out. D065 sets no threshold of reach (one grave consequence can decide), so the scheme has two premises: what A would bring about of G is small, and, under the criteria for deciding on A, the outcome at so small an extent does not count. Not in the compendium.
+  variables:
+  - A
+  - G
+  premises:
+  - slight(A,G)
+  - negligible_for_decision(A,G)
+  assumptions: []
+  exceptions: []
+  conclusions:
+  - too_slight(A,G)
+- id: relevant_difference
+  meta:
+    title: Argument from a Relevant Difference
+    source: |-
+      WAG's answer scheme for analogy's exception difference_against(C1,C2,P2) (proposal D173, change 5), on D095's model: the book's 7/CQ1 (a difference between the cases that tells against the claim) made out. Not in the compendium.
+  variables:
+  - C1
+  - C2
+  - P2
+  - D
+  premises:
+  - differs(C1,C2,D)
+  - bears_against(D,P2)
+  assumptions: []
+  exceptions: []
+  conclusions:
+  - difference_against(C1,C2,P2)
+- id: better_course
+  meta:
+    title: Argument from a Better Course
+    source: |-
+      WAG's answer scheme for the exception better_alternative(A,G) that proposal D173 (change 5) adds to positive consequences, candidate C017's question: another course, which could be taken in A's place in the same decision, would bring about the same good at least as fully, at less cost or more easily. D066 (2026-11-22) coded such a course, said to be better, as Other naming C017 against a consequence argument; this amends it, to be decided under D047 in change 5's round. A reply that only proposes another course, or amends A, keeps its route under D066. Not in the compendium.
+  variables:
+  - A
+  - B
+  - G
+  premises:
+  - substitute_for(B,A)
+  - brings_about_as_fully(B,G,A)
+  - costs_less(B,A)
+  assumptions: []
+  exceptions: []
+  conclusions:
+  - better_alternative(A,G)
+- id: treat_alike
+  meta:
+    title: Argument from Treating Like Cases Alike
+    source: |-
+      WAG's scheme from draft D-04 (the Other analysis, 16 December 2026: three verified sightings in three discussions; to be decided under D047 in change 5's round). Perelman and Olbrechts-Tyteca's argument from the rule of justice, that beings in the same category should be treated alike (as Walton and Macagno 2015, A classification system for argumentation schemes, PDF p. 4, reports it). It concludes that the criterion should not decide this case; its exception is the draft's second question, that the other case was the mistake. Not in the compendium.
+  variables:
+  - R
+  - C1
+  - C2
+  premises:
+  - applied_to(R,C1)
+  - ¬applied_to(R,C2)
+  - alike_for(C1,C2,R)
+  assumptions: []
+  exceptions:
+  - wrongly_spared(C2,R)
+  conclusions:
+  - ¬decides(R,C1)
+- id: counterexample
+  meta:
+    title: Argument from a Counterexample
+    source: |-
+      WAG's scheme from draft D-01 (the Other analysis, 16 December 2026; to be decided under D047 in change 5's round). A general claim, that whatever has the first property has the second, denied by a case that has the first and lacks the second; in mathematics the move Lakatos describes (Aberdein 2020, arXiv 2011.13845, p. 5). It answers a universal claim: a claim meant to hold only for the most part is not refuted by one case, which the attack's target settles (the guidelines' R22), not an exception. Not in the compendium.
+  variables:
+  - A
+  - P1
+  - P2
+  premises:
+  - has_property(A,P1)
+  - ¬has_property(A,P2)
+  assumptions: []
+  exceptions: []
+  conclusions:
+  - ¬all_properties(P1,P2)
+- id: pragmatic_evaluation_good
+  meta:
+    title: The Pragmatic Argument (positive, evaluative)
+    source: |-
+      The pragmatic argument in its evaluative form, which judges a thing or an event by what it leads to (Chaim Perelman and Lucie Olbrechts-Tyteca, The New Rhetoric, 1969, p. 266, as Douglas Walton, The Place of Emotion in Argument, 1992, p. 167, quotes it). D139's sketch (decision D139, version 2c, 2026-12-14), applied by change 5 (proposal D173) for an effect the thing is said to lead to, and to be decided under D047 in change 5's round. For things and events: a verdict on an act is a consequence argument (OC1). Not in the compendium.
+  variables:
+  - X
+  - G
+  premises:
+  - leads_to(X,G)
+  - good(G)
+  assumptions: []
+  exceptions:
+  - bad_outweighs_for(X,G)
+  conclusions:
+  - good(X)
+- id: pragmatic_evaluation_bad
+  meta:
+    title: The Pragmatic Argument (negative, evaluative)
+    source: |-
+      The pragmatic argument in its evaluative form, its negative reading (as pragmatic_evaluation_good; D139's sketch, applied by change 5, proposal D173). Not in the compendium.
+  variables:
+  - X
+  - G
+  premises:
+  - leads_to(X,G)
+  - bad(G)
+  assumptions: []
+  exceptions:
+  - good_outweighs_for(X,G)
+  conclusions:
+  - bad(X)
+- id: pragmatic_evaluation_good_modal
+  meta:
+    title: The Pragmatic Argument from a Possible Effect (positive, evaluative)
+    source: |-
+      The pragmatic argument in its evaluative form (as pragmatic_evaluation_good), from an effect the thing or event may lead to. D139 left the mood of the link to its application; WAG keeps the mood of a consequence (D008), so a possible effect has a scheme of its own, whose premise weighs_in_judging(X,G), that the prospect is likely or serious enough to count in judging X, is its arguer's to support. D008's modal consequence schemes reach a practical conclusion through a bridge, since a decision can wait until the possibility is found out; an evaluation decides nothing, so the condition is a premise here. Its exception weighs what X leads to against the prospect of G, not against G, since a good can outweigh a remote prospect and not the effect itself; that the prospect does not count at all is a challenge to weighs_in_judging. Proposal D173 (change 5), after the reviews of its first and second versions; to be decided under D047 in change 5's round. Not in the compendium.
+  variables:
+  - X
+  - G
+  premises:
+  - may_lead_to(X,G)
+  - good(G)
+  - weighs_in_judging(X,G)
+  assumptions: []
+  exceptions:
+  - bad_outweighs_prospect(X,G)
+  conclusions:
+  - good(X)
+- id: pragmatic_evaluation_bad_modal
+  meta:
+    title: The Pragmatic Argument from a Possible Effect (negative, evaluative)
+    source: |-
+      The pragmatic argument in its evaluative form, from an effect the thing or event may lead to, its negative reading (as pragmatic_evaluation_good_modal), whose exception weighs what X leads to that is good against the prospect of G. Not in the compendium.
+  variables:
+  - X
+  - G
+  premises:
+  - may_lead_to(X,G)
+  - bad(G)
+  - weighs_in_judging(X,G)
+  assumptions: []
+  exceptions:
+  - good_outweighs_prospect(X,G)
+  conclusions:
+  - bad(X)
+- id: positive_consequences
+  meta:
+    title: Argument from Positive Consequences
+    source: |-
+      Douglas Walton, A Pragmatic Theory of Fallacy, The University of Alabama Press, Tuscaloosa and London, 1995, pp. 155-156 (as walton.yml cites it). Change 5 (proposal D173) adds the exceptions net_cost(A) (candidate C004, decision D083) and better_alternative(A,G) (candidate C017's question, which amends D066 and is decided under D047 in change 5's round).
+  variables:
+  - A
+  - G
+  premises:
+  - brings_about(A,G)
+  - good(G)
+  assumptions: []
+  exceptions:
+  - bad_outweighs(A,G)
+  - too_slight(A,G)
+  - gain_discounted_by_bearer(A,G)
+  - better_alternative(A,G)
+  - net_cost(A)
+  conclusions:
+  - should_be_performed(A)
+- id: negative_consequences
+  meta:
+    title: Argument from Negative Consequences
+    source: |-
+      Douglas Walton, A Pragmatic Theory of Fallacy, The University of Alabama Press, Tuscaloosa and London, 1995, pp. 155-156 (as walton.yml cites it). Change 5 (proposal D173) adds the exception net_benefit(A) (candidate C004, decision D083).
+  variables:
+  - A
+  - G
+  premises:
+  - brings_about(A,G)
+  - bad(G)
+  assumptions: []
+  exceptions:
+  - good_outweighs(A,G)
+  - too_slight(A,G)
+  - harm_discounted_by_bearer(A,G)
+  - net_benefit(A)
+  conclusions:
+  - ¬should_be_performed(A)
+- id: end_and_means_1
+  meta:
+    title: Practical Reasoning - Argument From Ends and Means 1
+    source: |-
+      Chaim Perelman and Lucie Olbrechts-Tyteca, The New Rhetoric: A Treatise on Argumentation, University of Notre Dame Press, Notre Dame, Ind., 1969, pp. 273-278 (as walton.yml cites it). Change 5 (proposal D173) adds the exception end_too_slight(X,Y), candidate C005's question at a good end (the Other analysis: three claims; to be decided under D047 in change 5's round). It is not too_slight(A,G): the consequence schemes' A is an action, and the means X may be a thing (positions.json types too_slight's first place as an action).
+  variables:
+  - X
+  - Y
+  premises:
+  - means_to_end(X,Y)
+  - good(Y)
+  assumptions: []
+  exceptions:
+  - means_bad_outweighs(X,Y)
+  - end_too_slight(X,Y)
+  conclusions:
+  - good(X)
+language:
+  acceptable_premises/1: The premises of %s are plainly acceptable.
+  alike_for/3: '%s and %s are alike in every respect that matters to the criterion %s.'
+  all_properties/2: Everything that has property %s has property %s.
+  applied_to/2: The criterion %s is applied to %s.
+  bad_outweighs_for/2: What %s leads to that is bad matters more than %s.
+  bad_outweighs_prospect/2: What %s leads to that is bad matters more than the prospect of %s.
+  bears_against/2: The difference %s tells against %s.
+  better_alternative/2: A course that could be taken in place of %s would bring about %s as fully, at less cost or more easily.
+  blocks/3: '%s would keep %s from bringing about %s.'
+  brings_about_as_fully/3: The action %s would bring about %s at least as fully as the action %s.
+  can_do/2: '%s is in a position to undertake %s.'
+  costs_less/2: '%s costs less, or is easier, than %s.'
+  decides/2: The criterion %s should decide the case of %s.
+  differs/3: '%s and %s differ in %s.'
+  end_too_slight/2: In judging %s, the benefit of serving the end %s is too slight to justify a favourable verdict.
+  expects/3: '%s expects %s to bring about %s.'
+  forced_choice/3: '%s must take one of the courses %s and %s, and can take either.'
+  good_outweighs_for/2: What %s leads to that is good matters more than %s.
+  good_outweighs_prospect/2: What %s leads to that is good matters more than the prospect of %s.
+  leads_to/2: '%s leads to %s.'
+  less_bad/2: '%s is less bad than %s.'
+  likely_to_do/2: '%s is likely to undertake %s.'
+  may_lead_to/2: '%s may lead to %s.'
+  negligible_for_decision/2: Under the criteria for deciding on action %s, the outcome %s, at so small an extent, does not
+    count.
+  net_benefit/1: All told, the benefits of the action %s outweigh its costs.
+  net_cost/1: All told, the costs of the action %s outweigh its benefits.
+  no_better_all_told/2: All told, %s would be no better than %s.
+  present_factor/2: '%s is present, or would come with %s, in this case.'
+  relevant_disanalogy/2: '%s and %s differ in a respect that bears on whether their premises support their conclusions.'
+  same_form/2: '%s argues from its premises to its conclusion by the same warrant as %s.'
+  slight/2: What the action %s would bring about of %s is small.
+  stronger_case/3: '%s is a stronger case than %s for %s.'
+  stronger_counter_incentive/3: '%s has a reason not to undertake %s that outweighs %s.'
+  substitute_for/2: '%s could be taken in place of %s, by the same agent, in this decision.'
+  third_option/3: '%s has a course open other than %s and %s, so that neither need be taken.'
+  unacceptable_conclusion/1: The conclusion of %s is plainly unacceptable.
+  undercut/1: '%s does not support its conclusion.'
+  wants/2: '%s wants %s.'
+  weighs_in_judging/2: In judging %s, the prospect of %s is likely or serious enough to count.
+  wrongly_spared/2: '%s should not have been spared the criterion %s.'
+questions:
+  a_fortiori:
+  - id: walton/difference_against
+    asks: Does a difference between the cases, other than the one the argument relies on, tell against the claim here?
+    target: difference_against(C1,C2,P2)
+  parallel_argument_refutation:
+  - id: walton/relevant_disanalogy
+    asks: Do the two arguments differ, in either direction, in a respect that bears on whether their premises support their
+      conclusions?
+    target: relevant_disanalogy(A,B)
+  incentive_prediction:
+  - id: walton/stronger_counter_incentive
+    asks: Does P have a reason not to do A that outweighs G?
+    target: stronger_counter_incentive(P,A,G)
+  pragmatic_evaluation_good:
+  - id: walton/bad_outweighs_for
+    asks: Does X lead to something bad that matters more than G?
+    target: bad_outweighs_for(X,G)
+  pragmatic_evaluation_bad:
+  - id: walton/good_outweighs_for
+    asks: Does X lead to something good that matters more than G?
+    target: good_outweighs_for(X,G)
+  pragmatic_evaluation_good_modal:
+  - id: walton/bad_outweighs_prospect
+    asks: Does X lead to something bad that matters more than the prospect of G?
+    target: bad_outweighs_prospect(X,G)
+  pragmatic_evaluation_bad_modal:
+  - id: walton/good_outweighs_prospect
+    asks: Does X lead to something good that matters more than the prospect of G?
+    target: good_outweighs_prospect(X,G)
+  treat_alike:
+  - id: walton/wrongly_spared
+    asks: Should C2 have been held to R as well, so that the mistake lies in sparing it, not in applying R here?
+    target: wrongly_spared(C2,R)
+  lesser_evil:
+  - id: walton/third_option
+    asks: Is there a third course, open to P, so that neither A nor B need be taken?
+    target: third_option(P,A,B)
+  - id: walton/no_better_all_told
+    asks: All told, with the harms the comparison leaves out, would A be no better than B?
+    target: no_better_all_told(A,B)
+  positive_consequences:
+  - id: 33/CQ1
+    asks: How likely is it that doing A brings about G?
+    target: brings_about(A,G)
+  - id: 33/CQ2
+    asks: What evidence is there that doing A brings about G?
+    target: brings_about(A,G)
+  - id: 33/CQ3
+    asks: Does doing A have bad consequences that outweigh G?
+    target: bad_outweighs(A,G)
+  - id: walton/too_slight
+    asks: Is G too slight a consequence to count?
+    target: too_slight(A,G)
+  - id: walton/gain_discounted_by_bearer
+    asks: Does the gain fall on someone whose gain counts for less in this decision?
+    target: gain_discounted_by_bearer(A,G)
+  - id: walton/better_alternative
+    asks: Would a course that could be taken in A's place bring about G as fully, at less cost or more easily?
+    target: better_alternative(A,G)
+  - id: walton/net_cost
+    asks: All told, do the costs of doing A outweigh its benefits?
+    target: net_cost(A)
+  negative_consequences:
+  - id: 33/CQ1
+    asks: How likely is it that doing A brings about G?
+    target: brings_about(A,G)
+  - id: 33/CQ2
+    asks: What evidence is there that doing A brings about G?
+    target: brings_about(A,G)
+  - id: 33/CQ3
+    asks: Does doing A have good consequences that outweigh G?
+    target: good_outweighs(A,G)
+  - id: walton/too_slight
+    asks: Is G too slight a consequence to count?
+    target: too_slight(A,G)
+  - id: walton/harm_discounted_by_bearer
+    asks: Does the harm fall on someone whose harm counts for less in this decision?
+    target: harm_discounted_by_bearer(A,G)
+  - id: walton/net_benefit
+    asks: All told, do the benefits of doing A outweigh its costs?
+    target: net_benefit(A)
+  end_and_means_1:
+  - id: walton/means_bad_outweighs
+    asks: Would the means have bad consequences that matter more than the end?
+    target: means_bad_outweighs(X,Y)
+  - id: walton/end_too_slight
+    asks: Is the benefit of serving the end too slight to justify a favourable verdict on the means?
+    target: end_too_slight(X,Y)
+examples:
+- scheme: a_fortiori
+  title: Ten books
+  invented: true
+  use: argument
+  text: Students may borrow ten books from the library, so a professor certainly may.
+  bindings:
+    C1: a student borrowing from the library
+    C2: a professor borrowing from the library
+    P1: a student may borrow ten books
+    P2: a professor may borrow ten books
+  attacks:
+  - question: walton/difference_against
+    text: Professors keep books for years and the library has no way to recall them from its staff; the difference tells against
+      the claim.
+  note: 'The first case is granted: students may borrow ten books. The respect in which the second case is stronger is the
+    borrower''s standing, which the cases'' bindings carry. A reply that denies the ranking in that respect challenges stronger_case(C2,C1,P2);
+    the answer above grants it and names a further difference that tells against P2, difference_against.'
+- scheme: a_fortiori
+  title: Cars with children
+  invented: true
+  use: argument
+  text: Smoking was rightly banned in bars to protect the adult staff, who can at least take other work; it should all the
+    more be banned in cars carrying children, who cannot leave.
+  bindings:
+    C1: bars, whose adult staff can take other work
+    C2: cars carrying children, who cannot leave
+    P1: smoking in bars should be banned
+    P2: smoking in cars carrying children should be banned
+  attacks:
+  - question: CQ:premise_acceptable
+    text: 'In a small town the bar is the only work there is: its staff can no more leave than the children can, so the car
+      is not the stronger case.'
+    target: stronger_case(C2,C1,P2)
+  note: The first ban is granted as justified. The respect in which the second case is stronger, that children cannot leave,
+    is carried in the cases' bindings. The reply denies the ranking in that respect, so it challenges stronger_case; a reply
+    that granted it and named another respect, how long the smoke is breathed, would argue difference_against.
+- scheme: a_fortiori
+  title: A small tax and a large one
+  invented: true
+  use: answer
+  answers: '33/CQ1 of a positive consequence argument for the meat tax: it defends brings_about(A,G), which its P2 states
+    with A and G bound as there.'
+  answer_to:
+    scheme: positive_consequences
+    question: 33/CQ1
+    polarity: defence
+    bindings:
+      A: taxing meat
+      G: less meat consumption
+  text: A small tax on sugary drinks cut their consumption; taxing meat, at a higher rate, will cut meat consumption all the
+    more.
+  bindings:
+    C1: a small tax on sugary drinks
+    C2: taxing meat at a higher rate
+    P1: a small tax on sugary drinks cut their consumption
+    P2: the action taxing meat brings about less meat consumption
+  note: 'P2 stands for a proposition: in a record it is bound to the formula of the premise it defends, brings_about(tax_meat,less_meat_consumption),
+    and P1 to an atom for the finding (the guidelines'' §4).'
+- scheme: analogy
+  title: Tobacco and meat
+  invented: true
+  use: near-miss
+  near_miss_of: a_fortiori
+  text: A tax for tobacco significantly reduced its consumption, so a tax on meat would reduce meat consumption.
+  bindings:
+    C1: a tax on tobacco
+    C2: a tax on meat
+    P1: taxing tobacco reduced tobacco consumption
+    P2: taxing meat would reduce meat consumption
+  note: 'An analogy: the cases are said to be alike, not the second a stronger case for the claim.'
+- scheme: parallel_argument_refutation
+  title: Utilitarianism proves too much
+  kialo: '14258.421'
+  use: argument
+  text: Utilitarianism's use in supporting animal testing is limited. Utilitarianism's justification of sacrificing one healthy
+    individual to save many others is one of its commonly criticised positions.
+  bindings:
+    A: the argument that utilitarianism permits animal testing because it maximizes human well-being
+    B: the argument that utilitarianism permits sacrificing one healthy person to save many, because it maximizes well-being
+  attacks:
+  - question: walton/relevant_disanalogy
+    text: The sacrifice kills an innocent person, whom rights protect whatever the sum of well-being; the animals used in
+      testing are not usually held to have such rights, so B fails for a reason A lacks.
+  note: 'Its parent argues that utilitarian theory permits animal testing because it maximizes human well-being. The claim
+    states B''s conclusion and that it is commonly criticised, offered as the sign that the conclusion is unacceptable: unacceptable_conclusion(B)
+    is supplied, with those words as its reason (R5.1): common criticism is a sign of it, short of plain unacceptability,
+    and a reply that the conclusion is disputed but not plainly unacceptable challenges that premise. That B''s premise, that
+    the sacrifice maximizes well-being, is granted is supplied (acceptable_premises(B)), and a reply that the audience does
+    not grant it challenges that premise; that B argues by A''s warrant is supplied from the parent (R5.1). The reply above
+    names a feature of B alone that explains its unacceptable conclusion: a relevant disanalogy, the exception.'
+- scheme: parallel_argument_refutation
+  title: Every operation carries risks
+  invented: true
+  use: argument
+  text: You say the brain implant should not be offered because it carries risks. By that reasoning no operation should be
+    offered, since every operation carries risks; yet operations are rightly offered every day.
+  bindings:
+    A: the argument that the brain implant should not be offered because it carries risks
+    B: the argument that no operation should be offered because every operation carries risks
+  attacks:
+  - question: walton/relevant_disanalogy
+    text: Operations are offered to cure an illness whose harm outweighs their risks; the implant cures nothing, so its risks
+      are not offset, and the parallel fails.
+  note: 'The text sets out B: the same rule, that what carries risks should not be offered, applied to every accepted operation,
+    its premise plainly acceptable and its conclusion plainly unacceptable.'
+- scheme: counterexample
+  title: Not every test is medical
+  invented: true
+  use: near-miss
+  near_miss_of: parallel_argument_refutation
+  text: 'You say every animal test is done for a medical purpose; not so: the tests that cosmetic firms run on new eyeshadows
+    serve none.'
+  bindings:
+    A: an animal test that a cosmetic firm ran on a new eyeshadow
+    P1: being an animal test
+    P2: being done for a medical purpose
+  note: 'A counterexample to a general claim, not a parallel argument: no argument by the same warrant is offered. A is one
+    of the tests the claim names, a single witness.'
+- scheme: incentive_prediction
+  title: Profits and harmful behaviour
+  kialo: '58092.102'
+  use: argument
+  text: Musk is a businessman. Musk will seek to reduce harmful behavior to attract more users and generate greater profits.
+  bindings:
+    P: Musk
+    A: efforts to reduce harmful behaviour on Twitter
+    G: more users and greater profits
+  attacks:
+  - question: walton/stronger_counter_incentive
+    text: 'Musk has said that free speech matters more to him than profit: a reason not to curb what he calls speech, which
+      outweighs the users and profits.'
+  note: The claim predicts an attempt ('will seek to reduce'), so A is the efforts and their success stays open. As an attack
+    on its parent's premise that harmful behaviour will increase, the prediction needs a further step, from the efforts to
+    their effect.
+- scheme: incentive_prediction
+  title: Cheaper tests
+  invented: true
+  use: argument
+  text: The firm's animal tests now cost more than the cell-based tests that could replace them, and the firm wants to cut
+    its costs, so it will invest in the cell-based tests.
+  bindings:
+    P: the firm
+    A: investing in cell-based tests
+    G: lower testing costs
+  attacks:
+  - question: CQ:premise_acceptable
+    text: Regulators still require animal data, so the firm does not expect the cell-based tests to save it anything yet.
+    target: expects(P,A,G)
+- scheme: abductive_character_to_action
+  title: A businessman acts like one
+  invented: true
+  use: near-miss
+  near_miss_of: incentive_prediction
+  text: Musk is a businessman, so he will act like one.
+  bindings:
+    A: Musk
+  note: A prediction from character, not from what the agent expects an action to bring and wants (31.4; the registry's closest
+    scheme to C009).
+- scheme: lesser_evil
+  title: The sinking ship
+  invented: true
+  use: argument
+  text: The ship is taking water, and the captain must either run her aground or let her sink at sea; running aground wrecks
+    the hull, but sinking at sea drowns the crew, so the captain should run her aground.
+  bindings:
+    P: the captain
+    A: running the ship aground
+    B: letting the ship sink at sea
+    G1: a wrecked hull
+    G2: a drowned crew
+  attacks:
+  - question: walton/third_option
+    text: The pumps can keep her afloat until the tug arrives, so neither need be taken.
+  note: 'The forced choice is stated: one decision maker, two courses, either open to the captain. Radioing for help, which
+    the captain can do as well as either course, is no third option: one of the two must still be taken. Against an argument
+    that the captain should not run her aground, this is a rebuttal at its conclusion.'
+- scheme: lesser_evil
+  title: Rationing or the risk of blackouts
+  invented: true
+  use: argument
+  text: This winter the country must either ration power or leave it unrationed and run a risk of blackouts; rationing is
+    a hardship, but a risk of blackouts in hospitals is worse.
+  bindings:
+    P: the country
+    A: rationing power this winter
+    B: leaving power unrationed this winter
+    G1: the hardship of rationing
+    G2: a risk of blackouts in hospitals
+  attacks:
+  - question: CQ:premise_acceptable
+    text: Hospitals have their own generators; rationing in the cold harms the old far more than that risk does.
+    target: less_bad(G1,G2)
+  - question: walton/no_better_all_told
+    text: Counting what the comparison leaves out, the factories rationing would close and the jobs lost with them, rationing
+      would be no better all told.
+  note: 'G2 is the risk, as the claim says, not blackouts themselves. Offered against an argument for leaving power unrationed,
+    whose conclusion is should_be_performed(B), it concludes should_be_performed(A), not that argument''s opposite: the step
+    from it, through the forced choice, to ¬should_be_performed(B) is the primary instance, and this a secondary one (the
+    guidelines'' OC6).'
+- scheme: better_means
+  title: A better way to the goal
+  invented: true
+  use: near-miss
+  near_miss_of: lesser_evil
+  text: Human-based studies reach the goal of safe medicine more surely than animal tests, so they should be used instead.
+  bindings:
+    P: researchers
+    A2: human-based studies
+    G: safe medicine
+    A: animal testing
+  note: A better means to a goal, not a forced choice between two bad courses.
+- scheme: factor_interference
+  title: Vandalism is sanctioned
+  kialo: '34335.114'
+  use: argument
+  text: Vandalism is severely controlled and sanctioned in Wikipedia.
+  bindings:
+    E1: everyone can edit
+    E2: disruptive edits impair reliability
+    F: the control and sanction of vandalism
+  attacks:
+  - question: CQ:premise_acceptable
+    text: Most vandalism is caught only after readers have seen it, so the sanctions do not keep it from impairing reliability.
+    target: blocks(F,E1,E2)
+  - question: CQ:premise_acceptable
+    text: 'On the small Wikipedias no one patrols new edits for weeks: there the control is not present.'
+    target: present_factor(F,E1)
+- scheme: factor_interference
+  title: History and revert
+  kialo: '34335.7'
+  use: argument
+  text: Users of Wikipedia have access to the history of changes to an article. This gives those editing the ability to revert
+    to older and more appropriate content.
+  bindings:
+    E1: everyone can edit
+    E2: disruptive edits impair reliability
+    F: the ability to revert to older content
+  attacks:
+  - question: CQ:premise_acceptable
+    text: Reverting fixes an article only after someone notices; subtle bias is seldom reverted.
+    target: blocks(F,E1,E2)
+- scheme: cause_to_effect_modal
+  title: The seawall
+  invented: true
+  use: near-miss
+  near_miss_of: factor_interference
+  text: A storm of the design strength may strike while the new seawall stands; if it does, the wall will hold back its surge.
+  bindings:
+    E1: a design-strength storm striking the new seawall
+    E2: that storm's surge held back by the wall
+  note: 'The causal step alone. The doubt is on the cause, whether such a storm strikes; the link, that the wall holds back
+    its surge, is firm (the guidelines'' §3, the mood of the link). Offered against a causal argument that a storm will flood
+    the town, the further claim, that the wall keeps the storm from bringing about the flood, is the step to that argument''s
+    exception interference(E1,E2): factor_interference''s, with F the wall.'
+- scheme: slight_consequence
+  title: A one percent rise
+  invented: true
+  use: argument
+  text: A meat tax would add about one percent to a poor household's food bill; by the food-aid office's measure, a rise that
+    small leaves every household able to afford its food, so it does not count against the tax.
+  bindings:
+    A: taxing meat
+    G: food becoming less affordable for the poor
+  attacks:
+  - question: CQ:premise_acceptable
+    text: One percent is the average; the poorest spend most on meat, and their rise is many times that.
+    target: slight(A,G)
+  - question: CQ:premise_acceptable
+    text: The decision turns on whether the poorest can still afford food, and for them even a small rise counts.
+    target: negligible_for_decision(A,G)
+  note: 'Both premises are stated: the size, and why, under the criterion of this decision (that households can afford food),
+    so small a rise does not count.'
+- scheme: slight_consequence
+  title: Three minutes longer
+  invented: true
+  use: argument
+  text: Closing one lane of the bridge for repairs would add three minutes to every journey over it, less than the daily swing
+    in traffic, so the delay is too slight to count against the repairs.
+  bindings:
+    A: closing one lane of the bridge for repairs
+    G: longer journeys over the bridge
+  attacks:
+  - question: CQ:premise_acceptable
+    text: 'Three minutes matter for the ambulances among those journeys, which cross the bridge to the hospital and are slowed
+      as much: one death the delay causes would decide it.'
+    target: negligible_for_decision(A,G)
+  note: 'The reply grants the size and denies that it does not count: a grave consequence for one person can decide (D065).
+    The same answer meets the modal argument, that closing one lane may lengthen the journeys: too_slight(A,G) is an exception
+    of both.'
+- scheme: negative_consequences
+  title: Food becomes dearer
+  invented: true
+  use: near-miss
+  near_miss_of: slight_consequence
+  text: A sin tax on meat would make food more expensive, and many cannot afford food.
+  bindings:
+    A: taxing meat
+    G: food becoming less affordable
+  note: The consequence argument itself; the slight-consequence argument answers its exception.
+- scheme: relevant_difference
+  title: Slow growth and a sudden handover
+  kialo: '58092.443'
+  use: argument
+  text: The claim says Wikipedia exists today only because it grew slowly. Handing Twitter to a not-for-profit now could fail
+    because of the sudden financial burden.
+  bindings:
+    C1: Wikipedia run by a not-for-profit
+    C2: Twitter run by a not-for-profit
+    P2: a not-for-profit could run Twitter
+    D: that Wikipedia grew slowly while Twitter would be handed over at once
+  attacks:
+  - question: CQ:premise_acceptable
+    text: Wikipedia's slow growth was its readership's, not its funding's; the difference does not bear on the cost.
+    target: bears_against(D,P2)
+- scheme: relevant_difference
+  title: Server costs
+  kialo: '58092.457'
+  use: argument
+  text: Wikipedia is claimed to occupy roughly 25 GB. Its size and platform characteristics require significantly less server
+    investment.
+  bindings:
+    C1: Wikipedia
+    C2: Twitter
+    P2: a not-for-profit could run Twitter
+    D: that Twitter needs far more server investment than Wikipedia
+  note: Its parent, 58092.443, argues that handing Twitter to a not-for-profit could fail under a sudden financial burden;
+    that the larger investment tells against a not-for-profit's running Twitter (bears_against(D,P2)) is supplied from it
+    (R5.1).
+- scheme: analogy
+  title: Wikipedia shows it
+  invented: true
+  use: near-miss
+  near_miss_of: relevant_difference
+  text: Wikipedia is run by a not-for-profit, so Twitter could be too.
+  bindings:
+    C1: Wikipedia
+    C2: Twitter
+    P1: a not-for-profit runs Wikipedia
+    P2: a not-for-profit could run Twitter
+  note: The analogy itself; the relevant difference answers its exception.
+- scheme: better_course
+  title: Remove the subsidies instead
+  invented: true
+  use: argument
+  text: 'Removing the meat subsidies, which the government could do instead of taxing meat, would cut meat eating at least
+    as much as the tax, and more easily: it needs no new office to collect anything.'
+  bindings:
+    A: taxing meat
+    B: removing the meat subsidies
+    G: less meat eaten
+  attacks:
+  - question: CQ:premise_acceptable
+    text: 'Farmers are few but organised, and their lobby has kept the subsidies for decades: removing them is the harder
+      course.'
+    target: costs_less(B,A)
+  - question: CQ:premise_acceptable
+    text: The subsidies lower meat's price by less than the tax would raise it, so removing them cuts meat eating by less.
+    target: brings_about_as_fully(B,G,A)
+  note: 'Each premise is stated: the course that could be taken instead, that it would bring about G at least as fully, and
+    that it is easier. It answers a positive consequence argument for the tax with the same A and G, at its exception better_alternative(A,G).'
+- scheme: better_course
+  title: Vegetables instead
+  invented: true
+  use: argument
+  text: Subsidising vegetables, which the government could do instead of taxing meat, would lower average cholesterol at least
+    as much as the tax, at less cost.
+  bindings:
+    A: taxing meat
+    B: subsidising vegetables
+    G: lower average cholesterol
+  note: It answers the positive consequence argument 'Tax for lower cholesterol' at its exception better_alternative(A,G),
+    with the same A and G.
+- scheme: better_means
+  title: Better means to the goal
+  invented: true
+  use: near-miss
+  near_miss_of: better_course
+  text: To reach safe medicine, tissue studies serve better than animal tests.
+  bindings:
+    P: regulators
+    A2: tissue studies
+    G: safe medicine
+    A: animal tests
+  note: Against practical reasoning the better means answers realize_more_effectively; against a consequence argument the
+    better course answers better_alternative. A reply that only proposes another course, or amends A, keeps its route under
+    D066.
+- scheme: treat_alike
+  title: Members that fall short
+  kialo: '24252.293'
+  use: argument
+  text: There are already states in the European Union that do not meet the European Union's standards and expectations.
+  bindings:
+    R: that a state meets the EU's standards and expectations, as a condition of membership
+    C1: Turkey
+    C2: the member states that fall short of the EU's standards
+  attacks:
+  - question: CQ:premise_acceptable
+    text: 'Joining and staying are different decisions: the treaties make the standards a condition of joining, and hold members
+      to them through infringement procedures and suspended funds, not by expulsion, which they do not provide; so the cases
+      are not alike for the criterion.'
+    target: alike_for(C1,C2,R)
+  note: 'Its parent holds the criterion against Turkey (Turkey does not meet the EU''s standards and expectations for membership):
+    applied_to(R,C1). R is the criterion as a condition of membership, the respect in which the parent applies it. The claim
+    states that some states in the EU fall short of the standards: they are members all the same, so the condition is not
+    applied to them, ¬applied_to(R,C2), supplied from the claim''s words (R5.1). That the cases are alike for the criterion
+    is supplied from the claim and its parent (R5.1), a premise a reply can deny, as the one above does. The step undercuts
+    the parent''s inference, from Turkey''s falling short to its staying out; the criterion''s application to another applicant
+    is untouched.'
+- scheme: treat_alike
+  title: Fines for the stalls
+  invented: true
+  use: argument
+  text: The council fines the food stalls that block the pavement, yet lets the cafés on the square put their tables across
+    it; it cannot fine the stalls for blocking the pavement while the cafés do the same unfined.
+  bindings:
+    R: that whoever blocks the pavement is fined
+    C1: the food stalls
+    C2: the cafés on the square
+  attacks:
+  - question: walton/wrongly_spared
+    text: The cafés should have been fined too; that they were not is a reason to fine them, not to spare the stalls.
+- scheme: practical_analogy_positive
+  title: Admit as before
+  invented: true
+  use: near-miss
+  near_miss_of: treat_alike
+  text: Romania was admitted with weaker institutions, so Turkey should be admitted.
+  bindings:
+    A1: Romania's accession
+    A2: Turkey's accession
+    X1: admitting Romania
+    X2: admitting Turkey
+  note: A practical analogy carries a verdict over; treating like cases alike attacks an inconsistent criterion.
+- scheme: counterexample
+  title: Rats and mice
+  kialo: '14258.52'
+  use: argument
+  text: The Animal Welfare Act is the only US federal law that covers animals in research. Rats and mice are the most common
+    laboratory animals and make up 85-90% of all animals used. Rats and mice are not covered under the Animal Welfare Act.
+  bindings:
+    A: a rat used in US research
+    P1: being an animal used in US research
+    P2: being covered by a federal law that requires a committee to oversee its use
+  attacks:
+  - question: CQ:premise_acceptable
+    text: The Health Research Extension Act of 1985, a federal law, requires the committees' oversight of all vertebrate animals
+      in publicly funded research, rats and mice included.
+    target: ¬has_property(A,P2)
+  note: 'The universal it denies is its parent''s (14258.1662) as the claim reads it. The parent says that US research institutions
+    are legally required to have a committee oversee all work with research animals, and names no law; the claim takes the
+    requirement to be federal law. Its first and third sentences carry the witness: the Animal Welfare Act is the only federal
+    law that covers research animals, and it does not cover rats and mice, so no federal law requires a committee to oversee
+    a rat''s use. A is one such rat, a single witness; the 85-90% share is no part of the counterexample. The step meets the
+    parent only on that reading: a duty from another source, such as a condition of funding, would leave the parent''s universal
+    standing. The challenge denies the witness''s premise for rats in publicly funded research and says nothing of the rest:
+    the counterexample stands only with a use shown to be uncovered.'
+- scheme: counterexample
+  title: Not every animal test is medical
+  invented: true
+  use: argument
+  text: 'You say every animal test is done for a medical purpose; not so: the tests that cosmetic firms run on new eyeshadows
+    serve none.'
+  bindings:
+    A: an animal test that a cosmetic firm ran on a new eyeshadow
+    P1: being an animal test
+    P2: being done for a medical purpose
+  attacks:
+  - question: CQ:premise_acceptable
+    text: 'Eyeshadow tests check that the product does not harm the eye: protecting health is a medical purpose.'
+    target: ¬has_property(A,P2)
+  note: 'It denies the universal its target states, that every animal test is done for a medical purpose: all_properties(P1,P2)
+    (R22). A is one of the tests the claim names, a single witness. Against a weaker claim, that most animal tests are, one
+    case concludes nothing. In 14258 the words of 14258.23, ''Not all animal testing is done for medical purposes; animals
+    are often tested on by cosmetic companies'', answer 14258.4, that animal testing is necessary for medical development,
+    offered against banning it. That reason states no universal and needs none: a ban on all testing would stop the medical
+    tests whatever share of testing they are. There the claim denies nothing its target states, so it is not coded as a counterexample
+    against it: it is coded by what it argues there, a gap in the reason''s scope, with other naming that pattern where no
+    scheme fits (R5.5). A narrower ban, on the tests that are not medical, would need a step of its own.'
+- scheme: from_example
+  title: White swans
+  invented: true
+  use: near-miss
+  near_miss_of: counterexample
+  text: The swan on our lake is white; swans are usually white.
+  bindings:
+    A: the swan on our lake
+    P1: being a swan
+    P2: being white
+  note: A typical case offered for a generalization that holds for the most part (usually_properties). A black swan offered
+    against the claim that all swans are white is a counterexample.
+- scheme: pragmatic_evaluation_good
+  title: Rid of an accusation
+  kialo: '58092.196'
+  use: argument
+  text: This will help rid Twitter of the accusation that its algorithms promote certain content over others.
+  bindings:
+    X: Musk's takeover of Twitter
+    G: Twitter rid of the accusation that its algorithms favour some content
+  attacks:
+  - question: walton/bad_outweighs_for
+    text: The takeover also drove away the moderators who kept the feed usable, which matters more than an accusation lifted.
+  note: '58092''s thesis judges the takeover, a value thesis with no action (D139): X is the takeover as an event, not an
+    act the discussion decides (OC1). Neither the claim nor its parent presents the effect as anyone''s aim: neither says
+    the takeover was made to end the accusation, so the coder reads it as a side effect and says so in notes, since silence
+    is no proof that no one aimed at it (OC1). Were it an aim of the one who made the takeover, it would be an end the takeover
+    serves: ends and means.'
+- scheme: pragmatic_evaluation_good
+  title: The eruption and the soil
+  invented: true
+  use: argument
+  text: The eruption was good for the island's farmers in the end, because its ash enriched their soil.
+  bindings:
+    X: the eruption, for the island's farmers
+    G: the farmers' soil enriched by the ash
+  note: An event no one made, judged by an effect that was no one's aim (D139's example). The verdict is for the farmers,
+    so X carries that scope and the conclusion keeps it. A harm to others, the fishermen whose harbour the ash silted, bears
+    on another verdict, the eruption for the fishermen, not on this one; an overall verdict on the eruption is a further step
+    that weighs both.
+- scheme: end_and_means_1
+  title: Health care costs
+  kialo: '13292.3'
+  use: near-miss
+  near_miss_of: pragmatic_evaluation_good
+  text: Curbing meat consumption would reduce health care costs.
+  bindings:
+    X: unhealthy meat consumption being reduced
+    Y: lower health care costs
+  note: 'Lower health care costs are a gain the claim offers for the tax that its parent, 13292.115, argues for: an aim of
+    the one who acts there, reconstructed from that parent (OC13), so an end the reduction serves: ends and means, as the
+    gold codes it (D139).'
+- scheme: pragmatic_evaluation_bad
+  title: Harmful behaviour
+  kialo: '58092.11'
+  use: argument
+  text: Harmful behavior will increase on Twitter under Musk.
+  bindings:
+    X: Musk's takeover of Twitter
+    G: more harmful behaviour on Twitter
+  attacks:
+  - question: walton/good_outweighs_for
+    text: The takeover also ended the shadow bans that silenced lawful speech, which matters more.
+  note: 'An actual effect: ''will increase'' predicts it. The claim presents more harmful behaviour as an effect of the takeover,
+    not as anyone''s aim, so the pragmatic argument, not end_and_means_bad (D139, OC1); X is the takeover as an event, as
+    in 58092.196.'
+- scheme: pragmatic_evaluation_bad
+  title: The flood and the harvest
+  invented: true
+  use: argument
+  text: The spring flood was a disaster for the region, because it ruined the harvest.
+  bindings:
+    X: the spring flood, for the region
+    G: the region's harvest ruined
+  note: An event no one made, judged by what it brought about (D139's example); its verdict is for the region, which X carries.
+- scheme: verbal_classification
+  title: Greenhouse gases
+  kialo: '13292.2'
+  use: near-miss
+  near_miss_of: pragmatic_evaluation_bad
+  text: Meat production creates significant greenhouse gas emissions which contribute to climate change.
+  bindings:
+    O: meat production
+    F: a significant source of greenhouse gases
+    G: an environmentally harmful activity
+  note: 'In its discussion it backs 13292.108''s evaluative premise, which classifies meat production as harmful to the environment:
+    a verdict label, which the thing''s doings in other respects cannot undo, is a classification (§5 item 5, D139).'
+- scheme: pragmatic_evaluation_good_modal
+  title: A reading room
+  invented: true
+  use: argument
+  text: The library's new reading room may well draw young people back to books, a prospect real enough to count, so the room
+    is good for the town.
+  bindings:
+    X: the library's new reading room, for the town
+    G: young people drawn back to books
+  attacks:
+  - question: walton/bad_outweighs_prospect
+    text: The room took the space of the children's library, a certain loss that matters more than that hope.
+  - question: CQ:premise_acceptable
+    text: Rooms like it in other towns drew no one new; the prospect is too faint to count.
+    target: weighs_in_judging(X,G)
+  note: 'The first answer grants that the prospect counts and weighs a certain loss against it: the modal exception. The second
+    denies that the prospect counts at all: a challenge to weighs_in_judging.'
+- scheme: pragmatic_evaluation_good_modal
+  title: A canal for the valley
+  invented: true
+  use: argument
+  text: The new canal may bring trade back to the valley's towns, and on the canal company's figures that is likely, so the
+    canal is good for the valley.
+  bindings:
+    X: the new canal, for the valley
+    G: trade back in the valley's towns
+  note: 'A possible effect, and a reason that it counts (the figures): may_lead_to and weighs_in_judging.'
+- scheme: positive_consequences_modal
+  title: Build the canal
+  invented: true
+  use: near-miss
+  near_miss_of: pragmatic_evaluation_good_modal
+  text: Building the canal may bring trade back to the valley, so it may be worth building.
+  bindings:
+    A: building the canal
+    G: trade back in the valley's towns
+  note: 'A possible effect of an action, offered for doing it: the modal consequence argument, which reaches a practical conclusion
+    through its bridge (OC15). The pragmatic argument judges a thing, the canal once built.'
+- scheme: pragmatic_evaluation_bad_modal
+  title: The dam
+  invented: true
+  use: argument
+  text: The new dam could fail in a strong earthquake and flood the towns below; a risk that grave makes it a bad dam.
+  bindings:
+    X: the new dam
+    G: the towns below flooded
+  attacks:
+  - question: walton/good_outweighs_prospect
+    text: The dam brings power and water to a million people, which matters more than so remote a risk of the flood.
+  - question: CQ:premise_acceptable
+    text: The dam is built to stand a stronger earthquake than any recorded here; the prospect is too remote to count.
+    target: weighs_in_judging(X,G)
+  note: 'Beside it, an argument that the dam will flood the towns below, pragmatic_evaluation_bad with the same X and G, has
+    the exception good_outweighs_for(X,G): power and water matter more than the flood itself. That is another formula, which
+    the first answer here does not prove: a good can outweigh a remote prospect of a flood and not the flood.'
+- scheme: pragmatic_evaluation_bad_modal
+  title: The heat wave
+  invented: true
+  use: argument
+  text: The heat wave may kill thousands of the old before it breaks; that alone makes it a disaster.
+  bindings:
+    X: the heat wave
+    G: thousands of the old killed
+  note: A possible effect, grave enough to count (weighs_in_judging); a heat wave is an event no one made.
+- scheme: negative_consequences_modal
+  title: Do not build the dam
+  invented: true
+  use: near-miss
+  near_miss_of: pragmatic_evaluation_bad_modal
+  text: Building the dam could flood the towns below, so it may be unwise to build it.
+  bindings:
+    A: building the dam
+    G: the towns below flooded
+  note: 'A possible effect of an action, offered against doing it: the modal consequence argument and its bridge (OC15), not
+    the pragmatic argument, which judges the dam once built.'
+- scheme: positive_consequences
+  title: Tax for lower cholesterol
+  invented: true
+  use: argument
+  text: A meat tax would lower meat consumption, and with it average cholesterol, which is good for health.
+  bindings:
+    A: taxing meat
+    G: lower average cholesterol
+  attacks:
+  - question: 33/CQ1
+    text: People switch to cheaper cuts, not to vegetables; consumption barely falls.
+  - question: 33/CQ2
+    text: Those who eat less meat under the tax would have cut down anyway; nothing shows that the tax itself brings the fall.
+  - question: 33/CQ3
+    text: The tax would hurt the poor more than it helps anyone's health.
+  - question: walton/too_slight
+    text: The fall in average cholesterol would be under one percent, which by the health service's own standard changes no
+      one's risk enough to count.
+  - question: walton/gain_discounted_by_bearer
+    text: Granted the fall, it comes mostly among people already in good health, who eat the most meat; a public-health measure
+      weighs gains to those in worst health most, so this gain counts for less.
+  - question: walton/better_alternative
+    text: Subsidising vegetables, which could be done instead of the tax, would lower average cholesterol at least as much,
+      at less cost.
+  - question: walton/net_cost
+    text: 'Counting all the tax''s effects in this decision, the health gain and the climate gain on one side and the costs
+      to farmers, to the poor and of collecting the tax on the other, the costs are larger: the climate gain is small for
+      one country, and the farmers'' losses fall on regions with no other work.'
+- scheme: positive_consequences
+  title: Membership brings trade
+  invented: true
+  use: argument
+  text: Turkey joining the EU would bring more trade, which is good.
+  bindings:
+    A: Turkey joining the EU
+    G: more trade
+- scheme: pragmatic_evaluation_good
+  title: A good motorway
+  invented: true
+  use: near-miss
+  near_miss_of: positive_consequences
+  text: The motorway brought new shops to the town, so it has been good for the town.
+  bindings:
+    X: the motorway, for the town
+    G: new shops in the town
+  note: It judges a thing by an effect that is no one's aim; it recommends no action (OC1, D139).
+- scheme: negative_consequences
+  title: Dearer food
+  invented: true
+  use: argument
+  text: A meat tax would make food dearer for the poor, which is bad.
+  bindings:
+    A: taxing meat
+    G: dearer food for the poor
+  attacks:
+  - question: 33/CQ1
+    text: Food prices are set by many things; a meat tax would barely move them.
+  - question: 33/CQ2
+    text: No study of a meat tax finds that it made food dearer for the poor.
+  - question: 33/CQ3
+    text: The health gain outweighs the cost.
+  - question: walton/too_slight
+    text: 'The rise would be a few cents a week, which leaves every household able to afford its food: by affordability, the
+      criterion here, it does not count.'
+  - question: walton/harm_discounted_by_bearer
+    text: 'Granted that food gets dearer for the poor, it gets dearer only by the meat they buy, whose production causes the
+      emissions the tax is for: a cost that falls on those who cause the harm counts for less.'
+  - question: walton/net_benefit
+    text: 'Counting all the tax''s effects in this decision, the health and climate gains on one side and the dearer food,
+      the farmers'' losses and the cost of collecting the tax on the other, the benefits are larger all told: the health gain
+      comes to everyone who eats less meat, year after year, while the food bill rises by a few cents a week.'
+- scheme: negative_consequences
+  title: Lost jobs
+  invented: true
+  use: argument
+  text: Closing the plant would cost five hundred jobs.
+  bindings:
+    A: closing the plant
+    G: five hundred lost jobs
+- scheme: pragmatic_evaluation_bad
+  title: A bad plant
+  invented: true
+  use: near-miss
+  near_miss_of: negative_consequences
+  text: The plant pollutes the river, so the plant is bad.
+  bindings:
+    X: the plant
+    G: a polluted river
+  note: It judges a thing by a side effect; it concludes no verdict on an action (OC1, D139).
+- scheme: end_and_means_1
+  title: A bus for the village
+  invented: true
+  use: argument
+  text: The new bus line is good because it is a means to the village's old people getting to the clinic.
+  bindings:
+    X: the new bus line
+    Y: the village's old people getting to the clinic
+  attacks:
+  - question: walton/means_bad_outweighs
+    text: As a means, the bus line takes the money that kept the village shop open, which matters more.
+  - question: walton/end_too_slight
+    text: Granted that the bus takes them there, the clinic already sends a nurse to the village each week; a second way to
+      the same care makes no material difference to their health, the standard by which the line is judged.
+- scheme: end_and_means_1
+  title: A good library
+  invented: true
+  use: argument
+  text: The library is good because it is a means to an educated town.
+  bindings:
+    X: the library
+    Y: an educated town
+- scheme: pragmatic_evaluation_good
+  title: Shops by the motorway
+  invented: true
+  use: near-miss
+  near_miss_of: end_and_means_1
+  text: The motorway brought new shops to the town, so it has been good for the town.
+  bindings:
+    X: the motorway, for the town
+    G: new shops in the town
+  note: 'New shops are no one''s aim in building or using the motorway: a side effect, so the pragmatic argument, not ends
+    and means (D139: an end is an aim of those who make, use or misuse the thing).'

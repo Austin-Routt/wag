@@ -122,6 +122,18 @@
        "en": "In deciding on action 'governments regulate the animal farming industry', the gain 'the problems associated with meat production and consumption are resolved' counts for less because of whom it would go to.",
        "status": "supplied",
        "note": "exception: presumed not to hold unless shown. Since 2026-11-25 (decision D065, proposal D008-D074): how serious the consequence is and on whom it falls are exceptions of the consequence schemes, the critic's to support."
+      },
+      {
+       "role": "exception",
+       "formula": "better_alternative(regulate_animal_farming_industry,meat_problems_resolved)",
+       "en": "better_alternative(regulate_animal_farming_industry,meat_problems_resolved)",
+       "status": "supplied"
+      },
+      {
+       "role": "exception",
+       "formula": "net_cost(regulate_animal_farming_industry)",
+       "en": "net_cost(regulate_animal_farming_industry)",
+       "status": "supplied"
       }
      ],
      "conclusion": {

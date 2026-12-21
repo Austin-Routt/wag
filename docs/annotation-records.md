@@ -323,7 +323,7 @@ not stored.
 
 ## 10. The rules
 
-`validate.py` checks a format-2 file with these rules, R12 to R22, besides R2, R4 and R7–R11 (R1 is format 1's; R3,
+`validate.py` checks a format-2 file with these rules, R12 to R22 (and R23 when asked), besides R2, R4 and R7–R11 (R1 is format 1's; R3,
 R5 and R6 of the adjudication are coding conventions, not checks, and R13 replaces R5's
 primary-only targets). The field contract (R16) is checked first: a malformed item is reported once,
 never as a traceback, and no other item's rule reads it as a target. The Go check
@@ -367,6 +367,7 @@ as `1`, and an object's keys in sorted order, not in the file's (finding 6).
 | R20 | An instance by the discussion (§13, D096) is not primary; its fit is `reconstructed`; no premise of it is `explicit`, and at least one is `inferred` (cited, R19); it concludes the statement of the claim it is recorded at (that claim's primary conclusion) or its negation, or, for an evaluation, its declared contrary (since change 3, D140 (d)); another item of the batch targets it (its own claim's target does not count). A premise of another instance that cites the claim it is recorded at may not take a formula that only the discussion's instance has: the reconstruction is not a claim, and cannot be cited (since D086 round 1's draft 3, 2026-11-27) | yes, since 2026-12-03 (before: not primary, fit, no explicit premise, the conclusion); the rules that read the whole file once every claim is annotated |
 | R21 | In a gold, the English (`en`) of a formula that is one positive predicate over atoms of the lexicon, with a template in `walton.yml`, is that template filled with the atoms' lexicon texts, each in single quotes (guidelines §4: the English uses the `language` templates). A negation, a nested formula and a bare proposition are not checked, nor a file that is not a gold (since 2026-11-28: a template changed after a proposal's application, with the gold's English left as it was, passed every check once re-pinned) | no: the Go check reads no English |
 | R22 | An attack concludes against its target (D138, D147; since revision 3.1, the reviews of revision 3: A E11, B change-3 E1). A claim against its target (polarity `against`; not a proposal of another course, an amended action or a backing) at a conclusion or a premise of its target's instance (`actual`) has a primary instance that concludes that formula's negation or, of an evaluation, its contrary, as R20 reads one. A bare assertion (`none`) at a premise concludes its own statement, never the formula it attacks; at a conclusion it concludes the negation, as any attack does. A claim at an exception is R8's, and so is an answer scheme, which R11 places at an exception; a target R13 refuses is reported there, so each defect is reported once | yes, since revision 3.1, with `validate.py`'s messages |
+| R23 | An item with an `other` instance names its pattern in `notes.candidate_pattern`, a candidate's id where one fits, else a short name: material for finding new schemes (the guidelines' version 5, §7, R5.5; change 5, D172). It is asked for (`validate.py --named-other`), not checked by default: records made before version 5, the gold among them, were not held to it | no |
 
 Rules that change in format 2:
 - **R4** (D039): a step whose cause is only proposed or possible is `cause_to_effect_modal`. Format 2
