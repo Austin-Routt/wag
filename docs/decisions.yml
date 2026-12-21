@@ -59,7 +59,7 @@ decisions:
       counter-analogy against the conclusion. Approved after two independent
       reviews and a short independent check. The game takes it at workstream
       E (D057).
-    recorded: "docs/scheme-registry/walton-clean/tools/edits.py (ANALOGY) and CHANGELOG.md; docs/scheme-registry/links.json; the catalogue entries; docs/kialo-batch2 (gold, guidelines); docs/proposals/D001-D028-D029.md"
+    recorded: "docs/scheme-registry/walton-clean/tools/edits.py (ANALOGY) and CHANGELOG.md; docs/scheme-registry/links.json; the catalogue entries; docs/kialo-batch2 (gold, guidelines); docs/proposals/D001-D028-D029.md; to apply: the game's core analogy, which keeps its own form until the analogy family's step (D057) (the register audit of 2026-12-21)"
 
 - id: D002
   title: Sign's 0-ary atoms
@@ -107,7 +107,7 @@ decisions:
       a question that is asked is a rule of the dialogue (the request, its
       answer, and what holds while it is pending), set by the game's question
       protocol with D075, not by turning exceptions into assumptions.
-    recorded: "docs/proposals/D004-D075.yml (2026-11-24): walton.yml keeps the questions exceptions, so nothing to change there; to apply: the question protocol in the game (stage 2, item F, and step C5)"
+    recorded: "docs/proposals/D004-D075.yml (2026-11-24): walton.yml keeps the questions exceptions, so nothing to change there; the question protocol is the game's: docs/game-rules.md (\"The question protocol\", with D075) and wag/internal/game/turn.go (open questions, their owners, AnswerWithin) (the register audit of 2026-12-21)"
 
 - id: D004
   title: A conflicting-goal exception for practical reasoning 1
@@ -205,7 +205,7 @@ decisions:
       unchosen.) Refined 2026-11-22 under the standing rule, on ChatGPT's
       review of stages 0 and 1: a derived question keeps its chapter and page,
       so that derived is not read as invented.
-    recorded: "docs/decisions.yml; to apply: the NASCQ generator and the game's data (plan §0, stage 2)"
+    recorded: "docs/decisions.yml; the game's data is generated from the catalogue (step C5, docs/c5-game.md); the catalogue check refuses a derived question that does not name its source, chapter and page, and the game does not ask derived questions (wag/internal/catalogue/check.go) (the register audit of 2026-12-21)"
 
 - id: D008
   title: A modal form for the consequence schemes
@@ -336,7 +336,7 @@ decisions:
       checked entries, its results marked provisional, before a person has
       verified them (plan §0). (The review proposed that model review verify;
       that contradicts plan §1-2.)
-    recorded: "docs/decisions.yml; to apply: docs/plan.md and docs/process.md"
+    recorded: "docs/decisions.yml; docs/plan.md (its recorded dispositions) (the register audit of 2026-12-21)"
 
 - id: D075
   title: Answering a question with an argument
@@ -373,7 +373,7 @@ decisions:
       landed in stage 1, and a saved game a bridge let through stops at that
       move with the reason. An engine scheme shared by two game schemes is a
       lint error, since the game records which one was played.
-    recorded: "docs/proposals/D004-D075.yml; applied in part 2026-11-24 through edits.py: the first answer schemes (bad_outweighs_good, good_outweighs_bad, better_means) and validate.py R8 and R11; to apply: the answer contract (stage 2, item F), the other answer schemes and the game's backup edges (step C5)"
+    recorded: "docs/proposals/D004-D075.yml; applied in part 2026-11-24 through edits.py: the first answer schemes (bad_outweighs_good, good_outweighs_bad, better_means) and validate.py R8 and R11; the answer contract (item F) and the game's backup edges at step C5 (docs/c5-game.md), every answer the game offers tested (wag/internal/game/edges_test.go, itemf_test.go); change 5's answer schemes (D173); D038's and D057's bridges follow the rule when they are made (the register audit of 2026-12-21)"
 
 - id: D082
   title: What a full NASCQ means
@@ -837,7 +837,7 @@ decisions:
       in the negative (proposal D001-D028-D029, version 3). A contrary
       precedent is a practical analogy of the opposite sign, which rebuts.
       Approved after two independent reviews and a short independent check.
-    recorded: "docs/scheme-registry/walton-clean/tools/edits.py (ANALOGY) and CHANGELOG.md; docs/scheme-registry/links.json; the catalogue entries; docs/kialo-batch2 (gold, guidelines); docs/proposals/D001-D028-D029.md"
+    recorded: "docs/scheme-registry/walton-clean/tools/edits.py (ANALOGY) and CHANGELOG.md; docs/scheme-registry/links.json; the catalogue entries; docs/kialo-batch2 (gold, guidelines); docs/proposals/D001-D028-D029.md; to apply: the game's core analogy, which keeps its own form until the analogy family's step (D057) (the register audit of 2026-12-21)"
 
 - id: D029
   title: Whether the practical analogies rebut each other
@@ -869,7 +869,7 @@ decisions:
       negation, so that the two rebut each other and meet the practical
       schemes (proposal D001-D028-D029, version 3). Approved after two
       independent reviews and a short independent check.
-    recorded: "docs/scheme-registry/walton-clean/tools/edits.py (ANALOGY) and CHANGELOG.md; docs/scheme-registry/links.json; the catalogue entries; docs/kialo-batch2 (gold, guidelines); docs/proposals/D001-D028-D029.md"
+    recorded: "docs/scheme-registry/walton-clean/tools/edits.py (ANALOGY) and CHANGELOG.md; docs/scheme-registry/links.json; the catalogue entries; docs/kialo-batch2 (gold, guidelines); docs/proposals/D001-D028-D029.md; to apply: the game's core analogy, which keeps its own form until the analogy family's step (D057) (the register audit of 2026-12-21)"
 
 - id: D030
   title: The variable of the necessary-condition schema's possibility
@@ -1036,7 +1036,7 @@ decisions:
       No to will_occur supporting has_occurred. will_occur may support
       may_occur only through a scheme of its own, in the same context. Chained
       steps meet through D038.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; nothing derives has_occurred from will_occur; to apply: the scheme of its own from will_occur to may_occur (stage 2: walton.yml through edits.py, after a proposal check and an independent review) (the register audit of 2026-12-21)"
 
 - id: D038
   title: Causal chains behind consequences arguments
@@ -1130,7 +1130,7 @@ decisions:
       repeat the book are rewritten in our words. Rewriting the public history
       is D078. (The review allowed scoped excerpts in public; that contradicts
       plan §1.)
-    recorded: "docs/decisions.yml; to apply: docs/plan.md and docs/process.md"
+    recorded: "docs/decisions.yml; docs/plan.md (its recorded dispositions: \"The implementation remains open\"); to apply: the transcription of pp. 1-138 (docs/book-catalogue) to the private workspace, the copy check from hashed word sequences, the quoted questions as paraphrases, and walton.yml's templates that repeat the book in our words (the register audit of 2026-12-21)"
 
 - id: D046
   title: Paid model access
@@ -1157,7 +1157,7 @@ decisions:
       limits are estimates, not billing ceilings. Every run counts its calls
       and the usage reported, and records them with its limits, or none, in
       its output folder (docs/llm.md).
-    recorded: "docs/decisions.yml; wag-llm play and annotate, applied 2026-11-23 (docs/llm.md); to apply: the dashboard (stage 2)"
+    recorded: "docs/decisions.yml; wag-llm play and annotate, applied 2026-11-23 (docs/llm.md); to apply: the dashboard (stage 2), which the register audit of 2026-12-21 did not check"
 
 - id: D047
   title: The candidates threshold
@@ -1187,7 +1187,7 @@ decisions:
       recorded. The first package (the 11 open candidates) was decided by
       ChatGPT and returned on 2026-12-13 (D083, D103, D165; wag-workspace
       verify/candidates-2026-12-12).
-    recorded: "docs/decisions.yml; to apply: docs/plan.md and docs/process.md"
+    recorded: "docs/decisions.yml; docs/plan.md (its recorded dispositions) (the register audit of 2026-12-21)"
 
 - id: D053
   title: Declared polarity pairs
@@ -1407,7 +1407,7 @@ decisions:
       by explicit backup edges, and CQ:other_case by the counter-analogy; no
       blanket thesis independence. Argument-locus questions need an explicit
       target and a fitting rule (D075).
-    recorded: "docs/decisions.yml; to apply: the NASCQ generator and the game's data (plan §0, stage 2)"
+    recorded: "docs/decisions.yml; thesis_independent stays false for analogy in the game's data, which gives it no backup edge; to apply: analogy's explicit backup edges and the counter-analogy's answer to CQ:other_case, at the analogy family's step with D001 (the register audit of 2026-12-21)"
 
 - id: D061
   title: Three presets weigh a game scheme's variants differently
@@ -1597,7 +1597,7 @@ decisions:
       moderator's ruling, the engine's acceptance or a finding of fact.
       wag-evidence/0.1 checks this offline, outside the game
       (docs/evidence-contract.md).
-    recorded: "docs/decisions.yml; to apply: the game's moves and export (plan §0, stage 2)"
+    recorded: "docs/decisions.yml; its first slices: wag-evidence/0.1 (docs/evidence-contract.md, wag/internal/evidence) and evidence in the game (docs/e1-evidence.md, wag/internal/game/evidence.go, wag/internal/server/recordset.go); to apply: the review's four game profiles, with Track D (a moderated game refuses a record set today) (the register audit of 2026-12-21)"
 
 - id: D077
   title: Evidence captured for research
@@ -1775,7 +1775,7 @@ decisions:
     decision: >-
       A negotiation profile of its own, scored per issue (a vector, not one
       number), when Track D reaches negotiation.
-    recorded: "docs/decisions.yml; to apply: docs/plan.md and docs/process.md"
+    recorded: "docs/decisions.yml; docs/plan.md (its recorded dispositions); to apply: the negotiation profile, when Track D reaches negotiation (the register audit of 2026-12-21)"
 
 - id: D049
   title: The quarrel's safeguards
@@ -1792,7 +1792,7 @@ decisions:
       An experimental profile of its own, played by model seats on fictional
       scenarios; people only by choice; with plan §8's content limits, a
       moderator, and synthetic transcripts labelled as such.
-    recorded: "docs/decisions.yml; to apply: docs/plan.md and docs/process.md"
+    recorded: "docs/decisions.yml; docs/plan.md (its recorded dispositions); to apply: the quarrel's experimental profile, with Track D (the register audit of 2026-12-21)"
 
 - id: D050
   title: Corpora for dialogue types
@@ -1816,7 +1816,7 @@ decisions:
       answerability and the protocol. A reconstruction of a Kialo discussion
       stays marked apart from observed dialogue and from model-written
       arguments.
-    recorded: "docs/decisions.yml; to apply: docs/plan.md and docs/process.md"
+    recorded: "docs/decisions.yml; docs/plan.md (its recorded dispositions) (the register audit of 2026-12-21)"
 
 - id: D051
   title: Targets for the play report
@@ -1837,7 +1837,7 @@ decisions:
       2026-11-22 under the standing rule, on ChatGPT's review of stages 0 and
       1: thresholds and success criteria may be learnt on the pilot's
       development discussions, and are frozen before the held-out run.
-    recorded: "docs/decisions.yml; to apply: the NASCQ generator and the game's data (plan §0, stage 2)"
+    recorded: "docs/decisions.yml; to apply: the targets, frozen before the held-out run (the test design); the register audit of 2026-12-21 did not establish which report carries the denominators"
 
 - id: D056
   title: A fortiori and refutation by parallel argument
@@ -1870,7 +1870,7 @@ decisions:
     decision: >-
       Two patterns of their own, labelled WAG extensions (not compendium
       schemes), through the proposal path (process §5).
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 5 (D173, merged as 905ba55): walton.yml's a_fortiori and parallel_argument_refutation through edits.py (CHANGE5_D173) (the register audit of 2026-12-21)"
 
 - id: D058
   title: Argument from precedent reads a rule as a case
@@ -2103,7 +2103,7 @@ decisions:
     decision: >-
       A scheme of its own, with a prospective conclusion that is never a
       practical claim, through the proposal path.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 5 (D173, merged as 905ba55): walton.yml's incentive_prediction through edits.py (CHANGE5_D173) (the register audit of 2026-12-21)"
 
 - id: D069
   title: Harms of not acting
@@ -2207,7 +2207,7 @@ decisions:
       along the target chain to the thesis; ambiguous, multi-parent and cyclic
       cases are flagged, not guessed; every argument of a claim is played; a
       replay is a reconstruction, not an observed dialogue.
-    recorded: "docs/decisions.yml; to apply: the guidelines, the gold and the annotation tools (plan §0, stage 2)"
+    recorded: "docs/kialo-batch2/to_wag.py; to apply: the side composed along the target chain to the thesis (side_of still takes the claim's polarity on its immediate target, as the question describes: the labels do not change, the owners and scores do), and ambiguous, multi-parent and cyclic cases flagged (a cycle is played in the items' order) (the register audit of 2026-12-21)"
 
 - id: D074
   title: The appeal to consequences as an objection
@@ -2347,7 +2347,7 @@ decisions:
       good_outweighs_bad, with brings_about(A,G) added to its sketch (without
       it, A's bringing about what G needs does not give G). C019, C023, C024,
       C025 and C026 are kept collecting (D165).
-    recorded: "docs/candidates.yml (the outcomes); to apply: a proposal for each (docs/candidates.md §5), which passes the proposal check and reaches the coders only through a gated change of the instrument"
+    recorded: "docs/candidates.yml (the outcomes); to apply: a proposal for each (docs/candidates.md §5), which passes the proposal check and reaches the coders only through a gated change of the instrument; applied by change 5 (D173): C004's exceptions and C010 (lesser_evil); to apply: C008 and C013 through a proposal (the register audit of 2026-12-21)"
 
 - id: D085
   title: The Argument of the Beard's page
@@ -3441,7 +3441,7 @@ decisions:
       (Bezou-Vrakatseli et al. 2024, p. 3633; Ruiz-Dolz et al. 2025, p. 7429),
       and the papers' fixed temperature (Bezou-Vrakatseli et al. 2025, p.
       13669) is not available.
-    recorded: "To apply: PROTOCOL's phase 1b and the gate's rule version 3, the adapter's calibrate report and the kit, in the workspace; the owner runs it (D046)"
+    recorded: "PROTOCOL's phase 1b and the gate's rule version 3, the adapter's calibrate report and the kit, in the workspace; the owner ran it for changes 3, 4 and 5 (D046; the workspace's verify/change5-2026-12-16/REGISTER-C5.md) (the register audit of 2026-12-21)"
 
 - id: D122
   title: After phase 1, the annotator's flags, no examples, and model comparisons later (R6-R8)
@@ -5500,4 +5500,4 @@ decisions:
       alone: migrate_c5_exceptions.py added 103 exceptions to 66 instances
       of 64 claims, as copies beside the releases, and every release
       passes; release v2's recoding is unchanged by it.
-    recorded: "wag-workspace verify/change5-2026-12-16/REGISTER-C5.md (§11, §13 to §15); the gate kit; the census's answers and reading, verify/change5-2026-12-16/census/; docs/kialo-routes/migrate_c5_exceptions.py and its test; the workspace's kialo/RELEASES.json, kialo/check_releases.py and the -c5-exceptions copies (tools/check-all.sh runs the check with WAG_RELEASE_CHECK)"
+    recorded: "wag-workspace verify/change5-2026-12-16/REGISTER-C5.md (§11, §13 to §15); the gate kit; the census's answers and reading, verify/change5-2026-12-16/census/; docs/kialo-routes/migrate_c5_exceptions.py and its test; the workspace's kialo/RELEASES.json, kialo/check_releases.py and the -c5-exceptions copies (tools/check-all.sh runs the check with WAG_RELEASE_CHECK); to apply: release v2's recoding of the 293 settled steps"

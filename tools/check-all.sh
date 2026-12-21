@@ -44,6 +44,7 @@ step lint go run ./cmd/wag-cli --lint
 step catalogue-gen bash -c 'go run ./cmd/wag-cli --catalogue-gen && git diff --exit-code -- data/catalogue data/nascq data/schemes/core.yml ../docs/decisions.md ../docs/candidates.md'
 step catalogue-check go run ./cmd/wag-cli --catalogue-check
 step registry bash -c 'python3 ../tools/test_registry_gate.py && bash ../tools/check-registry.sh'
+step decision-status bash -c 'python3 -I ../tools/test_check_decision_status.py && python3 -I ../tools/check_decision_status.py'
 
 # The Python job.
 cd "$root" || exit 2

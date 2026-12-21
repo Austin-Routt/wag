@@ -1,0 +1,1566 @@
+# Where each decision of docs/decisions.yml applies, and whether it is applied there: the register's audit of
+# 21 December 2026 (the third-party review's G3; the workspace's verify/register-audit-2026-12-21/AUDIT.md).
+# tools/check_decision_status.py checks it against the register, in the gate and CI. Statuses: applied; partial (some
+# of it applied); pending; policy (a rule of process, recorded, nothing to build); no-change (decided to keep things as
+# they were); research (kept outside the main engine); open (not decided). Components: catalogue, game, annotation,
+# releases, process. verified: checked in the code or data by the audit (false: the register's record, not re-checked).
+# A pending or partial decision names its blocker, and the register says what is left ("to apply:").
+format: wag-decision-status/1
+audited: '2026-12-21'
+decisions:
+  D001:
+    status: partial
+    verified: true
+    components:
+      catalogue: applied
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - wag/data/nascq/schemes.json (AS:analogy keeps A and C)
+    blocker: 'the analogy family''s step: D001''s analogy migration, in change 6 (b) (PLAN-REVISED step 7); the game''s
+      core keeps analogy''s own formulas until then (core.yml''s header)'
+    note: the two-case analogy is the catalogue's; the game's core analogy keeps its own two-variable form
+  D002:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a); then the game''s core keeps the entry''s own formulas for analogy and
+      sign until their families'' step (core.yml''s header; D057)'
+    note: sign's exception is still the 0-ary more_reliable
+  D003:
+    status: applied
+    verified: true
+    components:
+      game: applied
+    evidence:
+    - docs/game-rules.md ("The question protocol", D003 and D075)
+    - wag/internal/game/turn.go (open questions, owners, AnswerWithin)
+    note: 'stale marker corrected: the question protocol is the game''s since stage 2 item F and step C5'
+  D004:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D004-D075.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D005:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D004-D075.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D006:
+    status: no-change
+    verified: true
+    note: an equally good alternative is no reason against A
+  D007:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - wag/internal/catalogue/check.go (a derived question names its source, chapter and page)
+    - docs/c5-game.md
+    note: 'stale marker corrected: the game''s data is generated from the catalogue, and the game does not ask derived questions'
+  D008:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D008-D074.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D009:
+    status: applied
+    verified: false
+    components:
+      game: applied
+    evidence:
+    - docs/c5-game.md
+  D010:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: position_to_know's exceptions are dishonest(W) only
+  D045:
+    status: policy
+    verified: true
+    components:
+      process: applied
+    evidence:
+    - docs/plan.md (its recorded dispositions)
+    note: 'stale marker corrected: recorded in plan.md'
+  D075:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/c5-game.md (item F, the backup edges)
+    - wag/data/nascq/edges.json
+    - wag/internal/game/edges_test.go (every answer offered)
+    - wag/internal/game/itemf_test.go (the backup edges)
+    note: stale marker corrected; the audit did not count, edge by edge, the refused and wrong-target test answers; D038's
+      and D057's bridges come with those decisions
+  D082:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/plan.md
+  D086:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-batch2/recode_draft7.py
+    - docs/plan.md
+  D011:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: no bridge scheme from reason_in_favor(A) to A
+  D012:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: popular_opinion still has generally_true(A) and generally_accepted(A)
+  D013:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: generally_accepted(A) is still an assumption
+  D014:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D014-D054.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D015:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: alternative_cognitive has no exception
+  D016:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: alternative_normative still concludes not_required(B)
+  D017:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: no exclusive_requirement_alternatives(A,B) premise
+  D018:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: correlation_to_cause's second question unchanged
+  D019:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      annotation: pending
+    evidence:
+    - docs/proposals/D019-D020-D024-D026.yml
+    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
+      PLAN-REVISED step 7) (the rule family)'
+    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
+      old formulas
+  D020:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      annotation: pending
+    evidence:
+    - docs/proposals/D019-D020-D024-D026.yml
+    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
+      PLAN-REVISED step 7) (the rule family)'
+    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
+      old formulas
+  D021:
+    status: open
+    verified: false
+  D022:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D022-D093.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D023:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D022-D093.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D024:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      annotation: pending
+    evidence:
+    - docs/proposals/D019-D020-D024-D026.yml
+    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
+      PLAN-REVISED step 7) (the rule family)'
+    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
+      old formulas
+  D025:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
+      PLAN-REVISED step 7)'
+    note: no established_rule_actor
+  D026:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      annotation: pending
+    evidence:
+    - docs/proposals/D019-D020-D024-D026.yml
+    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
+      PLAN-REVISED step 7) (the rule family)'
+    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
+      old formulas
+  D027:
+    status: open
+    verified: false
+  D028:
+    status: partial
+    verified: true
+    components:
+      catalogue: applied
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    blocker: 'the analogy family''s step: D001''s analogy migration, in change 6 (b) (PLAN-REVISED step 7); the game''s
+      core keeps analogy''s own formulas until then (core.yml''s header)'
+    note: applied to the catalogue; the game's core analogy keeps its own form
+  D029:
+    status: partial
+    verified: true
+    components:
+      catalogue: applied
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    blocker: 'the analogy family''s step: D001''s analogy migration, in change 6 (b) (PLAN-REVISED step 7); the game''s
+      core keeps analogy''s own formulas until then (core.yml''s header)'
+    note: applied to the catalogue; the game's core analogy keeps its own form
+  D030:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D004-D075.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D031:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D022-D093.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D032:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: verbal_classification has no exception
+  D033:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D022-D093.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D034:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
+      PLAN-REVISED step 7)'
+    note: witness_testimony still has in_domain(D,S)
+  D035:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: no account_contains(T,S)
+  D036:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: no question asks whether a causal link is strong enough
+  D037:
+    status: partial
+    verified: true
+    components:
+      catalogue: partial
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: No scheme derives has_occurred from will_occur (the refusal holds); the scheme of its own from will_occur to may_occur
+      is not written
+  D038:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: no scheme for a chain of causal steps
+  D039:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/kialo-batch2
+  D042:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D042-D154.yml
+    - tools/check-registry-result.py
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D043:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      process: applied
+    evidence:
+    - docs/plan.md ("The implementation remains open")
+    - docs/book-catalogue (the transcription of pp. 1-138, still public)
+    blocker: 'the current tree''s cleanup (stage 2), in no planned change yet: the audit proposes it before release v2 is
+      published'
+    note: no book text in the public repository is decided; the transcription of pp. 1-138 is still in docs/book-catalogue,
+      and plan.md counts 173 of walton.yml's 393 templates sharing eight or more words with the compendium
+  D046:
+    status: partial
+    verified: true
+    components:
+      game: applied
+      process: applied
+    evidence:
+    - docs/plan.md
+    - wag/cmd/wag-llm (--max-calls, --max-tokens, --max-cost, --unlimited)
+    blocker: 'not verified in this audit: what "the dashboard (stage 2)" was to show'
+    note: run limits applied; the dashboard part not checked
+  D047:
+    status: policy
+    verified: true
+    components:
+      process: applied
+    evidence:
+    - docs/plan.md (its recorded dispositions)
+    note: 'stale marker corrected: recorded in plan.md'
+  D053:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D001-D028-D029.md
+    - docs/proposals/D008-D074.md
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D054:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D014-D054.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D055:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D055-D059.md
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D059:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D055-D059.md
+    - docs/scheme-registry/links.json
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D057:
+    status: partial
+    verified: true
+    components:
+      game: partial
+    evidence:
+    - wag/data/nascq/schemes.json (AS:analogy, thesis_independent false)
+    - wag/data/nascq/edges.json (no analogy backup edge)
+    blocker: the analogy family's step, with D001 (change 6 (b))
+    note: thesis independence stays off; analogy's explicit backup edges and the counter-analogy's answer to CQ:other_case
+      wait for the analogy family
+  D061:
+    status: applied
+    verified: false
+    components:
+      game: applied
+    evidence:
+    - wag/data/contexts.json
+    - wag/internal/game/premise_test.go
+  D063:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D004-D075.yml
+    - docs/proposals/D022-D093.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D070:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D004-D075.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D071:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D008-D074.md
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D076:
+    status: partial
+    verified: true
+    components:
+      game: partial
+    evidence:
+    - docs/evidence-contract.md
+    - wag/internal/evidence/model.go (wag-evidence/0.1)
+    - wag/internal/game/evidence.go
+    - wag/internal/server/recordset.go
+    blocker: 'Track D: the review''s four game profiles; a moderated game refuses a record set today'
+    note: 'the first slices are applied: the offline contract and evidence in unmoderated games'
+  D077:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/plan.md
+  D078:
+    status: no-change
+    verified: true
+    note: the public history stays
+  D081:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D081-D084.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D084:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D081-D084.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D040:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D040-D071-D097.yml
+  D041:
+    status: open
+    verified: false
+  D044:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - tools/decisions-2026-11-22/decisions_2026_11_22.py
+  D048:
+    status: pending
+    verified: true
+    components:
+      game: pending
+    evidence:
+    - docs/plan.md (its recorded dispositions)
+    blocker: Track D
+    note: 'recorded in plan.md; to build: the negotiation profile, when Track D reaches negotiation'
+  D049:
+    status: pending
+    verified: true
+    components:
+      game: pending
+    evidence:
+    - docs/plan.md (its recorded dispositions)
+    blocker: Track D
+    note: 'recorded in plan.md; to build: the quarrel''s experimental profile, with Track D'
+  D050:
+    status: policy
+    verified: true
+    components:
+      process: applied
+    evidence:
+    - docs/plan.md (its recorded dispositions)
+    note: 'stale marker corrected: recorded in plan.md'
+  D051:
+    status: pending
+    verified: false
+    components:
+      game: pending
+    evidence:
+    - docs/catalogue-alignment.md (the play report)
+    blocker: the test design (PLAN-REVISED step 4) freezes the targets before the held-out run; the report that carries
+      the denominators is to be named
+    note: the denominators are decided; the audit did not establish which report carries them
+  D056:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - WAG 905ba55 (change 5, D173)
+    note: 'stale marker corrected: a_fortiori and parallel_argument_refutation by change 5'
+  D058:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      game: pending
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: exception_to_rule still has relevant_differences(R,C)
+  D060:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D022-D093.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D062:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D022-D093.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D064:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D004-D075.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D065:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D008-D074.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D066:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+      annotation: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2/guidelines.md
+    - docs/proposals/D008-D074.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D067:
+    status: no-change
+    verified: true
+    note: rights and values stay apart from consequences
+  D068:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - WAG 905ba55 (change 5, D173)
+    note: 'stale marker corrected: incentive_prediction by change 5'
+  D069:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+      annotation: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D008-D074.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D072:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D008-D074.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D073:
+    status: pending
+    verified: true
+    components:
+      releases: pending
+    evidence:
+    - docs/kialo-batch2/to_wag.py (side_of, parents_first)
+    blocker: a replay fix with its tests, and the seven replays re-run (change 6 (b), or before the test design's baseline)
+    note: 'the replay still takes the side from the claim''s polarity on its immediate target, so replies to Con''s arguments
+      are moved by Con: the labels do not change, the owners and scores do; a cycle is played in the items'' order, not
+      flagged'
+  D074:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2/guidelines.md
+    - docs/proposals/D008-D074.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D079:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - tools/decisions-2026-11-22/decisions_2026_11_22.py
+  D080:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - tools/decisions-2026-11-22/decisions_2026_11_22.py
+  D083:
+    status: partial
+    verified: true
+    components:
+      catalogue: partial
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - WAG 905ba55 (change 5, D173)
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
+      change yet: the audit proposes change 6 (a)'
+    note: C004 (net_cost, net_benefit) and C010 (lesser_evil) applied by change 5; C008 and C013 not applied; C019 and C023
+      to C026 keep collecting (D165)
+  D085:
+    status: open
+    verified: false
+  D087:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/plan.md
+  D088:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D004-D075.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D089:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D004-D075.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D090:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D004-D075.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D091:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D004-D075.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D092:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/annotation-records.md
+    - docs/kialo-batch2
+    - wag/data/annotation
+  D093:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2
+    - docs/proposals/D022-D093.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D094:
+    status: applied
+    verified: false
+    components:
+      game: applied
+    evidence:
+    - docs/c5-game.md
+  D095:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/c5-game.md
+    - docs/kialo-batch2
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D096:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/annotation-records.md
+    - docs/d086-first-gold.md
+  D097:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+      annotation: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/proposals/D040-D071-D097.yml
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D098:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/kialo-batch2/guidelines.md
+  D099:
+    status: applied
+    verified: false
+    components:
+      game: applied
+    evidence:
+    - docs/c5-game.md
+  D100:
+    status: applied
+    verified: false
+    components:
+      game: applied
+    evidence:
+    - docs/e1-evidence.md
+  D101:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/d086-first-gold.md
+    - docs/plan.md
+    - docs/proposals/D139.md
+  D102:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - wag/internal/annotate/measure.go
+  D103:
+    status: pending
+    verified: true
+    components:
+      game: pending
+    evidence:
+    - wag/internal/game/profile.go (unreviewedAnswer checks only question routes)
+    blocker: 'change 6 (b), the engine''s meaning: unit tests and replays (PLAN-REVISED step 7)'
+    note: the restriction misses the statement and rebuttal routes
+  D104:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      annotation: pending
+    evidence:
+    - docs/proposals/D019-D020-D024-D026.yml
+    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
+      PLAN-REVISED step 7) (the rule family)'
+    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
+      old formulas
+  D105:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      annotation: pending
+    evidence:
+    - docs/proposals/D019-D020-D024-D026.yml
+    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
+      PLAN-REVISED step 7) (the rule family)'
+    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
+      old formulas
+  D106:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      annotation: pending
+    evidence:
+    - docs/proposals/D019-D020-D024-D026.yml
+    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
+      PLAN-REVISED step 7) (the rule family)'
+    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
+      old formulas
+  D107:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      annotation: pending
+    evidence:
+    - docs/proposals/D019-D020-D024-D026.yml
+    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
+      PLAN-REVISED step 7) (the rule family)'
+    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
+      old formulas
+  D108:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      annotation: pending
+    evidence:
+    - docs/proposals/D019-D020-D024-D026.yml
+    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
+      PLAN-REVISED step 7) (the rule family)'
+    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
+      old formulas
+  D109:
+    status: pending
+    verified: true
+    components:
+      annotation: pending
+    evidence:
+    - docs/kialo-batch2/to_wag.py
+    blocker: with the rule family (change 6 (a))
+  D110:
+    status: pending
+    verified: true
+    components:
+      game: n/a
+    evidence:
+    - carneades-4/src/engine/caes/weighing.go
+    blocker: 'a local engine patch, low priority: the game does not use preference weighing'
+  D111:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/annotation-records.md
+  D112:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/llm.md
+    - wag/data/annotation/questions.json
+  D113:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - wag/data/annotation/kialo-13292-batch2/guidelines.md
+  D114:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - wag/data/annotation/kialo-13292-batch2/guidelines.md
+  D115:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/annotation-records.md
+  D116:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - wag/data/annotation/kialo-13292-batch2/guidelines.md
+  D117:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/kialo-batch2/recode_draft5.py
+  D118:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - wag/internal/annotate/identity.go
+  D119:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - wag/internal/game/profile_test.go
+  D120:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/llm.md
+  D121:
+    status: applied
+    verified: true
+    components:
+      process: applied
+    evidence:
+    - wag-workspace verify/change5-2026-12-16/REGISTER-C5.md (the gate run by D121)
+    - docs/kialo-protocol.md
+    note: 'stale marker corrected: changes 3, 4 and 5 each passed through the gate it set'
+  D122:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-batch2/flags.py
+  D123:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/kialo-batch2/recode_gaps_1129.py
+  D124:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-protocol.md
+  D125:
+    status: research
+    verified: true
+    components:
+      game: research
+    evidence:
+    - wag-workspace verify/native-story-chr-2026-11-30/
+    blocker: after the pilot (D124); whether stories are in version 1 is the owner's (G7)
+  D126:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/decisions.yml
+    note: 'an order of work: explanation moves after commitment stores (D087, D131); nothing to build now'
+  D127:
+    status: research
+    verified: true
+    components:
+      game: research
+    evidence:
+    - wag-workspace verify/native-story-chr-2026-11-30/
+    blocker: after the pilot (D124); whether stories are in version 1 is the owner's (G7)
+  D128:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/decisions.yml
+  D129:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-protocol.md
+  D130:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-routes/scheme-key.yml
+  D131:
+    status: research
+    verified: true
+    components:
+      game: research
+    evidence:
+    - wag-workspace verify/native-story-chr-2026-11-30/
+    blocker: after the pilot (D124); whether stories are in version 1 is the owner's (G7)
+  D132:
+    status: research
+    verified: true
+    components:
+      game: research
+    evidence:
+    - wag-workspace verify/native-story-chr-2026-11-30/
+    blocker: after the pilot (D124); whether stories are in version 1 is the owner's (G7)
+  D133:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - wag/internal/annotate/shape.go
+  D134:
+    status: applied
+    verified: true
+    components:
+      game: applied
+    evidence:
+    - wag/internal/game/turn.go
+    - wag/internal/game/standalone_premise_answer_test.go
+    note: as decided, for a move made after the question; the third-party review of 2026-12-21 (its games G2 and G4) proposes
+      a checked reference to an argument already on the board, which no decision asks for yet
+  D135:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/annotation-records.md
+    - docs/kialo-batch2/guidelines.md
+    - wag/data/annotation/kialo-13292-batch2/
+  D136:
+    status: applied
+    verified: false
+    components:
+      catalogue: applied
+    evidence:
+    - docs/proposals/D014-D054.yml
+  D137:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-batch2/votes/
+  D138:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/kialo-batch2/recode_draft5.py
+  D139:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      annotation: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - wag/internal/catalogue/catalogue_test.go
+  D140:
+    status: applied
+    verified: false
+    components:
+      game: applied
+    evidence:
+    - docs/annotation-records.md
+    - docs/kialo-protocol.md
+  D141:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-protocol.md
+  D142:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/kialo-protocol.md
+    - docs/kialo-routes/README.md
+  D143:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-protocol.md
+  D144:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/annotation-records.md
+    - docs/kialo-protocol.md
+    - docs/kialo-routes/converge.py
+  D145:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/annotation-records.md
+    - docs/kialo-protocol.md
+    - docs/kialo-routes/converge.py
+  D146:
+    status: applied
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-protocol.md (K2)
+  D147:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/annotation-records.md
+    - docs/kialo-batch2/guidelines.md
+  D148:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/kialo-protocol.md
+    - docs/kialo-routes/ask_check.py
+  D149:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-protocol.md
+  D150:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-protocol.md
+    - docs/kialo-routes/converge.py
+  D151:
+    status: no-change
+    verified: true
+    note: 13292's held claims stay held
+  D152:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-protocol.md
+  D153:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-protocol.md
+  D154:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      annotation: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-protocol.md
+    - docs/proposals/D042-D154.yml
+  D155:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-protocol.md
+    - docs/kialo-routes/converge.py
+  D052:
+    status: applied
+    verified: true
+    components:
+      process: applied
+    evidence:
+    - .github/workflows/ci.yml
+  D156:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/decisions.yml
+  D157:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-routes/converge.py
+  D158:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-protocol.md
+  D159:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/decisions.yml
+  D160:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/kialo-batch2/guidelines.md
+  D161:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-routes/README.md
+    - docs/kialo-routes/converge.py
+    - docs/kialo-routes/kits.py
+  D162:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/annotation-records.md
+    - docs/kialo-protocol.md
+    - docs/kialo-routes/converge.py
+  D163:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-batch2/to_wag.py
+    - wag/internal/game/profile.go
+  D164:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/game-rules.md
+    - docs/kialo-batch2/to_wag.py
+    - wag/data/nascq/extended/
+  D165:
+    status: open
+    verified: false
+  D166:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-routes/converge.py
+  D167:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/kialo-batch2/validate.py
+    - docs/kialo-routes/migrate_d167.py
+    - wag/internal/game/profile.go
+  D168:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/kialo-routes/own_scheme.py
+  D169:
+    status: applied
+    verified: true
+    components:
+      game: applied
+    evidence:
+    - wag/internal/server/protocol.go (prompt revisions)
+    - wag/internal/server/revision3_test.go
+  D170:
+    status: applied
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - wag-workspace verify/meta-review-2026-12-13/
+    - docs/kialo-batch2/to_wag.py (the replay report)
+  D171:
+    status: policy
+    verified: false
+    components:
+      process: applied
+    evidence:
+    - docs/kialo-routes/converge.py
+  D172:
+    status: applied
+    verified: false
+    components:
+      annotation: applied
+    evidence:
+    - docs/kialo-batch2/guidelines.md
+  D173:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+      annotation: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/candidates.yml
+    - docs/kialo-batch2/recode_c5.py
+    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+  D174:
+    status: partial
+    verified: true
+    components:
+      releases: partial
+    evidence:
+    - wag-workspace kialo/wave2/RELEASE-C5-EXCEPTIONS-2026-12-21.md
+    - docs/kialo-routes/migrate_c5_exceptions.py
+    blocker: release v2 with each step's context (PLAN-REVISED step 6)
+    note: the census is done and the new exceptions are in the releases; the recoding of the 293 settled steps is not

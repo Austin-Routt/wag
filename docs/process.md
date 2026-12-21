@@ -299,10 +299,10 @@ All three go through one registry, [`candidates.yml`](candidates.yml). Its view,
 **Intake.** Every review brief, annotation run and play report records the candidates it meets in this shape, or one that converts to it. Looking for candidates is its own task, with its own brief (§3), not part of reviewing a proposal. A new sighting of an existing candidate is added to that candidate, not recorded as a new one. A claim that shows two patterns is listed under both, and each listing names the other (`also`); the check notes a claim listed twice without that. A sighting counts only once a second reader has read the text against its note (it is then *verified*).
 
 **The stages,** computed by the check:
-- **collecting:** fewer than three verified sightings in two discussions or games (the threshold; whether it is right is D047). A gap shown by analysis rather than by data, such as a scan of `walton.yml` or an engine test, is exempt, with the reason recorded.
+- **collecting:** fewer than three verified sightings in two discussions or games (the threshold, which D047 keeps). A gap shown by analysis rather than by data, such as a scan of `walton.yml` or an engine test, is exempt, with the reason recorded.
 - **drafting:** over the threshold, but the minimum is not complete.
 - **ready:** the minimum is complete: the threshold; the closest items and why each falls short; and, for a scheme, question or exception, a sketch that passes the check, three examples of its use and a near miss.
-- **decided:** a person has decided one of four outcomes:
+- **decided:** the owner, or the model the owner names in the owner's place (D047, as amended on 2026-12-12; the developer checks its answers against the registry), has decided one of four outcomes:
   - reject it;
   - merge it into an existing item;
   - record it as a domain version of one;

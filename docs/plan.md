@@ -300,8 +300,8 @@ Some faults are not misused schemes: begging the question, the loaded question, 
 
 The [decision register](decisions.md) is authoritative, and its view gives the
 counts. The open entries are questions of fact for a person (D021, D027, D041,
-D085), D079, which the owner reserved, and D083, decided when its candidates'
-sketches are ready. A candidate's `ready` in the generated view means its
+D085) and D165, the candidates kept collecting after the decisions of
+2026-12-13 (D079 and D083 are decided; the register audit of 2026-12-21). A candidate's `ready` in the generated view means its
 minimum is complete; the decision still judges its meaning and its `needs`.
 
 The earlier questions in this section now have these recorded dispositions:
