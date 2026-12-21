@@ -5375,8 +5375,20 @@ decisions:
       --named-other). D139's text (OC1's third case) is taken here, as D139
       decided, with its pattern coded by the schemes of D173. Applied only
       through change 5's gate (D121); refused, it is revised and run once
-      more.
-    recorded: "docs/kialo-batch2/guidelines.md (§2, §3, §3.1, §5 item 11, §6 item 3, §7) and its copy; rule-cases.yml (cases recoded, OC1-f and OC1-g, retired wording); validate.py (R23, the answer schemes); the gate's registration, wag-workspace verify/change5-2026-12-16/REGISTER-C5.md"
+      more. Run by the owner on 2026-12-18 and 2026-12-21 from the kit built
+      at 1596f7f ($8.58 by the kit's price table; the credit ran out at 42 of
+      the 50 claims, and the same kit finished the run): as first registered
+      the gate refused it in target, on two roots that name net_benefit
+      (13292.194, a reply to 13292.12, and 13292.202); by the corrected
+      reading registered before the last eight claims were asked (the sixth
+      amendment, a declared deviation: the targeted structure compared
+      without net_benefit, net_cost and better_alternative, which the
+      reference, made before them, cannot hold) it kept it, with no loss
+      above a threshold. The census of D174 fell short in its purpose test's
+      P2, which the registration leaves to the owner; the owner accepted
+      change 5 on 2026-12-21 ("Accept change 5"), on the developer's
+      recommendation. Adopted; merged from 9b514cb.
+    recorded: "docs/kialo-batch2/guidelines.md (§2, §3, §3.1, §5 item 11, §6 item 3, §7) and its copy; rule-cases.yml (cases recoded, OC1-f and OC1-g, retired wording); validate.py (R23, the answer schemes); the gate's registration, wag-workspace verify/change5-2026-12-16/REGISTER-C5.md (the corrected reading §12, the run's end §14, the owner's acceptance §15); the run and its readings, wag-workspace verify/ethix-2026-11-27/pilot/results-change5-2026-12-18/ and results-change5-2026-12-21/"
 
 - id: D173
   title: "Change 5's catalogue: proposal D173"
@@ -5443,7 +5455,11 @@ decisions:
       OC6-g (OC6-h added) and in the engine test's comment are corrected
       without changing anything the annotator reads; the one in the
       guidelines' wording of the game's questions (§4, §5 item 3) waits for
-      the next change that touches them.
+      the next change that touches them. The named model decided "add" for
+      each of the five pending candidates on 2026-12-16, and its answers
+      stood for versions 2 and 3, so none is removed. Kept with D172 by
+      change 5's gate and the owner's acceptance on 2026-12-21; merged from
+      9b514cb.
     recorded: "docs/proposals/D173.yml and D173.md (version 3, its examples corrected after the third review); walton.yml and its derived files; positions.json, families.json, the catalogue's entries, the game's core.yml and extended schemes; docs/candidates.yml; docs/kialo-batch2/recode_c5.py and rule-cases.yml; the engine's TestChange5UndercuttersReachOneArgument; the reviews and their verification, wag-workspace verify/change5-2026-12-16/d047 (received/, received2/ and received3/, read/VERIFY-REVIEW.md, VERIFY-REVIEW2.md and VERIFY-REVIEW3.md)"
 
 - id: D174
@@ -5470,4 +5486,12 @@ decisions:
       settled codes by a re-instantiation kit (one model writes, validate.py
       checks, a second model reviews), adds the new exceptions to the
       released instances of the three changed schemes, and is replayed.
-    recorded: "wag-workspace verify/change5-2026-12-16/REGISTER-C5.md; the gate kit"
+      Answered by every voter: 293 of the 307 settled. Of the purpose test,
+      P1 held (7 of 60, at most 12), P3 held (0 of 7, at most 3), and P2
+      fell short (13 of 23, at least 15). The census showed each step
+      alone, and for four discussions no thesis: six of P2's ten misses are
+      steps of a chain whose sibling step carries the pilot's scheme. The
+      owner accepted change 5 over P2 on 2026-12-21 ("Accept change 5"). The
+      next kits, release v2's among them, show a step with its chain and
+      take the thesis from the case record.
+    recorded: "wag-workspace verify/change5-2026-12-16/REGISTER-C5.md (§11, §13 to §15); the gate kit; the census's answers and reading, verify/change5-2026-12-16/census/"
