@@ -2,6 +2,7 @@
 # Every check of CI (.github/workflows/ci.yml), run on this working tree with
 # the go and python3 on PATH. Keep the two in step: a step added to CI is added
 # here. The review bundle's run-offline.sh runs this (tools/review-bundle.sh).
+# One step is not CI's: the private release check, run when WAG_RELEASE_CHECK is set (at the end).
 #
 #   bash tools/check-all.sh UPSTREAM_WALTON_YML [LOGDIR]
 #
@@ -61,6 +62,7 @@ step test-routes python3 -I docs/kialo-routes/test_routes.py
 step test-ask-check python3 -I docs/kialo-routes/test_ask_check.py
 step test-converge python3 -I docs/kialo-routes/test_converge.py
 step test-migrate-d167 python3 -I docs/kialo-routes/test_migrate_d167.py
+step test-migrate-c5-exceptions python3 -I docs/kialo-routes/test_migrate_c5_exceptions.py
 step test-own-scheme python3 -I docs/kialo-routes/test_own_scheme.py
 step test-fidelity python3 -I docs/kialo-routes/test_fidelity.py
 step test-to-wag-inputs python3 -I docs/kialo-batch2/test_to_wag_inputs.py
@@ -71,6 +73,16 @@ step test-to-wag-moves python3 -I docs/kialo-batch2/test_to_wag_moves.py
 step test-to-wag-routes python3 -I docs/kialo-batch2/test_to_wag_routes.py
 step extended-schemes python3 -I wag/data/nascq/extended/test_generate.py
 step rebuild bash -c 'sh docs/scheme-registry/walton-clean/check/run.sh "$1" && python3 -B tools/check_d084_migration.py && python3 -B tools/check_d081_migration.py && { test -z "$(git status --porcelain)" || { echo "the tree changed:"; git status --porcelain; exit 1; }; }' rebuild "$upstream"
+
+# The releases (the third-party review of 21 December 2026 found the tests passing while five of the seven Kialo
+# releases failed the record contract after change 5). They are private, so CI has no step for them: where the
+# workspace is at hand, WAG_RELEASE_CHECK names its check (wag-workspace kialo/check_releases.py), which validates
+# every current release with this tree's validate.py. It writes nothing here.
+if [ -n "${WAG_RELEASE_CHECK:-}" ]; then
+	step releases python3 -I "$WAG_RELEASE_CHECK" "$root"
+else
+	echo "SKIP releases (WAG_RELEASE_CHECK is not set: the releases are private, and CI does not have them)"
+fi
 
 echo "ALL $([ $fail = 0 ] && echo PASS || echo FAIL) (logs in $logs)"
 exit $fail

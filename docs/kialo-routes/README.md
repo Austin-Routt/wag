@@ -443,10 +443,11 @@ its dataset names it (`"unreviewed": [{"claim", "why"}]`, with `"datasets"`) and
 the pass whose record it takes (`"pass"`), as no review lettered the readings (the owner, 16 December). The release
 lists it under `unreviewed_declared`, and the report says so.
 
-## After convergence: a case's value words (D167) and a claim's own scheme (D168)
+## After convergence: a case's value words (D167), change 5's exceptions (D174) and a claim's own scheme (D168)
 
 ```
 python3 -I migrate_d167.py RELEASED.json CASE.json --out OUT.json --report REPORT.json
+python3 -I migrate_c5_exceptions.py RELEASED.json --lexicon LEXICON.json --out OUT.json --report REPORT.json
 python3 -I own_scheme.py RECORDS.json [--gold GOLD.json] [--replay REPLAY.json] [--out OUT.json]
 ```
 
@@ -457,6 +458,16 @@ python3 -I own_scheme.py RECORDS.json [--gold GOLD.json] [--replay REPLAY.json] 
   to a retired number, a second run migrates nothing) and refuses a reference to the dropped step's premise or
   inference. validate.py, the Go check and the game read the value word so (D167). The guidelines are unchanged: each
   release is migrated after convergence. Stage 1: 15 records of 34335 (none of 13292 or 14258).
+- `migrate_c5_exceptions.py` adds to a released instance the exceptions walton.yml gives its scheme that it lacks:
+  change 5's net_benefit, net_cost, better_alternative and end_too_slight (D173), which D174 gives the releases. Each
+  is the scheme's formula with the instance's bindings, in the records' own form (its English walton.yml's template
+  filled from the lexicon and the record's proposed atoms; status supplied; a note that the migration added it).
+  Nothing else changes, and an instance that differs from walton.yml in another way stops the run. It checks itself
+  (the same claims, the old premises kept in order, nothing else changed, a second run adds nothing) and keeps the
+  file's formatting. On 2026-12-21: 103 exceptions on 66 instances of 64 claims of five releases, the same records
+  as the third-party review's delta of that day, made independently (its note aside); every label and count of the
+  replays the same. The workspace keeps each copy beside its release, and its `kialo/check_releases.py` is the
+  gate's release check (`tools/check-all.sh`, with `WAG_RELEASE_CHECK`).
 - `own_scheme.py` reports each record's own scheme, its first named instance, beside its first step: their counts, the
   agreement with a gold read both ways (K26's first step, unchanged, and the own scheme), and, with a replay, whether
   each own scheme was played with its game scheme as intended (D168).

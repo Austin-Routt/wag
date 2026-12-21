@@ -5493,5 +5493,11 @@ decisions:
       steps of a chain whose sibling step carries the pilot's scheme. The
       owner accepted change 5 over P2 on 2026-12-21 ("Accept change 5"). The
       next kits, release v2's among them, show a step with its chain and
-      take the thesis from the case record.
-    recorded: "wag-workspace verify/change5-2026-12-16/REGISTER-C5.md (§11, §13 to §15); the gate kit; the census's answers and reading, verify/change5-2026-12-16/census/"
+      take the thesis from the case record. The new exceptions went in
+      ahead of release v2, on 2026-12-21, by the owner's decision ("Apply
+      repair and fixes"), after the third-party review of that day found
+      five of the seven releases failing validate.py for their lack
+      alone: migrate_c5_exceptions.py added 103 exceptions to 66 instances
+      of 64 claims, as copies beside the releases, and every release
+      passes; release v2's recoding is unchanged by it.
+    recorded: "wag-workspace verify/change5-2026-12-16/REGISTER-C5.md (§11, §13 to §15); the gate kit; the census's answers and reading, verify/change5-2026-12-16/census/; docs/kialo-routes/migrate_c5_exceptions.py and its test; the workspace's kialo/RELEASES.json, kialo/check_releases.py and the -c5-exceptions copies (tools/check-all.sh runs the check with WAG_RELEASE_CHECK)"

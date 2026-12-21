@@ -113,6 +113,8 @@ jobs:
         run: python3 -I docs/kialo-routes/test_converge.py
       - name: An Other step that only restates a group as a value word is migrated mechanically and checks itself (D167)
         run: python3 -I docs/kialo-routes/test_migrate_d167.py
+      - name: Change 5's new exceptions are added to a released record that lacks them, and nothing else changes (D173, D174)
+        run: python3 -I docs/kialo-routes/test_migrate_c5_exceptions.py
       - name: A claim's own scheme is read beside its first step, against a gold and in a replay (D168)
         run: python3 -I docs/kialo-routes/test_own_scheme.py
       - name: Replay fidelity pins annotations and counts expected secondary instances and formula links
