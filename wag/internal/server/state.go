@@ -141,16 +141,21 @@ type StmtState struct {
 	Label       string   `json:"label"` // in, out, undecided
 	Issue       string   `json:"issue,omitempty"`
 	Standard    string   `json:"standard,omitempty"`
-	Opposite    string   `json:"opposite,omitempty"` // the other position of its issue
-	Decision    string   `json:"decision,omitempty"` // the moderator's
-	Pro         []string `json:"pro"`                // arguments for it that a player made
-	Con         []string `json:"con"`                // arguments for its opposite
-	Questions   []string `json:"questions"`          // question arguments against it
-	PremiseOf   []string `json:"premise_of"`         // arguments it is a premise of
-	ExceptionOf []string `json:"exception_of"`       // arguments it is an exception of
-	Presumed    []string `json:"presumed_by"`        // players whose presumption holds it
+	Opposite    string   `json:"opposite,omitempty"`   // the other position of its issue
+	Decision    string   `json:"decision,omitempty"`   // accepted or rejected, by the moderator or a concession
+	DecidedBy   string   `json:"decided_by,omitempty"` // who decided it: "moderator", or the player who conceded
+	Pro         []string `json:"pro"`                  // arguments for it that a player made
+	Con         []string `json:"con"`                  // arguments for its opposite
+	Questions   []string `json:"questions"`            // question arguments against it
+	PremiseOf   []string `json:"premise_of"`           // arguments it is a premise of
+	ExceptionOf []string `json:"exception_of"`         // arguments it is an exception of
+	Presumed    []string `json:"presumed_by"`          // players whose presumption holds it
 	Undercuts   []string `json:"undercuts,omitempty"`
 	Explain     string   `json:"explain"`
+	// explainRev3 is the explanation the prompt's revisions 1 to 3 print (protocol.go), as the state gave it before
+	// 21 December 2026: none for a claim no argument has reached, and every decision the moderator's. Their prompts
+	// stay byte for byte as recorded, since a replay compares prompts by digest.
+	explainRev3 string
 }
 
 // ArgState is an argument a player made (or a question).
@@ -553,18 +558,14 @@ func (s *Session) buildState() *State {
 		}
 	}
 
-	// Explanations of the labels.
-	for id, ss := range st.Statements {
-		ss.Explain = explain(gs, ss, nodes[id])
-	}
-
 	// Roots: the claim, then conclusions that are nobody's premise. A claim
 	// not on the board (none is, since statements are named by the engine's
 	// key: docs/c5-item-f.md, K4) is no root.
+	var lateClaim *StmtState // the claim, when no argument has put it on the board
 	if gs.Claim != "" {
 		if _, ok := st.Statements[gs.Claim]; !ok {
 			if x := ag.Statements[gs.Claim]; x != nil {
-				stmt(x)
+				lateClaim = stmt(x)
 			}
 		}
 		if st.Statements[gs.Claim] != nil {
@@ -588,6 +589,18 @@ func (s *Session) buildState() *State {
 	}
 	st.Roots = append(st.Roots, roots...)
 	st.BoardStatements = append([]string{}, gs.BoardStatements()...)
+
+	// Explanations of the labels, once every statement is in: the claim is added above as a root when no argument
+	// has put it on the board yet, and is explained too (the third-party review of 21 December 2026).
+	for id, ss := range st.Statements {
+		if ss.Decision != "" {
+			ss.DecidedBy, _ = decider(gs, ss)
+		}
+		ss.Explain = explain(gs, ss, nodes[id], false)
+		if ss != lateClaim {
+			ss.explainRev3 = explain(gs, ss, nodes[id], true)
+		}
+	}
 
 	for _, q := range gs.Questions {
 		if q.Open() {
@@ -762,12 +775,21 @@ func stmtMoves(gs *game.GameState, stmtID string) *StmtMoves {
 }
 
 // explain says in a sentence why a statement has its label; x is the
-// statement as the graph has it.
-func explain(gs *game.GameState, ss *StmtState, x *caes.Statement) string {
-	switch ss.Decision {
-	case carneades.DecisionAccepted:
+// statement as the graph has it. With rev3 it gives the wording of before
+// 21 December 2026, in which every decision is the moderator's (explainRev3).
+func explain(gs *game.GameState, ss *StmtState, x *caes.Statement, rev3 bool) string {
+	who, conceded := decider(gs, ss)
+	if rev3 {
+		conceded = ""
+	}
+	switch {
+	case ss.Decision == carneades.DecisionAccepted && conceded == ss.ID:
+		return fmt.Sprintf("Conceded by %s.", who)
+	case ss.Decision == carneades.DecisionRejected && conceded != "" && conceded == ss.Opposite:
+		return fmt.Sprintf("Rejected: %s conceded its opposite, and accepting a statement rejects its complement.", who)
+	case ss.Decision == carneades.DecisionAccepted:
 		return "Accepted by the moderator."
-	case carneades.DecisionRejected:
+	case ss.Decision == carneades.DecisionRejected:
 		return "Rejected by the moderator."
 	}
 	if ss.Issue != "" {
@@ -823,6 +845,27 @@ func explain(gs *game.GameState, ss *StmtState, x *caes.Statement) string {
 		return "Nobody has argued for it."
 	}
 	return "Undecided."
+}
+
+// decider says who made a statement's decision, from the history: the last decision about the statement or its
+// opposite is the one in force, since a moderator may decide after a concession. It is the moderator
+// (game.ModeratorID) and "", or the player who conceded and the statement they conceded (the statement itself, or
+// for a rejected statement its opposite: accepting a statement rejects its complement). A statement decided
+// before any move in the history is the moderator's.
+func decider(gs *game.GameState, ss *StmtState) (who, conceded string) {
+	about := func(id string) bool { return id != "" && (id == ss.ID || id == ss.Opposite) }
+	for i := len(gs.MoveHistory) - 1; i >= 0; i-- {
+		m := &gs.MoveHistory[i]
+		switch {
+		case m.Rejection != "":
+			continue // a refused move decided nothing
+		case m.PlayerID == game.ModeratorID && m.Decision != "" && about(m.DecisionStmt):
+			return game.ModeratorID, ""
+		case m.Action.Type == game.ActConcede && about(m.Action.TargetStmtID):
+			return m.PlayerID, m.Action.TargetStmtID
+		}
+	}
+	return game.ModeratorID, ""
 }
 
 // whyOut says why an argument is out of force.

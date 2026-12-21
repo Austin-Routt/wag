@@ -2596,5 +2596,68 @@ class BaseRelease(Case):
         self.assertIn("of them, the run's own claims (--base-release)", st['scoring']['assigned']['from'])
 
 
+class ProxyDeclarationScope(unittest.TestCase):
+    """A proxy's declaration agrees to its votes only for the datasets it names (or every dataset when it names none),
+    and a proxy declaration without allows is checked as any other is (the third-party review of 21 December 2026,
+    O1). Synthetic declarations and votes, of no discussion."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.votes = os.path.join(self.tmp.name, 'votes.json')
+        dump({'format': 'wag-proxy-votes/1', 'dataset': 'B', 'proxy': {'provider': 'gemini', 'model': 'a-model'},
+              'agreed_by': 'the owner', 'blind': True, 'votes': [{'claim': 'B.1', 'choice': 'A', 'reason': 'why'}]},
+             self.votes)
+        self.decl = {'id': 'dev-x', 'rule': 'K34', 'text': 'a proxy', 'declared': '2026-12-21', 'by': 'the owner',
+                     'proxy': {'provider': 'gemini', 'votes_sha256': sha(self.votes)}, 'datasets': ['B']}
+
+    def declared(self, *devs):
+        path = os.path.join(self.tmp.name, 'deviations.json')
+        dump({'format': 'wag-declared-deviations/1', 'deviations': list(devs)}, path)
+        return converge.read_deviations(path)
+
+    def test_a_declaration_agrees_for_its_own_datasets_or_for_all(self):
+        for scope in (['B'], ['A', 'B'], None):
+            with self.subTest(scope=scope):
+                d = copy.deepcopy(self.decl)
+                if scope is None:
+                    del d['datasets']
+                else:
+                    d['datasets'] = scope
+                got = converge.read_proxy_votes(self.votes, self.declared(d), 'B')
+                self.assertEqual((got['deviation'], set(got['votes'])), ('dev-x', {'B.1'}))
+
+    def test_a_declaration_for_another_dataset_does_not_agree(self):
+        for scope, run in ((['A'], 'B'), (['B'], None)):
+            with self.subTest(scope=scope, run=run):
+                with self.assertRaisesRegex(SystemExit, 'no declaration in --deviations agrees to this proxy'):
+                    converge.read_proxy_votes(self.votes, self.declared(dict(self.decl, datasets=scope)), run)
+
+    def test_the_declaration_for_the_runs_dataset_is_the_one_named(self):
+        got = converge.read_proxy_votes(self.votes, self.declared(dict(self.decl, id='dev-a', datasets=['A']),
+                                                                  dict(self.decl, id='dev-b')), 'B')
+        self.assertEqual(got['deviation'], 'dev-b')
+
+    def test_a_proxy_declaration_without_allows_is_still_checked(self):
+        for key, value, why in (('datasets', 'B', 'names its datasets'), ('datasets', [], 'names its datasets'),
+                                ('unreviewed', [{'claim': 'B.1', 'why': ' '}], 'names claims with no review'),
+                                ('panel', {'min': 0, 'datasets': ['B']}, "narrows K34's panel"),
+                                ('panel', {'min': True, 'datasets': ['B']}, "narrows K34's panel")):
+            for allows in (None, []):
+                with self.subTest(key=key, value=value, allows=allows):
+                    d = dict(self.decl, **{key: value})
+                    if allows is not None:
+                        d['allows'] = allows
+                    with self.assertRaisesRegex(SystemExit, why):
+                        self.declared(d)
+
+    def test_a_proxy_declaration_without_allows_keeps_its_other_parts(self):
+        declared = self.declared(dict(self.decl, unreviewed=[{'claim': 'B.1', 'why': 'no review'}],
+                                      panel={'min': 2, 'datasets': ['B']}))
+        self.assertEqual(declared['deviations'][0]['allows'], [])
+        self.assertEqual(converge.unreviewed_declared(declared, 'B'), {'B.1': ('dev-x', 'no review')})
+        self.assertEqual(converge.read_proxy_votes(self.votes, declared, 'B')['deviation'], 'dev-x')
+
+
 if __name__ == '__main__':
     unittest.main()

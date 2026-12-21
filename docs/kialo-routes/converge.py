@@ -1630,9 +1630,9 @@ def read_deviations(path):
             if px.get('kind', 'proxy') not in ('proxy', 'developer'):
                 raise SystemExit('--deviations %s: deviation %s declares a proxy of kind %r: a proxy (D155) or the developer '
                                  '(D166)' % (path, d['id'], px.get('kind')))
-            if 'allows' not in d:
-                d['allows'] = []
-                continue
+            # A proxy declaration needs no list of allowed overlaps, but its datasets, unreviewed claims and panel
+            # are checked as any declaration's are (the third-party review of 21 December 2026).
+            d.setdefault('allows', [])
         if 'datasets' in d and (not isinstance(d['datasets'], list) or not d['datasets']
                                 or any(not isinstance(x, str) or not x.strip() for x in d['datasets'])):
             raise SystemExit('--deviations %s: deviation %s names its datasets as a list of their ids' % (path, d['id']))
@@ -1754,11 +1754,14 @@ def read_proxy_votes(path, declared, dataset):
     if dataset is not None and str(doc.get('dataset')) != str(dataset):
         raise SystemExit('--proxy-votes %s votes on dataset %s, not the run\'s %s' % (path, doc.get('dataset'), dataset))
     sha = digest(path)
+    # A declaration agrees to these votes for the datasets it names, or for every dataset when it names none.
     decl = [d for d in (declared or {}).get('deviations') or [] if isinstance(d.get('proxy'), dict)
+            and for_dataset(d, dataset)
             and d['proxy']['votes_sha256'] == sha and prov(d['proxy']['provider']) == prov(px['provider'])]
     if not decl:
-        raise SystemExit('--proxy-votes %s: no declaration in --deviations agrees to this proxy (%s) and these votes (sha256 %s): '
-                         'the owner agrees to the proxy and its votes before they count (D155)' % (path, px['provider'], sha[:12]))
+        raise SystemExit('--proxy-votes %s: no declaration in --deviations agrees to this proxy (%s) and these votes (sha256 %s) '
+                         'for dataset %s: the owner agrees to the proxy and its votes before they count (D155)'
+                         % (path, px['provider'], sha[:12], dataset))
     votes = {}
     for i, v in enumerate(doc['votes'], 1):
         choice = str(v.get('choice', '')).strip().upper() if isinstance(v, dict) else ''

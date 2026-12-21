@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -293,7 +294,7 @@ type snapshot struct {
 	players []Player // copies, with their own SchemeUsageCounts maps
 	turn    int
 	active  int
-	history int
+	history []Move // the slice itself: a nil history comes back nil, as AuditDigest hashes it
 
 	roundHadMove                  bool
 	consecAllAbstain              int
@@ -309,11 +310,11 @@ type snapshot struct {
 
 func (gs *GameState) takeSnapshot() *snapshot {
 	s := &snapshot{
-		turn: gs.CurrentTurn, active: gs.ActivePlayerIdx, history: len(gs.MoveHistory),
+		turn: gs.CurrentTurn, active: gs.ActivePlayerIdx, history: gs.MoveHistory,
 		roundHadMove: gs.roundHadMove, consecAllAbstain: gs.ConsecAllAbstain,
 		terminated: gs.Terminated, truncated: gs.Truncated, reason: gs.TerminationReason, rejection: gs.LastRejection,
-		claim: gs.Claim, lsr: gs.Loser, questions: append([]OpenQuestion{}, gs.Questions...), pending: gs.Pending,
-		assertions:    append([]Assertion{}, gs.Assertions...),
+		claim: gs.Claim, lsr: gs.Loser, questions: slices.Clone(gs.Questions), pending: gs.Pending,
+		assertions:    slices.Clone(gs.Assertions), // copies that keep nil nil, like history
 		turnStartedAt: gs.TurnStartedAt, profile: gs.Profile, evidence: gs.Evidence.clone(),
 	}
 	for _, p := range gs.Players {
@@ -331,7 +332,7 @@ func (gs *GameState) restoreSnapshot(s *snapshot) {
 	for i, p := range gs.Players {
 		*p = s.players[i]
 	}
-	gs.CurrentTurn, gs.ActivePlayerIdx, gs.MoveHistory = s.turn, s.active, gs.MoveHistory[:s.history]
+	gs.CurrentTurn, gs.ActivePlayerIdx, gs.MoveHistory = s.turn, s.active, s.history
 	gs.roundHadMove, gs.ConsecAllAbstain = s.roundHadMove, s.consecAllAbstain
 	gs.Terminated, gs.Truncated, gs.TerminationReason, gs.LastRejection = s.terminated, s.truncated, s.reason, s.rejection
 	gs.Claim, gs.Loser, gs.Questions, gs.Pending = s.claim, s.lsr, s.questions, s.pending

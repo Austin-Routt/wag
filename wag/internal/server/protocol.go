@@ -36,9 +36,15 @@ const ProtocolVersion = "wag-protocol/2"
 // the game, and what a player who asked a question wrote; it also plays the
 // statement acts through the text protocol (statementProtocol). Three
 // independent reviews of 13 December 2026 found these by playing.
+// Revision 4 corrects two sentences that the third-party review of 21 December
+// 2026 found wrong by playing: a premise questioned or challenged keeps holding
+// while an argument in force backs it, though its question stays open; and
+// argument from values concludes reason_retaining_goal(V,G), not
+// should_be_performed(...). Its claim line also explains a claim no argument
+// has reached, and names the player who conceded a statement.
 const (
 	OriginalPromptRevision = 1
-	currentPromptRevision  = 3
+	currentPromptRevision  = 4
 	// freeClaimPromptRevision is the first revision whose prompt says what a free-text claim can be argued with.
 	freeClaimPromptRevision = 3
 )
@@ -154,8 +160,13 @@ func (ss *Session) Prompt() string {
 	w(`## How the game works
 - Every argument is an instance of an argumentation scheme (Walton): you fill in the scheme's parts with short phrases, and the scheme's sentences (listed under "The schemes") are built from them. Its premises hold until someone challenges or attacks them.
 - Each scheme has critical questions. To ATTACK an argument, answer one of its questions against it; to DEFEND one, answer a question in its favour. Either way you back the answer with an argument of a scheme the question allows; the answer itself is filled in for you.
-- You may ASK a question about a premise or the inference without answering it, or CHALLENGE a premise ("why should we accept that?"): the argument stops counting until its author answers, with any argument for the premise.
-- You may argue FOR or AGAINST any statement on the board, as for the claim, with a scheme whose conclusion can be that statement.
+`)
+	if ss.revision() >= 4 {
+		w("- You may ASK a question about a premise or the inference without answering it, or CHALLENGE a premise (\"why should we accept that?\"). A question about the inference stops the argument counting until its author answers. A premise questioned or challenged stops holding, and the argument with it, unless an argument in force backs it; either way the question stays open until the argument's author answers it, with any argument for the premise.\n")
+	} else {
+		w("- You may ASK a question about a premise or the inference without answering it, or CHALLENGE a premise (\"why should we accept that?\"): the argument stops counting until its author answers, with any argument for the premise.\n")
+	}
+	w(`- You may argue FOR or AGAINST any statement on the board, as for the claim, with a scheme whose conclusion can be that statement.
 - Or put forward a NEW argument, PASS or RESIGN.
 - After every move the Carneades engine labels each statement IN, OUT or UNDECIDED. An argument is in force when all its premises are IN and no exception or undercutter against it is IN. A statement that is at issue (argued for and against) is decided by the strongest argument in force on each side, not by their sum: under PE (preponderance) the stronger side wins and a tie leaves both OUT; under CCE it must also lead by more than 0.5; under BRD, also the other side must weigh under 0.3.
 - Make your parts true and relevant to the discussion, in plain words: the other player can challenge any of them. Cite sources when a scheme asks for them.
@@ -240,9 +251,17 @@ func (ss *Session) Prompt() string {
 		ss.promptProfile(w, p)
 	}
 	if c := st.Statements[gs.Claim]; gs.Claim != "" && c != nil {
-		w("## The claim\n%s %s It is now %s. %s\n\n", ref(gs.Claim), gs.Say(gs.Claim), strings.ToUpper(c.Label), c.Explain)
+		explain := c.Explain
+		if ss.revision() < 4 {
+			explain = c.explainRev3 // revisions 1 to 3 print the claim as they did (StmtState.explainRev3)
+		}
+		w("## The claim\n%s %s It is now %s. %s\n\n", ref(gs.Claim), gs.Say(gs.Claim), strings.ToUpper(c.Label), explain)
 		if ss.tellsFreeClaim() && gs.ClaimIsFreeText() {
-			w("The claim is free text. A scheme that concludes a recommendation (practical reasoning, consequences, values) concludes should_be_performed(...), another statement, so it does not bear on this sentence. Argue the claim with a scheme that concludes any statement (%s), or start a game whose claim is written as a formula, e.g. should_be_performed(ban_private_cars).\n\n", strings.Join(answerPartSchemes(gs), ", "))
+			if ss.revision() >= 4 { // argument from values concludes reason_retaining_goal(V,G), not should_be_performed
+				w("The claim is free text. A scheme that concludes a recommendation (practical reasoning, consequences) concludes should_be_performed(...), and argument from values concludes reason_retaining_goal(...): statements other than this sentence, so they do not bear on it. Argue the claim with a scheme that concludes any statement (%s), or start a game whose claim is written as a formula, e.g. should_be_performed(ban_private_cars).\n\n", strings.Join(answerPartSchemes(gs), ", "))
+			} else {
+				w("The claim is free text. A scheme that concludes a recommendation (practical reasoning, consequences, values) concludes should_be_performed(...), another statement, so it does not bear on this sentence. Argue the claim with a scheme that concludes any statement (%s), or start a game whose claim is written as a formula, e.g. should_be_performed(ban_private_cars).\n\n", strings.Join(answerPartSchemes(gs), ", "))
+			}
 		}
 	}
 	ss.promptLastMove(w, me.ID, refs)

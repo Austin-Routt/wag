@@ -700,7 +700,13 @@ function renderBoard() {
   const badges = [];
   if (ui.focus === G.claim) badges.push('<span class="pill pro">the claim</span>');
   if (s.issue) badges.push(`<span class="pill">at issue · ${esc(s.standard)}</span>`);
-  if (s.decision) badges.push(`<span class="pill">${esc(s.decision)} by the moderator</span>`);
+  if (s.decision) {
+    // A concession is the player's decision, not the moderator's (decided_by, from the server).
+    const by = s.decided_by && s.decided_by !== 'moderator' ? s.decided_by : '';
+    const text = !by ? `${s.decision} by the moderator`
+      : s.decision === 'accepted' ? `conceded by ${by}` : `${s.decision}: ${by} conceded its opposite`;
+    badges.push(`<span class="pill">${esc(text)}</span>`);
+  }
   if (s.presumed_by.length) badges.push(`<span class="pill" title="Premises hold until attacked or questioned">presumed by ${esc(s.presumed_by.join(', '))}</span>`);
   if (s.exception_of.length) badges.push(`<span class="pill">exception of ${esc(s.exception_of.join(', '))}</span>`);
   const modbtns = G.config.moderated && ui.moderator && !G.over && !G.inspect ? `<div class="badges"><span class="small muted">Moderator:</span>
@@ -784,7 +790,7 @@ function cqPanel(a, cqid) {
   const about = { premise: 'a premise: its author must defend it', exception: 'an exception: whoever raises it must argue it', conclusion: 'the conclusion: a counterargument', argument: 'the inference: do the reasons support the conclusion?' }[c.locus] || c.locus;
   return `<div class="cqpanel"><b>${esc(c.name)}</b> <span class="muted small">— about ${esc(about)}</span><div>${esc(c.question)}</div>
     ${stmts ? `<ul class="small">${stmts}</ul>` : ''}${hist ? `<div class="small muted">${hist}</div>` : ''}
-    <div class="row">${btn('attack', `Attack: answer “${esc(says.against)}”`, 'Answer the question against the argument, with an argument of your own')}${btn('defend', `Defend: answer “${esc(says.for)}”`, 'Answer the question in favour of the argument, with an argument of your own')}${btn('question', 'Just ask', 'Ask without answering: the argument stops counting until its author answers')}</div>
+    <div class="row">${btn('attack', `Attack: answer “${esc(says.against)}”`, 'Answer the question against the argument, with an argument of your own')}${btn('defend', `Defend: answer “${esc(says.for)}”`, 'Answer the question in favour of the argument, with an argument of your own')}${btn('question', 'Just ask', 'Ask without answering: the argument stops counting until its author answers, unless what you ask about is already backed by an argument in force; the question stays open until answered')}</div>
     ${G.can_move ? '' : '<div class="small muted">Wait for your turn to act on it.</div>'}</div>`;
 }
 
@@ -982,7 +988,7 @@ const KIND_HELP = {
   stmt: 'Argue for or against any statement on the board (the claim, a premise, a conclusion), as for the claim. Only schemes that can conclude it are offered.',
   attack: 'Answer one of an argument’s critical questions against it, backed by an argument of your own.',
   defend: 'Answer one of an argument’s critical questions in its favour, backed by an argument of your own.',
-  question: 'Ask a critical question, or challenge a premise, without arguing: the argument stops counting until its author answers.',
+  question: 'Ask a critical question, or challenge a premise, without arguing: the argument stops counting until its author answers, unless the premise is already backed by an argument in force. Either way the question stays open until answered.',
   pass: 'Pass the turn.', resign: 'Give up the game.',
   evidence: 'Offer a claim of the record set for a statement of an argument on the board: your offer is your consent; the other player\'s consent admits it for consideration. To consent or withdraw, use the buttons of the evidence panel.',
 };
