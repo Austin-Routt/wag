@@ -1592,7 +1592,7 @@ decisions:
     blocker: 'the rule family of change 6 (a) (PLAN-REVISED step 7); then D047 for the seven other members the
       neutral test supports (wag-workspace verify/proof-family-test-2026-12-22/RETURNS.md: nine of thirteen as
       registered, two of them weakly); C028 and C029 enter with change 6 (a) by D176'
-    note: decided 22 December; the test is read; nothing applied in the catalogue
+    note: decided 22 December; the test is read; P7 amended by D179; nothing applied in the catalogue
   D178:
     status: policy
     verified: true
@@ -1601,3 +1601,16 @@ decisions:
     evidence:
     - wag-workspace verify/proof-family-test-2026-12-22/REGISTER.md (the voters and the rules for four)
     note: who votes in D177's test; applied in its registration, before any answer
+  D179:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      annotation: pending
+      game: pending
+    evidence:
+    - docs/candidates.yml (C035, outcome domain; no sketch yet)
+    - wag/data/contexts.json (no mathematics preset yet)
+    blocker: 'C035''s sketch and examples through the candidates process (D047); then the mathematics context preset
+      and its test; the engine''s standard per statement after change 6 (b)'
+    note: decided 22 December; P7 amended in D177's design note; nothing applied yet

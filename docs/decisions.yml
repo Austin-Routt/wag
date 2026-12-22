@@ -5598,7 +5598,7 @@ decisions:
   docs: ["docs/candidates.md", "docs/decisions.yml D025 D176", "wag-workspace verify/proof-family-2026-12-22/DESIGN.md"]
   decided:
     date: "2026-12-22"
-    by: "owner (\"Where supported and appropriate, WAG should get a small deductive family, with my arguments by rule carrying the theorem and definition steps\", after \"Start the design\", chosen over \"Not now\")"
+    by: "owner (\"Where supported and appropriate, WAG should get a small deductive family, with my arguments by rule carrying the theorem and definition steps\", after \"Start the design\", chosen over \"Not now\"); P7 amended by the owner the same day (D179)"
     decision: >-
       Yes, where supported and appropriate: a small, closed deductive family
       of strict schemes (no exceptions; their side conditions are
@@ -5607,7 +5607,10 @@ decisions:
       (D024 to D026). Each member is designed, then tested with an instrument
       that does not suggest the members' names; only a supported member enters
       the catalogue, through D047 (C028 and C029 through D176). In stays
-      argumentative standing: WAG checks no mathematics.
+      argumentative standing: WAG checks no mathematics. Amended by the owner
+      the same day (D179): WAG does no mathematics itself, but mathematical
+      verification enters as evidence and can carry more weight than an
+      unchecked argument.
     recorded: "docs/decisions.yml; to apply: the design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md), its neutral test once the owner approves its size, then the candidates process for each supported member, after the rule family (change 6 (a))"
 - id: D178
   title: The proof-family test is built, and a fresh ChatGPT session votes in it
@@ -5632,3 +5635,46 @@ decisions:
       a fresh ChatGPT session, given the test as a package, beside Claude
       Sonnet, Qwen and DeepSeek, on every step, the story's included.
     recorded: "docs/decisions.yml; applied in wag-workspace verify/proof-family-test-2026-12-22/REGISTER.md (registered, built and rehearsed on 22 December, before any answer), with four voters: a form is agreed at three of four (two of three where an answer is missing or invalid), Gemini's blind reading decides a two-to-two split, and the result without ChatGPT, at two of three, is reported too; the kit is wag-workspace kialo/wave2/kits/proof-family-test-2026-12-22.zip"
+
+- id: D179
+  title: Mathematical verification as evidence (P7 amended)
+  question: >-
+    D177 says In stays argumentative standing, and that WAG checks no
+    mathematics (its design's P7). The owner asked whether that is a good
+    idea: "math verification is evidence, isn't it? How can we prevent or
+    moderate mathematical arguments if we stick with this design
+    principle?" WAG has the scheme a check fits: Aberdein reads a
+    mechanically verified derivation as an argument from evidence to a
+    hypothesis (2019, pp. 11-12), which is evidence_hypothesis_verification.
+    But every argument weighs 0.5, so a checked proof and a bare objection
+    cancel out, and only a game's central claim can have a stricter proof
+    standard. Should P7 say that verification enters as evidence and can
+    weigh more?
+  category: scheme
+  blocks: [annotation, game]
+  decider: owner
+  priority: 3
+  status: decided
+  docs: ["docs/decisions.yml D177", "docs/candidates.md", "wag-workspace verify/proof-family-2026-12-22/P7-VERIFICATION.md"]
+  decided:
+    date: "2026-12-22"
+    by: "owner (\"Amend P7\", in answer to \"Should P7 be amended so checked proofs count as strong evidence (D179)?\")"
+    decision: >-
+      P7 now reads: In stays argumentative standing; WAG does no mathematics
+      itself, but mathematical verification enters as evidence and can carry
+      more weight than an unchecked argument. It has three parts. (1) A
+      scheme for a checked result, a domain version of
+      evidence_hypothesis_verification (candidate C035). Its questions ask
+      whether the checked statement says what the claim says, in what logic
+      and with what axioms it was checked, whether the checker is
+      trustworthy, and whether every step was checked (Carneiro 2020, pp. 2,
+      5). Its sketch and examples go through the candidates process (D047)
+      before it enters. (2) A mathematics context preset: the claim at clear
+      and convincing, sources required, and checked results weighing more
+      than unchecked arguments; its weights are a draft, to be tested. (3)
+      Later, in the engine, a proof standard for every mathematical
+      statement, not only the central claim (Gordon, Prakken and Walton 2007,
+      the preprint, pp. 9, 16), and optionally a checker run as a service.
+      WAG still decides no mathematical step by itself, and whether a formal
+      statement says what the claim says stays an argument.
+    recorded: "docs/decisions.yml D177 (P7, amended) and D179; docs/candidates.yml C035 (outcome domain); to apply: C035's sketch and examples through the candidates process, then the mathematics context preset (wag/data/contexts.json) with its test, then the engine's standard per statement"

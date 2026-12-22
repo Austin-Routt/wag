@@ -185,6 +185,16 @@ groups:
       global were not suggested; the case split was, and no two voters named
       it on one unit.
 
+  - id: mathematical-evidence
+    name: Evidence for a mathematical claim
+    families: [F14]
+    about: >-
+      What WAG weighs when a mathematical claim rests on a check that WAG does
+      not make itself: a proof checker's acceptance of a proof of a formal
+      statement of the claim (D179). Aberdein reads a mechanically verified
+      derivation as an argument from evidence to a hypothesis (2019,
+      pp. 11-12). The questions ask what a check cannot settle by itself.
+
 candidates:
   # --- case-comparison ---------------------------------------------------------
   - id: C001
@@ -3488,3 +3498,40 @@ candidates:
       - "Sightings in a second source, a sketch, three examples and a near miss."
     open:
       - "A scheme of WAG's catalogue, or a domain extension for mathematics (D047's outcome domain)?"
+
+  # --- mathematical-evidence ---------------------------------------------------
+  - id: C035
+    name: "Argument from a checked proof"
+    kind: scheme
+    relation:
+      kind: specialization
+      base: [evidence_hypothesis_verification]
+      why: "The argument from evidence to a hypothesis, narrowed to one kind of evidence: a proof checker accepted a proof of a formal statement of the claim. Aberdein reads a mechanically verified derivation as this scheme's instance (2019, pp. 11-12)."
+    group: mathematical-evidence
+    decision: D179
+    outcome:
+      date: "2026-12-22"
+      by: "owner (\"Amend P7\", D179)"
+      result: domain
+      into: evidence_hypothesis_verification
+      recorded: "docs/decisions.yml D179: a domain version of evidence_hypothesis_verification; its sketch and examples go through the candidates process (D047) before it enters, with the mathematics context preset that weights it"
+    found:
+      - "The developer, from the owner's question about P7 (D179), 2026-12-22"
+    confidence: medium
+    what: "An argument that a mathematical claim holds because a proof checker accepted a proof of a formal statement that says what the claim says."
+    compares: "a formal statement that a proof checker accepted, and the claim it states"
+    concludes: "that the claim holds"
+    closest:
+      - item: evidence_hypothesis_verification
+        why: "It is the general form. Its questions do not ask whether the checked statement says what the claim says, or whether the checker and the check can be trusted."
+      - item: expert_opinion
+        why: "It rests on a person's word; a check rests on a derivation that a small program accepted, which anyone can run again."
+    sources:
+      - "Aberdein, Evidence, proofs, and derivations, ZDM Mathematics Education 51(4), 2019, pp. 11-12: computer calculations serve as evidence within a proof, and a mechanically verified derivation is an even more acceptable instance of the argument from evidence to a hypothesis (after Walton, Reed and Macagno 2008, p. 331)."
+      - "Carneiro, Metamath Zero: The Cartesian Theorem Prover, arXiv 1910.10703v3, 2020: the logic and the implementation are a verification system's two sources of untrustworthiness (p. 2); the statements of the axioms and the target theorems are kept in a human-readable file, apart from the proof (p. 5)."
+    exempt: "A gap shown by analysis: walton.yml has no form for a machine-checked proof, and with equal weights a checked proof and a bare objection cancel out (D179; wag-workspace verify/proof-family-2026-12-22/P7-VERIFICATION.md)."
+    needs:
+      - "A sketch and three examples with a near miss, for the candidates process (D047). Its questions, from D179: does the formal statement say what the claim says; in what logic and with what axioms was it checked; is the checker trustworthy; was every step checked, with no gap left open."
+      - "Then the mathematics context preset that weights it (D179, part 2), with its test."
+    open:
+      - "Who may cite a check in a game, and what counts as its source: the formal statement, the checker's name and version, and its output?"

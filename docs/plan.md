@@ -309,6 +309,8 @@ definition steps; it is pending: its members are designed, and enter only after 
 neutral test and the candidates process, once the rule family of change 6 (a) is in. D178 (2026-12-22) builds that test at 163 steps a voter and counts a fresh ChatGPT
 session beside Claude, Qwen and DeepSeek; read the same day, nine of its thirteen
 members pass as registered, and D176 lets C028 and C029 enter with change 6 (a).
+D179 amends P7: mathematical verification enters as evidence and can weigh more
+(C035, a mathematics context preset, then the engine).
 A candidate's `ready` in the generated view means its
 minimum is complete; the decision still judges its meaning and its `needs`.
 
