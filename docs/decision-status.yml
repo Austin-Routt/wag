@@ -1580,6 +1580,15 @@ decisions:
       game: pending
     evidence:
     - wag/data/catalogue/schemes/established_rule.yml (the generic form the theorem child hangs on; no member yet)
-    blocker: 'the design''s neutral test (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §6), once the owner
-      approves its size, and the rule family of change 6 (a) (PLAN-REVISED step 7)'
-    note: decided 22 December; nothing applied
+    blocker: 'the neutral test, registered, built and rehearsed on 22 December (D178; wag-workspace
+      verify/proof-family-test-2026-12-22/REGISTER.md), waits for the owner''s four sessions; then D047 for each
+      supported member, after the rule family of change 6 (a) (PLAN-REVISED step 7)'
+    note: decided 22 December; the test is built; nothing applied in the catalogue
+  D178:
+    status: policy
+    verified: true
+    components:
+      process: applied
+    evidence:
+    - wag-workspace verify/proof-family-test-2026-12-22/REGISTER.md (the voters and the rules for four)
+    note: who votes in D177's test; applied in its registration, before any answer

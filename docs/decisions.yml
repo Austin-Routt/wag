@@ -5586,3 +5586,26 @@ decisions:
       the catalogue, through D047 (C028 and C029 through D176). In stays
       argumentative standing: WAG checks no mathematics.
     recorded: "docs/decisions.yml; to apply: the design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md), its neutral test once the owner approves its size, then the candidates process for each supported member, after the rule family (change 6 (a))"
+- id: D178
+  title: The proof-family test is built, and a fresh ChatGPT session votes in it
+  question: >-
+    D177's neutral test (the design's section 6) was proposed at 163 steps for
+    each of three counted voters (Claude, Qwen and DeepSeek), at no cost, with
+    ChatGPT not counted: it wrote the second review of the proof books, and
+    R2b had set it aside on the Luisto story under D171's rule, since its
+    provider made the story's other edition. Build the test at that size, and
+    with which voters?
+  category: annotation
+  blocks: [annotation]
+  decider: owner
+  priority: 3
+  status: decided
+  docs: ["docs/decisions.yml D171 D177", "wag-workspace verify/proof-family-test-2026-12-22/REGISTER.md"]
+  decided:
+    date: "2026-12-22"
+    by: "owner (\"Build the test, but I want a fresh session of ChatGPT allowed in the voting pool with a package.\", in answer to \"Should I build and rehearse the proof-moves test, at 163 steps for each of Claude, Qwen and DeepSeek, at no cost?\")"
+    decision: >-
+      Build the test at its proposed size, 163 steps for each voter, and count
+      a fresh ChatGPT session, given the test as a package, beside Claude
+      Sonnet, Qwen and DeepSeek, on every step, the story's included.
+    recorded: "docs/decisions.yml; applied in wag-workspace verify/proof-family-test-2026-12-22/REGISTER.md (registered, built and rehearsed on 22 December, before any answer), with four voters: a form is agreed at three of four (two of three where an answer is missing or invalid), Gemini's blind reading decides a two-to-two split, and the result without ChatGPT, at two of three, is reported too; the kit is wag-workspace kialo/wave2/kits/proof-family-test-2026-12-22.zip"
