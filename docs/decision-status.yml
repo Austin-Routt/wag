@@ -1569,8 +1569,17 @@ decisions:
     verified: true
     note: C028 and C029 stay out of the catalogue until a second source (D176)
   D176:
-    status: open
-    verified: false
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      annotation: pending
+      game: pending
+    evidence:
+    - docs/candidates.yml (C028 and C029, outcome add; neither is in walton.yml yet)
+    blocker: 'change 6 (a), the next catalogue change (PLAN-REVISED step 7): definition_unfolding hangs on the generic
+      form it rebuilds (D024, D025), and reductio joins it for its one calibrated gate (D121)'
+    note: decided 22 December; nothing applied in the catalogue yet
   D177:
     status: pending
     verified: true
@@ -1580,9 +1589,9 @@ decisions:
       game: pending
     evidence:
     - wag/data/catalogue/schemes/established_rule.yml (the generic form the theorem child hangs on; no member yet)
-    blocker: 'the rule family of change 6 (a) (PLAN-REVISED step 7); then D047 for each member the neutral test
-      supports (wag-workspace verify/proof-family-test-2026-12-22/RETURNS.md: nine of thirteen as registered, two of
-      them weakly), and D176 for C028 and C029'
+    blocker: 'the rule family of change 6 (a) (PLAN-REVISED step 7); then D047 for the seven other members the
+      neutral test supports (wag-workspace verify/proof-family-test-2026-12-22/RETURNS.md: nine of thirteen as
+      registered, two of them weakly); C028 and C029 enter with change 6 (a) by D176'
     note: decided 22 December; the test is read; nothing applied in the catalogue
   D178:
     status: policy

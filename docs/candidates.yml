@@ -2856,13 +2856,19 @@ candidates:
       why: "A derivation rule, not a pattern of walton.yml: from a thing's being in a defined class to what the class's definition requires of it. definition_to_verbal_classification runs the other way."
     group: proof-steps
     decision: D176
+    outcome:
+      date: "2026-12-22"
+      by: "owner (\"As long as the data and its analysis supports it, unfolding a definition and reductio should both enter the catalogue (D176)\")"
+      result: add
+      recorded: "docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.2); the sketch stays until then"
     found:
       - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
-    confidence: medium
+      - "The proof-family test (D178): a blind vote of four voters and Gemini on questions that name no move, 2026-12-22"
+    confidence: high
     what: "A proof step that takes a thing to be of a defined kind and draws out what the definition of that kind says of it."
     compares: "a thing's class and the definition of the class"
     concludes: "that the thing meets the definition's condition"
-    exempt: "A gap shown by analysis: of the derivation rules that proofs use (Aberdein's A-schemes, in sources), walton.yml holds only defeasible_modus_ponens and, since change 5, counterexample. Its sightings are all in one source so far, the Luisto story, which tells a mathematical proof."
+    exempt: "A gap shown by analysis: of the derivation rules that proofs use (Aberdein's A-schemes, in sources), walton.yml holds only defeasible_modus_ponens and, since change 5, counterexample. It was seen first in the Luisto story, which tells a mathematical proof, and then, in the proof-family test (D178, 2026-12-22), in three textbooks and a Kialo discussion."
     closest:
       - item: definition_to_verbal_classification
         why: "It runs from the condition to the class, the other way round."
@@ -2878,42 +2884,49 @@ candidates:
         fit: clean
         note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (LQ-condition)'."
         found: "Luisto R2b's counted reading, 2026-12-22"
+        verified: "the proof-family test's blind vote, 2026-12-22: 4 of 4"
       - source: annotation
         ref: "luisto.U037"
         place: luisto
         fit: clean
         note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (Lipschitz quotient)'."
         found: "Luisto R2b's counted reading, 2026-12-22"
+        verified: "the proof-family test's blind vote, 2026-12-22: 3 of 4"
       - source: annotation
         ref: "luisto.U046"
         place: luisto
         fit: clean
         note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (path-connectedness)'."
         found: "Luisto R2b's counted reading, 2026-12-22"
+        verified: "the proof-family test's blind vote, 2026-12-22: 3 of 4"
       - source: annotation
         ref: "luisto.U051"
         place: luisto
         fit: clean
         note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (locally bilipschitz)'."
         found: "Luisto R2b's counted reading, 2026-12-22"
+        verified: "the proof-family test's blind vote, 2026-12-22: 3 of 4"
       - source: annotation
         ref: "luisto.U054"
         place: luisto
         fit: clean
         note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (LQ-condition)'."
         found: "Luisto R2b's counted reading, 2026-12-22"
+        verified: "the proof-family test's blind vote, 2026-12-22: 4 of 4"
       - source: annotation
         ref: "luisto.U057"
         place: luisto
         fit: clean
         note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (injectivity)'."
         found: "Luisto R2b's counted reading, 2026-12-22"
+        verified: "the proof-family test's blind vote, 2026-12-22: 3 of 4"
       - source: annotation
         ref: "luisto.U075"
         place: luisto
         fit: clean
         note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (injectivity)'."
         found: "Luisto R2b's counted reading, 2026-12-22"
+        verified: "the proof-family test's blind vote, 2026-12-22: 3 of 4"
       - source: annotation
         ref: "luisto.U093"
         place: luisto
@@ -2932,18 +2945,92 @@ candidates:
         fit: clean
         note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (locally bilipschitz)'."
         found: "Luisto R2b's counted reading, 2026-12-22"
+        verified: "the proof-family test's blind vote, 2026-12-22: 2 of 4, with Gemini"
       - source: annotation
         ref: "luisto.U127"
         place: luisto
         fit: clean
         note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (local injectivity)'."
         found: "Luisto R2b's counted reading, 2026-12-22"
+        verified: "the proof-family test's blind vote, 2026-12-22: 2 of 4, with Gemini"
       - source: annotation
         ref: "luisto.U165"
         place: luisto
         fit: clean
         note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (locally bilipschitz)'."
         found: "Luisto R2b's counted reading, 2026-12-22"
+        verified: "the proof-family test's blind vote, 2026-12-22: 3 of 4"
+      - source: annotation
+        ref: "books.B18"
+        place: velleman
+        fit: clean
+        note: "Velleman 2019, p. 175: a member of a Cartesian product is unfolded, by the definition of the product, into an ordered pair with a coordinate in each factor. Drawn for this move."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 4 of 4"
+      - source: annotation
+        ref: "books.B19"
+        place: cummings
+        fit: clean
+        note: "Cummings 2020, p. 90: membership of a complement is unfolded, by its definition, into membership of the universe and not of the union. Drawn for this move."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 4 of 4"
+      - source: annotation
+        ref: "books.B20"
+        place: fuchs
+        fit: clean
+        note: "Fuchs 2023, p. 87: divisibility by 3 is unfolded, by its definition, into a sum equal to three times some integer. Drawn for this move."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 4 of 4"
+      - source: annotation
+        ref: "books.B02"
+        also: [C029]
+        place: cummings
+        fit: clean
+        note: "Cummings 2020, p. 218: inside a reductio, the definitions of intersection and of set difference are unfolded. Drawn for reductio, so not pointed at this move."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 4 of 4"
+      - source: annotation
+        ref: "books.B22"
+        place: cummings
+        fit: clean
+        note: "Cummings 2020, p. 90: the complement of a union is unfolded element by element, by the definitions of complement and union. Drawn for conditional proof."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 4 of 4"
+      - source: annotation
+        ref: "books.B23"
+        place: velleman
+        fit: clean
+        note: "Velleman 2019, p. 175: for an arbitrary element of a Cartesian product, the definition of the product is unfolded. Drawn for the arbitrary object."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 4 of 4"
+      - source: annotation
+        ref: "books.B24"
+        place: velleman
+        fit: clean
+        note: "Velleman 2019, p. 177: an equality of two Cartesian products is read through the definition of the product, pair by pair. Drawn for the arbitrary object."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 4 of 4"
+      - source: annotation
+        ref: "books.B10"
+        place: fuchs
+        fit: clean
+        note: "Fuchs 2023, p. 168: not being divisible by 5 is read, by the definition of divisibility, as a remainder other than zero. Drawn for modus tollens."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 3 of 4"
+      - source: annotation
+        ref: "books.B09"
+        place: cummings
+        fit: strain
+        note: "Cummings 2020, p. 204: inside a proof by the contrapositive, divisibility claims are unfolded. Drawn for contraposition; the vote split two against two and Gemini decided."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 2 of 4, with Gemini"
+      - source: kialo
+        ref: "50879.780"
+        also: [C029]
+        fit: clean
+        note: "A debate step that draws from what empirical evidence is that observers must have been present; the same step is also a reductio and a modus tollens. Chosen for the test as a debate proof step."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 3 of 4"
     sketch:
       note: A derivation rule of proof; it runs the other way from definition_to_verbal_classification.
       schemes:
@@ -3006,8 +3093,7 @@ candidates:
           G: the even numbers
         note: It runs from the definition's condition to the class, the converse of the candidate, and WAG has it.
     needs:
-      - "The codebook's own example: R2b's codebook named \"definition unfolding\" and \"a definition applied\" as a local move's example, so the voters' agreement on the name is partly the instrument's. Sightings from an instrument that suggests neither the name nor the kind."
-      - "Sightings in a second source (D175, 2026-12-22: the owner chose to wait for one; D176 decides then)."
+      - "Change 6 (a) first, the next catalogue change: it rebuilds established_rule's generic form, which this hangs on as a strict child (D024, D025; D177's design, wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.2, which turns the sketch's exception other_definition(G,D) into the assumption used_in_sense(G,D)). Then walton.yml by edits.py, the catalogue entry, the questions and the game's data."
     open:
       - "One scheme for every definition, or a family by the kind of definition (a property, a condition with quantifiers, a construction)?"
 
@@ -3019,13 +3105,19 @@ candidates:
       why: "A derivation rule, not a pattern of walton.yml: a supposition is refuted by the contradiction it leads to."
     group: proof-steps
     decision: D176
+    outcome:
+      date: "2026-12-22"
+      by: "owner (\"As long as the data and its analysis supports it, unfolding a definition and reductio should both enter the catalogue (D176)\")"
+      result: add
+      recorded: "docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.1); the sketch stays until then"
     found:
       - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
-    confidence: medium
+      - "The proof-family test (D178): a blind vote of four voters and Gemini on questions that name no move, 2026-12-22"
+    confidence: high
     what: "A proof step that supposes something, derives a contradiction from it, and concludes that the supposition is false."
     compares: "a supposition and what follows from it"
     concludes: "that the supposition is false"
-    exempt: "A gap shown by analysis: of the derivation rules that proofs use (Aberdein's A-schemes, in sources), walton.yml holds only defeasible_modus_ponens and, since change 5, counterexample. Its sightings are all in one source so far, the Luisto story, which tells a mathematical proof."
+    exempt: "A gap shown by analysis: of the derivation rules that proofs use (Aberdein's A-schemes, in sources), walton.yml holds only defeasible_modus_ponens and, since change 5, counterexample. It was seen first in the Luisto story, which tells a mathematical proof, and then, in the proof-family test (D178, 2026-12-22), in a textbook and a Kialo discussion."
     closest:
       - item: evidence_hypothesis_falsification
         why: "It refutes a hypothesis by a prediction that observation fails, not by a contradiction derived under the supposition."
@@ -3059,6 +3151,7 @@ candidates:
         fit: clean
         note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'proof by contradiction'; 'proof by contradiction conclusion'; 'reductio's last step'."
         found: "Luisto R2b's counted reading, 2026-12-22"
+        verified: "the proof-family test's blind vote, 2026-12-22: 4 of 4"
       - source: annotation
         ref: "luisto.U132"
         place: luisto
@@ -3071,6 +3164,36 @@ candidates:
         fit: clean
         note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'contradiction derivation'; 'proof by contradiction, last step'; 'reductio step'."
         found: "Luisto R2b's counted reading, 2026-12-22"
+        verified: "the proof-family test's blind vote, 2026-12-22: 4 of 4"
+      - source: annotation
+        ref: "books.B01"
+        place: cummings
+        fit: clean
+        note: "Cummings 2020, p. 213: there is no largest integer, since a largest one would have a larger one beside it. The text has no word such as contradiction. Drawn for this move."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 4 of 4"
+      - source: annotation
+        ref: "books.B02"
+        also: [C028]
+        place: cummings
+        fit: clean
+        note: "Cummings 2020, p. 218: supposing a set and its difference with another to meet yields an element both in and not in the first set. Drawn for this move."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 4 of 4"
+      - source: annotation
+        ref: "books.B03"
+        place: cummings
+        fit: clean
+        note: "Cummings 2020, p. 219: supposing integers that solve a linear equation yields an integer equal to a fraction. Drawn for this move."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 4 of 4"
+      - source: kialo
+        ref: "50879.780"
+        also: [C028]
+        fit: strain
+        note: "A debate step that calls contradictory what a source would need in order to be empirical evidence. The contradiction is asserted rather than derived. Chosen for the test as a debate proof step; the vote split two against two and Gemini decided."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 2 of 4, with Gemini"
     sketch:
       note: A derivation rule of proof; it refutes a supposition by the contradiction it leads to.
       schemes:
@@ -3136,8 +3259,7 @@ candidates:
           P2: being odd
         note: A case refutes a universal claim directly, with no supposition carried to a contradiction, so it is counterexample, which WAG has.
     needs:
-      - "The codebook's own example: R2b's codebook named \"a proof by contradiction's last step\" as a local move's example, so the voters' agreement on the name is partly the instrument's. Sightings from an instrument that suggests neither the name nor the kind."
-      - "Sightings in a second source (D175, 2026-12-22: the owner chose to wait for one; D176 decides then)."
+      - "Change 6 (a), the next catalogue change, for its one calibrated gate (D121): its form uses no implies(A,B), so D020 does not hold it (D177's design, wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.1). Then walton.yml by edits.py, the catalogue entry, the questions and the game's data."
     open:
       - "Does a reductio of a universal claim, which ends in a counterexample, belong here or with counterexample?"
 

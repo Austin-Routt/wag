@@ -5551,8 +5551,31 @@ decisions:
   blocks: [annotation, game]
   decider: owner
   priority: 3
-  status: open
-  docs: ["docs/candidates.md", "docs/decisions.yml D175 D177", "wag-workspace verify/round9-2026-12-08/LUISTO-GOLD-PLAN.md (R5)"]
+  status: decided
+  docs: ["docs/candidates.md", "docs/decisions.yml D175 D177", "wag-workspace verify/round9-2026-12-08/LUISTO-GOLD-PLAN.md (R5)", "wag-workspace verify/proof-family-test-2026-12-22/D176-CHECK.md"]
+  decided:
+    date: "2026-12-22"
+    by: "owner (\"As long as the data and its analysis supports it, unfolding a definition and reductio should both enter the catalogue (D176)\")"
+    decision: >-
+      Both enter the catalogue, as D177's design has them, and not as a
+      domain extension: C028 as definition_unfolding, a strict child of
+      established_rule's generic form among the arguments by rule, and C029
+      as reductio in the deductive family. The owner's condition was checked
+      first (wag-workspace verify/proof-family-test-2026-12-22/D176-CHECK.md).
+      Both pass D178's neutral test as registered, and both are seen in a
+      second source under questions that name no move, as D175 asked.
+      Unfolding a definition is common and robust: 28 agreed steps, 9 of
+      them in three textbooks (6 on steps drawn for other members), and
+      R2b's "definition unfolding" confirmed on 12 of 15 units. Reductio is
+      recognised (kappa 0.74; the three textbook steps unanimous) but rare,
+      and mostly announced by the word "contradiction". Both enter with
+      change 6 (a), the next catalogue change (PLAN-REVISED step 7).
+      definition_unfolding hangs on the generic form that change 6 (a)
+      rebuilds (D024, D025). Reductio uses no implies(A,B), so D020 does
+      not hold it; it joins change 6 (a) so that one calibrated gate (D121)
+      measures the catalogue's changes together. Then walton.yml by
+      edits.py, the catalogue entry, the questions and the game's data.
+    recorded: "docs/candidates.yml (C028 and C029: outcome add, the test's sightings, their needs); docs/decision-status.yml D176; to apply: both schemes with change 6 (a): walton.yml by edits.py, the catalogue entries, the questions and the game's data"
 
 - id: D177
   title: A small deductive family, and arguments by rule for theorems and definitions
