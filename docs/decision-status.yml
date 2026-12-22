@@ -1565,5 +1565,9 @@ decisions:
     blocker: release v2 with each step's context (PLAN-REVISED step 6)
     note: the census is done and the new exceptions are in the releases; the recoding of the 293 settled steps is not
   D175:
+    status: no-change
+    verified: true
+    note: C028 and C029 stay out of the catalogue until a second source (D176)
+  D176:
     status: open
     verified: false

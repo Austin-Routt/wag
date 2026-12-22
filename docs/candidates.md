@@ -64,8 +64,8 @@ case: D058).
 | Where practical conclusions meet | [C014](#c014-the-familys-practical-conclusions-should-meet-should_be_performed) | The family's practical conclusions should meet should_be_performed | link | rule about fear, danger, threat, pragmatic_alternative, ad_baculum, waste, help, distress, two_person_practical | exempt | decided | D063 (decided) |
 | Where practical conclusions meet | [C027](#c027-signs-argument-for-or-against-a-practical-conclusion) | Sign's argument for or against a practical conclusion | link | rule about sign, practical_reasoning1, practical_reasoning2, positive_consequences | exempt | decided | D103 (decided) |
 | Predicting what agents will do | [C009](#c009-prediction-from-an-agents-incentives) | Prediction from an agent's incentives | scheme | new | 8 verified in 3; met | decided | D068 (decided) |
-| Steps of mathematical proof | [C028](#c028-unfolding-a-definition) | Unfolding a definition | scheme | new | 0 verified in 0 (12 sightings); met | ready | D175 (open) |
-| Steps of mathematical proof | [C029](#c029-reductio-ad-absurdum) | Reductio ad absurdum | scheme | new | 0 verified in 0 (6 sightings); met | ready | D175 (open) |
+| Steps of mathematical proof | [C028](#c028-unfolding-a-definition) | Unfolding a definition | scheme | new | 0 verified in 0 (12 sightings); met | ready | D176 (open) |
+| Steps of mathematical proof | [C029](#c029-reductio-ad-absurdum) | Reductio ad absurdum | scheme | new | 0 verified in 0 (6 sightings); met | ready | D176 (open) |
 | Steps of mathematical proof | [C030](#c030-proof-by-construction) | Proof by construction | scheme | new | 0 verified in 0 (6 sightings) | collecting | – |
 | Steps of mathematical proof | [C031](#c031-lifting-along-a-covering) | Lifting along a covering | scheme | new | 0 verified in 0 (5 sightings) | collecting | – |
 | Steps of mathematical proof | [C032](#c032-compactness-argument) | Compactness argument | scheme | new | 0 verified in 0 (4 sightings) | collecting | – |
@@ -1956,7 +1956,7 @@ The steps of a proof that WAG's schemes do not capture: derivation rules (Aberde
 
 ### C028. Unfolding a definition
 
-**Kind:** scheme. **Decision:** D175 (open). **Stage:** ready. **Found:** Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22. **Finder's confidence:** medium.
+**Kind:** scheme. **Decision:** D176 (open). **Stage:** ready. **Found:** Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22. **Finder's confidence:** medium.
 
 A proof step that takes a thing to be of a defined kind and draws out what the definition of that kind says of it.
 
@@ -2078,15 +2078,15 @@ Bindings: O = “the number twelve”; G = “the even numbers”; D = “being 
 *Note:* It runs from the definition's condition to the class, the converse of the candidate, and WAG has it.
 
 **What implementing it needs:**
-- The codebook's own example: R2b's codebook named "definition unfolding" and "a definition applied" as a local move's example, so the voters' agreement on the name is partly the instrument's. Sightings from an instrument that does not suggest the name.
-- A second source with sightings, or the decision that the gap shown by analysis suffices (exempt).
+- The codebook's own example: R2b's codebook named "definition unfolding" and "a definition applied" as a local move's example, so the voters' agreement on the name is partly the instrument's. Sightings from an instrument that suggests neither the name nor the kind.
+- Sightings in a second source (D175, 2026-12-22: the owner chose to wait for one; D176 decides then).
 
 **Open questions:**
 - One scheme for every definition, or a family by the kind of definition (a property, a condition with quantifiers, a construction)?
 
 ### C029. Reductio ad absurdum
 
-**Kind:** scheme. **Decision:** D175 (open). **Stage:** ready. **Found:** Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22. **Finder's confidence:** medium.
+**Kind:** scheme. **Decision:** D176 (open). **Stage:** ready. **Found:** Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22. **Finder's confidence:** medium.
 
 A proof step that supposes something, derives a contradiction from it, and concludes that the supposition is false.
 
@@ -2211,8 +2211,8 @@ Bindings: A = “the number two”; P1 = “being prime”; P2 = “being odd”
 *Note:* A case refutes a universal claim directly, with no supposition carried to a contradiction, so it is counterexample, which WAG has.
 
 **What implementing it needs:**
-- The codebook's own example: R2b's codebook named "a proof by contradiction's last step" as a local move's example, so the voters' agreement on the name is partly the instrument's. Sightings from an instrument that does not suggest the name.
-- A second source with sightings, or the decision that the gap shown by analysis suffices (exempt).
+- The codebook's own example: R2b's codebook named "a proof by contradiction's last step" as a local move's example, so the voters' agreement on the name is partly the instrument's. Sightings from an instrument that suggests neither the name nor the kind.
+- Sightings in a second source (D175, 2026-12-22: the owner chose to wait for one; D176 decides then).
 
 **Open questions:**
 - Does a reductio of a universal claim, which ends in a counterexample, belong here or with counterexample?

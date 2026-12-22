@@ -2855,7 +2855,7 @@ candidates:
       kind: new
       why: "A derivation rule, not a pattern of walton.yml: from a thing's being in a defined class to what the class's definition requires of it. definition_to_verbal_classification runs the other way."
     group: proof-steps
-    decision: D175
+    decision: D176
     found:
       - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
     confidence: medium
@@ -3006,8 +3006,8 @@ candidates:
           G: the even numbers
         note: It runs from the definition's condition to the class, the converse of the candidate, and WAG has it.
     needs:
-      - "The codebook's own example: R2b's codebook named \"definition unfolding\" and \"a definition applied\" as a local move's example, so the voters' agreement on the name is partly the instrument's. Sightings from an instrument that does not suggest the name."
-      - "A second source with sightings, or the decision that the gap shown by analysis suffices (exempt)."
+      - "The codebook's own example: R2b's codebook named \"definition unfolding\" and \"a definition applied\" as a local move's example, so the voters' agreement on the name is partly the instrument's. Sightings from an instrument that suggests neither the name nor the kind."
+      - "Sightings in a second source (D175, 2026-12-22: the owner chose to wait for one; D176 decides then)."
     open:
       - "One scheme for every definition, or a family by the kind of definition (a property, a condition with quantifiers, a construction)?"
 
@@ -3018,7 +3018,7 @@ candidates:
       kind: new
       why: "A derivation rule, not a pattern of walton.yml: a supposition is refuted by the contradiction it leads to."
     group: proof-steps
-    decision: D175
+    decision: D176
     found:
       - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
     confidence: medium
@@ -3136,8 +3136,8 @@ candidates:
           P2: being odd
         note: A case refutes a universal claim directly, with no supposition carried to a contradiction, so it is counterexample, which WAG has.
     needs:
-      - "The codebook's own example: R2b's codebook named \"a proof by contradiction's last step\" as a local move's example, so the voters' agreement on the name is partly the instrument's. Sightings from an instrument that does not suggest the name."
-      - "A second source with sightings, or the decision that the gap shown by analysis suffices (exempt)."
+      - "The codebook's own example: R2b's codebook named \"a proof by contradiction's last step\" as a local move's example, so the voters' agreement on the name is partly the instrument's. Sightings from an instrument that suggests neither the name nor the kind."
+      - "Sightings in a second source (D175, 2026-12-22: the owner chose to wait for one; D176 decides then)."
     open:
       - "Does a reductio of a universal claim, which ends in a counterexample, belong here or with counterexample?"
 
