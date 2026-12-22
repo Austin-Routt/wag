@@ -67,10 +67,10 @@ case: D058).
 | Steps of mathematical proof | [C028](#c028-unfolding-a-definition) | Unfolding a definition | scheme | new | 0 verified in 0 (12 sightings); met | ready | D176 (open) |
 | Steps of mathematical proof | [C029](#c029-reductio-ad-absurdum) | Reductio ad absurdum | scheme | new | 0 verified in 0 (6 sightings); met | ready | D176 (open) |
 | Steps of mathematical proof | [C030](#c030-proof-by-construction) | Proof by construction | scheme | new | 0 verified in 0 (6 sightings) | collecting | – |
-| Steps of mathematical proof | [C031](#c031-lifting-along-a-covering) | Lifting along a covering | scheme | new | 0 verified in 0 (5 sightings) | collecting | – |
-| Steps of mathematical proof | [C032](#c032-compactness-argument) | Compactness argument | scheme | new | 0 verified in 0 (4 sightings) | collecting | – |
+| Steps of mathematical proof | [C031](#c031-lifting-along-a-covering) | Lifting along a covering | scheme | new | 0 verified in 0 (4 sightings) | collecting | – |
+| Steps of mathematical proof | [C032](#c032-compactness-argument) | Compactness argument | scheme | new | 0 verified in 0 (3 sightings) | collecting | – |
 | Steps of mathematical proof | [C033](#c033-supremum-and-limit-argument) | Supremum and limit argument | scheme | new | 0 verified in 0 (4 sightings) | collecting | – |
-| Steps of mathematical proof | [C034](#c034-from-local-to-global) | From local to global | scheme | new | 0 verified in 0 (3 sightings) | collecting | – |
+| Steps of mathematical proof | [C034](#c034-from-local-to-global) | From local to global | scheme | new | 0 verified in 0 (2 sightings) | collecting | – |
 
 ## By relation
 
@@ -1949,10 +1949,10 @@ The steps of a proof that WAG's schemes do not capture: derivation rules (Aberde
 | [C028](#c028-unfolding-a-definition) | Unfolding a definition | scheme | new | a thing's class and the definition of the class | that the thing meets the definition's condition | definition_to_verbal_classification; verbal_classification | 0 verified in 0 (12 sightings); met | ready |
 | [C029](#c029-reductio-ad-absurdum) | Reductio ad absurdum | scheme | new | a supposition and what follows from it | that the supposition is false | evidence_hypothesis_falsification; counterexample | 0 verified in 0 (6 sightings); met | ready |
 | [C030](#c030-proof-by-construction) | Proof by construction | scheme | new | a way of building an object and the properties it gives | that an object with those properties exists | from_example | 0 verified in 0 (6 sightings) | collecting |
-| [C031](#c031-lifting-along-a-covering) | Lifting along a covering | scheme | new | a path below and a covering map | that a lifted path above exists and has the stated properties |  | 0 verified in 0 (5 sightings) | collecting |
-| [C032](#c032-compactness-argument) | Compactness argument | scheme | new | a compact set and a local or sequential property | the property for the whole set, or a limit point |  | 0 verified in 0 (4 sightings) | collecting |
+| [C031](#c031-lifting-along-a-covering) | Lifting along a covering | scheme | new | a path below and a covering map | that a lifted path above exists and has the stated properties |  | 0 verified in 0 (4 sightings) | collecting |
+| [C032](#c032-compactness-argument) | Compactness argument | scheme | new | a compact set and a local or sequential property | the property for the whole set, or a limit point |  | 0 verified in 0 (3 sightings) | collecting |
 | [C033](#c033-supremum-and-limit-argument) | Supremum and limit argument | scheme | new | a bounded or convergent quantity | that its supremum or limit has the property |  | 0 verified in 0 (4 sightings) | collecting |
-| [C034](#c034-from-local-to-global) | From local to global | scheme | new | a property near each point and a condition on the whole | that the property holds for the whole | composition | 0 verified in 0 (3 sightings) | collecting |
+| [C034](#c034-from-local-to-global) | From local to global | scheme | new | a property near each point and a condition on the whole | that the property holds for the whole | composition | 0 verified in 0 (2 sightings) | collecting |
 
 ### C028. Unfolding a definition
 
@@ -2260,14 +2260,13 @@ A proof step that obtains a path or map in the covering space from one in the ba
 **Sources:**
 - Aberdein, Evidence, proofs, and derivations, ZDM Mathematics Education 51(4), 2019, p. 8, after Aberdein 2013b, pp. 366 f.: B-schemes are purely mathematical, high-level procedures, whose instances answer to parts of derivations. Our paraphrase.
 
-**Sightings:** 5, 0 verified, in 0 places; the threshold is not met.
+**Sightings:** 4, 0 verified, in 0 places; the threshold is not met.
 
 | Where | Ref | Fit | What it shows | Found | Verified |
 |---|---|---|---|---|---|
 | annotation luisto | luisto.U003 | clean | Settled as a local move (G2); 2 of the 3 counted voters name it so: 'application of the lifting property'; 'lifting application'. | Luisto R2b's counted reading, 2026-12-22 | – |
-| annotation luisto | luisto.U019 | clean | Settled as a local move (G2); 2 of the 3 counted voters name it so: 'exhaustion of the lifting procedure'; 'path lifting conclusion'. | Luisto R2b's counted reading, 2026-12-22 | – |
+| annotation luisto | luisto.U019 | clean | Settled as a local move (G2); 2 of the 3 counted voters name it so: 'exhaustion of the lifting procedure'; 'path lifting conclusion'. The same span (lines 897-902) was read in a neighbouring block as U107, answered alike; one passage, counted once (corrected 2026-12-22). | Luisto R2b's counted reading, 2026-12-22 | – |
 | annotation luisto | luisto.U063 | clean | Settled as a local move (G2); 3 of the 3 counted voters name it so: 'hypothetical lifting consequence'; 'lifting obstruction'; 'path lifting argument'. | Luisto R2b's counted reading, 2026-12-22 | – |
-| annotation luisto | luisto.U107 | clean | Settled as a local move (G2); 2 of the 3 counted voters name it so: 'exhaustion of the lifting procedure'; 'path lifting conclusion'. | Luisto R2b's counted reading, 2026-12-22 | – |
 | annotation luisto | luisto.U120 | clean | Settled as a local move (G2); 3 of the 3 counted voters name it so: 'covering argument'; 'covering argument'; 'disjoint subcover construction'. | Luisto R2b's counted reading, 2026-12-22 | – |
 
 **What implementing it needs:**
@@ -2287,14 +2286,13 @@ A proof step that uses compactness to pass from finitely many cases to all of th
 **Sources:**
 - Aberdein, Evidence, proofs, and derivations, ZDM Mathematics Education 51(4), 2019, p. 8, after Aberdein 2013b, pp. 366 f.: B-schemes are purely mathematical, high-level procedures, whose instances answer to parts of derivations. Our paraphrase.
 
-**Sightings:** 4, 0 verified, in 0 places; the threshold is not met.
+**Sightings:** 3, 0 verified, in 0 places; the threshold is not met.
 
 | Where | Ref | Fit | What it shows | Found | Verified |
 |---|---|---|---|---|---|
 | annotation luisto | luisto.U008 | clean | Settled as a local move (G2); 2 of the 3 counted voters name it so: 'compactness argument'; 'precompact accumulation'. | Luisto R2b's counted reading, 2026-12-22 | – |
 | annotation luisto | luisto.U023 | clean | Settled as a local move (G2); 2 of the 3 counted voters name it so: 'compactness accumulation'; 'compactness argument'. | Luisto R2b's counted reading, 2026-12-22 | – |
-| annotation luisto | luisto.U105 | clean | Settled as a local move (G2); 3 of the 3 counted voters name it so: 'compactness argument'; 'compactness argument'; 'compactness continuity limit'. | Luisto R2b's counted reading, 2026-12-22 | – |
-| annotation luisto | luisto.U148 | clean | Settled as a local move (G2); 3 of the 3 counted voters name it so: 'compactness argument'; 'compactness argument'; 'compactness continuity limit'. | Luisto R2b's counted reading, 2026-12-22 | – |
+| annotation luisto | luisto.U105 | clean | Settled as a local move (G2); 3 of the 3 counted voters name it so: 'compactness argument'; 'compactness argument'; 'compactness continuity limit'. The same span (lines 710-714) was read in a neighbouring block as U148, answered alike; one passage, counted once (corrected 2026-12-22). | Luisto R2b's counted reading, 2026-12-22 | – |
 
 **What implementing it needs:**
 - Sightings in a second source, a sketch, three examples and a near miss.
@@ -2342,13 +2340,12 @@ A proof step that turns a property that holds near every point into one that hol
 **Sources:**
 - Aberdein, Evidence, proofs, and derivations, ZDM Mathematics Education 51(4), 2019, p. 8, after Aberdein 2013b, pp. 366 f.: B-schemes are purely mathematical, high-level procedures, whose instances answer to parts of derivations. Our paraphrase.
 
-**Sightings:** 3, 0 verified, in 0 places; the threshold is not met.
+**Sightings:** 2, 0 verified, in 0 places; the threshold is not met.
 
 | Where | Ref | Fit | What it shows | Found | Verified |
 |---|---|---|---|---|---|
-| annotation luisto | luisto.U033 | clean | Settled as a local move (G2); 3 of the 3 counted voters name it so: 'globalization of local LQ condition'; 'local-to-global argument'; 'local-to-global principle'. | Luisto R2b's counted reading, 2026-12-22 | – |
+| annotation luisto | luisto.U033 | clean | Settled as a local move (G2); 3 of the 3 counted voters name it so: 'globalization of local LQ condition'; 'local-to-global argument'; 'local-to-global principle'. The same span (lines 840-848) was read in a neighbouring block as U101, answered alike; one passage, counted once (corrected 2026-12-22). | Luisto R2b's counted reading, 2026-12-22 | – |
 | annotation luisto | luisto.U074 | clean | Settled as a local move (G2); 3 of the 3 counted voters name it so: 'local-to-global LQ confirmation'; 'local-to-global argument'; 'local-to-global principle'. | Luisto R2b's counted reading, 2026-12-22 | – |
-| annotation luisto | luisto.U101 | clean | Settled as a local move (G2); 3 of the 3 counted voters name it so: 'globalization of local LQ condition'; 'local-to-global argument'; 'local-to-global principle'. | Luisto R2b's counted reading, 2026-12-22 | – |
 
 **What implementing it needs:**
 - Sightings in a second source, a sketch, three examples and a near miss.

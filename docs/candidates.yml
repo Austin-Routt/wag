@@ -3228,19 +3228,13 @@ candidates:
         ref: "luisto.U019"
         place: luisto
         fit: clean
-        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'exhaustion of the lifting procedure'; 'path lifting conclusion'."
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'exhaustion of the lifting procedure'; 'path lifting conclusion'. The same span (lines 897-902) was read in a neighbouring block as U107, answered alike; one passage, counted once (corrected 2026-12-22)."
         found: "Luisto R2b's counted reading, 2026-12-22"
       - source: annotation
         ref: "luisto.U063"
         place: luisto
         fit: clean
         note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'hypothetical lifting consequence'; 'lifting obstruction'; 'path lifting argument'."
-        found: "Luisto R2b's counted reading, 2026-12-22"
-      - source: annotation
-        ref: "luisto.U107"
-        place: luisto
-        fit: clean
-        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'exhaustion of the lifting procedure'; 'path lifting conclusion'."
         found: "Luisto R2b's counted reading, 2026-12-22"
       - source: annotation
         ref: "luisto.U120"
@@ -3285,13 +3279,7 @@ candidates:
         ref: "luisto.U105"
         place: luisto
         fit: clean
-        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'compactness argument'; 'compactness argument'; 'compactness continuity limit'."
-        found: "Luisto R2b's counted reading, 2026-12-22"
-      - source: annotation
-        ref: "luisto.U148"
-        place: luisto
-        fit: clean
-        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'compactness argument'; 'compactness argument'; 'compactness continuity limit'."
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'compactness argument'; 'compactness argument'; 'compactness continuity limit'. The same span (lines 710-714) was read in a neighbouring block as U148, answered alike; one passage, counted once (corrected 2026-12-22)."
         found: "Luisto R2b's counted reading, 2026-12-22"
     needs:
       - "Sightings in a second source, a sketch, three examples and a near miss."
@@ -3366,19 +3354,13 @@ candidates:
         ref: "luisto.U033"
         place: luisto
         fit: clean
-        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'globalization of local LQ condition'; 'local-to-global argument'; 'local-to-global principle'."
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'globalization of local LQ condition'; 'local-to-global argument'; 'local-to-global principle'. The same span (lines 840-848) was read in a neighbouring block as U101, answered alike; one passage, counted once (corrected 2026-12-22)."
         found: "Luisto R2b's counted reading, 2026-12-22"
       - source: annotation
         ref: "luisto.U074"
         place: luisto
         fit: clean
         note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'local-to-global LQ confirmation'; 'local-to-global argument'; 'local-to-global principle'."
-        found: "Luisto R2b's counted reading, 2026-12-22"
-      - source: annotation
-        ref: "luisto.U101"
-        place: luisto
-        fit: clean
-        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'globalization of local LQ condition'; 'local-to-global argument'; 'local-to-global principle'."
         found: "Luisto R2b's counted reading, 2026-12-22"
     needs:
       - "Sightings in a second source, a sketch, three examples and a near miss."
