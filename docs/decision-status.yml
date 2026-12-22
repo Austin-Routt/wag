@@ -1571,3 +1571,15 @@ decisions:
   D176:
     status: open
     verified: false
+  D177:
+    status: pending
+    verified: true
+    components:
+      catalogue: pending
+      annotation: pending
+      game: pending
+    evidence:
+    - wag/data/catalogue/schemes/established_rule.yml (the generic form the theorem child hangs on; no member yet)
+    blocker: 'the design''s neutral test (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §6), once the owner
+      approves its size, and the rule family of change 6 (a) (PLAN-REVISED step 7)'
+    note: decided 22 December; nothing applied

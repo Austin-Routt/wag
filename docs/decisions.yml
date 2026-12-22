@@ -5544,10 +5544,45 @@ decisions:
     codebook first drops its examples of local moves (the kinds it lists, a
     definition applied and a proof by contradiction's last step among them,
     and the names), by an erratum registered before R5, so that its sightings
-    are not led by them.
+    are not led by them. D177 (2026-12-22) puts both in its design, C028 among
+    the arguments by rule and C029 in the deductive family; its neutral test
+    can be that source.
   category: scheme
   blocks: [annotation, game]
   decider: owner
   priority: 3
   status: open
-  docs: ["docs/candidates.md", "docs/decisions.yml D175", "wag-workspace verify/round9-2026-12-08/LUISTO-GOLD-PLAN.md (R5)"]
+  docs: ["docs/candidates.md", "docs/decisions.yml D175 D177", "wag-workspace verify/round9-2026-12-08/LUISTO-GOLD-PLAN.md (R5)"]
+
+- id: D177
+  title: A small deductive family, and arguments by rule for theorems and definitions
+  question: >-
+    The proof steps of the Luisto story (C028 to C034) and the proof
+    literature (the owner's Proofs bundle, and a second review of it) raise a
+    question of scope. Walton lists deductive schemes under Reasoning
+    (deductive modus ponens, disjunctive syllogism, hypothetical syllogism,
+    reductio ad absurdum: Walton, Reed and Macagno 2008, p. 349; Walton 2013,
+    p. 110), apart from applying rules to cases (2008, p. 350), and walton.yml
+    has none of them. Should WAG have a deductive family, and should the steps
+    that apply a theorem or a definition be arguments from a rule, on the
+    generic form of established_rule that D025 keeps, rather than a scheme
+    each?
+  category: scheme
+  blocks: [annotation, game]
+  decider: owner
+  priority: 3
+  status: decided
+  docs: ["docs/candidates.md", "docs/decisions.yml D025 D176", "wag-workspace verify/proof-family-2026-12-22/DESIGN.md"]
+  decided:
+    date: "2026-12-22"
+    by: "owner (\"Where supported and appropriate, WAG should get a small deductive family, with my arguments by rule carrying the theorem and definition steps\", after \"Start the design\", chosen over \"Not now\")"
+    decision: >-
+      Yes, where supported and appropriate: a small, closed deductive family
+      of strict schemes (no exceptions; their side conditions are
+      assumptions), and arguments by rule for the steps that apply a theorem
+      or a definition, as strict children of the rule family's generic form
+      (D024 to D026). Each member is designed, then tested with an instrument
+      that does not suggest the members' names; only a supported member enters
+      the catalogue, through D047 (C028 and C029 through D176). In stays
+      argumentative standing: WAG checks no mathematics.
+    recorded: "docs/decisions.yml; to apply: the design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md), its neutral test once the owner approves its size, then the candidates process for each supported member, after the rule family (change 6 (a))"

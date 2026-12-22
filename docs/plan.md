@@ -303,7 +303,11 @@ counts. The open entries are questions of fact for a person (D021, D027, D041,
 D085), D165, the candidates kept collecting after the decisions of
 2026-12-13, and D176, two derivation rules of proof (C028, C029) kept
 collecting until a second source (D175) (D079 and D083 are decided; the
-register audit of 2026-12-21). A candidate's `ready` in the generated view means its
+register audit of 2026-12-21). D177 (decided 2026-12-22) gives WAG, where supported
+and appropriate, a small deductive family and arguments by rule for theorem and
+definition steps; it is pending: its members are designed, and enter only after a
+neutral test and the candidates process, once the rule family of change 6 (a) is in.
+A candidate's `ready` in the generated view means its
 minimum is complete; the decision still judges its meaning and its `needs`.
 
 The earlier questions in this section now have these recorded dispositions:
