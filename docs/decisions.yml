@@ -5501,3 +5501,26 @@ decisions:
       of 64 claims, as copies beside the releases, and every release
       passes; release v2's recoding is unchanged by it.
     recorded: "wag-workspace verify/change5-2026-12-16/REGISTER-C5.md (§11, §13 to §15); the gate kit; the census's answers and reading, verify/change5-2026-12-16/census/; docs/kialo-routes/migrate_c5_exceptions.py and its test; the workspace's kialo/RELEASES.json, kialo/check_releases.py and the -c5-exceptions copies (tools/check-all.sh runs the check with WAG_RELEASE_CHECK); to apply: release v2's recoding of the 293 settled steps"
+
+- id: D175
+  title: Two derivation rules of proof as schemes (C028, C029)
+  question: >-
+    The Luisto story's annotation (R2b, 2026-12-22) left about half its
+    inference units to local moves, steps of the proof that no scheme of WAG
+    captures. Two of them are derivation rules, of which walton.yml holds only
+    defeasible_modus_ponens and, since change 5, counterexample: unfolding a
+    definition (C028, named alike by two or more of the three counted voters on
+    12 units) and reductio ad absurdum (C029, on 6). Both are recorded as
+    exempt from the threshold, as a gap shown by analysis (Aberdein's
+    A-schemes), with sketches, three examples and a near miss each. Their
+    sightings are weaker than their count: R2b's codebook gave "definition
+    unfolding" and "a proof by contradiction's last step" as examples of local
+    moves. Should they enter the catalogue, as drafted, changed, or as a domain
+    extension for mathematics; or wait for sightings in a second source, from
+    an instrument that does not suggest the names?
+  category: scheme
+  blocks: [annotation, game]
+  decider: owner
+  priority: 3
+  status: open
+  docs: ["docs/candidates.md", "wag-workspace verify/luisto-r2b-2026-12-16/README.md (As read, 22 December 2026, last)"]

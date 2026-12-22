@@ -169,6 +169,22 @@ groups:
       agent expects an action to bring and wants. They conclude a
       prediction, not a recommendation.
 
+  - id: proof-steps
+    name: Steps of mathematical proof
+    about: >-
+      The steps of a proof that WAG's schemes do not capture: derivation rules
+      (Aberdein's A-schemes) and purely mathematical high-level moves (his
+      B-schemes). Walton's schemes, and WAG's, are nearly all of a third, looser
+      class. Found as the local moves of the Luisto story's annotation (R2b),
+      where they are about half of the inference units. R2b's codebook gave
+      kinds of local move as examples (a computation, a case split, a
+      construction, a proof by contradiction's last step, a definition
+      applied) and three names ("case split", "counterexample", "definition
+      unfolding"), so the voters' agreement on those names is partly the
+      instrument's. Lifting, compactness, suprema and limits, and local to
+      global were not suggested; the case split was, and no two voters named
+      it on one unit.
+
 candidates:
   # --- case-comparison ---------------------------------------------------------
   - id: C001
@@ -2830,3 +2846,541 @@ candidates:
       - "The warrant's review: whether a sign of a further bad consequence, with the consequence's badness, can rebut a practical conclusion, and on which routes."
     open:
       - "Should P5 reach the direct rebuttal, the move about the statement and the answer at positive consequences (docs/c5-game.md, C5.3)?"
+
+  # --- proof-steps -------------------------------------------------------------
+  - id: C028
+    name: "Unfolding a definition"
+    kind: scheme
+    relation:
+      kind: new
+      why: "A derivation rule, not a pattern of walton.yml: from a thing's being in a defined class to what the class's definition requires of it. definition_to_verbal_classification runs the other way."
+    group: proof-steps
+    decision: D175
+    found:
+      - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
+    confidence: medium
+    what: "A proof step that takes a thing to be of a defined kind and draws out what the definition of that kind says of it."
+    compares: "a thing's class and the definition of the class"
+    concludes: "that the thing meets the definition's condition"
+    exempt: "A gap shown by analysis: of the derivation rules that proofs use (Aberdein's A-schemes, in sources), walton.yml holds only defeasible_modus_ponens and, since change 5, counterexample. Its sightings are all in one source so far, the Luisto story, which tells a mathematical proof."
+    closest:
+      - item: definition_to_verbal_classification
+        why: "It runs from the condition to the class, the other way round."
+      - item: verbal_classification
+        why: "It classifies a thing by a property, and draws nothing out of a definition."
+    sources:
+      - "Aberdein, Evidence, proofs, and derivations, ZDM Mathematics Education 51(4), 2019, p. 8, after Aberdein 2013b (The parallel structure of mathematical reasoning, pp. 366 f.): the schemes of proof fall into three classes, and those that correspond to derivation rules are its A-schemes. Our paraphrase."
+      - "Aberdein, Dialogue types, argumentation schemes, and mathematical practice, 2021: deductive rules can be treated as argumentation schemes, which gives proofs one treatment with other arguments. Our paraphrase."
+    sightings:
+      - source: annotation
+        ref: "luisto.U009"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (LQ-condition)'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U037"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (Lipschitz quotient)'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U046"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (path-connectedness)'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U051"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (locally bilipschitz)'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U054"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (LQ-condition)'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U057"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (injectivity)'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U075"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (injectivity)'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U093"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (injective onto image)'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U100"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (locally bilipschitz)'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U122"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (locally bilipschitz)'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U127"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (local injectivity)'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U165"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'definition unfolding'; 'definition unfolding (locally bilipschitz)'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+    sketch:
+      note: A derivation rule of proof; it runs the other way from definition_to_verbal_classification.
+      schemes:
+        - id: definition_unfolding
+          meta:
+            title: Unfolding a definition (candidate)
+            source: Candidate C028, not in the compendium.
+          variables: [O, G, D]
+          premises: ["instance(O,G)", "defined_by(G,D)"]
+          assumptions: []
+          exceptions: ["other_definition(G,D)"]
+          conclusions: ["satisfies_definition(O,D)"]
+      language:
+        defined_by/2: "%s is defined by the condition %s."
+        other_definition/2: "Here %s is used in another sense than %s."
+      questions:
+        definition_unfolding:
+          - {id: C028/Q1, asks: "Is O a G in the exact sense the definition gives, and not only in a looser sense of the word?", target: "instance(O,G)"}
+          - {id: C028/Q2, asks: "Is D the definition of G that is in force here, or is the word used in another sense?", target: "other_definition(G,D)"}
+    examples:
+      - scheme: definition_unfolding
+        title: An even number
+        invented: true
+        use: argument
+        text: Twelve is even, and a number is even when two divides it, so two divides twelve.
+        bindings:
+          O: the number twelve
+          G: the even numbers
+          D: being divisible by two
+      - scheme: definition_unfolding
+        title: Continuity at a point
+        invented: true
+        use: argument
+        text: The function is continuous at zero, and that means its values stay as close to its value at zero as we like once the input is close enough; so for this tolerance there is such a closeness.
+        bindings:
+          O: the function at zero
+          G: the functions continuous at a point
+          D: staying within any tolerance of the value at the point near enough to it
+        attacks:
+          - question: C028/Q2
+            text: In this course continuity is defined by sequences; the condition used is a theorem here, not the definition.
+      - scheme: definition_unfolding
+        title: A square
+        invented: true
+        use: argument
+        text: The figure is a square, and a square is a rectangle whose four sides are equal, so its four sides are equal.
+        bindings:
+          O: the figure
+          G: the squares
+          D: being a rectangle with four equal sides
+      - scheme: definition_to_verbal_classification
+        title: Twelve is even
+        invented: true
+        use: near-miss
+        near_miss_of: definition_unfolding
+        text: Two divides twelve, and a number that two divides is even, so twelve is even.
+        bindings:
+          O: the number twelve
+          D: being divisible by two
+          G: the even numbers
+        note: It runs from the definition's condition to the class, the converse of the candidate, and WAG has it.
+    needs:
+      - "The codebook's own example: R2b's codebook named \"definition unfolding\" and \"a definition applied\" as a local move's example, so the voters' agreement on the name is partly the instrument's. Sightings from an instrument that does not suggest the name."
+      - "A second source with sightings, or the decision that the gap shown by analysis suffices (exempt)."
+    open:
+      - "One scheme for every definition, or a family by the kind of definition (a property, a condition with quantifiers, a construction)?"
+
+  - id: C029
+    name: "Reductio ad absurdum"
+    kind: scheme
+    relation:
+      kind: new
+      why: "A derivation rule, not a pattern of walton.yml: a supposition is refuted by the contradiction it leads to."
+    group: proof-steps
+    decision: D175
+    found:
+      - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
+    confidence: medium
+    what: "A proof step that supposes something, derives a contradiction from it, and concludes that the supposition is false."
+    compares: "a supposition and what follows from it"
+    concludes: "that the supposition is false"
+    exempt: "A gap shown by analysis: of the derivation rules that proofs use (Aberdein's A-schemes, in sources), walton.yml holds only defeasible_modus_ponens and, since change 5, counterexample. Its sightings are all in one source so far, the Luisto story, which tells a mathematical proof."
+    closest:
+      - item: evidence_hypothesis_falsification
+        why: "It refutes a hypothesis by a prediction that observation fails, not by a contradiction derived under the supposition."
+      - item: counterexample
+        why: "A case refutes a universal claim directly, with no supposition carried to a contradiction."
+    sources:
+      - "Aberdein, Evidence, proofs, and derivations, ZDM Mathematics Education 51(4), 2019, p. 8, after Aberdein 2013b (The parallel structure of mathematical reasoning, pp. 366 f.): the schemes of proof fall into three classes, and those that correspond to derivation rules are its A-schemes. Our paraphrase."
+      - "Aberdein, Dialogue types, argumentation schemes, and mathematical practice, 2021: deductive rules can be treated as argumentation schemes, which gives proofs one treatment with other arguments. Our paraphrase."
+    sightings:
+      - source: annotation
+        ref: "luisto.U011"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'proof by contradiction'; 'proof by contradiction setup'; 'proof-by-contradiction strategy'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U031"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'local injectivity contradiction'; 'proof by contradiction'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U052"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'proof by contradiction, conclusion'; 'reductio's last step'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U131"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'proof by contradiction'; 'proof by contradiction conclusion'; 'reductio's last step'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U132"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'absurdity judgment'; 'proof by contradiction, last step'; 'reductio step'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U150"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'contradiction derivation'; 'proof by contradiction, last step'; 'reductio step'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+    sketch:
+      note: A derivation rule of proof; it refutes a supposition by the contradiction it leads to.
+      schemes:
+        - id: reductio
+          meta:
+            title: Reductio ad absurdum (candidate)
+            source: Candidate C029, not in the compendium.
+          variables: [S, C]
+          premises: ["supposed(S)", "follows_under(S,C)", "contradictory(C)"]
+          assumptions: []
+          exceptions: ["other_supposition_used(S,C)"]
+          conclusions: ["¬S"]
+      language:
+        supposed/1: "Suppose, for the argument, that %s."
+        follows_under/2: "If %s, then %s."
+        contradictory/1: "%s is a contradiction."
+        other_supposition_used/2: "Getting from %s to %s also rests on another supposition, which may be the false one."
+      questions:
+        reductio:
+          - {id: C029/Q1, asks: "Does C really follow from S, using only what is already established?", target: "follows_under(S,C)"}
+          - {id: C029/Q2, asks: "Is C really impossible, or only surprising?", target: "contradictory(C)"}
+          - {id: C029/Q3, asks: "Did the step to C use another supposition, which could be the false one?", target: "other_supposition_used(S,C)"}
+    examples:
+      - scheme: reductio
+        title: No largest prime
+        invented: true
+        use: argument
+        text: Suppose there is a largest prime. Multiply all the primes and add one; no prime on the list divides the result, so some prime is larger than the largest, which cannot be. So there is no largest prime.
+        bindings:
+          S: there is a largest prime
+          C: some prime is larger than the largest prime
+      - scheme: reductio
+        title: The root of two
+        invented: true
+        use: argument
+        text: Suppose the root of two is a fraction in lowest terms. Then its top and bottom are both even, so it was not in lowest terms after all. So it is no such fraction.
+        bindings:
+          S: the root of two is a fraction in lowest terms
+          C: a fraction in lowest terms has an even top and an even bottom
+        attacks:
+          - question: C029/Q1
+            text: That the top is even because its square is even needs a lemma that has not been shown yet.
+      - scheme: reductio
+        title: The alibi
+        invented: true
+        use: argument
+        text: Suppose the gardener did it. Then the gardener was in the study at nine; yet twenty people saw the gardener in the village at nine, and nobody is in two places at once. So the gardener did not do it.
+        bindings:
+          S: the gardener did it
+          C: the gardener was in the study and in the village at nine
+        attacks:
+          - question: C029/Q3
+            text: The argument also supposes that the deed was done at nine; if it was done at eight, that is the supposition that fails.
+      - scheme: counterexample
+        title: An even prime
+        invented: true
+        use: near-miss
+        near_miss_of: reductio
+        text: Not every prime is odd, for two is prime and even.
+        bindings:
+          A: the number two
+          P1: being prime
+          P2: being odd
+        note: A case refutes a universal claim directly, with no supposition carried to a contradiction, so it is counterexample, which WAG has.
+    needs:
+      - "The codebook's own example: R2b's codebook named \"a proof by contradiction's last step\" as a local move's example, so the voters' agreement on the name is partly the instrument's. Sightings from an instrument that does not suggest the name."
+      - "A second source with sightings, or the decision that the gap shown by analysis suffices (exempt)."
+    open:
+      - "Does a reductio of a universal claim, which ends in a counterexample, belong here or with counterexample?"
+
+  - id: C030
+    name: "Proof by construction"
+    kind: scheme
+    relation:
+      kind: new
+      why: "A step of mathematical practice, not a pattern of walton.yml: an object is shown to exist by building it."
+    group: proof-steps
+    found:
+      - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
+    confidence: low
+    what: "A proof step that builds an object with the wanted properties, and so shows that such an object exists."
+    compares: "a way of building an object and the properties it gives"
+    concludes: "that an object with those properties exists"
+    closest:
+      - item: from_example
+        why: "It generalizes from a case to a rule; a construction proves that a case exists."
+    sources:
+      - "Aberdein, Evidence, proofs, and derivations, ZDM Mathematics Education 51(4), 2019, p. 8, after Aberdein 2013b, pp. 366 f.: B-schemes are purely mathematical, high-level procedures, whose instances answer to parts of derivations. Our paraphrase."
+    sightings:
+      - source: annotation
+        ref: "luisto.U030"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'bijection construction'; 'construction'; 'construction by path lifting'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U070"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'counterexample construction'; 'counterexample construction'; 'hypothetical counterexample construction'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U090"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'multiplicity construction'; 'multiplicity construction'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U091"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'multiplicity construction'; 'multiplicity construction'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U164"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'construction'; 'construction by local inverse'; 'local lift construction'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U166"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'construction'; 'construction by path lifting'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+    needs:
+      - "The codebook's own example: R2b's codebook named \"a construction\" as a local move's example, so the voters' agreement on the name is partly the instrument's."
+      - "Sightings in a second source, a sketch, three examples and a near miss."
+    open:
+      - "A scheme of WAG's catalogue, or a domain extension for mathematics (D047's outcome domain)?"
+
+  - id: C031
+    name: "Lifting along a covering"
+    kind: scheme
+    relation:
+      kind: new
+      why: "A step of mathematical practice, not a pattern of walton.yml: a path or map below is lifted to one above through a covering map."
+    group: proof-steps
+    found:
+      - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
+    confidence: low
+    what: "A proof step that obtains a path or map in the covering space from one in the base by the lifting property."
+    compares: "a path below and a covering map"
+    concludes: "that a lifted path above exists and has the stated properties"
+    sources:
+      - "Aberdein, Evidence, proofs, and derivations, ZDM Mathematics Education 51(4), 2019, p. 8, after Aberdein 2013b, pp. 366 f.: B-schemes are purely mathematical, high-level procedures, whose instances answer to parts of derivations. Our paraphrase."
+    sightings:
+      - source: annotation
+        ref: "luisto.U003"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'application of the lifting property'; 'lifting application'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U019"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'exhaustion of the lifting procedure'; 'path lifting conclusion'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U063"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'hypothetical lifting consequence'; 'lifting obstruction'; 'path lifting argument'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U107"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'exhaustion of the lifting procedure'; 'path lifting conclusion'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U120"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'covering argument'; 'covering argument'; 'disjoint subcover construction'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+    needs:
+      - "Sightings in a second source, a sketch, three examples and a near miss."
+    open:
+      - "A scheme of WAG's catalogue, or a domain extension for mathematics (D047's outcome domain)?"
+
+  - id: C032
+    name: "Compactness argument"
+    kind: scheme
+    relation:
+      kind: new
+      why: "A step of mathematical practice, not a pattern of walton.yml: a property is carried from the local to the whole, or a limit point found, by compactness."
+    group: proof-steps
+    found:
+      - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
+    confidence: low
+    what: "A proof step that uses compactness to pass from finitely many cases to all of them, or to find a convergent subsequence."
+    compares: "a compact set and a local or sequential property"
+    concludes: "the property for the whole set, or a limit point"
+    sources:
+      - "Aberdein, Evidence, proofs, and derivations, ZDM Mathematics Education 51(4), 2019, p. 8, after Aberdein 2013b, pp. 366 f.: B-schemes are purely mathematical, high-level procedures, whose instances answer to parts of derivations. Our paraphrase."
+    sightings:
+      - source: annotation
+        ref: "luisto.U008"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'compactness argument'; 'precompact accumulation'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U023"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'compactness accumulation'; 'compactness argument'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U105"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'compactness argument'; 'compactness argument'; 'compactness continuity limit'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U148"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'compactness argument'; 'compactness argument'; 'compactness continuity limit'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+    needs:
+      - "Sightings in a second source, a sketch, three examples and a near miss."
+    open:
+      - "A scheme of WAG's catalogue, or a domain extension for mathematics (D047's outcome domain)?"
+
+  - id: C033
+    name: "Supremum and limit argument"
+    kind: scheme
+    relation:
+      kind: new
+      why: "A step of mathematical practice, not a pattern of walton.yml: a bound or limit is taken and shown to have the wanted property."
+    group: proof-steps
+    found:
+      - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
+    confidence: low
+    what: "A proof step that takes the supremum or the limit of an increasing quantity and shows that it has, or cannot fail to have, the property at issue."
+    compares: "a bounded or convergent quantity"
+    concludes: "that its supremum or limit has the property"
+    sources:
+      - "Aberdein, Evidence, proofs, and derivations, ZDM Mathematics Education 51(4), 2019, p. 8, after Aberdein 2013b, pp. 366 f.: B-schemes are purely mathematical, high-level procedures, whose instances answer to parts of derivations. Our paraphrase."
+    sightings:
+      - source: annotation
+        ref: "luisto.U028"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'finite-length limit'; 'limit existence from the length bound'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U038"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 2 of the 3 counted voters name it so: 'accumulation point to limit'; 'limit existence argument'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U126"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'supremum argument'; 'supremum argument'; 'transfinite induction/supremum proof sketch'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U184"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'supremum argument'; 'supremum argument'; 'supremum proof conclusion'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+    needs:
+      - "Sightings in a second source, a sketch, three examples and a near miss."
+    open:
+      - "A scheme of WAG's catalogue, or a domain extension for mathematics (D047's outcome domain)?"
+
+  - id: C034
+    name: "From local to global"
+    kind: scheme
+    relation:
+      kind: new
+      why: "A step of mathematical practice, not a pattern of walton.yml: a property shown near every point is shown for the whole."
+    group: proof-steps
+    found:
+      - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
+    confidence: low
+    what: "A proof step that turns a property that holds near every point into one that holds for the whole space, given a condition such as connectedness or simple connectedness."
+    compares: "a property near each point and a condition on the whole"
+    concludes: "that the property holds for the whole"
+    closest:
+      - item: composition
+        why: "It passes a property from the parts to the whole by composition alone; the local-to-global step needs a further condition on the whole."
+    sources:
+      - "Aberdein, Evidence, proofs, and derivations, ZDM Mathematics Education 51(4), 2019, p. 8, after Aberdein 2013b, pp. 366 f.: B-schemes are purely mathematical, high-level procedures, whose instances answer to parts of derivations. Our paraphrase."
+    sightings:
+      - source: annotation
+        ref: "luisto.U033"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'globalization of local LQ condition'; 'local-to-global argument'; 'local-to-global principle'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U074"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'local-to-global LQ confirmation'; 'local-to-global argument'; 'local-to-global principle'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+      - source: annotation
+        ref: "luisto.U101"
+        place: luisto
+        fit: clean
+        note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'globalization of local LQ condition'; 'local-to-global argument'; 'local-to-global principle'."
+        found: "Luisto R2b's counted reading, 2026-12-22"
+    needs:
+      - "Sightings in a second source, a sketch, three examples and a near miss."
+    open:
+      - "A scheme of WAG's catalogue, or a domain extension for mathematics (D047's outcome domain)?"

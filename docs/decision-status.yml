@@ -1564,3 +1564,6 @@ decisions:
     - docs/kialo-routes/migrate_c5_exceptions.py
     blocker: release v2 with each step's context (PLAN-REVISED step 6)
     note: the census is done and the new exceptions are in the releases; the recoding of the 293 settled steps is not
+  D175:
+    status: open
+    verified: false
