@@ -1,7 +1,7 @@
 """Discussions whose thesis is of value or of fact, replayed through WAG's own HTTP handler (D163, 10 December 2026,
 amending D140 (d)). Before, the server refused their case record (its thesis names no action) and the replay made no
 game of them. The handler is built as test_to_wag_handler.py builds it, from this checkout's wag module. The
-discussions are made up for the tests. Cases VF6-VF9:
+discussions are made up for the tests. Cases VF6-VF11:
 
   VF6  a value thesis: a pro plays for the claim; a con whose record concludes the thesis's declared contrary
        (inaccurate against accurate, D138) is played as the game's attack on the claim, and its conclusion, the
@@ -11,7 +11,12 @@ discussions are made up for the tests. Cases VF6-VF9:
   VF8  a fact thesis: a pro and a con that concludes the claim's negation, played and compared as in a policy
        discussion; the report names the kind and counts no contrary;
   VF9  a reply that concludes a formula that is neither the statement, its negation nor a contrary of it is not
-       read as an attack (an independent con of its own is played as a new argument, as before).
+       read as an attack (an independent con of its own is played as a new argument, as before);
+  VF10 replies to a discussion instance that argues against the thesis play at that instance (D182);
+  VF11 a discussion step on such a reply, concluding the reply's statement, plays at the statement as the game wrote
+       it, whichever way the record spells its nested negation, and a reply to that step's ground plays as intended
+       (D183; before, the record's ¬ inside missed the game's not(...) and was refused, S7, and the reply below it
+       was a cascade).
 
 It needs Go on PATH.
 
@@ -174,6 +179,41 @@ class ValueAndFact(unittest.TestCase):
                 self.assertEqual((rep['discussion'][0]['side'], m['side']), ('con', 'pro'))
                 self.assertEqual((m.get('executed') or {}).get('target_stmt'), board, m['played'])
                 self.assertEqual((m['integration'], m['conclusion_preserved']), ('as_intended', True))
+
+    def test_vf11_a_discussion_step_on_a_reply_reaches_its_statement(self):
+        # D183. The reply's conclusion negates a conditional whose consequent is a negation; the game writes that
+        # inner negation not(...), the record writes it either way.
+        safe = 'safe(bridge)'
+        texts = {'b.1': 'The bridge is safe.', 'b.2': 'Corrosion does not settle it.', 'b.3': 'No inspection was made.'}
+
+        def step(claim, ground, conclusion):
+            return {'id': claim + '#2', 'primary': False, 'by': 'the discussion',
+                    'scheme': {'walton_id': 'defeasible_modus_ponens', 'fit': 'reconstructed'},
+                    'bindings': {'A': ground, 'B': conclusion}, 'conclusion': {'formula': conclusion},
+                    'premises': [{'role': 'premise', 'formula': 'implies(%s,%s)' % (ground, conclusion)},
+                                 {'role': 'premise', 'formula': ground}]}
+
+        for inner in ('¬' + safe, 'not(' + safe + ')'):
+            with self.subTest(inner=inner):
+                cond = 'implies(corrosion,%s)' % inner
+                th = thesis('b.1', safe, texts['b.1'])
+                th['instances'].append(step('b.1', 'corrosion', '¬' + safe))
+                r = reply('b.2', texts['b.2'], 'surface_only', '¬' + cond, 'premise_attack', 'against', 'b.1', cond)
+                r['target']['actual'].update(instance='b.1#2', part='premise')
+                r['instances'].append(step('b.2', 'inspected', '¬' + cond))
+                child = reply('b.3', texts['b.3'], 'no_record', '¬inspected', 'premise_attack', 'against', 'b.2',
+                              'inspected')
+                child['target']['actual'].update(instance='b.2#2', part='premise')
+                rep, rows = self.replay('chain', {'items': [th, r, child]},
+                                        items(texts, {'b.2': ('b.1', 'pro'), 'b.3': ('b.2', 'con')}, 'b.1'),
+                                        case('fact', safe, 'b.1'))
+                self.assertEqual(rows['b.2']['integration'], 'as_intended')
+                on_board = rows['b.2']['executed']['conclusion']
+                self.assertEqual(on_board, '¬implies(corrosion,not(%s))' % safe)
+                st = next(d for d in rep['discussion'] if d['instance'] == 'b.2#2')
+                self.assertTrue(st['played'], st.get('error'))
+                self.assertEqual(st['target_stmt'], on_board)
+                self.assertEqual(rows['b.3']['integration'], 'as_intended')
 
     def test_vf9_a_formula_that_is_no_contrary_is_not_an_attack(self):
         texts = {k: TEXT[k] for k in ('v.1', 'v.2', 'v.6')}

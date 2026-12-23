@@ -5841,3 +5841,34 @@ decisions:
       digest is not a string. Today's seven releases replay with every label
       as on b6e72ad; the stand-in release v2 loses its one contradiction.
     recorded: "wag/internal/carneades (adapter.go, roles.go, statement_value.go), game/turn.go, nascq/validation.go, docs/kialo-batch2/to_wag.py; the review's patches applied as received, (6) added; tests: game statement_roles_test.go (the review's) and statement_names_test.go, carneades statement_value_test.go, test_to_wag_inputs.py S5b, test_to_wag_moves.py M11b, test_to_wag_value_fact.py VF10; the replays in the workspace's verify/devreview-b6e72ad-2026-12-23 and release-v2-2026-12-23/BUILT.md"
+- id: D183
+  title: The replay finds a reply's statement whichever way its nested negation is spelled
+  question: >-
+    The researcher's audit of the developer's response to their review (the
+    workspace's verify/story-c035-2026-12-23) found that D182's replay
+    repair (8) left one case: a discussion step on a reply, concluding the
+    reply's own statement, was sent in the record's spelling, so where the
+    game had written a negation nested in that statement as not(...) the
+    step was refused (S7), and a reply to the step's ground was a cascade.
+    Should the replay take the one-line fix before release v2's thirty files
+    are replayed?
+  category: annotation
+  blocks: [annotation, release]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["docs/kialo-batch2/README.md (Statement variables)", "wag-workspace verify/story-c035-2026-12-23/REVIEW.md §2"]
+  decided:
+    date: "2026-12-23"
+    by: "owner (\"Put the fix in\", in answer to \"Shall I put the one-line replay fix into WAG before your 30 files are replayed?\")"
+    decision: >-
+      Yes. When the replay looks up the board's id for a formula against the
+      statement a played claim concludes (board_id), it compares the two in
+      either spelling of a nested negation also where that statement is the
+      formula itself, and sends the game's own id, or its negation's; where
+      the spellings agree nothing changes. A discussion step on a reply then
+      plays at the reply's statement, and a reply to the step's ground plays
+      as intended. Today's seven releases and the stand-in release v2 replay
+      with every row, second step and label as on cd65ddb (0 of 2,470 and 0 of
+      2,888 statements change); no step of them met the case.
+    recorded: "docs/kialo-batch2/to_wag.py (board_id); test: test_to_wag_value_fact.py VF11, which fails on the line before with the record's nested negation in either spelling and passes after; the replays in the workspace's verify/release-v2-2026-12-23/BUILT.md"

@@ -1664,3 +1664,13 @@ decisions:
     - docs/kialo-batch2/test_to_wag_value_fact.py (VF10)
     note: today's seven releases replayed on the new game with every label as on b6e72ad (0 of 2,470 statements);
       the stand-in release v2's one contradiction resolved (3 labels in 14258)
+  D183:
+    status: applied
+    verified: true
+    components:
+      annotation: applied
+    evidence:
+    - docs/kialo-batch2/to_wag.py (board_id)
+    - docs/kialo-batch2/test_to_wag_value_fact.py (VF11)
+    note: Today's seven releases and the stand-in release v2 replay with every row, second step and label as on cd65ddb
+      (0 of 2,470 and 0 of 2,888 statements change); no step of them met the case.

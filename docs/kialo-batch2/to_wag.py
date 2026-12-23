@@ -1244,15 +1244,16 @@ def main():
         """The id a formula has on the board where the move of a played claim (rec) put it there under another name: a
         premise its Other move bound as free text (free_keys); or the statement its argument concludes, or that
         statement's negation, where that statement is free text or stands for a formula its record names otherwise
-        (rec's "formula": a contrary played as the negation, contrary_as_negation); else the formula itself, compact
-        (T25)."""
+        (rec's "formula": a contrary played as the negation, contrary_as_negation), and where it is the formula itself
+        with a nested negation the game wrote as not(...) (D183: a discussion step on a reply, concluding the reply's
+        statement); else the formula itself, compact (T25)."""
         f = compact(formula)
         key = ((rec or {}).get("keys") or {}).get(norm(f))
         if key:
             return key
         c = (rec or {}).get("conclusion")
         v = (rec or {}).get("formula") or (formula_view(c) if isinstance(c, str) else None)
-        if isinstance(c, str) and v != c:
+        if isinstance(c, str):
             v, n = norm(v), norm(f)
             if n == v:
                 return c
