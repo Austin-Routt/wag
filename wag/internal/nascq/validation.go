@@ -473,6 +473,18 @@ func (n *NASCQ) fit(va *ValidatedAction, scheme *ASNode, graph GraphQuerier) err
 		return nil
 	}
 	stmt, what := n.concluded(va, graph)
+	if stmt == "" && va.Locus.Kind == LocusArgument && va.Type == "attack" && va.TargetArgID != "" {
+		// Change 6 (b), B3: a scheme whose conclusion is an argument's
+		// undercutter (refutation by parallel argument concludes undercut(A))
+		// attacks the inference of the argument it names: its conclusion
+		// unifies with the target's undercutter, which fixes A to the target.
+		// The adapter concludes the target's undercutter statement
+		// (carneades.Answer at LocusArgument).
+		if fixed, err := graph.Fits(scheme.CarneadesID, UndercutterOf(va.TargetArgID), va.VariableBindings); err == nil {
+			va.Fixed = fixed
+			return nil
+		}
+	}
 	if stmt == "" {
 		return fmt.Errorf("S9: %s cannot conclude %s; argue it with Other, or with a scheme whose conclusion is any statement (%s)",
 			scheme.Name, what, strings.Join(n.answerSchemes(), ", "))
@@ -484,6 +496,11 @@ func (n *NASCQ) fit(va *ValidatedAction, scheme *ASNode, graph GraphQuerier) err
 	va.Fixed = fixed
 	return nil
 }
+
+// UndercutterOf is the statement that an argument's inference fails, as the
+// engine names it (carneades.UndercutterID, which a test of the game keeps
+// equal to it).
+func UndercutterOf(argID string) string { return "undercut(" + argID + ")" }
 
 // fitAnswer performs S9 for an answer to a critical question backed by a
 // scheme without an answer variable: the answering argument concludes the

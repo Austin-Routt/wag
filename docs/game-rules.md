@@ -360,6 +360,13 @@ as the action). Its rules come before and after NASCQ's (S0 to S9):
   refused without it. Its P, G and A are the answered exception's (S9), so
   its goal premise is the answered argument's.
 
+- **S9 at an inference (D184).** A move against an argument's inference
+  made with a scheme that has no answer variable is accepted when the
+  scheme's conclusion unifies with the argument's undercutter,
+  `undercut(<argument>)`: refutation by parallel argument, which concludes
+  `undercut(A)`, attacks the inference of the argument it names, A fixed to
+  it. Any other such scheme is refused there, as before.
+
 - **P5.** An answer the data offers but WAG's first profile leaves out
   until its warrant is reviewed is refused, and the board and the computer
   players are not offered it: sign's answer to CQ:side_effect of practical

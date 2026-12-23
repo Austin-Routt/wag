@@ -1675,3 +1675,12 @@ decisions:
     - docs/kialo-batch2/test_to_wag_value_fact.py (VF11)
     note: Today's seven releases and the stand-in release v2 replay with every row, second step and label as on cd65ddb
       (0 of 2,470 and 0 of 2,888 statements change); no step of them met the case.
+  D184:
+    status: applied
+    verified: true
+    components:
+      game: applied
+    evidence:
+    - wag/internal/nascq/validation.go (fit, UndercutterOf)
+    - wag/internal/server/parallel_refutation_test.go
+    note: change 6 (b), B3; no replay row changes (the two steps are coded Other in the stand-in)
