@@ -28,8 +28,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a); then the game''s core keeps the entry''s own formulas for analogy and
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)"); then the game''s core keeps the entry''s own formulas for analogy and
       sign until their families'' step (core.yml''s header; D057)'
     note: sign's exception is still the 0-ary more_reliable
   D003:
@@ -103,8 +103,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: position_to_know's exceptions are dishonest(W) only
   D045:
     status: policy
@@ -150,8 +150,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: no bridge scheme from reason_in_favor(A) to A
   D012:
     status: pending
@@ -161,8 +161,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: popular_opinion still has generally_true(A) and generally_accepted(A)
   D013:
     status: pending
@@ -172,8 +172,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: generally_accepted(A) is still an assumption
   D014:
     status: applied
@@ -193,8 +193,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: alternative_cognitive has no exception
   D016:
     status: pending
@@ -204,8 +204,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: alternative_normative still concludes not_required(B)
   D017:
     status: pending
@@ -215,8 +215,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: no exclusive_requirement_alternatives(A,B) premise
   D018:
     status: pending
@@ -226,8 +226,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: correlation_to_cause's second question unchanged
   D019:
     status: pending
@@ -366,8 +366,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: verbal_classification has no exception
   D033:
     status: applied
@@ -398,8 +398,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: no account_contains(T,S)
   D036:
     status: pending
@@ -409,8 +409,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: no question asks whether a causal link is strong enough
   D037:
     status: partial
@@ -419,8 +419,8 @@ decisions:
       catalogue: partial
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: No scheme derives has_occurred from will_occur (the refusal holds); the scheme of its own from will_occur to may_occur
       is not written
   D038:
@@ -431,8 +431,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: no scheme for a chain of causal steps
   D039:
     status: applied
@@ -694,8 +694,8 @@ decisions:
       game: pending
     evidence:
     - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: exception_to_rule still has relevant_differences(R,C)
   D060:
     status: applied
@@ -832,8 +832,8 @@ decisions:
     evidence:
     - docs/scheme-registry/walton-clean/CHANGELOG.md
     - WAG 905ba55 (change 5, D173)
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in no planned
-      change yet: the audit proposes change 6 (a)'
+    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
+      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
     note: C004 (net_cost, net_benefit) and C010 (lesser_evil) applied by change 5; C008 and C013 not applied; C019 and C023
       to C026 keep collecting (D165)
   D085:
