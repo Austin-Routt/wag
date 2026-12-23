@@ -298,19 +298,23 @@ Some faults are not misused schemes: begging the question, the loaded question, 
 
 ## 7. Decision record and remaining implementation
 
-The [decision register](decisions.md) is authoritative, and its view gives the
-counts. The open entries are questions of fact for a person (D021, D027, D041,
-D085), D165, the candidates kept collecting after the decisions of
-2026-12-13, and D176, two derivation rules of proof (C028, C029) kept
-collecting until a second source (D175) (D079 and D083 are decided; the
-register audit of 2026-12-21). D177 (decided 2026-12-22) gives WAG, where supported
-and appropriate, a small deductive family and arguments by rule for theorem and
-definition steps; it is pending: its members are designed, and enter only after a
-neutral test and the candidates process, once the rule family of change 6 (a) is in. D178 (2026-12-22) builds that test at 163 steps a voter and counts a fresh ChatGPT
-session beside Claude, Qwen and DeepSeek; read the same day, nine of its thirteen
-members pass as registered, and D176 lets C028 and C029 enter with change 6 (a).
-D179 amends P7: mathematical verification enters as evidence and can weigh more
-(C035, a mathematics context preset, then the engine).
+The [decision register](decisions.md) records the decisions, and the
+[implementation register](decision-status.yml) where each is applied. The open
+entries are D021, D027, D041 and D085, questions of fact for a person, and D165,
+the candidates kept collecting after the decisions of 2026-12-13.
+
+D176 (2026-12-22) is decided and pending: C028 (unfolding a definition) and C029
+(reductio) passed D178's registered test and were seen in a second source, as
+D175 asked, and enter with the rule family of change 6 (a). D177 places theorem
+and definition steps among the arguments by rule, beside a small deductive
+family; nine of D178's thirteen forms passed as registered, and the rest of the
+candidate work follows D047. D179 amends P7: a checked proof enters as evidence
+and can weigh more; C035 needs its sketch and examples before a mathematics
+preset and any later engine change, and whether the formal statement says what
+the claim says stays open to challenge. D180 approves the held-out test's design;
+its run is pending. D181 (2026-12-23) reads a value given for a variable that
+stands for a statement as the statement it names, and D182 (the same evening) takes
+a developer review's repairs of the game and the replay.
 A candidate's `ready` in the generated view means its
 minimum is complete; the decision still judges its meaning and its `needs`.
 

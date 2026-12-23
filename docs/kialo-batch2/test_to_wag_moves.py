@@ -310,6 +310,11 @@ class StatementValues(unittest.TestCase):
         # A scheme the game declares no statement variable of (an older server's meta): words, as before.
         self.assertEqual(replay.binding_values({'A': '¬p'}, 'AS:other_scheme'), {'A': '¬p'})
 
+    def test_m11b_nested_negation_is_compared_without_renaming_other_predicates(self):
+        self.assertEqual(replay.norm('implies(a,not(p(x,y)))'), 'implies(a,¬p(x,y))')
+        self.assertEqual(replay.norm('not(implies(not(a),not(b)))'), '¬implies(¬a,¬b)')
+        self.assertEqual(replay.norm('cannot(a,not(b,c))'), 'cannot(a,not(b,c))')
+
     def test_m12_premises_are_keyed_by_template_position(self):
         inst = {'premises': [{'role': 'premise', 'formula': 'implies(¬p, ¬q)'}, {'role': 'premise', 'formula': '¬p'}]}
         act = {'scheme_id': 'AS:defeasible_modus_ponens'}

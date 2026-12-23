@@ -472,6 +472,16 @@ class StatusJoin(unittest.TestCase):
             self.assertEqual((report, calls), (None, []))
 
 
+    def test_s5b_a_claim_key_with_no_status_is_refused_before_game_creation(self):
+        for invalid in (None, {}, []):
+            with self.subTest(status=invalid), tempfile.TemporaryDirectory() as d:
+                claims = {c: statuses(c) for c in ('x.1', 'x.2', 'x.3', 'x.4')}
+                claims['x.3'] = invalid
+                D, R = self.converged_run(Path(d), claims=claims)
+                report, calls, exited = self.join(R / 'released.json', D, R)
+                self.assertIn('no status for x.3', exited or '')
+                self.assertEqual((report, calls), (None, []))
+
     def migrated(self, d, report_of=None):
         """A run whose released.json was migrated after it (as migrate_c5_exceptions.py writes one: the file replaced,
         its report beside it). report_of: changes to the report."""
@@ -495,7 +505,8 @@ class StatusJoin(unittest.TestCase):
             self.assertEqual(report['status_sha256'], sha256(R / 'status.json'))
         # Without its report, or with one that does not link the run's file to the file replayed, it is not.
         bad = {'from another file': {'released_sha256': '4' * 64}, 'to another file': {'out_sha256': '5' * 64},
-               'of another kind': {'format': 'wag-migration-other/1'}, 'none': None}
+               'of another kind': {'format': 'wag-migration-other/1'}, 'none': None,
+               'malformed source hash': {'released_sha256': []}}
         for why, change in bad.items():
             with self.subTest(report=why), tempfile.TemporaryDirectory() as d:
                 D, R = self.migrated(d, change or {})

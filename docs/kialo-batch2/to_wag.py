@@ -419,13 +419,14 @@ def read_status(path, annotations, items, case_path, records):
             rep = go_load(report) if os.path.isfile(report) else None
         except (OSError, ValueError):
             rep = None
-        if not (isinstance(rep, dict) and rep.get("format") in MIGRATIONS and rep.get("released_sha256") in wrote
+        if not (isinstance(rep, dict) and rep.get("format") in MIGRATIONS
+                and isinstance(rep.get("released_sha256"), str) and rep["released_sha256"] in wrote
                 and rep.get("out_sha256") == mine):
             sys.exit(f"{path}: {annotations} is neither the converged.json nor the released.json its run wrote (their "
                      "sha256 are its inputs' annotations), nor a migration of one that a migration report beside it "
                      "records, so its statuses describe other records")
         migration = report
-    lacking = sorted(c for c in records if c not in claims)
+    lacking = sorted(c for c in records if not isinstance(claims.get(c), dict) or not claims[c])
     if lacking:
         sys.exit(f"{path}: it has no status for {', '.join(lacking)}, which {annotations} holds")
     return claims, migration
@@ -577,7 +578,7 @@ def template_keys(inst, act, argument):
         return {}
     out = {}
     for t, f, i in zip(template, recorded, ids):
-        if isinstance(i, str) and f and norm(f) != norm(i) and (head(t) is None or head(f) == head(i)):
+        if isinstance(i, str) and f and f != compact(i) and (head(t) is None or head(f) == head(i)):
             out[norm(f)] = i
     return out
 
@@ -593,9 +594,23 @@ def norm(formula):
     (GO_SPACE; case T21: a tab, U+00A0 or U+3000 is no difference, as validate.py and agreement.py
     compare formulas), and not(...) written as ¬."""
     f = compact(formula)
-    if f.startswith("not(") and f.endswith(")"):
-        f = "¬" + f[4:-1]
-    return f
+    if "not(" not in f:
+        return f
+    # Answers can place not(...) inside a premise, e.g. implies(a,not(p(x))).
+    # Compare the two spellings even there, but send the board's literal id (template_keys).
+    # Match unary not only, leaving predicate names such as cannot(...) alone.
+    stack, chars = [], list(f)
+    for token in re.finditer(r"(?<![A-Za-z0-9_])not\(|[(),]", f):
+        if token[0].endswith("("):
+            stack.append(token.start() if token[0] == "not(" else None)
+        elif stack and token[0] == ",":
+            stack[-1] = None
+        elif stack:
+            start = stack.pop()
+            if start is not None and token.start() > start + 4:
+                chars[start:start+4] = ["¬", "", "", ""]
+                chars[token.start()] = ""
+    return "".join(chars)
 
 
 def negation(x):
@@ -1409,6 +1424,9 @@ def main():
                     st = state()
                     concl = st["arguments"][arg]["conclusion"] if arg in st["arguments"] else None
                     played_inst[ins.get("id")] = {"arg": arg, "conclusion": concl}
+                    keys = move_keys(ins, act, st["arguments"].get(arg))
+                    if keys:
+                        played_inst[ins.get("id")]["keys"] = arg_keys[arg] = keys
                     rec.update(played=True, arg=arg, side=who, target_stmt=target)
                     # A contrary played as the negation, or a statement that stands for one (its claim's move played a
                     # contrary so): the instance's conclusion is on the board as another formula, by which claims at it
@@ -1478,7 +1496,7 @@ def main():
                              executed=None, integration="cascade")
                 return entry
             act.update(target_arg_id=trec["arg"], polarity=pol)
-        elif tclaim == thesis_id and tpart.startswith("conclusion"):
+        elif tclaim == thesis_id and not secondary_target and tpart.startswith("conclusion"):
             act.update(target_stmt_id=claim, polarity=pol)
         elif trec:
             if tpart.startswith("conclusion"):
@@ -1786,7 +1804,7 @@ def main():
         # Where its target's move played a contrary as the negation, stmt is the formula the target's record concludes,
         # and sid the statement the game has for it (contrary_as_negation, below).
         stmt, sid, changed_target = None, None, False
-        if tclaim == thesis_id and tpart.startswith("conclusion"):
+        if tclaim == thesis_id and not secondary_target and tpart.startswith("conclusion"):
             stmt = claim
         elif trec:
             if tpart.startswith("conclusion"):

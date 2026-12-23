@@ -5789,3 +5789,55 @@ decisions:
       game wrote it otherwise than the record (the negation inside a
       statement the engine builds from an answer is not(...)).
     recorded: "wag/internal/carneades/statement_value.go; nascq.ASNode.StatementVariables and S2 (validation.go); game/turn.go; wag/data/nascq/extended/generate.py and nascq.json (27 variables newly typed proposition, 36 in all); docs/kialo-batch2/to_wag.py (binding_values, template_keys); tests: carneades statement_value_test.go, nascq statement_variables_test.go, server statement_values_test.go and revision3_test.go, extended test_generate.py, test_to_wag_moves.py M11-M12; today's seven releases replayed on the new game (README, Statement variables)"
+
+- id: D182
+  title: Opposite premises weigh against each other, and the other repairs of a developer review
+  question: >-
+    A developer review of b6e72ad (the workspace's
+    verify/devreview-b6e72ad-2026-12-23, with its received patches) found
+    that a premise and its negation could both be In: two presumptions
+    that nothing weighed together, which the game's own checker flags. It
+    also found that a player's argument for an undercutter already on the
+    board was taken for one of a scheme's own exception arguments (no
+    owner, no effect); that a value could name an undercutter not yet on
+    the board, which breaks the graph; that a value opposite to the one a
+    target fixes was silently replaced by it; that a stray closing bracket
+    and a list's elements were not read; and that pA and ¬pA were keyed
+    apart. In the replay, a reply to a thesis's second instance that argues
+    against the thesis attacked the thesis; a negation nested in a premise
+    was compared in one spelling only; and an empty or malformed status
+    passed. Should the game and the replay take these repairs?
+  category: game
+  blocks: [play, release]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["docs/game-rules.md §2 (Statement variables; P6)", "docs/kialo-batch2/README.md (Statement variables)", "wag-workspace verify/devreview-b6e72ad-2026-12-23/RESPONSE.md"]
+  decided:
+    date: "2026-12-23"
+    by: "owner (\"Put the fixes in\", in answer to \"Shall I put their two fixes into WAG now, before your first file's answers are replayed?\")"
+    decision: >-
+      Yes. (1) When a premise is presumed and its opposite is on the board,
+      the two become the positions of one issue under PE, as a conclusion
+      and its opposite already do (joinOpposites); an absent opposite is not
+      made. Two equal presumptions tie and are both Out, and an argument
+      outweighs the presumption of its opposite. (2) A player's argument
+      whose conclusion is an undercutter already on the board is the
+      player's main argument; only the exception arguments a scheme brings
+      with it have no owner. (3) A value naming an undercutter not on the
+      board is refused (S2). (4) A value given for a variable the target
+      fixes is refused if it names another statement than the fixed one (S9:
+      ¬p for p); ¬¬p still names p. (5) A stray closing bracket, and a
+      list's elements, are read like the rest of a value (S2). (6) A
+      formula's atoms are written as a value in words is (pA as pa, so that
+      ¬pA names the opposite of pA); a statement already on the board is
+      taken as it is. (7) P6 also covers a presumption concluding a bridge's
+      undercutter, the route a D181 premise opened. (8) The replay plays an
+      explicit secondary target at that instance, never by the thesis's
+      shortcut; keys a played discussion instance's premises as the game
+      wrote them; compares a negation nested in a premise in either spelling
+      and sends the game's own id; and refuses, before calling the game, a
+      status that is not a non-empty object and a migration report whose
+      digest is not a string. Today's seven releases replay with every label
+      as on b6e72ad; the stand-in release v2 loses its one contradiction.
+    recorded: "wag/internal/carneades (adapter.go, roles.go, statement_value.go), game/turn.go, nascq/validation.go, docs/kialo-batch2/to_wag.py; the review's patches applied as received, (6) added; tests: game statement_roles_test.go (the review's) and statement_names_test.go, carneades statement_value_test.go, test_to_wag_inputs.py S5b, test_to_wag_moves.py M11b, test_to_wag_value_fact.py VF10; the replays in the workspace's verify/devreview-b6e72ad-2026-12-23 and release-v2-2026-12-23/BUILT.md"

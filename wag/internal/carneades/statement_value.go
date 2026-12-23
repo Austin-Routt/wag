@@ -46,7 +46,7 @@ func (a *Adapter) StatementValue(val string) (string, error) {
 // IMPORTANT: Caller must hold a.mu.
 func (a *Adapter) statementValue(val string) (string, error) {
 	s := strings.TrimSpace(val)
-	if !strings.ContainsAny(s, "(¬") {
+	if !strings.ContainsAny(s, "()¬") {
 		// Words, an atom or a name: every formula has a bracket or ¬ (an
 		// infix form the term reader would also read, "a = b", is words).
 		return SanitizeBinding(s), nil
@@ -61,6 +61,13 @@ func (a *Adapter) statementValue(val string) (string, error) {
 					return "", fmt.Errorf("is a formula with a variable (a name that starts with a capital letter); " +
 						"a statement has none: write its atoms in lower case")
 				}
+				// InstantiateScheme creates undercut(id) itself and would
+				// overwrite a statement naming a future argument. Keep
+				// references to undercutters already on the board.
+				if id := strings.TrimPrefix(x.String(), "¬"); strings.HasPrefix(id, "undercut(") && UndercutterStatement(id) &&
+					(a.Graph == nil || a.Graph.Statements[id] == nil) {
+					return "", fmt.Errorf("names an undercutter %s that is not on the board", id)
+				}
 				if bad := a.outsideLanguage(x); bad != "" {
 					if bad == "not/1" {
 						return "", fmt.Errorf("writes a negation not(...); the game writes it ¬, as in ¬p")
@@ -69,7 +76,14 @@ func (a *Adapter) statementValue(val string) (string, error) {
 						"the board has: write a formula of the language (p, ¬p, implies(p,q)) or a statement of the "+
 						"board, or the statement in words", bad)
 				}
-				return x.String(), nil
+				// A statement of the board is taken as it is. Otherwise each
+				// atom is written as a value of words is (TextToAtom), so
+				// that ¬pA names the opposite of pA, which the game keys pa
+				// (the developer review of 23 December, D182).
+				if id := x.String(); a.Graph != nil && a.Graph.Statements[id] != nil {
+					return id, nil
+				}
+				return canonicalAtoms(x).String(), nil
 			case terms.Atom:
 				return SanitizeBinding(s), nil
 			}
@@ -77,6 +91,31 @@ func (a *Adapter) statementValue(val string) (string, error) {
 	}
 	return "", fmt.Errorf("does not read as a formula: write a formula of the game's language " +
 		"(p, ¬p, implies(p,q)), or the statement in words, without brackets or ¬")
+}
+
+// canonicalAtoms returns t with each of its atoms written as the game writes
+// a value of words (TextToAtom: lower case, one underscore between words),
+// its predicates and the rest of its structure unchanged.
+func canonicalAtoms(t terms.Term) terms.Term {
+	switch x := t.(type) {
+	case terms.Atom:
+		return terms.Atom(TextToAtom(string(x)))
+	case terms.Compound:
+		args := make([]terms.Term, len(x.Args))
+		for i, arg := range x.Args {
+			args[i] = canonicalAtoms(arg)
+		}
+		c := x
+		c.Args = args
+		return c
+	case terms.List:
+		out := make(terms.List, len(x))
+		for i, item := range x {
+			out[i] = canonicalAtoms(item)
+		}
+		return out
+	}
+	return t
 }
 
 // outsideLanguage returns the first predicate of t (functor/arity, in reading
@@ -89,6 +128,14 @@ func (a *Adapter) statementValue(val string) (string, error) {
 //
 // IMPORTANT: Caller must hold a.mu.
 func (a *Adapter) outsideLanguage(t terms.Term) string {
+	if list, ok := t.(terms.List); ok {
+		for _, item := range list {
+			if k := a.outsideLanguage(item); k != "" {
+				return k
+			}
+		}
+		return ""
+	}
 	c, ok := t.(terms.Compound)
 	if !ok {
 		return ""

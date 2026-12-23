@@ -798,7 +798,9 @@ func (a *Adapter) AddSupportWith(
 		if before[id] {
 			continue
 		}
-		if arg := a.Graph.Arguments[id]; arg.Conclusion != nil && arg.Conclusion.IsUndercutter {
+		// InstantiateScheme gives only the main arguments a scheme. A
+		// player's conclusion can itself be an existing undercutter (D181).
+		if arg := a.Graph.Arguments[id]; arg.Scheme == nil && arg.Conclusion != nil && arg.Conclusion.IsUndercutter {
 			exceptions = append(exceptions, id)
 		} else {
 			mains = append(mains, id)

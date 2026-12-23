@@ -657,6 +657,15 @@ func (n *NASCQ) validateScheme(va *ValidatedAction, scheme *ASNode, graph GraphQ
 			if varName != answerVar && va.Fixed[varName] == "" {
 				check(varName)
 			}
+			// S9 also accepts a sanitized atom for ordinary variables.
+			// For a fixed proposition that would make ¬p agree with p.
+			// A folded answer has no fixed value and remains ignored.
+			fixed, given := va.Fixed[varName], strings.TrimSpace(action.VariableBindings[varName])
+			if fixed != "" && statements[varName] && given != "" && given != fixed && graph != nil {
+				if id, err := graph.StatementValue(given); err != nil || id != fixed {
+					return fmt.Errorf("S9: the statement fixes %s to %s, not %q", varName, fixed, given)
+				}
+			}
 		}
 	}
 	if len(missing) > 0 || len(nameless) > 0 || len(unread) > 0 {

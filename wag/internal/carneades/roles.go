@@ -77,6 +77,13 @@ func (a *Adapter) AddPresumption(ownerID, stmtID string, weight float64) (string
 	if stmt == nil {
 		return "", fmt.Errorf("statement %q not found", stmtID)
 	}
+	// D181 lets the second of two opposites arrive as a premise. Weigh
+	// their arguments together without inventing an absent counterpart.
+	if stmt.Issue == nil && a.Graph.Statements[oppositeOf(stmt)] != nil {
+		if err := a.joinOpposites(stmt); err != nil {
+			return "", err
+		}
+	}
 	return a.addPresumption(ownerID, stmt, weight), nil
 }
 

@@ -147,6 +147,34 @@ class ValueAndFact(unittest.TestCase):
         self.assertEqual((rows['f.3']['executed']['type'], handler.norm(rows['f.3']['executed']['conclusion']),
                           rows['f.3']['conclusion_preserved']), ('attack', '¬' + REDUCES, True))
 
+    def test_vf10_replies_to_a_discussion_argument_against_the_thesis(self):
+        # D073, D096, D181. Pro replies to Con's reconstruction, recorded under the thesis.
+        texts = {'f.1': 'The ferry reduces absences.', 'f.2': 'Absences fell more among ferry riders.'}
+        opposite = '¬' + REDUCES
+        conditional = 'implies(clinic,' + opposite + ')'
+        th = thesis('f.1', REDUCES, texts['f.1'])
+        th['instances'].append({
+            'id': 'f.1#2', 'primary': False, 'by': 'the discussion',
+            'scheme': {'walton_id': 'defeasible_modus_ponens', 'fit': 'reconstructed'},
+            'bindings': {'A': 'clinic', 'B': opposite}, 'conclusion': {'formula': opposite},
+            'premises': [{'role': 'premise', 'formula': conditional}, {'role': 'premise', 'formula': 'clinic'}]})
+        for scheme, part, target, board, conclusion in (
+                ('other', 'conclusion', opposite, opposite, REDUCES),
+                ('none', 'conclusion', opposite, opposite, REDUCES),
+                ('other', 'premise', conditional, 'implies(clinic,not(' + REDUCES + '))', '¬' + conditional)):
+            with self.subTest(scheme=scheme, part=part):
+                r = reply('f.2', texts['f.2'], 'fewer_absences', conclusion,
+                          'rebuttal' if part == 'conclusion' else 'premise_attack', 'against', 'f.1', target)
+                r['target']['actual'].update(instance='f.1#2', part=part)
+                if scheme == 'none':
+                    r['instances'][0].update(scheme={'walton_id': 'none', 'fit': 'none'}, premises=[])
+                rep, rows = self.replay('against', {'items': [th, r]}, items(texts, {'f.2': ('f.1', 'pro')}, 'f.1'),
+                                        case('fact', REDUCES, 'f.1'))
+                m = rows['f.2']
+                self.assertEqual((rep['discussion'][0]['side'], m['side']), ('con', 'pro'))
+                self.assertEqual((m.get('executed') or {}).get('target_stmt'), board, m['played'])
+                self.assertEqual((m['integration'], m['conclusion_preserved']), ('as_intended', True))
+
     def test_vf9_a_formula_that_is_no_contrary_is_not_an_attack(self):
         texts = {k: TEXT[k] for k in ('v.1', 'v.2', 'v.6')}
         records = value_records()

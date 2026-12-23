@@ -194,7 +194,15 @@ in words is still the atom the game makes of them, as for every other variable. 
 with a formula's signs (a bracket or ¬) that reads as no formula, a formula with a variable, a
 negation written `not(...)` (the game writes ¬), and a formula with a predicate that neither the
 game's language nor a statement of the board has; nothing is flattened. On a move with a target the
-answer variable is bound to the answer, and a value given for it is not read, as before. A game recorded with one of these before 2026-11-27 replays with a build of
+answer variable is bound to the answer, and a value given for it is not read, as before.
+Since D182 (the same evening, a developer review's repairs) S2 also refuses a stray closing bracket, a
+list element that is no statement, and a value that names an undercutter not on the board; S9 refuses
+a value given for a variable the target fixes if it names another statement (¬p where the target fixes
+p). A formula's atoms are written as a value in words is (`¬pA` is ¬pa, the opposite of `pA`), and a
+statement already on the board is taken as it is. A premise whose opposite is on the board is weighed
+against it as one issue under PE, as a conclusion and its opposite are: two equal presumptions tie and
+are both Out, and an argument outweighs the presumption of its opposite. A player's argument for an
+undercutter already on the board is the player's main argument, with its owner. A game recorded with one of these before 2026-11-27 replays with a build of
 2026-11-26 or earlier (with the scheme data it was played with), and the loader says so. The game
 then adds three rules:
 
@@ -363,7 +371,8 @@ as the action). Its rules come before and after NASCQ's (S0 to S9):
 - **P6.** An undercutter of an argument whose question refuses Other (a
   bridge, whose question asks whether the consequence is worth finding out
   first), made by a move that answers no question (a direct undercutter, or
-  an argument for the argument's undercut statement), declares its ground:
+  an argument for the argument's undercut statement, or a premise that is
+  that statement, presumed by the move: D182), declares its ground:
   `"ground": "other"`, for an attack on something other than whether the
   consequence could be found out first (D099 (4)). That is the question's,
   answered with the schemes that back it, so a move that declares no ground,

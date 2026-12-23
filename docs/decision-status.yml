@@ -1650,3 +1650,16 @@ decisions:
     - docs/kialo-batch2/test_to_wag_moves.py
     note: today's seven releases replayed on the new game, row by row against 1fda419; six identical, and in 58092 one
       reply S7 refused now plays where its record says, verdicts and the other labels unchanged
+  D182:
+    status: applied
+    verified: true
+    components:
+      game: applied
+      annotation: applied
+    evidence:
+    - wag/internal/game/statement_roles_test.go
+    - wag/internal/game/statement_names_test.go
+    - wag/internal/carneades/statement_value_test.go
+    - docs/kialo-batch2/test_to_wag_value_fact.py (VF10)
+    note: today's seven releases replayed on the new game with every label as on b6e72ad (0 of 2,470 statements);
+      the stand-in release v2's one contradiction resolved (3 labels in 14258)

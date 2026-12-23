@@ -29,6 +29,9 @@ func TestStatementValue(t *testing.T) {
 		"Carbon_Tax":                          "carbon_tax",
 		"42":                                  "x_42",
 		"tax = burden":                        "tax_burden",
+		"¬pA":                                 "¬pa",
+		"¬p__q":                               "¬p_q",
+		"possible_goal(lower__prices)":        "possible_goal(lower_prices)",
 	} {
 		got, err := a.StatementValue(val)
 		if err != nil || got != want {
@@ -36,14 +39,15 @@ func TestStatementValue(t *testing.T) {
 		}
 	}
 	for val, why := range map[string]string{
-		"possible_goal(lower_prices": "does not read as a formula",
-		"the tax (as a whole)":       "does not read as a formula",
-		"¬ the tax":                  "does not read as a formula",
-		"implies(p,q)":               "implies/2, which neither the game's language nor a statement of the board has", // core has no implies
-		"possible(x)":                "possible/1",
-		"possible_goal(not(x))":      "the game writes it ¬",
-		"should_be_performed(X)":     "a formula with a variable",
-		"possible_goal(possibel(x))": "possibel/1",
+		"possible_goal(lower_prices":     "does not read as a formula",
+		"the tax (as a whole)":           "does not read as a formula",
+		"¬ the tax":                      "does not read as a formula",
+		"implies(p,q)":                   "implies/2, which neither the game's language nor a statement of the board has", // core has no implies
+		"possible(x)":                    "possible/1",
+		"possible_goal(not(x))":          "the game writes it ¬",
+		"should_be_performed(X)":         "a formula with a variable",
+		"possible_goal(possibel(x))":     "possibel/1",
+		"should_be_performed(Tax_Meat_)": "a formula with a variable",
 	} {
 		if got, err := a.StatementValue(val); err == nil || !strings.Contains(err.Error(), why) {
 			t.Errorf("StatementValue(%q) = %q, %v; want an error with %q", val, got, err, why)

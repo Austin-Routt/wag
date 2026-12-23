@@ -257,7 +257,7 @@ func (gs *GameState) executeTurn(action nascq.ProposedAction) (*TurnResult, erro
 	// whose question refuses Other that answers no question declares that it
 	// attacks something other than whether the consequence could be found
 	// out first, which is the question's.
-	if msg := gs.undeclaredUndercut(argIDs, validated); msg != "" {
+	if msg := gs.undeclaredUndercut(argIDs, presumptions, validated); msg != "" {
 		gs.Adapter.Restore(checkpoint)
 		return gs.rejectInvalid(player, action, msg), nil
 	}
@@ -640,13 +640,19 @@ func (gs *GameState) refusedException(argIDs []string, va *nascq.ValidatedAction
 // answered with the schemes that back it; a game reads formulas, not the
 // free text, so the declaration is recorded with the move for the review
 // (D053). A game with no profile does not ask for it.
-func (gs *GameState) undeclaredUndercut(argIDs []string, va *nascq.ValidatedAction) string {
+func (gs *GameState) undeclaredUndercut(argIDs, presumptions []string, va *nascq.ValidatedAction) string {
 	if gs.Profile == nil || va.AnswersCQID != "" || va.Ground == nascq.GroundOther {
 		return ""
 	}
-	for _, id := range argIDs {
+	// A D181 premise can be the bridge's undercutter. Its presumption
+	// concludes that statement just as a direct argument for it does.
+	for _, id := range append(argIDs, presumptions...) {
 		arg := gs.Adapter.Graph.Arguments[id]
-		if arg == nil || arg.Conclusion == nil || carneades.ArgumentRole(arg) != carneades.RoleMain {
+		if arg == nil || arg.Conclusion == nil {
+			continue
+		}
+		role := carneades.ArgumentRole(arg)
+		if role != carneades.RoleMain && !(role == carneades.RolePresumption && arg.Conclusion.IsUndercutter) {
 			continue
 		}
 		for _, target := range sortedArgIDs(gs) {

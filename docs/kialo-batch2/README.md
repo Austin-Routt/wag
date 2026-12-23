@@ -122,7 +122,14 @@ and checked by its predicate and arity (`template_keys`), as a move at an Other 
 and nothing else. Today's seven releases, replayed on the new game and compared row by row with their replay at
 1fda419: six are identical (every row, count, verdict and label); in 58092 one reply that S7 refused (58092.401, at a
 premise of an argument from evidence) now plays at the premise its record names, and its verdict and every other
-label are as before.
+label are as before. Since D182 (the same evening), a reply whose record names a thesis's second instance as its
+target plays at that instance, never by the thesis's shortcut (before, a reply to an instance that argues against the
+thesis attacked the thesis itself); a discussion instance's premises are keyed as the game wrote them, like an
+ordinary argument's; a negation nested in a premise is compared in either spelling (`implies(a,¬p)` and
+`implies(a,not(p))`), and the game's own id is sent; and a status that is not a non-empty object, or a migration
+report whose digest is not a string, is refused before the game is called. Cases VF10 (`test_to_wag_value_fact.py`),
+M11b (`test_to_wag_moves.py`) and S5b (`test_to_wag_inputs.py`). Today's seven releases replay with every label as
+before.
 
 ## Checking and replaying, from a clean checkout
 
