@@ -951,9 +951,13 @@ D E9).
   Con: the labels did not change, but the owners and scores did (`docs/kialo-batch2/test_to_wag_sides.py`, D1-D13;
   `test_to_wag_handler.py`, H5).
 - **The statuses beside the moves** (the reviews of revision 3: A W5). `to_wag.py --status STATUS.json` gives each
-  row its record's statuses, and the report pins the status's sha256. The status must be of the replay's files: its
-  inputs hold the items file's and the case record's sha256, the file replayed is the `converged.json` or
-  `released.json` beside it, and it has a status for every record. Otherwise it is refused, before any game is made.
+  row its record's statuses, and the report pins the status's sha256. The status must be of the replay's files, each
+  by the sha256 its run recorded for it by name: its inputs' `items.json` and `case.json` are the replay's items file
+  and case record; the file replayed is the `converged.json` or `released.json` its run wrote (its inputs'
+  `annotations`), or a migration of one that a migration report beside the status records (its sha256 pinned as
+  `migration_sha256`); and it has a status for every record. Otherwise it is refused, before any game is made. Until
+  23 December 2026 the digests were looked for under any name, and the file replayed was compared with the file beside
+  the status, so a `released.json` changed in place was joined (the third party's review of the test design, F10).
 - **Through WAG's own handler.** A test replays the gold through the server's HTTP handler, with no port
   (`docs/kialo-batch2/test_to_wag_handler.py`; revision 2's synthesis §6): the committed report comes out byte for
   byte; a claim moved before its target changes nothing; and with each claim that another targets dropped in turn,

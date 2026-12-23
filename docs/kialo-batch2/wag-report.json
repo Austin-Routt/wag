@@ -984,6 +984,7 @@
     "type": "attack",
     "arg": "a63",
     "conclusion": "¬brings_about(tax_meat,food_less_affordable_for_poor)",
+    "premise": "brings_about(tax_meat,food_less_affordable_for_poor)",
     "formula_of": {
      "text_07f35af16d7a2f72": "other_protein_cheaper_than_meat",
      "text_0cb76efa7b62b611": "burdened_would_switch_to_other_protein",
@@ -5247,6 +5248,7 @@
     "type": "attack",
     "arg": "a294",
     "conclusion": "¬may_bring_about(tax_meat,unhealthy_meat_underconsumption)",
+    "premise": "may_bring_about(tax_meat,unhealthy_meat_underconsumption)",
     "formula_of": {
      "text_7bda9e849a21daf3": "brings_about(tax_meat,reduced_meat_consumption)",
      "text_b3c79f5816712325": "meat_reduction_improves_health"

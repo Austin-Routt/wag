@@ -244,10 +244,19 @@ With --status, the status.json of the converge.py run whose converged.json or
 released.json is replayed, each row gets its record's statuses (`status`: the
 claim's entry in the status, as written), and the report pins the file
 (`status_sha256`). The status is refused, before any game is made, unless it
-is of the replay's files: its inputs (the sha256 of each file its run read)
-hold the items file's and the case record's, the annotation file is the
-converged.json or released.json beside it, and it has a status for every
-record (R3.1; the reviews of revision 3: A W5; cases S1-S5).
+is of the replay's files, each by the sha256 its run recorded for it by name:
+its inputs' items.json and case.json are the items file's and the case
+record's; the annotation file is the converged.json or released.json its run
+wrote (its inputs' annotations), or a migration of one that a migration report
+beside the status records (migration-report.json, whose sha256 the report pins
+as `migration_sha256`); and it has a status for every record (R3.1; the
+reviews of revision 3: A W5; cases S1-S8). Until 23 December 2026 the digests
+were looked for under any name, and the file replayed was compared with the
+file beside the status, so a released.json changed in place was joined to the
+statuses of other records (the third party's review of the test design, F10).
+A move at a premise names it in its row (`executed.premise`), as a challenge's
+row does (F08: before, a critical question's answer at a premise named only
+its argument).
 
 A discussion whose thesis is of value or of fact (the case record's thesis
 kind, D140 (d)) is played as one of policy is, since the owner's decision of
@@ -358,14 +367,24 @@ def digests(value):
     return set().union(*(digests(v) for v in values))
 
 
+# A migration of a converge.py run's released.json whose report the status join reads (migrate_c5_exceptions.py's).
+MIGRATIONS = ("wag-migration-c5-exceptions/1",)
+
+
 def read_status(path, annotations, items, case_path, records):
     """The statuses of a converge.py run, its status.json's claims by claim id, for the replay's join (--status;
-    R3.1, the reviews of revision 3: A W5). Refused with one line unless the status is of the replay's files:
-      - its inputs, the sha256 of each file its run read, hold the replay's items file and case record (a status of
-        other items, or of another case record, is not joined);
-      - the annotation file replayed is the converged.json or the released.json its run wrote beside it, the records
-        its statuses describe (a pass of the run, or a file changed since, is not: its records are not those);
-      - it has a status for every record replayed."""
+    R3.1, the reviews of revision 3: A W5), and the migration report the join went through, if any. Refused with one
+    line unless the status is of the replay's files, each by the sha256 its run recorded for it by name (converge.py's
+    inputs):
+      - its inputs' items.json and case.json are the replay's items file and case record;
+      - the file replayed is the converged.json or the released.json its run wrote (its inputs' annotations), or a
+        migration of one: a migration report beside the status (migration-report.json, as migrate_c5_exceptions.py
+        writes it) whose input is the run's file and whose output is the file replayed (a pass of the run, or a file
+        changed since, is not: its records are not those);
+      - it has a status for every record replayed.
+    Before (until 23 December 2026; the third party's review of the test design, F10), the items' and case's digests
+    were looked for among all the inputs, under any name, and the file replayed was compared with the file now beside
+    the status, so a released.json changed in place after its run was joined to the statuses of other records."""
     try:
         st = go_load(path)
     except (OSError, ValueError) as e:
@@ -373,21 +392,36 @@ def read_status(path, annotations, items, case_path, records):
     claims = st.get("claims") if isinstance(st, dict) else None
     if not isinstance(claims, dict):
         sys.exit(f"{path}: not a converge.py status (wag-converged-status): it has no claims")
-    held = digests(st.get("inputs"))
-    if not held:
+    inputs = st.get("inputs")
+    if not isinstance(inputs, dict) or not digests(inputs):
         sys.exit(f"{path}: it pins no inputs, the sha256 of the files its run read, so it cannot be joined to a replay")
-    for name, file in (("items file", items), ("case record", case_path)):
-        if sha256_file(file) not in held:
-            sys.exit(f"{path}: not a status of {file}: its run read no {name} with that sha256")
-    here, mine = os.path.dirname(os.path.abspath(path)), sha256_file(annotations)
-    if not any(os.path.isfile(os.path.join(here, n)) and sha256_file(os.path.join(here, n)) == mine
-               for n in ("converged.json", "released.json")):
-        sys.exit(f"{path}: {annotations} is neither the converged.json nor the released.json beside it, whose records "
-                 "its statuses describe")
+    for key, name, file in (("items.json", "items file", items), ("case.json", "case record", case_path)):
+        pinned = inputs.get(key)
+        if not (isinstance(pinned, str) and SHA256.match(pinned)):
+            sys.exit(f"{path}: its inputs name no {name} ({key}), the sha256 of the one its run read, so it cannot be "
+                     "joined to a replay")
+        if pinned != sha256_file(file):
+            sys.exit(f"{path}: not a status of {file}: the {name} its run read ({key}) has another sha256")
+    written = inputs.get("annotations") if isinstance(inputs.get("annotations"), dict) else {}
+    wrote = {written.get(n) for n in ("converged.json", "released.json")
+             if isinstance(written.get(n), str) and SHA256.match(written.get(n))}
+    mine, migration = sha256_file(annotations), None
+    if mine not in wrote:
+        report = os.path.join(os.path.dirname(os.path.abspath(path)), "migration-report.json")
+        try:
+            rep = go_load(report) if os.path.isfile(report) else None
+        except (OSError, ValueError):
+            rep = None
+        if not (isinstance(rep, dict) and rep.get("format") in MIGRATIONS and rep.get("released_sha256") in wrote
+                and rep.get("out_sha256") == mine):
+            sys.exit(f"{path}: {annotations} is neither the converged.json nor the released.json its run wrote (their "
+                     "sha256 are its inputs' annotations), nor a migration of one that a migration report beside it "
+                     "records, so its statuses describe other records")
+        migration = report
     lacking = sorted(c for c in records if c not in claims)
     if lacking:
         sys.exit(f"{path}: it has no status for {', '.join(lacking)}, which {annotations} holds")
-    return claims
+    return claims, migration
 
 
 def primary(item):
@@ -1022,9 +1056,12 @@ def main():
     pins = {"annotation_sha256": sha256_file(args.annotations), "items_sha256": sha256_file(args.items),
             "case_sha256": sha256_file(case_path)}
     # The replay's join to the statuses (R3.1; A W5): read and checked before any game is made.
-    statuses = read_status(args.status, args.annotations, args.items, case_path, set(ann)) if args.status else None
+    statuses, migration = (read_status(args.status, args.annotations, args.items, case_path, set(ann)) if args.status
+                           else (None, None))
     if statuses is not None:
         pins["status_sha256"] = sha256_file(args.status)
+    if migration:
+        pins["migration_sha256"] = sha256_file(migration)  # the file replayed is this migration's output
     title = game_title(disc)
     # A claim with no record is listed as missing and counted, not dropped from the order unseen (E8).
     missing = [it["kialo_claim_id"] for it in items["items"]
@@ -1877,6 +1914,10 @@ def main():
                 entry["executed"] = {"how": how, "scheme_id": act.get("scheme_id"), "cq": act.get("answers_cq_id"),
                                      "target_arg": act.get("target_arg_id"), "target_stmt": act.get("target_stmt_id"),
                                      "type": act.get("type"), "arg": arg, "conclusion": concl}
+                if act.get("target_premise_id"):
+                    # The premise the move named, as the board has it, as a challenge's row gives it (the third
+                    # party's review of the test design, F08: before, a row at a premise named its argument only).
+                    entry["executed"]["premise"] = act["target_premise_id"]
                 if act.get("attack_type"):
                     entry["executed"]["attack_type"] = act["attack_type"]
                 if act.get("ground"):

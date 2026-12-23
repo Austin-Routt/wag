@@ -393,6 +393,19 @@ class OtherReporting(unittest.TestCase):
                 self.assertEqual(result['integration'], 'as_intended')
                 self.assertIs(result['conclusion_preserved'], True)
 
+    def test_t14b_an_answer_at_a_premise_names_that_premise_in_its_row(self):
+        # The third party's review of the test design, F08: an answer to a critical question at a premise names the
+        # premise in its move (target_premise_id), as the board has it, and its row named only the argument.
+        for wid in ('negative_consequences', 'other'):
+            with self.subTest(wid=wid):
+                result, actions = self.route(wid=wid, role='cq_answer', cq='CQ:likelihood')
+                sent = [x for x in actions if x.get('answers_cq_id')][-1]
+                self.assertTrue(sent.get('target_premise_id'))
+                self.assertEqual(result['executed']['premise'], sent['target_premise_id'])
+        # An answer at an exception names no premise, and its row none.
+        result, _ = self.route(wid='negative_consequences', role='cq_answer', cq='CQ:side_effect', part='exception')
+        self.assertNotIn('premise', result['executed'])
+
     def test_t15_answer_at_an_exception_attack_and_defence(self):
         # R8: a claim at an exception concludes it against the argument, its negation for it; the engine
         # concludes the exception for an attack and its negation for a defence (answers.go).

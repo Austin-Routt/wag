@@ -308,9 +308,11 @@ def statuses(cid):
 class StatusJoin(unittest.TestCase):
     """The replay's join to the statuses (R3.1; the reviews of revision 3: A W5): with --status, each move's row carries
     its record's statuses from a converge.py run's status.json, and the report pins that file. A status is refused
-    unless it is of the replay's files: its inputs (the sha256 of each file its run read) hold the replay's items file
-    and case record, and the annotation file replayed is the converged.json or released.json its run wrote beside it,
-    the records its statuses describe. Cases S1-S5."""
+    unless it is of the replay's files, each by the sha256 its run recorded for it by name: its inputs' items.json and
+    case.json are the replay's items file and case record, and the annotation file replayed is the converged.json or
+    released.json its run wrote (its inputs' annotations), or a migration of one that a migration report beside the
+    status records: the records its statuses describe. Cases S1-S8 (S6-S8 and the role and in-place cases of S2, S3 and
+    S5 since the third party's review of the test design, F10)."""
 
     def converged_run(self, d, inputs=None, claims=None):
         """A made-up dataset folder d/D (items.json, case.json) and a converge.py run's output d/R: converged.json and
@@ -324,8 +326,12 @@ class StatusJoin(unittest.TestCase):
         for name in ('converged', 'released'):
             (R / (name + '.json')).write_text(json.dumps({'format': 'wag-annotation/2', 'annotator': name, 'items': recs}))
         if inputs is None:
+            # As converge.py records them: each input by its name, and the two files the run wrote.
             inputs = {'items.json': sha256(D / 'items.json'), 'case.json': sha256(D / 'case.json'),
-                      'lexicon.json': '0' * 64, 'annotations/drafter.json': '1' * 64, 'review/reviewer.json': '2' * 64}
+                      'lexicon.json': '0' * 64,
+                      'annotations': {'drafter.json': '1' * 64, 'converged.json': sha256(R / 'converged.json'),
+                                      'released.json': sha256(R / 'released.json')},
+                      'review': {'reviewer.json': '2' * 64}}
         status = {'format': 'wag-converged-status/2', 'drafter': 'drafter', 'claims':
                   {c: statuses(c) for c in ('x.1', 'x.2', 'x.3', 'x.4')} if claims is None else claims}
         if inputs is not False:
@@ -386,25 +392,40 @@ class StatusJoin(unittest.TestCase):
         self.assertNotIn('status_sha256', report)
 
     def test_s2_a_status_of_other_items_is_refused(self):
-        with tempfile.TemporaryDirectory() as d:
-            other = Path(d) / 'other-items.json'
-            other.write_text(json.dumps(dict(items_file(), note='another sample of the discussion')))
-            D, R = self.converged_run(Path(d))
-            status = json.loads((R / 'status.json').read_text())
-            status['inputs']['items.json'] = sha256(other)
-            (R / 'status.json').write_text(json.dumps(status))
-            report, calls, exited = self.join(R / 'released.json', D, R)
-            self.assertEqual(exited, f"{R / 'status.json'}: not a status of {D / 'items.json'}: its run read no items "
-                                     "file with that sha256")
-            self.assertEqual((report, calls), (None, []))
+        # Another items file; and the items file's sha256 under another name than items.json, which the join took
+        # before (it looked for the digest among all the inputs).
+        for where in ('items.json', 'lexicon.json'):
+            with self.subTest(items_sha256_as=where), tempfile.TemporaryDirectory() as d:
+                other = Path(d) / 'other-items.json'
+                other.write_text(json.dumps(dict(items_file(), note='another sample of the discussion')))
+                D, R = self.converged_run(Path(d))
+                status = json.loads((R / 'status.json').read_text())
+                status['inputs'][where] = status['inputs']['items.json']
+                status['inputs']['items.json'] = sha256(other)
+                (R / 'status.json').write_text(json.dumps(status))
+                report, calls, exited = self.join(R / 'released.json', D, R)
+                self.assertEqual(exited, f"{R / 'status.json'}: not a status of {D / 'items.json'}: the items file its "
+                                         "run read (items.json) has another sha256")
+                self.assertEqual((report, calls), (None, []))
 
     def test_s3_a_status_of_another_case_record_is_refused(self):
         with tempfile.TemporaryDirectory() as d:
             D, R = self.converged_run(Path(d))
             (D / 'case.json').write_text(json.dumps({'thesis': {'claim': 'x.1', 'action': 'run_bus_at_night'}}))
             report, calls, exited = self.join(R / 'released.json', D, R)
-            self.assertEqual(exited, f"{R / 'status.json'}: not a status of {D / 'case.json'}: its run read no case "
-                                     "record with that sha256")
+            self.assertEqual(exited, f"{R / 'status.json'}: not a status of {D / 'case.json'}: the case record its run "
+                                     "read (case.json) has another sha256")
+            self.assertEqual((report, calls), (None, []))
+        # The new case record's sha256 among the inputs under another name is not the case its run read.
+        with tempfile.TemporaryDirectory() as d:
+            D, R = self.converged_run(Path(d))
+            (D / 'case.json').write_text(json.dumps({'thesis': {'claim': 'x.1', 'action': 'run_bus_at_night'}}))
+            status = json.loads((R / 'status.json').read_text())
+            status['inputs']['lexicon.json'] = sha256(D / 'case.json')
+            (R / 'status.json').write_text(json.dumps(status))
+            report, calls, exited = self.join(R / 'released.json', D, R)
+            self.assertEqual(exited, f"{R / 'status.json'}: not a status of {D / 'case.json'}: the case record its run "
+                                     "read (case.json) has another sha256")
             self.assertEqual((report, calls), (None, []))
 
     def test_s4_a_status_that_pins_no_inputs_is_refused(self):
@@ -416,6 +437,13 @@ class StatusJoin(unittest.TestCase):
                 self.assertEqual(exited, f"{R / 'status.json'}: it pins no inputs, the sha256 of the files its run read, "
                                          "so it cannot be joined to a replay")
                 self.assertEqual((report, calls), (None, []))
+        # Inputs that name no items file by its name: no file the join can bind the items to.
+        with tempfile.TemporaryDirectory() as d:
+            D, R = self.converged_run(Path(d), inputs={'lexicon.json': '0' * 64, 'case.json': '3' * 64})
+            report, calls, exited = self.join(R / 'released.json', D, R)
+            self.assertEqual(exited, f"{R / 'status.json'}: its inputs name no items file (items.json), the sha256 of "
+                                     "the one its run read, so it cannot be joined to a replay")
+            self.assertEqual((report, calls), (None, []))
 
     def test_s5_records_the_run_did_not_write_are_refused(self):
         with tempfile.TemporaryDirectory() as d:
@@ -423,12 +451,17 @@ class StatusJoin(unittest.TestCase):
             # A pass of the run, or released.json changed after the run: the statuses describe other records.
             edited = json.loads((R / 'released.json').read_text())
             edited['items'][1]['role']['polarity'] = 'against'
-            for name, doc in (('drafter.json', dict(edited, annotator='drafter')), ('released-edited.json', edited)):
+            # released.json itself, changed in place after the run: the join took it before, comparing the file with
+            # itself (the third party's review, F10).
+            for name, doc in (('drafter.json', dict(edited, annotator='drafter')), ('released-edited.json', edited),
+                              ('released.json', edited)):
                 with self.subTest(replayed=name):
                     (R / name).write_text(json.dumps(doc))
                     report, calls, exited = self.join(R / name, D, R)
                     self.assertEqual(exited, f"{R / 'status.json'}: {R / name} is neither the converged.json nor the "
-                                             "released.json beside it, whose records its statuses describe")
+                                             "released.json its run wrote (their sha256 are its inputs' annotations), "
+                                             "nor a migration of one that a migration report beside it records, so its "
+                                             "statuses describe other records")
                     self.assertEqual((report, calls), (None, []))
         # A status that lacks a record's claim is not of these records either.
         with tempfile.TemporaryDirectory() as d:
@@ -438,6 +471,63 @@ class StatusJoin(unittest.TestCase):
                                      "holds")
             self.assertEqual((report, calls), (None, []))
 
+
+    def migrated(self, d, report_of=None):
+        """A run whose released.json was migrated after it (as migrate_c5_exceptions.py writes one: the file replaced,
+        its report beside it). report_of: changes to the report."""
+        D, R = self.converged_run(Path(d))
+        before = sha256(R / 'released.json')
+        doc = json.loads((R / 'released.json').read_text())
+        doc['items'][2]['instances'][0]['premises'].append({'role': 'exception', 'formula': 'interference(x,y)'})
+        (R / 'released.json').write_text(json.dumps(doc))
+        rep = {'format': 'wag-migration-c5-exceptions/1', 'released': 'R/released.json', 'released_sha256': before,
+               'out': 'R/released.json', 'out_sha256': sha256(R / 'released.json')}
+        rep.update(report_of or {})
+        (R / 'migration-report.json').write_text(json.dumps(rep))
+        return D, R
+
+    def test_s6_a_migration_of_the_runs_file_is_joined_through_its_report(self):
+        with tempfile.TemporaryDirectory() as d:
+            D, R = self.migrated(d)
+            report, calls, exited = self.join(R / 'released.json', D, R)
+            self.assertIsNone(exited)
+            self.assertEqual(report['migration_sha256'], sha256(R / 'migration-report.json'))
+            self.assertEqual(report['status_sha256'], sha256(R / 'status.json'))
+        # Without its report, or with one that does not link the run's file to the file replayed, it is not.
+        bad = {'from another file': {'released_sha256': '4' * 64}, 'to another file': {'out_sha256': '5' * 64},
+               'of another kind': {'format': 'wag-migration-other/1'}, 'none': None}
+        for why, change in bad.items():
+            with self.subTest(report=why), tempfile.TemporaryDirectory() as d:
+                D, R = self.migrated(d, change or {})
+                if change is None:
+                    (R / 'migration-report.json').unlink()
+                report, calls, exited = self.join(R / 'released.json', D, R)
+                self.assertTrue(exited.startswith(f"{R / 'status.json'}: {R / 'released.json'} is neither the "
+                                                  "converged.json nor the released.json its run wrote"), exited)
+                self.assertEqual((report, calls), (None, []))
+
+    def test_s7_a_copy_of_the_runs_file_is_joined_by_its_content(self):
+        # The run's file wherever it lies: the join binds the records by the sha256 the run recorded.
+        with tempfile.TemporaryDirectory() as d:
+            D, R = self.converged_run(Path(d))
+            copy_dir = Path(d) / 'copy'
+            copy_dir.mkdir()
+            (copy_dir / 'release.json').write_bytes((R / 'released.json').read_bytes())
+            report, calls, exited = self.join(copy_dir / 'release.json', D, R)
+            self.assertIsNone(exited)
+            self.assertNotIn('migration_sha256', report)
+
+    def test_s8_a_status_that_names_neither_file_its_run_wrote_is_refused(self):
+        # A status whose run recorded no converged.json or released.json: nothing to bind the records to.
+        with tempfile.TemporaryDirectory() as d:
+            D, R = self.converged_run(Path(d))
+            status = json.loads((R / 'status.json').read_text())
+            status['inputs']['annotations'] = {'drafter.json': '1' * 64}
+            (R / 'status.json').write_text(json.dumps(status))
+            report, calls, exited = self.join(R / 'released.json', D, R)
+            self.assertTrue(exited.startswith(f"{R / 'status.json'}: {R / 'released.json'} is neither the converged.json"),
+                            exited)
+            self.assertEqual((report, calls), (None, []))
 
 class CommittedReport(unittest.TestCase):
     """wag-report.json is the replay of the gold and items.json beside it: a changed gold, items.json or case
