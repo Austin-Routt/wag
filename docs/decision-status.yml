@@ -1648,6 +1648,7 @@ decisions:
     - wag/internal/nascq/statement_variables_test.go
     - wag/internal/server/statement_values_test.go
     - docs/kialo-batch2/test_to_wag_moves.py
+    - docs/kialo-batch2/test_to_wag_moves.py (M13-M14, a refused stage value sent once more as its premise's words)
     note: today's seven releases replayed on the new game, row by row against 1fda419; six identical, and in 58092 one
       reply S7 refused now plays where its record says, verdicts and the other labels unchanged
   D182:

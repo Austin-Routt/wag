@@ -128,8 +128,11 @@ thesis attacked the thesis itself); a discussion instance's premises are keyed a
 ordinary argument's; a negation nested in a premise is compared in either spelling (`implies(a,¬p)` and
 `implies(a,not(p))`), and the game's own id is sent; and a status that is not a non-empty object, or a migration
 report whose digest is not a string, is refused before the game is called. Cases VF10 (`test_to_wag_value_fact.py`),
-M11b (`test_to_wag_moves.py`) and S5b (`test_to_wag_inputs.py`). Today's seven releases replay with every label as
-before.
+M11b (`test_to_wag_moves.py`) and S5b (`test_to_wag_inputs.py`). And a stage whose value the game refuses as a
+formula outside its language (D181's S2: a bridge's ground carried from a record, which an Other step had held as
+words) is sent once more with the words of the record's premise that states it, as the game's message asks, and its
+row says so (`with_words`; release v2's `REGISTER.md` §9; cases M13-M14). Today's seven releases replay with every
+label as before.
 
 ## Checking and replaying, from a clean checkout
 

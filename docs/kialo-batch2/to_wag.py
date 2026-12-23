@@ -450,6 +450,31 @@ def words(value):
     return str(value).replace("_", " ").strip()
 
 
+# D181's refusal of a value the game's language cannot read and the board does not have (statementValues' S2).
+WORDS_REFUSAL = re.compile(r'S2: the value of (\w+), "((?:[^"\\]|\\.)*)", is a formula with \S+, which neither the '
+                           r"game's language nor a statement of the board has")
+
+
+def words_refusal(error):
+    """The variable and the value of a D181 refusal of a value outside the game's language (WORDS_REFUSAL), or None."""
+    m = WORDS_REFUSAL.search(error or "")
+    if not m:
+        return None
+    return m.group(1), m.group(2).replace('\\"', '"').replace("\\\\", "\\")
+
+
+def premise_words(instance, value):
+    """The words of the instance's premise whose formula is value (its English), or None: what a move sends instead of
+    a formula the game's language cannot read (release v2's REGISTER.md §9, D182), as the game holds an Other step's
+    premises."""
+    want = compact(value)
+    for q in (instance or {}).get("premises") or []:
+        if isinstance(q, dict) and isinstance(q.get("formula"), str) and compact(q["formula"]) == want:
+            words = (q.get("en") or "").strip()
+            return words or None
+    return None
+
+
 def binding_values(bindings, scheme):
     """A move's variable bindings for the game scheme `scheme`: the value of one of its statement variables (D181,
     STATEMENT_VARIABLES) written as a formula (a bracket or ¬) as that formula, compact, which the game reads as the
@@ -1328,6 +1353,16 @@ def main():
                 if not res.get("accepted") and fixed:
                     act = dict(act, variable_bindings={k: v for k, v in act["variable_bindings"].items() if k not in fixed})
                     res = move(side, act, why).get("result") or {}
+                refused = words_refusal(res.get("error")) if not res.get("accepted") and how in ("statement", "new") else None
+                words = premise_words(sec, refused[1]) if refused and refused[0] in act["variable_bindings"] else None
+                if words:
+                    # A value the stage carries from its record (a bridge's ground: a premise an Other step held as
+                    # words) that the game's language cannot read: sent once more as the words of the premise that
+                    # states it, as the game's message asks (release v2's REGISTER.md §9, D182), and reported so.
+                    act = dict(act, variable_bindings=dict(act["variable_bindings"], **{refused[0]: words}))
+                    res = move(side, act, why).get("result") or {}
+                    if res.get("accepted"):
+                        rec["with_words"] = {"variable": refused[0], "value": refused[1], "words": words}
                 g1 = re.match(r"G1: this argument is already in the graph as (\S+)", res.get("error") or "")
                 if not res.get("accepted") and g1:
                     # The same argument (scheme, conclusion, premises) is on the board already, another claim's: the

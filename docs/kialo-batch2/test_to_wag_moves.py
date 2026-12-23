@@ -5,7 +5,10 @@ does not play is played with its own game scheme when the server has the extende
 argument presupposes (D102's open formula: the claim's statement revealed in that argument, then argued for, the row
 labelled revealed); M9-M10, the review of game-moves (b6da10c): a receipt is of the argument as its move made it, without
 a premise a later claim revealed in it, and a bare assertion's target is handled as the main path handles one (T22, and
-a cascade where its statement is not on the board). test_to_wag_handler.py plays the gold through WAG's own handler.
+a cascade where its statement is not on the board); M11-M12, a statement variable's value sent as its formula and a
+played argument's premises keyed by template position (D181); M11b, a nested negation compared in either spelling
+(D182); M13-M14, a stage's value that the game's language cannot read (D181's S2) sent once more as the words of the
+premise that states it (release v2's REGISTER.md §9). test_to_wag_handler.py plays the gold through WAG's own handler.
 
 usage: python3 -I test_to_wag_moves.py
 """
@@ -67,11 +70,12 @@ EXTENDED_META = {'extended': True,
 
 
 class Replay(unittest.TestCase):
-    def replay(self, records, items_doc, meta, refuse=(), extra=(), strict=False):
+    def replay(self, records, items_doc, meta, refuse=(), extra=(), strict=False, answer=None):
         """to_wag.py through the capturing transport: the report and the calls. It accepts every move but those
         whose type, or scheme, is in refuse, and, strict, a move about a statement that is neither the thesis nor a
         conclusion or a premise of an argument on the board (S7, as the game refuses it); a move at a statement
-        concludes it (its negation for an attack), a new argument the statement its text names."""
+        concludes it (its negation for an attack), a new argument the statement its text names. answer, if given, is
+        asked first: a result it returns is the game's."""
         state = {'id': 'test', 'active': 'Pro', 'arguments': {}, 'statements': {CLAIM: {'label': 'in'}}}
         calls = []
 
@@ -88,6 +92,10 @@ class Replay(unittest.TestCase):
                 state['active'] = 'Con' if state['active'] == 'Pro' else 'Pro'
                 if act['type'] == 'abstain':
                     return {'result': {'accepted': True}}
+                given = answer(act) if answer else None
+                if given is not None:
+                    state['active'] = 'Con' if state['active'] == 'Pro' else 'Pro'
+                    return {'result': given}
                 if act['type'] in refuse or act.get('scheme_id') in refuse:
                     state['active'] = 'Con' if state['active'] == 'Pro' else 'Pro'
                     return {'result': {'accepted': False, 'error': 'refused by the test'}}
@@ -132,6 +140,38 @@ class Replay(unittest.TestCase):
                     contextlib.redirect_stdout(io.StringIO()):
                 replay.main()
             return json.loads((p / 'report.json').read_text()), calls
+
+    def test_m14_a_carried_value_the_language_cannot_read_is_sent_again_as_its_words(self):
+        # Release v2's REGISTER.md §9 and D182: a stage whose ground the game refuses as outside its language (D181's
+        # S2), a formula of the record, is sent once more with the words of the premise that states it, and reported.
+        ground, words = 'counts_as(food,diet_change)', 'Dearer food is only a change of diet.'
+        meta = {'extended': True, 'schemes': EXTENDED_META['schemes'] + [
+            {'id': 'AS:defeasible_modus_ponens', 'carneades_id': 'defeasible_modus_ponens', 'extended': True,
+             'variables': {'A': {'type': 'proposition'}, 'B': {'type': 'proposition'}},
+             'carneades': {'premises': ['implies(A,B)', 'A'], 'conclusions': ['B']}}]}
+        stage = {'id': 'x.2#2', 'primary': False, 'scheme': {'walton_id': 'defeasible_modus_ponens', 'fit': 'reconstructed'},
+                 'bindings': {'A': ground, 'B': 'has_occurred(tax)'},
+                 'conclusion': {'formula': 'has_occurred(tax)', 'en': 'The tax came.'},
+                 'premises': [{'role': 'premise', 'formula': 'implies(%s,has_occurred(tax))' % ground, 'en': 'If so, it came.'},
+                              {'role': 'premise', 'formula': ground, 'en': words}]}
+        rec = record('x.2', 'x.1', copy.deepcopy(CAUSE))  # the stage carries the primary's premise has_occurred(tax)
+        rec['instances'].append(stage)
+        refusal = ('S2: the value of A, "%s", is a formula with counts_as/2, which neither the game\'s language nor a '
+                   'statement of the board has: write a formula of the language (p, ¬p, implies(p,q)) or a statement of '
+                   'the board, or the statement in words' % ground)
+
+        def answer(act):
+            if act.get('scheme_id') == 'AS:defeasible_modus_ponens' and '(' in (act.get('variable_bindings') or {}).get('A', ''):
+                return {'accepted': False, 'error': refusal}
+            return None
+
+        report, calls = self.replay([rec], items(('x.2', 'x.1', 'pro')), meta, answer=answer)
+        sent = [b['action']['variable_bindings']['A'] for path, b in calls
+                if path.endswith('/move') and b['action'].get('scheme_id') == 'AS:defeasible_modus_ponens']
+        self.assertEqual(sent, [ground, words])
+        x = next(x for x in row(report, 'x.2')['secondary'] if x['instance'] == 'x.2#2')
+        self.assertIs(x['played'], True)
+        self.assertEqual(x['with_words'], {'variable': 'A', 'value': ground, 'words': words})
 
     def test_m1_a_server_with_the_extended_schemes_plays_them(self):
         # The game is made with "extended", and a claim coded with a walton.yml scheme the game's own data lacks is
@@ -309,6 +349,17 @@ class StatementValues(unittest.TestCase):
         self.assertEqual(replay.binding_values({'A': 'wage_freeze'}, 'AS:defeasible_modus_ponens'), {'A': 'wage freeze'})
         # A scheme the game declares no statement variable of (an older server's meta): words, as before.
         self.assertEqual(replay.binding_values({'A': '¬p'}, 'AS:other_scheme'), {'A': '¬p'})
+
+    def test_m13_a_value_outside_the_language_is_read_from_the_refusal_and_found_in_the_premises(self):
+        error = ('S2: the value of A, "counts_as(food,diet_change)", is a formula with counts_as/2, which neither the '
+                 "game's language nor a statement of the board has: write a formula of the language")
+        self.assertEqual(replay.words_refusal(error), ('A', 'counts_as(food,diet_change)'))
+        self.assertIsNone(replay.words_refusal('S2: the value of A, "q)", does not read as a formula'))
+        sec = {'premises': [{'formula': 'implies(counts_as(food,diet_change),slight(tax))', 'en': 'If so, slight.'},
+                            {'formula': 'counts_as( food, diet_change )', 'en': ' Dearer food is only a change of diet. '}]}
+        self.assertEqual(replay.premise_words(sec, 'counts_as(food,diet_change)'), 'Dearer food is only a change of diet.')
+        self.assertIsNone(replay.premise_words(sec, 'counts_as(food,other)'))
+        self.assertIsNone(replay.premise_words({'premises': [{'formula': 'p(x)', 'en': ' '}]}, 'p(x)'))
 
     def test_m11b_nested_negation_is_compared_without_renaming_other_predicates(self):
         self.assertEqual(replay.norm('implies(a,not(p(x,y)))'), 'implies(a,¬p(x,y))')
