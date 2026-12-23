@@ -789,19 +789,21 @@ decisions:
     - docs/proposals/D008-D074.yml
     note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
   D073:
-    status: partial
+    status: applied
     verified: true
     components:
       annotation: applied
-      releases: pending
+      releases: applied
     evidence:
     - docs/kialo-batch2/to_wag.py (compose_sides)
     - docs/kialo-batch2/test_to_wag_sides.py (D1-D13)
     - docs/kialo-batch2/test_to_wag_handler.py (H5)
-    blocker: the seven development replays made again with the composed sides, before the test design's baseline
+    - the workspace's kialo/wave2/release-d073 (the seven development releases replayed again with WAG 7121573)
     note: 'the replay composes the side along the target chain since 23 December 2026 (before, the claim''s stance on its
-      immediate target, so replies to Con''s arguments were moved by Con); on the gold 20 of 49 rows change side, no label
-      changes, and the scores are Pro 119 and Con 71 (76 and 102.5 before)'
+      immediate target, so replies to Con''s arguments were moved by Con); on the gold 20 of 49 rows change side and no
+      label changes, the scores Pro 119 and Con 71 (76 and 102.5 before); on the seven development releases 194 of 478
+      rows change side, none changes its label, route, target or conclusion, and the attacks on the mover''s own
+      argument go from 26 to none'
   D074:
     status: applied
     verified: true

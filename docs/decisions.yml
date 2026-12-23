@@ -2207,7 +2207,7 @@ decisions:
       along the target chain to the thesis; ambiguous, multi-parent and cyclic
       cases are flagged, not guessed; every argument of a claim is played; a
       replay is a reconstruction, not an observed dialogue.
-    recorded: "docs/kialo-batch2/to_wag.py (compose_sides, 23 December 2026: the side composed along the target chain to the thesis, which Pro holds; a held claim's placement, a record with no target in the discussion, further Kialo parents and their disagreement flagged; a cycle not played; docs/kialo-protocol.md K43; test_to_wag_sides.py D1-D13, test_to_wag_handler.py H5; on the gold, 20 of 49 rows change side and no label changes); to apply: the seven development replays made again with the composed sides (the workspace's records)"
+    recorded: "docs/kialo-batch2/to_wag.py (compose_sides, 23 December 2026: the side composed along the target chain to the thesis, which Pro holds; a held claim's placement, a record with no target in the discussion, further Kialo parents and their disagreement flagged; a cycle not played; docs/kialo-protocol.md K43; test_to_wag_sides.py D1-D13, test_to_wag_handler.py H5; on the gold, 20 of 49 rows change side and no label changes); the seven development releases replayed again with WAG 7121573 (the workspace's kialo/wave2/release-d073: 194 of their 478 rows change side, none changes its label, route, target or conclusion, and no side attacks its own argument, where 26 such attacks were made before)"
 
 - id: D074
   title: The appeal to consequences as an objection

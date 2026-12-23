@@ -94,7 +94,9 @@ otherwise, nor any count, but for the game's argument numbers: a move by the oth
 own, which the game numbers among the arguments (13292.33's attack, by Pro, adds one where Con's reused its own). In
 `wag-game.json`, besides its build, seed and times, the moves are made by those sides: no side attacks its own argument
 (Con did 4 times), there are 146 entries in the history (148 before: fewer passes), and the scores are Pro 119 and Con
-71 (76 and 102.5 before).
+71 (76 and 102.5 before); it was made from a server built from commit 7121573. The seven development releases, replayed
+again with the composed sides (the workspace's `kialo/wave2/release-d073`), are the same: 194 of their 478 rows change
+side, and none its label, route, target or conclusion.
 
 **The status join and a move's premise** (2026-12-23; the third party's review of the test design, F10 and F08). The
 join of a replay to its records' statuses looked for the items file's and the case record's sha256 among all the
