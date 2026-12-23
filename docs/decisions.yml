@@ -5339,7 +5339,7 @@ decisions:
       may count in Claude's place, so that Claude does not vote again on
       records it reviewed (the census of D174: on items of 31115, 14258,
       13292, 34335 and 14258's 22).
-    recorded: "wag-workspace verify/meta-review-2026-12-13/08-LUISTO.md and 07-STAGE2.md; the amendment in verify/change5-2026-12-16/REGISTER-C5.md §3; declared to converge.py as wave 2's deviation 11 for stage 2b's release (16 December): K34's panel narrowed to two providers besides the drafter's for 24252, 58092 and 50879, a deviation that allows no overlap (docs/kialo-routes/converge.py, read_deviations)"
+    recorded: "wag-workspace verify/meta-review-2026-12-13/08-LUISTO.md and 07-STAGE2.md; the amendment in verify/change5-2026-12-16/REGISTER-C5.md §3; declared to converge.py as wave 2's deviation 11 for stage 2b's release (16 December): K34's panel narrowed to two providers besides the drafter's for 24252, 58092 and 50879, a deviation that allows no overlap (docs/kialo-routes/converge.py, read_deviations); its providers serve the held-out test's full panel (D180)"
 
 - id: D172
   title: "Change 5's coding rules: the guidelines' version 5"
@@ -5678,3 +5678,50 @@ decisions:
       WAG still decides no mathematical step by itself, and whether a formal
       statement says what the claim says stays an argument.
     recorded: "docs/decisions.yml D177 (P7, amended) and D179; docs/candidates.yml C035 (outcome domain); to apply: C035's sketch and examples through the candidates process, then the mathematics context preset (wag/data/contexts.json) with its test, then the engine's standard per statement"
+
+- id: D180
+  title: The held-out test's design approved (draft 3), with the full panel
+  question: >-
+    Draft 3 of the held-out test's registration (the workspace's
+    verify/evaluation-design-2026-12-21/TEST-DESIGN.md) took in the third
+    party's review of draft 2 (23 December; the check of each finding is its
+    review/RESPONSE.md). It needed the owner's approval and a choice of
+    panel: (a) the full panel, four coders (the drafter and three voters)
+    and a reviewer; or (b) stage 2's, three coders with the drafter among
+    them under a declared deviation, which leaves two voters. Is the design
+    approved, and with which panel?
+  category: project
+  blocks: [verification]
+  decider: owner
+  priority: 1
+  status: decided
+  docs: ["wag-workspace verify/evaluation-design-2026-12-21/TEST-DESIGN.md (draft 3)", "wag-workspace verify/evaluation-design-2026-12-21/review/RESPONSE.md", "docs/kialo-protocol.md (K3, K4, K19, K25, K31)"]
+  decided:
+    date: "2026-12-23"
+    by: "owner (\"Approve with full panel\", in answer to \"Do you approve draft 3, and which panel do you choose?\")"
+    decision: >-
+      Draft 3 is the held-out test's design. The test is a one-use
+      feasibility study of the frozen instrument on 20 new discussions (K3),
+      sealed until it is registered (K4); a pass supports further study, not
+      a claim of general reliability, and its measures are agreement among
+      models, never accuracy (K31). Its order: the instrument is finished on
+      development (D073 and the review's fixes, done; release v2, D174; the
+      parts of change 6 the owner chooses); a comparable development run on
+      that instrument, timed, gives the baseline; the owner sets the floors
+      from it as tolerable losses; the reader and the seal are rehearsed;
+      then the design, the floors, the panel manifest and the instrument's
+      digests are registered and locked before any held-out claim is read.
+      The engineering gates (E1 to E3) must be exact; A1, A3 and, when the
+      comparable run holds a small policy discussion, strict G2 carry floors;
+      each gated measure, and the test, can pass, fail or be inconclusive.
+      The panel is (a): the drafter and three voters, and a reviewer, so that
+      each claim has three voters and consensus needs no further deviation
+      (K25); the two lexicon roles are held by providers that also code, a
+      declared deviation (D150), since WAG has six providers where K19 asks
+      for seven. D171's providers serve it (ChatGPT, Claude Sonnet and Qwen,
+      with Gemini, DeepSeek or Meta in a seat that needs one), and a model
+      never reviews its own votes; the manifest names each seat before the
+      comparable run. Still the owner's: a cap on the owner's own time, the
+      parts of change 6 and the comparable run's size, before that run; the
+      tolerable losses and when to harvest, after it.
+    recorded: "wag-workspace verify/evaluation-design-2026-12-21/TEST-DESIGN.md (draft 3, approved; its §11); docs/kialo-protocol.md K31; to apply: release v2 and the chosen parts of change 6, the panel manifest, the comparable run, the floors, the rehearsal and the registration, then the held-out run"

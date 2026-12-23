@@ -686,6 +686,9 @@ passes:
   reference made independently of the models scored: EthiX's human labels for scheme recognition, or a human
   reference if the owner decides one is needed (D143). A field with no registered reference is reported as
   agreement among models, never as accuracy.
+- **Its design** (D180, approved by the owner on 23 December 2026, with the full panel): the workspace's
+  `verify/evaluation-design-2026-12-21/TEST-DESIGN.md`, draft 3. It is registered, with its floors and its panel
+  manifest, after a comparable development run on the finished instrument (its §2).
 
 **K32. D129's engine-assisted pass.** If one is tried, D129 judges it: first a headroom gate on 60 to 100
 development items, each coded independently by two people; then the held-out discussions. It needs people, so it

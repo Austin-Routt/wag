@@ -673,9 +673,10 @@ decisions:
       game: pending
     evidence:
     - docs/catalogue-alignment.md (the play report)
-    blocker: the test design (PLAN-REVISED step 4) freezes the targets before the held-out run; the report that carries
-      the denominators is to be named
-    note: the denominators are decided; the audit did not establish which report carries them
+    blocker: 'the targets are the approved test design''s floors (D180), set from the comparable development run before
+      the held-out test is registered; the report that carries the denominators is to be named'
+    note: 'the denominators are decided; the approved test design reports them as its G1 (D180); the audit did not
+      establish which report carries them'
   D056:
     status: applied
     verified: true
@@ -1540,6 +1541,7 @@ decisions:
       process: applied
     evidence:
     - docs/kialo-routes/converge.py
+    note: its providers also serve the held-out test's full panel (D180, 2026-12-23)
   D172:
     status: applied
     verified: false
@@ -1619,3 +1621,13 @@ decisions:
     blocker: 'C035''s sketch and examples through the candidates process (D047); then the mathematics context preset
       and its test; the engine''s standard per statement after change 6 (b)'
     note: decided 22 December; P7 amended in D177's design note; nothing applied yet
+  D180:
+    status: pending
+    verified: true
+    components:
+      process: pending
+    evidence:
+    - wag-workspace verify/evaluation-design-2026-12-21/TEST-DESIGN.md (draft 3, approved)
+    blocker: 'release v2 (D174) and the chosen parts of change 6; then the panel manifest, the comparable development
+      run, the floors, the rehearsal and the registration (the design''s §2); the owner''s other choices (its §11)'
+    note: approved 23 December with the full panel; nothing registered or run yet
