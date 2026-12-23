@@ -478,7 +478,11 @@ python3 -I own_scheme.py RECORDS.json [--gold GOLD.json] [--replay REPLAY.json] 
 records of that release.
 
 - `wag-llm annotate --only IDS --dataset D …` makes a run of those claims alone. The dataset folder stays as it is, so
-  the frozen lexicon's receipt still holds.
+  the frozen lexicon's receipt still holds. `converge.py` takes run.json's items as the run's claims, and every claim of
+  the items file only where run.json names none. Since 23 December 2026 (the third party's review of the test design,
+  F09) it refuses an assignment of none (`items: []`, which it read as every claim), a claim assigned twice or that the
+  items file does not hold (dropped unseen before), a claim twice in the items file, and a pass with two records of
+  one claim (the second took the first one's place); `test_converge.py`, `Assignment`.
 - `parents.py build … --base-release WAVE1` gives a parent the release released its record there.
 - `converge.py RUN … --base-release WAVE1` reads the earlier convergence's released.json and release.json. Its records
   are fixed: they are D144's targets and records of the assembled discussion, which validate.py checks. They are never

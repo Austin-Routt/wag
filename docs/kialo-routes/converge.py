@@ -1882,7 +1882,31 @@ def main(argv):
     items_path = opts.get('--items') or os.path.join(ds, 'items.json')
     items_doc = read(items_path)
     items = items_doc['items']
-    wanted = set(st.get('items') or [it['kialo_claim_id'] for it in items])
+    ids = [it['kialo_claim_id'] for it in items]
+    # The run's claims (run.json's items, `wag-llm annotate --only`), every claim of the items file where it names none.
+    # Before (the third party's review of the test design, 23 December 2026, F09), an assignment of none was read as
+    # every claim, and a claim the items file does not hold was dropped unseen; nor was a claim twice in the items file,
+    # or in a pass, said (a pass's second record of a claim took the first one's place).
+    twice = sorted(c for c, k in collections.Counter(ids).items() if k > 1)
+    if twice:
+        raise SystemExit('%s gives %s twice: a claim is one item' % (items_path, ', '.join(twice[:10])))
+    assigned = st.get('items')
+    if assigned is None:
+        wanted = set(ids)
+    else:
+        if not isinstance(assigned, list) or not all(isinstance(c, str) for c in assigned):
+            raise SystemExit("run.json's items are not a list of claim ids")
+        if not assigned:
+            raise SystemExit("run.json assigns no claims (items: []): a run of none converges nothing; leave its items "
+                             "out to assign every claim of %s" % items_path)
+        twice = sorted(c for c, k in collections.Counter(assigned).items() if k > 1)
+        if twice:
+            raise SystemExit("run.json assigns %s twice" % ', '.join(twice[:10]))
+        unknown = [c for c in assigned if c not in set(ids)]
+        if unknown:
+            raise SystemExit("run.json assigns %s, which %s does not hold" % (
+                ', '.join(unknown[:10]) + (' and %d more' % (len(unknown) - 10) if len(unknown) > 10 else ''), items_path))
+        wanted = set(assigned)
     order = [it['kialo_claim_id'] for it in items if it['kialo_claim_id'] in wanted]
     thesis = {it['kialo_claim_id'] for it in items if not it.get('kialo_parents')}
     # A run on some claims of a discussion, against an earlier release of it (--base-release): the release's records are
@@ -1902,7 +1926,11 @@ def main(argv):
     for n in provider:
         p = os.path.join(run, 'annotations', file_name(n) + '.json')
         if os.path.exists(p):
-            A[n] = {it['kialo_claim_id']: it for it in read(p)['items']}
+            recs = read(p)['items']
+            twice = sorted(c for c, k in collections.Counter(it['kialo_claim_id'] for it in recs).items() if k > 1)
+            if twice:
+                raise SystemExit('%s gives %s twice: a pass has one record of a claim (F09)' % (p, ', '.join(twice[:10])))
+            A[n] = {it['kialo_claim_id']: it for it in recs}
     if drafter not in A:
         raise SystemExit('no annotations of the drafter %s in %s' % (drafter, run))
 

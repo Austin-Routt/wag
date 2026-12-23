@@ -2596,6 +2596,53 @@ class BaseRelease(Case):
         self.assertIn("of them, the run's own claims (--base-release)", st['scoring']['assigned']['from'])
 
 
+class Assignment(Case):
+    """F09 (the third party's review of the test design, 23 December 2026): the run's assignment and its passes name
+    each claim once, and only claims of the items file. An assignment of none was read as every claim, a claim the
+    items file does not hold was dropped unseen, and a pass's second record of a claim took the first one's place."""
+
+    def run_with(self, items):
+        """A run of the passes, whose run.json assigns items (left out where None)."""
+        run = self.make(passes(), reviews=[])
+        path = os.path.join(run, 'run.json')
+        doc = read(path)
+        if items is None:
+            doc['settings'].pop('items', None)
+        else:
+            doc['settings']['items'] = items
+        dump(doc, path)
+        return run
+
+    def test_an_assignment_of_none_is_refused(self):
+        self.assertIn('run.json assigns no claims (items: [])', self.refused(self.run_with([])))
+
+    def test_an_assignment_left_out_is_every_claim_of_the_items(self):
+        _, every = self.converge(self.run_with(None))
+        _, listed = self.converge(self.run_with(list(BASE)))
+        self.assertEqual(set(every), set(BASE))
+        self.assertEqual(every, listed)
+
+    def test_a_claim_the_items_do_not_hold_or_assigned_twice_is_refused(self):
+        self.assertIn('run.json assigns 13292.999, which ', self.refused(self.run_with(list(BASE) + ['13292.999'])))
+        self.assertIn('run.json assigns 13292.13 twice', self.refused(self.run_with(list(BASE) + ['13292.13'])))
+        self.assertIn("run.json's items are not a list of claim ids", self.refused(self.run_with('13292.13')))
+
+    def test_a_pass_with_two_records_of_a_claim_is_refused(self):
+        run = self.make(passes(), reviews=[])
+        path = os.path.join(run, 'annotations', 'b1.json')
+        doc = read(path)
+        doc['items'].append(copy.deepcopy(doc['items'][1]))
+        dump(doc, path)
+        self.assertIn('gives %s twice: a pass has one record of a claim' % doc['items'][1]['kialo_claim_id'],
+                      self.refused(run))
+
+    def test_an_items_file_with_a_claim_twice_is_refused(self):
+        items = read(os.path.join(B2, 'items.json'))
+        items['items'].append(copy.deepcopy(items['items'][2]))
+        ds = copy_dataset(self.tmp, items_json=items)
+        run = self.make(passes(), reviews=[], dataset_dir=ds)
+        self.assertIn('gives %s twice: a claim is one item' % items['items'][2]['kialo_claim_id'], self.refused(run))
+
 class ProxyDeclarationScope(unittest.TestCase):
     """A proxy's declaration agrees to its votes only for the datasets it names (or every dataset when it names none),
     and a proxy declaration without allows is checked as any other is (the third-party review of 21 December 2026,
