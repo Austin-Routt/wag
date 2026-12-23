@@ -571,21 +571,35 @@ func fixes(s *ASNode, stmt string, given map[string]string, graph GraphQuerier) 
 // "" if no scheme without an answer variable can conclude it (an
 // undercutter, or the opposite of a statement with several).
 func (n *NASCQ) concluded(va *ValidatedAction, graph GraphQuerier) (string, string) {
+	return concludedBy(va.Type, va.Locus, va.LocusStmtID, va.TargetArgID, graph)
+}
+
+// ConcludedStatement returns the statement that a move of the type given,
+// about the locus given of its target, concludes, as S9 reads it
+// (concluded): "" for an undercutter, or where no one statement is
+// concluded. The game's profile reads it for a template the board offers as
+// for a move made (P5, D103).
+func ConcludedStatement(typ string, locus Locus, locusStmt, targetArg string, graph GraphQuerier) string {
+	stmt, _ := concludedBy(typ, locus, locusStmt, targetArg, graph)
+	return stmt
+}
+
+func concludedBy(typ string, locus Locus, locusStmt, targetArg string, graph GraphQuerier) (string, string) {
 	var stmt string
-	switch va.Locus.Kind {
+	switch locus.Kind {
 	case LocusStatement, LocusPremise:
-		stmt = va.LocusStmtID
+		stmt = locusStmt
 	case LocusConclusion:
-		stmt = graph.ArgumentConclusion(va.TargetArgID)
+		stmt = graph.ArgumentConclusion(targetArg)
 	case LocusException: // an attack argues the exception, a defence its opposite
-		if va.Type == "attack" {
-			return va.LocusStmtID, va.LocusStmtID
+		if typ == "attack" {
+			return locusStmt, locusStmt
 		}
-		return graph.Statement(va.LocusStmtID).Opposite, "the opposite of " + va.LocusStmtID
+		return graph.Statement(locusStmt).Opposite, "the opposite of " + locusStmt
 	default: // the inference: the undercutter
-		return "", "that the inference of " + va.TargetArgID + " does not hold"
+		return "", "that the inference of " + targetArg + " does not hold"
 	}
-	if va.Type == "support" {
+	if typ == "support" {
 		return stmt, stmt
 	}
 	return graph.Statement(stmt).Opposite, "the opposite of " + stmt

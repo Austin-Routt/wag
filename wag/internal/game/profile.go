@@ -525,6 +525,10 @@ func (gs *GameState) afterValidation(va *nascq.ValidatedAction, p *Profile) erro
 		return fmt.Errorf("P5: %s does not answer %s of %s in WAG's first profile: that answer stays a reviewed candidate until its warrant is reviewed (%s)",
 			s.Name, va.AnswersCQID, gs.bridge.ArgumentSchemeID(va.TargetArgID), why)
 	}
+	if stmt, why := gs.unreviewedWarrant(va.SchemeID, va.Type, va.Locus, va.LocusStmtID, va.TargetArgID); why != "" {
+		return fmt.Errorf("P5: in WAG's first profile %s does not conclude %s, what should be done, by any route: the warrant from an observed sign to a practical conclusion stays unreviewed (%s); sign still supports the descriptive premises a consequence or practical argument brings",
+			s.Name, stmt, why)
+	}
 	return nil
 }
 
@@ -544,9 +548,34 @@ func (gs *GameState) unreviewedAnswer(scheme, cq, targetArg string) string {
 	return ""
 }
 
+// unreviewedWarrant returns the statement a move made with the scheme would
+// conclude and why the profile refuses it (P5), or "" for why if it does
+// not: a move made with a scheme whose practical warrant the data marks
+// unreviewed (sign's, nascq.ASNode.PracticalWarrant) that concludes a
+// practical claim,
+// should_be_performed(A) or its negation, by any route (D103): an answer to
+// a side-effect question (of practical reasoning, D099 (3), or of positive
+// consequences), a direct rebuttal, or a move about the statement. The
+// restriction goes by the claim inferred and its warrant, not by the route:
+// sign still supports a descriptive premise, and a consequence or practical
+// argument then brings its own premises.
+func (gs *GameState) unreviewedWarrant(scheme, typ string, locus nascq.Locus, locusStmt, targetArg string) (string, string) {
+	if typ == "question" {
+		return "", ""
+	}
+	if s := gs.NASCQ.GetScheme(scheme); s == nil || s.PracticalWarrant != "unreviewed" {
+		return "", ""
+	}
+	stmt := nascq.ConcludedStatement(typ, locus, locusStmt, targetArg, gs.bridge)
+	if claimAction(stmt) == "" {
+		return stmt, ""
+	}
+	return stmt, "D103"
+}
+
 // EnumerateActions lists the moves NASCQ offers about the arguments given
 // (nascq.EnumerateActions) that the game accepts: in a game with a profile,
-// not the answers it leaves out (P5), so that the board and the computer
+// not the moves it leaves out (P5), so that the board and the computer
 // players offer no move the profile refuses.
 func (gs *GameState) EnumerateActions(argIDs []string) []nascq.ActionTemplate {
 	ts := gs.NASCQ.EnumerateActions(gs.bridge, argIDs)
@@ -555,7 +584,33 @@ func (gs *GameState) EnumerateActions(argIDs []string) []nascq.ActionTemplate {
 	}
 	out := ts[:0]
 	for _, t := range ts {
-		if t.Type == "question" || gs.unreviewedAnswer(t.SchemeID, t.AnswersCQID, t.TargetArgID) == "" {
+		if t.Type == "question" {
+			out = append(out, t)
+			continue
+		}
+		if gs.unreviewedAnswer(t.SchemeID, t.AnswersCQID, t.TargetArgID) != "" {
+			continue
+		}
+		if _, why := gs.unreviewedWarrant(t.SchemeID, t.Type, t.Locus, t.LocusStmtID, t.TargetArgID); why != "" {
+			continue
+		}
+		out = append(out, t)
+	}
+	return out
+}
+
+// EnumerateStatementActions lists the moves for and against the statements
+// given that NASCQ offers (nascq.EnumerateStatementActions) and the game
+// accepts: in a game with a profile, not the moves P5 refuses (D103), so
+// that the board and the computer players offer none of them.
+func (gs *GameState) EnumerateStatementActions(stmtIDs []string) []nascq.ActionTemplate {
+	ts := gs.NASCQ.EnumerateStatementActions(gs.bridge, stmtIDs)
+	if gs.Profile == nil {
+		return ts
+	}
+	out := ts[:0]
+	for _, t := range ts {
+		if _, why := gs.unreviewedWarrant(t.SchemeID, t.Type, t.Locus, t.LocusStmtID, t.TargetArgID); why == "" {
 			out = append(out, t)
 		}
 	}

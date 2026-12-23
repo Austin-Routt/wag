@@ -368,6 +368,21 @@ as the action). Its rules come before and after NASCQ's (S0 to S9):
   side-effect question is played as before (D009), and a game with no
   profile plays both.
 
+  Since D103, P5 goes by the claim inferred and its warrant, not by the
+  route: where the game's data marks a scheme's warrant to a practical
+  conclusion unreviewed (its record's `practical_warrant`), a move made
+  with it that concludes `should_be_performed(A)` or its negation is
+  refused by every route (an answer to a side-effect question of practical
+  reasoning or of positive consequences, a direct rebuttal, or a move
+  about the statement, either polarity), and neither the board nor the
+  computer players offer it, among the moves about arguments or about
+  statements. The scheme still supports a descriptive premise; a
+  consequence or practical argument then brings its own premises. Change
+  6 (b) gives the game the rule; change 6 (a) marks sign's warrant in the
+  data, where its line is part of the annotator's prompt and so is
+  measured by that change's gate. Until then sign's moves play as above,
+  and data recorded before the mark (`data/frozen`) never has it.
+
 - **P6.** An undercutter of an argument whose question refuses Other (a
   bridge, whose question asks whether the consequence is worth finding out
   first), made by a move that answers no question (a direct undercutter, or
