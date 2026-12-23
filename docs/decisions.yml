@@ -5500,7 +5500,16 @@ decisions:
       alone: migrate_c5_exceptions.py added 103 exceptions to 66 instances
       of 64 claims, as copies beside the releases, and every release
       passes; release v2's recoding is unchanged by it.
-    recorded: "wag-workspace verify/change5-2026-12-16/REGISTER-C5.md (§11, §13 to §15); the gate kit; the census's answers and reading, verify/change5-2026-12-16/census/; docs/kialo-routes/migrate_c5_exceptions.py and its test; the workspace's kialo/RELEASES.json, kialo/check_releases.py and the -c5-exceptions copies (tools/check-all.sh runs the check with WAG_RELEASE_CHECK); to apply: release v2's recoding of the 293 settled steps"
+      Release v2's design was approved on 2026-12-23 ("Build release
+      v2", in answer to "Shall I build release v2 as designed, and count
+      generic support like Other in the strict measure?"): a script
+      recodes the 102 steps that need no model, ChatGPT writes the other
+      191 in context, an importer keeps every formula another claim
+      names and renames or bridges with generic support where a scheme
+      cannot conclude what a step needs, and Gemini reviews; its reading
+      rules were registered and its kit built and rehearsed the same
+      day, before any reply.
+    recorded: "wag-workspace verify/change5-2026-12-16/REGISTER-C5.md (§11, §13 to §15); wag-workspace verify/release-v2-2026-12-23 (DESIGN.md, REGISTER.md, BUILT.md); the gate kit; the census's answers and reading, verify/change5-2026-12-16/census/; docs/kialo-routes/migrate_c5_exceptions.py and its test; the workspace's kialo/RELEASES.json, kialo/check_releases.py and the -c5-exceptions copies (tools/check-all.sh runs the check with WAG_RELEASE_CHECK); to apply: release v2's recoding of the 293 settled steps"
 
 - id: D175
   title: Two derivation rules of proof as schemes (C028, C029)
@@ -5724,4 +5733,11 @@ decisions:
       comparable run. Still the owner's: a cap on the owner's own time, the
       parts of change 6 and the comparable run's size, before that run; the
       tolerable losses and when to harvest, after it.
-    recorded: "wag-workspace verify/evaluation-design-2026-12-21/TEST-DESIGN.md (draft 3, approved; its §11); docs/kialo-protocol.md K31; to apply: release v2 and the chosen parts of change 6, the panel manifest, the comparable run, the floors, the rehearsal and the registration, then the held-out run"
+      The same day the owner said yes to a clarification ("Build release
+      v2", in answer to "Shall I build release v2 as designed, and count
+      generic support like Other in the strict measure?"): strict G2
+      counts a move with generic support as it counts one with Other,
+      since release v2 recodes Other steps to it with no change in their
+      reasoning, and reports the moves with a named scheme beside it
+      (the design's §13).
+    recorded: "wag-workspace verify/evaluation-design-2026-12-21/TEST-DESIGN.md (draft 3, approved; its §11 and §13); docs/kialo-protocol.md K31; to apply: release v2 and the chosen parts of change 6, the panel manifest, the comparable run, the floors, the rehearsal and the registration, then the held-out run"

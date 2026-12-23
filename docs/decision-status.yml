@@ -1569,8 +1569,12 @@ decisions:
     evidence:
     - wag-workspace kialo/wave2/RELEASE-C5-EXCEPTIONS-2026-12-21.md
     - docs/kialo-routes/migrate_c5_exceptions.py
-    blocker: release v2 with each step's context (PLAN-REVISED step 6)
-    note: the census is done and the new exceptions are in the releases; the recoding of the 293 settled steps is not
+    - wag-workspace verify/release-v2-2026-12-23/BUILT.md
+    blocker: the writer's replies to release v2's kit (ChatGPT), then the review (Gemini), the settlement and the
+      owner's acceptance (the workspace's verify/release-v2-2026-12-23/REGISTER.md)
+    note: the census is done and the new exceptions are in the releases; release v2's kit is built and rehearsed (on
+      stand-in replies every release passes validate.py), and the recoding of the 293 settled steps waits on the
+      writer; in the game, a bridge's named scheme cannot yet play beneath its generic step (the design's §6)
   D175:
     status: no-change
     verified: true
@@ -1630,4 +1634,5 @@ decisions:
     - wag-workspace verify/evaluation-design-2026-12-21/TEST-DESIGN.md (draft 3, approved)
     blocker: 'release v2 (D174) and the chosen parts of change 6; then the panel manifest, the comparable development
       run, the floors, the rehearsal and the registration (the design''s §2); the owner''s other choices (its §11)'
-    note: approved 23 December with the full panel; nothing registered or run yet
+    note: approved 23 December with the full panel, and the same day strict G2 was clarified to count generic
+      support with Other (its §13); nothing registered or run yet
