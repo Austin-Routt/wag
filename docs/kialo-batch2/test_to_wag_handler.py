@@ -2,7 +2,7 @@
 the reviews of revision 3: its pipe adapter, replay_check.py and drop_each_parent.py). replay_handler.go serves the
 handler of this checkout's wag module on stdin and stdout, one JSON request a line. It is built with a build overlay
 into a temporary folder, so it is not part of the module, and nothing is written in the checkout. to_wag.py's call()
-is pointed at it, with a fresh handler for each replay. Cases H1-H4:
+is pointed at it, with a fresh handler for each replay. Cases H1-H5:
 
   H1  wag-report.json is the replay of gold.json, items.json and case.json beside it, byte for byte;
   H2  the items' order does not change the replay (R3): Review A's 13292.121 and V4's 13292.218, each moved just
@@ -11,7 +11,9 @@ is pointed at it, with a fresh handler for each replay. Cases H1-H4:
       as a parent the release holds back would be; a child then played with no target is as intended only when it
       lands on the game's claim or its negation, or is an amendment or another course;
   H4  a replay of three assigned claims with two records lists the third as missing, and exits 1 unless
-      --allow-missing is given (Review A's partial-assignment control).
+      --allow-missing is given (Review A's partial-assignment control);
+  H5  the claims D073 names move for the side their target chain implies: the replies to Con's argument 13292.7 by
+      Pro, the backings of it by Con (test_to_wag_sides.py, D1-D13, has the rule's cases).
 
 It needs Go on PATH, and takes about a minute: 19 replays, each through a fresh handler.
 
@@ -217,6 +219,18 @@ class Handler(unittest.TestCase):
             with self.subTest(options=extra):
                 code, got = play(two, three, '--case', str(CASE), *extra)
                 self.assertEqual((code, json.loads(got)['missing']), (exit_status, {'count': 1, 'claims': ['13292.7']}))
+
+    def test_h5_the_claims_d073_names_move_for_the_side_their_chain_implies(self):
+        # D073's question (22 November 2026): replies to Con's arguments were moved by Con (13292.25 and 13292.33, at
+        # 13292.7, Con's) and backings of them by Pro (13292.180 and 13292.36). 13292.127, the question's fifth, now
+        # targets the thesis's argument by the discussion (13292.1#2), against it: Con's under either rule. The
+        # bare denial 13292.208 of a premise of Con's 13292.104 is still the challenge its record names, asked by Pro.
+        rows = {m['claim']: m for m in json.loads(natural()[1])['moves']}
+        self.assertEqual({c: rows[c]['side'] for c in ('13292.7', '13292.25', '13292.33', '13292.180', '13292.36',
+                                                       '13292.127', '13292.208')},
+                         {'13292.7': 'con', '13292.25': 'pro', '13292.33': 'pro', '13292.180': 'con',
+                          '13292.36': 'con', '13292.127': 'con', '13292.208': 'pro'})
+        self.assertEqual((rows['13292.208']['played'], rows['13292.208']['integration']), ('challenge', 'as_intended'))
 
 
 if __name__ == '__main__':

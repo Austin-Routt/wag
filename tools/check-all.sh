@@ -68,6 +68,7 @@ step test-own-scheme python3 -I docs/kialo-routes/test_own_scheme.py
 step test-fidelity python3 -I docs/kialo-routes/test_fidelity.py
 step test-to-wag-inputs python3 -I docs/kialo-batch2/test_to_wag_inputs.py
 step test-to-wag-order python3 -I docs/kialo-batch2/test_to_wag_order.py
+step test-to-wag-sides python3 -I docs/kialo-batch2/test_to_wag_sides.py
 step test-to-wag-handler python3 -I docs/kialo-batch2/test_to_wag_handler.py
 step test-to-wag-value-fact python3 -I docs/kialo-batch2/test_to_wag_value_fact.py
 step test-to-wag-moves python3 -I docs/kialo-batch2/test_to_wag_moves.py

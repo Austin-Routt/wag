@@ -47,9 +47,13 @@ class ReplayInferenceRoutes(unittest.TestCase):
                                    'instance': 'parent#1' if target_exists else 'missing#1',
                                    'part': 'inference', 'formula': None}}}
         ]}
+        # Each claim placed as Kialo places it: the side that moves is composed along the target chain, and a claim
+        # whose target is no claim of the discussion has its placement's side (D073).
+        placed = {'parent': [{'claim_id': 'thesis', 'relation': 'pro'}],
+                  'reply': [{'claim_id': 'parent', 'relation': 'pro' if polarity == 'for' else 'con'}]}
         items = {'discussion': {'thesis_claim_id': 'thesis'},
-                 'items': [{'kialo_claim_id': x['kialo_claim_id'], 'text': 'synthetic', 'kialo_parents': []}
-                           for x in ann['items']]}
+                 'items': [{'kialo_claim_id': x['kialo_claim_id'], 'text': 'synthetic',
+                            'kialo_parents': placed.get(x['kialo_claim_id'], [])} for x in ann['items']]}
         state = {'id': 'test', 'active': 'Pro', 'arguments': {}, 'statements': {claim: {'label': 'in'}}}
         actions = []
         def transport(base, path, body=None):

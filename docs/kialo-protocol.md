@@ -932,6 +932,24 @@ D E9).
   new argument, and labelled a cascade that names the missing claim (`played_without_target`). It is as intended
   only when the statement it was about is the game's claim or its negation, and it concludes one of the two, or when
   it is an amendment or another course (verifier V4).
+- **The side that moves** (D073; applied 23 December 2026). It is composed along the claim's target chain to the
+  thesis, which Pro holds: a claim for its target moves for the side whose argument that is, and a claim against it
+  for the other side. A claim's own instances are its side's, and an instance by the discussion is its side's or the
+  other's as it argues for or against the claim's statement. Each row says which side moved (`side`), and the
+  summary counts them (`sides`). What the chain does not settle is flagged, not guessed (`side_flags`):
+  - a held claim, which has no record, has the side its placements in the discussion imply, when they agree
+    (`held`). Kialo's relation agrees with the annotated polarity in all 452 records of the seven releases of
+    21 December 2026 whose target is their first Kialo parent. So a cascade (above) at a held claim is played by
+    the side that claim's placement implies;
+  - a record whose target is no claim of the discussion, or that names none, has its own placement's side
+    (`placed`);
+  - a record with further Kialo parents moves at its actual target; each further placement is listed with the side
+    it implies (`multi_parent`), and one that implies the other side is named (`placements_disagree`);
+  - a claim whose chain is a cycle, or meets what no side follows from, has no side and is not played.
+
+  Until then the side was the claim's stance on its immediate target, so a reply to Con's argument was moved by
+  Con: the labels did not change, but the owners and scores did (`docs/kialo-batch2/test_to_wag_sides.py`, D1-D13;
+  `test_to_wag_handler.py`, H5).
 - **The statuses beside the moves** (the reviews of revision 3: A W5). `to_wag.py --status STATUS.json` gives each
   row its record's statuses, and the report pins the status's sha256. The status must be of the replay's files: its
   inputs hold the items file's and the case record's sha256, the file replayed is the `converged.json` or

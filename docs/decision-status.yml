@@ -789,16 +789,19 @@ decisions:
     - docs/proposals/D008-D074.yml
     note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
   D073:
-    status: pending
+    status: partial
     verified: true
     components:
+      annotation: applied
       releases: pending
     evidence:
-    - docs/kialo-batch2/to_wag.py (side_of, parents_first)
-    blocker: a replay fix with its tests, and the seven replays re-run (change 6 (b), or before the test design's baseline)
-    note: 'the replay still takes the side from the claim''s polarity on its immediate target, so replies to Con''s arguments
-      are moved by Con: the labels do not change, the owners and scores do; a cycle is played in the items'' order, not
-      flagged'
+    - docs/kialo-batch2/to_wag.py (compose_sides)
+    - docs/kialo-batch2/test_to_wag_sides.py (D1-D13)
+    - docs/kialo-batch2/test_to_wag_handler.py (H5)
+    blocker: the seven development replays made again with the composed sides, before the test design's baseline
+    note: 'the replay composes the side along the target chain since 23 December 2026 (before, the claim''s stance on its
+      immediate target, so replies to Con''s arguments were moved by Con); on the gold 20 of 49 rows change side, no label
+      changes, and the scores are Pro 119 and Con 71 (76 and 102.5 before)'
   D074:
     status: applied
     verified: true

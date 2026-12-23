@@ -87,7 +87,24 @@ played or is no claim of the items, and a cycle is taken in the items' order
     backs: below).
 
 A move the game rejects is retried with Other, and the report says why. When
-the same side moves twice, the other passes. The game's export (--export) can
+the same side moves twice, the other passes.
+
+The side that makes a claim's move is composed along its target chain to the
+thesis (D073; compose_sides): Pro holds the thesis, a claim for its target
+moves for the side whose argument that is, and a claim against it for the
+other side. Each row says which (`side`), and the summary counts them
+(`sides`). A claim with no record (held back) has the side its placements in
+the discussion imply; a record with further Kialo parents moves at its actual
+target, its other placements listed with the side each implies; both are
+flagged (`side_flags`: `held`, `multi_parent`, `placements_disagree`), and so
+is a record whose target is no claim of the discussion (`placed`: its own
+placement's side). A
+claim whose chain is a cycle, or meets what no side follows from, has no side
+and is not played ("no: no side: ..."). Until 23 December 2026, the side was
+the claim's stance on its immediate target, so a reply to Con's argument was
+moved by Con: the owners and scores were not what the annotations mean (found
+by the fourth independent review of proposal D055-D059). The game's export
+(--export) can
 be loaded in the browser ("Load an exported game") to look at the annotated
 discussion.
 
@@ -391,26 +408,23 @@ def words(value):
     return str(value).replace("_", " ").strip()
 
 
-def side_of(item, kialo_relation):
-    """The side that makes the move, and whether it argues for or against
-    its target: from the annotated polarity or role, else the Kialo
-    relation (pro, con)."""
+def polarity_of(item, kialo_relation):
+    """Whether a claim argues for or against its target, its stance on its immediate target: the annotated polarity,
+    else its role's, else the Kialo relation (pro, con); None where none says. Not the side that moves, which is
+    composed along the target chain (compose_sides, D073): before, the side was this stance, so a reply to Con's
+    argument was moved by Con."""
     role = (item.get("role") or {})
     pol = role.get("polarity")
     kind = role.get("kind")
-    if pol not in ("for", "against"):
-        if kind in FOR_ROLES:
-            pol = "for"
-        elif kind in AGAINST_ROLES:
-            pol = "against"
-        elif kialo_relation in ("pro", "con"):
-            pol = "for" if kialo_relation == "pro" else "against"
-        else:
-            return None, None
-    side = "pro" if pol == "for" else "con"
-    if kialo_relation in ("pro", "con") and kind in ("action_amendment", "alternative_means", "none", "clarification"):
-        side = kialo_relation  # a proposal of its own, by the side that filed it
-    return side, pol
+    if pol in ("for", "against"):
+        return pol
+    if kind in FOR_ROLES:
+        return "for"
+    if kind in AGAINST_ROLES:
+        return "against"
+    if kialo_relation in ("pro", "con"):
+        return "for" if kialo_relation == "pro" else "against"
+    return None
 
 
 # The characters Go's strings.TrimSpace removes (Python's str.strip also removes U+001C-U+001F):
@@ -512,6 +526,195 @@ def contraries_of(stmt, contrary):
     if not m:  # negated, an atom, or no formula
         return []
     return [q + stmt[len(m.group(1)):] for q in sorted(contrary.get(m.group(1), ()))]
+
+
+def discussion_direction(stmt, conc, contrary):
+    """How an instance by the discussion (D096) argues the statement of the claim it is recorded at, stmt, from its
+    conclusion, conc (both as norm gives them): (the move's type, its target, whether it argues against the statement).
+    It argues its own conclusion (RC16): the statement, supported by the claim's side; its negation, by the other side,
+    as an attack on the statement, or, when the statement is itself a negation, as support for what it negates; a
+    contrary of the statement, as R20 reads one (D138, D140 (d)), as the attack on it, whose argument concludes its
+    negation. Any other conclusion is not played (R20): (None, None, None). play_discussion plays the instance so, and
+    compose_sides reads who owns it so."""
+    if conc == stmt:
+        return "support", stmt, False
+    if conc == "¬" + stmt:
+        return "attack", stmt, True
+    if stmt.startswith("¬") and conc == stmt[1:]:
+        return "support", conc, True
+    if conc in contraries_of(stmt, contrary):
+        return "attack", stmt, True
+    return None, None, None
+
+
+OTHER_SIDE = {"pro": "con", "con": "pro"}
+
+
+def compose_sides(ann, items, thesis_id, contrary):
+    """The side that makes each claim's move, composed along its target chain to the thesis (D073, the owner's decision
+    of 22 November 2026: "the moving side is composed along the target chain to the thesis; ambiguous, multi-parent and
+    cyclic cases are flagged, not guessed"). Before, the side was the claim's stance on its immediate target, so a
+    reply to Con's argument was moved by Con and a backing of it by Pro, and an amendment's side was its Kialo
+    relation, which is also to its parent and not to the thesis.
+
+    Pro holds the thesis. A claim argues for or against its target (polarity_of), an argument of the side that put it
+    forward: its move is that side's when it argues for it, the other side's when it argues against it. The target
+    claim's own instances (its primary and its stages, which play_stages plays by the claim's side) are its side's; an
+    instance by the discussion (D096) is its side's when it argues the claim's statement and the other side's when it
+    argues against it (discussion_direction, as play_discussion plays it); a target instance left unresolved is its
+    claim's side's only where all its instances are. An amendment or another course is composed so too: its polarity is
+    the stance the discussion gives it (the guidelines, §5).
+
+    What the chain does not settle is flagged, never guessed:
+      - held: a claim with no record (its record held back, K43) has the side its placements in the discussion imply,
+        each its parent's side composed with its Kialo relation, when they all imply the same one. Every side whose
+        chain passes through such a claim names it (`held`). Kialo's relation agrees with the annotated polarity in
+        all 452 records of the seven releases of 21 December 2026 whose target is their first Kialo parent.
+      - placed: a record whose target is no claim of the discussion, or that names none, has its own placements'
+        side, as a held claim has; it, and every side composed through it, names it (`placed`).
+      - multi_parent: a record with further Kialo parents (R7, D118) moves at its actual target, by the side that
+        target implies; each further placement is listed with the side it implies (its record's polarity and
+        instance there, else its Kialo relation, `from: kialo`), and those that imply the other side are named
+        (`placements_disagree`). They are not played (the replay plays a claim at its actual target).
+      - no side, and so no move (`why`): the chain is a cycle; it reaches a claim with no record (or a record with no
+        target in the discussion) whose placements imply different sides, or that has none; or it meets a record with no polarity, a target instance that is not one
+        of its claim's, an unresolved instance whose claim's instances are not all one side's, or an instance by the
+        discussion whose conclusion is neither the statement, its negation nor a contrary (R20).
+
+    items: the items file's claims. Returns {claim id: {"side": "pro", "con" or None, "why": why there is none,
+    "flags": {...}}} for every record and every claim of the items; the thesis is Pro's."""
+    placements = {it["kialo_claim_id"]: [(str(p.get("claim_id") or ""), p.get("relation"))
+                                         for p in it.get("kialo_parents") or [] if isinstance(p, dict)]
+                  for it in items if isinstance(it, dict) and it.get("kialo_claim_id")}
+    memo = {}
+
+    def none(why, below=None):
+        """No side, and why: below, the side-less claim the chain reaches, whose reason is given, not each link's."""
+        if below is None:
+            return {"side": None, "why": why, "flags": {}}
+        return {"side": None, "why": f"{why} ({below.get('root', below['why'])})", "root": below.get("root", below["why"]),
+                "flags": {k: v for k, v in below["flags"].items() if k == "cycle"}}
+
+    def owner(tc, ti, s):
+        """The side whose argument the instance ti of the claim tc is, tc's side being s, and why none is."""
+        rec = ann.get(tc)
+        if rec is None:  # held: its instances are unknown; its own argument, as its placements imply (flagged held)
+            return s, None
+        insts = [x for x in rec.get("instances") or [] if isinstance(x, dict)]
+        if isinstance(ti, str):
+            cands = [x for x in insts if x.get("id") == ti]
+            if not cands:
+                return None, f"its target instance {ti} is not one of {tc}'s"
+        elif ti is None:
+            cands = [primary(rec)]  # format 1: its claim's primary instance
+        else:
+            cands = insts or [{}]  # unresolved: any of its claim's instances
+        stmt = norm((primary(rec).get("conclusion") or {}).get("formula"))
+        sides = set()
+        for x in cands:
+            if x.get("by") != "the discussion":
+                sides.add(s)
+                continue
+            against = discussion_direction(stmt, norm((x.get("conclusion") or {}).get("formula")), contrary)[2]
+            if against is None:
+                if isinstance(ti, str):
+                    return None, (f"its target {ti}, an instance by the discussion, concludes neither {tc}'s statement, "
+                                  "its negation nor a contrary (R20)")
+                sides.update(("pro", "con"))
+            else:
+                sides.add(OTHER_SIDE[s] if against else s)
+        if len(sides) != 1:
+            return None, f"its target instance in {tc} is unresolved, and {tc}'s instances are not all one side's"
+        return sides.pop(), None
+
+    def from_placements(cid, path, what):
+        """A side from cid's placements in the discussion, each its parent's side composed with its Kialo relation,
+        when they all imply the same one; what says why it is read so (held, placed)."""
+        ps = placements.get(cid)
+        if not ps:
+            return none(f"{cid} {what}, and has no placement in the discussion")
+        implied, inherited = set(), {"held": set(), "placed": set()}
+        for p, rel in ps:
+            if rel not in ("pro", "con"):
+                return none(f"{cid} {what}, and its placement under {p} is neither pro nor con")
+            up = side(p, path)
+            if up["side"] is None:
+                return none(f"{cid} {what}, and {p}, where it is placed, has no side", up)
+            implied.add(up["side"] if rel == "pro" else OTHER_SIDE[up["side"]])
+            for k in inherited:
+                inherited[k].update(up["flags"].get(k) or ())
+        if len(implied) != 1:
+            return none(f"{cid} {what}, and its placements in the discussion imply different sides")
+        return {"side": implied.pop(), "why": None, "flags": {k: sorted(v) for k, v in inherited.items() if v}}
+
+    def side(cid, path):
+        if cid == thesis_id:
+            return {"side": "pro", "why": None, "flags": {}}
+        if cid in memo:
+            return memo[cid]
+        if cid in path:
+            cycle = list(path[path.index(cid):]) + [cid]
+            return {"side": None, "why": "its target chain is a cycle: " + " → ".join(cycle), "flags": {"cycle": cycle}}
+        path = path + (cid,)
+        rec = ann.get(cid)
+        if rec is None:
+            # Held back (K43): its placements' side; every side composed through it names it.
+            res = from_placements(cid, path, "has no record")
+            if res["side"] is not None:
+                res["flags"]["held"] = sorted(set(res["flags"].get("held") or ()) | {cid})
+        else:
+            t = ((rec.get("target") or {}).get("actual")) or {}
+            tc, ti = str(t.get("claim") or ""), t.get("instance")
+            pol = polarity_of(rec, ((placements.get(cid) or [(None, None)])[0])[1])
+            if pol is None:
+                res = none("its record gives no polarity, and no role or Kialo relation implies one")
+            elif not tc or (tc != thesis_id and tc not in ann and tc not in placements):
+                # No target in the discussion: its own placements' side, flagged.
+                res = from_placements(cid, path, f"names {'no target' if not tc else 'a target, ' + tc + ', that is no claim of the discussion'}")
+                if res["side"] is not None:
+                    res["flags"]["placed"] = sorted(set(res["flags"].get("placed") or ()) | {cid})
+            else:
+                up = side(tc, path)
+                if up["side"] is None:
+                    res = none(f"its target {tc} has no side", up)
+                else:
+                    own, why = owner(tc, ti, up["side"])
+                    flags = {k: up["flags"][k] for k in ("held", "placed") if up["flags"].get(k)}
+                    res = ({"side": own if pol == "for" else OTHER_SIDE[own], "why": None, "flags": flags} if own else
+                           none(why))
+        memo[cid] = res
+        return res
+
+    for cid in list(ann) + list(placements):
+        side(cid, ())
+    # Further placements, once every side is known (a further parent may be the claim's own descendant).
+    for cid, rec in ann.items():
+        if cid == thesis_id or memo[cid]["side"] is None:
+            continue
+        entries = {str(o.get("claim_id") or ""): o for o in ((rec.get("target") or {}).get("other_kialo_parents") or [])
+                   if isinstance(o, dict)}
+        further = [p for p, _ in (placements.get(cid) or [])[1:]]
+        further += [p for p in entries if p not in further]
+        if not further:
+            continue
+        listed = []
+        for p in further:
+            up, o = side(p, ()), entries.get(p)
+            implied = None
+            if up["side"] is not None and o is not None:
+                # A further placement names its role by kind, and its polarity there (guidelines, R7).
+                pol = polarity_of({"role": {"polarity": o.get("polarity"), "kind": o.get("role")}}, o.get("relation"))
+                own = owner(p, o.get("instance"), up["side"])[0]
+                implied = None if own is None or pol is None else own if pol == "for" else OTHER_SIDE[own]
+            elif up["side"] is not None:
+                rel = dict(placements.get(cid) or []).get(p)
+                implied = up["side"] if rel == "pro" else OTHER_SIDE[up["side"]] if rel == "con" else None
+            listed.append({"claim": p, "implies": implied, **({} if o is not None else {"from": "kialo"})})
+        memo[cid]["flags"]["multi_parent"] = listed
+        other = [x["claim"] for x in listed if x["implies"] not in (None, memo[cid]["side"])]
+        if other:
+            memo[cid]["flags"]["placements_disagree"] = other
+    return memo
 
 
 def game_title(disc):
@@ -651,7 +854,7 @@ def intended_of(cid, a, rel):
     inst = primary(a)
     scheme = (inst.get("scheme") or {})
     wid = scheme.get("walton_id") or "none"
-    _, pol = side_of(a, rel)
+    pol = polarity_of(a, rel)
     entry = {"claim": cid, "scheme": wid, "role": (a.get("role") or {}).get("kind")}
     tgt0 = ((a.get("target") or {}).get("actual") or {})
     # Format 2 (docs/annotation-records.md) names the target's instance;
@@ -707,6 +910,11 @@ def summarize(report, discussion, missing, not_in_items, pins, game, title, clai
             "secondary_integration": dict(sorted(Counter(x.get("integration") for e in report
                                                          for x in e.get("secondary") or []).items())),
             "not_played": sum(1 for e in report if str(e.get("played", "")).startswith("no")),
+            # Who made each claim's move, composed along its target chain (D073), and the rows whose side is flagged.
+            "sides": {**{k: sum(1 for e in report if e.get("side") == v) for k, v in (("pro", "pro"), ("con", "con"),
+                                                                                 ("none", None))},
+                      **{f: sum(1 for e in report if f in (e.get("side_flags") or {}))
+                         for f in ("held", "placed", "multi_parent", "placements_disagree", "cycle")}},
             **({"contrary_as_negation": contrary_rows} if contrary_rows else {}),
             "missing": {"count": len(missing), "claims": missing},
             **({"not_in_items": {"count": len(not_in_items), "claims": not_in_items}} if not_in_items else {}),
@@ -1049,20 +1257,9 @@ def main():
             wag2 = WALTON_TO_WAG.get(sw)
             conc = norm((ins.get("conclusion") or {}).get("formula"))
             rec = {"claim": owner, "instance": ins.get("id"), "scheme": sw, "wag_id": wag2, "conclusion": conc}
-            # The move argues the instance's own conclusion (RC16): the claim's statement, supported by the
-            # claim's side; its negation, by the other side, as an attack on the statement, or, when the
-            # statement is itself a negation, as support for what it negates; a contrary of the statement, as
-            # R20 reads one (D138, D140 (d)), as the attack on it, whose argument concludes its negation.
-            if conc == stmt:
-                kind, target, against = "support", stmt, False
-            elif conc == "¬" + stmt:
-                kind, target, against = "attack", stmt, True
-            elif stmt.startswith("¬") and conc == stmt[1:]:
-                kind, target, against = "support", conc, True
-            elif conc in contraries_of(stmt, contrary):
-                kind, target, against = "attack", stmt, True
-            else:
-                kind, target, against = None, None, None
+            # The move argues the instance's own conclusion (RC16; discussion_direction, which compose_sides reads
+            # too): the claim's statement, its negation, what a negated statement negates, or a contrary of it.
+            kind, target, against = discussion_direction(stmt, conc, contrary)
             if not wag2:
                 rec.update(played=False, error=f"the game has no scheme for {sw}")
             elif not stmt:
@@ -1238,7 +1435,7 @@ def main():
         wid = ((inst.get("scheme") or {}).get("walton_id")) or "none"
         literal = " ".join(a.get("literal") or [])[:300] or own
         if side is None:
-            entry.update(played="no: no side", executed=None, integration="not_played")
+            entry.update(played="no: no side: " + sides[cid]["why"], executed=None, integration="not_played")
             return entry
         if not trec or not trec.get("arg"):
             entry.update(played=f"no: its target's argument ({tinst}) is not on the board", executed=None,
@@ -1313,6 +1510,9 @@ def main():
         entry["integration"], entry["fallback_after"] = "failed", errors
         return entry
 
+    # The side that makes each claim's move, composed along its target chain to the thesis, before any is played
+    # (D073; compose_sides): it depends on the records, not on what the game takes.
+    sides = compose_sides(ann, items["items"], thesis_id, contrary)
     # The thesis's instances by the discussion go first: claims answer them (D096).
     play_discussion(thesis_id, th, "pro")
     for it in parents_first(order, ann):
@@ -1322,8 +1522,12 @@ def main():
         scheme = (inst.get("scheme") or {})
         wid = scheme.get("walton_id") or "none"
         rel = (it.get("kialo_parents") or [{}])[0].get("relation")
-        side, pol = side_of(a, rel)
+        pol = polarity_of(a, rel)  # its stance on its target
+        side = sides[cid]["side"]  # the side that moves, composed along the target chain (D073)
         entry = intended_of(cid, a, rel)
+        entry["side"] = side
+        if sides[cid]["flags"]:
+            entry["side_flags"] = sides[cid]["flags"]
         tgt0 = ((a.get("target") or {}).get("actual") or {})
         tinst = tgt0.get("instance")
         # Format 2 keeps unresolved targets as development material. They
@@ -1380,7 +1584,7 @@ def main():
         if back and str(tgt0.get("part", "")).startswith("premise") and norm(tgt0.get("formula")) == back["formula"]:
             trec = back["trec"]
         if side is None:
-            entry["played"] = "no: no side"
+            entry["played"] = "no: no side: " + sides[cid]["why"]
             entry["executed"], entry["integration"] = None, "not_played"
             report.append(entry)
             continue
@@ -1393,7 +1597,7 @@ def main():
             # assertion of its own statement at its target (D164's counter-assertion; docs/game-rules.md §10).
             named = (a.get("role") or {}).get("cq")
             tried = None
-            if ((a.get("role") or {}).get("kind") == "cq_answer" and side == "con" and named and trec and trec.get("arg")
+            if ((a.get("role") or {}).get("kind") == "cq_answer" and pol == "against" and named and trec and trec.get("arg")
                     and str(tgt0.get("part", "")).startswith("premise") and tgt0.get("formula")):
                 # The premise as its argument has it (board_id: free text, where it was played with Other).
                 arg, f = trec["arg"], board_id(tgt0.get("formula"), trec)

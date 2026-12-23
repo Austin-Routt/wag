@@ -51,7 +51,11 @@ class OtherReporting(unittest.TestCase):
             ann["items"][-1]["instances"][0]["conclusion"]["formula"] = "not(brings_about(tax_meat,starvation_from_reduced_meat_access))"
         if conclusion is not None:
             ann["items"][-1]["instances"][0]["conclusion"]["formula"] = conclusion
-        items = {'discussion': {'thesis_claim_id': 'thesis'}, 'items': [{'kialo_claim_id': x['kialo_claim_id'], 'text': 'Synthetic routing fixture', 'kialo_parents': []} for x in ann['items']]}
+        # Each claim placed as Kialo places it: the side that moves is composed along the target chain, and a claim
+        # that names no target has its placement's side (D073).
+        placed = {'parent': [{'claim_id': 'thesis', 'relation': 'con'}],
+                  'reply': [{'claim_id': 'parent', 'relation': 'pro' if polarity == 'for' else 'con'}]}
+        items = {'discussion': {'thesis_claim_id': 'thesis'}, 'items': [{'kialo_claim_id': x['kialo_claim_id'], 'text': 'Synthetic routing fixture', 'kialo_parents': placed.get(x['kialo_claim_id'], [])} for x in ann['items']]}
         state = {'id': 'test', 'active': 'Pro', 'arguments': {}, 'statements': {claim: {'label': 'out'}}}
         actions = []
         self.calls = []
