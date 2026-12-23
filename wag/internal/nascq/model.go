@@ -64,6 +64,38 @@ const (
 	VarAction = "action"
 )
 
+// VarProposition is the type of a variable that stands for a statement
+// (D181): generic support's A and B, the statement an expert asserts. The
+// game reads a value given for one as the statement it names, a formula of
+// its language as that formula (StatementVariables).
+const VarProposition = "proposition"
+
+// StatementVariables returns the variables of the scheme that stand for a
+// statement (D181): those its data types proposition (VarProposition), and
+// its answer variable, which states its conclusion. A value given for one is
+// the statement it names (GraphQuerier.StatementValue), a formula of the
+// game's language as that formula; every other value is an atom, as the
+// player types it. Other has none: its premises and conclusion are free text
+// (EnableOther), which the game keys by their words. The scheme data's types
+// are declared from a reviewed list (data/nascq/extended/generate.py,
+// STATEMENT_PLACES; the core schemes' own data); a test checks each against
+// the scheme's formulas.
+func (s *ASNode) StatementVariables() map[string]bool {
+	if s == nil || s.Free {
+		return nil
+	}
+	out := map[string]bool{}
+	for v, spec := range s.Variables {
+		if spec.Type == VarProposition {
+			out[v] = true
+		}
+	}
+	if s.AnswerVariable != "" {
+		out[s.AnswerVariable] = true
+	}
+	return out
+}
+
 // ASNode represents an Argumentation Scheme node in the NASCQ graph.
 //
 // It carries two kinds of information:

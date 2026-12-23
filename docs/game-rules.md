@@ -178,7 +178,23 @@ or an alias that names nothing (since step C5.2's item F: an answer whose H or I
 make its exception out without saying what outweighs or what would settle it). Other's premises and
 conclusion are free text, and S2 refuses one that names nothing likewise; its premises after the
 first may be left blank. The terminal asks again for such a value, and a terminal seat whose input
-has ended resigns. A game recorded with one of these before 2026-11-27 replays with a build of
+has ended resigns.
+
+**Statement variables (D181, 23 December 2026).** A variable that stands for a statement — generic
+support's A and B ("if A, then B; A; so B"), the statement an expert asserts, popular opinion's A in
+"A is generally accepted as true" — takes the statement its value names. The scheme data declares
+them: a variable typed `proposition` (the extended data types it so where it is a whole formula, an
+argument of `implies`, or fills a place reviewed as taking a statement, `STATEMENT_PLACES` in
+`wag/data/nascq/extended/generate.py`), and a scheme's answer variable; Other has none (its premises
+are free text). A value written as a formula is read with the engine's own formula reader, so that it
+is keyed as the board keys its statements: `¬ p`, `¬(p)` and `¬p` are the statement ¬p, and
+`implies(p,q)` the conditional. Before, every value was made an atom of its letters: `implies(p,q)`
+became the atom implies_p_q, a statement no move had made, and `¬p` became p, its opposite. A value
+in words is still the atom the game makes of them, as for every other variable. S2 refuses a value
+with a formula's signs (a bracket or ¬) that reads as no formula, a formula with a variable, a
+negation written `not(...)` (the game writes ¬), and a formula with a predicate that neither the
+game's language nor a statement of the board has; nothing is flattened. On a move with a target the
+answer variable is bound to the answer, and a value given for it is not read, as before. A game recorded with one of these before 2026-11-27 replays with a build of
 2026-11-26 or earlier (with the scheme data it was played with), and the loader says so. The game
 then adds three rules:
 

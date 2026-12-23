@@ -101,6 +101,63 @@ class Generate(unittest.TestCase):
         self.assertEqual(gen.var_type('Z', f('t(Z)'), p, ''), 'entity')
         self.assertEqual(gen.var_type('S', f('a(S)'), p, 'S'), 'proposition')
 
+    def test_a_variable_that_stands_for_a_statement_is_a_proposition(self):
+        # D181: a whole formula (or its negation), an argument of implies (negated or not), or the filler of a
+        # reviewed statement place is a proposition, whatever its places' types; a variable in another place is not.
+        p = {('a/1', 0): {'agent'}, ('e/1', 0): {'entity'}}
+        f = lambda *fs: [gen.parse(x) for x in fs]
+        self.assertEqual(gen.var_type('A', f('implies(A,B)', 'A', 'B'), p, 'B'), 'proposition')
+        self.assertEqual(gen.var_type('A', f('implies(¬A,B)', 'B'), p, 'B'), 'proposition')
+        self.assertEqual(gen.var_type('S', f('would_be_known(S)', '¬known(S)', '¬S'), p, ''), 'proposition')
+        self.assertEqual(gen.var_type('A', f('generally_true(A)', 'e(A)'), p, ''), 'proposition')
+        self.assertEqual(gen.var_type('A', f('a(A)', 'e(A)'), p, ''), 'entity')
+        self.assertEqual(gen.var_type('P', f('good_group(G,P)', 'should_accept(P)'), p, ''), 'entity')
+
+    def test_the_reviewed_statement_places_are_places_of_the_schemes(self):
+        # Every reviewed place (D181) is a place of a predicate the extended language says, at an argument position its
+        # template has, filled by a variable of some extended scheme; the places left out on review stay out; and
+        # each variable the extended data types proposition stands for a statement by the rule.
+        _, yaml_text = gen.generate()
+        import yaml
+        d = yaml.safe_load(yaml_text)
+        filled = set()
+        for s in d['argument_schemes']:
+            for r in ('premises', 'assumptions', 'exceptions', 'conclusions'):
+                for x in s.get(r) or []:
+                    t = gen.parse(x)
+                    body = t[1] if t[0] == 'neg' else t
+                    if body[0] == 'cmp':
+                        for i, a in enumerate(body[2]):
+                            if (a[1] if a[0] == 'neg' else a)[0] == 'var':
+                                filled.add((gen.key(body), i))
+        for k, i in sorted(gen.STATEMENT_PLACES):
+            self.assertIn(k, d['language'], k)
+            self.assertGreater(d['language'][k].count('%s'), i, (k, i))
+            self.assertIn((k, i), filled, (k, i))
+        for left_out in (('should_accept/1', 0), ('to_think_acceptable/1', 0), ('descriptions_opposite/2', 1),
+                         ('diagram_set/3', 2)):
+            self.assertNotIn(left_out, gen.STATEMENT_PLACES)
+        # A variable typed proposition stands for a statement (D181), is the answer variable, or fills only places
+        # the game's own schemes type proposition (a fortiori's P1 in in_case(P1,C1), as analogy's A).
+        core = yaml.safe_load(gen.read(gen.CORE))
+        base = [json.loads(gen.read(x)) for x in gen.BASE]
+        _, places, _, _ = gen.base_typing(core, base[0], base[2])
+        n = json.loads(gen.generate()[0])
+        by_id = {s['id']: s for s in d['argument_schemes']}
+        typed = by_place = 0
+        for gid, node in n['schemes'].items():
+            s = by_id[node['carneades_id']]
+            fs = [gen.parse(x) for r in ('premises', 'assumptions', 'exceptions', 'conclusions') for x in s.get(r) or []]
+            for v, spec in node['variables'].items():
+                if spec['type'] != 'proposition':
+                    continue
+                typed += 1
+                if gen.stands_for_statement(v, fs) or v == node.get('answer_variable'):
+                    continue
+                self.assertEqual(gen.var_type(v, fs, places, ''), 'proposition', (gid, v))
+                by_place += 1
+        self.assertEqual((typed, by_place), (36, 1))
+
     def test_the_typing_follows_the_game_and_marks_the_default_provisional(self):
         # Finding 10: the default keeps walton.yml's own typing, an exception, provisionally; a question about the
         # inference as a whole is asked there, provisionally; an exception the game asks alone at the inference

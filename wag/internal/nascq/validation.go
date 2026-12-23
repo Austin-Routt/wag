@@ -75,6 +75,15 @@ type GraphQuerier interface {
 	// differs from the one the statement fixes, or the statement is of
 	// neither kind.
 	AnswerFits(schemeID, answerVar, stmtID string, given map[string]string) (map[string]string, error)
+
+	// StatementValue returns the statement a value given for a variable that
+	// stands for a statement names (D181, ASNode.StatementVariables): a
+	// formula of the game's language or of the board's statements, as the
+	// board keys it, or words, as the one atom the game makes of them; or why
+	// it names none (a formula outside the language and the board or with a
+	// variable, or a formula's signs that read as no formula), which S2
+	// refuses.
+	StatementValue(value string) (string, error)
 }
 
 // StatementInfo is what a move about a statement needs to know of it.
@@ -320,7 +329,7 @@ func (n *NASCQ) Validate(action ProposedAction, graph GraphQuerier) (*ValidatedA
 			return nil, err
 		}
 	}
-	if err := n.validateScheme(va, scheme); err != nil {
+	if err := n.validateScheme(va, scheme, graph); err != nil {
 		return nil, err
 	}
 	return va, nil
@@ -596,7 +605,7 @@ func (n *NASCQ) answerSchemes() []string {
 
 // validateScheme performs S2 and S6 for a move made with a scheme, and
 // completes va.
-func (n *NASCQ) validateScheme(va *ValidatedAction, scheme *ASNode) error {
+func (n *NASCQ) validateScheme(va *ValidatedAction, scheme *ASNode, graph GraphQuerier) error {
 	action := va.ProposedAction
 	// S2: Variable completeness. On a move with a target, the scheme's answer
 	// variable is bound to the answer, not by the mover, and so are the
@@ -611,13 +620,24 @@ func (n *NASCQ) validateScheme(va *ValidatedAction, scheme *ASNode) error {
 	if action.TargetArgID != "" || action.TargetStmtID != "" {
 		answerVar = scheme.AnswerVariable
 	}
-	missing, nameless := []string{}, []string{}
+	//
+	// A value given for a variable that stands for a statement (D181) must
+	// name one: a formula of the game's language, or words
+	// (GraphQuerier.StatementValue). A formula outside the language, or a
+	// formula's signs that read as no formula, is refused here, before the
+	// board changes, not made an atom of its letters.
+	statements := scheme.StatementVariables()
+	missing, nameless, unread := []string{}, []string{}, []string{}
 	check := func(v string) {
 		switch x := action.VariableBindings[v]; {
 		case strings.TrimSpace(x) == "":
 			missing = append(missing, v)
 		case language.NamesNothing(x):
 			nameless = append(nameless, v)
+		case statements[v] && graph != nil: // (without a graph, the adapter refuses it as the move is made)
+			if _, err := graph.StatementValue(x); err != nil {
+				unread = append(unread, fmt.Sprintf("the value of %s, %q, %v", v, x, err))
+			}
 		}
 	}
 	if scheme.Free { // the user-defined scheme: a conclusion and at least one premise
@@ -633,13 +653,13 @@ func (n *NASCQ) validateScheme(va *ValidatedAction, scheme *ASNode) error {
 			check("C")
 		}
 	} else {
-		for varName := range scheme.Variables {
+		for _, varName := range SortedStringKeys(scheme.Variables) {
 			if varName != answerVar && va.Fixed[varName] == "" {
 				check(varName)
 			}
 		}
 	}
-	if len(missing) > 0 || len(nameless) > 0 {
+	if len(missing) > 0 || len(nameless) > 0 || len(unread) > 0 {
 		var why []string
 		if len(missing) > 0 {
 			sort.Strings(missing)
@@ -649,6 +669,7 @@ func (n *NASCQ) validateScheme(va *ValidatedAction, scheme *ASNode) error {
 			sort.Strings(nameless)
 			why = append(why, fmt.Sprintf("binding(s) that name nothing (no letter or digit): %v", nameless))
 		}
+		why = append(why, unread...) // in the order of the variables' names
 		return fmt.Errorf("S2: %s", strings.Join(why, "; "))
 	}
 

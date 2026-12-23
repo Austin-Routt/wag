@@ -721,6 +721,20 @@ func (a *Adapter) AddSupport(
 	variableBindings map[string]string,
 	weight float64,
 ) ([]string, error) {
+	return a.AddSupportWith(ownerID, carneadesSchemeID, variableBindings, nil, weight)
+}
+
+// AddSupportWith is AddSupport for a scheme whose variables in statements
+// stand for a statement (D181): their values are read as the statements they
+// name (statementValue), and a value that names none is refused; every other
+// value is sanitized into an atom, as AddSupport does with all of them.
+func (a *Adapter) AddSupportWith(
+	ownerID string,
+	carneadesSchemeID string,
+	variableBindings map[string]string,
+	statements map[string]bool,
+	weight float64,
+) ([]string, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.Graph == nil {
@@ -741,13 +755,20 @@ func (a *Adapter) AddSupport(
 	}
 
 	// Build the parameters slice in the order declared by scheme.Variables.
-	// Each value is sanitized for the Prolog term parser.
+	// Each value is sanitized for the Prolog term parser, but a statement
+	// variable's, which is the statement it names (D181).
+	read, err := a.statementValues(carneadesSchemeID, variableBindings, statements, nil)
+	if err != nil {
+		return nil, err
+	}
 	missing := []string{}
 	params := make([]string, len(scheme.Variables))
 	for i, v := range scheme.Variables {
 		val, ok := variableBindings[v]
 		if !ok || language.NamesNothing(val) { // a value that names nothing binds nothing
 			missing = append(missing, v)
+		} else if s, ok := read[v]; ok {
+			params[i] = s
 		} else {
 			params[i] = SanitizeBinding(val)
 		}

@@ -133,15 +133,16 @@ func unifier(scheme *caes.Scheme, c terms.Term, stmtID string) (map[string]strin
 }
 
 // agrees checks the values a mover gave (given) against the ones concluding
-// the statement stmtID fixes, as they are or as atoms (SanitizeBinding), in
-// the order of the scheme's variables.
+// the statement stmtID fixes, as they are, as atoms (SanitizeBinding) or as
+// the formulas they read as (sameStatement: a statement variable's value
+// written "¬ p" names ¬p, D181), in the order of the scheme's variables.
 func agrees(scheme *caes.Scheme, stmtID string, fixed, given map[string]string) error {
 	for _, v := range scheme.Variables {
 		f, ok := fixed[v]
 		if !ok {
 			continue
 		}
-		if g := strings.TrimSpace(given[v]); g != "" && g != f && SanitizeBinding(g) != f {
+		if g := strings.TrimSpace(given[v]); g != "" && !sameStatement(g, f) {
 			return fmt.Errorf("concluding %s makes %s %s, not %q (leave %s out: the statement fixes it)",
 				stmtID, v, f, g, v)
 		}

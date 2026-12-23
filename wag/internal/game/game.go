@@ -666,3 +666,9 @@ func (b *graphBridge) Fits(schemeID, stmtID string, given map[string]string) (ma
 func (b *graphBridge) AnswerFits(schemeID, answerVar, stmtID string, given map[string]string) (map[string]string, error) {
 	return b.gs.Adapter.AnswerFits(schemeID, answerVar, stmtID, given)
 }
+
+// StatementValue reads a statement variable's value (see
+// carneades.Adapter.StatementValue, D181).
+func (b *graphBridge) StatementValue(value string) (string, error) {
+	return b.gs.Adapter.StatementValue(value)
+}

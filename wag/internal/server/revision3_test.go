@@ -273,16 +273,28 @@ func TestRevision3SaysWhenANewArgumentIsForTheClaim(t *testing.T) {
 	if !strings.Contains(p, "(no other scheme now; the schemes named above can argue any referenced statement)") || strings.Contains(p, "(none now)") {
 		t.Errorf("an inquiry with its claim set: the list of other schemes still reads as if no statement could be argued")
 	}
-	// What the line says is so. The claim's own formula, given as a part:
+	// What the line says is so. The claim's words, given as a part, make
+	// another statement:
 	var mr moveReply
-	do(t, ts, "POST", "/api/games/"+inq.ID+"/reply", map[string]string{"reply": `{"action":{"type":"support","scheme_id":"AS:expert_opinion","variable_bindings":{"W":"Dr. Okafor","D":"water chemistry","S":"exceeded(lead_level)"}}}`}, &mr)
+	do(t, ts, "POST", "/api/games/"+inq.ID+"/reply", map[string]string{"reply": `{"action":{"type":"support","scheme_id":"AS:expert_opinion","variable_bindings":{"W":"Dr. Okafor","D":"water chemistry","S":"Exceeded lead level"}}}`}, &mr)
 	if mr.Result["accepted"] != true {
 		t.Fatalf("the new argument: %+v", mr.Result)
 	}
 	var st State
 	do(t, ts, "GET", "/api/games/"+inq.ID, nil, &st)
 	if c := st.Statements[st.Claim]; c == nil || c.Label != "out" {
-		t.Errorf("a new argument whose part repeats the claim now argues the claim (%+v): the prompt's line is out of date", c)
+		t.Errorf("a new argument whose part repeats the claim's words now argues the claim (%+v): the prompt's line is out of date", c)
+	}
+	// The claim's own formula, given as the expert's statement, is the claim
+	// (a statement variable takes the statement its value names, D181): the
+	// argument's conclusion is the claim exactly, and argues it.
+	do(t, ts, "POST", "/api/games/"+inq.ID+"/reply", map[string]string{"reply": `{"action":{"type":"support","scheme_id":"AS:expert_opinion","variable_bindings":{"W":"Dr. Mensah","D":"water chemistry","S":"exceeded(lead_level)"}}}`}, &mr)
+	if mr.Result["accepted"] != true {
+		t.Fatalf("the new argument from the claim's formula: %+v", mr.Result)
+	}
+	do(t, ts, "GET", "/api/games/"+inq.ID, nil, &st)
+	if c := st.Statements[st.Claim]; c == nil || c.Label != "in" {
+		t.Errorf("a new argument whose conclusion is the claim exactly leaves it %+v", c)
 	}
 	// The claim, named:
 	do(t, ts, "POST", "/api/games/"+inq.ID+"/reply", map[string]string{"reply": `{"action":{"type":"support","target_stmt_id":"s1","scheme_id":"AS:expert_opinion","variable_bindings":{"W":"Dr. Okafor","D":"water chemistry"}}}`}, &mr)

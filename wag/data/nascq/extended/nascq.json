@@ -105,7 +105,7 @@
    "base_weight": 0.5,
    "variables": {
     "A": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A in generally_true(A); favor(A); generally_accepted(A); doubting_general(A); reason_in_favor(A)"
     }
    },
@@ -125,7 +125,7 @@
    "base_weight": 0.5,
    "variables": {
     "A": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A in group_accepted(G,A); position_to_know_group(G,A); plausibly_true(A)"
     },
     "G": {
@@ -148,7 +148,7 @@
    "base_weight": 0.5,
    "variables": {
     "A": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A in group_accepted(G,A); therefore_true(A)"
     },
     "G": {
@@ -171,7 +171,7 @@
    "base_weight": 0.5,
    "variables": {
     "A": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A in group_accepted(G,A); deliberate(G,A); plausibly_true(A)"
     },
     "G": {
@@ -225,7 +225,7 @@
      "description": "X in group_does(G,X,A); acceptable_norm(X,A,G); morally_acceptable_action(X,A)"
     },
     "A": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A in group_does(G,X,A); acceptable_norm(X,A,G); morally_acceptable_action(X,A)"
     }
    },
@@ -249,7 +249,7 @@
      "description": "G in admired_people(G,A); group_action(X,G)"
     },
     "A": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A in admired_people(G,A)"
     },
     "X": {
@@ -276,7 +276,7 @@
      "description": "G in group_accepted(G,A); valued_to_be_member(G); out_group_not_accept(A,G)"
     },
     "A": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A in group_accepted(G,A); out_group_not_accept(A,G); should_accept(A)"
     }
    },
@@ -773,11 +773,11 @@
    "base_weight": 0.5,
    "variables": {
     "A": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A in can_be_case(A,B); plausibly_not_case(A)"
     },
     "B": {
-     "type": "entity",
+     "type": "proposition",
      "description": "B in can_be_case(A,B); plausibly_case(B)"
     }
    },
@@ -1366,7 +1366,7 @@
    "base_weight": 0.5,
    "variables": {
     "A": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A in special_proposition(A,K); special_in(A,D); special_not_in(A,K); plausible_false(D,A)"
     },
     "D": {
@@ -1399,7 +1399,7 @@
      "description": "A in data_set(D,A)"
     },
     "A1": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A1 in data_account(A1,D); sufficient_account(A1,D); plausible_hypothesis(A1)"
     },
     "D": {
@@ -1435,7 +1435,7 @@
      "description": "C in diagram_set(G,D,C)"
     },
     "C1": {
-     "type": "entity",
+     "type": "proposition",
      "description": "C1 in successful_diagram(C1); plausible_conclusion(C1)"
     }
    },
@@ -1498,7 +1498,7 @@
      "description": "H in hypothesis_event(H,A); sufficient_correlation(H,A); H"
     },
     "A": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A in hypothesis_event(H,A); event_true(A); sufficient_correlation(H,A)"
     }
    },
@@ -1519,11 +1519,11 @@
    "base_weight": 0.5,
    "variables": {
     "H": {
-     "type": "entity",
+     "type": "proposition",
      "description": "H in hypothesis_event(H,A); sufficient_correlation(H,A); ¬H"
     },
     "A": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A in hypothesis_event(H,A); event_false(A); sufficient_correlation(H,A)"
     }
    },
@@ -1749,7 +1749,7 @@
      "description": "A in committed(A,X); commitment_support_evidence(A,X); commitment_contrary_evidence(A,X); committed_to(A,Y)"
     },
     "X": {
-     "type": "entity",
+     "type": "proposition",
      "description": "X in committed(A,X); also_committed(X,Y); commitment_support_evidence(A,X); commitment_contrary_evidence(A,X)"
     },
     "Y": {
@@ -1777,11 +1777,11 @@
      "description": "A in also_committed_questioned(A,X,Y); dialog_committed(A,X); commitment_support_evidence(A,X); commitment_contrary_evidence(A,X); commitment_arises(A,Y)"
     },
     "X": {
-     "type": "entity",
+     "type": "proposition",
      "description": "X in also_committed_questioned(A,X,Y); dialog_committed(A,X); commitment_support_evidence(A,X); commitment_contrary_evidence(A,X)"
     },
     "Y": {
-     "type": "entity",
+     "type": "proposition",
      "description": "Y in also_committed_questioned(A,X,Y); commitment_arises(A,Y)"
     }
    },
@@ -1809,7 +1809,7 @@
      "description": "S in advocates_conclusion(A,S,X); opposite_action(A,S,¬X); strong_advocate(A,S,X); descriptions_opposite(A,S); argument_not_accepted(A,S)"
     },
     "X": {
-     "type": "entity",
+     "type": "proposition",
      "description": "X in advocates_conclusion(A,S,X); opposite_action(A,S,¬X); strong_advocate(A,S,X)"
     }
    },
@@ -1834,7 +1834,7 @@
      "description": "A in initial_commitment(A,S); opposed_commitment(A,S); evidence_not_committed(A,S); inconsistent_commitment(A)"
     },
     "S": {
-     "type": "entity",
+     "type": "proposition",
      "description": "S in initial_commitment(A,S); opposed_commitment(A,S); evidence_not_committed(A,S)"
     }
    },
@@ -1861,7 +1861,7 @@
      "description": "S in advocates_conclusion(A,S,C); committed_opposite(A,S); plausibility_decreased(A,S)"
     },
     "C": {
-     "type": "entity",
+     "type": "proposition",
      "description": "C in advocates_conclusion(A,S,C)"
     }
    },
@@ -1890,7 +1890,7 @@
      "description": "X in not_taken_both(X,C)"
     },
     "C": {
-     "type": "entity",
+     "type": "proposition",
      "description": "C in not_taken_both(X,C); arguer_not_taken_both(A,C)"
     }
    },
@@ -2072,7 +2072,7 @@
      "description": "E in evaluation(A,E,C); evaluation_justified(E,C)"
     },
     "A": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A in evaluation(A,E,C); case(A)"
     },
     "C": {
@@ -2156,7 +2156,7 @@
      "description": "P in image(P,I)"
     },
     "I": {
-     "type": "entity",
+     "type": "proposition",
      "description": "I in image(P,I); exemplify(I); not_indicator(I); reasonable_case(I)"
     }
    },
@@ -2179,7 +2179,7 @@
      "description": "P in recalls(P,M)"
     },
     "M": {
-     "type": "entity",
+     "type": "proposition",
      "description": "M in recalls(P,M); believe_it(M); reasonable_believe(M)"
     }
    },
@@ -2345,7 +2345,7 @@
    "base_weight": 0.5,
    "variables": {
     "A": {
-     "type": "entity",
+     "type": "proposition",
      "description": "A in implies(A,B); A"
     },
     "B": {
@@ -2443,7 +2443,7 @@
    "base_weight": 0.5,
    "variables": {
     "S": {
-     "type": "entity",
+     "type": "proposition",
      "description": "S in would_be_known(S); ¬known(S); uninvestigated(S); ¬S"
     }
    },

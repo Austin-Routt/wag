@@ -110,6 +110,15 @@ func (m *mockGraph) Fits(schemeID, stmtID string, given map[string]string) (map[
 // the variable itself, or answerForm of it, so a statement answerForm(x)
 // binds the variable to x, and the mover's value must be x; any other
 // statement is the variable's value as a whole (nil).
+// StatementValue accepts any value but a formula's signs that are not
+// balanced, which it refuses as the adapter does (D181).
+func (m *mockGraph) StatementValue(value string) (string, error) {
+	if strings.Count(value, "(") != strings.Count(value, ")") {
+		return "", fmt.Errorf("does not read as a formula")
+	}
+	return value, nil
+}
+
 func (m *mockGraph) AnswerFits(schemeID, answerVar, stmtID string, given map[string]string) (map[string]string, error) {
 	x, ok := strings.CutPrefix(stmtID, m.answerForm+"(")
 	if m.answerForm == "" || !ok || !strings.HasSuffix(x, ")") {

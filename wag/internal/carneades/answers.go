@@ -51,6 +51,13 @@ type Answer struct {
 	// the answering argument's premises in free text.
 	FreePremises []string
 
+	// Statements are the scheme's variables that stand for a statement
+	// (D181): a value Bindings gives for one is the statement it names
+	// (statementValue), and one that names none is refused before the board
+	// changes; the answer variable and the Fixed variables, which the adapter
+	// binds itself, are not read from Bindings.
+	Statements map[string]bool
+
 	Standard caes.Standard // proof standard of an issue the answer creates
 }
 
@@ -78,12 +85,22 @@ type Answer struct {
 func (a *Adapter) AnswerQuestion(ans Answer) ([]string, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	// The values of statement variables, read before the board changes (an
+	// opposing position or an exception is made below): one that names no
+	// statement refuses the answer (D181).
+	skip := map[string]bool{ans.AnswerVariable: ans.AnswerVariable != ""}
+	for k := range ans.Fixed {
+		skip[k] = true
+	}
+	read, err := a.statementValues(ans.SchemeID, ans.Bindings, ans.Statements, skip)
+	if err != nil {
+		return nil, err
+	}
 	target := a.Graph.Arguments[ans.TargetArgID]
 	if ans.Locus != LocusStatement && (target == nil || target.Conclusion == nil) {
 		return nil, fmt.Errorf("target argument %q not found", ans.TargetArgID)
 	}
 	var concl *caes.Statement
-	var err error
 	switch ans.Locus {
 	case LocusStatement:
 		s := a.Graph.Statements[ans.LocusStmtID]
@@ -139,6 +156,9 @@ func (a *Adapter) AnswerQuestion(ans Answer) ([]string, error) {
 	termVars := map[string]bool{}
 	for k, v := range ans.Bindings {
 		bindings[k] = v
+	}
+	for k, v := range read {
+		bindings[k], termVars[k] = v, true
 	}
 	for k, v := range ans.Fixed {
 		bindings[k], termVars[k] = v, true

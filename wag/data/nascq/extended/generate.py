@@ -47,6 +47,12 @@ or none is common, the first in alphabetical order of those left (of all the pla
 fixed rule, so the output does not depend on the order of the game's data; a variable the game types nowhere is an
 entity, and an answer variable (a variable conclusion) a proposition.
 
+A variable is a proposition too, whatever its places, where it stands for a statement (D181): where it is a whole
+premise, assumption or exception (or its negation), an argument of a connective (implies), or fills one of the
+places reviewed as taking a statement (STATEMENT_PLACES: "everybody in this group accepts %s", "%s is the case",
+"committed to proposition %s"). The game reads a proposition's value written as a formula of its language as that
+formula, and any other value as one atom, as it reads every value of another type.
+
 Left out (`excluded`, each with its reason): the schemes the game plays; credible_source, which is a scheme of
 core.yml (Wyner's variant, kept for games recorded before 2026-10-13); a scheme with more than one conclusion (the
 game makes one main argument a move); a scheme with a ground formula, a premise, an assumption, an exception or a
@@ -124,6 +130,65 @@ PENDING = {
 }
 
 IDENT = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
+# The connectives whose arguments are statements (D181).
+CONNECTIVES = {'implies/2'}
+# The places of the extended schemes' predicates that take a statement (D181), reviewed on 23 December 2026 by the
+# English of the language's templates and the schemes that fill them: (predicate/arity, argument position), each with
+# the words that show it. Left out on review, though their English could take a statement: should_accept/1 ("you
+# should accept %s"), whose filler in moral_justification_ad_populum is a policy ("accepts policy %s");
+# to_think_acceptable/1 ("%s is acceptable"), whose filler in popular_practice is a practice ("%s is a popular
+# practice"); descriptions_opposite/2, place 1 ("committed to the opposite of %s"), whose filler in
+# pragmatic_inconsistency is the argument ("advocates argument %s"); diagram_set/3, place 2 ("a respective
+# conclusion %s"), which stands for each diagram's conclusion, not one statement.
+STATEMENT_PLACES = {
+    ('admired_people/2', 1),               # admired people ... accepts %s
+    ('advocates_conclusion/3', 2),         # which has proposition %s as its conclusion
+    ('also_committed_questioned/3', 1),    # committed herself to proposition %s
+    ('also_committed_questioned/3', 2),    # also committed to proposition %s
+    ('arguer_not_taken_both/2', 1),        # in arriving at conclusion %s
+    ('believe_it/1', 0),                   # recalling %s is a prima facie reason to believe it
+    ('can_be_case/2', 0),                  # either %s or %s can be the case
+    ('can_be_case/2', 1),
+    ('case/1', 0),                         # %s is the case
+    ('commitment_arises/2', 1),            # may be said to be committed to proposition %s
+    ('commitment_contrary_evidence/2', 1), # might not be committed to %s
+    ('commitment_support_evidence/2', 1),  # the claim that %s is committed to %s
+    ('committed/2', 1),                    # committed to proposition %s
+    ('deliberate/2', 1),                   # whether to accept proposition %s
+    ('dialog_committed/2', 1),             # committed herself to proposition %s
+    ('doubting_general/1', 0),             # reasons for doubting %s is generally true
+    ('evaluation/3', 0),                   # if %s is the case, then an evaluation ...
+    ('event_false/1', 0),                  # %s has been observed to be false
+    ('event_true/1', 0),                   # %s has been observed to be true
+    ('evidence_not_committed/2', 1),       # not committed to %s
+    ('favor/1', 0),                        # if %s is generally accepted as true ...
+    ('generally_accepted/1', 0),           # %s generally accepted as true
+    ('generally_true/1', 0),               # %s is generally accepted as true
+    ('group_accepted/2', 1),               # everybody in this group accepts %s (and %s is true, plausibly true)
+    ('group_does/3', 2),                   # accepts proposition %s as a policy
+    ('has_conclusion/2', 1),               # rule %s has conclusion %s
+    ('hypothesis_event/2', 0),             # if hypothesis %s is true
+    ('hypothesis_event/2', 1),             # then proposition reporting event %s will be observed to be true
+    ('initial_commitment/2', 1),           # committed to proposition %s
+    ('known/1', 0),                        # %s is known to be true
+    ('not_taken_both/2', 1),               # in arriving at conclusion %s
+    ('opposed_commitment/2', 1),           # not really committed to %s
+    ('opposite_action/3', 2),              # personally committed to %s
+    ('out_group_not_accept/2', 0),         # if you do not accept %s (the group accepts %s, above)
+    ('plausible_conclusion/1', 0),         # %s is the most plausible conclusion
+    ('plausible_false/2', 1),              # it is plausible to presume that %s is false
+    ('plausible_hypothesis/1', 0),         # %s is the most plausible hypothesis
+    ('plausibly_case/1', 0),               # %s is plausibly the case
+    ('plausibly_not_case/1', 0),           # %s is plausibly not the case
+    ('plausibly_true/1', 0),               # %s is plausibly true
+    ('position_to_know_group/2', 1),       # in a special position to know that %s is true
+    ('reason_in_favor/1', 0),              # a reason in favor of %s
+    ('reasonable_believe/1', 0),           # it is reasonable to believe %s
+    ('reasonable_case/1', 0),              # reasonable to believe that %s is the case
+    ('special_proposition/2', 0),          # %s is a special type of proposition
+    ('therefore_true/1', 0),               # therefore %s is true
+    ('would_be_known/1', 0),               # %s would be known if it were true
+}
 
 
 def read(rel):
@@ -284,12 +349,28 @@ def base_typing(core, schemes, edges):
     return roles, places, exc_question, set(by_cid)
 
 
+def stands_for_statement(v, formulas):
+    """Whether v stands for a statement in the formulas (D181): a whole formula (or its negation), an argument (or a
+    negated argument) of a connective, or the filler of a reviewed statement place."""
+    var = ('var', v)
+    for t in formulas:
+        body = t[1] if t[0] == 'neg' else t
+        if body == var:
+            return True
+        if body[0] != 'cmp':
+            continue
+        for i, a in enumerate(body[2]):
+            if (a[1] if a[0] == 'neg' else a) == var and (key(body) in CONNECTIVES or (key(body), i) in STATEMENT_PLACES):
+                return True
+    return False
+
+
 def var_type(v, formulas, places, conclusion_var):
     """A variable's type (the module's docstring): the profile's types (agent, action) only where every place of the
     game's that it fills gives it that type alone; else the type every such place allows, the first in alphabetical
     order where several are left, or, none being common, the first of all their types; entity where the game types
-    none of its places; an answer variable is a proposition."""
-    if v == conclusion_var:
+    none of its places; an answer variable, and a variable that stands for a statement (D181), is a proposition."""
+    if v == conclusion_var or stands_for_statement(v, formulas):
         return 'proposition'
     seen = []
     for t in formulas:

@@ -516,7 +516,8 @@ func (gs *GameState) applyAction(
 		}
 	case va.TargetArgID == "" && va.TargetStmtID == "" && va.Type == "support":
 		nAssumptions := gs.Adapter.AssumptionCount()
-		if argIDs, err = gs.Adapter.AddSupport(ownerID, va.CarneadesSchemeID, va.VariableBindings, weight); err != nil {
+		if argIDs, err = gs.Adapter.AddSupportWith(ownerID, va.CarneadesSchemeID, va.VariableBindings,
+			gs.NASCQ.GetScheme(va.SchemeID).StatementVariables(), weight); err != nil {
 			return nil, nil, err
 		}
 		gs.Adapter.RetractAssumptionsSince(nAssumptions)
@@ -533,6 +534,7 @@ func (gs *GameState) applyAction(
 			AnswerVariable: va.AnswerVariable,
 			Fixed:          va.Fixed,
 			FreePremises:   nascq.FreePremises(va.VariableBindings),
+			Statements:     gs.NASCQ.GetScheme(va.SchemeID).StatementVariables(),
 			Standard:       caes.PE,
 		})
 		if err != nil {

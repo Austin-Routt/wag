@@ -110,6 +110,20 @@ named only its argument in its row; the row now names the premise (`executed.pre
 (`test_to_wag_other_reporting.py`, T14b). `wag-report.json` was made again: 13292.33 and 13292.233 name the premise
 they were made at, and nothing else changes.
 
+**Statement variables** (2026-12-23; D181, `../game-rules.md` §2). The game reads a value given for a variable that
+stands for a statement as the statement it names (generic support's ground ¬p is the statement ¬p, not the atom p),
+so the replay sends such a value, where it is a formula, as the formula, compact (`binding_values`, from `/api/meta`'s
+declared types); every other value as before. A move at a premise of an argument played with one of the game's schemes
+names the game's own id for that premise, matched to the record's premise by its position in the scheme's template
+and checked by its predicate and arity (`template_keys`), as a move at an Other premise names its free-text id
+(`free_keys`): the game writes the negation inside a statement it builds from an answer as `not(...)`, the record as
+¬, and before such a move named the record's formula, which the game refused (S7). Cases M11-M12
+(`test_to_wag_moves.py`). `wag-report.json` was made again: its data's sha256 changed (the extended data's types),
+and nothing else. Today's seven releases, replayed on the new game and compared row by row with their replay at
+1fda419: six are identical (every row, count, verdict and label); in 58092 one reply that S7 refused (58092.401, at a
+premise of an argument from evidence) now plays at the premise its record names, and its verdict and every other
+label are as before.
+
 ## Checking and replaying, from a clean checkout
 
 ```sh

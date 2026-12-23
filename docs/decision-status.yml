@@ -1574,7 +1574,8 @@ decisions:
       owner's acceptance (the workspace's verify/release-v2-2026-12-23/REGISTER.md)
     note: the census is done and the new exceptions are in the releases; release v2's kit is built and rehearsed (on
       stand-in replies every release passes validate.py), and the recoding of the 293 settled steps waits on the
-      writer; in the game, a bridge's named scheme cannot yet play beneath its generic step (the design's §6)
+      writer; since D181 a bridge's named scheme can attach beneath its generic step (the design's §6), and the kit
+      is rebuilt after the third party's analysis (the workspace's review-2026-12-23/RESPONSE.md §7)
   D175:
     status: no-change
     verified: true
@@ -1636,3 +1637,16 @@ decisions:
       run, the floors, the rehearsal and the registration (the design''s §2); the owner''s other choices (its §11)'
     note: approved 23 December with the full panel, and the same day strict G2 was clarified to count generic
       support with Other (its §13); nothing registered or run yet
+  D181:
+    status: applied
+    verified: true
+    components:
+      game: applied
+      annotation: applied
+    evidence:
+    - wag/internal/carneades/statement_value.go
+    - wag/internal/nascq/statement_variables_test.go
+    - wag/internal/server/statement_values_test.go
+    - docs/kialo-batch2/test_to_wag_moves.py
+    note: today's seven releases replayed on the new game, row by row against 1fda419; six identical, and in 58092 one
+      reply S7 refused now plays where its record says, verdicts and the other labels unchanged

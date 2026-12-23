@@ -282,5 +282,53 @@ class Replay(unittest.TestCase):
         self.assertEqual(row(report, 'x.4')['integration'], 'coverage_gap')
 
 
+
+class StatementValues(unittest.TestCase):
+    """M11-M12, D181: a statement variable's value is sent as its formula, and a played argument's premises are keyed
+    by template position."""
+
+    def setUp(self):
+        self.saved = (dict(replay.STATEMENT_VARIABLES), dict(replay.TEMPLATES))
+        replay.STATEMENT_VARIABLES.clear()
+        replay.TEMPLATES.clear()
+        replay.STATEMENT_VARIABLES['AS:defeasible_modus_ponens'] = {'A', 'B'}
+        replay.TEMPLATES['AS:defeasible_modus_ponens'] = (['implies(A,B)', 'A'], [])
+        replay.TEMPLATES['AS:expert_opinion'] = (['expert(W,D)', 'in_domain(S,D)', 'asserts(W,S)'], ['based_on_evidence(W)'])
+
+    def tearDown(self):
+        replay.STATEMENT_VARIABLES.clear()
+        replay.STATEMENT_VARIABLES.update(self.saved[0])
+        replay.TEMPLATES.clear()
+        replay.TEMPLATES.update(self.saved[1])
+
+    def test_m11_a_statement_variables_formula_is_sent_as_the_formula(self):
+        got = replay.binding_values({'A': '¬ wage_freeze', 'B': 'implies(a_b, c)', 'C': 'f(x_y)'}, 'AS:defeasible_modus_ponens')
+        # A and B are statement variables: their formulas whole (compact); C is not: its words, as before.
+        self.assertEqual(got, {'A': '¬wage_freeze', 'B': 'implies(a_b,c)', 'C': 'f(x y)'})
+        # An atom is sent as words, as before: the game makes the same atom of them.
+        self.assertEqual(replay.binding_values({'A': 'wage_freeze'}, 'AS:defeasible_modus_ponens'), {'A': 'wage freeze'})
+        # A scheme the game declares no statement variable of (an older server's meta): words, as before.
+        self.assertEqual(replay.binding_values({'A': '¬p'}, 'AS:other_scheme'), {'A': '¬p'})
+
+    def test_m12_premises_are_keyed_by_template_position(self):
+        inst = {'premises': [{'role': 'premise', 'formula': 'implies(¬p, ¬q)'}, {'role': 'premise', 'formula': '¬p'}]}
+        act = {'scheme_id': 'AS:defeasible_modus_ponens'}
+        # The game wrote the answer's negation inside the conditional as not(...): the record's formula names its id.
+        self.assertEqual(replay.template_keys(inst, act, {'premises': ['implies(¬p,not(q))', '¬p']}),
+                         {'implies(¬p,¬q)': 'implies(¬p,not(q))'})
+        # The same spelling: nothing to key; a different predicate at a position: not keyed; other numbers: nothing.
+        self.assertEqual(replay.template_keys(inst, act, {'premises': ['implies(¬p,¬q)', '¬p']}), {})
+        self.assertEqual(replay.template_keys(inst, act, {'premises': ['other(¬p,not(q))', '¬p']}), {})
+        self.assertEqual(replay.template_keys(inst, act, {'premises': ['implies(¬p,not(q))']}), {})
+        # Other is keyed by free_keys, not by position.
+        self.assertEqual(replay.template_keys(inst, {'scheme_id': 'AS:other'}, {'premises': ['a', 'b']}), {})
+        # An answer's premises include the scheme's assumptions, in their order; a new argument's may not.
+        expert = {'premises': [{'role': 'premise', 'formula': 'expert(w,d)'}, {'role': 'premise', 'formula': 'in_domain(¬p,d)'},
+                               {'role': 'premise', 'formula': 'asserts(w,¬p)'}, {'role': 'assumption', 'formula': 'based_on_evidence(w)'}]}
+        self.assertEqual(replay.template_keys(expert, {'scheme_id': 'AS:expert_opinion'},
+                                              {'premises': ['expert(w,d)', 'in_domain(not(p),d)', 'asserts(w,not(p))', 'based_on_evidence(w)']}),
+                         {'in_domain(¬p,d)': 'in_domain(not(p),d)', 'asserts(w,¬p)': 'asserts(w,not(p))'})
+
+
 if __name__ == '__main__':
     unittest.main()

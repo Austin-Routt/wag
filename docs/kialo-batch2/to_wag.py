@@ -310,6 +310,13 @@ WALTON_TO_WAG = {}
 # can be the conclusion of such a scheme (Pyon and Ri 2022, p. 801), so the replay binds that variable to the formula
 # its move concludes, its target's whole formula (bind_thesis_independent, in main).
 THESIS_INDEPENDENT = {}
+# The game's statement variables (D181, `/api/meta`): game id -> the variables its data types "proposition", and its
+# answer variable; Other has none (its premises are free text). The replay sends a formula bound to one as the formula
+# (binding_values), which the game reads as the statement it names; every other value as the player would type it.
+STATEMENT_VARIABLES = {}
+# Each game scheme's premise and assumption templates (`/api/meta`'s "carneades"): game id -> (premises, assumptions),
+# the order of the premises of an argument made with it (template_keys).
+TEMPLATES = {}
 
 
 def game_schemes(meta):
@@ -442,6 +449,18 @@ def words(value):
     return str(value).replace("_", " ").strip()
 
 
+def binding_values(bindings, scheme):
+    """A move's variable bindings for the game scheme `scheme`: the value of one of its statement variables (D181,
+    STATEMENT_VARIABLES) written as a formula (a bracket or ¬) as that formula, compact, which the game reads as the
+    statement it names (generic support's ground ¬p is the statement ¬p, implies(p,q) the conditional); every other
+    value as the player would type it (words). Before (D181), every value was sent as words, and the game made an
+    atom of a formula's letters ("¬p" became p, its opposite). An atom is sent as before: the game makes the same atom
+    of its words."""
+    stmt = STATEMENT_VARIABLES.get(scheme) or set()
+    return {k: (compact(v) if k in stmt and isinstance(v, str) and ("(" in v or "¬" in v) else words(v))
+            for k, v in (bindings or {}).items()}
+
+
 def polarity_of(item, kialo_relation):
     """Whether a claim argues for or against its target, its stance on its immediate target: the annotated polarity,
     else its role's, else the Kialo relation (pro, con); None where none says. Not the side that moves, which is
@@ -514,6 +533,59 @@ def free_keys(inst, act, argument):
     recorded = {compact(q.get("formula")) for q in (inst or {}).get("premises") or []
                 if isinstance(q, dict) and isinstance(q.get("formula"), str)}
     return {norm(f): i for f, i in zip(bound, ids) if f in recorded and isinstance(i, str)}
+
+
+def head(formula):
+    """A formula's predicate and arity, its negation's own (¬p is p's), ("p", 0) for an atom; None for a variable
+    alone (a template such as generic support's A) or what reads as no formula."""
+    f = compact(formula).lstrip("¬")
+    m = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)(?:\((.*)\))?", f, re.S)
+    if not m or m.group(1)[:1].isupper():
+        return None
+    if m.group(2) is None:
+        return (m.group(1), 0)
+    depth, n = 0, 1
+    for ch in m.group(2):
+        depth += (ch == "(") - (ch == ")")
+        n += ch == "," and depth == 0
+    return (m.group(1), n)
+
+
+def template_keys(inst, act, argument):
+    """The ids the game gave the record's premise formulas a move made with one of its schemes (not Other) put on the
+    board, by template position (D181): {formula: id}, only where the id is not the formula. An argument's premises are
+    its scheme's premises and assumptions, in their order (TEMPLATES: the assumptions are among them where the move
+    answered, not where it made an argument of its own); the record's premises and assumptions are the same scheme's,
+    in its order. A position is mapped where its template is a variable alone (generic support's A) or the record's
+    formula and the game's id have one predicate and arity; nothing where the numbers differ. The game writes a
+    statement it builds as its engine does (an answer's negation inside a formula as not(...): implies(a,not(b))),
+    the record as its writer did (implies(a,¬b)): a move at that premise names the game's id (board_id). Before
+    (D181), it named the record's formula, which the game refused (S7) where the two were written differently."""
+    if not isinstance(act, dict) or act.get("scheme_id") in (None, "AS:other") or not isinstance(argument, dict):
+        return {}
+    ids = argument.get("premises")
+    prem, assum = TEMPLATES.get(act["scheme_id"]) or ([], [])
+    recorded = [compact(q.get("formula")) for q in (inst or {}).get("premises") or []
+                if isinstance(q, dict) and isinstance(q.get("formula"), str) and (q.get("role") or "premise") in ("premise", "assumption")]
+    if not isinstance(ids, list) or len(ids) != len(recorded):
+        return {}
+    if len(ids) == len(prem) + len(assum):
+        template = list(prem) + list(assum)
+    elif len(ids) == len(prem):
+        template = list(prem)
+    else:
+        return {}
+    out = {}
+    for t, f, i in zip(template, recorded, ids):
+        if isinstance(i, str) and f and norm(f) != norm(i) and (head(t) is None or head(f) == head(i)):
+            out[norm(f)] = i
+    return out
+
+
+def move_keys(inst, act, argument):
+    """The ids the game gave the record's premise formulas a move put on the board: an Other move's (free_keys), or a
+    scheme's, by template position (template_keys)."""
+    return free_keys(inst, act, argument) or template_keys(inst, act, argument)
 
 
 def norm(formula):
@@ -1086,6 +1158,18 @@ def main():
     THESIS_INDEPENDENT.clear()
     THESIS_INDEPENDENT.update({x["id"]: x["answer_variable"] for x in (meta or {}).get("schemes") or []
                                if isinstance(x, dict) and x.get("thesis_independent") and x.get("answer_variable")})
+    STATEMENT_VARIABLES.clear()
+    TEMPLATES.clear()
+    for x in (meta or {}).get("schemes") or []:
+        if not isinstance(x, dict) or not isinstance(x.get("id"), str):
+            continue
+        if not x.get("free"):
+            vs = {v for v, spec in (x.get("variables") or {}).items() if isinstance(spec, dict) and spec.get("type") == "proposition"}
+            if x.get("answer_variable"):
+                vs.add(x["answer_variable"])
+            STATEMENT_VARIABLES[x["id"]] = vs
+        c = x.get("carneades") or {}
+        TEMPLATES[x["id"]] = (list(c.get("premises") or []), list(c.get("assumptions") or []))
     played = {}  # claim id -> {"arg": aN, "conclusion": stmt id}
     played_inst = {}  # instance id -> the same: each claim's primary instance, and each of its stages played (play_stages)
     report = []
@@ -1193,7 +1277,7 @@ def main():
             sw = (sec.get("scheme") or {}).get("walton_id") or "none"
             sconc = compact((sec.get("conclusion") or {}).get("formula") or "")
             wag2 = WALTON_TO_WAG.get(sw)
-            bindings = {k: words(v) for k, v in (sec.get("bindings") or {}).items()}
+            bindings = binding_values(sec.get("bindings"), wag2)
             text = (sec.get("conclusion") or {}).get("en") or sconc or literal
             # Where it goes: a premise of the primary, or of a stage played before it, as the board has it.
             target = None
@@ -1250,10 +1334,11 @@ def main():
                 st = state()
                 concl = st["arguments"][arg]["conclusion"] if arg in st["arguments"] else None
                 at = {"arg": arg, "conclusion": concl}
-                keys = free_keys(sec, act, st["arguments"].get(arg))
+                keys = move_keys(sec, act, st["arguments"].get(arg))
                 if keys:
                     at["keys"] = arg_keys[arg] = keys
-                    formula_of.update((k, f) for f, k in keys.items() if k != f)
+                    if how in ("other", "other-new"):
+                        formula_of.update((k, f) for f, k in keys.items() if k != f)
                 if how in ("other", "other-new"):
                     at["other"] = True
                 if how == "other-new" and sconc and isinstance(concl, str) and concl != sconc:
@@ -1309,7 +1394,7 @@ def main():
                 who = side if not against else ("con" if side == "pro" else "pro")
                 target = board_id(target, played.get(owner))  # the claim's statement as its move put it on the board
                 act = {"type": kind, "target_stmt_id": target, "scheme_id": wag2,
-                       "variable_bindings": {k: words(v) for k, v in (ins.get("bindings") or {}).items()},
+                       "variable_bindings": binding_values(ins.get("bindings"), wag2),
                        "text": (ins.get("conclusion") or {}).get("en") or conc}
                 why = f"Kialo {owner}: the discussion's instance {ins.get('id')}, {sw} (D096)"
                 r = move(who, act, why)
@@ -1501,7 +1586,7 @@ def main():
             return entry
         wag = WALTON_TO_WAG.get(wid)
         acts = [("statement", {"type": "support", "target_stmt_id": stmt, "scheme_id": wag, "text": literal,
-                               "variable_bindings": {k: words(v) for k, v in (inst.get("bindings") or {}).items()}})] if wag else []
+                               "variable_bindings": binding_values(inst.get("bindings"), wag)})] if wag else []
         acts.append(("other", {"type": "support", "target_stmt_id": stmt, "scheme_id": "AS:other", "text": literal,
                                "variable_bindings": dict(other_premises(inst, literal, (stmt, own)))}))
         errors = []
@@ -1519,10 +1604,11 @@ def main():
             s = state()
             concl = s["arguments"][arg]["conclusion"] if arg in s["arguments"] else None
             played[cid] = {"arg": arg, "conclusion": concl}
-            keys = free_keys(inst, act, s["arguments"].get(arg))
+            keys = move_keys(inst, act, s["arguments"].get(arg))
             if keys:
                 played[cid]["keys"] = keys
-                formula_of.update((k, f) for f, k in keys.items() if k != f)
+                if act.get("scheme_id") == "AS:other":
+                    formula_of.update((k, f) for f, k in keys.items() if k != f)
             played_inst[inst.get("id") or cid] = played[cid]
             entry["played"], entry["arg"] = how, arg
             entry["executed"] = {"how": how, "scheme_id": act["scheme_id"], "target_stmt": stmt, "type": "support",
@@ -1718,7 +1804,7 @@ def main():
         sid = sid or stmt
         literal = " ".join(a.get("literal") or [it["text"]])[:300]
         wag = WALTON_TO_WAG.get(wid)
-        bindings = {k: words(v) for k, v in (inst.get("bindings") or {}).items()}
+        bindings = binding_values(inst.get("bindings"), wag)
         cq = (a.get("role") or {}).get("cq")
         conc = norm((inst.get("conclusion") or {}).get("formula"))
         conc_en = (inst.get("conclusion") or {}).get("en") or literal
@@ -1904,10 +1990,11 @@ def main():
                 concl = s["arguments"][arg]["conclusion"] if arg in s["arguments"] else None
                 played[cid] = {"arg": arg, "conclusion": concl}
                 # The premises a move with Other bound, as the game keyed them, for the moves at them (S7).
-                keys = free_keys(inst, act, s["arguments"].get(arg))
+                keys = move_keys(inst, act, s["arguments"].get(arg))
                 if keys:
                     played[cid]["keys"] = arg_keys[arg] = keys
-                    formula_of.update((k, f) for f, k in keys.items() if k != f)
+                    if act.get("scheme_id") == "AS:other":
+                        formula_of.update((k, f) for f, k in keys.items() if k != f)
                 played_inst[inst.get("id") or cid] = played[cid]
                 entry["played"] = how
                 entry["arg"] = arg
