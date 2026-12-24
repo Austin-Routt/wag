@@ -141,8 +141,9 @@ jobs:
       - name: The game's extended schemes are what generate.py writes from walton.yml and the catalogue, typed as the game types their questions
         run: python3 -I wag/data/nascq/extended/test_generate.py
       - name: Fetch the upstream walton.yml the cleaning was written for
+        # --retry: a transient refusal of the host (an HTTP 503 on 24 December 2026, at 1737a5e) is retried, not failed.
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/walton.yml" \
+          curl -fsSL --retry 4 --retry-delay 10 -o "$RUNNER_TEMP/walton.yml" \
             https://raw.githubusercontent.com/basakkurtuldu/walton-argumentation-schemes-for-carneades-4/master/walton.yml
           echo "1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c  $RUNNER_TEMP/walton.yml" | sha256sum -c - || {
             echo "::error::the upstream walton.yml is not the file the cleaning's edits were written for (docs/scheme-registry/walton-clean/CHANGELOG.md)"
