@@ -137,6 +137,19 @@ words) is sent once more with the words of the record's premise that states it, 
 row says so (`with_words`; release v2's `REGISTER.md` §9; cases M13-M14). Today's seven releases replay with every
 label as before.
 
+**The game's analogy and sign** (change 6 (a), 24 December 2026; D001, D057, D002, D103's mark). The game's analogy
+plays `walton.yml`'s two-case form, so 13292.61, coded analogy against 13292.13's conclusion, is played with the game's
+analogy, as a move about that statement, as intended: before, the game's old form (A and C) refused its bindings (S2),
+and it was played with Other (`failed`), as proposal D001-D028-D029 foresaw until this step. The gold re-pins the three
+NASCQ files (`validate.py --repin`), and its history says why; no coding changed. `wag-report.json` was made again
+through WAG's handler (`test_to_wag_handler.py`, H1): 13292.61's row and the counts that follow from it
+(`with_their_scheme` 25, `with_other` 17, `as_intended_not_other` 30, `as_intended` 43, `failed` 4; the annotation
+preservation's `all_recorded_formulas_equal` 24, `bindings_not_compared` 17, `changed_premises` 18), the data's and the
+gold's sha256, and the game's argument numbers, which shift; every other row as before. H3's count with 13292.218 held
+back is 41 as intended (29 not Other). `wag-game.json` was made again with a server built from commit `9882ba4` (built
+in a git worktree, so its `build` records no commit): 145 entries in the history (146 before: one refusal fewer), and
+the scores Pro 124.5 and Con 71 (119 and 71 before).
+
 ## Checking and replaying, from a clean checkout
 
 ```sh
