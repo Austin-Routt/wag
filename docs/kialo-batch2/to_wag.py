@@ -257,7 +257,9 @@ its inputs' items.json and case.json are the items file's and the case
 record's; the annotation file is the converged.json or released.json its run
 wrote (its inputs' annotations), or a migration of one that a migration report
 beside the status records (migration-report.json, whose sha256 the report pins
-as `migration_sha256`); and it has a status for every record (R3.1; the
+as `migration_sha256`), or a recode of change 6 of either that a recode report
+beside the file records (<stem>.report.json, pinned as `recode_sha256`); and it
+has a status for every record (R3.1; the
 reviews of revision 3: A W5; cases S1-S8). Until 23 December 2026 the digests
 were looked for under any name, and the file replayed was compared with the
 file beside the status, so a released.json changed in place was joined to the
@@ -384,6 +386,19 @@ def digests(value):
 
 # A migration of a converge.py run's released.json whose report the status join reads (migrate_c5_exceptions.py's).
 MIGRATIONS = ("wag-migration-c5-exceptions/1",)
+# A recode of change 6 (recode_c6.py's copy mode) of a run's file, or of a migration of one: its report lies beside
+# the file replayed (<stem>.report.json) and records its input and its output (REGISTER-C6, merge item 2; the system
+# review of 24 December 2026, PLAY-2: change 6's release list paired 5 of the 7 recoded copies with statuses the join
+# then refused).
+RECODES = ("wag-recode-c6/1",)
+
+
+def _report(path):
+    """A migration's or recode's report, or None when there is none or it is not JSON."""
+    try:
+        return go_load(path) if os.path.isfile(path) else None
+    except (OSError, ValueError):
+        return None
 
 
 def read_status(path, annotations, items, case_path, records):
@@ -395,7 +410,8 @@ def read_status(path, annotations, items, case_path, records):
       - the file replayed is the converged.json or the released.json its run wrote (its inputs' annotations), or a
         migration of one: a migration report beside the status (migration-report.json, as migrate_c5_exceptions.py
         writes it) whose input is the run's file and whose output is the file replayed (a pass of the run, or a file
-        changed since, is not: its records are not those);
+        changed since, is not: its records are not those); or a recode of change 6 of either, which a recode report
+        beside the file replayed (<stem>.report.json, as recode_c6.py's copy mode writes it) records by both ends;
       - it has a status for every record replayed.
     Before (until 23 December 2026; the third party's review of the test design, F10), the items' and case's digests
     were looked for among all the inputs, under any name, and the file replayed was compared with the file now beside
@@ -423,17 +439,25 @@ def read_status(path, annotations, items, case_path, records):
     mine, migration = sha256_file(annotations), None
     if mine not in wrote:
         report = os.path.join(os.path.dirname(os.path.abspath(path)), "migration-report.json")
-        try:
-            rep = go_load(report) if os.path.isfile(report) else None
-        except (OSError, ValueError):
-            rep = None
-        if not (isinstance(rep, dict) and rep.get("format") in MIGRATIONS
-                and isinstance(rep.get("released_sha256"), str) and rep["released_sha256"] in wrote
-                and rep.get("out_sha256") == mine):
-            sys.exit(f"{path}: {annotations} is neither the converged.json nor the released.json its run wrote (their "
-                     "sha256 are its inputs' annotations), nor a migration of one that a migration report beside it "
-                     "records, so its statuses describe other records")
-        migration = report
+        rep = _report(report)
+        migrated = (isinstance(rep, dict) and rep.get("format") in MIGRATIONS
+                    and isinstance(rep.get("released_sha256"), str) and rep["released_sha256"] in wrote)
+        if migrated and rep.get("out_sha256") == mine:
+            migration = [report]
+        else:
+            # A recode of change 6, of the run's file or of the migration's output (whose report links it to the
+            # run's file): its own report, beside the file replayed, names both ends.
+            recode = os.path.splitext(os.path.abspath(annotations))[0] + ".report.json"
+            rec = _report(recode)
+            sources = set(wrote) | ({rep["out_sha256"]} if migrated and isinstance(rep.get("out_sha256"), str)
+                                    and SHA256.match(rep["out_sha256"]) else set())
+            if not (isinstance(rec, dict) and rec.get("format") in RECODES and rec.get("mode") == "copy"
+                    and rec.get("out_sha256") == mine and rec.get("in_sha256") in sources):
+                sys.exit(f"{path}: {annotations} is neither the converged.json nor the released.json its run wrote "
+                         "(their sha256 are its inputs' annotations), nor a migration of one that a migration report "
+                         "beside it records, nor a recode of either that a recode report beside the file records, so "
+                         "its statuses describe other records")
+            migration = ([report] if rec["in_sha256"] not in wrote else []) + [recode]
     lacking = sorted(c for c in records if not isinstance(claims.get(c), dict) or not claims[c])
     if lacking:
         sys.exit(f"{path}: it has no status for {', '.join(lacking)}, which {annotations} holds")
@@ -1180,8 +1204,10 @@ def main():
                            else (None, None))
     if statuses is not None:
         pins["status_sha256"] = sha256_file(args.status)
-    if migration:
-        pins["migration_sha256"] = sha256_file(migration)  # the file replayed is this migration's output
+    for step in migration or ():
+        # The file replayed is this migration's or recode's output, or the input of the recode that follows it.
+        key = "recode_sha256" if step.endswith(".report.json") else "migration_sha256"
+        pins[key] = sha256_file(step)
     title = game_title(disc)
     # A claim with no record is listed as missing and counted, not dropped from the order unseen (E8).
     missing = [it["kialo_claim_id"] for it in items["items"]
