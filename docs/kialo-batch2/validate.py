@@ -140,6 +140,18 @@ NULLARY = {k[:-2] for k in WALTON.get('language') or {} if k.endswith('/0')}
 MIGRATED = json.load(open(REPO + 'docs/scheme-registry/walton-clean/id-migrations.json'))['schemes']
 for old, new in MIGRATED.items():
     W[old] = W[new]
+# Scheme IDs a decision retired with no one successor (a split is not a rename: id-migrations.json maps one id to
+# one), each with its successors and the decision: a record that names one is refused with them (since change 6:
+# rule, D026). The annotation check reads the same list (wag/internal/annotate).
+RETIRED_PATH = REPO + 'wag/data/annotation/retired.json'
+RETIRED = json.load(open(RETIRED_PATH, encoding='utf-8'))['schemes']
+
+def unknown_scheme(wid):
+    """The message for a walton_id walton.yml lacks: for a retired one, what replaced it and the decision."""
+    r = RETIRED.get(wid) if isinstance(wid, str) else None
+    if not r:
+        return f'unknown walton_id {wid}'
+    return f'unknown walton_id {wid}: retired by {r["decision"]}, replaced by {" or ".join(r["replaced_by"])}'
 comp = json.load(open(REPO + 'docs/scheme-registry/links.json'))['entries']
 NASCQ = REPO + 'wag/data/nascq/'
 # A format-1 file is checked against the game's questions the format-1 gold was
@@ -158,8 +170,11 @@ WAG2W = {k: v['carneades_id'] for k, v in json.load(open(NASCQ + 'schemes.json')
 GAME_OF = {w: k for k, w in WAG2W.items()}
 # The answer schemes (D075): each concludes an exception of another scheme. Since change 5 (proposal D173,
 # 2026-12-16) also factor_interference, slight_consequence, relevant_difference and better_course.
+# Since change 6 (proposal D019-D020-D024-D026, D108, 2026-12-24) also bridge_from_exceptional_case, which concludes
+# the established rule's exception rule_exception_or_excuse(R,C).
 ANSWER_SCHEMES = ('bad_outweighs_good', 'good_outweighs_bad', 'better_means', 'finding_out_first',
-                  'factor_interference', 'slight_consequence', 'relevant_difference', 'better_course')
+                  'factor_interference', 'slight_consequence', 'relevant_difference', 'better_course',
+                  'bridge_from_exceptional_case')
 errors, unresolved_values = [], []
 def err(m): errors.append(m)
 
@@ -431,6 +446,7 @@ ATOM_RE = re.compile(r'[a-z][a-z0-9_]*')
 # Every input this check reads, which a gold pins (R16; docs/annotation-records.md §2).
 PINNED = {'items.json': ITEMS, 'lexicon.json': LEX, 'case.json': CASE,
           'walton.yml': WALTON_PATH, 'id-migrations.json': REPO + 'docs/scheme-registry/walton-clean/id-migrations.json',
+          'retired.json': RETIRED_PATH,
           'links.json': REPO + 'docs/scheme-registry/links.json', 'positions.json': REPO + 'wag/data/annotation/positions.json',
           'nascq/schemes.json': NASCQ + 'schemes.json',
           'nascq/critical_questions.json': NASCQ + 'critical_questions.json',
@@ -955,7 +971,7 @@ for it in gold['items']:
             if ins['bindings']: err(f'{cid}: {wid} with bindings')
             if wid == 'none' and s['fit'] != 'none': err(f'{cid}: none scheme with fit {s["fit"]}')
             continue
-        if wid not in W: err(f'{cid}: unknown walton_id {wid}'); continue
+        if wid not in W: err(f'{cid}: {unknown_scheme(wid)}'); continue
         if bad_binding: continue  # its formulas cannot be compared: said once, above
         sch = W[wid]
         if set(ins['bindings']) != set(sch['variables']): err(f'{cid}: {wid} binds {sorted(ins["bindings"])} not {sch["variables"]}')

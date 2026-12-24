@@ -64,6 +64,7 @@ step test-ask-check python3 -I docs/kialo-routes/test_ask_check.py
 step test-converge python3 -I docs/kialo-routes/test_converge.py
 step test-migrate-d167 python3 -I docs/kialo-routes/test_migrate_d167.py
 step test-migrate-c5-exceptions python3 -I docs/kialo-routes/test_migrate_c5_exceptions.py
+step test-recode-c6 python3 -I docs/kialo-batch2/test_recode_c6.py
 step test-own-scheme python3 -I docs/kialo-routes/test_own_scheme.py
 step test-fidelity python3 -I docs/kialo-routes/test_fidelity.py
 step test-to-wag-inputs python3 -I docs/kialo-batch2/test_to_wag_inputs.py

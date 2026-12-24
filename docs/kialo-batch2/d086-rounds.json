@@ -1165,11 +1165,11 @@
     "polarity",
     "scheme"
    ],
-   "draft": 1,
-   "review": "agreed",
-   "agreed_rev": "7802bb64802a6377effae5c9fd64a85e9f2267f592ac47c5c176cbbec42eb448",
-   "agreed_by": "the owner's choice",
-   "agreed_date": "2026-12-04",
+   "draft": 2,
+   "review": "not reviewed",
+   "agreed_rev": null,
+   "agreed_by": null,
+   "agreed_date": null,
    "objections": [],
    "exchanges": [
     {
@@ -1187,6 +1187,14 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
+    },
+    {
+     "exchange": "change 6",
+     "date": "2026-12-24",
+     "draft": 2,
+     "reviewer": "not yet: the recode changes its coding, which is reviewed again",
+     "developer": "its rule instance read as rule_prescriptive, as proposal D019-D020-D024-D026 reads the gold (D026: the evaluation part, a higher rate on beef, is the rule's content, read as the conduct): its rule premise rule_conduct(A,C), its conclusion is_required(C), E dropped; the challenge at its rule premise follows. Its coding changed, so back to review; the agreement of 2026-12-04 (the owner's choice) is not carried",
+     "record": "docs/proposals/D019-D020-D024-D026.yml; docs/kialo-batch2/recode_c6.py"
     }
    ]
   },
@@ -1471,9 +1479,9 @@
    ],
    "draft": 2,
    "review": "agreed",
-   "agreed_rev": "bcf6e278522945a74c6052af5b5facc4ca1e0e30cbf7e3134d6deafa953b2202",
+   "agreed_rev": "300e4003dfc19a21d77f52c98266fd31b2e7ed614dfedbab9ad53513327b55af",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-12-16",
+   "agreed_date": "2026-12-24",
    "objections": [],
    "exchanges": [
     {
@@ -1507,6 +1515,14 @@
      "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
      "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
      "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
+    },
+    {
+     "exchange": "change 6",
+     "date": "2026-12-24",
+     "draft": 2,
+     "reviewer": "none: the proposal renames a retired scheme an alternative named, not this item's coding",
+     "developer": "its alternative rule named rule_prescriptive, the form it means (tax design, a conduct; the proposal's reading); its coding unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D019-D020-D024-D026.yml; docs/kialo-batch2/recode_c6.py"
     }
    ]
   },
@@ -1846,11 +1862,11 @@
     "target_claim",
     "target_instance"
    ],
-   "draft": 2,
-   "review": "agreed",
-   "agreed_rev": "b9bd5a9fe83976bb04370f4516c764b77c1e5c62a264cfb92f296e4fdaacd7a2",
-   "agreed_by": "the owner's choice",
-   "agreed_date": "2026-12-04",
+   "draft": 3,
+   "review": "not reviewed",
+   "agreed_rev": null,
+   "agreed_by": null,
+   "agreed_date": null,
    "objections": [],
    "exchanges": [
     {
@@ -1876,6 +1892,14 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
+    },
+    {
+     "exchange": "change 6",
+     "date": "2026-12-24",
+     "draft": 3,
+     "reviewer": "not yet: the recode changes its coding, which is reviewed again",
+     "developer": "its secondary rule instance read as rule_prescriptive, as the proposal reads the gold (the liberty to choose is the rule's content, read as the conduct): rule_conduct(A,C), concluding is_required(C), E dropped; #2's premise that carries #1's conclusion carries is_required(state_stays_out_of_meat_eating), the challenge at the rule premise follows, and #2's alternative rule is rule_prescriptive. Its coding changed, so back to review; the agreement of 2026-12-04 (the owner's choice) is not carried",
+     "record": "docs/proposals/D019-D020-D024-D026.yml; docs/kialo-batch2/recode_c6.py"
     }
    ]
   },

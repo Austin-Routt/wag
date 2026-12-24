@@ -717,7 +717,7 @@ func (c *Collection) CheckIn(a Annotation, d *Dataset, set map[string]Annotation
 		}
 		sc, ok := c.schemes[wid]
 		if !ok {
-			add("%s is not a scheme of walton.yml", wid)
+			add("%s", notAScheme(wid))
 			continue
 		}
 		declared := map[string]bool{}
