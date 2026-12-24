@@ -107,7 +107,7 @@ func TestRuleCases(t *testing.T) {
 	const docs = "../../../docs/"
 	raw, err := os.ReadFile(docs + "kialo-batch2/rule-cases.yml")
 	if err != nil {
-		t.Skip("the docs are not here:", err)
+		t.Fatal("the docs are not here:", err)
 	}
 	var f struct {
 		Retired []struct {

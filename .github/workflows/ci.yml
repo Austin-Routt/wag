@@ -31,7 +31,14 @@ jobs:
       - name: go vet
         run: go vet ./...
       - name: go test
-        run: go test -count=1 -timeout 30m ./...
+        # go test -json, read by tools/check_go_test_json.py (its own tests first): a failed test or build fails the
+        # step, every skip is shown with its reason, and a skip tools/go-test-skips.txt does not allow fails it (the
+        # code review of 24 December 2026, CODE-2 and CODE-7: a skipped test was counted as a pass). The default shell
+        # has no pipefail: go test's own failure is set to fail the pipe.
+        run: |
+          python3 -I ../tools/test_check_go_test_json.py
+          set -o pipefail
+          go test -count=1 -timeout 30m -json ./... 2>&1 | python3 -I ../tools/check_go_test_json.py ../tools/go-test-skips.txt
       - name: Check the synthetic offline evidence bundle
         # Record/payload identity and procedural consideration only; no truth
         # or native game-admission claim follows from this check.

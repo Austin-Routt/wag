@@ -31,7 +31,7 @@ func TestEveryEdgeCase(t *testing.T) {
 	}
 	doc, err := os.ReadFile("../../../docs/scheme-registry/nascq-edges.md")
 	if err != nil {
-		t.Skip("the docs are not here:", err)
+		t.Fatal("the docs are not here:", err)
 	}
 	if !strings.Contains(string(doc), EdgeTable(cases)) {
 		t.Error("docs/scheme-registry/nascq-edges.md is not the table of the shipped data: run wag-cli --edges > ../docs/scheme-registry/nascq-edges.md")

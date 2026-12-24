@@ -28,7 +28,7 @@ func TestBuiltinIsTheDocsCopy(t *testing.T) {
 		}
 		b, err := os.ReadFile(doc)
 		if err != nil {
-			t.Skip("the docs are not here:", err)
+			t.Fatal("the docs are not here:", err)
 		}
 		if !bytes.Equal(a, b) {
 			t.Errorf("wag/data/%s differs from %s: copy it again", emb, doc)

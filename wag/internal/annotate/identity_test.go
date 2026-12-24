@@ -412,7 +412,7 @@ func TestFormat1IsCheckedAsMade(t *testing.T) {
 	d, _ := builtin(t)
 	b, err := os.ReadFile("../../../docs/kialo-batch2/gold-format1.json")
 	if err != nil {
-		t.Skip("the docs are not here:", err)
+		t.Fatal("the docs are not here:", err)
 	}
 	// It is checked against the walton.yml it was made with, which format1/
 	// keeps beside it (D039: kept as it was), not as walton.yml is since.
@@ -457,7 +457,7 @@ func TestAgreementFieldsAcrossFormats(t *testing.T) {
 	d, _ := builtin(t)
 	b, err := os.ReadFile("../../../docs/kialo-batch2/gold-format1.json")
 	if err != nil {
-		t.Skip("the docs are not here:", err)
+		t.Fatal("the docs are not here:", err)
 	}
 	_, old, err := parseAnnotationFile(b)
 	if err != nil {
@@ -597,7 +597,7 @@ func TestAgreementLeavesUnresolvedOut(t *testing.T) {
 func TestFormat1TargetOfAnUnflaggedLoneInstance(t *testing.T) {
 	b, err := os.ReadFile("../../../docs/kialo-batch2/gold-format1.json")
 	if err != nil {
-		t.Skip("the docs are not here:", err)
+		t.Fatal("the docs are not here:", err)
 	}
 	_, old, err := parseAnnotationFile(b)
 	if err != nil {
@@ -1649,7 +1649,7 @@ func TestFormat1FragmentConclusions(t *testing.T) {
 	d, c := builtin(t)
 	b, err := os.ReadFile("../../../docs/kialo-batch2/gold-format1.json")
 	if err != nil {
-		t.Skip("the docs are not here:", err)
+		t.Fatal("the docs are not here:", err)
 	}
 	_, old, err := parseAnnotationFile(b)
 	if err != nil {

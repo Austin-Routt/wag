@@ -2327,6 +2327,43 @@ class InterimConvergence(Case):
         st, _ = self.converge(run, '--align', al, '--interim')
         self.assertEqual(st['interim']['held'], [])
 
+    def test_the_lexicon_it_holds_later_proposals_against_is_read(self):
+        # The code review of 24 December 2026, CODE-10: without --align, --interim reads the lexicon itself, to hold the
+        # review's later proposals against it. Before, a lexicon that could not be read was read as none, and no
+        # proposal was held: here the review proposes an atom of the lexicon with another English.
+        lex = read(os.path.join(B2, 'lexicon.json'))
+        atom = sorted(lex)[0]
+        ps = passes()                                    # the passes propose nothing: no alignment is needed
+        rv = reviewer_bank(atom, 'something else than the lexicon says')
+        good = copy_dataset(os.path.join(self.tmp, 'good'))
+        st, _ = self.converge(self.make(ps, reviews=rv, dataset_dir=good), '--interim')
+        self.assertEqual(st['interim']['held'], ['13292.2'])
+        self.assertIn("interim (D161): the review proposes %s ('something else than the lexicon says'), which the alignment so "
+                      "far gives another meaning (the lexicon: %r): held until the final alignment" % (atom, lex[atom]),
+                      self.release['held_back']['13292.2'])
+        for name, broken, why in (('cut', '{"%s": ' % atom, 'Expecting value'), ('none', None, 'No such file or directory'),
+                                  ('list', '["%s"]' % atom, 'it is not a lexicon')):
+            with self.subTest(name):
+                ds = copy_dataset(os.path.join(self.tmp, name))
+                if broken is None:
+                    os.remove(os.path.join(ds, 'lexicon.json'))
+                else:
+                    with open(os.path.join(ds, 'lexicon.json'), 'w', encoding='utf-8') as fh:
+                        fh.write(broken)
+                run = self.make(ps, reviews=rv, dataset_dir=ds)
+                # An earlier step refuses it first: the reviewer's own reading of each claim it reviewed is checked by
+                # validate.py with the dataset's lexicon (K25, R3.1 §1.2), which cannot read it.
+                self.assertIn('validate.py did not check review/own-r.json: lexicon.json: ', self.refused(run, '--interim'))
+                # A --diagnostic run, which releases nothing, goes on past that step; --interim then refuses it.
+                e = self.refused(run, '--interim', '--diagnostic')
+                self.assertIn("--interim needs the dataset's lexicon.json, to hold the review's later proposals against it: ", e)
+                self.assertIn(why, e)
+                # With --align, the alignment's own step reads the lexicon, before --interim, and refuses one it cannot read.
+                if broken is None or name == 'cut':
+                    al = AlignmentMadeFrom.alignment(self, run, ps, [], amap={})
+                    self.assertIn("--align needs the dataset's lexicon.json",
+                                  self.refused(run, '--align', al, '--interim', '--diagnostic'))
+
     def test_a_pass_proposal_added_after_the_alignment_is_still_refused(self):
         run = self.make(self.ps, reviews=reviewer_bank('riverbank'))
         al = self.after_the_passes(run)
@@ -2582,6 +2619,46 @@ class BaseRelease(Case):
         self.assertIn('not one release', self.refused(self.run_of(self.OWN), '--base-release', bad))
         dump(dict(rel, tier='diagnostic', diagnostic=['a diagnostic run'], items=[]), os.path.join(bad, 'release.json'))
         self.assertIn('diagnostic', self.refused(self.run_of(self.OWN), '--base-release', bad))
+
+    def with_dataset(self, run, dataset='kialo-13292-batch2'):
+        """The run, its run.json naming its dataset (as wag-llm writes it; the other cases' name none)."""
+        p = os.path.join(run, 'run.json')
+        rj = read(p)
+        rj['settings']['dataset'] = dataset
+        dump(rj, p)
+        return run
+
+    def test_the_base_release_is_of_this_runs_dataset(self):
+        # The code review of 24 December 2026, CODE-10: the base release's run.json, where its run's folder is here, says
+        # which dataset the release was converged from. Before, one that could not be read was read as a run of no
+        # dataset, and a release of another dataset's run was taken.
+        base = self.base_release()
+        run = self.with_dataset(self.run_of(self.OWN))
+        wave1 = os.path.join(self.tmp, 'wave-1-run')                 # the run base_release() names
+        # Its run's folder is not here (a release copied from another machine): nothing says its dataset; taken.
+        st, _ = self.converge(run, '--review-all', '--base-release', base)
+        self.assertEqual(st['base_release']['records'], 3)
+        os.makedirs(wave1)
+        rj = os.path.join(wave1, 'run.json')
+        dump({'settings': {'dataset': 'kialo-13292-batch2'}}, rj)     # this run's dataset: taken
+        st, _ = self.converge(run, '--review-all', '--base-release', base)
+        self.assertEqual(st['base_release']['records'], 3)
+        dump({'settings': {'dataset': 'kialo-14258'}}, rj)
+        self.assertIn("--base-release %s: it was converged from a run of the dataset kialo-14258, not this run's "
+                      "kialo-13292-batch2" % base, self.refused(run, '--review-all', '--base-release', base))
+        for broken, why in (('{"settings": {"dataset": "kialo-14258"', 'cannot be read (Expecting'),
+                            (b'{"settings": "\xff"}', 'cannot be read ('),
+                            ('[{"dataset": "kialo-14258"}]', "is not a run's settings"),
+                            ('{"settings": "kialo-14258"}', "is not a run's settings")):
+            with self.subTest(broken):
+                with open(rj, 'wb') as fh:
+                    fh.write(broken if isinstance(broken, bytes) else broken.encode('utf-8'))
+                self.assertIn("--base-release %s: its run's run.json %s %s" % (base, rj, why),
+                              self.refused(run, '--review-all', '--base-release', base))
+        os.remove(rj)
+        os.makedirs(rj)                                              # there, and no file
+        self.assertIn("its run's run.json %s cannot be read (Is a directory)" % rj,
+                      self.refused(run, '--review-all', '--base-release', base))
 
     def test_a_sample_is_scored_on_the_runs_own_claims(self):
         base = self.base_release()

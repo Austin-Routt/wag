@@ -9,6 +9,9 @@ a cascade where its statement is not on the board); M11-M12, a statement variabl
 played argument's premises keyed by template position (D181); M11b, a nested negation compared in either spelling
 (D182); M13-M14, a stage's value that the game's language cannot read (D181's S2) sent once more as the words of the
 premise that states it (release v2's REGISTER.md §9). test_to_wag_handler.py plays the gold through WAG's own handler.
+With these, test_to_wag_norm.py's cases N1-N7 run here: the replay reads a formula as the board keys it, double
+negations cancelled in either spelling (D185; the code review of 24 December 2026, CODE-3). N5 builds a program of the
+engine with Go, so this test needs Go on PATH.
 
 usage: python3 -I test_to_wag_moves.py
 """
@@ -27,6 +30,11 @@ sys.dont_write_bytecode = True  # no __pycache__ beside to_wag.py: the tree stay
 spec = importlib.util.spec_from_file_location('replay', Path(__file__).resolve().parent / 'to_wag.py')
 replay = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(replay)
+# test_to_wag_norm.py's cases N1-N7, run with this file's (it is no step of its own).
+spec = importlib.util.spec_from_file_location('test_to_wag_norm', Path(__file__).resolve().parent / 'test_to_wag_norm.py')
+norm_cases = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(norm_cases)
+NormEngineKeys, NormNegatedClaim = norm_cases.NormEngineKeys, norm_cases.NormNegatedClaim
 
 CLAIM = 'will_occur(price_rise)'
 

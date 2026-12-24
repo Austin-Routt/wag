@@ -247,23 +247,25 @@ func TestGameGenVariablesAndBackedQuestions(t *testing.T) {
 }
 
 // Case XA3 (docs/c5-game.md, C5.3's switch): a backup edge's across mark
-// names a decision the register has, and has decided.
+// names a decision the register has, and has decided. The open decision is
+// the test's own, added to its copy of the register (the check reads the
+// register it is given): until 24 December 2026 it was the register's first
+// open decision, and the test skipped, checking no mark, once the register
+// had none (the code review of that day, CODE-2).
 func TestAcrossMarkNamesADecidedDecision(t *testing.T) {
 	s := sources(t)
 	reg, err := LoadRegister(root)
 	if err != nil || reg == nil {
 		t.Fatalf("the register: %v", err)
 	}
-	open := ""
+	const open = "D998"
 	for _, d := range reg.Decisions {
-		if d.Status != "decided" {
-			open = d.ID
-			break
+		if d.ID == open || d.ID == "D999" {
+			t.Fatalf("the register has %s, which this test takes for a decision of its own, or for none", d.ID)
 		}
 	}
-	if open == "" {
-		t.Skip("no open decision in the register")
-	}
+	reg.Decisions = append(append([]Decision(nil), reg.Decisions...),
+		Decision{ID: open, Title: "an open decision of this test", Status: "open"})
 	const first = "backup_edges:\n- cq: CQ:side_effect\n  scheme: AS:sign\n"
 	for _, c := range []struct{ id, want string }{
 		{"D999", "which the register does not have"},
