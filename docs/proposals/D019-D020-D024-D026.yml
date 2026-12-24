@@ -145,7 +145,7 @@
 
 decisions: [D019, D020, D024, D025, D026, D104, D105, D106, D107, D108]
 title: "The rule family: exceptions that name what they block, the established rule's actor form, argument from rules in two forms, and the exceptional case as an answer"
-applied: "2026-12-24, on change 6 (a)'s branch and merged only if change 6's gate keeps it, through walton-clean/tools/edits.py (RULES_F20; D019, D020, D024, D025 and D026 under the owner's standing rule of 2026-11-22, D104-D108 registered under it on 2026-11-28; version 6), with the recommended texts of the choices (C1)-(C7), pending the owner's answers to (C1), (C4) and (C6)"
+applied: "2026-12-24, on change 6 (a)'s branch and merged only if change 6's gate keeps it, through walton-clean/tools/edits.py (RULES_F20; D019, D020, D024, D025 and D026 under the owner's standing rule of 2026-11-22, D104-D108 registered under it on 2026-11-28; version 6), with the recommended texts of the choices (C1)-(C7); the owner took the recommended texts of (C1) and (C6) on 2026-12-24, amending D104's and D109's wording, and (C4) is settled under D043"
 summary: |-
   **What changes.**
   - **D020, D019: defeasible modus ponens.** Its rule premise becomes
@@ -345,6 +345,8 @@ summary: |-
       D104's text would also make the major premise nearly restate the
       conclusion, rule_waived(R,X), "R can be waived for X": the argument
       would assume much of what it argues.
+    - Answered: the owner took the recommended text on 2026-12-24 ("Yes, as
+      proposed"), and D104's wording is amended.
   - (C2) **The ids of argument from rules (D026, which names no ids).**
     - Proposed: rule retired; rule_evaluative and rule_prescriptive new.
       Neither reading is the scheme's alone (the book prints both with a
@@ -369,6 +371,9 @@ summary: |-
     a good excuse, or a weightier duty, that sets aside the rule on %s."
     Listed so that both texts are before the owner (the library's in the
     workspace's NOTES.md §6).
+    - Settled under D043 on 2026-12-24, as the developer told the owner: D105
+      decides the formulas, which are the library's, and D043 the template's
+      words.
   - (C5) **The bridge's premises (D108 names the route, not its
     premises).** The exceptional case concludes that R can be waived for X
     (56, p. 344): that the case qualifies. Where the rule's own terms except
@@ -465,6 +470,9 @@ summary: |-
       the report. Letting Other state new formulas changes what a player may
       argue without a scheme: that is for play to ask, if it needs it, not
       for the replay.
+    - Answered: the owner took the recommended text on 2026-12-24 ("Yes, as
+      proposed"), and D109's wording is amended. Change 7 makes every scheme
+      of the catalogue playable, so that the coverage gap has no case left.
   - (C7) **F20's contrasts (point (d)).** With no generic, the generator
     lists every member of a family as a contrast of every other
     (generate.go; F15, with 25 members, is so already). The figures of both

@@ -3034,9 +3034,9 @@ decisions:
   docs: ["wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1, §4 item 6", "wag-workspace verify/rule-family/DESIGN.md"]
   decided:
     date: "2026-11-28"
-    by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6)"
+    by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6); amended by the owner, 2026-12-24 (\"Yes, as proposed\", to the developer's question whether to take the recommended wording of choice (C1) of proposal D019-D020-D024-D026, version 6)"
     decision: >-
-      Yes: exceptional binds the rule R and the case X in every formula: the case is an exception to that rule, which can be waived in that case.
+      Yes: exceptional binds the rule R and the case X in every formula: the case is an exception to that rule, which can be waived in that case. Amended by the owner on 2026-12-24 (the proposal's choice (C1)): every formula names R, and every one but the general major premise names X. The major premise, waivable_for_exceptions(R), is about R and any case: bound to X, it would nearly restate the conclusion, rule_waived(R,X), and a counter to it defeats the argument for every case at once.
     recorded: "to apply: proposal D019-D020-D024-D026, after an independent review and after the owner's verdicts of exchange 3 are imported (walton.yml is an input every verdict records)"
 
 - id: D105
@@ -3054,7 +3054,7 @@ decisions:
     by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6)"
     decision: >-
       Yes: regulative_rule states that the agent is subject to the rule, addressee_of(A,X), and its exception names the agent and the act, excuse_or_overriding_duty(A,X), as the schemes library has them; the 0-ary excuse goes.
-    recorded: "to apply: proposal D019-D020-D024-D026, after an independent review and after the owner's verdicts of exchange 3 are imported (walton.yml is an input every verdict records)"
+    recorded: "to apply: proposal D019-D020-D024-D026, after an independent review and after the owner's verdicts of exchange 3 are imported (walton.yml is an input every verdict records); the template of excuse_or_overriding_duty/2 is in our words, as D043 requires, since the library's repeats eight words of the book (the proposal's choice (C4), settled under D043, as the developer told the owner on 2026-12-24)"
 
 - id: D106
   title: One mapping for 55.1's first question
@@ -3119,9 +3119,9 @@ decisions:
   docs: ["wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1, §4 item 6", "wag-workspace verify/rule-family/DESIGN.md"]
   decided:
     date: "2026-11-28"
-    by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6)"
+    by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6); amended by the owner, 2026-12-24 (\"Yes, as proposed\", to the developer's question whether to take the recommended wording of choice (C6) of proposal D019-D020-D024-D026, version 6, and to make every scheme playable change 7, after the owner asked: \"Should we instead ensure that steps don't fail?\")"
     decision: >-
-      Yes: a claim coded with a scheme the game lacks is played with Other, its conclusion the instance's formula where the instance states one, not its text.
+      Yes: a claim coded with a scheme the game lacks is played with Other, its conclusion the instance's formula where the instance states one, not its text. Amended by the owner on 2026-12-24 (the proposal's choice (C6)): its conclusion the instance's formula where the instance states one and the game can give it; where it cannot, the replay records a coverage gap that names the instance's formula and what the move concludes, and never counts it a success. The game is not changed for it: Other concludes a statement on the board or the claim's text, as now. The gap is closed at its cause instead: change 7 makes every scheme of the catalogue playable (wag-workspace verify/change7-2026-12-24/PLAN.md).
     recorded: "to apply: to_wag.py, with its tests, beside proposal D019-D020-D024-D026's recode of 13292.46 and .29, after the owner's verdicts of exchange 3 are imported"
 
 - id: D110
