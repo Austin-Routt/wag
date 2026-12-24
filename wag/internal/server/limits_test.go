@@ -42,7 +42,7 @@ func TestADeeplyNestedStatementIsRefusedAtOnce(t *testing.T) {
 	defer ts.Close()
 	deep := strings.Repeat("f(", 1600) + "x" + strings.Repeat(")", 1600)
 	start := time.Now()
-	if code, body := newGameCode(t, ts, deep); code != 400 || !strings.Contains(body, "nested 1600 parentheses deep") {
+	if code, body := newGameCode(t, ts, deep); code != 400 || !strings.Contains(body, "nested 1600 levels deep") {
 		t.Fatalf("a claim nested 1600 deep: HTTP %d %s", code, body)
 	}
 	var st State
@@ -78,6 +78,119 @@ func TestADeeplyNestedStatementIsRefusedAtOnce(t *testing.T) {
 	// What players write is far below the limits.
 	if code, body := newGameCode(t, ts, "asserts(the_who, not(possible(should_be_performed(tax_meat))))"); code != 200 {
 		t.Errorf("a formula nested four deep: HTTP %d %s", code, body)
+	}
+}
+
+// The nesting limit counts every level of a term the reader builds, not only
+// parentheses (the review of 24 December 2026, CODE-8): a claim 3,999 lists
+// deep (7,999 characters) was accepted, and each read of its board took
+// 78 ms; one of 3,999 prefix operators took a new game more than a minute,
+// and one of 2,666 chained operators four seconds, as long for each read of
+// the board, and 28 seconds for an assertion of it. Each is refused at once,
+// as a claim and as a move's statement.
+func TestANestedListOrOperatorChainIsRefusedAtOnce(t *testing.T) {
+	ts := newTestServer(t)
+	defer ts.Close()
+	var st State
+	do(t, ts, "POST", "/api/games", map[string]any{"mode": "debate", "claim": "should_be_performed(x)", "allow_other": true,
+		"seats": []map[string]string{{"name": "A", "kind": "human"}, {"name": "B", "kind": "human"}}}, &st)
+	start := time.Now()
+	for name, deep := range map[string]string{
+		"lists 3999 deep":           strings.Repeat("[", 3999) + "p" + strings.Repeat("]", 3999),
+		"3999 prefix operators":     strings.Repeat("^", 3999) + "p",
+		"1999 alternating prefixes": strings.Repeat("!¬", 1999) + "p",
+		"2666 chained operators":    strings.Repeat("p-", 2666) + "p",
+		"1500 chained or":           strings.Repeat("p or ", 1500) + "p",
+		"lists in parentheses":      strings.Repeat("f([", 20) + "p" + strings.Repeat("])", 20),
+	} {
+		// Checked first on its own: a statement the limit lets through would
+		// hold the server for minutes.
+		if err := checkStatement("the statement", deep); err == nil || !strings.Contains(err.Error(), "levels deep") {
+			t.Errorf("%s: checkStatement says %v", name, err)
+			continue
+		}
+		if code, body := newGameCode(t, ts, deep); code != 400 || !strings.Contains(body, "levels deep") {
+			t.Errorf("%s as a claim: HTTP %d %.200s", name, code, body)
+		}
+		var e struct{ Error string }
+		assert := map[string]any{"type": "assert", "statement": deep, "polarity": "for", "target_stmt_id": "should_be_performed(x)"}
+		if code := do(t, ts, "POST", "/api/games/"+st.ID+"/move", map[string]any{"action": assert}, &e); code != 400 || !strings.Contains(e.Error, "levels deep") {
+			t.Errorf("%s as an assertion: HTTP %d %.200q", name, code, e.Error)
+		}
+	}
+	if d := time.Since(start); d > 3*time.Second {
+		t.Errorf("the refusals took %v", d)
+	}
+}
+
+// termDepth is how deep a term the reader built goes: one level for each
+// compound and each list.
+func termDepth(t terms.Term) int {
+	d := 0
+	switch x := t.(type) {
+	case terms.Compound:
+		for _, a := range x.Args {
+			d = max(d, termDepth(a))
+		}
+		return d + 1
+	case terms.List:
+		for _, a := range x {
+			d = max(d, termDepth(a))
+		}
+		return d + 1
+	}
+	return 0
+}
+
+// nesting counts the levels of the term the reader would build, never fewer
+// (the review of 24 December 2026, CODE-8), on the reader's tokens: text in a
+// string, a character or a comment holds no term, and a comma ends an
+// argument's chain of operators.
+func TestNestingCountsTheLevelsTheReaderBuilds(t *testing.T) {
+	for s, want := range map[string]int{
+		"should_be_performed(tax_meat)":                                  1,
+		"¬should_be_performed(tax_meat)":                                 2,
+		"asserts(the_who, not(possible(should_be_performed(tax_meat))))": 4,
+		"[[[p]]]":             3,
+		"^^^p":                3,
+		"p-p-p":               2,
+		"p or q or r":         2,
+		"f(-p)":               2,
+		"f(¬a, ¬b, ¬c, ¬d)":   2,
+		`f("((((", '[[[', p)`: 1,
+		"p // ((((((((":       0,
+		"https://example.org/search?q=a+b+c+d+e+f+g+h+i+j+k+l+m+n+o+p+q+r+s+t+u+v+w+x+y+z+a+b+c+d+e+f+g+h": 0,
+		"The city should build bike lanes.":        0,
+		"Governments should tax meat (and dairy).": 1,
+	} {
+		if got := nesting(s); got != want {
+			t.Errorf("nesting(%q) = %d, want %d", s, got, want)
+		}
+	}
+	// What the reader reads is no deeper than nesting counts.
+	for _, s := range []string{
+		strings.Repeat("f(", 40) + "x" + strings.Repeat(")", 40),
+		strings.Repeat("[", 40) + "p" + strings.Repeat("]", 40),
+		strings.Repeat("^", 40) + "p",
+		strings.Repeat("¬", 40) + "p",
+		strings.Repeat("!¬", 20) + "p",
+		strings.Repeat("p-", 40) + "p",
+		strings.Repeat("p or ", 40) + "p",
+		strings.Repeat("p div ", 40) + "p",
+		strings.Repeat("f([-", 20) + "p" + strings.Repeat("])", 20),
+		strings.Repeat("g(a, ", 20) + strings.Repeat("b*", 20) + "c" + strings.Repeat(")", 20),
+		"a*b+c/d-e%f&&g||h",
+		"x < y && -z >= 2.5",
+		"asserts(w, ¬not(not(p)))",
+		"f(a-b-c, g(h-i), [j, -k, ¬l])",
+	} {
+		term, ok := terms.ReadString(s)
+		if !ok {
+			t.Fatalf("fixture: the reader does not read %q", s)
+		}
+		if d, n := termDepth(term), nesting(s); n < d {
+			t.Errorf("nesting(%.60q) = %d, but the reader builds a term %d deep", s, n, d)
+		}
 	}
 }
 
