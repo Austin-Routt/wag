@@ -1,4 +1,6 @@
-# Annotating Kialo claims as Walton scheme instances: guidelines, version 2
+# Annotating Kialo claims as Walton scheme instances: guidelines, version 6
+
+*Sections 1 to 4 are version 2. Sections 5 to 8 add versions 3 to 6, each dated; where a later section differs from an earlier one, the later section decides.*
 
 These guidelines replace the conventions of the first pilot (`docs/kialo-pilot/pilot.md`). They follow the third-party audit of that pilot (2026-10-13, §7) and the owner's decisions of the same date:
 - the schemes of `walton.yml` (the Walton–Carneades collection) are the authority on scheme definitions, with the book's compendium (Walton, Reed & Macagno 2008, ch. 9) for the critical questions;
@@ -324,11 +326,12 @@ The format of the annotation records, version 2 (decision D092, 2026-11-24). One
                "alternatives": [{"walton_id": "practical_reasoning1", "why_not": "…"}]},
     "bindings": {"A": "tax_meat", "G": "food_less_affordable_for_poor"},
     "premises": [
-      {"role": "premise", "formula": "brings_about(tax_meat,food_less_affordable_for_poor)", "en": "Taxing meat brings about …", "status": "explicit"},
-      {"role": "premise", "formula": "bad(food_less_affordable_for_poor)", "en": "That is bad.", "status": "supplied"},
-      {"role": "exception", "formula": "good_outweighs(tax_meat,food_less_affordable_for_poor)", "en": "…", "status": "supplied"},
-      {"role": "exception", "formula": "too_slight(tax_meat,food_less_affordable_for_poor)", "en": "…", "status": "supplied"},
-      {"role": "exception", "formula": "harm_discounted_by_bearer(tax_meat,food_less_affordable_for_poor)", "en": "…", "status": "supplied"}
+      {"role": "premise", "formula": "brings_about(tax_meat,food_less_affordable_for_poor)", "en": "The action 'governments put a tax on meat' brings about 'food becomes more expensive for the many people who cannot afford it'.", "status": "explicit"},
+      {"role": "premise", "formula": "bad(food_less_affordable_for_poor)", "en": "'food becomes more expensive for the many people who cannot afford it' is bad.", "status": "supplied"},
+      {"role": "exception", "formula": "good_outweighs(tax_meat,food_less_affordable_for_poor)", "en": "The action 'governments put a tax on meat' has good consequences that outweigh 'food becomes more expensive for the many people who cannot afford it'.", "status": "supplied"},
+      {"role": "exception", "formula": "too_slight(tax_meat,food_less_affordable_for_poor)", "en": "In deciding on action 'governments put a tax on meat', 'food becomes more expensive for the many people who cannot afford it' is too slight a consequence to count.", "status": "supplied"},
+      {"role": "exception", "formula": "harm_discounted_by_bearer(tax_meat,food_less_affordable_for_poor)", "en": "In deciding on action 'governments put a tax on meat', the harm 'food becomes more expensive for the many people who cannot afford it' counts for less because of whom it would fall on.", "status": "supplied"},
+      {"role": "exception", "formula": "net_benefit(tax_meat)", "en": "All told, the benefits of the action 'governments put a tax on meat' outweigh its costs.", "status": "supplied"}
     ],
     "conclusion": {"formula": "¬should_be_performed(tax_meat)", "en": "Meat should not be taxed."}
   }],
@@ -368,7 +371,7 @@ The two annotators and the adjudicator found these gaps. Batch 3 applies them; `
    - `side_effect` and `alternative_means` become values of `role.move`, a finer label beside the kind.
    - A claim at the conclusion of the argument it answers is not a `cq_answer`: a further consequence that ranks nothing is a `rebuttal` when it argues against that conclusion and an `independent_pro` when it argues for it (OC2), with `role.move` `side_effect` where it is one. The game's questions at a conclusion (`CQ:side_effect`, `CQ:opposite_consequences`) are that rebuttal route; a challenge record names them in `wag_cq`.
 4. **Pros of a policy.**
-   - Use practical reasoning only when S2 is a state distinct from the action, and the annotator supplies at most one of: S1, A→S2, S2→G.
+   - Use practical reasoning only when S2 is a state distinct from the action. (This version also let the annotator supply at most one of S1, A→S2 and S2→G. Version 5's R5.1, §7, replaces that limit: the claim states or implies the distinctive premise, and you supply the others.)
    - A proposal with a purpose is `positive_consequences`.
    - A bare proposal is `none` with role `action_amendment`. A proposal is bare when the claim states no reason of its own, and its words imply none: a reason that only its context gives is not supplied to it, and its code stays `none` (since change 6, §8, R6.2).
 5. **The primary instance** is the one whose conclusion reaches the target. Causal facts that back an evaluative premise make the classification primary and the causal chain secondary.

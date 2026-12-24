@@ -450,6 +450,25 @@ class Rules(unittest.TestCase):
         self.assertIn('UNRESOLVED (1)', out)
         self.assertIn('13292.8: its target formula', out)
 
+    def test_the_guidelines_worked_example_is_a_valid_record(self):
+        # The system review of 24 December 2026 (DOC-4): the guidelines' one complete worked record (§4) is in every
+        # annotator's prompt, and it had lacked an exception change 5 added (net_benefit, D173) and the templates R21
+        # requires. It must pass validate.py in place of the gold's record for its claim, with the gold's
+        # adjudication (a gold's field the example does not show).
+        with open(os.path.join(DOC, 'guidelines.md'), encoding='utf-8') as fh:
+            text = fh.read()
+        section = text[text.index('\n## 4. Output'):text.index('\n## 5. ')]
+        blocks = re.findall(r'```json\n(.*?)\n```', section, re.S)
+        self.assertEqual(len(blocks), 1, 'one worked record in §4')
+        example = json.loads(blocks[0])
+        g = copy.deepcopy(GOLD)
+        items = g['items']
+        at = [k for k, it in enumerate(items) if it['kialo_claim_id'] == example['kialo_claim_id']]
+        self.assertEqual(len(at), 1, example['kialo_claim_id'])
+        example['adjudication'] = items[at[0]].get('adjudication')
+        items[at[0]] = example
+        self.passes(g)
+
     # D115 (2026-11-29): the readings a gold accepts beside its target (target.accepted).
     def accepted(self, g):
         return item(g, '13292.141')['target']['accepted']
