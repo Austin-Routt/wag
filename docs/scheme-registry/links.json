@@ -2593,7 +2593,7 @@
       },
       {
        "compendium_label": "Premise 2",
-       "note": "unparsable; dropped at instantiation",
+       "note": "upstream's formula is unparsable (a doubled parenthesis) and was dropped at instantiation; WAG's cleaned walton.yml reads it as needed_nonarbitrary(A,F)",
        "walton": [
         {
          "formula": "needed_nonarbitrary((A,F)",
@@ -2622,7 +2622,7 @@
      "cq_map": [
       {
        "cq": "CQ1",
-       "note": "dropped at instantiation",
+       "note": "upstream's formula is unparsable (a doubled parenthesis) and was dropped at instantiation; WAG's cleaned walton.yml reads it as needed_nonarbitrary(A,F)",
        "walton": [
         {
          "formula": "needed_nonarbitrary((A,F)",
