@@ -1,7 +1,11 @@
-# WAG rules and game modes (as implemented, 2026-10-13)
+# WAG rules and game modes (as implemented at change 6 (a), 24 December 2026)
 
-This is the rulebook of the code on this branch. The design reasons and the
-review of the sources are in `review-2026-10-13-part2.md`.
+This is the rulebook of the code on this branch: change 6 (a)'s integration
+(`wt/change6a`, 24 December 2026), whose game includes the two-case analogy
+(D001), sign's exception (D002), D103's mark, the rule family and change 6
+(b)'s one identity for a proposition (D185). The design reasons and the review
+of the sources are in `review-2026-10-13-part2.md`; the departures from the
+sources are listed in §12.
 
 ## 1. The board
 
@@ -21,13 +25,49 @@ The board is a Carneades-4 argument graph. Every statement is labelled **In**,
     holds exactly when no argument on the other side is in force and the
     best argument for the position weighs more than 0.5 (a lead of more than
     0.5 cannot be had over an argument of 0.30 or more). They differ only with
-    a moderator's weights outside that range. The thresholds are Carneades'
-    parameters (Gordon, Prakken and Walton 2007); whether to scale them to the
-    presets is an open design question (an independent review of 13 December
-    2026), not settled here.
+    a moderator's weights outside that range. The thresholds, 0.5 and 0.3, are
+    constants of the engine's code (`alpha` and `beta` in `Standard.greater`,
+    `carneades-4/src/engine/caes/caes.go`). Gordon, Prakken and Walton 2007
+    define neither standard (they define SE, BA and DV, ms. pp. 16-17), and
+    Walton and Gordon 2015 describe CCE and BRD in words, with no values (p.
+    523). Their source in the literature, Gordon and Walton 2009, which Walton
+    and Gordon 2015 cite, is not in the project's library, so whether the
+    code's thresholds are that paper's is not checked. Whether to scale them to
+    the presets is an open design question (an independent review of 13
+    December 2026), not settled here.
 - An argument is **in force** when its premises are In and its undercutter is
   not In. An undercutter that is In defeats its argument whatever the weights:
   Carneades does not weigh undercutters.
+
+**The engine and its literature.** The engine is version 4 of Carneades, the
+copy in `carneades-4/` (`CARNEADES_FORK.md`): issues with positions, weighing
+functions, and statements labelled In, Out or Undecided. Version 4 is based on
+Gordon and Walton's formal model of 2016, CAS2 (Macagno, Walton and Reed
+2017, PDF p. 45; its issues and labels, PDF p. 46). That paper is not in the
+project's library, so this rulebook cites none of its pages. The earlier
+models, Gordon and Walton 2006 and Gordon, Prakken and Walton 2007, which the
+library holds, are recursive and defined on acyclic graphs (Walton and Gordon
+2015, p. 513); they are cited below for what they support: the types of
+premise and who must produce an argument, accepting a statement, and the
+revealing of a premise. Their pages here are the manuscript pages of the
+copies held, written "ms. p." as for Prakken 2008: the authors' 13-page copy
+of the 2006 paper (published in COMMA 2006, pp. 195-207) and the 34-page
+preprint of the 2007 paper (published in *Artificial Intelligence* 171, pp.
+875-896), whose page numbers differ from the published ones.
+
+**Every premise of a scheme is an assumption.** Gordon, Prakken and Walton
+2007 type premises three ways (ms. pp. 7 and 19): an ordinary premise holds
+only if the arguments put forward make it acceptable, an assumption holds
+until it is questioned, and an exception holds only if it is proved. WAG does
+not use their ordinary premise. Every premise of a scheme is presumed by the
+move that makes the argument, and holds until it is questioned or argued
+against (§2): it is an assumption in their terms. That is the reading of
+Walton and Gordon 2015, in which the ordinary premises that fit a scheme are
+represented as assumptions, not as exceptions (p. 522; also Walton 2016, p.
+153). WAG calls such a premise presumed, and gives it a presumption's weight
+(0.01, §2). Gordon, Prakken and Walton avoid the word presumption for it,
+since merely questioning a legal presumption does not shift the burden of
+proof (2007, ms. p. 3, n. 1); in WAG, questioning a premise does.
 
 Arguments are instances of the schemes in `data/schemes/core.yml`. The NASCQ
 (`data/nascq/*.json`, after Pyon & Ri 2022) decides three things:
@@ -66,10 +106,10 @@ a negation `¬` (D181), unless it names a statement of the board.
 **Any statement can be argued for or against.** A premise, a conclusion,
 an exception someone raised, and the claim are all statements. A move about
 a statement (`target_stmt_id`) argues for it, or for its opposite, as one
-argues for or against the claim. A defeasible argument "can be attacked by
-an attack on a premise, by a counterargument with an opposite conclusion,
-or by an argument attacking the inference rule" (Walton, Reed & Macagno
-2008, p. 32).
+argues for or against the claim. Walton, Reed and Macagno name three ways,
+and only three, to attack a defeasible argument: "by an attack on a premise,
+by a counterargument with an opposite conclusion, or by an argument attacking
+the inference rule" (2008, p. 32).
 
 **The scheme must fit the statement (S9).** The scheme of such a move, of
 a direct attack or defence of an argument's part, and of an answer to a
@@ -178,11 +218,29 @@ The other schemes conclude something more specific, such as
 ## 2. Moves
 
 On your turn you make one move. A rule-validation refusal costs 5 points,
-and you move again. Adapter and graph-cycle refusals retain their established
-zero-point cost and also leave the turn with you. Every such refusal is
-recorded; graph-stage refusals carry `AuditOnly` in the history. The complete
+and you move again. Adapter and graph-cycle refusals cost nothing and also
+leave the turn with you. Every such refusal is recorded in the history
+(graph-stage refusals carry `AuditOnly`), in a moderated game too, which tries
+a move before it holds it for the moderator. The complete
 history has an `AuditDigest`; the older `MoveDigest` remains its deliberately
 partial compatibility projection and excludes these newly captured entries.
+
+**Refused again and again.** A person tries again as often as they like, in
+the browser or at the terminal, and so does a seat whose chatbot replies a
+person pastes in. A computer player does not:
+
+- in `wag-server` (and `wag-llm play`, which plays through it), a rule bot
+  whose move is refused five times in one turn passes (`maxAgentTries`), and a
+  model played through its provider's API gives at most four replies for one
+  move, each refusal sent back to it with the reason, and then passes
+  (`maxModelAttempts`);
+- in `wag-cli`, a seat that is not the terminal's person (a rule bot, or a
+  program on `--p1 json`) passes after five refused moves in one turn, and in
+  a tournament (`--games`) the game's runner passes for a player after six,
+  the first try and five more (`RunnerConfig.MaxRetriesPerTurn`).
+
+Such a pass is a pass like any other: in a debate, a side that passes while
+the verdict is against it concedes (§5).
 
 | Move | JSON | What it does |
 |---|---|---|
@@ -198,7 +256,9 @@ partial compatibility projection and excludes these newly captured entries.
 | Pass | `{"type":"abstain"}` | Passes the turn. |
 | Resign | `{"type":"resign"}` | Concedes the game. With three or more players on points, the others play on. |
 
-**Validity checks.** NASCQ checks S0 to S9 and Q1 (`nascq.Validate`); S2 refuses a
+**Validity checks.** NASCQ checks S0 to S3, S5 to S9 and Q1 (`nascq.Validate`). There
+is no S4 among a move's checks: S4, the comparison of semantic types, could never fail
+after S5, so the types are checked on the data instead (`wag-cli --lint`). S2 refuses a
 variable left out or bound to a value that names nothing, with no letter or digit (blank,
 punctuation alone, invisible characters, a number not written in digits such as "½"), and in a game
 with a profile P1 refuses such an action first, as the profile's check refuses an actor, an action
@@ -249,8 +309,10 @@ by the asker. It has the weight of a presumption (0.01).
 - On the inference, it puts the argument out of force until the proponent
   answers.
 
-This is how Carneades treats asking about an assumption (Gordon, Prakken and
-Walton 2007). A question about an exception or a conclusion is refused
+The argument is how the engine represents doubt; it is not a claim of the
+asker's, and asking commits the asker to no opposite view (§12). This is how
+Carneades treats asking about an assumption (Gordon, Prakken and Walton 2007,
+ms. pp. 3 and 19). A question about an exception or a conclusion is refused
 (Q1): whoever raises an exception or a counterclaim must prove it, so it is
 raised with an argument (an attack).
 
@@ -358,7 +420,7 @@ It comes from a case record (`--case`, the new-game form, `"case"` in
 is created; otherwise it is the default, an agent called `decider`, in the
 present situation. The board shows it under *Who decides*. A claim that
 recommends an action is written with the action's id (an alias in it reads
-as the action). Its rules come before and after NASCQ's (S0 to S9):
+as the action). Its rules come before and after NASCQ's (S0 to S3 and S5 to S9):
 
 - **P1.** A variable of type action is bound to a declared action, by its
   id or an alias, names compared as atoms, as the board makes statements
@@ -420,6 +482,21 @@ as the action). Its rules come before and after NASCQ's (S0 to S9):
   with no profile plays these moves, and data recorded before the mark
   (`data/frozen`, `8768b69a348c00dc` and older) has none, so its games
   replay as they were played.
+
+  **D103's limit: a recommendation written as a sentence.** P5 reads the
+  formula a move concludes, `should_be_performed(A)` or its negation. A
+  debate's claim written as an English sentence ("The city should build bike
+  lanes.") is a statement of free text to the game, whatever it recommends.
+  No scheme that concludes `should_be_performed(A)` fits it (S9), so
+  practical reasoning, the consequence schemes and the bridges cannot argue
+  for it or against it; only Other and the schemes whose conclusion is a
+  statement variable can (in the core game: expert opinion, position to
+  know, sign and analogy). And P5 does not see that it recommends an action,
+  so sign may argue for it or against it, and can make it In: D103's rule
+  does not reach a sentence. To argue a recommendation with the practical
+  schemes, and under D103's rule, write it as a formula,
+  `should_be_performed(build_bike_lanes)`; the new-game form says so, and
+  offers the formula, when a sentence claim reads as a recommendation.
 
 - **P6.** An undercutter of an argument whose question refuses Other (a
   bridge, whose question asks whether the consequence is worth finding out
@@ -509,6 +586,13 @@ stronger.
   - Pro wins if the claim is In when the game ends, and con wins otherwise.
   - With one player it is solo belief revision: the result is the verdict,
     and there is no winner.
+  - Points are still scored, by the mode's scoring model (§3), and a refused
+    move still costs its penalty, but they do not decide a claim game. The
+    claim's label decides which side wins a debate, unless a player forfeits
+    (§5); points only name, of a side with two or more players, the one with
+    the most points as the winner (none, if two of them tie). A solo game's or an inquiry's result is the
+    claim's label alone. The board marks the points so ("points do not
+    decide"), and its end panel says what decided.
 
 ## 5. When the game ends
 
@@ -701,7 +785,7 @@ what it played before.
   the entry's paraphrase where one is drafted or verified, else a question made from the formula's reading. A
   question that targets no formula and has no paraphrase has no text, and is left out (`excluded`). Each has a
   Carneades premise type (`typed_as`) and why (`typing`): when the respondent, who asks the critical question,
-  bears the burden of production, the question is an exception (Gordon, Prakken and Walton 2007, p. 19), and an
+  bears the burden of production, the question is an exception (Gordon, Prakken and Walton 2007, ms. p. 19), and an
   assumption is questioned with no reason given, unlike an exception (Walton and Gordon 2015, p. 525). They are
   typed as the game's schemes type the same kind of question:
   - a premise or an assumption of `walton.yml`: asked at the premise, alone if need be, and the proponent
@@ -766,7 +850,7 @@ literature: an assertion must be defended once it is challenged, and unchallenge
 challenge is doubt, not a counter-claim (Walton and Krabbe 1995, pp. 137 and 186); a claim is attacked by why and
 surrendered by concede, a why is attacked by an argument whose conclusion is what it questions, and a move without
 replies is in (Prakken 2008, ms. p. 7); a statement is stated, questioned, accepted or rejected, and an assumption
-holds until it is questioned where an ordinary premise needs support (Gordon, Prakken and Walton 2007, pp. 15-16
+holds until it is questioned where an ordinary premise needs support (Gordon, Prakken and Walton 2007, ms. pp. 15-16
 and 19). One departure: in Prakken's game a why is also surrendered by retracting what it questions, and WAG has no
 retract move, so a why stays open until an argument answers it or its asker concedes.
 
@@ -798,7 +882,7 @@ retract move, so a why stays open until an argument answers it or its asker conc
     target, polarity) twice; A4, not S, nor a reason for S (for S, or against its opposite), by a player who owes
     the answer to a why of S; A5, not an exception of an argument on the board, nor a reason for one (for it, or
     against its opposite): the critic argues for an exception, bearing the burden of production (Gordon, Prakken
-    and Walton 2007, p. 19), as Q1 asks of an exception's question. An assertion against an exception is taken.
+    and Walton 2007, ms. p. 19), as Q1 asks of an exception's question. An assertion against an exception is taken.
   - The assertion's argument earns nothing. No critical question applies to it (S3): it has no scheme. It is
     attacked or defended directly as any argument is (its inference undercut, its conclusion rebutted, its premise
     undermined), and its statement is questioned with why.
@@ -816,9 +900,10 @@ retract move, so a why stays open until an argument answers it or its asker conc
   questioned): with three or more players, a statement asserted again is questioned again.
 - **Concede** (`{"type":"concede","target_stmt_id":S}`). S must be a statement another player asserted (C2), not
   conceded yet (C3), and not rejected (C4: its opposite was accepted, conceded; accepting a statement rejects its
-  complement, Gordon, Prakken and Walton 2007, p. 16, so a second concession would withdraw the first). S is
-  accepted (a stipulated assumption, as a moderator's acceptance): it holds whatever is argued. A why the conceder
-  asked of S is closed (`answered_by` "conceded").
+  complement, Gordon, Prakken and Walton 2007, ms. p. 16, so a second concession would withdraw the first). S is
+  accepted (a stipulated assumption, as a moderator's acceptance): it holds whatever is argued, for every player, not
+  only for the conceder; with three or more players, one player's concession binds the others too (§12). A why the
+  conceder asked of S is closed (`answered_by` "conceded").
 
 Labels (`internal/game/acts_test.go`, `assert_review_test.go`): unchallenged, an asserted statement is In; asked why
 and not argued for, Out, a bare reason for it included; asked why and argued for, as the argument makes it (In while
@@ -850,19 +935,19 @@ not played.
 ## 11. Revealing a premise
 
 An argument as a player puts it may leave out a condition its inference presupposes, which a later move states:
-hidden premises can be revealed incrementally, and the protocol regulates when (Gordon and Walton 2006, pp. 5 and
+hidden premises can be revealed incrementally, and the protocol regulates when (Gordon and Walton 2006, ms. pp. 5 and
 8). Carneades models such conditions as premises that can be assumed until they are questioned (Gordon, Prakken and
-Walton 2007, p. 7), and critics need only question an assumption, which must then be proved (Walton and Gordon
+Walton 2007, ms. p. 7), and critics need only question an assumption, which must then be proved (Walton and Gordon
 2015, p. 522).
 
 - **Reveal** (`{"type":"reveal","target_arg_id":A,"statement":S}`). S, read as an assertion's statement (a ground
   formula, or free text), becomes a premise of argument A: an assumption of it. The player who reveals it presumes
   it and carries its burden, whoever owns A (the coordinator's decision for D164, 11 December 2026):
   - revealed by A's owner, it is an assumption the owner must prove once it is questioned (Gordon, Prakken and
-    Walton 2007, p. 19; Walton and Gordon 2015, p. 522);
+    Walton 2007, ms. p. 19; Walton and Gordon 2015, p. 522);
   - revealed by a critic, it holds on the critic's own presumption, and the critic attacks it only by an argument,
     bearing the burden of production, as for an exception: a question whose respondent bears the burden of
-    production is an exception (Gordon, Prakken and Walton 2007, p. 19). A's owner is never obliged to defend a
+    production is an exception (Gordon, Prakken and Walton 2007, ms. p. 19). A's owner is never obliged to defend a
     statement it did not make: dark-side commitments cannot be challenged directly, and their holder is not
     directly obliged to defend them (Walton and Krabbe 1995, pp. 182 and 186).
 
@@ -876,16 +961,16 @@ Walton 2007, p. 7), and critics need only question an assumption, which must the
   in A: it did not make it, and its revealer presumes it only so that A stays in force, so the owner backs it or
   leaves it, and the revealer argues against it to undo it (W4 for why, H3 for the premise's challenge). With two
   players, a premise a critic revealed is therefore never questioned, only argued against, the critic bearing the
-  burden of production as for an exception (Gordon, Prakken and Walton 2007, p. 19). It is backed (any argument for S) and attacked (any argument against S) as any
+  burden of production as for an exception (Gordon, Prakken and Walton 2007, ms. p. 19). It is backed (any argument for S) and attacked (any argument against S) as any
   premise.
 - Rules: H1, an argument (`target_arg_id`) and a statement, nothing else (A0's other parts too, and not in a
   moderated game or one with a record set); S7, the argument is on the board; H2, an argument a move made (not a
   question's, a presumption or an exception argument), and S none of these, which would put A out of force for
   good: its conclusion or its conclusion's opposite; a premise or an exception it has, or the opposite of one (a
   statement and its complement may be assumed at the same time only as premises of different arguments, Gordon,
-  Prakken and Walton 2007, p. 19, n. 11, and an exception's opposite, presumed, would make the critic's exception
+  Prakken and Walton 2007, ms. p. 19, n. 11, and an exception's opposite, presumed, would make the critic's exception
   the owner's to disprove); a statement that is rejected, its opposite accepted (a concession: accepting
-  a statement rejects its complement, Gordon, Prakken and Walton 2007, p. 16); nor the engine's `undercut(...)`.
+  a statement rejects its complement, Gordon, Prakken and Walton 2007, ms. p. 16); nor the engine's `undercut(...)`.
   Nor may S fail to hold once revealed (its opposite holds, or it is questioned or argued against), nor the reveal
   change another statement's label: H2 refuses that too. W1 refuses the revealer's own why of S, and H3 its
   question of S as a premise of A; W4 and H3 refuse the same of A's owner, where another player revealed S. A reveal that would make the graph cyclic is refused, and leaves A as it was (a
@@ -905,3 +990,48 @@ the annotation's. The claim's side reveals it, so presumes it. The receipt (`ann
 it is revealed in is of that argument as its own move made it, without the revealed premise. A claim at its statement
 is played there. Before D164, such a claim was not played (D102; an open target was skipped, D155), nor were the
 claims that answer it.
+
+## 12. Departures from the sources
+
+The game departs from the literature it cites in the ways below. Each says how this code works; none is a decision of
+the register unless it names one.
+
+- **A value weighs nothing of its own.** Value-based practical reasoning (`AS:practical_reasoning`, walton.yml's
+  `practical_reasoning1`, after Atkinson and Bench-Capon's AS2) has a value V. V changes no label except as the
+  statements that name it are questioned or argued: the premise that the goal promotes V, the assumption that V is
+  legitimate, and the exception that the agent could promote V more effectively. The game has no value orderings, by
+  which an audience ranks values and so the arguments that promote them, as Atkinson and Bench-Capon's evaluation
+  has (2007, PDF p. 19). An argument weighs its scheme's weight in the game's context, the same whatever value it
+  promotes: the weights are fixed per scheme by the context presets (`wag/data/contexts.json`, drafts with no source
+  in the literature, as its note says), or by the game's own weights, set before play; a moderator may set a move's
+  weight. Bench-Capon's value-based frameworks (2003) are not in the project's library.
+- **The scheme families are an unreviewed draft.** `wag/data/schemes/families.json`, which the annotation guidelines
+  use to choose the most specific scheme and agreement uses to compare schemes by family, was drafted on 2026-10-13
+  from the order of the book's compendium and `walton.yml`'s category files, and has not been reviewed. Its groups are
+  neither the book's classification (Walton, Reed and Macagno 2008, p. 349) nor Walton and Macagno's (2015, p. 240):
+  it puts sign with the causal schemes (F13, "Causal reasoning and sign"), where the book classes sign under abductive
+  reasoning and Walton and Macagno under the arguments that discover entities. A review of the families against both
+  classifications is planned for change 7. The game's moves do not read the families.
+- **A concession binds every player.** Concede (§10) makes the statement accepted, as a moderator's acceptance does
+  (`internal/game/acts.go`, `concede`): it holds whatever is argued, for every player. In Walton and Krabbe's
+  dialogues a concession is the conceder's own, weak commitment, not to object to the statement (1995, p. 186); in
+  Gordon, Prakken and Walton's model accepting is a decision about the statement (2007, ms. p. 19), which WAG follows.
+  With two players the two readings coincide. With three or more, one player's concession binds the others, who did
+  not concede.
+- **A question is stored as a weak argument for its negative answer.** In the graph a question (§2), a challenge of a
+  premise and a why (§10) are each an argument with no premise, owned by the asker, at a presumption's weight (0.01):
+  for the premise's opposite, for the inference's undercutter, or for the undercutter of the bare reasons a why
+  questions. That is how the engine represents doubt: it ties a premise's presumption, or puts an inference out of
+  force, until an argument answers it. It is not a claim of the asker's. Asking commits the asker to no opposite view
+  (Walton and Krabbe 1995, p. 137), and questioning a statement makes an issue of it (Gordon, Prakken and Walton
+  2007, ms. p. 16). The board's state (`/api/games/{id}`) lists such an argument among the arguments, with the
+  asker as its owner and the role and scheme `question`: read it as the question, not as the asker's argument.
+- **Every premise of a scheme is an assumption.** Gordon, Prakken and Walton's ordinary premise, which holds only if
+  the arguments put forward make it acceptable, is not used: every premise of a scheme holds until it is questioned
+  or argued against, as Walton and Gordon 2015 represent a scheme's premises (p. 522), and WAG calls it presumed, a
+  word Gordon, Prakken and Walton avoid for it (§1).
+- **Recorded elsewhere:** a debate is the one-sided form of persuasion, with no dispute in which both sides must prove
+  (§6); there is no retract move (§10) and no commitment store (`dialogue-types.md` §9.1); WAG forbids cycles,
+  which Carneades 4 evaluates (§2, the graph must stay acyclic); analogy is not thesis-independent (§1); the
+  side-effect question is a rebuttal at the conclusion, with a separate exception for harm that outweighs (D070,
+  D091, D095 (1)); the scheme weights have no source (above).
