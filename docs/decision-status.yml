@@ -1684,3 +1684,14 @@ decisions:
     - wag/internal/nascq/validation.go (fit, UndercutterOf)
     - wag/internal/server/parallel_refutation_test.go
     note: change 6 (b), B3; no replay row changes (the two steps are coded Other in the stand-in)
+  D185:
+    status: applied
+    verified: true
+    components:
+      game: applied
+    evidence:
+    - carneades-4/src/engine/terms/negation.go (NormalizeNegation, SignedNegation)
+    - wag/internal/game/negation_spelling_test.go
+    - wag/internal/server/board_key_test.go
+    - docs/scheme-registry/walton-clean/check/main.go (the checker compares through the normalizer)
+    note: change 6 (b), B2; the replays' statements renamed to this key, no row or label changed (REGISTER-C6.md §6)

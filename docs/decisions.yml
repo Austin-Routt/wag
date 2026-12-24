@@ -5902,3 +5902,47 @@ decisions:
       two such steps are coded Other; release v2's importer may then write their
       own scheme.
     recorded: "wag/internal/nascq/validation.go (fit, UndercutterOf); test: wag/internal/server/parallel_refutation_test.go (TestB3...); docs/game-rules.md"
+- id: D185
+  title: 'One identity for a proposition: a negation nested in a statement is one negation, written ¬X or not(X)'
+  question: A negation nested in a statement can be written with the sign (¬X) or as a term (not(X)), the spelling the
+    engine gives a statement that is the value of a variable (StatementTerm). The game keyed the two apart, so that
+    ¬asserts(forecaster,¬wet) missed the expert's premise asserts(forecaster,not(wet)), and two identical moves could end
+    with opposite labels (the story review of 23 December 2026, §7 (b)). Which key does such a statement have, and is a
+    statement that is wholly not(p) the statement ¬p?
+  category: game
+  blocks:
+  - game
+  - release
+  decider: owner
+  priority: 2
+  status: decided
+  docs:
+  - docs/game-rules.md §1
+  - CARNEADES_FORK.md (local patch 4, tools/carneades-patches/03-nested-negation.patch)
+  - wag-workspace verify/change6-2026-12-23/PLAN.md (B2) and REGISTER-C6.md §1
+  decided:
+    date: '2026-12-24'
+    by: owner ("Can you build change6 now?", on the developer's change 6 (b), item B2)
+    decision: 'One key, the engine''s. terms.NormalizeNegation reads ¬X and not(X) as one negation and cancels double
+      negations in either spelling and mixed. A statement''s leading negation is its sign, written ¬, and a statement
+      that is wholly not(p) is ¬p: the engine''s rule that a pattern ¬X with X bound to ¬p means p needs it, once a
+      value written not(p) reaches X or ¬X through a variable. A negation inside a statement is keyed not(X). WAG reads
+      through that key every formula it compares with a key, and every statement an input names: a move''s target
+      statement and target premise, a statement variable''s value, Other''s free text, an evidence offer''s statement,
+      a moderator''s decision, a statement''s menu of moves and a model''s predicted label. D181 still refuses a value
+      that writes not(...) unless it names a statement of the board, and a new claim written not(...) is still
+      refused; the rule store keeps ¬ as its explicit negation. The replay looks a claim''s label up under the board''s
+      key. The engine''s fingerprint changes, so a journaled game begun before is not resumed (its pins differ); it
+      loads from its export. Today''s seven releases and the stand-in release v2 replay with every row and label as
+      before once their statements are written in this key (REGISTER-C6.md §6).'
+    recorded: 'carneades-4/src/engine/terms/negation.go, caes/gochr.go, caes/inference.go;
+      tools/carneades-patches/03-nested-negation.patch; CARNEADES_FORK.md; wag/internal/carneades (adapter.go,
+      answers.go, statements.go, admission.go, statement_pattern.go, statement_value.go, free.go); wag/internal/game
+      (turn.go, profile.go); wag/internal/server (the evidence offer, the moderator''s decision, the menu, the
+      prediction); wag/internal/manifest/engine_sha256.go; docs/game-rules.md §1; docs/kialo-batch2/to_wag.py and
+      README.md (the claim''s label, a reply at a played statement, a bare denial''s premise and the free-text
+      bookkeeping compared through the key); docs/scheme-registry/walton-clean/check/main.go (the catalogue checker
+      compares an instance with its scheme through the normalizer); tests: wag/internal/game/negation_spelling_test.go,
+      wag/internal/carneades/negation_key_test.go, wag/internal/server/board_key_test.go, carneades-4
+      terms/negation_test.go and caes/nested_negation_test.go, the checker''s
+      TestInnerNegationIsComparedAsTheEngineKeysIt, docs/kialo-batch2/test_to_wag_value_fact.py (VF12 to VF14)'
