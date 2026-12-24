@@ -188,17 +188,35 @@ func (gs *GameState) executeTurn(action nascq.ProposedAction) (*TurnResult, erro
 	}
 
 	// Moderated play: a valid move is held for the moderator. It is tried
-	// first, so the moderator only sees moves the game would accept.
+	// first, so the moderator only sees moves the game would accept. A move
+	// the trial refuses is refused and recorded as the move itself would be
+	// (docs/game-rules.md §2), by the kind of refusal the trial recorded: a
+	// graph-stage one (a cycle, an adapter error) as AuditOnly, at no cost
+	// (rejectGraphMove); any other (S5, P6, G1, a cited binding's) with the
+	// invalid-move penalty (rejectInvalid), even when the penalty is 0. Until
+	// the review of 24 December 2026 (CODE-5) the kind was told by comparing
+	// the trial's score with the penalty, and a graph-stage refusal, or any
+	// refusal in a game whose penalty is 0, went unrecorded.
 	if gs.Config.Moderated && !gs.moderating {
-		r, err := gs.Simulate(action)
+		n := len(gs.MoveHistory)
+		var tried *Move // what the trial recorded last
+		r, err := gs.SimulateThen(action, func(g *GameState) {
+			if len(g.MoveHistory) > n {
+				m := g.MoveHistory[len(g.MoveHistory)-1]
+				tried = &m
+			}
+		})
 		if err != nil {
 			return nil, err
 		}
 		if !r.Accepted {
-			if r.ScoreDelta == gs.Config.Scoring.InvalidActionPenalty && r.ScoreDelta != 0 {
-				return gs.rejectInvalid(player, action, r.Error), nil
+			switch {
+			case tried == nil || tried.Rejection == "":
+				return &TurnResult{Error: r.Error}, nil // a refusal the move itself would not record
+			case tried.AuditOnly:
+				return gs.rejectGraphMove(player, action, r.Error), nil
 			}
-			return &TurnResult{Error: r.Error}, nil
+			return gs.rejectInvalid(player, action, r.Error), nil
 		}
 		gs.Pending = &PendingMove{PlayerID: player.ID, Action: action, SubmittedAt: gs.now()}
 		return &TurnResult{Pending: true}, nil
@@ -239,9 +257,10 @@ func (gs *GameState) executeTurn(action nascq.ProposedAction) (*TurnResult, erro
 	if !gs.Adapter.IsAcyclic() {
 		// Rollback: restore the graph exactly as it was before the move. Removing
 		// the move's arguments alone left its statements, issues, assumptions and
-		// undercutter pointers behind.
+		// undercutter pointers behind. The refusal names the cycle, read first.
+		msg := gs.cycleRefusal(argIDs)
 		gs.Adapter.Restore(checkpoint)
-		return gs.rejectGraphMove(player, action, "move creates a cycle in the argument graph"), nil
+		return gs.rejectGraphMove(player, action, msg), nil
 	}
 
 	// S5 (D095 (3)): a question that refuses Other refuses it however its
@@ -292,13 +311,19 @@ func (gs *GameState) executeTurn(action nascq.ProposedAction) (*TurnResult, erro
 	}
 
 	// The opening argument of a debate states its claim, which is at issue
-	// from then on.
+	// from then on. Its conclusion cannot be made an issue when its opposite
+	// is already a position of another issue: play pairs each statement with
+	// its own negation, but a graph brought in may not, and an argument of
+	// Other, whose conclusion the adapter does not join with its opposite
+	// (a scheme's argument meets the refusal above, as it is made), reaches
+	// this. An adapter error, it is recorded as the one above is (CODE-5 of
+	// the review of 24 December 2026; it went unrecorded before).
 	if gs.Config.Objective == ObjectiveClaim && gs.Claim == "" && validated.Type == "support" &&
 		validated.TargetArgID == "" && validated.TargetStmtID == "" && (gs.Side(player.ID) != "con") {
 		claim, err := gs.Adapter.MakeIssue(gs.Adapter.Graph.Arguments[argIDs[0]].Conclusion.Id, gs.Config.ClaimStandard)
 		if err != nil {
 			gs.Adapter.Restore(checkpoint)
-			return &TurnResult{Accepted: false, Error: fmt.Sprintf("adapter error: %v", err)}, nil
+			return gs.rejectGraphMove(player, action, fmt.Sprintf("adapter error: %v", err)), nil
 		}
 		gs.Claim = claim
 	}
@@ -679,6 +704,37 @@ func (gs *GameState) undeclaredUndercut(argIDs, presumptions []string, va *nascq
 		}
 	}
 	return ""
+}
+
+// cycleRefusal is the refusal of a move that would close a cycle in the
+// argument graph. It names the cycle's statements, each depending on the
+// next (Adapter.Cycle), searched from the conclusions of the move's
+// arguments, so that a cycle through the move's own conclusion starts there;
+// a statement of text is named by its first words, any other by its id, as
+// the board shows them. It is read before the move is undone, while its
+// statements are on the board. Until the review of 24 December 2026 (PLAY-7)
+// the refusal named no statement, and a person could not see which link
+// closes the loop.
+func (gs *GameState) cycleRefusal(argIDs []string) string {
+	const refusal = "move creates a cycle in the argument graph"
+	var from []string
+	for _, id := range argIDs {
+		if a := gs.Adapter.Graph.Arguments[id]; a != nil && a.Conclusion != nil {
+			from = append(from, a.Conclusion.Id)
+		}
+	}
+	cycle := gs.Adapter.Cycle(from...)
+	if len(cycle) == 0 {
+		return refusal
+	}
+	names := make([]string, len(cycle))
+	for i, id := range cycle {
+		names[i] = id
+		if t := gs.freeText(id); t != "" {
+			names[i] = "“" + shorten(t, 12) + "”"
+		}
+	}
+	return refusal + ": " + strings.Join(names, " → ") + " (each would depend on the next)"
 }
 
 // rejectGraphMove records an adapter or graph-cycle refusal without changing

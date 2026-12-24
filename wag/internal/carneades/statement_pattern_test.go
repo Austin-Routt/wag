@@ -91,3 +91,38 @@ func TestUndercutterStatementOfAnUnsetClaim(t *testing.T) {
 		t.Errorf("the term reader was asked to read an unset claim: %q", out)
 	}
 }
+
+// Nor do negation signs alone, an assertion's statement "¬" (CODE-9 of the
+// review of 24 December 2026: the term reader printed "EOF missing term" on
+// stderr, through game.CheckClaimNamespace), nor a text that does not write
+// undercut, such as a sentence the reader cannot read; the undercutter's
+// name, negated in either spelling, is still found.
+func TestUndercutterStatementOfNegationSignsAlone(t *testing.T) {
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stderr := os.Stderr
+	os.Stderr = w
+	var taken []string
+	for _, s := range []string{"¬", "¬¬", " ¬ ¬ ", "Should(n't) we tax meat?", "p(", "asserts(w,undercut(a1))"} {
+		if UndercutterStatement(s) {
+			taken = append(taken, s)
+		}
+	}
+	var missed []string
+	for _, s := range []string{"undercut(a1)", "¬undercut(a1)", "¬¬¬undercut(a1)", "not(undercut(a1))", "¬ not(undercut(a2))"} {
+		if !UndercutterStatement(s) {
+			missed = append(missed, s)
+		}
+	}
+	os.Stderr = stderr
+	w.Close()
+	out, _ := io.ReadAll(r)
+	if len(taken) > 0 || len(missed) > 0 {
+		t.Errorf("taken for the undercutter's name: %q; not taken for it: %q", taken, missed)
+	}
+	if len(out) > 0 {
+		t.Errorf("the term reader printed: %q", out)
+	}
+}

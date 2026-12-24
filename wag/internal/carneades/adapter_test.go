@@ -300,6 +300,47 @@ func TestIsAcyclicDetectsCycle(t *testing.T) {
 	}
 }
 
+// Cycle names the statements of the cycle IsAcyclic detects, each depending
+// on the next, from the statement it is asked to start at, else from the
+// first in the order of the ids; none in an acyclic graph (PLAY-7 of the
+// review of 24 December 2026).
+func TestCycleNamesTheStatementsOfTheCycle(t *testing.T) {
+	a := NewAdapter()
+	for _, id := range []string{"c", "p", "q"} {
+		a.AddStatement(id, strings.ToUpper(id))
+	}
+	if _, err := a.AddArgumentDirect("owner", "s", []string{"p"}, "c", 1.0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.AddArgumentDirect("owner", "s", []string{"q"}, "p", 1.0); err != nil {
+		t.Fatal(err)
+	}
+	if got := a.Cycle(); got != nil || !a.IsAcyclic() {
+		t.Fatalf("an acyclic graph: Cycle() = %q, IsAcyclic() = %v", got, a.IsAcyclic())
+	}
+	if _, err := a.AddArgumentDirect("owner", "s", []string{"c"}, "q", 1.0); err != nil { // c rests on p, p on q, q on c
+		t.Fatal(err)
+	}
+	if a.IsAcyclic() {
+		t.Fatal("cycle should be detected")
+	}
+	for _, tc := range []struct {
+		from []string
+		want string
+	}{
+		{nil, "c p q c"},
+		{[]string{"q"}, "q c p q"},
+		{[]string{"p", "q"}, "p q c p"},
+		{[]string{"zz_not_on_the_board"}, "c p q c"},
+	} {
+		for run := 0; run < 10; run++ {
+			if got := strings.Join(a.Cycle(tc.from...), " "); got != tc.want {
+				t.Fatalf("Cycle(%q) = %q, want %q", tc.from, got, tc.want)
+			}
+		}
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Tests: AddRebuttal
 // ---------------------------------------------------------------------------

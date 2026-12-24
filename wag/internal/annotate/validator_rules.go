@@ -394,6 +394,20 @@ func contains(xs []string, x string) bool {
 	return false
 }
 
+// answerSchemes are the answer schemes (D075), validate.py's ANSWER_SCHEMES:
+// each concludes an exception of another scheme, so R11 places a claim whose
+// primary instance is one at an exception, and R22 leaves its conclusion to
+// R8. Both rules read this one list; until the review of 24 December 2026
+// (CODE-1) each kept its own, and both lacked change 6's
+// bridge_from_exceptional_case, which validate.py has.
+// TestAnswerSchemesAreValidatePys holds the list to validate.py's.
+var answerSchemes = []string{"bad_outweighs_good", "good_outweighs_bad", "better_means", "finding_out_first",
+	"factor_interference", "slight_consequence", "relevant_difference", "better_course",
+	"bridge_from_exceptional_case", "greater_good"}
+
+// isAnswerScheme reports whether a walton.yml scheme is an answer scheme.
+func isAnswerScheme(walton string) bool { return contains(answerSchemes, walton) }
+
 // lookupTarget is the instance a target names, as checkTarget reads it: an
 // instance id of the target claim, in the annotator's own annotation of that
 // claim; nil if it is none, or the claim is not annotated, or its record
@@ -513,9 +527,7 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 	if own := primary(a); own != nil {
 		osc, _ := own["scheme"].(map[string]any)
 		at := func(part string) bool { return len(act) > 0 && act["part"] == part }
-		switch w, _ := osc["walton_id"].(string); w {
-		case "bad_outweighs_good", "good_outweighs_bad", "better_means", "finding_out_first",
-			"factor_interference", "slight_consequence", "relevant_difference", "better_course", "greater_good":
+		if w, _ := osc["walton_id"].(string); isAnswerScheme(w) {
 			if !at("exception") && !(osc["fit"] == "fragment" && at("premise")) {
 				add("R11 its primary instance is the answer scheme %s, but it is not at an exception", w)
 			}
@@ -541,12 +553,8 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 		claim, _ := act["claim"].(string)
 		own := primary(a)
 		osc, _ := own["scheme"].(map[string]any)
-		answer := false
-		switch osc["walton_id"] {
-		case "bad_outweighs_good", "good_outweighs_bad", "better_means", "finding_out_first",
-			"factor_interference", "slight_consequence", "relevant_difference", "better_course", "greater_good":
-			answer = true
-		}
+		w, _ := osc["walton_id"].(string)
+		answer := isAnswerScheme(w)
 		if ins := lookupTarget(set, claim, act["instance"], d); own != nil && !answer && ins != nil && isText && (part == "conclusion" || part == "premise") && contains(formulasOf(ins, part), compact(f)) {
 			tf := compact(f)
 			cm, _ := own["conclusion"].(map[string]any)

@@ -77,3 +77,36 @@ func TestProfileFromCaseOfValueOrFact(t *testing.T) {
 		}
 	}
 }
+
+// Malformed case JSON is refused, never read as a thesis of policy (CODE-10 of
+// the review of 24 December 2026: thesisKind dropped its read errors, and
+// read a record that does not read, or a thesis that is no object, as a
+// thesis that names no kind, policy). ProfileFromCase refuses such a record
+// before thesisKind reads it, and thesisKind refuses it on its own.
+func TestMalformedCaseJSONIsNoThesisOfPolicy(t *testing.T) {
+	thesis := `"thesis": {"claim": "1", "kind": "value", "formula": "accurate(depiction_of_men_in_the_man)"}`
+	for name, b := range map[string]string{
+		"cut short":                 valueCaseJSON[:len(valueCaseJSON)/2],
+		"a list, not an object":     `[` + valueCaseJSON + `]`,
+		"text after the object":     valueCaseJSON + ` {}`,
+		"a thesis that is text":     strings.Replace(valueCaseJSON, thesis, `"thesis": "accurate(depiction_of_men_in_the_man)"`, 1),
+		"a thesis that is a list":   strings.Replace(valueCaseJSON, thesis, `"thesis": [{"kind": "value"}]`, 1),
+		"a thesis that is a number": strings.Replace(valueCaseJSON, thesis, `"thesis": 1`, 1),
+	} {
+		if p, err := ProfileFromCase([]byte(b)); err == nil {
+			t.Errorf("%s: ProfileFromCase made the profile %+v", name, p)
+		}
+		if kind, err := thesisKind([]byte(b)); err == nil {
+			t.Errorf("%s: thesisKind read a thesis of %s", name, kind)
+		}
+	}
+	// A thesis that is null, or none, names no kind: policy, as before.
+	for name, b := range map[string]string{
+		"a null thesis": strings.Replace(valueCaseJSON, thesis, `"thesis": null`, 1),
+		"no thesis":     strings.Replace(valueCaseJSON, thesis+",", "", 1),
+	} {
+		if kind, err := thesisKind([]byte(b)); err != nil || kind != "policy" {
+			t.Errorf("%s: thesisKind = %q, %v; want policy", name, kind, err)
+		}
+	}
+}
