@@ -317,3 +317,9 @@ tr.differs td { background: var(--und-soft); }
 .sharebox ul { list-style: none; padding: 0; margin: 8px 0; }
 .sharebox li { margin: 6px 0; }
 .sharebox li input { width: 100%; box-sizing: border-box; }
+/* The new game's hint for a claim written as a sentence that recommends. */
+.claimhint { background: var(--und-soft); border: 1px solid var(--und); border-radius: 8px; padding: 8px 10px; margin-top: 6px; }
+.claimhint.ok { background: var(--in-soft); border-color: var(--in); }
+.claimhint p { margin: 6px 0 0; }
+/* In a claim game, the points are shown but do not decide it. */
+.pill.ptsnote { color: var(--muted); border-style: dashed; }
