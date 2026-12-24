@@ -59,7 +59,7 @@ decisions:
       counter-analogy against the conclusion. Approved after two independent
       reviews and a short independent check. The game takes it at workstream
       E (D057).
-    recorded: "docs/scheme-registry/walton-clean/tools/edits.py (ANALOGY) and CHANGELOG.md; docs/scheme-registry/links.json; the catalogue entries; docs/kialo-batch2 (gold, guidelines); docs/proposals/D001-D028-D029.md; to apply: the game's core analogy, which keeps its own form until the analogy family's step (D057) (the register audit of 2026-12-21)"
+    recorded: "docs/scheme-registry/walton-clean/tools/edits.py (ANALOGY) and CHANGELOG.md; docs/scheme-registry/links.json; the catalogue entries; docs/kialo-batch2 (gold, guidelines); docs/proposals/D001-D028-D029.md; the game's core analogy in the two-case form since change 6 (a), item A5, 2026-12-24, with D057's backup edges (on its branch, merged after its D047 review and its gate)"
 
 - id: D002
   title: Sign's 0-ary atoms
@@ -82,7 +82,7 @@ decisions:
       indicate: more_reliable(A,B), as the schemes library has it, so that an
       alternative explanation proven against one sign argument does not defeat
       another. The alternative event is the answer's witness.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate); the game's sign asks CQ:other_event at the exception since item A5 of the same change"
 
 - id: D003
   title: Who bears the burden of practical reasoning's questions
@@ -314,7 +314,7 @@ decisions:
       Yes: position_to_know gets an exception for a source who is sincere but
       not reliable on the claim, scoped to the claim's domain, beside
       dishonest(W).
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D045
   title: Who verifies the catalogue
@@ -466,7 +466,7 @@ decisions:
       standing rule, on ChatGPT's review of stages 0 and 1: the bridge is an
       explicit warrant with its own challenge, never counted as evidence
       beside the reason it bridges.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D012
   title: Popular opinion's general-acceptance assumption
@@ -486,7 +486,7 @@ decisions:
     decision: >-
       The duplicate goes: one acceptance premise stays, named so that it reads
       as accepted, not as true.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D013
   title: Whether popular acceptance is presumed
@@ -507,7 +507,7 @@ decisions:
       No: general acceptance is a premise, as the compendium prints it (4). A
       context that presumes it is a later option of the game, not a change to
       the scheme.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D014
   title: Repairing argument from example
@@ -550,7 +550,7 @@ decisions:
     decision: >-
       Yes: alternative_cognitive gets an exception for an alternative not
       considered, the critic's to show.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D016
   title: Whether "not required" meets "should not be done"
@@ -571,7 +571,7 @@ decisions:
       No: not required is not should not be done. alternative_normative
       concludes the negation of is_required(B), which meets only
       is_required(B).
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D017
   title: Exclusive alternatives as an assumption
@@ -591,7 +591,7 @@ decisions:
       reads and the schemes library has it
       (exclusive_requirement_alternatives(A,B)): the proponent's to show, not
       an assumption.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D018
   title: Correlation to cause's second question
@@ -610,7 +610,7 @@ decisions:
       Yes: the target of correlation's second question is widened to a reason
       against coincidence, with a predicate of its own and its migration
       recorded.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D019
   title: An exception for defeasible modus ponens
@@ -631,7 +631,7 @@ decisions:
       Yes: defeasible modus ponens gets an exception for the case at hand,
       with a template of our own; its questions are labelled derived, not the
       book's (D021).
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (RULES_F20), proposal D019-D020-D024-D026, version 6 (on its branch, merged after its D047 review and its gate)"
 
 - id: D020
   title: A defeasible rule premise
@@ -650,7 +650,7 @@ decisions:
     by: owner (standing rule of 2026-11-22)
     decision: >-
       Yes: defeasibly_implies(A,B) is its rule premise.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (RULES_F20), proposal D019-D020-D024-D026, version 6 (on its branch, merged after its D047 review and its gate)"
 
 - id: D021
   title: Defeasible modus ponens in the book
@@ -740,7 +740,7 @@ decisions:
       exceptional case, as the schemes library has them (55.1). rule (55.2)
       keeps its form; questions from 55.1 apply to it only as derived
       questions. (The review left the second half vague.)
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (RULES_F20), proposal D019-D020-D024-D026, version 6 (on its branch, merged after its D047 review and its gate); 55.1's questions are derived questions of the two forms of argument from rules in the catalogue"
 
 - id: D025
   title: The agent and the action type in established rule
@@ -760,7 +760,7 @@ decisions:
     decision: >-
       Yes: a variant naming the agent and the action type, beside the generic
       form, as the schemes library's established_rule_actor.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (RULES_F20), proposal D019-D020-D024-D026, version 6 (on its branch, merged after its D047 review and its gate)"
 
 - id: D026
   title: Splitting argument from rules
@@ -779,7 +779,7 @@ decisions:
     decision: >-
       Yes: an evaluative and a prescriptive form, as the book prints both
       (55.2).
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (RULES_F20), proposal D019-D020-D024-D026, version 6 (on its branch, merged after its D047 review and its gate); rule retired (wag/data/annotation/retired.json), and the gold recoded by docs/kialo-batch2/recode_c6.py"
 
 - id: D027
   title: The omission case in reasoning from negative consequences
@@ -839,7 +839,7 @@ decisions:
       in the negative (proposal D001-D028-D029, version 3). A contrary
       precedent is a practical analogy of the opposite sign, which rebuts.
       Approved after two independent reviews and a short independent check.
-    recorded: "docs/scheme-registry/walton-clean/tools/edits.py (ANALOGY) and CHANGELOG.md; docs/scheme-registry/links.json; the catalogue entries; docs/kialo-batch2 (gold, guidelines); docs/proposals/D001-D028-D029.md; to apply: the game's core analogy, which keeps its own form until the analogy family's step (D057) (the register audit of 2026-12-21)"
+    recorded: "docs/scheme-registry/walton-clean/tools/edits.py (ANALOGY) and CHANGELOG.md; docs/scheme-registry/links.json; the catalogue entries; docs/kialo-batch2 (gold, guidelines); docs/proposals/D001-D028-D029.md; the game since change 6 (a), item A5, 2026-12-24: its analogy in the two-case form, and the practical analogies in its extended layer (on its branch, merged after its D047 review and its gate)"
 
 - id: D029
   title: Whether the practical analogies rebut each other
@@ -871,7 +871,7 @@ decisions:
       negation, so that the two rebut each other and meet the practical
       schemes (proposal D001-D028-D029, version 3). Approved after two
       independent reviews and a short independent check.
-    recorded: "docs/scheme-registry/walton-clean/tools/edits.py (ANALOGY) and CHANGELOG.md; docs/scheme-registry/links.json; the catalogue entries; docs/kialo-batch2 (gold, guidelines); docs/proposals/D001-D028-D029.md; to apply: the game's core analogy, which keeps its own form until the analogy family's step (D057) (the register audit of 2026-12-21)"
+    recorded: "docs/scheme-registry/walton-clean/tools/edits.py (ANALOGY) and CHANGELOG.md; docs/scheme-registry/links.json; the catalogue entries; docs/kialo-batch2 (gold, guidelines); docs/proposals/D001-D028-D029.md; the game since change 6 (a), item A5, 2026-12-24: its analogy in the two-case form, and the practical analogies in its extended layer (on its branch, merged after its D047 review and its gate)"
 
 - id: D030
   title: The variable of the necessary-condition schema's possibility
@@ -930,7 +930,7 @@ decisions:
     decision: >-
       An exception for a doubtful classification,
       doubtful_classification(F,G).
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D033
   title: Future losses in argument from waste
@@ -972,7 +972,7 @@ decisions:
     decision: >-
       Yes: in_domain(S,D) in witness_testimony too, so that one game question
       asks about both.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D035
   title: The testimony as a variable
@@ -989,7 +989,7 @@ decisions:
     by: owner (standing rule of 2026-11-22)
     decision: >-
       Yes: the testimony is a variable of its own (account_contains(T,S)).
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D036
   title: How strong a causal link is
@@ -1017,7 +1017,7 @@ decisions:
       (The review proposed links typed by strength; the book carries strength
       in its question, and a strength argument would change every causal
       scheme.)
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24, in the catalogue's wording of the causal schemes' first question, 28/CQ1, proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D037
   title: Chaining causal steps
@@ -1038,7 +1038,7 @@ decisions:
       No to will_occur supporting has_occurred. will_occur may support
       may_occur only through a scheme of its own, in the same context. Chained
       steps meet through D038.
-    recorded: "docs/decisions.yml; nothing derives has_occurred from will_occur; to apply: the scheme of its own from will_occur to may_occur (stage 2: walton.yml through edits.py, after a proposal check and an independent review) (the register audit of 2026-12-21)"
+    recorded: "docs/decisions.yml; nothing derives has_occurred from will_occur; the scheme of its own from will_occur to may_occur, predicted_to_possible, applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D038
   title: Causal chains behind consequences arguments
@@ -1060,7 +1060,7 @@ decisions:
       A chain of causal steps backs brings_about(A,G) only through an explicit
       scheme that keeps the steps' modality and context (a bridge under D075);
       otherwise it stays a secondary instance, as the gold codes it.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D039
   title: Recoding the batch-2 gold's hypothetical causal steps
@@ -1284,7 +1284,7 @@ decisions:
       premise at a time (wag/internal/carneades/finding_out_first_test.go);
       from step C5.2 the game accepts it at the question and refuses Other
       there.
-    recorded: "docs/decisions.yml; docs/proposals/D001-D028-D029.md; docs/proposals/D008-D074.md (the declarations of 2026-11-25); docs/proposals/D095.md (the answer scheme, 2026-11-26)"
+    recorded: "docs/decisions.yml; docs/proposals/D001-D028-D029.md; docs/proposals/D008-D074.md (the declarations of 2026-11-25); docs/proposals/D095.md (the answer scheme, 2026-11-26); to apply: the registry's check of the declared pairs (the counterpart flips), which no change has built yet (the system review of 2026-12-24, DOC-9)"
 
 - id: D054
   title: Falsification's conclusion
@@ -1416,7 +1416,7 @@ decisions:
       by explicit backup edges, and CQ:other_case by the counter-analogy; no
       blanket thesis independence. Argument-locus questions need an explicit
       target and a fitting rule (D075).
-    recorded: "docs/decisions.yml; thesis_independent stays false for analogy in the game's data, which gives it no backup edge; to apply: analogy's explicit backup edges and the counter-analogy's answer to CQ:other_case, at the analogy family's step with D001 (the register audit of 2026-12-21)"
+    recorded: "docs/decisions.yml; thesis_independent stays false for analogy in the game's data; analogy's explicit backup edges and the counter-analogy's answer to CQ:other_case applied by change 6 (a), item A5, 2026-12-24, with D001 (wag/data/catalogue/game/order.yml; on its branch, merged after its D047 review and its gate)"
 
 - id: D061
   title: Three presets weigh a game scheme's variants differently
@@ -1903,7 +1903,7 @@ decisions:
     decision: >-
       Yes: the exception compares the precedent case with the current one,
       naming both, as D001's two-case analogy does.
-    recorded: "docs/decisions.yml; to apply: stage 2: walton.yml through edits.py, after a proposal check and an independent review (plan §0)"
+    recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (CHANGE6_D186), proposal D186 (on its branch, merged after its D047 review and its gate)"
 
 - id: D060
   title: Argument from threat names the wrong variables
@@ -2356,7 +2356,7 @@ decisions:
       good_outweighs_bad, with brings_about(A,G) added to its sketch (without
       it, A's bringing about what G needs does not give G). C019, C023, C024,
       C025 and C026 are kept collecting (D165).
-    recorded: "docs/candidates.yml (the outcomes); to apply: a proposal for each (docs/candidates.md §5), which passes the proposal check and reaches the coders only through a gated change of the instrument; applied by change 5 (D173): C004's exceptions and C010 (lesser_evil); to apply: C008 and C013 through a proposal (the register audit of 2026-12-21)"
+    recorded: "docs/candidates.yml (the outcomes); a proposal for each (docs/candidates.md §5), which passes the proposal check and reaches the coders only through a gated change of the instrument: change 5 (D173) applied C004's exceptions and C010 (lesser_evil), and change 6 (a), 2026-12-24, C008 as precaution and C013 as greater_good (proposal D186; on its branch, merged after its D047 review and its gate)"
 
 - id: D085
   title: The Argument of the Beard's page
@@ -3027,7 +3027,7 @@ decisions:
       sign still supports descriptive premises, and a consequence or practical
       argument then brings its own premises. Each use let back in needs the
       warrant reviewed for it.
-    recorded: "docs/decisions.yml; to apply: docs/c5-game.md C5.3 (P5's scope), the game's code and item F's cases A8.3, A8.6 and A8.7"
+    recorded: "docs/decisions.yml; docs/c5-game.md C5.3 (P5's scope); the game's rule by change 6 (b), item B1 (wag/internal/game/profile.go), and the data's mark by change 6 (a), item A10, 2026-12-24 (sign's practical_warrant; on its branch, merged after its D047 review and its gate); item F's cases A8.3, A8.6 and A8.7 (docs/c5-item-f.md)"
 
 - id: D104
   title: The exceptional case names its rule and its case
@@ -3044,7 +3044,7 @@ decisions:
     by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6); amended by the owner, 2026-12-24 (\"Yes, as proposed\", to the developer's question whether to take the recommended wording of choice (C1) of proposal D019-D020-D024-D026, version 6)"
     decision: >-
       Yes: exceptional binds the rule R and the case X in every formula: the case is an exception to that rule, which can be waived in that case. Amended by the owner on 2026-12-24 (the proposal's choice (C1)): every formula names R, and every one but the general major premise names X. The major premise, waivable_for_exceptions(R), is about R and any case: bound to X, it would nearly restate the conclusion, rule_waived(R,X), and a counter to it defeats the argument for every case at once.
-    recorded: "to apply: proposal D019-D020-D024-D026, after an independent review and after the owner's verdicts of exchange 3 are imported (walton.yml is an input every verdict records)"
+    recorded: "proposal D019-D020-D024-D026, version 6, applied by change 6 (a), 2026-12-24: walton.yml through edits.py (RULES_F20), in the words the owner amended on 2026-12-24 (choice (C1)) (on its branch, merged after its D047 review and its gate)"
 
 - id: D105
   title: The regulative rule's addressee and its excuse
@@ -3061,7 +3061,7 @@ decisions:
     by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6)"
     decision: >-
       Yes: regulative_rule states that the agent is subject to the rule, addressee_of(A,X), and its exception names the agent and the act, excuse_or_overriding_duty(A,X), as the schemes library has them; the 0-ary excuse goes.
-    recorded: "to apply: proposal D019-D020-D024-D026, after an independent review and after the owner's verdicts of exchange 3 are imported (walton.yml is an input every verdict records); the template of excuse_or_overriding_duty/2 is in our words, as D043 requires, since the library's repeats eight words of the book (the proposal's choice (C4), settled under D043, as the developer told the owner on 2026-12-24)"
+    recorded: "proposal D019-D020-D024-D026, version 6, applied by change 6 (a), 2026-12-24: walton.yml through edits.py (RULES_F20) (on its branch, merged after its D047 review and its gate); the template of excuse_or_overriding_duty/2 is in our words, as D043 requires, since the library's repeats eight words of the book (the proposal's choice (C4), settled under D043, as the developer told the owner on 2026-12-24)"
 
 - id: D106
   title: One mapping for 55.1's first question
@@ -3078,7 +3078,7 @@ decisions:
     by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6)"
     decision: >-
       Both formulas, as the catalogue entry has them: links.json's 55.1 maps CQ1 to has_conclusion(R,C) and applicable(R).
-    recorded: "to apply: proposal D019-D020-D024-D026, after an independent review and after the owner's verdicts of exchange 3 are imported (walton.yml is an input every verdict records)"
+    recorded: "proposal D019-D020-D024-D026, version 6, applied by change 6 (a), 2026-12-24: links.json's 55.1, with walton.yml's rule family (RULES_F20) (on its branch, merged after its D047 review and its gate)"
 
 - id: D107
   title: The rule schemes' places typed
@@ -3095,7 +3095,7 @@ decisions:
     by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6)"
     decision: >-
       Yes: established_rule_actor's P and A and regulative_rule's A and X are recorded (positions.json), so R14 reads them.
-    recorded: "to apply: proposal D019-D020-D024-D026, after an independent review and after the owner's verdicts of exchange 3 are imported (walton.yml is an input every verdict records)"
+    recorded: "proposal D019-D020-D024-D026, version 6, applied by change 6 (a), 2026-12-24: wag/data/annotation/positions.json, with walton.yml's rule family (RULES_F20) (on its branch, merged after its D047 review and its gate)"
 
 - id: D108
   title: From the exceptional case to the established rule's exception
@@ -3112,7 +3112,7 @@ decisions:
     by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6)"
     decision: >-
       Yes: an answer route links the exceptional case's conclusion to the established rule's exception, so that a claim of an exceptional case can answer 55.1's third question by the book's 56; its form (a bridge scheme or an answer form) is the proposal's.
-    recorded: "to apply: proposal D019-D020-D024-D026, after an independent review and after the owner's verdicts of exchange 3 are imported (walton.yml is an input every verdict records)"
+    recorded: "proposal D019-D020-D024-D026, version 6, applied by change 6 (a), 2026-12-24: walton.yml through edits.py (RULES_F20): bridge_from_exceptional_case, an answer scheme for validate.py and the Go check (on its branch, merged after its D047 review and its gate)"
 
 - id: D109
   title: The replay keeps a rule instance's formulas
@@ -3129,7 +3129,7 @@ decisions:
     by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6); amended by the owner, 2026-12-24 (\"Yes, as proposed\", to the developer's question whether to take the recommended wording of choice (C6) of proposal D019-D020-D024-D026, version 6, and to make every scheme playable change 7, after the owner asked: \"Should we instead ensure that steps don't fail?\")"
     decision: >-
       Yes: a claim coded with a scheme the game lacks is played with Other, its conclusion the instance's formula where the instance states one, not its text. Amended by the owner on 2026-12-24 (the proposal's choice (C6)): its conclusion the instance's formula where the instance states one and the game can give it; where it cannot, the replay records a coverage gap that names the instance's formula and what the move concludes, and never counts it a success. The game is not changed for it: Other concludes a statement on the board or the claim's text, as now. The gap is closed at its cause instead: change 7 makes every scheme of the catalogue playable (wag-workspace verify/change7-2026-12-24/PLAN.md).
-    recorded: "to apply: to_wag.py, with its tests, beside proposal D019-D020-D024-D026's recode of 13292.46 and .29, after the owner's verdicts of exchange 3 are imported"
+    recorded: "docs/kialo-batch2/to_wag.py, with its tests (test_to_wag_other_reporting.py, T37-T39), beside proposal D019-D020-D024-D026's recode of 13292.46 and .29: applied by change 6 (a), 2026-12-24, in the words the owner amended the same day (choice (C6)) (on its branch, merged after its D047 review and its gate)"
 
 - id: D110
   title: Carneades' preference weighing
@@ -5593,7 +5593,7 @@ decisions:
       not hold it; it joins change 6 (a) so that one calibrated gate (D121)
       measures the catalogue's changes together. Then walton.yml by
       edits.py, the catalogue entry, the questions and the game's data.
-    recorded: "docs/candidates.yml (C028 and C029: outcome add, the test's sightings, their needs); docs/decision-status.yml D176; to apply: both schemes with change 6 (a): walton.yml by edits.py, the catalogue entries, the questions and the game's data"
+    recorded: "docs/candidates.yml (C028 and C029: outcome add, the test's sightings, their needs); docs/decision-status.yml D176; both schemes applied by change 6 (a), 2026-12-24, proposal D188: walton.yml by edits.py (CHANGE6_D188), the catalogue entries and their questions, and the game's extended layer (on its branch, merged after its D047 review and its gate)"
 
 - id: D177
   title: A small deductive family, and arguments by rule for theorems and definitions
@@ -5629,7 +5629,7 @@ decisions:
       the same day (D179): WAG does no mathematics itself, but mathematical
       verification enters as evidence and can carry more weight than an
       unchecked argument.
-    recorded: "docs/decisions.yml; to apply: the design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md), its neutral test once the owner approves its size, then the candidates process for each supported member, after the rule family (change 6 (a))"
+    recorded: "docs/decisions.yml; the design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md) and its neutral test (D178); C028 and C029 applied by change 6 (a), 2026-12-24, proposal D188 (D176; on its branch, merged after its D047 review and its gate); to apply: the candidates process (D047) for each other member the test supports"
 - id: D178
   title: The proof-family test is built, and a fresh ChatGPT session votes in it
   question: >-

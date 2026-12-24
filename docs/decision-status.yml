@@ -5,33 +5,42 @@
 # they were); research (kept outside the main engine); open (not decided). Components: catalogue, game, annotation,
 # releases, process. verified: checked in the code or data by the audit (false: the register's record, not re-checked).
 # A pending or partial decision names its blocker, and the register says what is left ("to apply:").
+# Updated on 2026-12-24 on change 6 (a)'s branch (the system review of that day, DOC-5 and DOC-9): each decision
+# the branch applies was checked in its code and data, and its status, evidence, note and blocker made to say so.
+# "Applied on this branch" holds only here until the merge, which waits for the change's outside review (the
+# D047 package) and its API gate (D121); a fault the review finds is fixed before.
 format: wag-decision-status/1
 audited: '2026-12-21'
+updated: '2026-12-24'
 decisions:
   D001:
-    status: partial
+    status: applied
     verified: true
     components:
       catalogue: applied
-      game: pending
+      game: applied
     evidence:
     - docs/scheme-registry/walton-clean/CHANGELOG.md
-    - wag/data/nascq/schemes.json (AS:analogy keeps A and C)
-    blocker: 'the analogy family''s step: D001''s analogy migration, in change 6 (b) (PLAN-REVISED step 7); the game''s
-      core keeps analogy''s own formulas until then (core.yml''s header)'
-    note: the two-case analogy is the catalogue's; the game's core analogy keeps its own two-variable form
+    - 'wag/data/nascq/schemes.json (AS:analogy: P1, P2, C1 and C2, concluding P2)'
+    - wag/data/nascq/edges.json (CQ:difference at difference_against(C1,C2,P2), CQ:truth at in_case(P1,C1), CQ:other_case
+      at the conclusion)
+    - docs/c5-item-f.md (A10, written before its tests)
+    note: 'the game part applied on this branch by change 6 (a), item A5 (9882ba4): the game''s core analogy plays walton.yml''s
+      two-case form, its own two-variable formulas dropped'
   D002:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)"); then the game''s core keeps the entry''s own formulas for analogy and
-      sign until their families'' step (core.yml''s header; D057)'
-    note: sign's exception is still the 0-ary more_reliable
+    - docs/scheme-registry/walton-clean/walton.yml (sign's exception more_reliable(A,B))
+    - wag/data/nascq/edges.json (CQ:other_event asked at the exception more_reliable(A,B))
+    - docs/c5-item-f.md (A11, written before its tests)
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a): walton.yml by proposal D186 (f30d6af), the game by item A5 (9882ba4);
+      the critic raises CQ:other_event with an argument, and an alternative explanation proven against one sign argument
+      defeats no other'
   D003:
     status: applied
     verified: true
@@ -96,16 +105,17 @@ decisions:
     evidence:
     - docs/c5-game.md
   D010:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: position_to_know's exceptions are dishonest(W) only
+    - docs/scheme-registry/walton-clean/walton.yml (position_to_know's exception unreliable_in_domain(W,D), beside dishonest(W))
+    - wag/data/schemes/core.yml (the game's position_to_know has the exception)
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): 1/CQ2 targets both exceptions; the game''s core
+      has the new one with no question of its own yet, as change 5 left its consequence exceptions'
   D045:
     status: policy
     verified: true
@@ -126,7 +136,7 @@ decisions:
     - wag/internal/game/edges_test.go (every answer offered)
     - wag/internal/game/itemf_test.go (the backup edges)
     note: stale marker corrected; the audit did not count, edge by edge, the refused and wrong-target test answers; D038's
-      and D057's bridges come with those decisions
+      bridges and D057's backup edges came with change 6 (a) (2026-12-24)
   D082:
     status: policy
     verified: false
@@ -143,38 +153,41 @@ decisions:
     - docs/kialo-batch2/recode_draft7.py
     - docs/plan.md
   D011:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: no bridge scheme from reason_in_favor(A) to A
+    - docs/scheme-registry/walton-clean/walton.yml (bridge_from_popular_opinion, with its exception acceptance_not_evidence(A))
+    - wag/data/nascq/extended/nascq.json (AS:bridge_from_popular_opinion)
+    - docs/proposals/D186.yml
+    - wag/internal/carneades/change6_test.go (TestChange6PopularOpinionBridge)
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): popular_opinion keeps reason_in_favor(A), and
+      the bridge, with its own exception, takes it to A; the game plays both in its extended layer'
   D012:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: popular_opinion still has generally_true(A) and generally_accepted(A)
+    - 'docs/scheme-registry/walton-clean/walton.yml (popular_opinion: one acceptance premise, generally_accepted(A))'
+    - wag/data/nascq/extended/nascq.json (AS:popular_opinion)
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): the premise generally_true(A) and the duplicated
+      assumption go'
   D013:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: generally_accepted(A) is still an assumption
+    - docs/scheme-registry/walton-clean/walton.yml (popular_opinion's generally_accepted(A) is a premise)
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): general acceptance is a premise, as the compendium
+      prints it; no assumption'
   D014:
     status: applied
     verified: true
@@ -186,73 +199,75 @@ decisions:
     - docs/proposals/D014-D054.yml
     note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
   D015:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: alternative_cognitive has no exception
+    - docs/scheme-registry/walton-clean/walton.yml (alternative_cognitive's exception unconsidered_alternative(A,B))
+    - wag/data/nascq/extended/nascq.json (AS:alternative_cognitive)
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): the critic''s to show'
   D016:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: alternative_normative still concludes not_required(B)
+    - docs/scheme-registry/walton-clean/walton.yml (alternative_normative concludes ¬is_required(B))
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): the conclusion meets only is_required(B)'
   D017:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: no exclusive_requirement_alternatives(A,B) premise
+    - docs/scheme-registry/walton-clean/walton.yml (alternative_normative's premise exclusive_requirement_alternatives(A,B))
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): the proponent''s to show, no assumption'
   D018:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: correlation_to_cause's second question unchanged
+    - docs/scheme-registry/walton-clean/walton.yml (correlation_to_cause's assumption more_than_coincidence(E1,E2))
+    - docs/scheme-registry/links.json (29's CQ2, the migration from explanatory_theory(E1,E2) recorded)
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): a reason against coincidence, migrated from
+      explanatory_theory(E1,E2)'
   D019:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      annotation: pending
+      catalogue: applied
+      annotation: applied
+      game: applied
     evidence:
+    - docs/scheme-registry/walton-clean/walton.yml (defeasible_modus_ponens's exception rule_excepted(A,B))
+    - wag/data/catalogue/schemes/defeasible_modus_ponens.yml (walton/rule_excepted, derived)
+    - 'docs/kialo-batch2/guidelines.md (R5.2: every generic-support instance lists rule_excepted(P,C), supplied)'
     - docs/proposals/D019-D020-D024-D026.yml
-    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
-      PLAN-REVISED step 7) (the rule family)'
-    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
-      old formulas
+    note: 'applied on this branch by change 6 (a), proposal D019-D020-D024-D026 version 6 (a90345f): the exception names
+      the rule''s antecedent and consequent; the guidelines'' version 6 codes it (75ac8ac)'
   D020:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      annotation: pending
+      catalogue: applied
+      annotation: applied
+      game: applied
     evidence:
+    - docs/scheme-registry/walton-clean/walton.yml (defeasible_modus_ponens's premise defeasibly_implies(A,B))
+    - 'docs/kialo-batch2/guidelines.md (R5.2: the conditional defeasibly_implies(P,C))'
     - docs/proposals/D019-D020-D024-D026.yml
-    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
-      PLAN-REVISED step 7) (the rule family)'
-    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
-      old formulas
+    note: 'applied on this branch by change 6 (a), proposal D019-D020-D024-D026 version 6 (a90345f): the guidelines'' R5.2
+      writes generic support''s conditional so (75ac8ac)'
   D021:
     status: open
     verified: false
@@ -278,65 +293,74 @@ decisions:
     - docs/proposals/D022-D093.yml
     note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
   D024:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      annotation: pending
+      catalogue: applied
+      annotation: applied
+      game: applied
     evidence:
+    - docs/scheme-registry/walton-clean/walton.yml (established_rule's exceptions conflicting_or_overriding_rule(R,C) and
+      rule_exception_or_excuse(R,C))
+    - wag/data/catalogue/schemes/rule_evaluative.yml (55.1's three questions, derived)
+    - wag/data/catalogue/schemes/rule_prescriptive.yml (the same)
     - docs/proposals/D019-D020-D024-D026.yml
-    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
-      PLAN-REVISED step 7) (the rule family)'
-    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
-      old formulas
+    note: 'applied on this branch by change 6 (a), proposal D019-D020-D024-D026 version 6 (a90345f): the two forms of argument
+      from rules take none of 55.1''s exceptions, and carry its questions as derived ones, which the game does not ask'
   D025:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
-      PLAN-REVISED step 7)'
-    note: no established_rule_actor
-  D026:
-    status: pending
-    verified: true
-    components:
-      catalogue: pending
-      annotation: pending
-    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml (established_rule_actor, concluding must_do(P,A))
+    - wag/data/nascq/extended/nascq.json (AS:established_rule_actor)
     - docs/proposals/D019-D020-D024-D026.yml
-    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
-      PLAN-REVISED step 7) (the rule family)'
-    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
-      old formulas
+    note: 'applied on this branch by change 6 (a), proposal D019-D020-D024-D026 version 6 (a90345f): the actor and action
+      form beside the generic one, meeting regulative_rule on must_do(P,A)'
+  D026:
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      annotation: applied
+      game: applied
+    evidence:
+    - docs/scheme-registry/walton-clean/walton.yml (rule_evaluative and rule_prescriptive; rule retired)
+    - wag/data/annotation/retired.json (rule's successors, D026)
+    - docs/kialo-batch2/recode_c6.py (the gold's rule instances recoded)
+    - docs/proposals/D019-D020-D024-D026.yml
+    note: 'applied on this branch by change 6 (a), proposal D019-D020-D024-D026 version 6 (a90345f): a record that names
+      rule is refused with its successors (validate.py, the Go check); the gold is recoded once (f964291)'
   D027:
     status: open
     verified: false
   D028:
-    status: partial
+    status: applied
     verified: true
     components:
       catalogue: applied
-      game: pending
+      game: applied
     evidence:
     - docs/scheme-registry/walton-clean/CHANGELOG.md
-    blocker: 'the analogy family''s step: D001''s analogy migration, in change 6 (b) (PLAN-REVISED step 7); the game''s
-      core keeps analogy''s own formulas until then (core.yml''s header)'
-    note: applied to the catalogue; the game's core analogy keeps its own form
+    - wag/data/nascq/extended/nascq.json (the practical analogies' difference_against and difference_for, asked as the game
+      asks CQ:difference)
+    - 'docs/game-rules.md (§9: the generator''s KIND and SHARED_PLACES)'
+    note: 'the game part applied on this branch by change 6 (a), item A5 (9882ba4): the game''s analogy has the two-case
+      form, and the extended layer plays the practical analogies with their sided exceptions'
   D029:
-    status: partial
+    status: applied
     verified: true
     components:
       catalogue: applied
-      game: pending
+      game: applied
     evidence:
     - docs/scheme-registry/walton-clean/CHANGELOG.md
-    blocker: 'the analogy family''s step: D001''s analogy migration, in change 6 (b) (PLAN-REVISED step 7); the game''s
-      core keeps analogy''s own formulas until then (core.yml''s header)'
-    note: applied to the catalogue; the game's core analogy keeps its own form
+    - wag/data/nascq/extended/nascq.json (AS:practical_analogy_positive and AS:practical_analogy_negative, concluding should_be_performed(X2)
+      and its negation)
+    note: 'the game part applied on this branch by change 6 (a), item A5 (9882ba4): the two practical analogies rebut each
+      other, in the extended layer, beside the game''s two-case analogy'
   D030:
     status: applied
     verified: true
@@ -359,16 +383,15 @@ decisions:
     - docs/proposals/D022-D093.yml
     note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
   D032:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: verbal_classification has no exception
+    - docs/scheme-registry/walton-clean/walton.yml (verbal_classification's exception doubtful_classification(F,G))
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): 14/CQ2 targets it beside subclass(F,G)'
   D033:
     status: applied
     verified: true
@@ -380,60 +403,63 @@ decisions:
     - docs/proposals/D022-D093.yml
     note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
   D034:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
-      PLAN-REVISED step 7)'
-    note: witness_testimony still has in_domain(D,S)
+    - docs/scheme-registry/walton-clean/walton.yml (witness_testimony's in_domain(S,D), as position_to_know has it)
+    - wag/data/nascq/extended/nascq.json (AS:witness_testimony)
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): the extended layer plays witness_testimony since
+      (the generator''s PENDING is empty)'
   D035:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: no account_contains(T,S)
+    - docs/scheme-registry/walton-clean/walton.yml (witness_testimony's testifies(W,T) and account_contains(T,S))
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): the three consistency questions take T'
   D036:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: no question asks whether a causal link is strong enough
+    - wag/data/catalogue/schemes/cause_to_effect.yml (28/CQ1)
+    - wag/data/catalogue/schemes/cause_to_effect_modal.yml (28/CQ1)
+    - wag/data/nascq/extended/nascq.json (28 CQ1, in the catalogue's words)
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): in wording only: causes(E1,E2) is a tendency,
+      and the first question asks whether it is strong enough for the conclusion; walton.yml carries no question'
   D037:
-    status: partial
+    status: applied
     verified: true
     components:
-      catalogue: partial
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: No scheme derives has_occurred from will_occur (the refusal holds); the scheme of its own from will_occur to may_occur
-      is not written
+    - 'docs/scheme-registry/walton-clean/walton.yml (predicted_to_possible: will_occur(E), so may_occur(E))'
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): the scheme of its own from will_occur to may_occur;
+      nothing derives has_occurred from will_occur'
   D038:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: no scheme for a chain of causal steps
+    - docs/scheme-registry/walton-clean/walton.yml (bridge_from_causal_chain and bridge_from_causal_chain_modal)
+    - wag/internal/carneades/change6_test.go (TestChange6CausalChainBridges)
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): the two bridges keep the steps'' modality, one
+      link at a time'
   D039:
     status: applied
     verified: false
@@ -480,16 +506,20 @@ decisions:
     - docs/plan.md (its recorded dispositions)
     note: 'stale marker corrected: recorded in plan.md'
   D053:
-    status: applied
+    status: partial
     verified: true
     components:
-      catalogue: applied
+      catalogue: partial
       game: applied
     evidence:
     - docs/scheme-registry/walton-clean/CHANGELOG.md
-    - docs/proposals/D001-D028-D029.md
-    - docs/proposals/D008-D074.md
-    note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
+    - docs/proposals/D008-D074.md (the declarations)
+    - wag/internal/carneades/consequences_c3_test.go (each declaration tested, one example per side)
+    - 'wag/internal/registry/registry.go (Check: patterns, relations and families, no pair check)'
+    blocker: 'the registry''s pair check (the counterpart flips): no change plans it yet'
+    note: the declarations are made and tested in the engine, and the game's data is generated from the catalogue; the registry's
+      check of the declared pairs, which the decision says is to build, is not built (the system review of 24 December,
+      DOC-9)
   D054:
     status: applied
     verified: true
@@ -523,16 +553,17 @@ decisions:
     - docs/scheme-registry/links.json
     note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
   D057:
-    status: partial
+    status: applied
     verified: true
     components:
-      game: partial
+      game: applied
     evidence:
-    - wag/data/nascq/schemes.json (AS:analogy, thesis_independent false)
-    - wag/data/nascq/edges.json (no analogy backup edge)
-    blocker: the analogy family's step, with D001 (change 6 (b))
-    note: thesis independence stays off; analogy's explicit backup edges and the counter-analogy's answer to CQ:other_case
-      wait for the analogy family
+    - 'wag/data/nascq/edges.json (AS:analogy''s 31 backup edges, 23 of them marked across: D057; CQ:other_case among them)'
+    - wag/data/catalogue/game/order.yml (the explicit edges)
+    - docs/c5-item-f.md (A10)
+    note: 'applied on this branch by change 6 (a), item A5 (9882ba4): analogy backs every question the game asks at a premise,
+      an assumption or an exception, and CQ:other_case at the conclusion; not the rebuttal questions at a conclusion, nor
+      CQ:worth_finding_out_first (D099 (4)); thesis_independent stays false'
   D061:
     status: applied
     verified: false
@@ -683,16 +714,16 @@ decisions:
     - WAG 905ba55 (change 5, D173)
     note: 'stale marker corrected: a_fortiori and parallel_argument_refutation by change 5'
   D058:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      game: pending
+      catalogue: applied
+      game: applied
     evidence:
-    - docs/scheme-registry/walton-clean/walton.yml
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: exception_to_rule still has relevant_differences(R,C)
+    - 'docs/scheme-registry/walton-clean/walton.yml (exception_to_rule: the current case C2, similar_to(C,C2) and difference_against(C,C2,S))'
+    - docs/proposals/D186.yml
+    note: 'applied on this branch by change 6 (a), proposal D186 (f30d6af): the extended layer types the new exception as
+      analogy''s'
   D060:
     status: applied
     verified: true
@@ -826,17 +857,18 @@ decisions:
     evidence:
     - tools/decisions-2026-11-22/decisions_2026_11_22.py
   D083:
-    status: partial
+    status: applied
     verified: true
     components:
-      catalogue: partial
+      catalogue: applied
+      game: applied
     evidence:
     - docs/scheme-registry/walton-clean/CHANGELOG.md
     - WAG 905ba55 (change 5, D173)
-    blocker: 'a catalogue change (a proposal, its check and an independent review, then edits.py; plan §0), in change 6
-      (a), by the owner''s choice of 2026-12-23 ("Join change 6 (a)")'
-    note: C004 (net_cost, net_benefit) and C010 (lesser_evil) applied by change 5; C008 and C013 not applied; C019 and C023
-      to C026 keep collecting (D165)
+    - docs/candidates.yml (C008 and C013 applied)
+    - docs/proposals/D186.yml
+    note: C004 (net_cost, net_benefit) and C010 (lesser_evil) applied by change 5; C008 as precaution and C013 as greater_good
+      on this branch by change 6 (a), proposal D186 (f30d6af); C019 and C023 to C026 keep collecting (D165)
   D085:
     status: open
     verified: false
@@ -986,83 +1018,92 @@ decisions:
     evidence:
     - wag/internal/annotate/measure.go
   D103:
-    status: partial
+    status: applied
     verified: true
     components:
-      game: partial
+      game: applied
     evidence:
     - wag/internal/game/profile.go (unreviewedWarrant, EnumerateStatementActions)
-    - wag/internal/game/itemf_test.go (A8.3, A8.5 to A8.8 on a marked copy of the data)
-    blocker: 'change 6 (a): sign''s game record marks its practical warrant unreviewed (practical_warrant), a line of the annotator''s prompt, so the change''s gate measures it'
-    note: 'change 6 (b) gives the game the rule by every route (the answers, the direct rebuttal and the move about the statement, and the menus of moves about arguments and statements); it reads the data''s mark, which the shipped data does not have yet'
+    - 'wag/data/nascq/schemes.json (AS:sign''s practical_warrant: unreviewed)'
+    - docs/c5-item-f.md (A8.3, A8.6 and A8.7, refused on the shipped data)
+    - wag/data/frozen/8768b69a348c00dc (the data before the mark)
+    note: 'the rule by change 6 (b) (B1), the mark on this branch by change 6 (a), item A10 (9882ba4): on the shipped data
+      P5 refuses each named route from an observed sign to what should be done. Its limit: a debate claim written as a sentence
+      is no should_be_performed(A), so P5 does not reach sign for it (the system review of 24 December, PLAY-4)'
   D104:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      annotation: pending
+      catalogue: applied
+      annotation: applied
+      game: applied
     evidence:
+    - 'docs/scheme-registry/walton-clean/walton.yml (exceptional: waivable_for_exceptions(R), case_exception(R,X), the assumption
+      exception_backed(R,X), concluding rule_waived(R,X))'
+    - docs/kialo-batch2/test_validate.py (MG3 and MG4 recoded)
     - docs/proposals/D019-D020-D024-D026.yml
-    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
-      PLAN-REVISED step 7) (the rule family)'
-    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
-      old formulas
+    note: 'applied on this branch by change 6 (a), proposal D019-D020-D024-D026 version 6 (a90345f): as the owner amended
+      D104 on 2026-12-24 (choice (C1)): the major premise names R alone'
   D105:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      annotation: pending
+      catalogue: applied
+      annotation: applied
     evidence:
+    - docs/scheme-registry/walton-clean/walton.yml (regulative_rule's premise addressee_of(A,X) and exception excuse_or_overriding_duty(A,X);
+      excuse/0 gone)
     - docs/proposals/D019-D020-D024-D026.yml
-    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
-      PLAN-REVISED step 7) (the rule family)'
-    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
-      old formulas
+    note: 'applied on this branch by change 6 (a), proposal D019-D020-D024-D026 version 6 (a90345f): the excuse''s template
+      in our words (choice (C4)); the game does not play regulative_rule, whose premise do_obligator is a ground formula
+      (change 7)'
   D106:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      annotation: pending
+      catalogue: applied
+      annotation: applied
     evidence:
+    - docs/scheme-registry/links.json (55.1's CQ1 at has_conclusion(R,C) and applicable(R))
     - docs/proposals/D019-D020-D024-D026.yml
-    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
-      PLAN-REVISED step 7) (the rule family)'
-    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
-      old formulas
+    note: 'applied on this branch by change 6 (a), proposal D019-D020-D024-D026 version 6 (a90345f): one mapping, as the
+      catalogue entry has it'
   D107:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      annotation: pending
+      catalogue: applied
+      annotation: applied
     evidence:
+    - wag/data/annotation/positions.json (the agent and action places of established_action_rule/4, must_do/2, addressee_of/2
+      and excuse_or_overriding_duty/2)
     - docs/proposals/D019-D020-D024-D026.yml
-    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
-      PLAN-REVISED step 7) (the rule family)'
-    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
-      old formulas
+    note: 'applied on this branch by change 6 (a), proposal D019-D020-D024-D026 version 6 (a90345f): R14 reads them'
   D108:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      annotation: pending
+      catalogue: applied
+      annotation: applied
+      game: applied
     evidence:
+    - 'docs/scheme-registry/walton-clean/walton.yml (bridge_from_exceptional_case: rule_waived(R,X), waiver_takes_effect(R,X)
+      and case_of(C,X), so rule_exception_or_excuse(R,C))'
+    - wag/internal/carneades/rules_f20_test.go
     - docs/proposals/D019-D020-D024-D026.yml
-    blocker: 'change 6 (a), the catalogue bundle: a proposal, its check and an independent review, then edits.py (plan §0;
-      PLAN-REVISED step 7) (the rule family)'
-    note: the rule family's proposal is drafted (version 5) and not applied; exceptional and regulative_rule keep their
-      old formulas
+    note: 'applied on this branch by change 6 (a), proposal D019-D020-D024-D026 version 6 (a90345f): an answer scheme (validate.py''s
+      R11 and the Go check), which concludes the exception it answers'
   D109:
-    status: pending
+    status: applied
     verified: true
     components:
-      annotation: pending
+      annotation: applied
     evidence:
-    - docs/kialo-batch2/to_wag.py
-    blocker: with the rule family (change 6 (a))
+    - docs/kialo-batch2/to_wag.py (D109, choice (C6))
+    - docs/kialo-batch2/test_to_wag_other_reporting.py (T37-T39)
+    note: 'applied on this branch by change 6 (a) (75ac8ac), as the owner amended D109 on 2026-12-24 (choice (C6)): the
+      instance''s formula where the game can give it, else a coverage gap that names both, never a success; the game is
+      not changed for it (change 7 makes every scheme playable)'
   D110:
     status: pending
     verified: true
@@ -1577,30 +1618,36 @@ decisions:
     verified: true
     note: C028 and C029 stay out of the catalogue until a second source (D176)
   D176:
-    status: pending
+    status: applied
     verified: true
     components:
-      catalogue: pending
-      annotation: pending
-      game: pending
+      catalogue: applied
+      annotation: applied
+      game: applied
     evidence:
-    - docs/candidates.yml (C028 and C029, outcome add; neither is in walton.yml yet)
-    blocker: 'change 6 (a), the next catalogue change (PLAN-REVISED step 7): definition_unfolding hangs on the generic
-      form it rebuilds (D024, D025), and reductio joins it for its one calibrated gate (D121)'
-    note: decided 22 December; nothing applied in the catalogue yet
+    - docs/scheme-registry/walton-clean/walton.yml (definition_unfolding and reductio)
+    - wag/data/catalogue/schemes/definition_unfolding.yml
+    - wag/data/catalogue/schemes/reductio.yml
+    - wag/data/nascq/extended/nascq.json (AS:definition_unfolding and AS:reductio)
+    - docs/candidates.yml (C028 and C029 applied)
+    - docs/proposals/D188.yml
+    note: 'applied on this branch by change 6 (a), proposal D188 (ede1166), in D177''s strict design: definition_unfolding
+      a child of the established rule (F20), reductio in a new family, F22, Deductive reasoning; the D047 round reviews
+      their form and D176''s condition'
   D177:
-    status: pending
+    status: partial
     verified: true
     components:
-      catalogue: pending
-      annotation: pending
-      game: pending
+      catalogue: partial
+      annotation: partial
+      game: partial
     evidence:
-    - wag/data/catalogue/schemes/established_rule.yml (the generic form the theorem child hangs on; no member yet)
-    blocker: 'the rule family of change 6 (a) (PLAN-REVISED step 7); then D047 for the seven other members the
-      neutral test supports (wag-workspace verify/proof-family-test-2026-12-22/RETURNS.md: nine of thirteen as
-      registered, two of them weakly); C028 and C029 enter with change 6 (a) by D176'
-    note: decided 22 December; the test is read; P7 amended by D179; nothing applied in the catalogue
+    - wag/data/catalogue/schemes/definition_unfolding.yml (the definition's argument by rule)
+    - wag/data/catalogue/schemes/reductio.yml
+    - wag/data/schemes/families.json (F22, Deductive reasoning)
+    blocker: the candidates process (D047) for the seven other members the neutral test supports, each then in a gated change
+    note: decided 22 December; the design and its neutral test are done (D178); two members entered on this branch with
+      change 6 (a), by D176; P7 amended by D179
   D178:
     status: policy
     verified: true
@@ -1619,8 +1666,8 @@ decisions:
     evidence:
     - docs/candidates.yml (C035, outcome domain; no sketch yet)
     - wag/data/contexts.json (no mathematics preset yet)
-    blocker: 'C035''s sketch and examples through the candidates process (D047); then the mathematics context preset
-      and its test; the engine''s standard per statement after change 6 (b)'
+    blocker: C035's sketch and examples through the candidates process (D047), in a change after change 6 (a), which does
+      not carry it; then the mathematics context preset and its test; then the engine's standard per statement
     note: decided 22 December; P7 amended in D177's design note; nothing applied yet
   D180:
     status: pending
@@ -1629,10 +1676,11 @@ decisions:
       process: pending
     evidence:
     - wag-workspace verify/evaluation-design-2026-12-21/TEST-DESIGN.md (draft 3, approved)
-    blocker: 'release v2 (D174) and the chosen parts of change 6; then the panel manifest, the comparable development
-      run, the floors, the rehearsal and the registration (the design''s §2); the owner''s other choices (its §11)'
-    note: approved 23 December with the full panel, and the same day strict G2 was clarified to count generic
-      support with Other (its §13); nothing registered or run yet
+    blocker: release v2 (D174) and change 6 (a), which is built and waits for its review and its gate; then the panel manifest,
+      the comparable development run, the floors, the rehearsal and the registration (the design's §2); the owner's other
+      choices (its §11)
+    note: approved 23 December with the full panel, and the same day strict G2 was clarified to count generic support with
+      Other (its §13); nothing registered or run yet
   D181:
     status: applied
     verified: true
