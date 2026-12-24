@@ -2211,8 +2211,13 @@ def main():
                 primary(annotation), source_items[entry["claim"]], annotation,
                 arg, actual_actions.get(entry["arg"]))
     with_statuses(report, statuses)
+    # The claim's label, under the key the game gives the thesis's formula: a negation inside it, which the record may
+    # write ¬, the game keys not(...), as its engine writes it (change 6 (b), B2), and norm compares the two alike. Any
+    # other difference from the formula (an alias the game reads as its action) is looked up as written, as before.
+    board_claim = s.get("claim")
+    claim_key = board_claim if isinstance(board_claim, str) and norm(board_claim) == norm(claim) else claim
     summary = summarize(report, discussion, missing, not_in_items, pins, gid, title, claim,
-                        s["statements"].get(claim, {}).get("label"), exp.get("data_sha256"), kind=thesis_kind)
+                        s["statements"].get(claim_key, {}).get("label"), exp.get("data_sha256"), kind=thesis_kind)
     finish(args, summary, exp, missing, not_in_items, order)
 
 

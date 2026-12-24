@@ -48,6 +48,9 @@ func (a *Adapter) MatchesStatementPattern(stmtID, pattern string) bool {
 	if !ok {
 		return false
 	}
+	// The pattern's negations as the statement's are read (change 6 (b),
+	// B2): ¬{A} inside a pattern is not({A}) in a statement's key.
+	p = terms.NormalizeNegation(p)
 	for _, v := range p.OccurVars() {
 		if !allowed[v.Name] {
 			return false
@@ -119,7 +122,7 @@ func UndercutterStatement(formula string) bool {
 		if !ok {
 			return false
 		}
-		if c.Functor == "¬" && len(c.Args) == 1 {
+		if terms.IsNegation(c) { // ¬X or not(X), one negation (change 6 (b), B2)
 			t = c.Args[0]
 			continue
 		}

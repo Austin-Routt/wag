@@ -19,10 +19,12 @@ const FreeSchemeID = "other"
 
 // FreeStatementID is the ID a free-text statement gets: the text itself if
 // it already is the ID of a statement of the graph (so players can reuse a
-// statement on the board), else a hash of the text, lowercased with its
-// spaces collapsed and a final period dropped, so that the same sentence
-// written twice is one statement. Free text is never parsed as a term: a
-// capitalized word would be a Prolog variable.
+// statement on the board), or the ID of the statement it names with its
+// negations written otherwise (BoardKey: implies(a,¬b) for the board's
+// implies(a,not(b)), change 6 (b), B2), else a hash of the text, lowercased
+// with its spaces collapsed and a final period dropped, so that the same
+// sentence written twice is one statement. Free text is never made a term:
+// a capitalized word would be a Prolog variable.
 func (a *Adapter) FreeStatementID(text string) string {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -31,8 +33,8 @@ func (a *Adapter) FreeStatementID(text string) string {
 
 func (a *Adapter) freeStatementID(text string) string {
 	t := strings.TrimSpace(text)
-	if _, ok := a.Graph.Statements[t]; ok {
-		return t
+	if k := a.boardKey(t); k != "" {
+		return k
 	}
 	h := sha1.Sum([]byte(NormalText(t)))
 	return "text_" + hex.EncodeToString(h[:8])

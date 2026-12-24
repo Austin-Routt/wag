@@ -16,7 +16,13 @@ discussions are made up for the tests. Cases VF6-VF11:
   VF11 a discussion step on such a reply, concluding the reply's statement, plays at the statement as the game wrote
        it, whichever way the record spells its nested negation, and a reply to that step's ground plays as intended
        (D183; before, the record's ¬ inside missed the game's not(...) and was refused, S7, and the reply below it
-       was a cascade).
+       was a cascade);
+  VF12 one identity for a proposition (change 6 (b), B2): an expert's assertion, which the game writes
+       asserts(w,not(q)) from the expert's answer, and its denial, which a later record writes ¬asserts(w,¬q), are one
+       statement and its negation on the board, and tie as two equal presumptions do (D182 (1)); the board keys no
+       negation inside a statement ¬ (before, the denial was a statement of its own, and both stood);
+  VF13 a thesis whose formula writes its nested negation ¬ is the game's claim, keyed not(...) as the board keys it,
+       and the report gives the claim's label (B2).
 
 It needs Go on PATH.
 
@@ -26,7 +32,9 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import re
 import sys
+import tempfile
 import unittest
 
 sys.dont_write_bytecode = True  # no __pycache__ beside to_wag.py: the tree stays clean
@@ -104,6 +112,19 @@ class ValueAndFact(unittest.TestCase):
         self.assertEqual(code, 0)
         rep = json.loads(got)
         return rep, {m['claim']: m for m in rep['moves']}
+
+    def replay_board(self, name, records, its_items, its_case):
+        """replay, and the statements of the board the game's export has."""
+        with tempfile.TemporaryDirectory(dir=handler.WORK['dir']) as d:
+            export = Path(d) / 'game.json'
+            code, got = handler.play(handler.written(name + '-records.json', records),
+                                     handler.written(name + '-items.json', its_items),
+                                     '--case', str(handler.written(name + '-case.json', its_case)), '--allow-missing',
+                                     '--export', str(export))
+            self.assertEqual(code, 0)
+            board = (json.loads(export.read_text(encoding='utf-8')).get('state') or {}).get('statements') or {}
+        rep = json.loads(got)
+        return rep, {m['claim']: m for m in rep['moves']}, board
 
     def test_vf6_vf7_a_value_thesis_and_its_contrary(self):
         texts = {k: TEXT[k] for k in ('v.1', 'v.2', 'v.3', 'v.4', 'v.5')}
@@ -226,6 +247,49 @@ class ValueAndFact(unittest.TestCase):
         self.assertEqual(m['played'], 'other-new')  # an argument of its own, as an independent con was before
         self.assertNotIn('contrary_as_negation', m)
         self.assertNotIn('contrary_as_negation', rep)
+
+    def test_vf12_an_assertion_and_its_denial_are_one_proposition(self):
+        # Change 6 (b), B2. The expert's answer makes asserts(the_forecaster,not(wet(the_road))); the pro's record
+        # writes the assertion's denial with ¬ inside.
+        wet = 'wet(the_road)'
+        says, said = 'asserts(the_forecaster,¬%s)' % wet, 'asserts(the_forecaster,not(%s))' % wet
+        texts = {'n.1': 'The road is wet.', 'n.2': 'The forecaster says it is not.',
+                 'n.3': 'The forecaster said no such thing, and the gutters run full.'}
+
+        def record(cid, scheme, bindings, premises, concludes, kind, polarity):
+            return {'kialo_claim_id': cid, 'literal': [texts[cid]],
+                    'instances': [{'id': cid + '#1', 'primary': True,
+                                   'scheme': {'walton_id': scheme, 'fit': 'reconstructed'}, 'bindings': bindings,
+                                   'premises': [{'role': 'premise', 'formula': f} for f in premises],
+                                   'conclusion': {'formula': concludes, 'en': texts[cid]}}],
+                    'role': {'kind': kind, 'polarity': polarity, 'cq': None},
+                    'target': {'actual': {'claim': 'n.1', 'instance': 'n.1#1', 'part': 'conclusion', 'formula': wet}}}
+
+        records = {'format': 'wag-annotation/2', 'items': [
+            thesis('n.1', wet, texts['n.1']),
+            record('n.2', 'expert_opinion', {'W': 'the_forecaster', 'D': 'the_weather', 'S': '¬' + wet},
+                   ['expert(the_forecaster,the_weather)', 'in_domain(¬%s,the_weather)' % wet, says], '¬' + wet,
+                   'independent_con', 'against'),
+            record('n.3', 'defeasible_modus_ponens', {'A': '¬' + says, 'B': wet},
+                   ['implies(¬%s,%s)' % (says, wet), '¬' + says], wet, 'independent_pro', 'for')]}
+        rep, rows, board = self.replay_board('one-identity', records,
+                                             items(texts, {'n.2': ('n.1', 'con'), 'n.3': ('n.1', 'pro')}, 'n.1'),
+                                             case('fact', wet, 'n.1'))
+        self.assertEqual([rows[c]['integration'] for c in ('n.2', 'n.3')], ['as_intended', 'as_intended'])
+        self.assertEqual(sorted(k for k in board if re.search(r'[(,\[]\s*¬', k)), [])
+        self.assertEqual({k: (board.get(k) or {}).get('label') for k in (said, '¬' + said)},
+                         {said: 'out', '¬' + said: 'out'})
+        self.assertIn('¬' + said, rows['n.3']['annotation_preservation']['executed']['premises'])
+
+    def test_vf13_a_thesis_with_a_nested_negation(self):
+        # Change 6 (b), B2: the claim is keyed as the board keys it, and the report gives its label.
+        formula, key = 'implies(rain,¬dry(the_road))', 'implies(rain,not(dry(the_road)))'
+        texts = {'n.1': 'Rain leaves the road wet.'}
+        rep, _, board = self.replay_board('nested-thesis', {'format': 'wag-annotation/2',
+                                                            'items': [thesis('n.1', formula, texts['n.1'])]},
+                                          items(texts, {}, 'n.1'), case('fact', formula, 'n.1'))
+        self.assertIn(key, board)
+        self.assertEqual((handler.norm(rep['claim']), rep['claim_label']), (handler.norm(key), board[key]['label']))
 
 
 if __name__ == '__main__':

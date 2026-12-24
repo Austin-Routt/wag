@@ -172,8 +172,11 @@ func (ag *ArgGraph) inferStaged(ctx context.Context) error {
 		// engine consist of the union of the assumptions of the argument graph
 		// and the assumptions for each of the previous arguments
 		// a questioned default is no fact to reason from (contract 5)
-		goals = append(goals, ag.Assumed()...)
-		goals = append(goals, goalArgs...)
+		// Each is given with its negations written ¬, as the rules' formulas
+		// are (signedFormula): a statement's key writes one inside a term
+		// not(X).
+		goals = append(goals, signedFormulas(ag.Assumed())...)
+		goals = append(goals, signedFormulas(goalArgs)...)
 
 		success, store, err := rb.Infer(goals, MAXRULEAPPS)
 		switch {

@@ -1,0 +1,486 @@
+diff -ruN a/third_party/carneades-4/src/engine/caes/gochr.go b/third_party/carneades-4/src/engine/caes/gochr.go
+--- a/third_party/carneades-4/src/engine/caes/gochr.go	2026-12-24 00:00:00.000000000 +0000
++++ b/third_party/carneades-4/src/engine/caes/gochr.go	2026-12-24 00:00:00.000000000 +0000
+@@ -15,6 +15,7 @@
+ 	// "log"
+ 	"strings"
+ 
++	"github.com/carneades/carneades-4/src/engine/terms"
+ 	chr "github.com/hfried/GoCHR/src/engine/CHR"
+ )
+ 
+@@ -95,7 +96,7 @@
+ 			// rules to have at least one term in the head.
+ 			var premises []string
+ 			if len(s.Premises) > 0 {
+-				premises = s.Premises
++				premises = signedFormulas(s.Premises)
+ 			} else if len(s.Deletions) == 0 {
+ 				premises = []string{"go"}
+ 			}
+@@ -103,8 +104,8 @@
+ 			// A new slice: appending to s.Conclusions could write into the
+ 			// scheme's own backing array.
+ 			conclusions := make([]string, 0, len(s.Conclusions)+len(s.Assumptions)+1)
+-			conclusions = append(conclusions, s.Conclusions...)
+-			conclusions = append(conclusions, s.Assumptions...)
++			conclusions = append(conclusions, signedFormulas(s.Conclusions)...)
++			conclusions = append(conclusions, signedFormulas(s.Assumptions)...)
+ 			conclusions = append(conclusions, argTerm)
+ 			// Note that the body of the rules includes the assumptions
+ 			// and conclusions of the scheme.
+@@ -113,7 +114,7 @@
+ 				errs = append(errs, fmt.Sprintf("scheme %s: %s", s.Id, strings.Join(probs, "; ")))
+ 				continue
+ 			}
+-			if err := rs.AddRule(s.Id, premises, s.Deletions, s.Guards, conclusions); err != nil {
++			if err := rs.AddRule(s.Id, premises, signedFormulas(s.Deletions), s.Guards, conclusions); err != nil {
+ 				errs = append(errs, fmt.Sprintf("scheme %s: %v", s.Id, err))
+ 			}
+ 		}
+@@ -123,3 +124,39 @@
+ 	}
+ 	return rs, nil
+ }
++
++// signedFormula is a formula as the rule store is given it: with each
++// negation written ¬ (terms.SignedNegation), the store's explicit negation,
++// which its rule heads match also when it comes through a variable
++// (contract 4). A statement's key writes a negation inside a term not(X)
++// (terms.NormalizeNegation), which the store would read as a predicate, so
++// that a fact given(not(p)) would bind X of given(X) to not(p), and ¬X would
++// not be p. What the store derives is read with the negation identity again
++// (termToArgDesc, InstantiateScheme). A formula without not(...), or one the
++// term reader does not read, is given as it is.
++func signedFormula(f string) string {
++	if !strings.Contains(f, "not(") {
++		return f
++	}
++	t, ok := terms.ReadString(f)
++	if !ok {
++		return f
++	}
++	s := terms.SignedNegation(t)
++	if terms.Equal(s, t) {
++		return f
++	}
++	return s.String()
++}
++
++// signedFormulas is signedFormula of each formula, in a new slice.
++func signedFormulas(fs []string) []string {
++	if fs == nil {
++		return nil
++	}
++	out := make([]string, len(fs))
++	for i, f := range fs {
++		out[i] = signedFormula(f)
++	}
++	return out
++}
+diff -ruN a/third_party/carneades-4/src/engine/caes/inference.go b/third_party/carneades-4/src/engine/caes/inference.go
+--- a/third_party/carneades-4/src/engine/caes/inference.go	2026-12-24 00:00:00.000000000 +0000
++++ b/third_party/carneades-4/src/engine/caes/inference.go	2026-12-24 00:00:00.000000000 +0000
+@@ -172,8 +172,11 @@
+ 		// engine consist of the union of the assumptions of the argument graph
+ 		// and the assumptions for each of the previous arguments
+ 		// a questioned default is no fact to reason from (contract 5)
+-		goals = append(goals, ag.Assumed()...)
+-		goals = append(goals, goalArgs...)
++		// Each is given with its negations written ¬, as the rules' formulas
++		// are (signedFormula): a statement's key writes one inside a term
++		// not(X).
++		goals = append(goals, signedFormulas(ag.Assumed())...)
++		goals = append(goals, signedFormulas(goalArgs)...)
+ 
+ 		success, store, err := rb.Infer(goals, MAXRULEAPPS)
+ 		switch {
+diff -ruN a/third_party/carneades-4/src/engine/caes/nested_negation_test.go b/third_party/carneades-4/src/engine/caes/nested_negation_test.go
+--- a/third_party/carneades-4/src/engine/caes/nested_negation_test.go	1970-01-01 00:00:00.000000000 +0000
++++ b/third_party/carneades-4/src/engine/caes/nested_negation_test.go	2026-12-24 00:00:00.000000000 +0000
+@@ -0,0 +1,116 @@
++package caes_test
++
++// A negation nested in a statement is one negation, written ¬X or not(X)
++// (terms.NormalizeNegation): the statement table, the rule store and the
++// validator read the two alike. From WAG's change 6 (b), B2, where the two
++// spellings were keyed apart and two identical moves ended oppositely.
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/carneades/carneades-4/src/engine/caes"
++	cyaml "github.com/carneades/carneades-4/src/engine/caes/encoding/yaml"
++	"github.com/carneades/carneades-4/src/engine/validation"
++)
++
++// The statement table: the two spellings are one statement, and a graph
++// that gives both is refused, as one that gives p and ¬¬p is.
++func TestNestedNegationSpellingsAreOneStatement(t *testing.T) {
++	if _, err := cyaml.Import(strings.NewReader("statements:\n  \"asserts(w,¬p)\": First.\n  \"asserts(w,not(p))\": Second.\n")); err == nil {
++		t.Fatal("import kept asserts(w,¬p) and asserts(w,not(p)) as two statements")
++	}
++	ag := readNegationGraph(t, "statements:\n  \"asserts(w,¬¬¬p)\": W asserts not P.\n  \"¬asserts(w,not(p))\": W does not.\nassumptions: [\"asserts(w,¬p)\"]\n")
++	if len(ag.Statements) != 2 || ag.Statements["asserts(w,not(p))"] == nil || ag.Statements["¬asserts(w,not(p))"] == nil {
++		t.Fatalf("statements %v", ag.Statements)
++	}
++	if err := ag.Infer(); err != nil {
++		t.Fatal(err)
++	}
++	l := ag.GroundedLabelling()
++	if l[ag.Statements["asserts(w,not(p))"]] != caes.In || l[ag.Statements["¬asserts(w,not(p))"]] != caes.Out {
++		t.Fatalf("the assumption asserts(w,¬p) does not label asserts(w,not(p)): %v", l)
++	}
++	if _, err := cyaml.Import(strings.NewReader("assumptions: [\"asserts(w,¬p)\", \"¬asserts(w,not(p))\"]\n")); err != nil {
++		t.Fatal(err)
++	}
++	bad := readNegationGraph(t, "assumptions: [\"asserts(w,¬p)\", \"¬asserts(w,not(p))\"]\n")
++	if err := bad.Infer(); err == nil {
++		t.Fatal("asserts(w,¬p) and ¬asserts(w,not(p)) were accepted as a consistent context")
++	}
++}
++
++// The rule store: a fact whose nested negation is written not(...) reaches a
++// rule through a statement variable as the explicit negation it is (contract
++// 4), and a rule whose premise writes it not(...) matches a fact that writes
++// it ¬.
++func TestNestedNegationSpellingsInTheRuleStore(t *testing.T) {
++	ag := infer(t, `
++language:
++  says/2: "%s says that %s."
++  p/1: "%s is p."
++  r/1: "%s is r."
++  q/1: "%s is q."
++argument_schemes:
++  - id: s6a
++    variables: [W,S]
++    premises: ["says(W,S)"]
++    conclusions: [S]
++  - id: s6b
++    variables: [X]
++    premises: ["¬p(X)"]
++    conclusions: [r(X)]
++  - id: s6c
++    variables: [W,X]
++    premises: ["says(W,not(p(X)))"]
++    conclusions: [q(X)]
++assumptions: ["says(ann,not(p(a)))", "says(bob,¬p(b))"]
++`)
++	for _, c := range []string{"¬p(a)", "r(a)", "q(a)", "¬p(b)", "r(b)", "q(b)"} {
++		if got := argumentsFor(ag, c); len(got) != 1 {
++			t.Errorf("arguments for %s: %v", c, got)
++		}
++	}
++	for id := range ag.Statements {
++		if strings.Contains(id, "¬p(") && strings.HasPrefix(id, "says(") || strings.HasPrefix(id, "not(") {
++			t.Errorf("a statement keyed %s", id)
++		}
++	}
++	if problems := validation.Validate(ag); len(problems) != 0 {
++		t.Fatalf("the arguments inference built are reported: %+v", problems)
++	}
++}
++
++// The validator: a parameter written not(p) or ¬p is one value, as the
++// premise and conclusion it instantiates are.
++func TestNestedNegationSpellingsInstantiateOneScheme(t *testing.T) {
++	theory := `
++language:
++  given/1: "Evidence %s."
++  p/0: "Proposition p."
++  q/0: "Conclusion q."
++argument_schemes:
++  - id: s
++    variables: [X]
++    premises: [given(X), X]
++    conclusions: [q]
++`
++	for _, param := range []string{"¬p", "not(p)", "¬¬¬p", "not(¬¬p)"} {
++		for _, premise := range []string{"given(¬p)", "given(not(p))"} {
++			ag := readNegationGraph(t, theory+`statements:
++  "`+premise+`": Evidence.
++  ¬p: Not p.
++  q: Conclusion q.
++arguments:
++  a1:
++    scheme: s
++    parameters: ["`+param+`"]
++    premises: ["`+premise+`", "¬p"]
++    conclusion: q
++`)
++			if problems := validation.Validate(ag); len(problems) != 0 {
++				t.Errorf("parameter %s, premise %s: %+v", param, premise, problems)
++			}
++		}
++	}
++}
+diff -ruN a/third_party/carneades-4/src/engine/terms/negation.go b/third_party/carneades-4/src/engine/terms/negation.go
+--- a/third_party/carneades-4/src/engine/terms/negation.go	2026-12-24 00:00:00.000000000 +0000
++++ b/third_party/carneades-4/src/engine/terms/negation.go	2026-12-24 00:00:00.000000000 +0000
+@@ -1,26 +1,56 @@
+ package terms
+ 
+-// NormalizeNegation cancels pairs of explicit negations structurally. It does
+-// not evaluate arithmetic, coerce values, or reinterpret quoted atoms/strings.
+-// Children are normalized too, as in the rule store's explicit-negation mode.
++// NormalizeNegation gives a formula the one identity of its negations. A
++// negation is written ¬X, or, as a term, not(X), the spelling a statement has
++// as the value of a variable (WAG's StatementTerm); the two are one negation,
++// and double negations cancel in either spelling and when mixed. A formula's
++// leading negation is its sign, written ¬: ¬p is p's opposite, ¬¬p is p, and
++// a formula that is wholly not(p) is ¬p. A negation inside a term is written
++// not(X): asserts(w,¬p), asserts(w,not(p)) and asserts(w,¬not(not(p))) are
++// asserts(w,not(p)), and s(¬¬x), s(not(not(x))) and s(not(¬x)) are s(x).
++// Children are normalized too. It does not evaluate arithmetic, coerce
++// values, or reinterpret quoted atoms/strings.
+ func NormalizeNegation(t Term) Term {
++	negated, body := negations(t)
++	body = normalizeChildren(body)
++	if negated {
++		return Compound{Functor: "¬", Args: []Term{body}, Prio: 6}
++	}
++	return body
++}
++
++// IsNegation reports whether t is a negation, in either spelling: ¬X, or
++// not(X), the negation as a term.
++func IsNegation(t Term) bool {
++	c, ok := t.(Compound)
++	return ok && (c.Functor == "¬" || c.Functor == "not") && len(c.Args) == 1
++}
++
++// negations strips the negations t begins with, in either spelling, and
++// reports whether their number is odd.
++func negations(t Term) (negated bool, body Term) {
++	for IsNegation(t) {
++		negated = !negated
++		t = t.(Compound).Args[0]
++	}
++	return negated, t
++}
++
++// normalizeChildren normalizes the arguments of a compound and the items of
++// a list as terms inside a formula (normalizeInner).
++func normalizeChildren(t Term) Term {
+ 	switch x := t.(type) {
+ 	case Compound:
+ 		args := make([]Term, len(x.Args))
+ 		for i, a := range x.Args {
+-			args[i] = NormalizeNegation(a)
++			args[i] = normalizeInner(a)
+ 		}
+ 		x.Args = args
+-		if x.Functor == "¬" && len(args) == 1 {
+-			if inner, ok := args[0].(Compound); ok && inner.Functor == "¬" && len(inner.Args) == 1 {
+-				return inner.Args[0]
+-			}
+-		}
+ 		return x
+ 	case List:
+ 		out := make(List, len(x))
+ 		for i, a := range x {
+-			out[i] = NormalizeNegation(a)
++			out[i] = normalizeInner(a)
+ 		}
+ 		return out
+ 	default:
+@@ -28,6 +58,46 @@
+ 	}
+ }
+ 
++// normalizeInner normalizes a term inside a formula: an odd number of
++// negations is the term not(X), an even number none.
++func normalizeInner(t Term) Term {
++	negated, body := negations(t)
++	body = normalizeChildren(body)
++	if negated {
++		return Compound{Functor: "not", Args: []Term{body}}
++	}
++	return body
++}
++
++// SignedNegation is a normalized formula with each negation inside it written
++// with the sign, ¬X, as its leading negation is: the explicit negation of the
++// rule engine (GoCHR's ExplicitNegation), which matches ¬S, also when S comes
++// through a variable, but not not(S). Carneades gives the rule store its
++// facts and its rules' formulas so (gochr.go), and reads what the store
++// derives with NormalizeNegation again.
++func SignedNegation(t Term) Term {
++	negated, body := negations(t)
++	switch x := body.(type) {
++	case Compound:
++		args := make([]Term, len(x.Args))
++		for i, a := range x.Args {
++			args[i] = SignedNegation(a)
++		}
++		x.Args = args
++		body = x
++	case List:
++		out := make(List, len(x))
++		for i, a := range x {
++			out[i] = SignedNegation(a)
++		}
++		body = out
++	}
++	if negated {
++		return Compound{Functor: "¬", Args: []Term{body}, Prio: 6}
++	}
++	return body
++}
++
+ // ReadFormula uses the ordinary strict reader, then applies the declared
+ // explicit-negation identity. The syntactic term reader remains unchanged.
+ func ReadFormula(s string) (Term, bool) {
+@@ -39,7 +109,8 @@
+ }
+ 
+ // MatchFormula preserves one-way matching while normalizing the already bound
+-// parameters before comparison. In particular, X=¬p makes a pattern ¬X mean p.
++// parameters before comparison. In particular, X=¬p makes a pattern ¬X mean p,
++// whichever way the value is written (X=not(p) as well).
+ // Unbound variables retain the ordinary Match behavior.
+ func MatchFormula(pattern, instance Term, env Bindings) (Bindings, bool) {
+ 	// A variable occurring inside a matched value belongs to that value, not
+diff -ruN a/third_party/carneades-4/src/engine/terms/negation_test.go b/third_party/carneades-4/src/engine/terms/negation_test.go
+--- a/third_party/carneades-4/src/engine/terms/negation_test.go	2026-12-24 00:00:00.000000000 +0000
++++ b/third_party/carneades-4/src/engine/terms/negation_test.go	2026-12-24 00:00:00.000000000 +0000
+@@ -5,7 +5,8 @@
+ func TestNormalizeExplicitNegation(t *testing.T) {
+ 	for _, tc := range []struct{ input, expected string }{
+ 		{"¬¬p", "p"}, {"¬¬¬p", "¬p"}, {"¬¬¬¬p", "p"},
+-		{"box(¬¬p,[¬¬¬q,1,1.25,\"¬¬p\",'two words'])", "box(p,[¬q,1,1.25,\"¬¬p\",'two words'])"},
++		// A negation inside a term is written not(X) (TestNestedNegationIsOneNegation).
++		{"box(¬¬p,[¬¬¬q,1,1.25,\"¬¬p\",'two words'])", "box(p,[not(q),1,1.25,\"¬¬p\",'two words'])"},
+ 		{"p(-2,1.0000001)", "p(-2,1.0000001)"},
+ 	} {
+ 		got, ok := ReadFormula(tc.input)
+@@ -19,6 +20,87 @@
+ 	}
+ }
+ 
++// A negation is one negation written ¬X or not(X), and double negations
++// cancel in either spelling and mixed. A formula's leading negation is its
++// sign, written ¬, and a formula that is wholly not(p) is ¬p; inside a term
++// a negation is written not(X), as WAG writes a statement that is the value
++// of a variable (StatementTerm). The key is the formula as it then prints.
++func TestNestedNegationIsOneNegation(t *testing.T) {
++	for input, key := range map[string]string{
++		// inside a term
++		"asserts(w,¬p)":               "asserts(w,not(p))",
++		"asserts(w,¬ p)":              "asserts(w,not(p))",
++		"asserts(w,¬(p))":             "asserts(w,not(p))",
++		"asserts(w,not(p))":           "asserts(w,not(p))",
++		"asserts(w,¬¬¬p)":             "asserts(w,not(p))",
++		"asserts(w,not(¬¬p))":         "asserts(w,not(p))",
++		"asserts(w,¬not(not(p)))":     "asserts(w,not(p))",
++		"asserts(w,¬¬p)":              "asserts(w,p)",
++		"asserts(w,not(not(p)))":      "asserts(w,p)",
++		"asserts(w,not(¬p))":          "asserts(w,p)",
++		"asserts(w,¬(not(p)))":        "asserts(w,p)",
++		"implies(¬a,¬b(¬c,d))":        "implies(not(a),not(b(not(c),d)))",
++		"box([¬p,not(q),¬¬r])":        "box([not(p), not(q), r])", // a list prints so
++		"in_domain(¬asserts(w,¬p),d)": "in_domain(not(asserts(w,not(p))),d)",
++		// the sign
++		"¬p":                 "¬p",
++		"¬¬p":                "p",
++		"¬asserts(w,¬p)":     "¬asserts(w,not(p))",
++		"¬asserts(w,not(p))": "¬asserts(w,not(p))",
++		"¬¬asserts(w,¬¬p)":   "asserts(w,p)",
++		"not(p)":             "¬p",
++		"not(asserts(w,¬p))": "¬asserts(w,not(p))",
++		"¬not(p)":            "p",
++		"not(not(p))":        "p",
++		"not(¬¬p)":           "¬p",
++		// what is not a negation
++		"cannot(p)":        "cannot(p)",
++		"not(p,q)":         "not(p,q)",
++		"s(not(p,q))":      "s(not(p,q))",
++		"says(w,\"¬p\")":   "says(w,\"¬p\")",
++		"says(w,'not(p)')": "says(w,'not(p)')",
++	} {
++		got, ok := ReadFormula(input)
++		if !ok {
++			t.Errorf("%s: not read", input)
++			continue
++		}
++		if got.String() != key {
++			t.Errorf("%s: key %s, want %s", input, got.String(), key)
++		}
++		if again := NormalizeNegation(got); again.String() != got.String() {
++			t.Errorf("%s: normalization not idempotent: %s, then %s", input, got, again)
++		}
++		if reread, ok := ReadFormula(got.String()); !ok || reread.String() != key {
++			t.Errorf("%s: its key %s reads as %v", input, key, reread)
++		}
++	}
++}
++
++// The rule store's spelling: every negation written with the sign, double
++// negations cancelled.
++func TestSignedNegation(t *testing.T) {
++	for input, want := range map[string]string{
++		"asserts(w,not(p))":       "asserts(w,¬p)",
++		"says(ann,not(p(a)))":     "says(ann,¬p(a))",
++		"not(p)":                  "¬p",
++		"¬asserts(w,not(not(p)))": "¬asserts(w,p)",
++		"given(X)":                "given(X)",
++		"cannot(not(X))":          "cannot(¬X)",
++	} {
++		in, ok := ReadString(input)
++		if !ok {
++			t.Fatalf("%s: not read", input)
++		}
++		if got := SignedNegation(in).String(); got != want {
++			t.Errorf("%s: %s, want %s", input, got, want)
++		}
++		if a, b := NormalizeNegation(in), NormalizeNegation(SignedNegation(in)); !Equal(a, b) {
++			t.Errorf("%s: %s and its signed spelling %s are not one formula", input, a, b)
++		}
++	}
++}
++
+ func TestFormulaMatchNormalizesBoundNegationWithoutCapture(t *testing.T) {
+ 	x, y := NewVariable("X"), NewVariable("Y")
+ 	pattern, _ := ReadString("¬X")
+@@ -33,3 +115,40 @@
+ 		t.Fatal("captured a variable inside an already bound value")
+ 	}
+ }
++
++// MatchFormula's X=¬p makes ¬X mean p whichever way the value is written,
++// and a bound value inside a pattern matches the statement whichever way
++// either writes the negation.
++func TestFormulaMatchReadsBothSpellingsOfANegation(t *testing.T) {
++	x := NewVariable("X")
++	read := func(s string) Term {
++		t.Helper()
++		v, ok := ReadString(s)
++		if !ok {
++			t.Fatalf("%s: not read", s)
++		}
++		return v
++	}
++	for _, value := range []string{"¬p", "not(p)", "not(¬¬p)"} {
++		env := AddBinding(x, read(value), nil)
++		for pattern, instances := range map[string][]string{
++			"¬X":           {"p", "¬¬p", "not(not(p))"},
++			"X":            {"¬p", "not(p)"},
++			"asserts(w,X)": {"asserts(w,¬p)", "asserts(w,not(p))", "asserts(w,¬¬¬p)"},
++		} {
++			for _, instance := range instances {
++				if _, ok := MatchFormula(read(pattern), read(instance), env); !ok {
++					t.Errorf("X=%s: %s does not match %s", value, pattern, instance)
++				}
++			}
++		}
++		if _, ok := MatchFormula(read("¬X"), read("¬p"), env); ok {
++			t.Errorf("X=%s: ¬X matched ¬p", value)
++		}
++	}
++	// An unbound variable binds the value as the statement's key writes it.
++	env, ok := MatchFormula(read("asserts(w,X)"), read("asserts(w,¬p)"), nil)
++	if v, bound := GetBinding(x, env); !ok || !bound || v.String() != "not(p)" {
++		t.Fatalf("asserts(w,X) on asserts(w,¬p): %v %v", ok, v)
++	}
++}

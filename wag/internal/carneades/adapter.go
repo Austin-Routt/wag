@@ -234,6 +234,44 @@ func (a *Adapter) findOrCreateStatement(idOrText string) *caes.Statement {
 	return stmt
 }
 
+// BoardKey returns the key of the statement of the board that id names with
+// its negations written otherwise than the board writes them: ¬X or not(X)
+// inside it, ¬¬X, or not(X) for the whole of ¬X (terms.Normalize; change 6
+// (b), B2). It returns id itself when the board has a statement so named, or
+// none under the key, and when id writes no negation. A move names its
+// statement so (game.boardKeys): a player and the replay write a negation ¬,
+// and the board keys one inside a statement not(X), as the engine writes it.
+func (a *Adapter) BoardKey(id string) string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if k := a.boardKey(id); k != "" {
+		return k
+	}
+	return id
+}
+
+// boardKey is BoardKey, or "" where the board has no statement id names.
+//
+// IMPORTANT: Caller must hold a.mu.
+func (a *Adapter) boardKey(id string) string {
+	if _, ok := a.Graph.Statements[id]; ok {
+		return id
+	}
+	// Only a negation is read: another spelling (spaces, brackets) is not this
+	// identity's. (Negation signs alone and unbalanced brackets are not read:
+	// the reader would only warn, see findOrCreateStatement.)
+	if !strings.Contains(id, "¬") && !strings.Contains(id, "not(") || onlyNegations(id) ||
+		strings.Count(id, "(") != strings.Count(id, ")") {
+		return ""
+	}
+	if t, ok := terms.ReadFormula(id); ok {
+		if k := t.String(); a.Graph.Statements[k] != nil {
+			return k
+		}
+	}
+	return ""
+}
+
 // onlyNegations reports whether s holds negation signs and spaces only.
 func onlyNegations(s string) bool {
 	return strings.TrimFunc(s, func(r rune) bool { return r == '¬' || unicode.IsSpace(r) }) == ""
@@ -473,7 +511,9 @@ func (a *Adapter) PremiseMatching(argID, pattern string) string {
 		inst = strings.ReplaceAll(inst, "{"+v+"}", val)
 	}
 	if !strings.Contains(inst, "{") {
-		if t, ok := terms.ReadString(inst); ok {
+		// Read as the board keys its statements (change 6 (b), B2: a
+		// binding ¬x inside the pattern is not(x) in the premise's key).
+		if t, ok := terms.ReadFormula(inst); ok {
 			for _, p := range arg.Premises {
 				if p.Stmt != nil && p.Stmt.Id == t.String() {
 					return p.Stmt.Id

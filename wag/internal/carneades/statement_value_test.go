@@ -21,7 +21,7 @@ func TestStatementValue(t *testing.T) {
 		"¬(possible_goal(lower_prices))":      "¬possible_goal(lower_prices)",
 		"¬¬possible_goal(lower_prices)":       "possible_goal(lower_prices)",
 		"should_be_performed( a_b )":          "should_be_performed(a_b)",
-		"asserts(w, ¬should_be_performed(x))": "asserts(w,¬should_be_performed(x))",
+		"asserts(w, ¬should_be_performed(x))": "asserts(w,not(should_be_performed(x)))", // B2: not(X) inside
 		"¬wage_freeze":                        "¬wage_freeze",
 		"¬¬wage_freeze":                       "wage_freeze",
 		"wage_freeze":                         "wage_freeze",

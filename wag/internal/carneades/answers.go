@@ -403,7 +403,8 @@ func (a *Adapter) ExceptionMatching(argID, pattern string) string {
 		inst = strings.ReplaceAll(inst, "{"+v+"}", val)
 	}
 	if !strings.Contains(inst, "{") {
-		if t, ok := terms.ReadString(inst); ok {
+		// The exception's key, as the board gives it (change 6 (b), B2).
+		if t, ok := terms.ReadFormula(inst); ok {
 			return t.String()
 		}
 	}

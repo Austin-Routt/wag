@@ -4,4 +4,4 @@ package manifest
 
 // EngineSHA256 is the engine's fingerprint (EngineSources), generated from the
 // vendored sources.
-const EngineSHA256 = "58dfedc7a231ba2a136b692944e2281f4448008a5906df0990ccc6d96082afba"
+const EngineSHA256 = "522602f0d01a1478205ae31b1d34fc4352f9218b61fa487b379015316efb98d7"

@@ -15,6 +15,7 @@ import (
 	// "log"
 	"strings"
 
+	"github.com/carneades/carneades-4/src/engine/terms"
 	chr "github.com/hfried/GoCHR/src/engine/CHR"
 )
 
@@ -95,7 +96,7 @@ func ruleStoreOf(t *Theory) (*chr.RuleStore, error) {
 			// rules to have at least one term in the head.
 			var premises []string
 			if len(s.Premises) > 0 {
-				premises = s.Premises
+				premises = signedFormulas(s.Premises)
 			} else if len(s.Deletions) == 0 {
 				premises = []string{"go"}
 			}
@@ -103,8 +104,8 @@ func ruleStoreOf(t *Theory) (*chr.RuleStore, error) {
 			// A new slice: appending to s.Conclusions could write into the
 			// scheme's own backing array.
 			conclusions := make([]string, 0, len(s.Conclusions)+len(s.Assumptions)+1)
-			conclusions = append(conclusions, s.Conclusions...)
-			conclusions = append(conclusions, s.Assumptions...)
+			conclusions = append(conclusions, signedFormulas(s.Conclusions)...)
+			conclusions = append(conclusions, signedFormulas(s.Assumptions)...)
 			conclusions = append(conclusions, argTerm)
 			// Note that the body of the rules includes the assumptions
 			// and conclusions of the scheme.
@@ -113,7 +114,7 @@ func ruleStoreOf(t *Theory) (*chr.RuleStore, error) {
 				errs = append(errs, fmt.Sprintf("scheme %s: %s", s.Id, strings.Join(probs, "; ")))
 				continue
 			}
-			if err := rs.AddRule(s.Id, premises, s.Deletions, s.Guards, conclusions); err != nil {
+			if err := rs.AddRule(s.Id, premises, signedFormulas(s.Deletions), s.Guards, conclusions); err != nil {
 				errs = append(errs, fmt.Sprintf("scheme %s: %v", s.Id, err))
 			}
 		}
@@ -122,4 +123,40 @@ func ruleStoreOf(t *Theory) (*chr.RuleStore, error) {
 		return rs, errors.New(strings.Join(errs, "; "))
 	}
 	return rs, nil
+}
+
+// signedFormula is a formula as the rule store is given it: with each
+// negation written ¬ (terms.SignedNegation), the store's explicit negation,
+// which its rule heads match also when it comes through a variable
+// (contract 4). A statement's key writes a negation inside a term not(X)
+// (terms.NormalizeNegation), which the store would read as a predicate, so
+// that a fact given(not(p)) would bind X of given(X) to not(p), and ¬X would
+// not be p. What the store derives is read with the negation identity again
+// (termToArgDesc, InstantiateScheme). A formula without not(...), or one the
+// term reader does not read, is given as it is.
+func signedFormula(f string) string {
+	if !strings.Contains(f, "not(") {
+		return f
+	}
+	t, ok := terms.ReadString(f)
+	if !ok {
+		return f
+	}
+	s := terms.SignedNegation(t)
+	if terms.Equal(s, t) {
+		return f
+	}
+	return s.String()
+}
+
+// signedFormulas is signedFormula of each formula, in a new slice.
+func signedFormulas(fs []string) []string {
+	if fs == nil {
+		return nil
+	}
+	out := make([]string, len(fs))
+	for i, f := range fs {
+		out[i] = signedFormula(f)
+	}
+	return out
 }
