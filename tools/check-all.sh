@@ -37,7 +37,11 @@ step vet go vet ./...
 # The game package alone takes four minutes on two cores, and go test's default
 # limit is ten for a package: on a busy machine the step failed on time, not on
 # a test (the review of 13 December 2026). The limit is stated, and generous.
-step test go test -count=1 -timeout 30m ./...
+# go test -json, read by tools/check_go_test_json.py (its own tests first): a
+# failed test or build fails the step, every skip is shown with its reason, and
+# a skip tools/go-test-skips.txt does not allow fails it (the code review of 24
+# December 2026, CODE-2 and CODE-7: a skipped test was counted as a pass).
+step test bash -c 'python3 -I ../tools/test_check_go_test_json.py && set -o pipefail && go test -count=1 -timeout 30m -json ./... 2>&1 | python3 -I ../tools/check_go_test_json.py ../tools/go-test-skips.txt'
 step evidence go run ./cmd/wag-evidence ../examples/evidence/bundle.json
 step engine bash -c 'cd .. && bash tools/engine-tests.sh'
 step lint go run ./cmd/wag-cli --lint
