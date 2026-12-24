@@ -42,8 +42,8 @@
   "not_played": 0,
   "revealed": 1
  },
- "data_sha256": "07857e8c6dd916d3",
- "annotation_sha256": "bd42336f1ce4048d922e16383a6997028e8fab966513aef8e5a9fe754b15454c",
+ "data_sha256": "d524793b43753e9a",
+ "annotation_sha256": "a8da5657f9cf556b13d5bc1079119088950b59c6e03c20e14783cd2a843997b6",
  "items_sha256": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
  "case_sha256": "89c477cb96cba28f4df3291ccd368a4e02181b403dec565b91a988dbb87094d9",
  "annotation_preservation": {

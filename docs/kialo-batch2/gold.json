@@ -140,6 +140,11 @@
    "date": "2026-12-24",
    "by": "change 6 (recode_c6.py): proposals D019-D020-D024-D026 (version 6) and D186, and the game's item A5",
    "what": "Change 6's recode, every section of recode_c6.py at once, from the gold of change 5. The rule family (proposal D019-D020-D024-D026, version 6; walton.yml through edits.py, RULES_F20): rule is retired for its two forms (D026), and the gold's two rule instances, 13292.46#1 and 13292.29#1, are read as rule_prescriptive, the proposal's reading; 13292.29#2's premise carries is_required(state_stays_out_of_meat_eating), the two challenges at their rule premises follow, and the alternatives that named rule, 13292.190#1's and 13292.29#2's, name rule_prescriptive. The catalogue fixes (proposal D186; CHANGE6_D186), as recode_d186.py mapped them, which this script replaces: alternative_normative's premise is exclusive_requirement_alternatives(A,B) and its conclusion the negation of is_required(B) (D017, D016), mapped in its one instance, 13292.104#3; verbal_classification gains the exception doubtful_classification(F,G) (D032), which each of its instances lists, status supplied (13292.2, 13292.4 and 13292.8). The candidates (proposal D188) recode nothing, and the game's analogy (item A5) names no question of the gold anew. No other item uses a changed scheme. 13292.46 and 13292.29 go back to review in d086-rounds.json; the agreements of 13292.190, 13292.104, 13292.2, 13292.4 and 13292.8 are carried, an exchange 'change 6' saying why. The pins renewed (walton.yml, links.json, positions.json, the game's NASCQ files, and retired.json, which validate.py reads since)."
+  },
+  {
+   "date": "2026-12-24",
+   "by": "the system review of 24 December 2026, finding CAT-8 (links.json's notes)",
+   "what": "links.json's two notes on a premise of verbal_classification_arbitrariness now say that upstream's formula is unparsable (a doubled parenthesis) and that WAG's cleaned walton.yml reads it as needed_nonarbitrary(A,F) (CAT-8). No formula, link, map or scheme changed. The gold was checked again on the new file and the pin of links.json renewed (validate.py --repin). No coding changed."
   }
  ],
  "items": [
