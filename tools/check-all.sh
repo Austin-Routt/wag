@@ -86,8 +86,17 @@ step rebuild bash -c 'sh docs/scheme-registry/walton-clean/check/run.sh "$1" && 
 # releases failed the record contract after change 5). They are private, so CI has no step for them: where the
 # workspace is at hand, WAG_RELEASE_CHECK names its check (wag-workspace kialo/check_releases.py), which validates
 # every current release with this tree's validate.py. It writes nothing here.
-if [ -n "${WAG_RELEASE_CHECK:-}" ]; then
+# Where the workspace sits beside the tree (or WAG_WORKSPACE names it), an unset WAG_RELEASE_CHECK fails, so that a
+# merge made without the release check cannot pass unseen (the system review of 24 December 2026, PLAN-14);
+# WAG_RELEASE_CHECK=skip skips the check on purpose, and says so.
+ws="${WAG_WORKSPACE:-$(dirname "$root")/wag-workspace}"
+if [ "${WAG_RELEASE_CHECK:-}" = skip ]; then
+	echo "SKIP releases (WAG_RELEASE_CHECK=skip: skipped on purpose)"
+elif [ -n "${WAG_RELEASE_CHECK:-}" ]; then
 	step releases python3 -I "$WAG_RELEASE_CHECK" "$root"
+elif [ -f "$ws/kialo/check_releases.py" ]; then
+	echo "FAIL releases (the workspace $ws is beside the tree, but WAG_RELEASE_CHECK is not set: name its check, or set WAG_RELEASE_CHECK=skip)"
+	fail=1
 else
 	echo "SKIP releases (WAG_RELEASE_CHECK is not set: the releases are private, and CI does not have them)"
 fi
