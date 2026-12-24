@@ -374,6 +374,11 @@ summary: |-
     - Settled under D043 on 2026-12-24, as the developer told the owner: D105
       decides the formulas, which are the library's, and D043 the template's
       words.
+    - Later on 2026-12-24 the owner superseded D043: the book's text may stay
+      in WAG's public repository. The ground of this choice is gone, but
+      nothing in change 6 changes for it: the template stays in WAG's words
+      as built. Taking the library's words instead is open to the owner, as a
+      catalogue change of its own (change 7).
   - (C5) **The bridge's premises (D108 names the route, not its
     premises).** The exceptional case concludes that R can be waived for X
     (56, p. 344): that the case qualifies. Where the rule's own terms except
