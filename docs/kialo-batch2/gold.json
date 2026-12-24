@@ -10,9 +10,9 @@
   "id-migrations.json": "a0c5bb7afa7cace779ed58fdcccc5a3e416987627f73bc270d40aa0ce3314995",
   "links.json": "bff2c64111b269c2274b7db4a4a386fdc3788e8e31336891c5bf83e77fb9ed07",
   "positions.json": "b381694e6832de379580372821b1a3e756ee5a0666dfdd0ef2962871045377df",
-  "nascq/schemes.json": "7e4dd0b560fbbf8cc416dbe0644e64cee8d48fd271577a3fb14405bc6979c4f8",
-  "nascq/critical_questions.json": "29168977843f2efcb2ff8c243b72547feda814eb68e359a6073a44bb3386d160",
-  "nascq/edges.json": "96117e79baf130f53eb24b97d253a40665d28ca3038ed1bbe89ec020dd7f6b47"
+  "nascq/schemes.json": "d5b41a9fdd1921d34f8ccee0d7e53cae3e232dfed80990c352ecb95bf720128d",
+  "nascq/critical_questions.json": "76ad112dae821b94f85857015869250c00b904cf9a2f4efd6e30aa5f270949c4",
+  "nascq/edges.json": "3de3e2376f20835d9da06bd1d57724cd4dfaef690b65ed1226830c23edfd8931"
  },
  "status": "The first gold, in part (D086): 1 of its 50 items are verified by the owner (each such item's `verified`), and each is gold while it is the revision verified (R17). The others are made by language models. By the owner's decision of 2026-12-04 (D086, amended), the items agreed in d086-rounds.json at the revisions they have are gold v1 without the owner's item-by-item check, on the basis D086 records; an item's `verified` stays the record of a person's check.",
  "history": [
@@ -142,8 +142,8 @@
   },
   {
    "date": "2026-12-24",
-   "by": "change 6 (a)'s integration branch (wt/change6a): the re-pin of the merged catalogue",
-   "what": "The re-pin of the merged catalogue: walton.yml is proposals D186's and D188's together (CHANGE6_D186, CHANGE6_D188). validate.py refuses to re-pin the gold of 249d396 on it while five of its formulas are not walton.yml's instantiations, so recode_d186.py's mapping re-instantiates them first (13292.104's alternative_normative; the verbal_classification exception doubtful_classification(F,G), supplied, in 13292.2, .4 and .8). No coding changed. Change 6's one recode script, recode_c6.py, recodes the gold once, from its base, when the rule family's branch arrives; until then this re-pin only lets the suites run."
+   "by": "change 6 (a)'s integration branch (wt/change6a): the re-pin of the merged catalogue and game",
+   "what": "The re-pin of the merged catalogue and game: walton.yml is proposals D186's and D188's together (CHANGE6_D186, CHANGE6_D188), and the game's NASCQ files are change 6 (a)'s items A5 and A10 (AS:analogy in D001's two-case form with D057's backup edges; AS:sign's exception more_reliable(A,B) asked by CQ:other_event, D002; sign's practical_warrant mark, D103). validate.py refuses to re-pin the gold of 249d396 on them while five of its formulas are not walton.yml's instantiations, so recode_d186.py's mapping re-instantiates them first (13292.104's alternative_normative; the verbal_classification exception doubtful_classification(F,G), supplied, in 13292.2, .4 and .8). No coding changed. Change 6's one recode script, recode_c6.py, recodes the gold once, from its base, when the rule family's branch arrives; until then this re-pin only lets the suites run."
   }
  ],
  "items": [

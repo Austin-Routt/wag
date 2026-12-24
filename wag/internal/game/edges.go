@@ -155,9 +155,17 @@ func (g *GameState) edgeCase(sid string, q *nascq.CQNode, arg string, t nascq.Ac
 		}
 	}
 	// The answer's values differ from the sample argument's (an expert
-	// questioned is not the expert who answers).
+	// questioned is not the expert who answers). A value of a variable
+	// that stands for a statement (D181) is read as a formula where it has
+	// a bracket, so its second value has none: analogy's P1, the claim that
+	// held in the source case, since its two-case form (D001).
 	vals := sampleBindings(bs, t.Bound)
+	stmt := bs.StatementVariables()
 	for k, v := range vals {
+		if stmt[k] {
+			vals[k] = v + " 2"
+			continue
+		}
 		vals[k] = v + " (2)"
 	}
 	a := nascq.ProposedAction{Type: t.Type, TargetArgID: arg, AnswersCQID: q.ID, SchemeID: t.SchemeID, TargetPremiseID: t.TargetPremiseID,

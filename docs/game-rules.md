@@ -44,7 +44,7 @@ Arguments are instances of the schemes in `data/schemes/core.yml`. The NASCQ
 | premise P | possibility: `possible_bring_about(P,A)` | argues ¬P: undermines | argues P: backs the premise |
 | exception E | other means: `realize_more_effectively(P,G,A)` | argues E: undercuts, through the scheme's exception argument | argues ¬E: E becomes an issue, decided by weight; a tie leaves E Out, so the argument stands |
 | conclusion C | side effects (a further bad consequence, D095 (1)) | argues ¬C: rebuts | argues C: supports |
-| argument | another event (sign's: a better explanation of the sign) | argues `undercut(a)`: undercuts | argues ¬`undercut(a)`: the undercutter becomes an issue |
+| argument | the inference as a whole (an extended scheme's question that targets no formula; sign's other event until change 6 (a), which asks it at sign's exception, below) | argues `undercut(a)`: undercuts | argues ¬`undercut(a)`: the undercutter becomes an issue |
 
 **Any statement can be argued for or against.** A premise, a conclusion,
 an exception someone raised, and the claim are all statements. A move about
@@ -129,18 +129,29 @@ A scheme whose conclusion is a proposition variable declares that variable
 as `answer_variable`:
 
 - S of expert opinion and of position to know;
-- A of analogy;
+- P2 of analogy;
 - B of sign.
 
 Analogy is not thesis-independent since 2026-10-15: its formula had one
 proposition for the source case and the target (`in_case(A,C)` ⇒ `A`), so
 as the answer to any question it would say the answer held in another case.
-It still argues for or against a statement. Since 2026-10-22 `walton.yml`'s
-analogy has a claim in each case (`P1`, `P2`; decision D001), and the game
-takes that form when its data is generated from the catalogue (workstream
-E); how far it then reaches as an answer is decision D057. Declared
-contraries, such as `right_to_do` and `wrong_to_do`, are not enforced: both
-can be accepted at once (decision D053).
+It still argues for or against a statement. Since change 6 (a) (24 December
+2026) the game plays `walton.yml`'s two-case form (decision D001): a claim
+in each case, `similar_to(C1,C2)`, `in_case(P1,C1)` and
+`corresponds(P1,P2)`, unless `difference_against(C1,C2,P2)`, so `P2`; its
+questions are CQ:difference at the exception, CQ:truth at
+`in_case(P1,C1)`, and CQ:other_case at the conclusion, which a
+counter-analogy answers: an analogy from another case for the opposite of
+`P2`, a rebuttal that Carneades weighs. Its reach as an answer is decision
+D057: explicit backup edges, to every question the game asks at a premise,
+an assumption or an exception, and to CQ:other_case at the conclusion. It
+backs neither rebuttal question at a conclusion (CQ:side_effect,
+CQ:opposite_consequences: the conclusion locus is the counter-analogy's),
+nor the bridges' question, which refuses Other and bounds analogy out with
+it (D099 (4)); its edges to a question of another semantic type are marked
+across: D057. Before, the game kept its old form, `A` and `C`, with no
+backup edge. Declared contraries, such as `right_to_do` and `wrong_to_do`,
+are not enforced: both can be accepted at once (decision D053).
 
 The game binds this variable to the answer, so the premises are about the
 answer (`asserts(W, not(possible(A)))`) and the player does not fill it in.
@@ -371,9 +382,9 @@ as the action). Its rules come before and after NASCQ's (S0 to S9):
   until its warrant is reviewed is refused, and the board and the computer
   players are not offered it: sign's answer to CQ:side_effect of practical
   reasoning (`AS:practical_reasoning`, `AS:practical_reasoning_goal`), of
-  either polarity (D099 (3)). Sign's answer to positive consequences'
-  side-effect question is played as before (D009), and a game with no
-  profile plays both.
+  either polarity (D099 (3)). A game with no profile plays it. Sign's
+  answer to positive consequences' side-effect question, which D009 kept,
+  is refused too since change 6 (a), by D103's rule (below).
 
   Since D103, P5 goes by the claim inferred and its warrant, not by the
   route: where the game's data marks a scheme's warrant to a practical
@@ -385,10 +396,13 @@ as the action). Its rules come before and after NASCQ's (S0 to S9):
   computer players offer it, among the moves about arguments or about
   statements. The scheme still supports a descriptive premise; a
   consequence or practical argument then brings its own premises. Change
-  6 (b) gives the game the rule; change 6 (a) marks sign's warrant in the
-  data, where its line is part of the annotator's prompt and so is
-  measured by that change's gate. Until then sign's moves play as above,
-  and data recorded before the mark (`data/frozen`) never has it.
+  6 (b) gave the game the rule, and change 6 (a) marks sign's warrant in
+  the shipped data (`practical_warrant: unreviewed` on sign's record, a
+  line of the annotator's prompt, so measured by that change's gate): in
+  the first profile sign concludes what should be done by no route. A game
+  with no profile plays these moves, and data recorded before the mark
+  (`data/frozen`, `8768b69a348c00dc` and older) has none, so its games
+  replay as they were played.
 
 - **P6.** An undercutter of an argument whose question refuses Other (a
   bridge, whose question asks whether the consequence is worth finding out
@@ -684,16 +698,18 @@ what it played before.
     `future_losses_outweigh` as `CQ:bad_outweighs`; `means_good_outweighs` as `CQ:good_outweighs`;
     `difference_against` and `difference_for` as `CQ:difference`; `goal_achievable_without_any` and
     `preventable_otherwise` as `CQ:other_means`; `biased` as the trustworthiness and honesty questions
-    (`CQ:trustworthiness`); `inconsistent_with_other_witnesses` as `CQ:consistency`;
-  - an exception of a kind the game asks alone at the inference (`INFERENCE_KIND`): `more_coherent_explanation`
-    (abduction) and `causes_both` (correlation to cause), another explanation of what the argument explains, as
-    the game asks `CQ:other_event` of sign: asked alone at the inference, which it puts out of force until the
-    proponent answers; the exception stays in the scheme, for a critic who argues it;
+    (`CQ:trustworthiness`); `inconsistent_with_other_witnesses` as `CQ:consistency`; and, since change 6 (a),
+    `more_coherent_explanation` (abduction) and `causes_both` (correlation to cause), another explanation of what
+    the argument explains, as `CQ:other_event`, which the game asks at sign's exception `more_reliable(A,B)`
+    (D002);
+  - an exception of a kind the game asks alone at the inference (`INFERENCE_KIND`): asked alone at the inference,
+    which it puts out of force until the proponent answers. None since change 6 (a): until then the game asked
+    `CQ:other_event` of sign so, and `more_coherent_explanation` and `causes_both` followed it there;
   - any other exception: `walton.yml`'s own typing kept, an exception, **provisionally** (`provisional`, listed
     in the file's `provisional`): the game has no question of its kind, so it is the critic's to raise with an
     argument, as `walton.yml` says;
-  - a question about the inference as a whole: asked alone at the inference, as `CQ:other_event` is,
-    provisionally.
+  - a question about the inference as a whole: asked alone at the inference, provisionally (as the game asked
+    `CQ:other_event` until change 6 (a)).
   On 11 December (the review's finding 10): 136 questions, 43 at premises, 39 at assumptions, 47 exceptions (20 by
   predicate, 11 by kind, 16 kept provisionally), 7 asked alone at the inference (2 by kind, 5 about the inference as
   a whole, provisionally): 21 provisional typings, 38 before (when an exception of no known kind was typed as an
@@ -707,7 +723,10 @@ what it played before.
   none being common, the first of all their types, a fixed rule so that the output does not depend on the order of
   the game's data (so practical inference's `G`, a goal at four places and a goal or an event at one, is a goal);
   entity where the game types none of its places; a scheme whose conclusion is a variable (`established_rule`'s
-  `C`) has it as its answer variable.
+  `C`) has it as its answer variable. The places of `corresponds/2`, `difference_against/3` and `difference_for/3`
+  are left out of this (the generator's `SHARED_PLACES`, since change 6 (a)): they take a claim in analogy and a
+  fortiori and an action in the practical analogies (D001), so the game's analogy, which types them, leaves the
+  practical analogies' `X1` an entity and `X2` an action.
 - **Identity.** A game's data fingerprint (`data_sha256`) is that of the data it reads: an extended game's covers
   the two files, a game without them keeps the base data's (`a0352a9944190d8b`), so every game, export and trace
   recorded before loads as before. A server on data without them (a frozen folder has no `nascq/extended/`)

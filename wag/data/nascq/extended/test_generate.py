@@ -97,7 +97,13 @@ class Generate(unittest.TestCase):
         for k in ('biased/1', 'inconsistent_with_other_witnesses/1', 'great_side_effects/2', 'greater_side_effects/1',
                   'means_good_outweighs/2', 'difference_for/3', 'future_losses_outweigh/1', 'preventable_otherwise/2'):
             self.assertIn(k, gen.KIND)
-        self.assertEqual(set(gen.INFERENCE_KIND), {'more_coherent_explanation/2', 'causes_both/2'})
+        # Change 6 (a) (D002): the game asks CQ:other_event of AS:sign at its exception more_reliable(A,B), so the two
+        # kinds that followed it at the inference follow it to the exception, and the game asks no question alone at
+        # the inference that a kind could follow.
+        for k in ('more_coherent_explanation/2', 'causes_both/2'):
+            self.assertEqual(gen.KIND[k][:2], ('CQ:other_event', 'AS:sign'), k)
+        self.assertEqual(gen.INFERENCE_KIND, {})
+        self.assertNotIn('argument', set(asked.values()))
 
     def test_the_variable_type_rule(self):
         # The tie-break is a rule of the docstring: agent and action only when every place gives that type alone; else
@@ -112,6 +118,20 @@ class Generate(unittest.TestCase):
         self.assertEqual(gen.var_type('A', f('a(A)', 'b(A)'), p, ''), 'entity')
         self.assertEqual(gen.var_type('Z', f('t(Z)'), p, ''), 'entity')
         self.assertEqual(gen.var_type('S', f('a(S)'), p, 'S'), 'proposition')
+
+    def test_the_shared_places_type_no_variable(self):
+        # Change 6 (a): the game's analogy types corresponds/2's places as claims (P1, P2) and difference_against/3's
+        # as cases and a claim; the practical analogies fill them with actions (D001), so those places say nothing of
+        # their variables (SHARED_PLACES): X1 stays an entity and X2, the action recommended, an action, as before.
+        n = json.loads(gen.generate()[0])
+        for gid in ('AS:practical_analogy_positive', 'AS:practical_analogy_negative'):
+            v = n['schemes'][gid]['variables']
+            self.assertEqual((v['X1']['type'], v['X2']['type']), ('entity', 'action'), gid)
+        self.assertEqual(n['schemes']['AS:a_fortiori']['variables']['P1']['type'], 'proposition')
+        p = {('c/2', 1): {'proposition'}, ('corresponds/2', 1): {'proposition'}, ('s/1', 0): {'action'}}
+        f = lambda *fs: [gen.parse(x) for x in fs]
+        self.assertEqual(gen.var_type('X', f('corresponds(Y,X)', 's(X)'), p, ''), 'action')
+        self.assertEqual(gen.var_type('X', f('c(Y,X)', 's(X)'), p, ''), 'entity')
 
     def test_a_variable_that_stands_for_a_statement_is_a_proposition(self):
         # D181: a whole formula (or its negation), an argument of implies (negated or not), or the filler of a
@@ -176,7 +196,7 @@ class Generate(unittest.TestCase):
     def test_the_typing_follows_the_game_and_marks_the_default_provisional(self):
         # Finding 10: the default keeps walton.yml's own typing, an exception, provisionally; a question about the
         # inference as a whole is asked there, provisionally; an exception the game asks alone at the inference
-        # (INFERENCE_KIND) is asked there, as CQ:other_event is.
+        # (INFERENCE_KIND) is asked there, as CQ:other_event was until change 6 (a), which leaves the table empty.
         n = json.loads(gen.generate()[0])
         edges = {e['cq']: e for e in n['ask_edges']}
         for cid, q in n['critical_questions'].items():

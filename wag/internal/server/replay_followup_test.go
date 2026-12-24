@@ -253,12 +253,12 @@ func TestNamelessBindingOfAnOldRecord(t *testing.T) {
 		if len(e.History) == 0 || len(e.History[0].ArgIDs) == 0 {
 			t.Fatalf("the recorded game has no played move: %+v", e.History)
 		}
-		e.History[0].Action.VariableBindings["C"] = v
+		e.History[0].Action.VariableBindings["C1"] = v // analogy's source case (its two-case form since change 6 (a))
 		code, out := loadHTTP(t, ts, e, "")
 		msg, _ := out["error"].(string)
 		if code == http.StatusOK || !strings.Contains(msg, "names nothing") || !strings.Contains(msg, "a WAG build of 2026-11-26 or earlier can") ||
-			!strings.Contains(msg, fmt.Sprintf("C = %q", v)) {
-			t.Fatalf("C=%q: %d %q", v, code, msg)
+			!strings.Contains(msg, fmt.Sprintf("C1 = %q", v)) {
+			t.Fatalf("C1=%q: %d %q", v, code, msg)
 		}
 	}
 }

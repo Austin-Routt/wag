@@ -176,7 +176,8 @@
       "observed"
     ],
     "evidence": "recommended",
-    "evidence_note_en": "where the sign was observed"
+    "evidence_note_en": "where the sign was observed",
+    "practical_warrant": "unreviewed"
   },
   "AS:expert_opinion": {
     "carneades_id": "expert_opinion",
@@ -279,21 +280,35 @@
     "thesis_independent": false,
     "base_weight": 0.55,
     "variables": {
-      "A": {
+      "P1": {
         "type": "proposition",
-        "description": "Proposition claimed to hold",
-        "example_en": "a carbon tax cuts emissions"
+        "description": "Claim that held in the source case",
+        "example_en": "Sweden's carbon tax cut its emissions"
       },
-      "C": {
+      "P2": {
+        "type": "proposition",
+        "description": "The corresponding claim about the target case",
+        "example_en": "a carbon tax here would cut emissions"
+      },
+      "C1": {
         "type": "case",
-        "description": "Similar case",
+        "description": "Source case, where the claim held",
         "example_en": "Sweden's carbon tax"
+      },
+      "C2": {
+        "type": "case",
+        "description": "Target case, similar to the source",
+        "example_en": "a carbon tax here"
       }
     },
-    "premise_templates_en": ["{C} is a similar case", "{A} is true in the case of {C}"],
-    "conclusion_template_en": "{A}",
-    "answer_variable": "A",
-    "description_en": "A claim holds here because it holds in a similar case.",
+    "premise_templates_en": [
+      "{C1} is similar to {C2}",
+      "{P1} is true in the case of {C1}",
+      "In the other case, the counterpart of {P1} is {P2}"
+    ],
+    "conclusion_template_en": "{P2}",
+    "answer_variable": "P2",
+    "description_en": "A claim holds of one case because the corresponding claim held in a similar case.",
     "cues_en": [
       "like",
       "similar",

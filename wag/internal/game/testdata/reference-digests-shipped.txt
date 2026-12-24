@@ -1,34 +1,34 @@
-data 3cc1d9e473687f54 profile {"agent":"decider","actors":[{"id":"decider","text":"the one who decides whether to take the actions argued about"}],"situation":"the present one"}
-classic turns=12 random/1-random/101 moves=19 rejected=0 alice=58.0000 bob=73.5000 winner=Bob verdict="" reason="max rounds" digest=e7ca31ed65e45b9a6b36ae494bc5a1762d3364a0979b51aa9da87dd1069a20d8
-classic turns=12 random/2-random/102 moves=20 rejected=0 alice=39.5000 bob=80.0000 winner=Bob verdict="" reason="max rounds" digest=3bb0d7826c090ae714c22026e687b5b9a769e7a3bcc3597c21d3c5c190bd2c03
-classic turns=12 random/3-random/103 moves=19 rejected=0 alice=58.5000 bob=62.0000 winner=Bob verdict="" reason="max rounds" digest=e88d85c6ad958a736b0ec65849bc282b37f3aa01036c0bba2a58e4a9a2286e9a
-classic turns=12 random/4-random/104 moves=21 rejected=0 alice=43.5000 bob=59.5000 winner=Bob verdict="" reason="max rounds" digest=db08de747699904c0db34ece3427c9e2de64a2b29efe518be8946397fc37e314
-classic turns=12 random/5-random/105 moves=21 rejected=1 alice=49.5000 bob=62.5000 winner=Bob verdict="" reason="max rounds" digest=8a76d5936937f5ad10a486ce5b1e08cd9233e59da8608df74a1f3fe1bb6959eb
-classic turns=12 random/6-random/106 moves=20 rejected=0 alice=44.0000 bob=54.0000 winner=Bob verdict="" reason="max rounds" digest=1242fbb8bebb38d24a602f806890f52b2f0bc5ebe22dce15e40dfabf124c965b
-classic turns=12 random/7-random/107 moves=20 rejected=0 alice=51.5000 bob=57.5000 winner=Bob verdict="" reason="max rounds" digest=e2ba3f824a97f609b47a47b8439e0e54b5f312924e287aad5b4f24a5c80f0ad5
-classic turns=12 random/8-random/108 moves=21 rejected=2 alice=38.0000 bob=73.5000 winner=Bob verdict="" reason="max rounds" digest=8731cb876b2a27e68ed32b2624cf3e2b956b356eb53a5cc0c6059490b0ffa264
-classic turns=6 greedy/1-random/101 moves=11 rejected=0 alice=56.5000 bob=27.0000 winner=Alice verdict="" reason="max rounds" digest=3e5538ab445a8d5a8f8303d4e7027fe007149fc5a3d44f05f85b8b240cefb5e9
-infinite turns=10 random/1-random/101 moves=17 rejected=0 alice=38.5000 bob=38.0000 winner=Alice verdict="" reason="max rounds" digest=2968a4f29210930b3736688fd3b79a0d2effb6d2a2f22d97136d03cef35edbf0
-target turns=12 random/1-random/101 moves=19 rejected=0 alice=39.5000 bob=34.0000 winner=Alice verdict="" reason="max rounds" digest=d7a422a6a01c69a844f3e9dbe6653e931851672114537fc6690077c0ac13eec4
-cq turns=12 random/1-random/101 moves=19 rejected=0 alice=39.5000 bob=34.0000 winner=Alice verdict="" reason="max rounds" digest=d7a422a6a01c69a844f3e9dbe6653e931851672114537fc6690077c0ac13eec4
-debate turns=10 random/1-random/101 moves=5 rejected=0 alice=18.5000 bob=6.5000 winner=Alice verdict="In" reason="conceded" digest=9e0509100a6e48c5a5807e63baf46ef46e8a86b34d946b7be4c3f7192b29d343
-classic turns=6 greedy/2-random/102 moves=12 rejected=1 alice=57.0000 bob=39.0000 winner=Alice verdict="" reason="max rounds" digest=7ecd33b2c916beef0e4b712d6a4930ba8edf4b51a5c6ed747b0ee5c4ef612e88
-infinite turns=10 random/2-random/102 moves=17 rejected=0 alice=13.0000 bob=19.0000 winner=Bob verdict="" reason="max rounds" digest=766d8ab560bfd0de68c4887dba90304cb6c18bf16a799a176d702bf3025f2afc
-target turns=12 random/2-random/102 moves=20 rejected=0 alice=20.0000 bob=32.0000 winner=Bob verdict="" reason="max rounds" digest=7822f8d53260d8f7bd3f92d20f7ef68fb8ec01695f0af6f7e3f4fbecc9297310
-cq turns=12 random/2-random/102 moves=18 rejected=0 alice=45.0000 bob=33.0000 winner=Alice verdict="" reason="max rounds" digest=dee2c01b1c04d45f3791ff54468051407a5cb8ab2ea3699b5adfff8321b80281
-debate turns=10 random/2-random/102 moves=6 rejected=0 alice=13.5000 bob=0.0000 winner=Bob verdict="Out" reason="burden of proof" digest=69cdb1bb3b835fe606c84860eef2dbd761446d742ecc8c9832730f387a9d53db
-classic turns=6 greedy/3-random/103 moves=11 rejected=1 alice=42.0000 bob=26.0000 winner=Alice verdict="" reason="max rounds" digest=55860ec43c17c21a9a6b8ec5f8a1c248a83a780b4834629373bccb53257ea6c1
-infinite turns=10 random/3-random/103 moves=15 rejected=0 alice=32.0000 bob=34.0000 winner=Bob verdict="" reason="max rounds" digest=ac139ae240a00fccbed871c0e543d2272566169ab4354dfa2e2dd5bc5f1065c6
-target turns=12 random/3-random/103 moves=19 rejected=0 alice=32.0000 bob=47.0000 winner=Bob verdict="" reason="max rounds" digest=e5b2ad1b0cbe2468f4bcf8947aa381c89bfb304b6a9638e5de08f59bb30aea0b
-cq turns=12 random/3-random/103 moves=19 rejected=0 alice=32.0000 bob=47.0000 winner=Bob verdict="" reason="max rounds" digest=e5b2ad1b0cbe2468f4bcf8947aa381c89bfb304b6a9638e5de08f59bb30aea0b
-debate turns=10 random/3-random/103 moves=10 rejected=0 alice=26.0000 bob=27.5000 winner=Alice verdict="In" reason="conceded" digest=c3b7b3294654b902fe0ccc8080703a5b77bb8da20dba321e2b156ece9f8f2e57
-classic turns=6 greedy/4-random/104 moves=10 rejected=0 alice=42.0000 bob=19.0000 winner=Alice verdict="" reason="max rounds" digest=e2709b9ba1d958e67ef811fbf8c3d033609f5e582bcecf84db3477e4a6f7ac8c
-infinite turns=10 random/4-random/104 moves=17 rejected=0 alice=12.0000 bob=32.5000 winner=Bob verdict="" reason="max rounds" digest=6a33b669f3efc7a66e57fce6d1069b4b16e150645f5db0b104e6dfacd143f9de
-target turns=12 random/4-random/104 moves=21 rejected=0 alice=31.0000 bob=40.0000 winner=Bob verdict="" reason="max rounds" digest=d6cd2312e89f9dd86b438128abbcf381eebebade798ff35e251f7ba2c5b154d3
-cq turns=12 random/4-random/104 moves=20 rejected=0 alice=42.5000 bob=38.5000 winner=Alice verdict="" reason="max rounds" digest=0b72bcbebf590b8dc9404a1d95144d8de64136d220833bbb0b4f5983f3aa9be7
-debate turns=10 random/4-random/104 moves=1 rejected=0 alice=7.0000 bob=0.0000 winner=Alice verdict="In" reason="conceded" digest=ad91cab935911c683bbb0f7bd0308106b81a39591aba2740b749053f65f8a74a
-classic turns=5 greedy/1-greedy/2 moves=10 rejected=0 alice=49.5000 bob=79.0000 winner=Bob verdict="" reason="max rounds" digest=bb28d8dfc6b224c77b1e5d47c6cad67e7cddadb6e1a26117f760c635faaa8eef
-infinite turns=5 greedy/3-random/4 moves=10 rejected=0 alice=35.0000 bob=5.5000 winner=Alice verdict="" reason="max rounds" digest=b18123958c1164de32bb0be4ac6ce53517dc17ab75fa278f8f2b7a0249da413f
-target turns=5 random/5-greedy/6 moves=10 rejected=1 alice=6.0000 bob=19.5000 winner=Bob verdict="" reason="max rounds" digest=e07d8a0fa75b5631cd5f45bd92298b4e51cb4bc6aabf63e0b31c131cb73c4b56
-cq turns=5 greedy/7-random/8 moves=9 rejected=0 alice=33.0000 bob=7.0000 winner=Alice verdict="" reason="max rounds" digest=7522035139c0090e9f3c1749973909e4d71caf214cd10bcfb1f8a47610d3ba08
-debate turns=5 greedy/9-greedy/10 moves=10 rejected=0 alice=14.0000 bob=19.5000 winner=Bob verdict="Out" reason="max rounds" digest=0bd619dd2589470e54bd486f9507183b8a7669cb353a818122ca5f23e9f56c62
+data b29eb8c00eac6df8 profile {"agent":"decider","actors":[{"id":"decider","text":"the one who decides whether to take the actions argued about"}],"situation":"the present one"}
+classic turns=12 random/1-random/101 moves=24 rejected=1 alice=54.0000 bob=57.0000 winner=Bob verdict="" reason="max rounds" digest=3d9b6ddac676cb49ea4f212c5af41907c028a821191006e2a70e33e1f19a48ca
+classic turns=12 random/2-random/102 moves=21 rejected=3 alice=56.5000 bob=39.5000 winner=Alice verdict="" reason="max rounds" digest=386cd75cf872d9966eb713c751378b49822f1d3d1748b7b38370ce702069c108
+classic turns=12 random/3-random/103 moves=22 rejected=1 alice=53.0000 bob=32.0000 winner=Alice verdict="" reason="max rounds" digest=d4b8f5e78f67b5351692d350eef8acad3b5f6a62e5d2bd8ec288d535c5a480c0
+classic turns=12 random/4-random/104 moves=22 rejected=1 alice=51.0000 bob=57.0000 winner=Bob verdict="" reason="max rounds" digest=731eb40fd2ab3b04d3f682e0f76ea8f22ec46a134b44734b06914c9e56365607
+classic turns=12 random/5-random/105 moves=21 rejected=1 alice=61.0000 bob=57.5000 winner=Alice verdict="" reason="max rounds" digest=2009fe78a53d579b55ec7db8c677d027f04dabf7991ce8486129fb917d259236
+classic turns=12 random/6-random/106 moves=19 rejected=1 alice=52.0000 bob=50.0000 winner=Alice verdict="" reason="max rounds" digest=b1ac77e68984f103d98875e20f163859f5e659b009fa2ac35e476de2c2e6381b
+classic turns=12 random/7-random/107 moves=20 rejected=0 alice=47.5000 bob=48.5000 winner=Bob verdict="" reason="max rounds" digest=0846920dc49940995961a9b35c6ba229dcd1449a8c9126d512238d46a634e6ef
+classic turns=12 random/8-random/108 moves=22 rejected=1 alice=59.5000 bob=36.0000 winner=Alice verdict="" reason="max rounds" digest=3d21f3b4c8e782ab3961c5deb0b610e32437487f91ed746da2c620092c4078a8
+classic turns=6 greedy/1-random/101 moves=11 rejected=0 alice=70.5000 bob=17.0000 winner=Alice verdict="" reason="max rounds" digest=f7d86df4ba92b04e34c5c0dc39382ab4c356c57c5dc55978958a7f3142aefd57
+infinite turns=10 random/1-random/101 moves=20 rejected=1 alice=24.0000 bob=33.0000 winner=Bob verdict="" reason="max rounds" digest=9c04020257c0f18386de98b926957962255bc120a49f2bcfb3f8f7cd4fbe4369
+target turns=12 random/1-random/101 moves=24 rejected=1 alice=30.5000 bob=39.5000 winner=Bob verdict="" reason="max rounds" digest=4c55093f4df33662a1ab4d049b8f60b5a6d04b526011bad57c8bb3a98fcd530f
+cq turns=12 random/1-random/101 moves=24 rejected=1 alice=30.5000 bob=39.5000 winner=Bob verdict="" reason="max rounds" digest=4c55093f4df33662a1ab4d049b8f60b5a6d04b526011bad57c8bb3a98fcd530f
+debate turns=10 random/1-random/101 moves=5 rejected=0 alice=20.5000 bob=0.0000 winner=Alice verdict="In" reason="conceded" digest=960eb55277e8cde7b00a58bc2e26f6c5b522c561c1ea23c3f57bad2d68e08155
+classic turns=6 greedy/2-random/102 moves=12 rejected=0 alice=83.5000 bob=37.0000 winner=Alice verdict="" reason="max rounds" digest=c440ff50beb51f38d9e9d5dddafe89efdf4a9299cb78cb8253228351a29cb8ac
+infinite turns=10 random/2-random/102 moves=17 rejected=2 alice=25.0000 bob=19.0000 winner=Alice verdict="" reason="max rounds" digest=21e985c3d8a9a9ca75e7c042fcd085b494eec9665ec2474250f70523a9f23729
+target turns=12 random/2-random/102 moves=21 rejected=3 alice=45.0000 bob=19.5000 winner=Alice verdict="" reason="max rounds" digest=508dc99c820a047aadefd464de1b834ac2458cc639aac62e2f921eb5e6203f69
+cq turns=12 random/2-random/102 moves=21 rejected=3 alice=45.0000 bob=19.5000 winner=Alice verdict="" reason="max rounds" digest=508dc99c820a047aadefd464de1b834ac2458cc639aac62e2f921eb5e6203f69
+debate turns=10 random/2-random/102 moves=19 rejected=0 alice=17.0000 bob=11.0000 winner=Bob verdict="Out" reason="max rounds" digest=e16db54000e75ebdcb12caaa30f84218ac524f96007175b26cdfc287cf40b120
+classic turns=6 greedy/3-random/103 moves=11 rejected=1 alice=56.5000 bob=18.0000 winner=Alice verdict="" reason="max rounds" digest=078bb811fd900e574a88bd126185324449a1c4ea4379060bb75e90a956342693
+infinite turns=10 random/3-random/103 moves=19 rejected=1 alice=25.0000 bob=25.0000 winner=tie verdict="" reason="max rounds" digest=9bdf11e8748b5b7708993771e44bd5d4d09c0546830782cb656f5959ffcddec4
+target turns=12 random/3-random/103 moves=22 rejected=1 alice=39.0000 bob=25.0000 winner=Alice verdict="" reason="max rounds" digest=a652210e7d328e36f753df789e8490c03a9c2546f43fdd2a8f5c9258e4f8231b
+cq turns=12 random/3-random/103 moves=22 rejected=0 alice=13.0000 bob=46.5000 winner=Bob verdict="" reason="max rounds" digest=ddf897068da7256385182c499f4cbdf35fb515ffb6db4f53fb46fea50327a8b1
+debate turns=10 random/3-random/103 moves=11 rejected=2 alice=13.5000 bob=12.5000 winner=Bob verdict="Out" reason="burden of proof" digest=91f21206647d6d0f523a808cbc9e88f30ca17d4f1106b2658c44019992c32fc3
+classic turns=6 greedy/4-random/104 moves=11 rejected=0 alice=42.0000 bob=25.5000 winner=Alice verdict="" reason="max rounds" digest=e9a86602956a4ce260f1b09861f3cda9a959e7e5d0fcb125d0c16c0499fbe986
+infinite turns=10 random/4-random/104 moves=18 rejected=1 alice=11.5000 bob=21.0000 winner=Bob verdict="" reason="max rounds" digest=78232cb31cd36f5c603b74d75cd909e0518ed0a20080458569d45ff3507b1ff7
+target turns=12 random/4-random/104 moves=22 rejected=1 alice=17.5000 bob=28.0000 winner=Bob verdict="" reason="max rounds" digest=acad21cc1034e472fa0568873f5e0ba3bcef84d43d03fb73cbfb145b73a3d3cd
+cq turns=12 random/4-random/104 moves=21 rejected=1 alice=24.0000 bob=36.5000 winner=Bob verdict="" reason="max rounds" digest=ef68fc1521ad37c8bd5d6cceeba028d383c447ee5e4d8ef74a891889678c0ead
+debate turns=10 random/4-random/104 moves=1 rejected=0 alice=7.0000 bob=0.0000 winner=Alice verdict="In" reason="conceded" digest=026dbc6ab8a6b72325ce65e20a8a6e59f9555fffb668fddc7147eb656c1b9c1f
+classic turns=5 greedy/1-greedy/2 moves=10 rejected=0 alice=35.0000 bob=55.0000 winner=Bob verdict="" reason="max rounds" digest=6cc7ac47a02900eacf89b44cdaea739e8cf898269da2a3cb0db3fc002909e853
+infinite turns=5 greedy/3-random/4 moves=9 rejected=0 alice=21.0000 bob=12.5000 winner=Alice verdict="" reason="max rounds" digest=4df59ea047b29523bfb96dc8de680c90e13c32204c16a535b119417483d98285
+target turns=5 random/5-greedy/6 moves=10 rejected=0 alice=13.5000 bob=14.0000 winner=Bob verdict="" reason="max rounds" digest=6a2fb827fdee2eb9fb71d43422ff9538584c40555933ad3d2880b5bb2f2c5bc1
+cq turns=5 greedy/7-random/8 moves=9 rejected=0 alice=27.5000 bob=0.0000 winner=Alice verdict="" reason="max rounds" digest=19e526ebe60f9c20b43e962e1f976f7d411386e216e64be6e8505272d0f738c8
+debate turns=5 greedy/9-greedy/10 moves=10 rejected=0 alice=0.0000 bob=32.5000 winner=Bob verdict="Out" reason="max rounds" digest=b7da4f53b322de677ad6d5de1052edf8943fdb95b5d9b909606728ba5b3e98f4

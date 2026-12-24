@@ -215,12 +215,24 @@ func TestCheckFindsFaults(t *testing.T) {
 			}
 		})
 	}
-	// A discrepancy the sources show must stay.
-	dir := generate(t, s)
+	// A discrepancy the sources show must stay. Since change 6 (a) the game
+	// plays walton.yml's formulas for sign as for every scheme (D002, proposal
+	// D186; item A5), so no copy in core.yml differs from walton.yml: the case
+	// drops sign's exception from a copy of the sources' core.yml, which the
+	// sources then show as a game-differs discrepancy.
+	differs := *s
+	differs.Core = map[string]Scheme{}
+	for k, v := range s.Core {
+		differs.Core[k] = v
+	}
+	sign := differs.Core["sign"]
+	sign.Exceptions = nil
+	differs.Core["sign"] = sign
+	dir := generate(t, &differs)
 	e := readEntry(t, dir, "sign")
 	e.Discrepancies = nil
 	writeEntry(t, dir, e)
-	r, _ := Check(dir, s, DefaultOptions())
+	r, _ := Check(dir, &differs, DefaultOptions())
 	if errs := strings.Join(errorsOf(r), "\n"); !strings.Contains(errs, "discrepancy game-differs") {
 		t.Errorf("a dropped discrepancy is not reported:\n%s", errs)
 	}
@@ -891,13 +903,27 @@ func TestProposalAnswerReferences(t *testing.T) {
 	if e := errs(p); !strings.Contains(strings.Join(e, "\n"), `must conclude bad_outweighs("the plan","the aim")`) {
 		t.Errorf("a walton/ question of a walton.yml scheme: %v", e)
 	}
-	// A question about the argument itself (sign's CQ:other_event) has no
-	// formula to compare.
+	// Sign's CQ:other_event is asked at its exception more_reliable(A,B)
+	// since change 6 (a) (D002): an answer to it binds the formula's
+	// variables, as an answer to any question at a formula does.
 	p = base()
 	x = last(p)
 	x.AnswerTo = &AnswerTo{Scheme: "sign", Question: "CQ:other_event", Polarity: "attack"}
-	if e := errs(p); len(e) != 0 {
-		t.Errorf("an answer to a question about the argument: %v", e)
+	if e := strings.Join(errs(p), "\n"); !strings.Contains(e, "answer_to binds no A, a variable of more_reliable(A,B)") {
+		t.Errorf("an answer to sign's CQ:other_event that binds nothing: %v", e)
+	}
+	// A question about the argument itself has no formula to compare. The
+	// game asks none since change 6 (a) (sign's CQ:other_event was one
+	// until then), so the case adds one to a copy of the sources.
+	about := *s
+	about.AskEdges = append(append([]AskEdge{}, s.AskEdges...), AskEdge{CQ: "CQ:about_the_argument", Scheme: "AS:sign", Locus: "argument"})
+	p = base()
+	x = last(p)
+	x.AnswerTo = &AnswerTo{Scheme: "sign", Question: "CQ:about_the_argument", Polarity: "attack"}
+	for _, f := range CheckProposal(p, &about) {
+		if f.Error {
+			t.Errorf("an answer to a question about the argument: %s", f.Msg)
+		}
 	}
 	// A challenge of a premise, answered by an attack, concludes the
 	// premise's negation.

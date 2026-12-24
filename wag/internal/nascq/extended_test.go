@@ -88,7 +88,8 @@ func TestExtendAddsTheExtendedSchemesAndChangesNoBaseNode(t *testing.T) {
 // types as an exception (under the same predicate, or the kind the generator
 // names) is raised by the critic at the exception and names the game's
 // question it follows; one of a kind the game asks alone at the inference is
-// asked there, as CQ:other_event is; any other keeps walton.yml's typing, an
+// asked there (none since change 6 (a), which asks CQ:other_event at sign's
+// exception more_reliable(A,B), D002); any other keeps walton.yml's typing, an
 // exception, provisionally, and a question about the inference as a whole is
 // asked there, provisionally (Gordon, Prakken and Walton 2007, p. 19; Walton
 // and Gordon 2015, p. 525; the review of 11 December, finding 10).
@@ -159,7 +160,7 @@ func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
 		"CQ:established_rule:55.1.CQ2":                                     "argument - provisional",
 		"CQ:negative_consequences_prudential:33.CQ3":                       "exception bad_outweighs({X},{C}) CQ:bad_outweighs",
 		"CQ:negative_consequences_prudential:walton.fails_to_avert":        "exception fails_to_avert({X},{C}) provisional",
-		"CQ:abduction:31.2.CQ2":                                            "argument - CQ:other_event",
+		"CQ:abduction:31.2.CQ2":                                            "exception more_coherent_explanation({T},{S}) CQ:other_event",
 		"CQ:distress:39.CQ4":                                               "exception great_side_effects({B},{X}) CQ:bad_outweighs",
 		"CQ:end_and_means_bad:walton.means_good_outweighs":                 "exception means_good_outweighs({X},{Y}) CQ:good_outweighs",
 		"CQ:harm_reduction:walton.preventable_otherwise":                   "exception preventable_otherwise({A},{E}) CQ:other_means",

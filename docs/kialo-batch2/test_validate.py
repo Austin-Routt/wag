@@ -613,11 +613,15 @@ class Rules(unittest.TestCase):
             self.fails(g, cid, ['R2'], f"names the game's {cq}, which the game asks {where}")
 
     def test_r2_challenge_a_question_of_the_whole_argument(self):
-        # Sign's CQ:other_event is asked of the argument: a challenge about
-        # the whole instance (formula null) names it, one at a formula does
-        # not. The sign instance is planted (the gold has none); its
-        # exception names the finding and the event since D002 (proposal
-        # D186), more_reliable(A,B), where it was the 0-ary more_reliable.
+        # Sign's CQ:other_event was the game's question of the whole argument
+        # until change 6 (a); since, the game asks it at sign's exception
+        # more_reliable(A,B) (D002), and asks no question of the whole
+        # argument. A challenge about the whole instance (formula null) that
+        # names it passes R2, which reads a challenge at a formula. One at a
+        # premise is refused, as a question the game asks at another formula
+        # of the scheme is: walton.yml's exception has its arguments too since
+        # proposal D186, so R2 matches it to the game's more_reliable(A,B). The
+        # sign instance is planted (the gold has none).
         def plant(formula):
             g = copy.deepcopy(GOLD)
             it = item(g, '13292.9')
@@ -635,7 +639,7 @@ class Rules(unittest.TestCase):
             return g
         self.passes(plant(None))
         self.fails(plant('finding_true(meat_industry_harmed)'), '13292.9', ['R2'],
-                   "names the game's CQ:other_event, which the game asks of the whole argument")
+                   "names the game's CQ:other_event, which the game asks at more_reliable(...)")
 
     def test_r2_challenge_of_an_answer_scheme(self):
         # The game plays the answer schemes but asks them nothing.

@@ -30,7 +30,7 @@ WAG's schemes and their `walton.yml` IDs:
 | `AS:sign` | `sign` | |
 | `AS:expert_opinion` | `expert_opinion` | The book's scheme 2. The game used Wyner's `credible_source` until 2026-10-13, while this batch was annotated. |
 | `AS:position_to_know` | `position_to_know` | |
-| `AS:analogy` | `analogy` | The game's own form (A and C), not `walton.yml`'s two cases. |
+| `AS:analogy` | `analogy` | D001's two-case form (C1, C2, P1, P2), `walton.yml`'s, which the game plays since change 6 (a). |
 | `AS:consequences_modal` | `positive_consequences_modal` | 33.1 with a possible G (D008), carried to the decision by its bridge (§3.1, OC15). |
 | `AS:negative_consequences_modal` | `negative_consequences_modal` | 33.2 with a possible G, likewise. |
 | `AS:bridge_possible_good` | `bridge_from_possible_good` | From a possible good to `should_be_performed(A)`. Its exception is asked by `CQ:worth_finding_out_first`, which Other may not answer (D095 (3)). |

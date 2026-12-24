@@ -215,6 +215,7 @@ func TestGameGenVariablesAndBackedQuestions(t *testing.T) {
 	s := sources(t)
 	es, d := freshGame(t)
 	e := es["sign.yml"]
+	ownCore(e)
 	for i, it := range e.Game.Core {
 		if it.Key == "variables" {
 			vs := it.Value.([]interface{})

@@ -32,20 +32,25 @@ kind of question:
     an exception, which the critic raises with an argument (the game's question named in `typing`);
   - an exception whose kind of question the game types as an exception under another predicate, or whose predicate
     mirrors or parallels one it types so (KIND below, each with the game's question it follows): an exception;
-  - an exception whose kind of question the game asks alone at the inference (INFERENCE_KIND below: another
-    explanation, or a common cause, as CQ:other_event of AS:sign asks): asked at the inference, alone if need be,
-    and the proponent answers;
+    among them another explanation, or a common cause, which the game asks as CQ:other_event of AS:sign, at its
+    exception more_reliable(A,B) since change 6 (a) (D002);
+  - an exception whose kind of question the game asks alone at the inference (INFERENCE_KIND below): asked at the
+    inference, alone if need be, and the proponent answers. There is none since change 6 (a): until then the game
+    asked CQ:other_event so, and the two kinds above followed it there;
   - any other exception: walton.yml's own typing kept, an exception, provisionally (`provisional`): the game types
     no question of its kind, so the question is the critic's to raise with an argument, as walton.yml says;
-  - a question that targets no formula (one about the inference as a whole): asked at the inference, as the game
-    asks CQ:other_event, provisionally; it is left out when no paraphrase gives it a text.
+  - a question that targets no formula (one about the inference as a whole): asked at the inference, provisionally
+    (the game asked CQ:other_event so until change 6 (a)); it is left out when no paraphrase gives it a text.
 
 A variable's type is what the game's schemes give the places it fills (their premises', assumptions', exceptions'
 and conclusions' arguments): the profile's types, agent and action, only where every such place gives it that type
 alone (else entity); else the type every such place allows (the types they have in common); where several are left,
 or none is common, the first in alphabetical order of those left (of all the places' types, when none is common): a
 fixed rule, so the output does not depend on the order of the game's data; a variable the game types nowhere is an
-entity, and an answer variable (a variable conclusion) a proposition.
+entity, and an answer variable (a variable conclusion) a proposition. The places of SHARED_PLACES are left out of
+this: walton.yml's schemes fill them with things of different kinds, a claim in analogy and an action in the
+practical analogies (D001: P2 says of C2 what P1 says of C1, and X2 is to A2 what X1 was to A1), so the game's
+analogy, which types them, says nothing of the practical analogies' variables.
 
 A variable is a proposition too, whatever its places, where it stands for a statement (D181): where it is a whole
 premise, assumption or exception (or its negation), an argument of a connective (implies), or fills one of the
@@ -103,6 +108,10 @@ KIND = {
     'difference_for/3': ('CQ:difference', 'AS:analogy',
                          'a difference between the two cases that tells against carrying the conclusion over, the '
                          'mirror of difference_against'),
+    # Another explanation of what the argument explains, which the game asks as CQ:other_event of AS:sign: at the
+    # inference until change 6 (a) (INFERENCE_KIND), at its exception more_reliable(A,B) since (D002).
+    'more_coherent_explanation/2': ('CQ:other_event', 'AS:sign', 'a more coherent explanation of the same findings'),
+    'causes_both/2': ('CQ:other_event', 'AS:sign', 'a cause of both events, which explains the correlation otherwise'),
     'goal_achievable_without_any/3': ('CQ:other_means', 'AS:practical_reasoning',
                                       'another way to the goal, which the critic shows'),
     'preventable_otherwise/2': ('CQ:other_means', 'AS:practical_reasoning',
@@ -114,12 +123,15 @@ KIND = {
                                             'what other sources say against the statement'),
 }
 
-# Kinds of question the game asks alone at the inference: an exception whose question asks for another explanation of
-# what the argument explains, which the game asks as CQ:other_event of AS:sign; asked at the inference, as that one is.
-INFERENCE_KIND = {
-    'more_coherent_explanation/2': ('CQ:other_event', 'AS:sign', 'a more coherent explanation of the same findings'),
-    'causes_both/2': ('CQ:other_event', 'AS:sign', 'a cause of both events, which explains the correlation otherwise'),
-}
+# Kinds of question the game asks alone at the inference, each with the game's question it follows: an exception of
+# that kind is asked at the inference, as that question is. None since change 6 (a): the game asked CQ:other_event of
+# AS:sign so until then, and its two kinds (another explanation, a common cause) are KIND's now, at its exception.
+INFERENCE_KIND = {}
+
+# The places whose fillers differ in kind across walton.yml's schemes, left out of a variable's type (the module's
+# docstring): corresponds/2's and the difference exceptions' take a claim in analogy (and a fortiori) and an action in
+# the practical analogies (D001), so the game's analogy, which types them since change 6 (a), types neither kind.
+SHARED_PLACES = {'corresponds/2', 'difference_against/3', 'difference_for/3'}
 
 # Decided changes to a scheme's formulas that walton.yml does not have yet: the scheme is left out while it keeps the
 # formula the decision corrects (formula, reason). None since change 6 (proposal D186, 2026-12-24) applied D034:
@@ -386,6 +398,8 @@ def var_type(v, formulas, places, conclusion_var):
         body = t[1] if t[0] == 'neg' else t
         if body[0] != 'cmp':
             continue
+        if key(body) in SHARED_PLACES:
+            continue
         for i, a in enumerate(body[2]):
             if a == ('var', v):
                 seen.append(places.get((key(body), i)))
@@ -503,8 +517,8 @@ def generate():
                 edge = {'cq': cid, 'scheme': gid}
                 if t is None:
                     cq.update(question_template_en=text, typed_as='assumption',
-                              typing='a question about the inference as a whole, asked alone at the inference as the '
-                                     'game asks CQ:other_event; the proponent answers',
+                              typing='a question about the inference as a whole, asked alone at the inference, as the '
+                                     'game asked CQ:other_event until change 6 (a); the proponent answers',
                               provisional='typed as an assumption by default: the game has no question of this kind')
                     cq['caes_mapping'] = {'positive_answer_type': 'support', 'negative_answer_type': 'undercutter',
                                           'target': 'argument'}

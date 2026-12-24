@@ -44,6 +44,8 @@ two moves of one side.
 | b- | Con: AS:bridge_possible_harm, A `tax_meat`, G `demand_falls` | concludes `¬should_be_performed(tax_meat)` |
 | c3 | Pro: AS:consequences, A `tax_meat`, G `demand_falls` | concludes `should_be_performed(tax_meat)` |
 | n3 | Con: AS:negative_consequences, A `tax_meat`, G `demand_falls` | concludes `¬should_be_performed(tax_meat)` |
+| an | Pro: AS:analogy, P1 `the_sugar_tax_cut_sugar_use`, P2 `the_meat_tax_cuts_meat_use`, C1 `the_sugar_tax`, C2 `the_meat_tax` (since change 6 (a)) | concludes `the_meat_tax_cuts_meat_use` |
+| s | Pro: AS:sign, A `smoke_seen`, B `fire_nearby` (since change 6 (a)) | concludes `true_in_situation(fire_nearby)` |
 
 `demand_falls` is one G for both sides: a good to one (fewer emissions) and a harm to the other
 (fewer farm jobs), so that both bridges share the exception
@@ -129,6 +131,11 @@ needs the statement. The case is played on m+ and b+ (b+ concludes it), and is r
 | A5.3 | pg; Con answers CQ:goal_possible of pg with AS:sign, against | accepted; `possible_goal(emissions_fall)` Out; pg out of force |
 | A5.4 | c1; Con answers CQ:likelihood of c1 with AS:sign | refused, S5 |
 
+Since change 6 (a) (2026-12-24) the shipped data marks sign's warrant to a practical conclusion
+unreviewed (D103's mark, below A8), so the first profile refuses A5.1's answer (A8.3). A5.1 is played
+in a game with no profile, where D009's backup edge plays as written (the registration's amendment of
+23 December); its scripted route (`reference-routes-shipped.txt`) likewise.
+
 ### A6. AS:consequences at CQ:opposite_consequences (D009)
 
 | Case | Board, then the move | Expected |
@@ -174,7 +181,7 @@ Run on 2026-11-28, on the data a0352a9944190d8b: every outcome as written.
 |---|---|---|
 | A8.1 | pr; Con answers CQ:side_effect of pr with AS:sign | refused, P5 |
 | A8.2 | pg; the same answer to pg's CQ:side_effect | refused, P5 |
-| A8.3 | c1; A5.1's answer (sign at positive consequences' side-effect question) | accepted, as before |
+| A8.3 | c1; A5.1's answer (sign at positive consequences' side-effect question) | accepted, as before (since change 6 (a), on the data before D103's mark only: below) |
 | A8.4 | pr, in a game with no profile; A8.1's answer | accepted: P5 is a rule of the profile |
 
 Added 2026-11-28, with the code's first run on today's data and before their tests: P5 leaves out
@@ -201,10 +208,16 @@ named route of the same unreviewed warrant). The rule reads a mark in the game's
 `practical_warrant: unreviewed`, which change 6 (a) adds; these cases play on a copy of the data with the
 mark set (`newFGameD103`), and the cases above, on the shipped data, are unchanged until then.
 
+Since change 6 (a) (2026-12-24) the shipped data carries the mark: the cases below play on it, and the
+marked copy (`newFGameD103`) is gone. A8.3 is also played on the data before the mark (the frozen
+`8768b69a348c00dc`), where the answer is accepted, as the games recorded on that data were played:
+the mark is what switches the rule on. A8.5's two answers at c1 are offered there, and on the shipped
+data only in a game with no profile. A8.6 and A8.7 above (accepted) hold in a game with no profile.
+
 | Case | Board, then the move (sign's warrant marked) | Expected |
 |---|---|---|
-| A8.3 | c1; A5.1's answer, and its supporting polarity | refused, P5 (D103) |
-| A8.5 | the moves offered about pr and c1, and about the board's statements | none made with AS:sign concludes `should_be_performed(A)` or its negation; on the shipped data, A5.1's two answers at c1 still offered |
+| A8.3 | c1; A5.1's answer, and its supporting polarity | refused, P5 (D103); on the data before the mark, the answer accepted, concluding `¬should_be_performed(tax_meat)` |
+| A8.5 | the moves offered about pr and c1, and about the board's statements | none made with AS:sign concludes `should_be_performed(A)` or its negation; on the data before the mark, A5.1's two answers at c1 offered; with no profile, both offered at pr and at c1 |
 | A8.6 | A8.6 above | refused, P5 (D103); with no profile, accepted, concluding `¬should_be_performed(tax_meat)` |
 | A8.7 | A8.7 above, and the supporting move about the statement | refused, P5 (D103); with no profile, accepted |
 | A8.8 | c1; Pro supports c1's premise `brings_about(tax_meat,emissions_fall)` with AS:sign | accepted: sign still supports a descriptive premise |
@@ -295,6 +308,54 @@ the exception's negation. Section K holds the check's E1 and W1.
 | A9.11b | an inquiry whose claim is `¬worth_finding_out_first(tax_meat,demand_falls)`, no bridge: the moves the game offers against the claim | only AS:expert_opinion and AS:position_to_know: arguing against the negation argues for the exception |
 | A9.13b | a recorded game with A9.8d's move, made by a build that accepted it (6916369), loaded | refused with A9.13's named error |
 | A9.13c | a recorded game played on other scheme data, one of whose moves this build refuses by the form, loaded on this build's data | refused with A9.13's named error, which also gives the other data's remedy: this build replays it with `--data` on the data the game was played with |
+
+### A10. AS:analogy's backup edges and its counter-analogy (D057, D001; change 6 (a), written before the tests)
+
+The game's analogy takes walton.yml's two-case form (D001): it binds P1, C1 and C2, and the game binds
+P2, its answer variable, to the answer. It backs, by explicit backup edges, every question the game asks
+at a premise, an assumption or an exception, and CQ:other_case at the conclusion, which a counter-analogy
+answers (D057). It backs no rebuttal question at a conclusion, and not the bridges' question, which
+refuses Other (A4.8). Each answer below gives P1 `the_sugar_tax_cut_sugar_use`, C1 `the_sugar_tax` and
+C2 `the_meat_tax` but where it says otherwise.
+
+| Case | Board, then the move | Expected |
+|---|---|---|
+| A10.1 | c1; Pro defends c1 at CQ:likelihood with AS:analogy (a premise) | accepted; it concludes c1's premise `brings_about(tax_meat,emissions_fall)` |
+| A10.2 | c1; Con answers CQ:bad_outweighs of c1 with AS:analogy, against (an exception) | accepted; it concludes `bad_outweighs(tax_meat,emissions_fall)`, which is In; c1 out of force |
+| A10.3 | an; Con answers CQ:other_case of an with AS:analogy, P1 `the_soda_tax_left_soda_use_unchanged`, C1 `the_soda_tax`: the counter-analogy | accepted, a rebuttal: it concludes `¬the_meat_tax_cuts_meat_use`; an stays in force; the two weigh alike, so `the_meat_tax_cuts_meat_use` is not In; recorded as an answer to CQ:other_case of an, attack type rebuttal |
+| A10.4 | c1; Con answers CQ:side_effect of c1 with AS:analogy | refused, S5 (no edge: the conclusion locus is the counter-analogy's) |
+| A10.5 | c1; A10.1's answer with P2 `demand_falls` | refused, S9: the target fixes P2, and `demand_falls` names another statement |
+| A10.6 | an; Pro defends an at CQ:other_case with AS:analogy | accepted: it concludes `the_meat_tax_cuts_meat_use`, an's conclusion |
+| A10.7 | c1; Con answers CQ:other_case of c1 with AS:analogy | refused, S3: positive consequences is not asked CQ:other_case |
+
+Recorded after the first run (2026-12-24): A10.5 was accepted, concluding c1's premise
+`brings_about(tax_meat,emissions_fall)`. The page was wrong, not the game: on a move with a target the
+game does not read a value given for the answer variable, and binds it to the answer
+(`game-rules.md` §2, D181), so P2 cannot be bound to a wrong target; S9 refuses a value only for a
+variable the target fixes otherwise. The test now checks that, and that `demand_falls` is no statement
+of the board. The answer bound to the wrong target is A10.5b, added after the run:
+
+| Case | Board, then the move | Expected |
+|---|---|---|
+| A10.5b | c1; A10.1's answer, naming c1's other premise `good(emissions_fall)` as the premise it answers | refused, S8: CQ:likelihood is about `brings_about(tax_meat,emissions_fall)` |
+
+Every other case of A10 and A11 ran as written (2026-12-24, on the shipped data `7fe4c92215962f8d`).
+
+### A11. Sign's CQ:other_event at its exception (D002; change 6 (a), written before the tests)
+
+The game's sign has the exception `more_reliable(A,B)`, which names the finding and the condition it
+is taken to indicate (D002), and CQ:other_event asks it there: the critic raises it with an argument,
+where until change 6 (a) the question was asked alone at the inference, which put the argument out of
+force until the proponent answered.
+
+| Case | Board, then the move | Expected |
+|---|---|---|
+| A11.1 | s; Con asks CQ:other_event of s alone | refused, Q1 |
+| A11.2 | s; Con answers CQ:other_event of s with AS:expert_opinion, W `dr_lee`, D `fire_science` | accepted; it concludes `more_reliable(smoke_seen,fire_nearby)`, which is In; s out of force |
+| A11.3 | s; Con answers it with Other, P1 `a smoke machine at the fair` | accepted (the question does not refuse Other); the exception In; s out of force |
+| A11.4 | s; Pro defends s at CQ:other_event with Other, P1 `no fair today` | accepted; it concludes `¬more_reliable(smoke_seen,fire_nearby)`; s in force |
+| A11.5 | s, and s2 (Pro: AS:sign, A `ash_falling`, B `fire_nearby`); A11.2's answer at s | s out of force and s2 in force: the exception names its finding, so an explanation shown against one sign argument does not defeat another (D002) |
+| A11.6 | s; Con answers CQ:other_event of s with AS:analogy | accepted (D057); it concludes `more_reliable(smoke_seen,fire_nearby)` |
 
 ## B. Other and the thesis-independent schemes
 
@@ -593,8 +654,9 @@ record before the replay, which the loader does not do.
   golden set on the shipped data with a profile (step 7's second part).
 - Recording-1 (a paid reply recovered after a crash, with no second call) belongs to G, the journal.
 - Every answer offered at every question concluding what its locus and polarity call for is
-  TestEveryEdgeCase's (the 246 answers of `docs/scheme-registry/nascq-edges.md`; 243 before step
-  C5.3's switch).
+  TestEveryEdgeCase's (the 344 answers of `docs/scheme-registry/nascq-edges.md` since change 6 (a),
+  whose analogy backs 49 more questions' ask edges, both ways; 246 before it, 243 before step C5.3's
+  switch).
 
 ## Planted defects
 

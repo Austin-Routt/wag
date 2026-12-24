@@ -103,6 +103,28 @@ func gameCQ(t *testing.T, e *Entry, id string) *GameCQ {
 }
 
 // without returns a mapping without a key, which it must have.
+// ownCore gives an entry's game part the formulas the entry records, as
+// formulas of its own. Since change 6 (a) no game scheme records formulas of
+// its own (analogy's and sign's are walton.yml's: D001, D002; proposal D186,
+// item A5), so a case about the game's own formulas gives sign its walton.yml
+// formulas as its own, in the order sign's own had them.
+func ownCore(e *Entry) {
+	f := e.Formulas
+	for _, r := range []struct {
+		key  string
+		have []string
+	}{{"variables", f.Variables}, {"conclusions", f.Conclusions}, {"premises", f.Premises},
+		{"assumptions", f.Assumptions}, {"exceptions", f.Exceptions}} {
+		if len(r.have) > 0 {
+			l := make([]interface{}, len(r.have))
+			for i, x := range r.have {
+				l[i] = x
+			}
+			e.Game.Core = append(e.Game.Core, yaml.MapItem{Key: r.key, Value: l})
+		}
+	}
+}
+
 func without(t *testing.T, m yaml.MapSlice, key string) yaml.MapSlice {
 	t.Helper()
 	var out yaml.MapSlice
@@ -218,9 +240,11 @@ func TestGameGenFindsFaults(t *testing.T) {
 			gameCQ(t, es["expert_opinion.yml"], "CQ:expertise").Locus = "premises"
 		}},
 		{"formulas without variables", "gives formulas but no variables", func(t *testing.T, es map[string]*Entry, d *GameData) {
+			ownCore(es["sign.yml"])
 			es["sign.yml"].Game.Core = without(t, es["sign.yml"].Game.Core, "variables")
 		}},
 		{"a formula that is not a string", "not a formula", func(t *testing.T, es map[string]*Entry, d *GameData) {
+			ownCore(es["sign.yml"])
 			for i, it := range es["sign.yml"].Game.Core {
 				if it.Key == "premises" {
 					es["sign.yml"].Game.Core[i].Value = []interface{}{"a(X)", 3}
@@ -558,10 +582,21 @@ func TestGameGenAcrossMark(t *testing.T) {
 	if got := edges.Backup[0]["across"]; got != "D009" {
 		t.Fatalf("the first backup edge's mark is %q", got)
 	}
-	for _, e := range edges.Backup[1:] {
-		if _, ok := e["across"]; ok {
-			t.Fatalf("an edge not marked has a mark: %v", e)
+	// Every edge has the mark order.yml gives it, and an edge with none has
+	// none (since change 6 (a), analogy's edges to questions of other
+	// semantic types are marked D057).
+	unmarked := 0
+	for i, e := range edges.Backup {
+		want := d.Order.Backup[i].Across
+		if got, ok := e["across"]; got != want || ok != (want != "") {
+			t.Fatalf("the backup edge %v has the mark %q, order.yml's %q", e, got, want)
 		}
+		if want == "" {
+			unmarked++
+		}
+	}
+	if unmarked == 0 {
+		t.Fatal("no backup edge without a mark")
 	}
 	n, err := nascq.LoadFromBytes(gen.Files["nascq/schemes.json"], gen.Files["nascq/critical_questions.json"], gen.Files["nascq/edges.json"])
 	if err != nil {
