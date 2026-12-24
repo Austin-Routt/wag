@@ -385,7 +385,7 @@ def digests(value):
 
 
 # A migration of a converge.py run's released.json whose report the status join reads (migrate_c5_exceptions.py's).
-MIGRATIONS = ("wag-migration-c5-exceptions/1",)
+MIGRATIONS = ("wag-migration-c5-exceptions/1", "wag-migration-d167/1")
 # A recode of change 6 (recode_c6.py's copy mode) of a run's file, or of a migration of one: its report lies beside
 # the file replayed (<stem>.report.json) and records its input and its output (REGISTER-C6, merge item 2; the system
 # review of 24 December 2026, PLAY-2: change 6's release list paired 5 of the 7 recoded copies with statuses the join
@@ -438,26 +438,31 @@ def read_status(path, annotations, items, case_path, records):
              if isinstance(written.get(n), str) and SHA256.match(written.get(n))}
     mine, migration = sha256_file(annotations), None
     if mine not in wrote:
-        report = os.path.join(os.path.dirname(os.path.abspath(path)), "migration-report.json")
-        rep = _report(report)
-        migrated = (isinstance(rep, dict) and rep.get("format") in MIGRATIONS
-                    and isinstance(rep.get("released_sha256"), str) and rep["released_sha256"] in wrote)
-        if migrated and rep.get("out_sha256") == mine:
-            migration = [report]
+        # A migration's report beside the status, or beside the file replayed (D167's migration wrote its output and
+        # report in a folder of their own: the system review of 24 December 2026, DATA-9).
+        folders = [os.path.dirname(os.path.abspath(path)), os.path.dirname(os.path.abspath(annotations))]
+        migrations = {}
+        for folder in dict.fromkeys(folders):
+            report = os.path.join(folder, "migration-report.json")
+            rep = _report(report)
+            if (isinstance(rep, dict) and rep.get("format") in MIGRATIONS
+                    and isinstance(rep.get("released_sha256"), str) and rep["released_sha256"] in wrote
+                    and isinstance(rep.get("out_sha256"), str) and SHA256.match(rep["out_sha256"])):
+                migrations.setdefault(rep["out_sha256"], report)
+        if mine in migrations:
+            migration = [migrations[mine]]
         else:
-            # A recode of change 6, of the run's file or of the migration's output (whose report links it to the
-            # run's file): its own report, beside the file replayed, names both ends.
+            # A recode of change 6, of the run's file or of a migration's output (whose report links it to the run's
+            # file): its own report, beside the file replayed, names both ends.
             recode = os.path.splitext(os.path.abspath(annotations))[0] + ".report.json"
             rec = _report(recode)
-            sources = set(wrote) | ({rep["out_sha256"]} if migrated and isinstance(rep.get("out_sha256"), str)
-                                    and SHA256.match(rep["out_sha256"]) else set())
             if not (isinstance(rec, dict) and rec.get("format") in RECODES and rec.get("mode") == "copy"
-                    and rec.get("out_sha256") == mine and rec.get("in_sha256") in sources):
+                    and rec.get("out_sha256") == mine and rec.get("in_sha256") in set(wrote) | set(migrations)):
                 sys.exit(f"{path}: {annotations} is neither the converged.json nor the released.json its run wrote "
                          "(their sha256 are its inputs' annotations), nor a migration of one that a migration report "
                          "beside it records, nor a recode of either that a recode report beside the file records, so "
                          "its statuses describe other records")
-            migration = ([report] if rec["in_sha256"] not in wrote else []) + [recode]
+            migration = ([migrations[rec["in_sha256"]]] if rec["in_sha256"] not in wrote else []) + [recode]
     lacking = sorted(c for c in records if not isinstance(claims.get(c), dict) or not claims[c])
     if lacking:
         sys.exit(f"{path}: it has no status for {', '.join(lacking)}, which {annotations} holds")

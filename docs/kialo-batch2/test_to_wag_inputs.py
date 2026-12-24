@@ -560,6 +560,34 @@ class StatusJoin(unittest.TestCase):
                 self.assertIn('nor a recode of either', exited)
                 self.assertEqual((report, calls), (None, []))
 
+    def test_s6c_a_migration_in_a_folder_of_its_own_is_joined_through_its_report(self):
+        # D167's migration wrote its output and its report in a folder of their own, beside neither the status nor
+        # the run (34335's release; the system review of 24 December 2026, DATA-9). The join finds the report beside
+        # the file replayed, and follows a recode of that output too.
+        with tempfile.TemporaryDirectory() as d:
+            D, R = self.converged_run(Path(d))
+            M = Path(d) / 'migrated'
+            M.mkdir()
+            doc = json.loads((R / 'released.json').read_text())
+            doc['items'][1]['role']['polarity'] = 'against'
+            (M / 'released.json').write_text(json.dumps(doc))
+            self.assertNotEqual(sha256(M / 'released.json'), sha256(R / 'released.json'))
+            (M / 'migration-report.json').write_text(json.dumps({
+                'format': 'wag-migration-d167/1', 'released_sha256': sha256(R / 'released.json'),
+                'out_sha256': sha256(M / 'released.json')}))
+            report, calls, exited = self.join(M / 'released.json', D, R)
+            self.assertIsNone(exited)
+            self.assertEqual(report['migration_sha256'], sha256(M / 'migration-report.json'))
+            doc['items'][2]['instances'][0]['premises'].append({'role': 'exception', 'formula': 'interference(y,x)'})
+            (M / 'released-c6.json').write_text(json.dumps(doc))
+            (M / 'released-c6.report.json').write_text(json.dumps({
+                'format': 'wag-recode-c6/1', 'mode': 'copy', 'in_sha256': sha256(M / 'released.json'),
+                'out_sha256': sha256(M / 'released-c6.json')}))
+            report, calls, exited = self.join(M / 'released-c6.json', D, R)
+            self.assertIsNone(exited)
+            self.assertEqual((report['migration_sha256'], report['recode_sha256']),
+                             (sha256(M / 'migration-report.json'), sha256(M / 'released-c6.report.json')))
+
     def test_s7_a_copy_of_the_runs_file_is_joined_by_its_content(self):
         # The run's file wherever it lies: the join binds the records by the sha256 the run recorded.
         with tempfile.TemporaryDirectory() as d:
