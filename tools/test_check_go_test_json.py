@@ -235,10 +235,18 @@ class Check(unittest.TestCase):
             with self.subTest(x.where):
                 d = os.path.join(ROOT, 'wag', *x.package.split('/'))
                 self.assertTrue(os.path.isdir(d), '%s: no package %s in the wag module' % (x.where, x.package))
-                src = ''.join(open(os.path.join(d, f), encoding='utf-8').read() for f in sorted(os.listdir(d))
-                              if f.endswith('_test.go'))
-                name = x.test.split('/')[0]
+                src = []
+                for f in sorted(os.listdir(d)):
+                    if f.endswith('_test.go'):
+                        with open(os.path.join(d, f), encoding='utf-8') as fh:
+                            src.append(fh.read())
+                src = '\n'.join(src)
+                name, *subs = x.test.split('/')
                 self.assertRegex(src, r'\nfunc %s\(t \*testing\.T\)' % re.escape(name), '%s: no test %s in %s' % (x.where, name, d))
+                for sub in subs:
+                    # A subtest is named as t.Run names it, go test writing its spaces _.
+                    self.assertTrue(sub == '*' or any('"%s"' % n in src for n in (sub, sub.replace('_', ' '))),
+                                    '%s: no subtest %s of %s in %s' % (x.where, sub, name, d))
                 self.assertNotRegex(x.reason.pattern, r'docs are not here|no catalogue|no register|no candidates|no open',
                                     '%s: a skip because the data changed is not allowed' % x.where)
 

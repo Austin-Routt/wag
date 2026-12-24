@@ -239,20 +239,22 @@ null); the review's records then propose atoms of their own, which that alignmen
 refused it. With --interim the alignment may lack the proposals of the review's records alone, made after it: they are
 left as written, each with its English, and listed in status.json's and release.json's "interim" with the claims they
 hold; a record whose such atom is a spelling the alignment so far, or the lexicon, gives another English is held ("one
-meaning, one atom", W5). Any other difference from the proposals the alignment was made from is refused, as without
-it. The final alignment, made from the complete run after the last level, aligns them all, and the final convergence
-takes --review-all and no --interim (the two are refused together, as are --interim and --proxy-votes). A parent's
-record that the final alignment rewrites is a record that changed: its children are reviewed again (above). An interim
-convergence is no release: --base-release refuses one, and its report says so.
+meaning, one atom", W5): a run whose lexicon.json cannot be read is refused, as --align refuses it. Any other difference
+from the proposals the alignment was made from is refused, as without it. The final alignment, made from the complete
+run after the last level, aligns them all, and the final convergence takes --review-all and no --interim (the two are
+refused together, as are --interim and --proxy-votes). A parent's record that the final alignment rewrites is a record
+that changed: its children are reviewed again (above). An interim convergence is no release: --base-release refuses one,
+and its report says so.
 
 **A run against an earlier release (--base-release DIR).** DIR holds an earlier convergence of the same dataset, its
 released.json and release.json (14258's wave-1 release, 55 of 77). Its released records are fixed: they are targets
 for D144 and records of the assembled discussion that validate.py checks, and they are never voted on, reviewed,
 released again or rewritten. The run's own claims are those its passes coded (run.json's items: `wag-llm annotate
---only`, the claims the release held back), and the run is refused if any of them is released there; --review-all's
-checks, the incomplete-passes check and the scoring apply to them alone. status.json, release.json and the report
-name the base release (its folder and the sha256 of its two files) and how many targets resolved into it, and
-released.json holds the run's records only.
+--only`, the claims the release held back), and the run is refused if any of them is released there; so is a release
+converged from a run of another dataset, where that run's folder is here, and one whose run.json there cannot be read.
+--review-all's checks, the incomplete-passes check and the scoring apply to the run's own claims alone. status.json,
+release.json and the report name the base release (its folder and the sha256 of its two files) and how many targets
+resolved into it, and released.json holds the run's records only.
 
 **What it writes:**
 - `OUT_DIR/converged.json`: the development view, a format-2 annotation file, every claim's record, the drafter's
