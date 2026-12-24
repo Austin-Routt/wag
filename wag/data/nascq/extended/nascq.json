@@ -7,7 +7,7 @@
   "wag/data/nascq/schemes.json": "d5b41a9fdd1921d34f8ccee0d7e53cae3e232dfed80990c352ecb95bf720128d",
   "wag/data/nascq/critical_questions.json": "76ad112dae821b94f85857015869250c00b904cf9a2f4efd6e30aa5f270949c4",
   "wag/data/nascq/edges.json": "3de3e2376f20835d9da06bd1d57724cd4dfaef690b65ed1226830c23edfd8931",
-  "wag/data/catalogue/schemes/<the extended schemes' entries>": "cf138340a072b1515a795c0ad305f7a5330f65751d3ab3ff14614079d88edd0d"
+  "wag/data/catalogue/schemes/<the extended schemes' entries>": "2adc43e47101fb68408fca0d735c06da4d6b0073822264815664382a5c4a5bb9"
  },
  "excluded": {
   "abduction 31.2/CQ1": "a question about the inference with no paraphrase: it has no text",

@@ -829,7 +829,7 @@ what it played before.
   fortiori and an action in the practical analogies (D001), so the game's analogy, which types them, leaves the
   practical analogies' `X1` an entity and `X2` an action.
 - **Identity.** A game's data fingerprint (`data_sha256`) is that of the data it reads: an extended game's covers
-  the two files (today <!--count:fingerprint_extended-->`c0d7d24c6b3797d8`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`b29eb8c00eac6df8`<!--/count-->), so every game, export and trace
+  the two files (today <!--count:fingerprint_extended-->`d524793b43753e9a`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`b29eb8c00eac6df8`<!--/count-->), so every game, export and trace
   recorded before loads as before. A server on data without them (a frozen folder has no `nascq/extended/`)
   refuses to load an extended game, saying so. A game with a record set takes no extended schemes: its pins do
   not cover them.

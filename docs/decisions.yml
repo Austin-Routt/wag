@@ -5961,12 +5961,13 @@ decisions:
   question: Proposal D186 applies sixteen fixes the owner decided earlier (among them D001, D002, D010, D011, D020, D034,
     D037, D038 and D083's C008 and C013) to walton.yml, with two forms the developer settled from the literature (X1,
     X2) and five by the notes (F4, F7, F10, F13, F14). Is the proposal sound as applied, and do its settlements stand?
+    The named model's D047 review answers it, read under the owner's standing rule (docs/process.md), and change 6's
+    gate keeps or refuses it.
   category: scheme
   blocks:
-  - catalogue
-  - play
-  decider: owner (the named model's D047 review, read under the owner's standing rule, docs/process.md; then change 6's
-    gate)
+  - game
+  - release
+  decider: owner
   priority: 2
   status: open
   docs:
@@ -5978,13 +5979,13 @@ decisions:
   title: The coding guidelines' version 6
   question: Version 6 of the annotators' guidelines (docs/kialo-batch2/guidelines.md, §8) adds the coding rules change 6
     needs, with a dated erratum of 24 December 2026 to the worked record of §4. Do its rules say what they mean,
-    contradict no other rule, and code the cases they name as the catalogue intends?
+    contradict no other rule, and code the cases they name as the catalogue intends? The named model's D047 review
+    answers it, read under the owner's standing rule (docs/process.md), and change 6's gate keeps or refuses it.
   category: annotation
   blocks:
   - annotation
   - release
-  decider: owner (the named model's D047 review, read under the owner's standing rule, docs/process.md; then change 6's
-    gate)
+  decider: owner
   priority: 2
   status: open
   docs:
@@ -5995,13 +5996,14 @@ decisions:
   title: 'Four candidate schemes: partial_ground, track_record, definition_unfolding and reductio'
   question: The census of Other steps and D176 brought four candidates, C036 (D-02, partial_ground), C037 (D-03,
     track_record), C028 (definition_unfolding) and C029 (reductio), applied on change 6 (a)'s branch as proposal D188
-    proposes them. Is each added, merged, given a domain version, or rejected?
+    proposes them. Is each added, merged, given a domain version, or rejected? Under D047 as amended the named model
+    decides candidates in the owner's place and the developer checks; an answer but add on C028 or C029 goes to the
+    owner.
   category: scheme
   blocks:
-  - catalogue
+  - game
   - play
-  decider: owner (under D047 as amended the named model decides candidates in the owner's place and the developer
-    checks; an answer but add on C028 or C029 goes to the owner)
+  decider: owner
   priority: 2
   status: open
   docs:
