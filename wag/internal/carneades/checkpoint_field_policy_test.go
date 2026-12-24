@@ -13,7 +13,7 @@ import (
 func TestCheckpointGraphFieldPolicy(t *testing.T) {
 	policies := map[string]string{
 		"Metadata":         "read-only during a provisional WAG move",
-		"Issues":           "membership and positions restored",
+		"Issues":           "membership, positions and proof standard restored",
 		"Statements":       "membership and move-mutated fields restored",
 		"Arguments":        "membership and undercutter pointers restored",
 		"References":       "read-only during a provisional WAG move",
@@ -32,6 +32,27 @@ func TestCheckpointGraphFieldPolicy(t *testing.T) {
 		f := typ.Field(i)
 		if policies[f.Name] == "" {
 			t.Errorf("no checkpoint policy for ArgGraph.%s", f.Name)
+		}
+	}
+}
+
+// The same guard for an issue's fields: a move sets an existing issue's proof
+// standard (MakeIssue, a debate's opening argument), so a checkpoint restores
+// it with the positions (the review of 24 December 2026, its E1).
+func TestCheckpointIssueFieldPolicy(t *testing.T) {
+	policies := map[string]string{
+		"Id":        "fixed when the issue is made",
+		"Metadata":  "read-only during a provisional WAG move",
+		"Positions": "restored",
+		"Standard":  "restored",
+	}
+	typ := reflect.TypeOf(caes.Issue{})
+	if typ.NumField() != len(policies) {
+		t.Fatalf("Issue changed: got %d fields, policy has %d; review the checkpoint boundary", typ.NumField(), len(policies))
+	}
+	for i := 0; i < typ.NumField(); i++ {
+		if f := typ.Field(i); policies[f.Name] == "" {
+			t.Errorf("no checkpoint policy for Issue.%s", f.Name)
 		}
 	}
 }

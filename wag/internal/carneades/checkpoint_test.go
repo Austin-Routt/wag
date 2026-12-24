@@ -62,3 +62,27 @@ func TestRemoveArgumentsAloneLeavesResidue(t *testing.T) {
 		t.Fatal("expected residue from RemoveArguments")
 	}
 }
+
+// Restore puts an issue's proof standard back: MakeIssue sets the standard of
+// a statement already at issue (the claim's, whoever made it an issue first),
+// and a simulated move that did so left it (the review of 24 December 2026,
+// its E1).
+func TestRestoreResetsAnIssuesStandard(t *testing.T) {
+	a := makeAdapterWithScheme()
+	a.AddStatement("p", "P")
+	if _, err := a.AddRebuttal("Bob", "s", "p", nil, 0.5, caes.PE); err != nil { // ¬p, at issue with p under PE
+		t.Fatal(err)
+	}
+	issue := a.Graph.Statements["p"].Issue
+	if issue == nil || issue.Standard != caes.PE {
+		t.Fatalf("p's issue: %+v", issue)
+	}
+	cp := a.Checkpoint()
+	if _, err := a.MakeIssue("p", caes.BRD); err != nil || issue.Standard != caes.BRD {
+		t.Fatalf("MakeIssue: %v, the issue at %v", err, issue.Standard)
+	}
+	a.Restore(cp)
+	if issue.Standard != caes.PE || a.Graph.Issues[issue.Id] != issue {
+		t.Fatalf("restored: the issue at %v, want PE", issue.Standard)
+	}
+}
