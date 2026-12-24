@@ -32,7 +32,7 @@
      "scheme": "witness_testimony",
      "relation": "specialization",
      "compendium": "3",
-     "note": "adds a truth-telling (sincerity) premise"
+     "note": "adds a truth-telling (sincerity) premise, and the testimony as a variable of its own, testifies(W,T) and account_contains(T,S) (D035, change 6)"
     },
     {
      "scheme": "position_to_know_ad_populum",
@@ -125,6 +125,11 @@
      "relation": "variant",
      "compendium": "5",
      "note": "the book's comment: a variant of the popular opinion scheme (p. 314)"
+    },
+    {
+     "scheme": "bridge_from_popular_opinion",
+     "relation": "related",
+     "note": "a bridge (decision D011; change 6, proposal D186): from popular_opinion's conclusion reason_in_favor(A) to A, an explicit warrant with an exception of its own, acceptance_not_evidence(A)"
     }
    ]
   },
@@ -190,7 +195,7 @@
      "scheme": "exception_to_rule",
      "relation": "related",
      "compendium": "57",
-     "note": "walton.yml content applies the rule of a precedent case similar to the current one (similar_case/1, which analogy also used until its two-case form of 2026-10-22)"
+     "note": "walton.yml content applies the rule of a precedent case similar to the current one; since D058 (change 6, proposal D186) it shares similar_to(C,C2) and difference_against(C,C2,S) with analogy, both cases named"
     },
     {
      "scheme": "a_fortiori",
@@ -638,6 +643,11 @@
      "note": "the weak reading of 28 (the cause may occur; the effect may occur), for hypothetical causal steps; written for walton.yml by the owner's decision of 2026-10-22 (audit N8)"
     },
     {
+     "scheme": "predicted_to_possible",
+     "relation": "related",
+     "note": "WAG's scheme (decision D037; change 6, proposal D186): an event that will occur may occur, in the same context, so that a step from an actual cause (cause_to_effect) meets a modal step (cause_to_effect_modal); nothing derives has_occurred from will_occur"
+    },
+    {
      "scheme": "correlation_to_cause",
      "relation": "variant",
      "compendium": "29"
@@ -658,6 +668,16 @@
      "scheme": "factor_interference",
      "relation": "related",
      "note": "WAG's answer scheme for cause to effect's exception interference(E1,E2), the book's 28/CQ3 made out (change 5, proposal D173)"
+    },
+    {
+     "scheme": "bridge_from_causal_chain",
+     "relation": "related",
+     "note": "a bridge (decision D038; change 6, proposal D186): an action that brings about E, and E's causing G, back brings_about(A,G), one causal link at a time, with cause to effect's exception interference(E,G); also F15"
+    },
+    {
+     "scheme": "bridge_from_causal_chain_modal",
+     "relation": "related",
+     "note": "a bridge (decision D038; change 6, proposal D186), bridge_from_causal_chain's modal form: from may_bring_about(A,E) and causes(E,G) to may_bring_about(A,G); also F15"
     }
    ]
   },
@@ -797,6 +817,11 @@
      "note": "a sided flip of bad_outweighs_good, not a polarity pair (D053): the two conclude different predicates. Answer scheme (D075; candidate C003, D064): concludes good_outweighs(A,G), the exception of negative_consequences; since 2026-11-24"
     },
     {
+     "scheme": "greater_good",
+     "relation": "specialization",
+     "note": "a domain version of good_outweighs_bad (decision D083, candidate C013; change 6, proposal D186): the harm is needed for a good the action brings about and that matters more; an answer scheme (D075) for negative consequences' exception good_outweighs(A,B)"
+    },
+    {
      "scheme": "positive_consequences_modal",
      "relation": "variant",
      "compendium": "33.1",
@@ -807,6 +832,11 @@
      "relation": "variant",
      "compendium": "33.2",
      "note": "of negative_consequences in the modal mood (decision D008, 2026-11-25); to positive_consequences_modal a sided flip, not a D053 polarity pair"
+    },
+    {
+     "scheme": "precaution",
+     "relation": "specialization",
+     "note": "a domain version of negative_consequences_modal (decision D083, candidate C008; change 6, proposal D186): the possible harm catastrophic and irreversible, each a premise; it reaches the practical conclusion only by bridge_from_possible_harm"
     },
     {
      "scheme": "bridge_from_possible_good",
@@ -862,6 +892,16 @@
      "scheme": "pragmatic_evaluation_bad_modal",
      "relation": "variant",
      "note": "of pragmatic_evaluation_bad in the modal mood (proposal D173); to pragmatic_evaluation_good_modal a sided flip, not a D053 polarity pair"
+    },
+    {
+     "scheme": "bridge_from_causal_chain",
+     "relation": "related",
+     "note": "a bridge (decision D038; change 6, proposal D186): a causal chain behind a consequence argument backs its premise brings_about(A,G) only through it, keeping the steps' modality and context; also F13"
+    },
+    {
+     "scheme": "bridge_from_causal_chain_modal",
+     "relation": "related",
+     "note": "a bridge (decision D038; change 6, proposal D186): the modal form, backing may_bring_about(A,G), the premise of the modal consequence schemes; also F13"
     }
    ]
   },
@@ -1098,7 +1138,7 @@
     {
      "scheme": "treat_alike",
      "relation": "related",
-     "note": "it concludes ¬decides(R,C1), that the criterion should not decide this case, undercutting the argument that applies it there; also F04"
+     "note": "it concludes \u00acdecides(R,C1), that the criterion should not decide this case, undercutting the argument that applies it there; also F04"
     }
    ]
   },

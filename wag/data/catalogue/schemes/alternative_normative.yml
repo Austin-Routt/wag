@@ -18,10 +18,10 @@ walton:
 formulas:
   variables: [A, B]
   premises:
-  - can_be_required(A,B)
+  - exclusive_requirement_alternatives(A,B)
   - is_required(A)
   conclusions:
-  - not_required(B)
+  - ¬is_required(B)
 book:
 - entry: "13.2"
   title: Normative Schemes
@@ -38,7 +38,9 @@ families:
 premise_map:
 - entry: "13.2"
   label: Major Premise
-  formulas: [{formula: 'can_be_required(A,B)', locus: premise}]
+  formulas: [{formula: 'exclusive_requirement_alternatives(A,B)', locus: premise}]
+  note: the either-or premise states that the alternatives exclude each other, the
+    proponent's to show (decision D017, proposal D186); it was can_be_required(A,B)
   status: generated
 - entry: "13.2"
   label: Minor Premise
@@ -46,7 +48,9 @@ premise_map:
   status: generated
 - entry: "13.2"
   label: Conclusion
-  formulas: [{formula: not_required(B), locus: conclusion}]
+  formulas: [{formula: ¬is_required(B), locus: conclusion}]
+  note: 'the negation of is_required(B), which meets only is_required(B): not required
+    is not should not be done (decision D016, proposal D186); it was not_required(B)'
   status: generated
 critical_questions: []
 summary:
@@ -109,21 +113,20 @@ examples:
     industry, so the appropriate solution is to regulate this industry rather than
     penalize those who wish to consume meat.
   kialo: "13292.104"
-  coding: 'A = regulate the animal farming industry; B = tax meat. Stated: can_be_required(A,B)
-    ("rather than"), is_required(A) ("the appropriate solution is to regulate this
-    industry"). Supplied: none. Conclusion: not_required(B). The gold codes it as
-    a secondary instance; since 2026-11-24 the primary is better_means, that regulating
+  coding: 'A = regulate the animal farming industry; B = tax meat. Stated: exclusive_requirement_alternatives(A,B),
+    is_required(A). Supplied: none. Conclusion: ¬is_required(B). The gold codes it
+    as a secondary instance; since 2026-11-24 the primary is better_means, that regulating
     the industry would reduce the harm more surely than the tax (D075, D089), and
     positive_consequences for regulating the industry is secondary too (practical_reasoning2
     until round 1''s draft 3, 2026-11-28). See the discrepancy on the conclusion.'
-  status: drafted by Claude Code, 2026-11-24
+  status: drafted by Claude Code, 2026-12-24
 - text: The grant can pay for the library repairs or the new playground, not both.
     The fire inspector has ordered the library repairs, so the playground is not what
     this grant has to fund.
   coding: 'A = the grant funds the library repairs; B = the grant funds the new playground.
-    Stated: can_be_required(A,B) ("not both"), is_required(A) (the inspector''s order).
-    Supplied: none. Conclusion: not_required(B).'
-  status: drafted by Claude Code, 2026-10-22
+    Stated: exclusive_requirement_alternatives(A,B) ("not both"), is_required(A) (the
+    inspector''s order). Supplied: none. Conclusion: ¬is_required(B).'
+  status: drafted by Claude Code, 2026-12-24
 - text: To both tax and subsidise a good is an incoherent policy; instead, distortions
     caused by subsidies should be removed by abolishing those subsidies (or at least
     exempting meat from them).
@@ -142,30 +145,28 @@ examples:
 discrepancies:
 - kind: other
   about: conclusion
-  detail: walton.yml's conclusion not_required(B) is not the negation of should_be_performed(B),
-    the conclusion of the practical schemes, so in the game an instance does not rebut
-    a practical argument for B.
-  decision: 'Decided 2026-11-22 (D016): No: not required is not should not be done.
-    alternative_normative concludes the negation of is_required(B), which meets only
-    is_required(B). Not yet applied. Before: open: whether the game should read not_required(B)
-    as ¬should_be_performed(B). Until then, code the counterargument to a proposal
-    with the practical scheme it rests on, as the gold did for 13292.104 until 2026-11-24
-    (since then its primary instance is better_means, D075), and this scheme as a
-    secondary instance.'
-  status: drafted by Claude Code, 2026-11-24
+  detail: walton.yml's conclusion not_required(B) was not the negation of should_be_performed(B),
+    the conclusion of the practical schemes, so in the game an instance did not rebut
+    a practical argument for B; it is now the negation of is_required(B), which does
+    not either.
+  decision: 'Decided 2026-11-22 (D016) and applied 2026-12-24 (proposal D186, change
+    6): not required is not should not be done. alternative_normative concludes ¬is_required(B),
+    which meets only is_required(B), not a practical scheme''s should_be_performed(B).
+    Code the counterargument to a proposal with the practical scheme it rests on,
+    as the gold does for 13292.104 (since 2026-11-24 its primary instance is better_means,
+    D075), and this scheme as a secondary instance.'
+  status: drafted by Claude Code, 2026-12-24
 - kind: other
   about: critical questions
   detail: 'Neither the book (13 prints no questions) nor walton.yml (no assumptions
     or exceptions) gives the scheme critical questions. Its weak points are its premises:
-    whether A and B really exclude each other (both may be required, or neither, or
-    a third course may do), and whether A is required.'
-  decision: 'Decided 2026-11-22 (D017): Exclusiveness is stated in the premise, as
-    the book''s either-or premise reads and the schemes library has it (exclusive_requirement_alternatives(A,B)):
-    the proponent''s to show, not an assumption. Not yet applied. Before: No question
-    added: both are premises and can be challenged directly; a third course is the
-    attack ND describes on the disjunctive premise of a dilemma (ND pp. 160–1). open:
-    whether walton.yml should state the exclusiveness as an assumption.'
-  status: drafted by Claude Code, 2026-10-22
+    whether A and B really exclude each other as requirements, and whether A is required.'
+  decision: 'Decided 2026-11-22 (D017) and applied 2026-12-24 (proposal D186, change
+    6): exclusiveness is stated in the premise, exclusive_requirement_alternatives(A,B),
+    as the book''s either-or premise reads and the schemes library has it, the proponent''s
+    to show, not an assumption. No question is added: both premises can be challenged
+    directly, the first by showing that A and B can both be required.'
+  status: drafted by Claude Code, 2026-12-24
 classification:
   source: independent
   reasoning: practical
@@ -218,3 +219,7 @@ history:
   what: 'The contrast and the 13292.104 coding follow round 1''s draft 3: its argument
     for regulating the industry is positive_consequences, not practical_reasoning2
     (the check of the D096 fixes and draft 3, W3)'
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'D016 and D017 applied (proposal D186, change 6): the premise exclusive_requirement_alternatives(A,B)
+    and the conclusion ¬is_required(B) in the two examples'' codings and the two discrepancies'

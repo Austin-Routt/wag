@@ -16,9 +16,9 @@ walton:
   source: 'Ch. Perelman and L. Olbrechts-Tyteca, The New Rhetoric: A Treatise on Argumentation.
     Notre Dame, Ind.: University of Notre Dame Press, 1969, pp. 357-368.'
 formulas:
-  variables: [X, "Y", P1, P2]
+  variables: ["Y", P1, P2]
   premises:
-  - usually_properties(X,P1,P2)
+  - usually_properties(P1,P2)
   - same_properties(Y,P1,P2)
   conclusions:
   - valid_rule(Y)
@@ -38,7 +38,10 @@ families:
 premise_map:
 - entry: "6.2"
   label: Premise 1
-  formulas: [{formula: 'usually_properties(X,P1,P2)', locus: premise}]
+  formulas: [{formula: 'usually_properties(P1,P2)', locus: premise}]
+  note: the rule over any individual, as from_example concludes it since D014; X,
+    in no other formula, went (X2, settled by the developer from the literature; proposal
+    D186)
   status: generated
 - entry: "6.2"
   label: Premise 2
@@ -65,7 +68,24 @@ contrasts:
   text: ""
   status: todo
 examples: []
-discrepancies: []
+discrepancies:
+- kind: book-walton
+  about: Premise 1
+  detail: walton.yml's rule was usually_properties(X,P1,P2), with a variable X in
+    no other formula, where the book's first premise generalizes over any individual
+    (p. 315), the rule from_example concludes since D014.
+  decision: 'Settled 2026-12-24 by the developer from the literature (X2, D166''s
+    practice; proposal D186, change 6): the rule is usually_properties(P1,P2), and
+    X went; usually_properties/3 is kept as an orphan.'
+  status: drafted by Claude Code, 2026-12-24
+- kind: book-walton
+  about: conclusion
+  detail: walton.yml concludes valid_rule(Y), that the rule is valid for Y, where
+    the book's conclusion names no individual; and same_properties(Y,P1,P2) says of
+    the case what from_example's has_properties(A,P1,P2) says under another name.
+  decision: 'No change in change 6 (X2''s note leaves both, which the literature at
+    hand does not settle): noted for the slice that plays the example family.'
+  status: drafted by Claude Code, 2026-12-24
 classification:
   source: ""
   reasoning: ""
@@ -86,3 +106,7 @@ history:
   by: wag-cli --catalogue-gen
   what: skeleton generated from walton.yml, links.json, families.json and the game's
     NASCQ
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'X2 (proposal D186, change 6): two discrepancies record the rule''s two places
+    and what X2 leaves as it is'

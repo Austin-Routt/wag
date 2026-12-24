@@ -391,14 +391,11 @@ Of two courses, one of which must be taken and both of which have bad consequenc
 
 **Kind:** scheme. **Decision:** D083 (decided). **Stage:** decided. **Found:** the independent review of proposal D055-D059, version 1, 2026-10-22. **Finder's confidence:** low.
 
-**Outcome:** domain (good_outweighs_bad), 2026-12-13, by ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12); recorded in docs/decisions.yml D083: brings_about(A,G) added to the sketch; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument.
+**Outcome:** domain (good_outweighs_bad), 2026-12-13, by ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12); recorded in docs/decisions.yml D083: brings_about(A,G) added to the sketch. Applied by proposal D186 (change 6, 2026-12-24) as greater_good, a domain version of good_outweighs_bad, through change 6's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind). Its sketch's two questions target premises, so the scheme has none: needed_for(B,G) and matters_more(G,B) are challenged.
 
 A harm is justified because it is needed for, or inseparable from, a greater good: a weighing with a premise that the good cannot be had without the harm. Common in the problem of evil and in arguments about permitting harm.
 
 **Relation:** specialization of C003 (a scheme WAG has (or a candidate) with premises added: a narrower case; usually: a domain version, or merge into the base). C003's weighing with a premise added: the harm is needed for the good. ND's side-effects premise asks whether a goal is worth its bad consequences (p. 155).
-
-**Nearest in `walton.yml`** (computed from the sketch's formulas):
-- `greater_good` is 3 from `good_outweighs_bad`, sharing 4 (adds premise bad/1, premise brings_about/2, premise needed_for/2; the registry's relation: extends).
 
 **Closest, and why each falls short:**
 - C003, weighing: C003 compares two consequences without saying that one is needed for the other.
@@ -421,106 +418,6 @@ A harm is justified because it is needed for, or inseparable from, a greater goo
 | kialo 2629 | 2629.7265 (archived); also C001 | clean | Good parents allow a child limited suffering, such as a jab, for a greater good. | review of D055-D059 v1 | session check, 2026-10-22 |
 | kialo 2629 | 2629.2119 (archived) | clean | Free will may be impossible without the possibility of evil, and its good may outweigh the evil. | review of D055-D059 v1 | session check, 2026-10-22 |
 | kialo 5637 | 5637.14130 | strain | It is sometimes right to put someone at risk of death for society's benefit, as with prisoners carried in police cars; a harm accepted for a greater good, without saying it is needed for it. | review of D055-D059 v2 | session check, 2026-10-22 |
-
-**The sketch** (checked as a proposal's candidates are; not in `walton.yml`):
-
-On D055-D059 version 2's good_outweighs.
-
-#### `greater_good`: The greater good (candidate)
-
-A sketch: not in `walton.yml`.
-
-| Role | Proposed |
-|---|---|
-| variables | `A`, `B`, `G` |
-| premises | `brings_about(A,B)`, `bad(B)`, `brings_about(A,G)`, `needed_for(B,G)`, `good(G)`, `matters_more(G,B)` |
-| conclusion | `good_outweighs(A,B)` |
-
-| Question | Asks | Targets |
-|---|---|---|
-| C013/Q1 | Could G be had without B? | `needed_for(B,G)` (premise) |
-| C013/Q2 | Does G really matter more than B? | `matters_more(G,B)` (premise) |
-
-**Its templates:**
-
-- `needed_for/2`: “%s is needed for %s.”
-
-**Examples, rendered:**
-
-#### 1. The jab
-
-**as an argument**, with `greater_good`; a candidate; our own text.
-
-> The jab hurts, but without it the child is not protected from measles, which matters far more than a moment's pain.
-
-Bindings: A = “the parents having the child vaccinated”; B = “the child feeling the pain of the jab”; G = “the child being protected from measles”.
-
-- The action “the parents having the child vaccinated” brings about “the child feeling the pain of the jab”.
-- “The child feeling the pain of the jab” is bad.
-- The action “the parents having the child vaccinated” brings about “the child being protected from measles”.
-- “The child feeling the pain of the jab” is needed for “the child being protected from measles”.
-- “The child being protected from measles” is good.
-- “The child being protected from measles” matters more than “the child feeling the pain of the jab”.
-- **So:** The action “the parents having the child vaccinated” has good consequences that outweigh “the child feeling the pain of the jab”.
-
-#### 2. Suffering and greater goods
-
-**as an argument**, with `greater_good`; a candidate; Kialo 2629.1471.
-
-> Suffering may be inextricably tied to far greater good things, the loss of which would not be worth the abolition of suffering.
-
-Bindings: A = “God permitting suffering”; B = “suffering in the world”; G = “far greater goods that cannot exist without suffering”.
-
-- The action “God permitting suffering” brings about “suffering in the world”.
-- “Suffering in the world” is bad.
-- The action “God permitting suffering” brings about “far greater goods that cannot exist without suffering”.
-- “Suffering in the world” is needed for “far greater goods that cannot exist without suffering”.
-- “Far greater goods that cannot exist without suffering” is good.
-- “Far greater goods that cannot exist without suffering” matters more than “suffering in the world”.
-- **So:** The action “God permitting suffering” has good consequences that outweigh “suffering in the world”.
-
-Pressed with its questions:
-
-- **C013/Q1**, at the premise ““Suffering in the world” is needed for “far greater goods that cannot exist without suffering””: An all-powerful being could bring about those goods without the suffering; nothing shows that they need it.
-
-#### 3. Training camp
-
-**as an argument**, with `greater_good`; a candidate; our own text.
-
-> The camp is gruelling, but a team cannot get match-fit without it, and being fit for the season matters more than three weeks of sore legs.
-
-Bindings: A = “the club holding a pre-season training camp”; B = “three weeks of sore and tired players”; G = “the team being fit for the season”.
-
-- The action “the club holding a pre-season training camp” brings about “three weeks of sore and tired players”.
-- “Three weeks of sore and tired players” is bad.
-- The action “the club holding a pre-season training camp” brings about “the team being fit for the season”.
-- “Three weeks of sore and tired players” is needed for “the team being fit for the season”.
-- “The team being fit for the season” is good.
-- “The team being fit for the season” matters more than “three weeks of sore and tired players”.
-- **So:** The action “the club holding a pre-season training camp” has good consequences that outweigh “three weeks of sore and tired players”.
-
-Pressed with its questions:
-
-- **C013/Q2**, at the premise ““The team being fit for the season” matters more than “three weeks of sore and tired players””: Two players were injured at last year's camp and missed half the season.
-
-#### 4. Protection from measles
-
-**a near miss** of `greater_good`: it is `positive_consequences`; our own text.
-
-> Vaccinating the child protects it from measles, so the parents should do it.
-
-Bindings: A = “the parents having the child vaccinated”; G = “the child being protected from measles”.
-
-- The action “the parents having the child vaccinated” brings about “the child being protected from measles”.
-- “The child being protected from measles” is good.
-- *Unless:* The action “the parents having the child vaccinated” has bad consequences that outweigh “the child being protected from measles”.
-- *Unless:* In deciding on action “the parents having the child vaccinated”, “the child being protected from measles” is too slight a consequence to count.
-- *Unless:* In deciding on action “the parents having the child vaccinated”, the gain “the child being protected from measles” counts for less because of whom it would go to.
-- *Unless:* A course that could be taken in place of “the parents having the child vaccinated” would bring about “the child being protected from measles” as fully, at less cost or more easily.
-- *Unless:* All told, the costs of the action “the parents having the child vaccinated” outweigh its benefits.
-- **So:** Action “the parents having the child vaccinated” should be performed.
-
-*Note:* It cites a good consequence but sets it against no harm, so it is positive consequences.
 
 **What implementing it needs:**
 - A premise that the action brings about the good, beside the harm's being needed for it: causing something a good needs does not show that the action produces the good. (ChatGPT's stage review, 2026-11-22; D083 waits for the sketch)
@@ -688,14 +585,11 @@ A question that the book's three questions on consequences do not ask: is the ci
 
 **Kind:** scheme. **Decision:** D083 (decided). **Stage:** decided. **Found:** the independent review of proposal D055-D059, version 1, 2026-10-22. **Finder's confidence:** medium.
 
-**Outcome:** domain (negative_consequences_modal), 2026-12-13, by ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12); recorded in docs/decisions.yml D083; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument.
+**Outcome:** domain (negative_consequences_modal), 2026-12-13, by ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12); recorded in docs/decisions.yml D083. Applied by proposal D186 (change 6, 2026-12-24) as precaution, a domain version of negative_consequences_modal (the harm catastrophic and irreversible, each a premise; the modal scheme's exceptions and conclusion, so that it reaches the practical conclusion only by bridge_from_possible_harm), through change 6's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind). The sketch's exceptions are not taken: a negligible chance is the bridge's premise matters_to_decision(A,G), and a precaution that costs more is the modal scheme's good_outweighs(A,G).
 
 An action should not be taken because it may bring about a harm that would be catastrophic and could not be undone, even if that is unlikely. The likelihood is conceded and outweighed by the size and permanence of the harm, which 33/CQ1 cannot express.
 
 **Relation:** variant of negative_consequences, negative_practical (a scheme WAG has with a premise, the conclusion or the modality changed; usually: a domain version, or add it to the base's family). Negative consequences with a consequence that may follow, two premises of severity and an exception for negligible risk; close too to negative practical reasoning (26.2), which acts on the worst possibility when a fact is unknown. 33/CQ1 already allows consequences that may follow, and the danger appeal (37) is the book's case of negative consequences about a risk to the hearer (p. 102).
-
-**Nearest in `walton.yml`** (computed from the sketch's formulas):
-- `precaution` is 7 from `danger`, sharing 1 (adds exception negligible_risk/2, exception precaution_costs_outweigh/1, premise catastrophic/1, premise irreversible/1, premise may_bring_about/2; lacks premise danger/1, premise occur/2).
 
 **Closest, and why each falls short:**
 - negative consequences (33.2): It cites a consequence that will follow, and a doubt about its likelihood defeats it.
@@ -720,107 +614,6 @@ An action should not be taken because it may bring about a harm that would be ca
 | kialo 27150 | 27150.203 | strain | Those alarmed by AI are right, since its dangers are real; it lists risks rather than arguing from their size. | review of D055-D059 v1 | session check, 2026-10-22 |
 | kialo 5637 | 5637.12406 (archived) | clean | An 8.8% chance of unjustly killing someone is not worth the risk; the chance conceded, outweighed by the harm. | review of D055-D059 v1 | session check, 2026-10-22 |
 | kialo 13564 | 13564.47 | strain | The dangers of enhancement may be hard to undo, since what would be lost, humanity, cannot be got back; irreversibility without a claim of catastrophe. | review of D055-D059 v4 | session check, 2026-10-23 |
-
-**The sketch** (checked as a proposal's candidates are; not in `walton.yml`):
-
-#### `precaution`: Precaution against a catastrophic, irreversible risk (candidate)
-
-A sketch: not in `walton.yml`.
-
-| Role | Proposed |
-|---|---|
-| variables | `A`, `G` |
-| premises | `may_bring_about(A,G)`, `catastrophic(G)`, `irreversible(G)` |
-| exceptions | `negligible_risk(A,G)`, `precaution_costs_outweigh(A)` |
-| conclusion | `¬should_be_performed(A)` |
-
-| Question | Asks | Targets |
-|---|---|---|
-| C008/Q1 | Is the chance that doing A brings about G so small that it can be set aside? | `negligible_risk(A,G)` (exception) |
-| C008/Q2 | Would not doing A cost more than the risk it avoids? | `precaution_costs_outweigh(A)` (exception) |
-
-**Its templates:**
-
-- `catastrophic/1`: “%s would be catastrophic.”
-- `irreversible/1`: “%s could not be undone.”
-- `negligible_risk/2`: “The chance that the action %s brings about %s is too small to count.”
-- `precaution_costs_outweigh/1`: “Not doing %s would cost more than the risk it avoids.”
-
-**Examples, rendered:**
-
-#### 1. Dimming the sun
-
-**as an argument**, with `precaution`; a candidate; our own text.
-
-> Spraying particles into the stratosphere might disrupt the monsoon, which would be a catastrophe that could not be reversed, so it should not be done.
-
-Bindings: A = “spraying particles into the stratosphere”; G = “the monsoon failing”.
-
-- The action “spraying particles into the stratosphere” may bring about “the monsoon failing”.
-- “The monsoon failing” would be catastrophic.
-- “The monsoon failing” could not be undone.
-- *Unless:* The chance that the action “spraying particles into the stratosphere” brings about “the monsoon failing” is too small to count.
-- *Unless:* Not doing “spraying particles into the stratosphere” would cost more than the risk it avoids.
-- **So:** It is not the case that action “spraying particles into the stratosphere” should be performed.
-
-Pressed with its questions:
-
-- **C008/Q2**, at the exception “Not doing “spraying particles into the stratosphere” would cost more than the risk it avoids”: Without it, warming will disrupt the monsoon anyway, and more surely.
-
-#### 2. Editing newborns
-
-**as an argument**, with `precaution`; a candidate; our own text.
-
-> Editing the genes of newborns might change our descendants in ways no one could undo, so it should not be allowed.
-
-Bindings: A = “editing the genes of newborns”; G = “inherited changes to humanity that no one could undo”.
-
-- The action “editing the genes of newborns” may bring about “inherited changes to humanity that no one could undo”.
-- “Inherited changes to humanity that no one could undo” would be catastrophic.
-- “Inherited changes to humanity that no one could undo” could not be undone.
-- *Unless:* The chance that the action “editing the genes of newborns” brings about “inherited changes to humanity that no one could undo” is too small to count.
-- *Unless:* Not doing “editing the genes of newborns” would cost more than the risk it avoids.
-- **So:** It is not the case that action “editing the genes of newborns” should be performed.
-
-*Note:* In our words, after Kialo 13564.175 and 13564.70.
-
-#### 3. Gene-drive mosquitoes
-
-**as an argument**, with `precaution`; a candidate; our own text.
-
-> Releasing gene-drive mosquitoes might wipe out a species that other animals depend on, which could not be undone, so they should not be released.
-
-Bindings: A = “releasing gene-drive mosquitoes”; G = “the collapse of species that depend on the mosquito”.
-
-- The action “releasing gene-drive mosquitoes” may bring about “the collapse of species that depend on the mosquito”.
-- “The collapse of species that depend on the mosquito” would be catastrophic.
-- “The collapse of species that depend on the mosquito” could not be undone.
-- *Unless:* The chance that the action “releasing gene-drive mosquitoes” brings about “the collapse of species that depend on the mosquito” is too small to count.
-- *Unless:* Not doing “releasing gene-drive mosquitoes” would cost more than the risk it avoids.
-- **So:** It is not the case that action “releasing gene-drive mosquitoes” should be performed.
-
-Pressed with its questions:
-
-- **C008/Q1**, at the exception “The chance that the action “releasing gene-drive mosquitoes” brings about “the collapse of species that depend on the mosquito” is too small to count”: The targeted species is one of three thousand mosquito species, and no animal is known to depend on it alone.
-- **C008/Q2**, at the exception “Not doing “releasing gene-drive mosquitoes” would cost more than the risk it avoids”: Malaria kills hundreds of thousands a year; not releasing them costs more than the risk.
-
-#### 4. Flooding the valley
-
-**a near miss** of `precaution`: it is `negative_consequences`; our own text.
-
-> Building the dam would flood the farms in the valley, so it should not be built.
-
-Bindings: A = “building the dam”; G = “the valley's farms being flooded”.
-
-- The action “building the dam” brings about “the valley's farms being flooded”.
-- “The valley's farms being flooded” is bad.
-- *Unless:* The action “building the dam” has good consequences that outweigh “the valley's farms being flooded”.
-- *Unless:* In deciding on action “building the dam”, “the valley's farms being flooded” is too slight a consequence to count.
-- *Unless:* In deciding on action “building the dam”, the harm “the valley's farms being flooded” counts for less because of whom it would fall on.
-- *Unless:* All told, the benefits of the action “building the dam” outweigh its costs.
-- **So:** It is not the case that action “building the dam” should be performed.
-
-*Note:* The harm is certain and not catastrophic; nothing is weighed against a small chance, so it is negative consequences.
 
 **What implementing it needs:**
 - Magnitude, uncertainty, irreversibility, proportionality and the risks of the alternatives or of mitigation: a merely conceivable harm is not an automatic veto. (ChatGPT's stage review, 2026-11-22; D083 waits for the sketch)
@@ -1966,7 +1759,7 @@ A proof step that takes a thing to be of a defined kind and draws out what the d
 **Relation:** new (a pattern of its own: no scheme WAG has is its form; usually: add). A derivation rule, not a pattern of walton.yml: from a thing's being in a defined class to what the class's definition requires of it. definition_to_verbal_classification runs the other way.
 
 **Nearest in `walton.yml`** (computed from the sketch's formulas):
-- `definition_unfolding` is 5 from `verbal_classification`, sharing 1 (adds exception other_definition/2, premise defined_by/2, conclusion satisfies_definition/2; lacks premise subclass/2, conclusion instance/2).
+- `definition_unfolding` is 6 from `verbal_classification`, sharing 1 (adds exception other_definition/2, premise defined_by/2, conclusion satisfies_definition/2; lacks exception doubtful_classification/2, premise subclass/2, conclusion instance/2).
 
 **Closest, and why each falls short:**
 - definition_to_verbal_classification: It runs from the condition to the class, the other way round.

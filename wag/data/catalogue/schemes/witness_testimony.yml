@@ -18,17 +18,18 @@ walton:
     Artificial Intelligence and Law, Edinburgh, 2003. New York: ACM Press 2003, pp.
     35. Douglas Walton, Witness Testimony Evidence, Cambridge University Press, 2008.'
 formulas:
-  variables: [W, D, S]
+  variables: [W, D, S, T]
   premises:
   - position_to_know(W,D)
-  - in_domain(D,S)
+  - in_domain(S,D)
   - believes(W,S)
-  - asserts(W,S)
+  - testifies(W,T)
+  - account_contains(T,S)
   assumptions:
-  - internally_consistent(S)
+  - internally_consistent(T)
   exceptions:
-  - inconsistent_with_known_facts(S)
-  - inconsistent_with_other_witnesses(S)
+  - inconsistent_with_known_facts(T)
+  - inconsistent_with_other_witnesses(T)
   - biased(W)
   - implausible(S)
   conclusions:
@@ -45,22 +46,28 @@ families:
 - family: F01
   name: Position to know (source-based arguments)
   relation: specialization
-  note: adds a truth-telling (sincerity) premise
+  note: adds a truth-telling (sincerity) premise, and the testimony as a variable
+    of its own, testifies(W,T) and account_contains(T,S) (D035, change 6)
   status: generated
 premise_map:
 - entry: "3"
   label: Position to Know Premise
-  formulas: [{formula: 'position_to_know(W,D)', locus: premise}, {formula: 'in_domain(D,S)',
+  formulas: [{formula: 'position_to_know(W,D)', locus: premise}, {formula: 'in_domain(S,D)',
       locus: premise}]
+  note: in_domain(S,D), as position_to_know has it, since decision D034 (proposal
+    D186); it was in_domain(D,S)
   status: generated
 - entry: "3"
   label: Truth Telling Premise
   formulas: [{formula: 'believes(W,S)', locus: premise}]
-  note: sincerity encoded as "W believes S to be true" (with asserts(W,S))
+  note: sincerity encoded as "W believes S to be true" (with testifies(W,T) and account_contains(T,S))
   status: generated
 - entry: "3"
   label: Statement Premise
-  formulas: [{formula: 'asserts(W,S)', locus: premise}]
+  formulas: [{formula: 'testifies(W,T)', locus: premise}, {formula: 'account_contains(T,S)',
+      locus: premise}]
+  note: 'the witness gives T as testimony, and T includes the statement S: the testimony
+    is a variable of its own since decision D035 (proposal D186); it was asserts(W,S)'
   status: generated
 - entry: "3"
   label: Conclusion
@@ -72,44 +79,48 @@ critical_questions:
   book:
     entry: "3"
     label: CQ1
-  targets: [{formula: internally_consistent(S), locus: assumption}]
-  note: The book's question is about everything the witness said; walton.yml's assumption
-    is about S alone (see the discrepancy on the consistency questions).
+  targets: [{formula: internally_consistent(T), locus: assumption}]
+  note: Since decision D035 (proposal D186, change 6) the formula is about T, the
+    account W gave, which includes S, as the book's question is about everything the
+    witness said; it was internally_consistent(S).
   paraphrase: Does W's account hang together, without parts that contradict each other?
   answer: 'The proponent, once asked: the assumption holds until it is questioned.
     Against: points at which W''s account contradicts itself, such as two different
-    times or places given for the same event, which undermines internally_consistent(S).
+    times or places given for the same event, which undermines internally_consistent(T).
     For: showing that the parts of the account fit together, or that an apparent conflict
     is a slip that leaves S untouched.'
-  status: drafted by Claude Code, 2026-10-22
+  status: drafted by Claude Code, 2026-12-24
 - id: 3/CQ2
   book:
     entry: "3"
     label: CQ2
-  targets: [{formula: inconsistent_with_known_facts(S), locus: exception}]
+  targets: [{formula: inconsistent_with_known_facts(T), locus: exception}]
+  note: Since decision D035 (proposal D186, change 6) the formula is about the account
+    T; it was inconsistent_with_known_facts(S).
   paraphrase: Does anything known in the case from sources other than W contradict
-    S?
+    W's account T?
   answer: 'The critic, who raises it with an argument. Against: evidence independent
-    of W, such as records, physical traces or recordings, that conflicts with S, which
-    undercuts the argument through inconsistent_with_known_facts(S), and may also
-    be put as a rebuttal of S. For: independent evidence that agrees with S, or that
-    leaves it open.'
-  status: drafted by Claude Code, 2026-10-22
+    of W, such as records, physical traces or recordings, that conflicts with W''s
+    account, which undercuts the argument through inconsistent_with_known_facts(T),
+    and, where it conflicts with S itself, may also be put as a rebuttal of S. For:
+    independent evidence that agrees with the account, or that leaves it open.'
+  status: drafted by Claude Code, 2026-12-24
 - id: 3/CQ3
   book:
     entry: "3"
     label: CQ3
-  targets: [{formula: inconsistent_with_other_witnesses(S), locus: exception}]
+  targets: [{formula: inconsistent_with_other_witnesses(T), locus: exception}]
   note: The book asks about witnesses who testified independently; the formula does
     not say so. Agreement among witnesses who compared their stories counts for less,
-    and a conflict with such a witness counts for less too.
-  paraphrase: Have witnesses who did not confer with W given a different account of
-    S?
+    and a conflict with such a witness counts for less too. Since decision D035 (proposal
+    D186, change 6) the formula is about the account T; it was inconsistent_with_other_witnesses(S).
+  paraphrase: Have witnesses who did not confer with W given an account that conflicts
+    with W's account T?
   answer: 'The critic, who raises it with an argument. Against: another witness''s
-    independent account that contradicts S, which undercuts the argument through inconsistent_with_other_witnesses(S).
-    For: independent witnesses who confirm S, or reasons why the conflicting account
-    is the less reliable one.'
-  status: drafted by Claude Code, 2026-10-22
+    independent account that contradicts W''s, which undercuts the argument through
+    inconsistent_with_other_witnesses(T). For: independent witnesses who confirm W''s
+    account, or reasons why the conflicting account is the less reliable one.'
+  status: drafted by Claude Code, 2026-12-24
 - id: 3/CQ4
   book:
     entry: "3"
@@ -165,18 +176,20 @@ examples:
 - text: At the council hearing, the crossing guard stated that three cars ran the
     red light outside the school last Tuesday morning.
   coding: 'W = the crossing guard; D = traffic at the school crossing; S = three cars
-    ran the red light there last Tuesday morning. Stated: asserts(W,S), and the ground
-    of position_to_know(W,D) (W was on duty at the crossing). Supplied: in_domain(D,S),
-    believes(W,S), internally_consistent(S). Conclusion: S.'
-  status: drafted by Claude Code, 2026-10-22
+    ran the red light there last Tuesday morning; T = the guard''s account of that
+    morning to the hearing. Stated: testifies(W,T) and account_contains(T,S), and
+    the ground of position_to_know(W,D) (W was on duty at the crossing). Supplied:
+    in_domain(S,D), believes(W,S), internally_consistent(T). Conclusion: S.'
+  status: drafted by Claude Code, 2026-12-24
 - text: A lorry driver who was waiting at the crossing told the inquest that the barrier
     was still up when the train came through.
   coding: 'W = the lorry driver; D = what happened at the level crossing that evening;
-    S = the barrier was still up when the train passed. Stated: asserts(W,S), and
-    the ground of position_to_know(W,D) (W was waiting at the crossing). Supplied:
-    in_domain(D,S), believes(W,S), internally_consistent(S). Conclusion: S. The inquest
-    would test S against the signal records (3/CQ2) and other witnesses (3/CQ3).'
-  status: drafted by Claude Code, 2026-10-22
+    S = the barrier was still up when the train passed; T = the driver''s account
+    to the inquest. Stated: testifies(W,T) and account_contains(T,S), and the ground
+    of position_to_know(W,D) (W was waiting at the crossing). Supplied: in_domain(S,D),
+    believes(W,S), internally_consistent(T). Conclusion: S. The inquest would test
+    the driver''s account against the signal records (3/CQ2) and other witnesses (3/CQ3).'
+  status: drafted by Claude Code, 2026-12-24
 - text: The pathologist told the court that the bruising on the victim's arm was consistent
     with a fall, not a blow.
   coding: 'Near miss: a witness in court, but one who gives an opinion interpreting
@@ -199,22 +212,20 @@ discrepancies:
   about: Position to Know Premise
   detail: 'The book''s premise is that the witness is placed to know whether the proposition
     is true; it names no domain. walton.yml takes position_to_know''s encoding, with
-    a domain D: position_to_know(W,D) and in_domain(D,S).'
+    a domain D: position_to_know(W,D) and in_domain(S,D) (in that order since D034).'
   decision: 'No change: bind D to the scene or matter W observed, so that the two
     formulas together say what the book''s premise says.'
-  status: drafted by Claude Code, 2026-10-22
+  status: drafted by Claude Code, 2026-12-24
 - kind: other
   about: in_domain(D,S)
-  detail: walton.yml writes in_domain(D,S), the reverse of the in_domain(S,D) that
-    every other scheme uses (walton-audit REPORT §3.5; walton-clean CHANGELOG). It
-    is inherited from upstream Carneades, and the category file B/1 has it too. Read
-    literally, its template says that D is in the domain of S.
-  decision: 'Decided 2026-11-22 (D034): Yes: in_domain(S,D) in witness_testimony too,
-    so that one game question asks about both. Not yet applied. Before: Code the roles,
-    not the order: D is the domain and S the statement, read as "S is a matter of
-    D". open: reorder it to in_domain(S,D) in walton.yml, so that the formula is shared
-    with position_to_know and a game question about it can be asked of both.'
-  status: drafted by Claude Code, 2026-10-22
+  detail: walton.yml wrote in_domain(D,S), the reverse of the in_domain(S,D) that
+    every other scheme uses (walton-audit REPORT §3.5; walton-clean CHANGELOG), inherited
+    from upstream Carneades, whose category file B/1 has it too. Read literally, its
+    template said that D is in the domain of S.
+  decision: 'Decided 2026-11-22 (D034) and applied 2026-12-24 (proposal D186, change
+    6): in_domain(S,D), as position_to_know has it, so that one game question can
+    ask about both.'
+  status: drafted by Claude Code, 2026-12-24
 - kind: book-walton
   about: conclusion
   detail: The book's conclusion is qualified as plausible, and allows the negative
@@ -227,13 +238,18 @@ discrepancies:
   about: CQ1-CQ3
   detail: The book's three consistency questions are about what the witness said,
     the whole account; walton.yml's formulas internally_consistent(S), inconsistent_with_known_facts(S)
-    and inconsistent_with_other_witnesses(S) are about S alone. A contradiction elsewhere
-    in the account bears on W's reliability but is not, as written, about S.
-  decision: 'Decided 2026-11-22 (D035): Yes: the testimony is a variable of its own
-    (account_contains(T,S)). Not yet applied. Before: Read S in these three formulas
-    as standing for W''s account of which S is part, and say so in the coding. open:
-    whether walton.yml should take the testimony as a variable of its own.'
-  status: drafted by Claude Code, 2026-10-22
+    and inconsistent_with_other_witnesses(S) were about S alone, so a contradiction
+    elsewhere in the account bore on W's reliability but was not, as written, about
+    S.
+  decision: 'Decided 2026-11-22 (D035) and applied 2026-12-24 (proposal D186, change
+    6): the testimony is a variable of its own, T. testifies(W,T), that W gave the
+    account T, and account_contains(T,S), that T includes S, state the book''s statement
+    premise in place of asserts(W,S), and the three consistency formulas take T. The
+    witness''s premise is testifies(W,T), a predicate of its own, rather than asserts(W,T),
+    since asserts'' second place is a proposition in every other scheme: the form
+    is the proposal''s choice, for its review. Bind T to the account as given (to
+    the court, the inquiry), and S to the statement of it the claim rests on.'
+  status: drafted by Claude Code, 2026-12-24
 - kind: other
   about: source
   detail: walton.yml cites Witness Testimony Evidence as of 2008; the compendium's
@@ -241,6 +257,16 @@ discrepancies:
   decision: 'Open, for the owner: correct the year, as was done for the slippery slope
     on 2026-10-22, once the book''s reference list is checked.'
   status: drafted by Claude Code, 2026-10-22
+- kind: book-walton
+  about: CQ1 and CQ5 loci
+  detail: Walton's Witness Testimony Evidence (2008, p. 314) classes the internal-consistency
+    question as an exception, where walton.yml has the assumption internally_consistent(T),
+    and the plausibility question as an assumption, where walton.yml has the exception
+    implausible(S); and the book puts the bias in the account (CQ4), walton.yml in
+    the witness, biased(W).
+  decision: 'No change in change 6: D035 is about the questions'' object, the testimony,
+    not their loci, so the loci stay as walton.yml has them, for a later decision.'
+  status: drafted by Claude Code, 2026-12-24
 classification:
   source: dependent
   reasoning: ""
@@ -252,9 +278,12 @@ specialises:
   note: 'The tree places witness testimony under position to know, and the book sets
     the two side by side (pp. 88–91): the witness reports a fact or event W perceived,
     and the scheme adds the truth-telling premise (believes(W,S)) and the consistency
-    and bias questions. Its formulas keep position_to_know''s premises (with in_domain''s
-    arguments reversed); in place of the exception dishonest(W), sincerity is a premise.'
-  status: drafted by Claude Code, 2026-10-22
+    and bias questions. Its formulas keep position_to_know''s position_to_know(W,D)
+    and in_domain(S,D) (one order since D034), and give the statement as the account
+    T W gave, which includes S (testifies(W,T), account_contains(T,S); D035); in place
+    of the exceptions dishonest(W) and unreliable_in_domain(W,D), sincerity is a premise
+    and the account is checked.'
+  status: drafted by Claude Code, 2026-12-24
 dialogue_types:
   proper: [persuasion, inquiry]
   suspect: []
@@ -284,3 +313,9 @@ history:
     a witness to one event as the second example, the routine-practice text kept as
     a near miss (position_to_know); 3/CQ2 and CQ3 paraphrased afresh; the source year
     recorded)'
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'D034 and D035 applied (proposal D186, change 6): in_domain(S,D); the account
+    T, testifies(W,T) and account_contains(T,S), with 3/CQ1-CQ3 at T (their targets,
+    answers and notes; CQ2''s and CQ3''s paraphrases about W''s account); the examples''
+    codings, three discrepancies and specialises'' note'

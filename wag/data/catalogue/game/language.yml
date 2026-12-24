@@ -94,6 +94,7 @@ negations:
   strong_correlation/2: '%s and %s are not strongly correlated.'
   too_slight/2: In deciding on action %s, %s is not too slight a consequence to count.
   true_in_situation/1: '%s does not hold in the current situation.'
+  unreliable_in_domain/2: '%s is a reliable source on %s.'
   untrustworthy/1: '%s is a trustworthy source.'
   worth_finding_out_first/2: 'It is not worth finding out first whether action %s would bring about %s: that possibility
     counts in deciding on the action now.'

@@ -18,8 +18,8 @@ walton:
 formulas:
   variables: [A, X, X2]
   premises:
-  - cannot_present_sametime(A,X,X2)
-  - receives_evaluation(A,X2)
+  - cannot_opposite_evaluation(A,X,X2)
+  - receives_evaluation(A,X)
   conclusions:
   - cannot_receive_evaluation(A,X2)
 book:
@@ -28,8 +28,9 @@ book:
   pages: "318"
   parent: "11"
   match: exact
-  note: Same title; source cites the 2008 book, p. 318. It reproduces the book's minor-premise
-    misprint (W').
+  note: Same title; source cites the 2008 book, p. 318. Its minor premise corrects
+    the book's misprint (W') by the major premise, whose antecedent it is (X1b; proposal
+    D186).
   status: generated
 families:
 - family: F06
@@ -39,14 +40,11 @@ families:
 premise_map:
 - entry: "11.2"
   label: Major Premise
-  formulas: [{formula: 'cannot_present_sametime(A,X,X2)', locus: premise}]
-  note: uses the descriptive scheme's predicate with three arguments; the unused template
-    cannot_opposite_evaluation/3 matches this premise
+  formulas: [{formula: 'cannot_opposite_evaluation(A,X,X2)', locus: premise}]
   status: generated
 - entry: "11.2"
   label: Minor Premise
-  formulas: [{formula: 'receives_evaluation(A,X2)', locus: premise}]
-  note: X', as in the book's misprint
+  formulas: [{formula: 'receives_evaluation(A,X)', locus: premise}]
   status: generated
 - entry: "11.2"
   label: Conclusion
@@ -82,7 +80,28 @@ contrasts:
   text: ""
   status: todo
 examples: []
-discrepancies: []
+discrepancies:
+- kind: book-walton
+  about: Major Premise
+  detail: walton.yml's major premise was cannot_present_sametime(A,X,X2), the descriptive
+    conclusion's predicate with three places, where the book's 11.2 states a conditional
+    about evaluations (p. 318); the upstream file had the predicate that premise needs,
+    cannot_opposite_evaluation/3, used by no scheme.
+  decision: 'Settled 2026-12-24 by the developer from the literature (X1, D166''s
+    practice; proposal D186, change 6): the major premise is cannot_opposite_evaluation(A,X,X2),
+    its template reworded; opposition-descriptive_1 keeps cannot_present_sametime(A,P2),
+    two places, as the book prints its conclusion (p. 317), and the cleaning''s cannot_present_sametime/3
+    template went.'
+  status: drafted by Claude Code, 2026-12-24
+- kind: book-walton
+  about: Minor Premise
+  detail: 'The book prints the minor premise with the opposite evaluation (W'' for
+    W), and the upstream file copied it, receives_evaluation(A,X2): as written the
+    scheme argued that A receives X2, so it cannot receive X2.'
+  decision: 'Settled 2026-12-24 with X1 (X1b; proposal D186, change 6): the minor
+    premise is receives_evaluation(A,X), the antecedent of the major premise, which
+    corrects the misprint.'
+  status: drafted by Claude Code, 2026-12-24
 classification:
   source: ""
   reasoning: ""
@@ -103,3 +122,7 @@ history:
   by: wag-cli --catalogue-gen
   what: skeleton generated from walton.yml, links.json, families.json and the game's
     NASCQ
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'X1 and X1b (proposal D186, change 6): two discrepancies record the major
+    premise''s predicate and the minor premise''s corrected misprint'

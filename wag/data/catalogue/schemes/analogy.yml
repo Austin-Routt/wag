@@ -299,10 +299,10 @@ examples:
     while the landlord leaves the heating broken; our tenants, whose heating has been
     off for a month, may do the same.
   coding: 'Near miss: a case cited for the rule it was decided by; exception_to_rule
-    (walton.yml''s precedent scheme), C = the Riverside tenants'' case, R = the rule,
-    S = our tenants may withhold rent.'
+    (walton.yml''s precedent scheme), C = the Riverside tenants'' case, C2 = our tenants''
+    case, R = the rule, S = our tenants may withhold rent.'
   near_miss: true
-  status: drafted by Claude Code, 2026-10-22
+  status: drafted by Claude Code, 2026-12-24
 discrepancies:
 - kind: game-differs
   about: premise similar_to(C1,C2)
@@ -498,3 +498,7 @@ history:
   by: Claude Code
   what: revised with proposal D173 version 2, after the named model's review of its
     first version (D047)
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'D058 applied (proposal D186, change 6): the precedent near miss''s coding
+    names the current case, C2'

@@ -67,15 +67,18 @@ critical_questions:
   targets: [{formula: 'causes(E1,E2)', locus: premise}]
   note: The paraphrase is cause_to_effect's; the answer asks for less, because this
     scheme concludes only that E2 may occur. How weak a link causes(E1,E2) may state
-    is recorded in the discrepancy on the Major Premise.
-  paraphrase: How reliably do events like E1 bring about events like E2 — always,
-    usually, or only now and then?
+    is recorded in the discrepancy on the Major Premise. Since decision D036 (proposal
+    D186, change 6) causes(E1,E2) is read as a tendency, strong or weak, and the first
+    question asks whether it is strong enough for the scheme's conclusion, here only
+    that E2 may occur.
+  paraphrase: How strongly do events like E1 tend to bring about events like E2, and
+    is the tendency strong enough to make E2 a real possibility here?
   answer: 'The proponent, once asked. Against: evidence that events like E1 do not
     bring about E2, or do so only under conditions this case lacks, which undermines
     causes(E1,E2). For: evidence that E1 brings about E2 in cases like this one often
     enough that E2 is a real prospect. Since the conclusion is only that E2 may occur,
     a modest but real tendency is enough.'
-  status: drafted by Claude Code, 2026-10-22
+  status: drafted by Claude Code, 2026-12-24
 - id: 28/CQ2
   book:
     entry: "28"
@@ -123,6 +126,12 @@ contrasts:
     expected or merely possible, as with a policy not yet adopted ("if we tax meat"),
     or when the text says only that the effect could or might follow.
   status: drafted by Claude Code, 2026-10-22
+- scheme: predicted_to_possible
+  text: predicted_to_possible concludes may_occur(E) from will_occur(E); choose it
+    for the step that turns what a cause_to_effect step predicts into the possible
+    cause this scheme starts from, and this scheme for the causal step from a possible
+    cause to a possible effect.
+  status: drafted by Claude Code, 2026-12-24
 - scheme: correlation_to_cause
   text: Choose correlation_to_cause when the point is to establish the causal link
     from the fact that the two go together; choose cause_to_effect_modal when the
@@ -145,6 +154,15 @@ contrasts:
     names the factor; a denial that events like E1 bring about events like E2 attacks
     causes(E1,E2) (28/CQ1).'
   status: drafted by Claude Code, 2026-12-16
+- scheme: bridge_from_causal_chain
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain_modal
+  text: This scheme concludes that an event may occur; choose bridge_from_causal_chain_modal
+    when the cause is what an action may bring about and the conclusion is that the
+    action may bring about the effect, may_bring_about(A,G), the premise of the modal
+    consequence schemes.
+  status: drafted by Claude Code, 2026-12-24
 - scheme: negative_consequences
   text: Choose negative_consequences when an effect is cited to argue that an action
     should not be done; choose cause_to_effect_modal when the point is only that the
@@ -268,13 +286,12 @@ discrepancies:
     step chains into neither scheme: its will_occur(E2) meets neither may_occur(E1)
     nor has_occurred(E1), so a chain from an actual cause to a possible effect breaks
     at the switch (cause_to_effect records the same gap between its own steps).'
-  decision: 'Decided 2026-11-22 (D037): No to will_occur supporting has_occurred.
-    will_occur may support may_occur only through a scheme of its own, in the same
-    context. Chained steps meet through D038. Not yet applied. Before: open: whether
-    walton.yml should let will_occur(E) support may_occur(E), and has_occurred(E).
-    Until then, supply the next step''s minor premise and say in the coding that it
-    is the previous step''s conclusion.'
-  status: drafted by Claude Code, 2026-10-22
+  decision: 'Decided 2026-11-22 (D037) and applied 2026-12-24 (proposal D186, change
+    6): no to will_occur supporting has_occurred; will_occur(E) supports may_occur(E)
+    only through predicted_to_possible, a scheme of its own, in the same context,
+    so a cause_to_effect step''s conclusion meets this scheme''s minor premise through
+    it. Chained steps meet a consequence argument through D038''s bridges.'
+  status: drafted by Claude Code, 2026-12-24
 - kind: other
   about: batch-2 gold
   detail: The batch-2 gold, made before this scheme, coded its 11 hypothetical causal
@@ -294,31 +311,27 @@ discrepancies:
     effect may follow from the cause. The scheme keeps causes(E1,E2), cause_to_effect''s
     unqualified causal premise, and puts the modality only on whether the cause and
     the effect occur.'
-  decision: 'Decided 2026-11-22 (D036): The first: causes(E1,E2) is read as a tendency,
-    strong or weak, and each scheme''s first question asks whether it is strong enough
-    for its conclusion, as the book''s question on the strength of the causal generalization
-    does. The modal schemes cover what may happen (D008). (The review proposed links
-    typed by strength; the book carries strength in its question, and a strength argument
-    would change every causal scheme.) Not yet applied. Before: open: read causes(E1,E2),
-    in every scheme that uses it, as a tendency of events like E1 to bring about events
-    like E2, strong or weak, each scheme''s CQ1 asking whether it is strong enough
-    for what that scheme concludes; or give a weak link a formula of its own. Until
-    then, code a weak link with this scheme and say so in the coding.'
-  status: drafted by Claude Code, 2026-10-22
+  decision: 'Decided 2026-11-22 (D036) and applied 2026-12-24 (proposal D186, change
+    6): causes(E1,E2) is read as a tendency, strong or weak, and 28/CQ1 asks whether
+    it is strong enough for what this scheme concludes, that E2 may occur, as the
+    book''s question on the strength of the causal generalization does; the modal
+    schemes cover what may happen (D008). (The review proposed links typed by strength;
+    the book carries strength in its question, and a strength argument would change
+    every causal scheme.) Code a weak link with this scheme; the question decides
+    whether it is strong enough.'
+  status: drafted by Claude Code, 2026-12-24
 - kind: other
   about: consequence schemes
   detail: A chain of modal steps from an action A to an outcome G concludes may_occur(G).
     The consequence schemes need brings_about(A,G), which no step concludes and which
     claims more, so the steps explain a consequence but do not back that premise in
     the argument graph.
-  decision: 'Decided 2026-11-22 (D038): A chain of causal steps backs brings_about(A,G)
-    only through an explicit scheme that keeps the steps'' modality and context (a
-    bridge under D075); otherwise it stays a secondary instance, as the gold codes
-    it. Not yet applied. Before: open: whether a causal chain should be able to back
-    brings_about(A,G), or stay a secondary instance beside the consequences argument,
-    as the batch-2 gold codes it. Until then, code the steps as secondary instances
-    of the claim, not attached to brings_about(A,G).'
-  status: drafted by Claude Code, 2026-10-22
+  decision: 'Decided 2026-11-22 (D038) and applied 2026-12-24 (proposal D186, change
+    6): a chain of causal steps backs brings_about(A,G) only through bridge_from_causal_chain,
+    and may_bring_about(A,G) through bridge_from_causal_chain_modal, bridges under
+    D075 that keep the steps'' modality and context and add one link at a time; otherwise
+    it stays a secondary instance, as the gold codes it.'
+  status: drafted by Claude Code, 2026-12-24
 - kind: other
   about: interference
   detail: interference(E1)'s template says the interfering event has occurred; for
@@ -394,3 +407,9 @@ history:
 - date: "2026-12-16"
   by: Claude Code
   what: 'change 5 (proposal D173): factor_interference named as the answer at interference'
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'D036, D037 and D038 applied (proposal D186, change 6): 28/CQ1 asks whether
+    the tendency is strong enough for a possible effect; the discrepancies on chaining,
+    the major premise and the consequence schemes recorded as applied (predicted_to_possible,
+    bridge_from_causal_chain and its modal form); two contrasts drafted'

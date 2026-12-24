@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -48,7 +49,8 @@ class Generate(unittest.TestCase):
                   and any(not gen.variables(gen.parse(f), []) for r in ('premises', 'assumptions', 'exceptions', 'conclusions')
                           for f in s.get(r) or [])}
         self.assertEqual(len(ground), 13)
-        self.assertEqual(set(n['excluded']) & set(by_id), {'credible_source', 'pop_scheme', 'witness_testimony'} | ground)
+        # witness_testimony is in since change 6 applied D034 (proposal D186): it was left out while it kept in_domain(D,S).
+        self.assertEqual(set(n['excluded']) & set(by_id), {'credible_source', 'pop_scheme'} | ground)
 
     def test_no_extended_scheme_has_a_ground_formula(self):
         # The review of game-moves (b6da10c), finding 4: a ground formula is one statement of the board that every
@@ -65,14 +67,24 @@ class Generate(unittest.TestCase):
             self.assertTrue(n['excluded'][wid].startswith('a ground formula every instance would share: '), wid)
 
     def test_a_scheme_a_decision_corrects_is_left_out_until_walton_yml_has_the_correction(self):
-        # Finding 11: witness_testimony keeps the reversed in_domain(D,S) that D034 corrects.
+        # Finding 11: witness_testimony kept the reversed in_domain(D,S) that D034 corrects, and was left out. Since
+        # change 6 (proposal D186) walton.yml has in_domain(S,D), so it is in; a pending correction still leaves out a
+        # scheme while walton.yml keeps the formula it corrects, and only that one.
         import yaml
         walton = {s['id']: s for s in yaml.safe_load(gen.read(gen.WALTON))['argument_schemes']}
+        self.assertEqual(gen.PENDING, {})
+        self.assertIn('in_domain(S,D)', [gen.compact(f) for f in walton['witness_testimony']['premises']])
         n = json.loads(gen.generate()[0])
-        formula, why = gen.PENDING['witness_testimony']
-        self.assertIn(formula, [gen.compact(f) for f in walton['witness_testimony']['premises']])
+        self.assertIn('AS:witness_testimony', n['schemes'])
+        self.assertNotIn('witness_testimony', n['excluded'])
+        why = 'a pending correction (the test)'
+        with mock.patch.dict(gen.PENDING, {'witness_testimony': ('in_domain(S,D)', why),
+                                           'verbal_classification': ('no_such_formula(O)', 'not this one')}):
+            n = json.loads(gen.generate()[0])
         self.assertEqual(n['excluded']['witness_testimony'], why)
-        self.assertIn('D034', why)
+        self.assertNotIn('AS:witness_testimony', n['schemes'])
+        self.assertNotIn('verbal_classification', n['excluded'])
+        self.assertIn('AS:verbal_classification', n['schemes'])
 
     def test_the_kinds_follow_questions_the_game_asks_so(self):
         # Each judgement names a question of the game's own data, asked as the typing says: KIND's at an exception,
@@ -109,7 +121,7 @@ class Generate(unittest.TestCase):
         self.assertEqual(gen.var_type('A', f('implies(A,B)', 'A', 'B'), p, 'B'), 'proposition')
         self.assertEqual(gen.var_type('A', f('implies(¬A,B)', 'B'), p, 'B'), 'proposition')
         self.assertEqual(gen.var_type('S', f('would_be_known(S)', '¬known(S)', '¬S'), p, ''), 'proposition')
-        self.assertEqual(gen.var_type('A', f('generally_true(A)', 'e(A)'), p, ''), 'proposition')
+        self.assertEqual(gen.var_type('A', f('generally_accepted(A)', 'e(A)'), p, ''), 'proposition')
         self.assertEqual(gen.var_type('A', f('a(A)', 'e(A)'), p, ''), 'entity')
         self.assertEqual(gen.var_type('P', f('good_group(G,P)', 'should_accept(P)'), p, ''), 'entity')
 
@@ -156,7 +168,9 @@ class Generate(unittest.TestCase):
                     continue
                 self.assertEqual(gen.var_type(v, fs, places, ''), 'proposition', (gid, v))
                 by_place += 1
-        self.assertEqual((typed, by_place), (36, 1))
+        # 36 until change 6; its proposal D186 added two answer variables: bridge_from_popular_opinion's A and
+        # witness_testimony's S (in the extended layer since D034 was applied).
+        self.assertEqual((typed, by_place), (38, 1))
 
     def test_the_typing_follows_the_game_and_marks_the_default_provisional(self):
         # Finding 10: the default keeps walton.yml's own typing, an exception, provisionally; a question about the
@@ -186,8 +200,12 @@ class Generate(unittest.TestCase):
         self.assertEqual(sorted(k for k, v in n['critical_questions'].items() if v.get('provisional')), n['provisional'])
         # 21 until change 5; its proposal D173 (version 3) added ten exceptions of a kind the game types nowhere
         # (end_too_slight, incentive_prediction's, lesser_evil's two, parallel_argument_refutation's, the four
-        # pragmatic schemes' and treat_alike's), each kept as walton.yml types it, provisionally.
-        self.assertEqual(len(n['provisional']), 31)
+        # pragmatic schemes' and treat_alike's), each kept as walton.yml types it, provisionally. 31 until change 6;
+        # its proposal D186 added five: the new exceptions unconsidered_alternative (alternative_cognitive),
+        # doubtful_classification (verbal_classification, 14/CQ2's second target) and acceptance_not_evidence
+        # (bridge_from_popular_opinion), and witness_testimony's 3/CQ2 and 3/CQ5, in the layer since D034 was applied.
+        # exception_to_rule's new exception, difference_against(C,C2,S), is typed as the game types analogy's.
+        self.assertEqual(len(n['provisional']), 36)
 
     def test_reading_fills_templates_as_go_does(self):
         self.assertEqual(gen.go_sprintf('I will bring about %[2]s if you go ahead with %[1]s.', ['{A}', '{B}']),

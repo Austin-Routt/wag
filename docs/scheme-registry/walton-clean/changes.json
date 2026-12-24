@@ -44,6 +44,28 @@
   "reason": "template for proposal D173's schemes, in our own words"
  },
  {
+  "line": 13,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  acceptance_not_evidence/1: \"In this matter, the general acceptance of %s is no evidence that it is true: those who accept it are not placed to know, or the question calls for proof of another kind.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 13,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  account_contains/2: \"The account %s includes the statement that %s.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+ },
+ {
   "line": 17,
   "change": "edit",
   "scheme": "language",
@@ -407,6 +429,17 @@
   "reason": "template for proposal D173's schemes, in our own words"
  },
  {
+  "line": 67,
+  "change": "edit",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "  cannot_opposite_evaluation/3: \"If %s receives the evaluation %s. It cannot receive the opposite evaluation %s at the same time and in the same respect.\"",
+  "after": "  cannot_opposite_evaluation/3: \"If %s is given the evaluation %s, it cannot, in the same respect and at the same time, be given the opposite evaluation %s.\"",
+  "reason": "template for proposal D186 (change 6), in our own words (the upstream line reworded, its broken sentence mended); change 6, proposal D186: X1, settled by the developer from the literature (D166's practice, 2026-12-24): opposition-normative's major premise is the conditional of 11.2, cannot_opposite_evaluation(A,X,X2), the upstream's unused predicate (its template reworded), where it borrowed the descriptive conclusion's cannot_present_sametime with three places (Walton, Reed and Macagno 2008, pp. 317-318); opposition-descriptive_1 keeps its two places. WAG's cannot_present_sametime/3, added at the cleaning for the misnamed formula, goes"
+ },
+ {
   "line": 68,
   "change": "insert after",
   "scheme": "language",
@@ -418,6 +451,17 @@
   "reason": "opposition-normative uses cannot_present_sametime(A,X,X2) with 3 arguments; only /2 had a template"
  },
  {
+  "line": 68,
+  "change": "edit",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "  cannot_present_sametime/2: \"%s cannot present %s at the same time and in the same respect.\"\n  cannot_present_sametime/3: \"%s cannot present %s and %s at the same time and in the same respect.\"",
+  "after": "  cannot_present_sametime/2: \"%s cannot present %s at the same time and in the same respect.\"",
+  "reason": "change 6, proposal D186: X1, settled by the developer from the literature (D166's practice, 2026-12-24): opposition-normative's major premise is the conditional of 11.2, cannot_opposite_evaluation(A,X,X2), the upstream's unused predicate (its template reworded), where it borrowed the descriptive conclusion's cannot_present_sametime with three places (Walton, Reed and Macagno 2008, pp. 317-318); opposition-descriptive_1 keeps its two places. WAG's cannot_present_sametime/3, added at the cleaning for the misnamed formula, goes"
+ },
+ {
   "line": 69,
   "change": "edit",
   "scheme": "language",
@@ -427,6 +471,17 @@
   "before": "  cannot_recieve_evaluation/2: \"%s cannot receive the evaluation %s at the same time and in the same respect.\"",
   "after": "  cannot_receive_evaluation/2: \"%s cannot receive the evaluation %s at the same time and in the same respect.\"",
   "reason": "misspelled predicate"
+ },
+ {
+  "line": 77,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  catastrophic/1: \"%s would be catastrophic.\"",
+  "reason": "template of candidate C008's sketch (docs/candidates.yml), our own words; change 6, proposal D186: D083"
  },
  {
   "line": 80,
@@ -737,6 +792,17 @@
   "reason": "template for the answer scheme's premises (D095), in our own words"
  },
  {
+  "line": 119,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  doubtful_classification/2: \"Classing %s as a kind of %s rests on a definition that is open to doubt here.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D032: verbal_classification gets an exception for a doubtful classification, doubtful_classification(F,G), which the book's 14/CQ2 asks about (a classification resting on a definition open to doubt)"
+ },
+ {
   "line": 121,
   "change": "edit",
   "scheme": "language",
@@ -779,6 +845,17 @@
   "before": "  evidence_not_commited/2: \"There are evidence in this particular case shows that %s is not committed to %s.\" ",
   "after": "  evidence_not_committed/2: \"There are evidence in this particular case shows that %s is not committed to %s.\" ",
   "reason": "misspelled predicate"
+ },
+ {
+  "line": 130,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  exclusive_requirement_alternatives/2: \"%s and %s are alternatives that cannot both be required.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D017, D016: exclusiveness is stated in the premise, exclusive_requirement_alternatives(A,B), as the book's either-or premise reads and the schemes library has it, the proponent's to show; the conclusion is the negation of is_required(B), which meets only is_required(B): not required is not should not be done (D016). can_be_required/2 and not_required/1 are kept as orphans"
  },
  {
   "line": 132,
@@ -867,6 +944,17 @@
   "before": "",
   "after": "  gain_discounted_by_bearer/2: \"In deciding on action %s, the gain %s counts for less because of whom it would go to.\"",
   "reason": "template for the consequences' new formulas (D008, D065, D069, D072), in our own words"
+ },
+ {
+  "line": 143,
+  "change": "edit",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "  generally_accepted/1: \"%s generally accepted as true.\"",
+  "after": "  generally_accepted/1: \"%s is generally accepted as true.\"",
+  "reason": "change 6, proposal D186: D012: the premise that stays takes the reading of the one that goes, \"is generally accepted as true\" (its old template lacked the verb)"
  },
  {
   "line": 144,
@@ -1065,6 +1153,17 @@
   "before": "",
   "after": "  intolerable_exception/2: \"Making an exception of %s to the rule %s would be intolerable.\"",
   "reason": "template for precedent_slippery_slope (50), in our own words"
+ },
+ {
+  "line": 199,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  irreversible/1: \"%s could not be undone.\"",
+  "reason": "template of candidate C008's sketch (docs/candidates.yml), our own words; change 6, proposal D186: D083"
  },
  {
   "line": 200,
@@ -1353,6 +1452,28 @@
   "reason": "language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses more_reliable with 0 argument(s) and the template has 0 %s"
  },
  {
+  "line": 221,
+  "change": "edit",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "  more_reliable/0: \"There are more reliable account for the sign.\"",
+  "after": "  more_reliable/2: \"The finding %s is more reliably accounted for by something other than %s.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D002 (2026-11-22, the owner's standing rule): sign's exception names the finding and the proposition it would indicate, more_reliable(A,B), as the schemes library has it, so that another explanation shown against one sign argument does not defeat another; the 0-ary atom was one statement for every sign argument (audit REPORT §3.2). The alternative event is the answer's witness. The template, keyed /0, becomes /2, as D097 replaced interference/1"
+ },
+ {
+  "line": 221,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  more_than_coincidence/2: \"The correlation between %s and %s is more than a coincidence.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D018: the target of correlation's second question (29/CQ2, any reason to think the correlation is more than a coincidence) is widened from explanatory_theory(E1,E2), a theory of how E1 causes E2, which is one such reason, to more_than_coincidence(E1,E2), a predicate of its own, an assumption still (the developer's note F7, after Walton, Reed and Macagno 2008, p. 329, and Walton 1995, p. 142); links.json records the migration. explanatory_theory/2 is kept as an orphan"
+ },
+ {
   "line": 227,
   "change": "insert after",
   "scheme": "language",
@@ -1362,6 +1483,17 @@
   "before": "",
   "after": "  necessary_action/4: \"%s chose %s, among the means %s, as an acceptable or the best means needed for %s.\"",
   "reason": "template for practical reasoning's agent-scoped formulas and the answer schemes (D004, D005, D030, D064, D075, D088-D091), in our own words"
+ },
+ {
+  "line": 227,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  needed_for/2: \"%s is needed for %s.\"",
+  "reason": "template of candidate C013's sketch (docs/candidates.yml), our own words; change 6, proposal D186: D083"
  },
  {
   "line": 229,
@@ -2266,6 +2398,17 @@
   "reason": "D093: found in drafting step C4 and in the review of its first version: practical reasoning's formulas for the goal and the questions, the goal's possibility, and the templates of the changed schemes. Decided under the owner's instruction of 2026-11-25 to go with the recommended choices (proposal D022-D093) The template, in our own words."
  },
  {
+  "line": 367,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  testifies/2: \"%s gave %s as testimony.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+ },
+ {
   "line": 368,
   "change": "insert after",
   "scheme": "language",
@@ -2341,6 +2484,28 @@
   "before": "",
   "after": "  undercut/1: \"%s does not support its conclusion.\"",
   "reason": "template for proposal D173's schemes, in our own words"
+ },
+ {
+  "line": 378,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  unconsidered_alternative/2: \"Something other than %s and %s, which was not considered, could be the case.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13)"
+ },
+ {
+  "line": 380,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  unreliable_in_domain/2: \"%s is not a reliable source on %s, however sincere.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D010: position_to_know gets an exception for a source who is sincere but not reliable on the claim, scoped to the claim's domain, beside dishonest(W): the book's question 1/CQ2 asks whether the source is honest and reliable"
  },
  {
   "line": 381,
@@ -2486,6 +2651,17 @@
   "reason": "source: 'lnformal' (OCR l for I)"
  },
  {
+  "line": 416,
+  "change": "edit",
+  "scheme": "popular_opinion",
+  "scheme_after": "popular_opinion",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - generally_true(A)",
+  "after": "      - generally_accepted(A)",
+  "reason": "change 6, proposal D186: D012, D013: one general-acceptance premise stays, generally_accepted(A), named so that it reads as accepted, not as true; it is a premise, as the compendium prints it (4), not an assumption. The duplicate premise generally_true(A) and the assumption go; generally_true/1 is kept as an orphan"
+ },
+ {
   "line": 418,
   "change": "edit",
   "scheme": "popular_opinion",
@@ -2495,6 +2671,28 @@
   "before": "    assumption:",
   "after": "    assumptions:",
   "reason": "misspelled key: yaml.v2 silently ignores 'assumption:', so generally_accepted(A) was dropped"
+ },
+ {
+  "line": 418,
+  "change": "delete",
+  "scheme": "popular_opinion",
+  "scheme_after": "popular_opinion",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "    assumptions:",
+  "after": "",
+  "reason": "change 6, proposal D186: D012, D013: one general-acceptance premise stays, generally_accepted(A), named so that it reads as accepted, not as true; it is a premise, as the compendium prints it (4), not an assumption. The duplicate premise generally_true(A) and the assumption go; generally_true/1 is kept as an orphan"
+ },
+ {
+  "line": 419,
+  "change": "delete",
+  "scheme": "popular_opinion",
+  "scheme_after": "popular_opinion",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - generally_accepted(A)",
+  "after": "",
+  "reason": "change 6, proposal D186: D012, D013: one general-acceptance premise stays, generally_accepted(A), named so that it reads as accepted, not as true; it is a premise, as the compendium prints it (4), not an assumption. The duplicate premise generally_true(A) and the assumption go; generally_true/1 is kept as an orphan"
  },
  {
   "line": 431,
@@ -2616,6 +2814,28 @@
   "before": "      - both_properties(A,P1,P2)",
   "after": "      - has_properties(A,P1,P2)",
   "reason": "D014: from_example reasons from a particular case to a rule, as the book's entry 6.1 (p. 314) and its cited source (Walton 1995, p. 135) print it: the case has_properties(A,P1,P2) is the premise and the rule usually_properties(P1,P2), without the individual, the conclusion, where walton.yml had them the other way round. Decided under the owner's standing rule of 2026-11-22 (proposal D014-D054)"
+ },
+ {
+  "line": 606,
+  "change": "edit",
+  "scheme": "illustration",
+  "scheme_after": "illustration",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "    variables: [X,Y,P1,P2]",
+  "after": "    variables: [Y,P1,P2]",
+  "reason": "change 6, proposal D186: X2, settled by the developer from the literature (D166's practice, 2026-12-24): illustration's rule is usually_properties(P1,P2), the generalization over any individual that 6.2's first premise states and from_example concludes since D014 (Walton, Reed and Macagno 2008, pp. 314-315; Walton 1995, pp. 134-135); X, in no other formula, goes. usually_properties/3 is kept as an orphan"
+ },
+ {
+  "line": 610,
+  "change": "edit",
+  "scheme": "illustration",
+  "scheme_after": "illustration",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - usually_properties(X,P1,P2)",
+  "after": "      - usually_properties(P1,P2)",
+  "reason": "change 6, proposal D186: X2, settled by the developer from the literature (D166's practice, 2026-12-24): illustration's rule is usually_properties(P1,P2), the generalization over any individual that 6.2's first premise states and from_example concludes since D014 (Walton, Reed and Macagno 2008, pp. 314-315; Walton 1995, pp. 134-135); X, in no other formula, goes. usually_properties/3 is kept as an orphan"
  },
  {
   "line": 624,
@@ -3201,6 +3421,17 @@
   "reason": "primed variable X' does not parse (' starts a quoted atom); renamed X2 within the scheme"
  },
  {
+  "line": 755,
+  "change": "edit",
+  "scheme": "opposition-normative",
+  "scheme_after": "opposition-normative",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - cannot_present_sametime(A,X,X2)",
+  "after": "      - cannot_opposite_evaluation(A,X,X2)",
+  "reason": "change 6, proposal D186: X1, settled by the developer from the literature (D166's practice, 2026-12-24): opposition-normative's major premise is the conditional of 11.2, cannot_opposite_evaluation(A,X,X2), the upstream's unused predicate (its template reworded), where it borrowed the descriptive conclusion's cannot_present_sametime with three places (Walton, Reed and Macagno 2008, pp. 317-318); opposition-descriptive_1 keeps its two places. WAG's cannot_present_sametime/3, added at the cleaning for the misnamed formula, goes"
+ },
+ {
   "line": 756,
   "change": "edit",
   "scheme": "opposition-normative",
@@ -3221,6 +3452,17 @@
   "before": "      - recieves_evaluation(A,X2)",
   "after": "      - receives_evaluation(A,X2)",
   "reason": "misspelled predicate"
+ },
+ {
+  "line": 756,
+  "change": "edit",
+  "scheme": "opposition-normative",
+  "scheme_after": "opposition-normative",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - receives_evaluation(A,X2)",
+  "after": "      - receives_evaluation(A,X)",
+  "reason": "change 6, proposal D186: X1b, settled with X1: opposition-normative's minor premise is receives_evaluation(A,X), the antecedent of its major premise, which corrects the book's misprint (W' for W) that the upstream file copied; as written the scheme argued that A receives X2, so it cannot receive X2"
  },
  {
   "line": 764,
@@ -3333,6 +3575,28 @@
   "reason": "source: 'rmd' (OCR for 'und')"
  },
  {
+  "line": 796,
+  "change": "insert after",
+  "scheme": "alternative_cognitive",
+  "scheme_after": "alternative_cognitive",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    exceptions:",
+  "reason": "change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13)"
+ },
+ {
+  "line": 796,
+  "change": "insert after",
+  "scheme": "alternative_cognitive",
+  "scheme_after": "alternative_cognitive",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - unconsidered_alternative(A,B)",
+  "reason": "change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13)"
+ },
+ {
   "line": 802,
   "change": "edit",
   "scheme": "alternative_normative",
@@ -3342,6 +3606,28 @@
   "before": "              Manfred Kienpointner, Alltagslogik, Struktur rmd Funktion von Argumentationmustern. ",
   "after": "              Manfred Kienpointner, Alltagslogik, Struktur und Funktion von Argumentationmustern. ",
   "reason": "source: 'rmd' (OCR for 'und')"
+ },
+ {
+  "line": 806,
+  "change": "edit",
+  "scheme": "alternative_normative",
+  "scheme_after": "alternative_normative",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - not_required(B)",
+  "after": "      - ¬is_required(B)",
+  "reason": "change 6, proposal D186: D017, D016: exclusiveness is stated in the premise, exclusive_requirement_alternatives(A,B), as the book's either-or premise reads and the schemes library has it, the proponent's to show; the conclusion is the negation of is_required(B), which meets only is_required(B): not required is not should not be done (D016). can_be_required/2 and not_required/1 are kept as orphans"
+ },
+ {
+  "line": 808,
+  "change": "edit",
+  "scheme": "alternative_normative",
+  "scheme_after": "alternative_normative",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - can_be_required(A,B)",
+  "after": "      - exclusive_requirement_alternatives(A,B)",
+  "reason": "change 6, proposal D186: D017, D016: exclusiveness is stated in the premise, exclusive_requirement_alternatives(A,B), as the book's either-or premise reads and the schemes library has it, the proponent's to show; the conclusion is the negation of is_required(B), which meets only is_required(B): not required is not should not be done (D016). can_be_required/2 and not_required/1 are kept as orphans"
  },
  {
   "line": 813,
@@ -5016,6 +5302,17 @@
   "reason": "source: 'Quaerterly'"
  },
  {
+  "line": 1171,
+  "change": "edit",
+  "scheme": "sign",
+  "scheme_after": "sign",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - more_reliable",
+  "after": "      - more_reliable(A,B)",
+  "reason": "change 6, proposal D186: D002 (2026-11-22, the owner's standing rule): sign's exception names the finding and the proposition it would indicate, more_reliable(A,B), as the schemes library has it, so that another explanation shown against one sign argument does not defeat another; the 0-ary atom was one statement for every sign argument (audit REPORT §3.2). The alternative event is the answer's witness. The template, keyed /0, becomes /2, as D097 replaced interference/1"
+ },
+ {
   "line": 1187,
   "change": "edit",
   "scheme": "abductive_backward",
@@ -6149,6 +6446,17 @@
   "reason": "D071, D097: the exception named only the cause, so an answer that something blocks one effect of a cause undercut every causal step from that cause (the engine test of proposal D055-D059's second review, 2026-11-22; the first gold's G2, 2026-11-27); now interference(E1,E2), as the book's 28/CQ3 is about the effect in the case at hand. Decided under the owner's standing rule of 2026-11-22 and by the owner on 2026-11-27 (proposal D040-D071-D097)"
  },
  {
+  "line": 1762,
+  "change": "edit",
+  "scheme": "correlation_to_cause",
+  "scheme_after": "correlation_to_cause",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - explanatory_theory(E1,E2)",
+  "after": "      - more_than_coincidence(E1,E2)",
+  "reason": "change 6, proposal D186: D018: the target of correlation's second question (29/CQ2, any reason to think the correlation is more than a coincidence) is widened from explanatory_theory(E1,E2), a theory of how E1 causes E2, which is one such reason, to more_than_coincidence(E1,E2), a predicate of its own, an assumption still (the developer's note F7, after Walton, Reed and Macagno 2008, p. 329, and Walton 1995, p. 142); links.json records the migration. explanatory_theory/2 is kept as an orphan"
+ },
+ {
   "line": 1896,
   "change": "insert after",
   "scheme": "negative_consequences",
@@ -6400,6 +6708,17 @@
   "before": "      \n  - id: negative_consequences_reasoning\n    meta:\n      title: Argument From Consequences - Reasoning From Negative Consequences\n      source: >\n             Douglas Walton, A Pragmatic Theory of Fallacy.\n             Tuscaloosa and London: University of Alabama Press, 1995. pp. 155-156.\n             Douglas Walton, Scare Tactics. Dordrecht: Kluwer, 2000, p. 123.\n    variables: [A,B]\n    conclusions:\n      - ¬should_be_performed(A)\n    premises:\n      - agent_bring_about(A,B)\n      - bad_for_goals(B)\n    exceptions:\n      - other_consequences(A)\n      ",
   "after": "      \n  - id: negative_consequences_reasoning\n    meta:\n      title: Argument From Consequences - Reasoning From Negative Consequences\n      source: >\n             Douglas Walton, A Pragmatic Theory of Fallacy.\n             Tuscaloosa and London: University of Alabama Press, 1995. pp. 155-156.\n             Douglas Walton, Scare Tactics. Dordrecht: Kluwer, 2000, p. 123.\n    variables: [A,B]\n    conclusions:\n      - ¬should_be_performed(A)\n    premises:\n      - agent_bring_about(A,B)\n      - bad_for_goals(B)\n    exceptions:\n      - good_outweighs(A,B)\n      ",
   "reason": "D055: the exception other_consequences(A), shared by the arguments for and against A, let one argument that opposite consequences outweigh defeat every consequence argument about A on both sides; now an exception on the scheme's own side that names the consequence it cites, so that it defeats only the argument it is about. Owner decision of 2026-10-23 (proposal D055-D059, version 5)"
+ },
+ {
+  "line": 1911,
+  "change": "insert after",
+  "scheme": "position_to_know",
+  "scheme_after": "position_to_know",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - unreliable_in_domain(W,D)",
+  "reason": "change 6, proposal D186: D010: position_to_know gets an exception for a source who is sincere but not reliable on the claim, scoped to the claim's domain, beside dishonest(W): the book's question 1/CQ2 asks whether the source is honest and reliable"
  },
  {
   "line": 1925,
@@ -8360,6 +8679,39 @@
   "reason": "scheme id 'exeption'"
  },
  {
+  "line": 1983,
+  "change": "edit",
+  "scheme": "exception_to_rule",
+  "scheme_after": "exception_to_rule",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "    variables: [S,C,R]",
+  "after": "    variables: [S,C,C2,R]",
+  "reason": "change 6, proposal D186: D058: the exception compares the precedent case C with the current one, C2, naming both, as D001's two-case analogy does, with analogy's directional formula difference_against(C,C2,S), where relevant_differences(R,C) put the rule R where a case belongs; the similarity premise names both cases, similar_to(C,C2), analogy's predicate, so that C2 is bound in a premise (the developer's note F14, after Walton 1995, p. 148, and 2005, pp. 84, 144). similar_case/1 and relevant_differences/2 are kept as orphans"
+ },
+ {
+  "line": 1986,
+  "change": "edit",
+  "scheme": "exception_to_rule",
+  "scheme_after": "exception_to_rule",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - similar_case(C)",
+  "after": "      - similar_to(C,C2)",
+  "reason": "change 6, proposal D186: D058: the exception compares the precedent case C with the current one, C2, naming both, as D001's two-case analogy does, with analogy's directional formula difference_against(C,C2,S), where relevant_differences(R,C) put the rule R where a case belongs; the similarity premise names both cases, similar_to(C,C2), analogy's predicate, so that C2 is bound in a premise (the developer's note F14, after Walton 1995, p. 148, and 2005, pp. 84, 144). similar_case/1 and relevant_differences/2 are kept as orphans"
+ },
+ {
+  "line": 1990,
+  "change": "edit",
+  "scheme": "exception_to_rule",
+  "scheme_after": "exception_to_rule",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - relevant_differences(R,C)",
+  "after": "      - difference_against(C,C2,S)",
+  "reason": "change 6, proposal D186: D058: the exception compares the precedent case C with the current one, C2, naming both, as D001's two-case analogy does, with analogy's directional formula difference_against(C,C2,S), where relevant_differences(R,C) put the rule R where a case belongs; the similarity premise names both cases, similar_to(C,C2), analogy's predicate, so that C2 is bound in a premise (the developer's note F14, after Walton 1995, p. 148, and 2005, pp. 84, 144). similar_case/1 and relevant_differences/2 are kept as orphans"
+ },
+ {
   "line": 1995,
   "change": "edit",
   "scheme": "slippery_slope_base_case",
@@ -8578,6 +8930,105 @@
   "before": "",
   "after": "",
   "reason": "D031: the commitment form of sunk costs (25), a scheme of its own. Decided under the owner's standing rule of 2026-11-22 (proposal D022-D093)"
+ },
+ {
+  "line": 2042,
+  "change": "insert after",
+  "scheme": "verbal_classification",
+  "scheme_after": "verbal_classification",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    exceptions:",
+  "reason": "change 6, proposal D186: D032: verbal_classification gets an exception for a doubtful classification, doubtful_classification(F,G), which the book's 14/CQ2 asks about (a classification resting on a definition open to doubt)"
+ },
+ {
+  "line": 2042,
+  "change": "insert after",
+  "scheme": "verbal_classification",
+  "scheme_after": "verbal_classification",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - doubtful_classification(F,G)",
+  "reason": "change 6, proposal D186: D032: verbal_classification gets an exception for a doubtful classification, doubtful_classification(F,G), which the book's 14/CQ2 asks about (a classification resting on a definition open to doubt)"
+ },
+ {
+  "line": 2054,
+  "change": "edit",
+  "scheme": "witness_testimony",
+  "scheme_after": "witness_testimony",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "    variables: [W,D,S]",
+  "after": "    variables: [W,D,S,T]",
+  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+ },
+ {
+  "line": 2058,
+  "change": "edit",
+  "scheme": "witness_testimony",
+  "scheme_after": "witness_testimony",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - in_domain(D,S)",
+  "after": "      - in_domain(S,D)",
+  "reason": "change 6, proposal D186: D034: in_domain(S,D) in witness_testimony too, the order position_to_know and every other scheme use, so that one game question asks about both"
+ },
+ {
+  "line": 2060,
+  "change": "edit",
+  "scheme": "witness_testimony",
+  "scheme_after": "witness_testimony",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - asserts(W,S)",
+  "after": "      - testifies(W,T)",
+  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+ },
+ {
+  "line": 2060,
+  "change": "insert after",
+  "scheme": "witness_testimony",
+  "scheme_after": "witness_testimony",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - account_contains(T,S)",
+  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+ },
+ {
+  "line": 2062,
+  "change": "edit",
+  "scheme": "witness_testimony",
+  "scheme_after": "witness_testimony",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - internally_consistent(S)",
+  "after": "      - internally_consistent(T)",
+  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+ },
+ {
+  "line": 2064,
+  "change": "edit",
+  "scheme": "witness_testimony",
+  "scheme_after": "witness_testimony",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - inconsistent_with_known_facts(S)",
+  "after": "      - inconsistent_with_known_facts(T)",
+  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+ },
+ {
+  "line": 2065,
+  "change": "edit",
+  "scheme": "witness_testimony",
+  "scheme_after": "witness_testimony",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - inconsistent_with_other_witnesses(S)",
+  "after": "      - inconsistent_with_other_witnesses(T)",
+  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
  },
  {
   "line": 2068,
@@ -11427,5 +11878,1193 @@
   "before": "",
   "after": "      - good_outweighs_prospect(X,G)",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  - id: bridge_from_popular_opinion",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    meta:",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      title: From General Acceptance to the Claim (bridge)",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      source: >",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        WAG's bridge (decision D011, with D075; applied by change 6, proposal D186), after Walton 1999, pp.",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        166-167, 224, 236, and Walton 2006, pp. 91-92: an explicit warrant from popular_opinion's conclusion to",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        the claim, with an exception of its own, never counted as evidence beside the reason it bridges. Not in",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        the compendium.",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    variables: [A]",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    conclusions:",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - A",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    premises:",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - reason_in_favor(A)",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    exceptions:",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_popular_opinion",
+  "scheme_after": "bridge_from_popular_opinion",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - acceptance_not_evidence(A)",
+  "reason": "change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  - id: predicted_to_possible",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    meta:",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      title: From a Predicted Event to a Possible One",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      source: >",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        WAG's scheme (decision D037, 2026-11-22; applied by change 6, proposal D186): an event that will occur",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        may occur, in the same context, so that a causal step from an actual cause (cause_to_effect, which",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        concludes will_occur) meets a modal step (cause_to_effect_modal, from may_occur) when the two are",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        chained (D037, D038). Nothing derives has_occurred from will_occur (D037). Not in the compendium.",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    variables: [E]",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    conclusions:",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - may_occur(E)",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    premises:",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "predicted_to_possible",
+  "scheme_after": "predicted_to_possible",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - will_occur(E)",
+  "reason": "change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  - id: bridge_from_causal_chain",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    meta:",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      title: From a Causal Chain to a Consequence (bridge)",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      source: >",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        WAG's bridges (decision D038, under D075; applied by change 6, proposal D186), after 28 (Walton, Reed and",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        Macagno 2008, p. 328; Walton 1995, pp. 140-142): an action that brings about E, and E's causing G, back",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        the consequence schemes' premise that the action brings about G, one causal link at a time, with cause to",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        effect's exception interference(E,G). Not in the compendium.",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    variables: [A,E,G]",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    conclusions:",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - brings_about(A,G)",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    premises:",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - brings_about(A,E)",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - causes(E,G)",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    exceptions:",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain",
+  "scheme_after": "bridge_from_causal_chain",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - interference(E,G)",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  - id: bridge_from_causal_chain_modal",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    meta:",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      title: From a Possible Causal Chain to a Possible Consequence (bridge)",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      source: >",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        WAG's bridges (decision D038, under D075; applied by change 6, proposal D186), after 28 (Walton, Reed and",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        Macagno 2008, p. 328; Walton 1995, pp. 140-142): the modal form of bridge_from_causal_chain, from an",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        action that may bring about E, and E's causing G, to may_bring_about(A,G), the premise of the modal",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        consequence schemes (D008). Not in the compendium.",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    variables: [A,E,G]",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    conclusions:",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - may_bring_about(A,G)",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    premises:",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - may_bring_about(A,E)",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - causes(E,G)",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    exceptions:",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "bridge_from_causal_chain_modal",
+  "scheme_after": "bridge_from_causal_chain_modal",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - interference(E,G)",
+  "reason": "change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  - id: precaution",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    meta:",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      title: Precaution against a Catastrophic, Irreversible Harm",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      source: >",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        WAG's domain version of negative_consequences_modal (candidate C008, decision D083, 2026-12-13; applied",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        by change 6, proposal D186): the harm the action may bring about would be catastrophic and could not be",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        undone, each a premise its arguer supports. It keeps the modal scheme's premises, exceptions and",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        conclusion, so it reaches the practical conclusion only by bridge_from_possible_harm, whose premise asks",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        whether the chance matters to the decision given what the harm would be: a merely conceivable harm is",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        no veto. Not in the compendium.",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    variables: [A,G]",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    conclusions:",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - may_be_unwise_to_perform(A,G)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    premises:",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - may_bring_about(A,G)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - bad(G)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - catastrophic(G)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - irreversible(G)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    exceptions:",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - good_outweighs(A,G)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - too_slight(A,G)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "precaution",
+  "scheme_after": "precaution",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - harm_discounted_by_bearer(A,G)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  - id: greater_good",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    meta:",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      title: The Greater Good",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      source: >",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        WAG's domain version of good_outweighs_bad (candidate C013, decision D083, 2026-12-13; applied by change",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        6, proposal D186): an answer scheme (D075) that concludes negative consequences' exception",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        good_outweighs(A,B) from a good G that the action A brings about, that matters more than the harm B,",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        and that cannot be had without B. D083 added brings_about(A,G) to the candidate's sketch: A's bringing",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        about what G needs does not give G. After the side-effects premise of practical reasoning (Walton 1998,",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        The New Dialectic, p. 155). Not in the compendium.",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    variables: [A,B,G]",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    conclusions:",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - good_outweighs(A,B)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    premises:",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - brings_about(A,B)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - bad(B)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - brings_about(A,G)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - needed_for(B,G)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - good(G)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "greater_good",
+  "scheme_after": "greater_good",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - matters_more(G,B)",
+  "reason": "change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)"
  }
 ]

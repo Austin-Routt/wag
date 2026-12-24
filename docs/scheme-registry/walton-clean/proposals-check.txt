@@ -3,14 +3,14 @@ walton-check walton.proposals.yml
 == 1. import ==
 strict YAML decode (unknown or duplicate keys): 0 error(s)
 stderr during import: ""
-schemes: 144, language keys: 500
+schemes: 150, language keys: 510
 
 == 2. Carneades validator ==
 before instantiation: 0 problem(s)
 after instantiating every scheme: 0 problem(s)
 
 == 3. InstantiateScheme ==
-  1 popular_opinion                            PASS  args=1/1 premises+assumptions=3 exceptions=1
+  1 popular_opinion                            PASS  args=1/1 premises+assumptions=2 exceptions=1
   2 pop_scheme                                 PASS  args=2/2 premises+assumptions=1 exceptions=0
   3 position_to_know_ad_populum                PASS  args=1/1 premises+assumptions=2 exceptions=0
   4 expert_opinion_ad_populum                  PASS  args=1/1 premises+assumptions=2 exceptions=0
@@ -39,7 +39,7 @@ after instantiating every scheme: 0 problem(s)
  27 opposition-normative                       PASS  args=1/1 premises+assumptions=2 exceptions=0
  28 rhetorical_oppositions_normative           PASS  args=1/1 premises+assumptions=2 exceptions=0
  29 rhetorical_oppositions_descriptive         PASS  args=1/1 premises+assumptions=2 exceptions=0
- 30 alternative_cognitive                      PASS  args=1/1 premises+assumptions=2 exceptions=0
+ 30 alternative_cognitive                      PASS  args=1/1 premises+assumptions=2 exceptions=1
  31 alternative_normative                      PASS  args=1/1 premises+assumptions=2 exceptions=0
  32 verbal_classification_vagueness            PASS  args=1/1 premises+assumptions=3 exceptions=1
  33 verbal_classification_arbitrariness        PASS  args=1/1 premises+assumptions=3 exceptions=0
@@ -120,7 +120,7 @@ after instantiating every scheme: 0 problem(s)
 108 ignorance                                  PASS  args=1/1 premises+assumptions=2 exceptions=1
 109 negative_consequences                      PASS  args=1/1 premises+assumptions=2 exceptions=4
 110 negative_consequences_reasoning            PASS  args=1/1 premises+assumptions=2 exceptions=1
-111 position_to_know                           PASS  args=1/1 premises+assumptions=3 exceptions=1
+111 position_to_know                           PASS  args=1/1 premises+assumptions=3 exceptions=2
 112 positive_consequences                      PASS  args=1/1 premises+assumptions=2 exceptions=5
 113 bad_outweighs_good                         PASS  args=1/1 premises+assumptions=3 exceptions=0
 114 good_outweighs_bad                         PASS  args=1/1 premises+assumptions=3 exceptions=0
@@ -138,8 +138,8 @@ after instantiating every scheme: 0 problem(s)
 126 slippery_slope_inductive_step              PASS  args=1/1 premises+assumptions=2 exceptions=0
 127 sunk_costs                                 PASS  args=1/1 premises+assumptions=3 exceptions=1
 128 sunk_costs_precommitment                   PASS  args=1/1 premises+assumptions=2 exceptions=0
-129 verbal_classification                      PASS  args=1/1 premises+assumptions=2 exceptions=0
-130 witness_testimony                          PASS  args=1/1 premises+assumptions=5 exceptions=4
+129 verbal_classification                      PASS  args=1/1 premises+assumptions=2 exceptions=1
+130 witness_testimony                          PASS  args=1/1 premises+assumptions=6 exceptions=4
 131 a_fortiori                                 PASS  args=1/1 premises+assumptions=3 exceptions=1
 132 parallel_argument_refutation               PASS  args=1/1 premises+assumptions=3 exceptions=1
 133 incentive_prediction                       PASS  args=1/1 premises+assumptions=3 exceptions=1
@@ -154,7 +154,13 @@ after instantiating every scheme: 0 problem(s)
 142 pragmatic_evaluation_bad                   PASS  args=1/1 premises+assumptions=2 exceptions=1
 143 pragmatic_evaluation_good_modal            PASS  args=1/1 premises+assumptions=3 exceptions=1
 144 pragmatic_evaluation_bad_modal             PASS  args=1/1 premises+assumptions=3 exceptions=1
-schemes failing instantiation: 0 of 144
+145 bridge_from_popular_opinion                PASS  args=1/1 premises+assumptions=1 exceptions=1
+146 predicted_to_possible                      PASS  args=1/1 premises+assumptions=1 exceptions=0
+147 bridge_from_causal_chain                   PASS  args=1/1 premises+assumptions=2 exceptions=1
+148 bridge_from_causal_chain_modal             PASS  args=1/1 premises+assumptions=2 exceptions=1
+149 precaution                                 PASS  args=1/1 premises+assumptions=4 exceptions=3
+150 greater_good                               PASS  args=1/1 premises+assumptions=6 exceptions=0
+schemes failing instantiation: 0 of 150
 
 == 4. language ==
 0 problem(s)
@@ -162,7 +168,7 @@ schemes failing instantiation: 0 of 144
 declared variables used in no formula (informational): 0
 
 == per scheme (checks 2-4) ==
-schemes passing every check: 144 of 144
+schemes passing every check: 150 of 150
 problems not tied to one scheme (language keys etc.): 0
 
 == GATE ==

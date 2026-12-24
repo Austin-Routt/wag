@@ -460,6 +460,71 @@ def main(outdir):
       "from the whole to each of its parts (its divisional heredity, p. 207), which 10.1's question asks about. "
       "`has_property(A,P)` is now a premise as well as a conclusion, so its template no longer opens with a conclusion's "
       "\"Therefore,\". The new template is in our own words. |")
+    w("| `sign` | exception `more_reliable` → `more_reliable(A,B)`; the template `more_reliable/0` → `more_reliable/2`, "
+      "in our own words | 2026-12-24 | Decision D002 (2026-11-22; WAG's proposal D186, change 6). The 0-ary exception "
+      "was one statement for every sign argument, so another explanation shown against one defeated them all; it names "
+      "the finding and the proposition it would indicate, as the schemes library has it. |")
+    w("| `position_to_know` | exception `unreliable_in_domain(W,D)` added (new template) | 2026-12-24 | Decision D010 (the "
+      "same proposal). The book's 1/CQ2 asks whether the source is honest and reliable; only dishonesty had a formula. "
+      "A sincere source may still be unreliable on the claim, and the exception is scoped to the claim's domain. |")
+    w("| `popular_opinion`; `bridge_from_popular_opinion` (new) | premise `generally_true(A)` → `generally_accepted(A)`, "
+      "whose template reads \"is generally accepted as true\" (`generally_true/1` left as an orphan); the assumption `generally_accepted(A)` removed; the bridge: "
+      "premise `reason_in_favor(A)`, exception `acceptance_not_evidence(A)` (new template), conclusion `A` | 2026-12-24 | "
+      "Decisions D012, D013 and D011 (the same proposal). The general acceptance premise was written twice, and the "
+      "premise's name said \"true\"; one premise stays, as the compendium prints it (4). The conclusion stays "
+      "`reason_in_favor(A)`, as the book concludes; the bridge carries it to A where a game needs it, an explicit "
+      "warrant with an exception of its own, never counted beside the reason it bridges. Not in the compendium. |")
+    w("| `alternative_cognitive`, `alternative_normative` | `alternative_cognitive`: exception "
+      "`unconsidered_alternative(A,B)` added; `alternative_normative`: premise `can_be_required(A,B)` → "
+      "`exclusive_requirement_alternatives(A,B)`, conclusion `not_required(B)` → `¬is_required(B)` (new templates; `can_be_required/2` and `not_required/1` left as orphans) | "
+      "2026-12-24 | Decisions D015, D016 and D017 (the same proposal). An alternative the argument did not consider is "
+      "the critic's to show; the normative scheme's alternatives exclude each other in its premise, the proponent's to "
+      "show, and its conclusion denies a requirement, which meets only `is_required(B)`: not required is not should "
+      "not be done. |")
+    w("| `correlation_to_cause` | assumption `explanatory_theory(E1,E2)` → `more_than_coincidence(E1,E2)` (new template; "
+      "`explanatory_theory/2` left as an orphan) | 2026-12-24 | Decision D018 (the same proposal; the name from the "
+      "developer's note from the literature). The book's second question (29/CQ2) asks for any reason to think the "
+      "correlation more than a coincidence; a theory of how E1 causes E2 is one such reason. The formula is widened, an "
+      "assumption still, and `links.json` records the migration. |")
+    w("| `verbal_classification` | exception `doubtful_classification(F,G)` added (new template) | 2026-12-24 | "
+      "Decision D032 (the same proposal). The book's 14/CQ2 asks whether the classification rests on a definition "
+      "open to doubt; the scheme had no exception, which made it the deductive form. |")
+    w("| `witness_testimony` | `in_domain(D,S)` → `in_domain(S,D)`; variable T, the testimony: `asserts(W,S)` → "
+      "`testifies(W,T)` and `account_contains(T,S)` (new templates); `internally_consistent`, "
+      "`inconsistent_with_known_facts` and `inconsistent_with_other_witnesses` take T | 2026-12-24 | Decisions D034 "
+      "and D035 (the same proposal). The domain formula is position_to_know's, so that one game question asks about "
+      "both; the book's three consistency questions (3/CQ1-CQ3) are about what the witness said, the whole account, "
+      "not the one statement S. |")
+    w("| `predicted_to_possible`, `bridge_from_causal_chain`, `bridge_from_causal_chain_modal` (new) | written for WAG: "
+      "`will_occur(E)`, so `may_occur(E)`; `brings_about(A,E)` or `may_bring_about(A,E)` and `causes(E,G)`, with the "
+      "exception `interference(E,G)`, so `brings_about(A,G)` or `may_bring_about(A,G)` | 2026-12-24 | Decisions D037 "
+      "and D038 (the same proposal). Causal steps chained meet only through schemes of their own, in the same "
+      "context: nothing derives `has_occurred` from `will_occur`, and a causal chain backs a consequence argument's "
+      "premise only through a bridge that keeps the steps' modality. Not in the compendium. |")
+    w("| `exception_to_rule` | variable C2, the current case; premise `similar_case(C)` → `similar_to(C,C2)`; exception "
+      "`relevant_differences(R,C)` → `difference_against(C,C2,S)`, analogy's formula and template; `similar_case/1` and "
+      "`relevant_differences/2` left as orphans | 2026-12-24 | Decision D058 (the same proposal; the form from the "
+      "developer's note from the literature). The exception put the rule R where a case belongs; it compares the "
+      "precedent case with the current one, naming both, as D001's two-case analogy does, and tells against the "
+      "conclusion, as a distinguishing difference does; the similarity premise binds the current case. |")
+    w("| `opposition-normative` | premises `cannot_present_sametime(A,X,X2)` → `cannot_opposite_evaluation(A,X,X2)` "
+      "(the upstream's unused template, reworded) and `receives_evaluation(A,X2)` → `receives_evaluation(A,X)`; the "
+      "cleaning's template `cannot_present_sametime/3` removed | 2026-12-24 | X1 and X1b, settled by the developer from "
+      "the literature (D166's practice; the same proposal). The normative scheme's major premise is the conditional of "
+      "11.2, three places, which borrowed the descriptive conclusion's two-place predicate; its minor premise is that "
+      "conditional's antecedent, correcting the book's misprint, so that the scheme no longer argues that A receives "
+      "X2 and so cannot receive it. `opposition-descriptive_1` is unchanged. |")
+    w("| `illustration` | variables `[X,Y,P1,P2]` → `[Y,P1,P2]`; premise `usually_properties(X,P1,P2)` → "
+      "`usually_properties(P1,P2)`, `usually_properties/3` left as an orphan | 2026-12-24 | X2, settled by the developer "
+      "from the literature (D166's practice; the same proposal). The rule an illustration confirms is the generalization "
+      "over any individual that `from_example` concludes since D014; X was in no other formula. |")
+    w("| `precaution`, `greater_good` (new) | domain versions: `negative_consequences_modal` with `catastrophic(G)` and "
+      "`irreversible(G)` added; `good_outweighs_bad` as candidate C013's sketch, `brings_about(A,B)`, `bad(B)`, "
+      "`brings_about(A,G)`, `needed_for(B,G)`, `good(G)`, `matters_more(G,B)`, so `good_outweighs(A,B)` (the "
+      "sketches' templates) | 2026-12-24 | Decision D083 (2026-12-13; the same proposal): candidates C008 and C013. "
+      "Precaution keeps the modal scheme's exceptions and conclusion, so it reaches the practical conclusion only by "
+      "`bridge_from_possible_harm`; the greater good is an answer scheme for negative consequences' exception. Not in "
+      "the compendium. |")
     w("")
 
     # ---- repairs list -------------------------------------------------------
@@ -598,10 +663,12 @@ def main(outdir):
     w("")
     w("### 0-ary atoms")
     w("")
-    w("These 19 atoms stay 0-ary; only their language keys got `/0`. A 0-ary atom is one statement for every instance of "
+    w("These 18 atoms stay 0-ary; only their language keys got `/0`. A 0-ary atom is one statement for every instance of "
       "its scheme, so answering it once answers it for all. That is right for a general principle and wrong for anything "
       "about the instance. I gave arguments only to `reapplication_sequence`, because the gate needed it. The others "
-      "change which statement the scheme asserts and are left to the owner.")
+      "change which statement the scheme asserts and are left to the owner. Sign's `more_reliable` was a nineteenth, "
+      "until decision D002 gave it the finding and the proposition it would indicate, `more_reliable(A,B)` (change 6, "
+      "proposal D186).")
     w("")
     w("| atom | scheme, role | what it is about | suggestion |")
     w("|---|---|---|---|")
@@ -651,19 +718,19 @@ CONCERNS = [
     "to its parts (the category file A/2 has a `whole_into_parts` scheme): D042 repaired it on 2026-12-06, applied with "
     "D154 (proposal D042-D154). `composition_generic` is unchanged: its assumption `all_parts_has(A,P)` restates its "
     "premise rather than the heredity its question (9.1's CQ1) asks about.",
-    "`opposition-normative`: the premise `receives_evaluation(A,X2)` and the conclusion `cannot_receive_evaluation(A,X2)` are "
-    "about the same evaluation X2; the premise is presumably about X. The 3-place premise uses `cannot_present_sametime`, while the "
-    "unused template `cannot_opposite_evaluation/3` (\"If %s receives the evaluation %s. It cannot receive the opposite "
-    "evaluation %s…\") looks like the intended predicate. I added a `cannot_present_sametime/3` template worded like the /2 one, "
-    "and did not change the formula.",
+    "`opposition-normative`: the premise `receives_evaluation(A,X2)` and the conclusion `cannot_receive_evaluation(A,X2)` were "
+    "about the same evaluation X2, the premise presumably about X; the 3-place premise used `cannot_present_sametime`, while the "
+    "unused template `cannot_opposite_evaluation/3` looked like the intended predicate. The cleaning added a "
+    "`cannot_present_sametime/3` template and did not change the formula. Change 6 (proposal D186, X1 and X1b) repaired both: "
+    "`cannot_opposite_evaluation(A,X,X2)`, its template reworded, and `receives_evaluation(A,X)`; the /3 template went.",
     "The other opposition schemes (`opposition-descriptive_1/2/3`, `rhetorical_oppositions_descriptive`; book p. 317–318) "
     "have the content errors the audit lists (REPORT.md 3.5). I renamed their primed variables and changed nothing else; "
     "they were not checked against the book.",
     "`evidence_hypothesis_falsification` concluded `¬A`, which restated its premise `event_false(A)`, and assumed "
     "`sufficient_correlation(A,H)`, where verification has `sufficient_correlation(H,A)`: D054 repaired both on 2026-12-04 "
     "(proposal D014-D054).",
-    "`witness_testimony`: `in_domain(D,S)` reverses the order every other scheme uses (`in_domain(S,D)`). It is inherited from "
-    "upstream Carneades.",
+    "`witness_testimony`: `in_domain(D,S)` reversed the order every other scheme uses (`in_domain(S,D)`), inherited from "
+    "upstream Carneades: D034 repaired it in change 6 (proposal D186), with D035's variable for the testimony.",
     "`bias`: the conditional premise `not_taken_both(X,C)` is about X, not the biased arguer A, so X is otherwise unconstrained.",
     "`two_person_practical`: the exceptions `alternative_means(A,X)` and `side_effect_other_act(B,A)` do not fit the order "
     "of their templates' arguments (\"alternative means of realizing %s other than %s\"; \"Carrying out %s … %s other goals\").",
@@ -678,7 +745,8 @@ CONCERNS = [
     "template (\"%s is a set of data or supposed facts in case %s.\"); the role of A there is a guess.",
     "`exception_to_rule` (was `exeption_to_rule`): the content is upstream Carneades `precedent` with a new id and title. "
     "The README says Walton renamed the scheme, but the formulas were not changed. Check against the book (AS57). Its "
-    "exception `relevant_differences(R,C)` puts the rule where a case belongs (WAG's decision D058).",
+    "exception `relevant_differences(R,C)` put the rule where a case belongs: D058 repaired it in change 6 (proposal "
+    "D186), the exception `difference_against(C,C2,S)` naming the precedent and the current case.",
     "Templates I fitted to the formula as used, where the original template suggests the formula may have lost an argument: "
     "`strongly_occur(X)` (template had the consequences C too; since D055, on 2026-10-23, the formula is "
     "`strongly_occur(X,C)`), `cited_bad_consequences(X)` (the consequences; C occurs in "
@@ -709,7 +777,6 @@ ZERO_ARY = [
     ("`more_important_ends`", "end_and_means_2, premise", "general principle", "fine as 0-ary"),
     ("`not_normal`", "negative_normal_expectations, conclusion", "\"the situation\"; no variable", "e.g. `not_normal(A)`"),
     ("`sufficient_evidence`", "negative_practical, assumption", "the search for evidence about A", "e.g. `sufficient_evidence(A)`"),
-    ("`more_reliable`", "sign, exception", "\"the sign\" = A", "`more_reliable(A)` (as in cq_drafts.json)"),
     ("`reference_class`", "retroductive, assumption", "\"this event\"; no event variable", "leave"),
     ("`attack_well_supported`", "ad_hominem, assumption", "the character attack on A", "`attack_well_supported(A)`"),
     ("`character_relevant`", "ad_hominem, assumption", "\"the argument\" = S", "`character_relevant(S)`"),

@@ -1,6 +1,6 @@
 # walton.yml cleanup: changelog
 
-Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (2790 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): the same 111 schemes in the same order, 34 of them changed by the owner's decisions (`ad_baculum`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `danger`, `division_generic`, `end_and_means_1`, `evidence_hypothesis_falsification`, `fear`, `from_example`, `group_2`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `waste`), and 33 added by them (`a_fortiori`, `bad_outweighs_good`, `better_course`, `better_means`, `bridge_from_agent`, `bridge_from_continuing`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `counterexample`, `end_and_means_bad`, `end_and_means_less_bad`, `factor_interference`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `harm_reduction`, `incentive_prediction`, `lesser_evil`, `negative_consequences_modal`, `negative_consequences_reasoning`, `parallel_argument_refutation`, `positive_consequences_modal`, `pragmatic_evaluation_bad`, `pragmatic_evaluation_bad_modal`, `pragmatic_evaluation_good`, `pragmatic_evaluation_good_modal`, `precedent_slippery_slope`, `relevant_difference`, `slight_consequence`, `sunk_costs_precommitment`, `treat_alike`, `whole_into_parts`); 144 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
+Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (2912 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): the same 111 schemes in the same order, 45 of them changed by the owner's decisions (`ad_baculum`, `alternative_cognitive`, `alternative_normative`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `correlation_to_cause`, `danger`, `division_generic`, `end_and_means_1`, `evidence_hypothesis_falsification`, `exception_to_rule`, `fear`, `from_example`, `group_2`, `illustration`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `opposition-normative`, `popular_opinion`, `position_to_know`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `sign`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `verbal_classification`, `waste`, `witness_testimony`), and 39 added by them (`a_fortiori`, `bad_outweighs_good`, `better_course`, `better_means`, `bridge_from_agent`, `bridge_from_causal_chain`, `bridge_from_causal_chain_modal`, `bridge_from_continuing`, `bridge_from_popular_opinion`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `counterexample`, `end_and_means_bad`, `end_and_means_less_bad`, `factor_interference`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `greater_good`, `harm_reduction`, `incentive_prediction`, `lesser_evil`, `negative_consequences_modal`, `negative_consequences_reasoning`, `parallel_argument_refutation`, `positive_consequences_modal`, `pragmatic_evaluation_bad`, `pragmatic_evaluation_bad_modal`, `pragmatic_evaluation_good`, `pragmatic_evaluation_good_modal`, `precaution`, `precedent_slippery_slope`, `predicted_to_possible`, `relevant_difference`, `slight_consequence`, `sunk_costs_precommitment`, `treat_alike`, `whole_into_parts`); 150 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
 
 ## Gate
 
@@ -12,14 +12,14 @@ Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (
 | 1 strict-decode errors | 1 | 3 | 0 | 0 |
 | 1 stderr during import | none | yes | none | none |
 | 2 validator problems (before / after instantiation) | – | 142 / 155 | 5 / 5 | 0 / 0 |
-| 3 schemes failing InstantiateScheme checks | – | 34 of 111 | 0 of 144 | 0 of 144 |
+| 3 schemes failing InstantiateScheme checks | – | 34 of 111 | 0 of 150 | 0 of 150 |
 | 4 language problems | – | 93 | 0 | 0 |
-| schemes passing checks 2–4 | – | 66 of 111 | 142 of 144 | 144 of 144 |
+| schemes passing checks 2–4 | – | 66 of 111 | 148 of 150 | 150 of 150 |
 | **GATE** | **FAIL** | **FAIL** | **FAIL** | **PASS** |
 
 (The validator count before instantiation for the syntax-only file includes one entry for the term-parser errors printed to stderr, and 4 for the reserved names `is` (D084) and `true` (repaired by the cleaning), which the engine's validator has reported since 2026-11-22; the audit's 137 is the same list without these 5.)
 
-**The cleaned file does not pass the whole gate.** Checks 1, 3 and 4 pass for all 144 schemes, and check 2 passes for 142. Two fail one validator rule only: every variable must occur in a premise. In `ad_hominem` and `regulative_rule`, a variable occurs only in the conclusion or an exception. Fixing that means adding or changing a premise, which the rules for this cleanup forbid. See [Schemes that cannot pass without a change of meaning](#schemes-that-cannot-pass-without-a-change-of-meaning). D084 renamed the reserved predicate `is/2` to `is_a/2` in `group_2`, `rule_physical_world_1` and the language key, preserving the template and argument order. The engine reported three related reserved-name problems before this migration; they are now gone. These schemes still instantiate correctly (check 3), and WAG's loader does not run the validator.
+**The cleaned file does not pass the whole gate.** Checks 1, 3 and 4 pass for all 150 schemes, and check 2 passes for 148. Two fail one validator rule only: every variable must occur in a premise. In `ad_hominem` and `regulative_rule`, a variable occurs only in the conclusion or an exception. Fixing that means adding or changing a premise, which the rules for this cleanup forbid. See [Schemes that cannot pass without a change of meaning](#schemes-that-cannot-pass-without-a-change-of-meaning). D084 renamed the reserved predicate `is/2` to `is_a/2` in `group_2`, `rule_physical_world_1` and the language key, preserving the template and argument order. The engine reported three related reserved-name problems before this migration; they are now gone. These schemes still instantiate correctly (check 3), and WAG's loader does not run the validator.
 
 WAG's own lint (`wag-cli --lint --data DIR`, with the cleaned file as `schemes/core.yml` and a copy of WAG's NASCQ data) reports **0 errors and 1 warning** for the cleaned file. The warning is `no template for ¬/1`: WAG's convention is a `¬p/n` key per negated predicate, and without one a negation reads "it is not the case that …". WAG's lint no longer loads the syntax-only file, since the engine's import became strict (`check/wag-lint-syntax-only.txt`; before 2026-11-22 it reported 58 language findings). Its NASCQ findings come from WAG's data, which targets `core.yml`, and are not about this file.
 
@@ -34,11 +34,11 @@ WAG's own lint (`wag-cli --lint --data DIR`, with the cleaned file as `schemes/c
 | variable | 24 | 22 |
 | template | 46 | 44 |
 | repair — needs approval | 0 | 0 |
-| repair — owner decision | 184 | 154 |
-| addition — owner decision | 654 | 64 |
-| **total** | **1039** | **352** distinct lines (a line can carry edits of several categories) |
+| repair — owner decision | 221 | 186 |
+| addition — owner decision | 766 | 66 |
+| **total** | **1188** | **376** distinct lines (a line can carry edits of several categories) |
 
-Unified diff against the original (`walton.diff`): 279 lines removed, 1000 added. That is 273 lines changed in place, 6 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), 7 inserted (the templates `cannot_present_sametime/3` and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); 838 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
+Unified diff against the original (`walton.diff`): 298 lines removed, 1141 added. That is 290 lines changed in place, 8 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), 7 inserted (the templates `cannot_present_sametime/3` and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); 987 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
 
 Typo edits by kind: predicate names (incl. 1 key deleted) 48, template words 26, sources 22, titles 16, scheme ids 4, other 1. The `popular_practise` rename also renames the scheme id (counted under predicate names). The titles count includes the 5 lines inserted for `abduction`'s `meta` block (D154): its key, its title, and its source's key and two lines.
 
@@ -76,6 +76,18 @@ These change what schemes say, add one, or apply an authorized vocabulary migrat
 | `finding_out_first` (new) | written for WAG: premises `settles_whether(I,A,G)`, `done_in_time(I,A)` and `worth_its_costs(I,A,G)`; conclusion `worth_finding_out_first(A,G)` (new templates) | 2026-11-26 | Decision D095 (3), taken by the owner (WAG's proposal D095, version 2, after an independent review). The answer scheme for the bridges' exception: it concludes the exception from the conditions of the owner's declaration under D053, that an investigation I would settle whether A brings about G, reliably enough, before the decision on A must be taken, at a cost and risk worth bearing, so that the game can tell a made-out answer from a bare claim of knowability. No premise makes the decision wait. After Walton, The New Dialectic (1998), p. 203, and Fundamentals of Critical Argumentation (2006), p. 85; not in the compendium. |
 | `cause_to_effect`, `cause_to_effect_modal` | exception `interference(E1)` → `interference(E1,E2)`; the template `interference/1` replaced by `interference/2`; `cause_to_effect`'s source names the book's entry 28 (p. 328) and the reference it prints | 2026-11-27 | Decisions D071 (2026-11-22) and D097 (2026-11-27), and D040 (WAG's proposal D040-D071-D097, version 2, after an independent review). A formula with the cause alone was shared by every causal step from that cause, and in Carneades an exception that holds undercuts every argument that lists it: an answer that blocked one effect blocked the steps to all the others. The exception names the effect it blocks; the template says that another causal factor in the case keeps, or would keep, the cause from bringing about the effect. |
 | `division_generic` | premise `all_parts_property(A,P)` → `has_property(A,P)`; conclusion `has_property(A,P)` → `all_parts_property(A,P)`; assumption `all_parts_has(A,P)` → `divisionally_hereditary(A,P)` (new template); the template `has_property/2` loses its "Therefore," | 2026-12-06 | Decision D042 (2026-11-22), applied with D154 (2026-12-06), which the owner decided after the reviews of wave 0 (WAG's proposal D042-D154). `division_generic` was a copy of `composition_generic`, from the parts to the whole, the registry's one tolerated error. Division runs from the whole to its parts (the compendium's 10.1, p. 317; its cited source, Woods and Walton 1982, pp. 206–208): composition's two statements the other way round (p. 208), with an assumption of its own, that the property passes from the whole to each of its parts (its divisional heredity, p. 207), which 10.1's question asks about. `has_property(A,P)` is now a premise as well as a conclusion, so its template no longer opens with a conclusion's "Therefore,". The new template is in our own words. |
+| `sign` | exception `more_reliable` → `more_reliable(A,B)`; the template `more_reliable/0` → `more_reliable/2`, in our own words | 2026-12-24 | Decision D002 (2026-11-22; WAG's proposal D186, change 6). The 0-ary exception was one statement for every sign argument, so another explanation shown against one defeated them all; it names the finding and the proposition it would indicate, as the schemes library has it. |
+| `position_to_know` | exception `unreliable_in_domain(W,D)` added (new template) | 2026-12-24 | Decision D010 (the same proposal). The book's 1/CQ2 asks whether the source is honest and reliable; only dishonesty had a formula. A sincere source may still be unreliable on the claim, and the exception is scoped to the claim's domain. |
+| `popular_opinion`; `bridge_from_popular_opinion` (new) | premise `generally_true(A)` → `generally_accepted(A)`, whose template reads "is generally accepted as true" (`generally_true/1` left as an orphan); the assumption `generally_accepted(A)` removed; the bridge: premise `reason_in_favor(A)`, exception `acceptance_not_evidence(A)` (new template), conclusion `A` | 2026-12-24 | Decisions D012, D013 and D011 (the same proposal). The general acceptance premise was written twice, and the premise's name said "true"; one premise stays, as the compendium prints it (4). The conclusion stays `reason_in_favor(A)`, as the book concludes; the bridge carries it to A where a game needs it, an explicit warrant with an exception of its own, never counted beside the reason it bridges. Not in the compendium. |
+| `alternative_cognitive`, `alternative_normative` | `alternative_cognitive`: exception `unconsidered_alternative(A,B)` added; `alternative_normative`: premise `can_be_required(A,B)` → `exclusive_requirement_alternatives(A,B)`, conclusion `not_required(B)` → `¬is_required(B)` (new templates; `can_be_required/2` and `not_required/1` left as orphans) | 2026-12-24 | Decisions D015, D016 and D017 (the same proposal). An alternative the argument did not consider is the critic's to show; the normative scheme's alternatives exclude each other in its premise, the proponent's to show, and its conclusion denies a requirement, which meets only `is_required(B)`: not required is not should not be done. |
+| `correlation_to_cause` | assumption `explanatory_theory(E1,E2)` → `more_than_coincidence(E1,E2)` (new template; `explanatory_theory/2` left as an orphan) | 2026-12-24 | Decision D018 (the same proposal; the name from the developer's note from the literature). The book's second question (29/CQ2) asks for any reason to think the correlation more than a coincidence; a theory of how E1 causes E2 is one such reason. The formula is widened, an assumption still, and `links.json` records the migration. |
+| `verbal_classification` | exception `doubtful_classification(F,G)` added (new template) | 2026-12-24 | Decision D032 (the same proposal). The book's 14/CQ2 asks whether the classification rests on a definition open to doubt; the scheme had no exception, which made it the deductive form. |
+| `witness_testimony` | `in_domain(D,S)` → `in_domain(S,D)`; variable T, the testimony: `asserts(W,S)` → `testifies(W,T)` and `account_contains(T,S)` (new templates); `internally_consistent`, `inconsistent_with_known_facts` and `inconsistent_with_other_witnesses` take T | 2026-12-24 | Decisions D034 and D035 (the same proposal). The domain formula is position_to_know's, so that one game question asks about both; the book's three consistency questions (3/CQ1-CQ3) are about what the witness said, the whole account, not the one statement S. |
+| `predicted_to_possible`, `bridge_from_causal_chain`, `bridge_from_causal_chain_modal` (new) | written for WAG: `will_occur(E)`, so `may_occur(E)`; `brings_about(A,E)` or `may_bring_about(A,E)` and `causes(E,G)`, with the exception `interference(E,G)`, so `brings_about(A,G)` or `may_bring_about(A,G)` | 2026-12-24 | Decisions D037 and D038 (the same proposal). Causal steps chained meet only through schemes of their own, in the same context: nothing derives `has_occurred` from `will_occur`, and a causal chain backs a consequence argument's premise only through a bridge that keeps the steps' modality. Not in the compendium. |
+| `exception_to_rule` | variable C2, the current case; premise `similar_case(C)` → `similar_to(C,C2)`; exception `relevant_differences(R,C)` → `difference_against(C,C2,S)`, analogy's formula and template; `similar_case/1` and `relevant_differences/2` left as orphans | 2026-12-24 | Decision D058 (the same proposal; the form from the developer's note from the literature). The exception put the rule R where a case belongs; it compares the precedent case with the current one, naming both, as D001's two-case analogy does, and tells against the conclusion, as a distinguishing difference does; the similarity premise binds the current case. |
+| `opposition-normative` | premises `cannot_present_sametime(A,X,X2)` → `cannot_opposite_evaluation(A,X,X2)` (the upstream's unused template, reworded) and `receives_evaluation(A,X2)` → `receives_evaluation(A,X)`; the cleaning's template `cannot_present_sametime/3` removed | 2026-12-24 | X1 and X1b, settled by the developer from the literature (D166's practice; the same proposal). The normative scheme's major premise is the conditional of 11.2, three places, which borrowed the descriptive conclusion's two-place predicate; its minor premise is that conditional's antecedent, correcting the book's misprint, so that the scheme no longer argues that A receives X2 and so cannot receive it. `opposition-descriptive_1` is unchanged. |
+| `illustration` | variables `[X,Y,P1,P2]` → `[Y,P1,P2]`; premise `usually_properties(X,P1,P2)` → `usually_properties(P1,P2)`, `usually_properties/3` left as an orphan | 2026-12-24 | X2, settled by the developer from the literature (D166's practice; the same proposal). The rule an illustration confirms is the generalization over any individual that `from_example` concludes since D014; X was in no other formula. |
+| `precaution`, `greater_good` (new) | domain versions: `negative_consequences_modal` with `catastrophic(G)` and `irreversible(G)` added; `good_outweighs_bad` as candidate C013's sketch, `brings_about(A,B)`, `bad(B)`, `brings_about(A,G)`, `needed_for(B,G)`, `good(G)`, `matters_more(G,B)`, so `good_outweighs(A,B)` (the sketches' templates) | 2026-12-24 | Decision D083 (2026-12-13; the same proposal): candidates C008 and C013. Precaution keeps the modal scheme's exceptions and conclusion, so it reaches the practical conclusion only by `bridge_from_possible_harm`; the greater good is an answer scheme for negative consequences' exception. Not in the compendium. |
 
 ## D081 repairs accepted after independent source review
 
@@ -150,6 +162,12 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **13** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: parallel_argument_refutation)
   - before: _(none)_
   - after: `  acceptable_premises/1: "The premises of %s are plainly acceptable."`
+- **13** [insert after] · addition — owner decision · template for proposal D186 (change 6), in our own words; change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92) (used by: bridge_from_popular_opinion)
+  - before: _(none)_
+  - after: `  acceptance_not_evidence/1: "In this matter, the general acceptance of %s is no evidence that it is true: those who accept it are not placed to know, or the question calls for proof of another kind."`
+- **13** [insert after] · repair — owner decision · template for proposal D186 (change 6), in our own words; change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged (used by: witness_testimony)
+  - before: _(none)_
+  - after: `  account_contains/2: "The account %s includes the statement that %s."`
 - **17** · template · template has no %s for arity 1; no scheme uses the predicate, so the arity is set to fit the template instead of inventing an argument (used by: no scheme)
   - before: `  action_fit_quality/1: "Description of action actually fit the quality."`
   - after: `  action_fit_quality/0: "Description of action actually fit the quality."`
@@ -249,12 +267,22 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **66** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: incentive_prediction)
   - before: _(none)_
   - after: `  can_do/2: "%s is in a position to undertake %s."`
-- **68** [insert after] · template · opposition-normative uses cannot_present_sametime(A,X,X2) with 3 arguments; only /2 had a template (used by: opposition-descriptive_1, opposition-normative)
+- **67** · repair — owner decision · template for proposal D186 (change 6), in our own words (the upstream line reworded, its broken sentence mended); change 6, proposal D186: X1, settled by the developer from the literature (D166's practice, 2026-12-24): opposition-normative's major premise is the conditional of 11.2, cannot_opposite_evaluation(A,X,X2), the upstream's unused predicate (its template reworded), where it borrowed the descriptive conclusion's cannot_present_sametime with three places (Walton, Reed and Macagno 2008, pp. 317-318); opposition-descriptive_1 keeps its two places. WAG's cannot_present_sametime/3, added at the cleaning for the misnamed formula, goes (used by: opposition-normative)
+  - before: `  cannot_opposite_evaluation/3: "If %s receives the evaluation %s. It cannot receive the opposite evaluation %s at the same time and in the same respect."`
+  - after: `  cannot_opposite_evaluation/3: "If %s is given the evaluation %s, it cannot, in the same respect and at the same time, be given the opposite evaluation %s."`
+- **68** [insert after] · template · opposition-normative uses cannot_present_sametime(A,X,X2) with 3 arguments; only /2 had a template (used by: opposition-descriptive_1)
   - before: _(none)_
   - after: `  cannot_present_sametime/3: "%s cannot present %s and %s at the same time and in the same respect."`
+- **68** · repair — owner decision · change 6, proposal D186: X1, settled by the developer from the literature (D166's practice, 2026-12-24): opposition-normative's major premise is the conditional of 11.2, cannot_opposite_evaluation(A,X,X2), the upstream's unused predicate (its template reworded), where it borrowed the descriptive conclusion's cannot_present_sametime with three places (Walton, Reed and Macagno 2008, pp. 317-318); opposition-descriptive_1 keeps its two places. WAG's cannot_present_sametime/3, added at the cleaning for the misnamed formula, goes (used by: opposition-descriptive_1)
+  - before: `  cannot_present_sametime/2: "%s cannot present %s at the same time and in the same respect."
+  cannot_present_sametime/3: "%s cannot present %s and %s at the same time and in the same respect."`
+  - after: `  cannot_present_sametime/2: "%s cannot present %s at the same time and in the same respect."`
 - **69** · typo · misspelled predicate (used by: opposition-normative)
   - before: `  cannot_recieve_evaluation/2: "%s cannot receive the evaluation %s at the same time and in the same respect."`
   - after: `  cannot_receive_evaluation/2: "%s cannot receive the evaluation %s at the same time and in the same respect."`
+- **77** [insert after] · addition — owner decision · template of candidate C008's sketch (docs/candidates.yml), our own words; change 6, proposal D186: D083 (used by: precaution)
+  - before: _(none)_
+  - after: `  catastrophic/1: "%s would be catastrophic."`
 - **80** · typo · template word 'arguement' (used by: verbal_classification_vagueness)
   - before: `  certainity_no_need/2: "In arguement %s property %s doesn't need to be certain for the sake of the argument." `
   - after: `  certainity_no_need/2: "In argument %s property %s doesn't need to be certain for the sake of the argument." `
@@ -318,7 +346,7 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **112** [insert after] · addition — owner decision · template for the formulas of proposal D022-D093, in our own words (used by: bridge_from_agent, bridge_from_continuing)
   - before: _(none)_
   - after: `  deliberating_agent/2: "It falls to %s to decide whether to go ahead with %s."`
-- **115** [insert after] · repair — owner decision · template for the analogy family's two-case form (D001, D028, D029), in our own words (used by: a_fortiori, analogy, practical_analogy_positive, relevant_difference)
+- **115** [insert after] · repair — owner decision · template for the analogy family's two-case form (D001, D028, D029), in our own words (used by: a_fortiori, analogy, exception_to_rule, practical_analogy_positive, relevant_difference)
   - before: _(none)_
   - after: `  difference_against/3: "%s and %s differ in a way that tells against %s."`
 - **115** [insert after] · repair — owner decision · template for the analogy family's two-case form (D001, D028, D029), in our own words (used by: practical_analogy_negative)
@@ -339,6 +367,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **119** [insert after] · addition — owner decision · template for the answer scheme's premises (D095), in our own words (used by: finding_out_first)
   - before: _(none)_
   - after: `  done_in_time/2: "%s can be done before the decision on action %s must be taken."`
+- **119** [insert after] · repair — owner decision · template for proposal D186 (change 6), in our own words; change 6, proposal D186: D032: verbal_classification gets an exception for a doubtful classification, doubtful_classification(F,G), which the book's 14/CQ2 asks about (a classification resting on a definition open to doubt) (used by: verbal_classification)
+  - before: _(none)_
+  - after: `  doubtful_classification/2: "Classing %s as a kind of %s rests on a definition that is open to doubt here."`
 - **121** · typo · template word 'achive' (used by: end_and_means_3)
   - before: `  easy_to_achive/1: "%s is easy to achive."`
   - after: `  easy_to_achive/1: "%s is easy to achieve."`
@@ -351,6 +382,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **130** · typo · misspelled predicate (used by: inconsistent_commitment)
   - before: `  evidence_not_commited/2: "There are evidence in this particular case shows that %s is not committed to %s." `
   - after: `  evidence_not_committed/2: "There are evidence in this particular case shows that %s is not committed to %s." `
+- **130** [insert after] · repair — owner decision · template for proposal D186 (change 6), in our own words; change 6, proposal D186: D017, D016: exclusiveness is stated in the premise, exclusive_requirement_alternatives(A,B), as the book's either-or premise reads and the schemes library has it, the proponent's to show; the conclusion is the negation of is_required(B), which meets only is_required(B): not required is not should not be done (D016). can_be_required/2 and not_required/1 are kept as orphans (used by: alternative_normative)
+  - before: _(none)_
+  - after: `  exclusive_requirement_alternatives/2: "%s and %s are alternatives that cannot both be required."`
 - **132** · template · language key without /arity; regulative_rule uses 'excuse' with 0 arguments (excuse/1 is a different predicate, used by plea_for_excuse) (used by: plea_for_excuse, regulative_rule)
   - before: `  excuse: "%s has an adequate excuse or an overriding duty."`
   - after: `  excuse/0: "%s has an adequate excuse or an overriding duty."`
@@ -375,6 +409,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **142** [insert after] · repair — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: positive_consequences, positive_consequences_modal)
   - before: _(none)_
   - after: `  gain_discounted_by_bearer/2: "In deciding on action %s, the gain %s counts for less because of whom it would go to."`
+- **143** · repair — owner decision · change 6, proposal D186: D012: the premise that stays takes the reading of the one that goes, "is generally accepted as true" (its old template lacked the verb) (used by: popular_opinion)
+  - before: `  generally_accepted/1: "%s generally accepted as true."`
+  - after: `  generally_accepted/1: "%s is generally accepted as true."`
 - **144** [insert after] · repair — owner decision · template for practical reasoning's agent-scoped formulas and the answer schemes (D004, D005, D030, D064, D075, D088-D091), in our own words (used by: practical_necessary_condition)
   - before: _(none)_
   - after: `  goal_achievable_without_any/3: "%s could reach %s without using any of the means %s."`
@@ -384,13 +421,13 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **147** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses goal_prestige with 0 argument(s) and the template has 0 %s (used by: snob_appeal_ad_populum)
   - before: `  goal_prestige: "Prestige is an important goal for you."`
   - after: `  goal_prestige/0: "Prestige is an important goal for you."`
-- **150** [delete] · syntax · duplicate key good/1, identical to line 149 (used by: end_and_means_1, end_and_means_3, end_and_means_less_bad, good_outweighs_bad, positive_consequences, positive_consequences_modal, pragmatic_evaluation_good, pragmatic_evaluation_good_modal)
+- **150** [delete] · syntax · duplicate key good/1, identical to line 149 (used by: end_and_means_1, end_and_means_3, end_and_means_less_bad, good_outweighs_bad, greater_good, positive_consequences, positive_consequences_modal, pragmatic_evaluation_good, pragmatic_evaluation_good_modal)
   - before: `  good/1: "%s is good."`
   - after: _(none)_
 - **151** · typo · template word 'represen ts' (OCR) (used by: moral_justification_ad_populum)
   - before: `  good_group/2: "Everybody who is good, or who represen ts a group %s with good qualities, accepts policy %s."`
   - after: `  good_group/2: "Everybody who is good, or who represents a group %s with good qualities, accepts policy %s."`
-- **152** [insert after] · repair — owner decision · template for the consequence schemes' sided exceptions (D055, D059), in our own words (used by: good_outweighs_bad, negative_consequences, negative_consequences_modal, negative_consequences_reasoning)
+- **152** [insert after] · repair — owner decision · template for the consequence schemes' sided exceptions (D055, D059), in our own words (used by: good_outweighs_bad, greater_good, negative_consequences, negative_consequences_modal, negative_consequences_reasoning, precaution)
   - before: _(none)_
   - after: `  good_outweighs/2: "The action %s has good consequences that outweigh %s."`
 - **152** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: pragmatic_evaluation_bad)
@@ -402,7 +439,7 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **164** [insert after] · addition — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: harm_reduction)
   - before: _(none)_
   - after: `  happens_anyway/2: "Whether or not %s is done, %s will happen."`
-- **164** [insert after] · repair — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: negative_consequences, negative_consequences_modal)
+- **164** [insert after] · repair — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: negative_consequences, negative_consequences_modal, precaution)
   - before: _(none)_
   - after: `  harm_discounted_by_bearer/2: "In deciding on action %s, the harm %s counts for less because of whom it would fall on."`
 - **169** · repair — owner decision · D042: has_property(A,P) is division's premise now as well as composition's conclusion, so its template drops the conclusion's 'Therefore,' (a premise whose template opens 'Therefore' reads as a conclusion; see the semantic concerns); the statement is unchanged (proposal D042-D154) (used by: composition_generic, counterexample, division_generic)
@@ -423,12 +460,15 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **195** [insert after] · addition — owner decision · template for full_slippery_slope (53), in our own words (the category file's repeats the book) (used by: full_slippery_slope)
   - before: _(none)_
   - after: `  initial_presumption/1: "At the outset, %s is presumed acceptable."`
-- **197** · repair — owner decision · template for the two-place exception (D071, D097), in our own words (used by: cause_to_effect, cause_to_effect_modal, factor_interference)
+- **197** · repair — owner decision · template for the two-place exception (D071, D097), in our own words (used by: bridge_from_causal_chain, bridge_from_causal_chain_modal, cause_to_effect, cause_to_effect_modal, factor_interference)
   - before: `  interference/1: "An event has occurred which interferes with event %s."`
   - after: `  interference/2: "Another causal factor in this case keeps, or would keep, %s from bringing about %s."`
 - **199** [insert after] · addition — owner decision · template for precedent_slippery_slope (50), in our own words (used by: precedent_slippery_slope)
   - before: _(none)_
   - after: `  intolerable_exception/2: "Making an exception of %s to the rule %s would be intolerable."`
+- **199** [insert after] · addition — owner decision · template of candidate C008's sketch (docs/candidates.yml), our own words; change 6, proposal D186: D083 (used by: precaution)
+  - before: _(none)_
+  - after: `  irreversible/1: "%s could not be undone."`
 - **200** · template · malformed verb '% i' printed '%!i(string=...)s' (used by: no scheme)
   - before: `  is/2: "% is %s."`
   - after: `  is/2: "%s is %s."`
@@ -456,22 +496,22 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **205** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: incentive_prediction)
   - before: _(none)_
   - after: `  likely_to_do/2: "%s is likely to undertake %s."`
-- **206** [insert after] · addition — owner decision · template for the answer schemes (D064, D075, D089), in our own words (used by: bad_outweighs_good, good_outweighs_bad)
+- **206** [insert after] · addition — owner decision · template for the answer schemes (D064, D075, D089), in our own words (used by: bad_outweighs_good, good_outweighs_bad, greater_good)
   - before: _(none)_
   - after: `  matters_more/2: "%s matters more than %s."`
 - **206** [insert after] · addition — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: bridge_from_possible_good, bridge_from_possible_harm)
   - before: _(none)_
   - after: `  matters_to_decision/2: "The chance that action %s brings about %s is large enough, given what that consequence would be, to bear on whether the action should be performed."`
-- **206** [insert after] · addition — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: bridge_from_possible_harm, negative_consequences_modal)
+- **206** [insert after] · addition — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: bridge_from_possible_harm, negative_consequences_modal, precaution)
   - before: _(none)_
   - after: `  may_be_unwise_to_perform/2: "Action %s may be unwise to perform because of %s."`
 - **206** [insert after] · addition — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: bridge_from_possible_good, positive_consequences_modal)
   - before: _(none)_
   - after: `  may_be_worth_performing/2: "Action %s may be worth performing for the sake of %s."`
-- **206** [insert after] · addition — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: negative_consequences_modal, positive_consequences_modal)
+- **206** [insert after] · addition — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: bridge_from_causal_chain_modal, negative_consequences_modal, positive_consequences_modal, precaution)
   - before: _(none)_
   - after: `  may_bring_about/2: "The action %s may bring about %s."`
-- **207** [insert after] · addition — owner decision · template for cause_to_effect_modal (audit N8), in our own words (used by: cause_to_effect_modal)
+- **207** [insert after] · addition — owner decision · template for cause_to_effect_modal (audit N8), in our own words (used by: cause_to_effect_modal, predicted_to_possible)
   - before: _(none)_
   - after: `  may_occur/1: "An event %s has happened, or could happen."`
 - **207** [insert after] · repair — owner decision · template for the formulas of proposal D022-D093, in our own words (used by: end_and_means_1)
@@ -507,9 +547,18 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **221** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses more_reliable with 0 argument(s) and the template has 0 %s (used by: sign)
   - before: `  more_reliable: "There are more reliable account for the sign."`
   - after: `  more_reliable/0: "There are more reliable account for the sign."`
+- **221** · repair — owner decision · template for proposal D186 (change 6), in our own words; change 6, proposal D186: D002 (2026-11-22, the owner's standing rule): sign's exception names the finding and the proposition it would indicate, more_reliable(A,B), as the schemes library has it, so that another explanation shown against one sign argument does not defeat another; the 0-ary atom was one statement for every sign argument (audit REPORT §3.2). The alternative event is the answer's witness. The template, keyed /0, becomes /2, as D097 replaced interference/1 (used by: sign)
+  - before: `  more_reliable/0: "There are more reliable account for the sign."`
+  - after: `  more_reliable/2: "The finding %s is more reliably accounted for by something other than %s."`
+- **221** [insert after] · repair — owner decision · template for proposal D186 (change 6), in our own words; change 6, proposal D186: D018: the target of correlation's second question (29/CQ2, any reason to think the correlation is more than a coincidence) is widened from explanatory_theory(E1,E2), a theory of how E1 causes E2, which is one such reason, to more_than_coincidence(E1,E2), a predicate of its own, an assumption still (the developer's note F7, after Walton, Reed and Macagno 2008, p. 329, and Walton 1995, p. 142); links.json records the migration. explanatory_theory/2 is kept as an orphan (used by: correlation_to_cause)
+  - before: _(none)_
+  - after: `  more_than_coincidence/2: "The correlation between %s and %s is more than a coincidence."`
 - **227** [insert after] · repair — owner decision · template for practical reasoning's agent-scoped formulas and the answer schemes (D004, D005, D030, D064, D075, D088-D091), in our own words (used by: practical_necessary_condition)
   - before: _(none)_
   - after: `  necessary_action/4: "%s chose %s, among the means %s, as an acceptable or the best means needed for %s."`
+- **227** [insert after] · addition — owner decision · template of candidate C013's sketch (docs/candidates.yml), our own words; change 6, proposal D186: D083 (used by: greater_good)
+  - before: _(none)_
+  - after: `  needed_for/2: "%s is needed for %s."`
 - **229** · repair — owner decision · the template said that a bad value supports commitment to the goal, the opposite of the book's 19.2; rewritten in our own words (used by: negative_value)
   - before: `  negative_affects/3: "The fact that value %s is negative affects the interpretation and therefore the evaluation of goal %s of agent %s, if value is bad, it supports commitment to goal."`
   - after: `  negative_affects/3: "That value %s is negative bears on how goal %s of agent %s is judged: a bad value counts against commitment to the goal."`
@@ -546,7 +595,7 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **243** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses not_normal with 0 argument(s) and the template has 0 %s (used by: negative_normal_expectations)
   - before: `  not_normal: "Therefore, the situation is not normal."`
   - after: `  not_normal/0: "Therefore, the situation is not normal."`
-- **245** · template · malformed verb '%i' printed '%!i(string=...)s' (used by: alternative_normative)
+- **245** · template · malformed verb '%i' printed '%!i(string=...)s' (used by: no scheme)
   - before: `  not_required/1: "%is not required."`
   - after: `  not_required/1: "%s is not required."`
 - **250** · repair — owner decision · D062: danger concludes about the action, not the danger (37). Decided under the owner's standing rule of 2026-11-22 (proposal D022-D093) The template, in our own words. (used by: danger)
@@ -758,10 +807,13 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **367** · repair — owner decision · D093: found in drafting step C4 and in the review of its first version: practical reasoning's formulas for the goal and the questions, the goal's possibility, and the templates of the changed schemes. Decided under the owner's instruction of 2026-11-25 to go with the recommended choices (proposal D022-D093) The template, in our own words. (used by: two_person_practical)
   - before: `  tells_intend/3: "%s intends to realize %s, and tells %s this."`
   - after: `  tells_intend/3: "%s, intending to realize %s, told %s so."`
+- **367** [insert after] · repair — owner decision · template for proposal D186 (change 6), in our own words; change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged (used by: witness_testimony)
+  - before: _(none)_
+  - after: `  testifies/2: "%s gave %s as testimony."`
 - **368** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: lesser_evil)
   - before: _(none)_
   - after: `  third_option/3: "%s has a course open other than %s and %s, so that neither need be taken."`
-- **370** [insert after] · repair — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: negative_consequences, negative_consequences_modal, positive_consequences, positive_consequences_modal, slight_consequence)
+- **370** [insert after] · repair — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: negative_consequences, negative_consequences_modal, positive_consequences, positive_consequences_modal, precaution, slight_consequence)
   - before: _(none)_
   - after: `  too_slight/2: "In deciding on action %s, %s is too slight a consequence to count."`
 - **372** · syntax · 'true' is the boolean constant to the Carneades term parser, so 'true/1' is not a predicate symbol (validator); predicate renamed is_true, same template (used by: pop_scheme)
@@ -779,6 +831,12 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **378** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: parallel_argument_refutation)
   - before: _(none)_
   - after: `  undercut/1: "%s does not support its conclusion."`
+- **378** [insert after] · repair — owner decision · template for proposal D186 (change 6), in our own words; change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13) (used by: alternative_cognitive)
+  - before: _(none)_
+  - after: `  unconsidered_alternative/2: "Something other than %s and %s, which was not considered, could be the case."`
+- **380** [insert after] · repair — owner decision · template for proposal D186 (change 6), in our own words; change 6, proposal D186: D010: position_to_know gets an exception for a source who is sincere but not reliable on the claim, scoped to the claim's domain, beside dishonest(W): the book's question 1/CQ2 asks whether the source is honest and reliable (used by: position_to_know)
+  - before: _(none)_
+  - after: `  unreliable_in_domain/2: "%s is not a reliable source on %s, however sincere."`
 - **381** [insert after] · repair — owner decision · template for the rule over any individual (D014), in our own words; both_properties/3 goes with its only use (used by: from_example, illustration)
   - before: _(none)_
   - after: `  usually_properties/2: "Usually, whatever has property %s also has property %s."`
@@ -825,9 +883,18 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **410** · typo · source: 'lnformal' (OCR l for I)
   - before: `              Douglas Walton, lnformal Logic. New York: Cambridge University Press, 1989, p. 89.`
   - after: `              Douglas Walton, Informal Logic. New York: Cambridge University Press, 1989, p. 89.`
+- **416** · repair — owner decision · change 6, proposal D186: D012, D013: one general-acceptance premise stays, generally_accepted(A), named so that it reads as accepted, not as true; it is a premise, as the compendium prints it (4), not an assumption. The duplicate premise generally_true(A) and the assumption go; generally_true/1 is kept as an orphan
+  - before: `      - generally_true(A)`
+  - after: `      - generally_accepted(A)`
 - **418** · syntax · misspelled key: yaml.v2 silently ignores 'assumption:', so generally_accepted(A) was dropped
   - before: `    assumption:`
   - after: `    assumptions:`
+- **418** [delete] · repair — owner decision · change 6, proposal D186: D012, D013: one general-acceptance premise stays, generally_accepted(A), named so that it reads as accepted, not as true; it is a premise, as the compendium prints it (4), not an assumption. The duplicate premise generally_true(A) and the assumption go; generally_true/1 is kept as an orphan
+  - before: `    assumptions:`
+  - after: _(none)_
+- **419** [delete] · repair — owner decision · change 6, proposal D186: D012, D013: one general-acceptance premise stays, generally_accepted(A), named so that it reads as accepted, not as true; it is a premise, as the compendium prints it (4), not an assumption. The duplicate premise generally_true(A) and the assumption go; generally_true/1 is kept as an orphan
+  - before: `      - generally_accepted(A)`
+  - after: _(none)_
 
 ### pop_scheme
 
@@ -877,6 +944,15 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **594** · repair — owner decision · D014: from_example reasons from a particular case to a rule, as the book's entry 6.1 (p. 314) and its cited source (Walton 1995, p. 135) print it: the case has_properties(A,P1,P2) is the premise and the rule usually_properties(P1,P2), without the individual, the conclusion, where walton.yml had them the other way round. Decided under the owner's standing rule of 2026-11-22 (proposal D014-D054)
   - before: `      - both_properties(A,P1,P2)`
   - after: `      - has_properties(A,P1,P2)`
+
+### illustration
+
+- **606** · repair — owner decision · change 6, proposal D186: X2, settled by the developer from the literature (D166's practice, 2026-12-24): illustration's rule is usually_properties(P1,P2), the generalization over any individual that 6.2's first premise states and from_example concludes since D014 (Walton, Reed and Macagno 2008, pp. 314-315; Walton 1995, pp. 134-135); X, in no other formula, goes. usually_properties/3 is kept as an orphan
+  - before: `    variables: [X,Y,P1,P2]`
+  - after: `    variables: [Y,P1,P2]`
+- **610** · repair — owner decision · change 6, proposal D186: X2, settled by the developer from the literature (D166's practice, 2026-12-24): illustration's rule is usually_properties(P1,P2), the generalization over any individual that 6.2's first premise states and from_example concludes since D014 (Walton, Reed and Macagno 2008, pp. 314-315; Walton 1995, pp. 134-135); X, in no other formula, goes. usually_properties/3 is kept as an orphan
+  - before: `      - usually_properties(X,P1,P2)`
+  - after: `      - usually_properties(P1,P2)`
 
 ### from_model
 
@@ -1069,12 +1145,18 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **755** · variable · primed variable X' does not parse (' starts a quoted atom); renamed X2 within the scheme
   - before: `      - cannot_present_sametime(A,X,X')`
   - after: `      - cannot_present_sametime(A,X,X2)`
+- **755** · repair — owner decision · change 6, proposal D186: X1, settled by the developer from the literature (D166's practice, 2026-12-24): opposition-normative's major premise is the conditional of 11.2, cannot_opposite_evaluation(A,X,X2), the upstream's unused predicate (its template reworded), where it borrowed the descriptive conclusion's cannot_present_sametime with three places (Walton, Reed and Macagno 2008, pp. 317-318); opposition-descriptive_1 keeps its two places. WAG's cannot_present_sametime/3, added at the cleaning for the misnamed formula, goes
+  - before: `      - cannot_present_sametime(A,X,X2)`
+  - after: `      - cannot_opposite_evaluation(A,X,X2)`
 - **756** · variable · primed variable X' does not parse (' starts a quoted atom); renamed X2 within the scheme
   - before: `      - recieves_evaluation(A,X')`
   - after: `      - recieves_evaluation(A,X2)`
 - **756** · typo · misspelled predicate
   - before: `      - recieves_evaluation(A,X2)`
   - after: `      - receives_evaluation(A,X2)`
+- **756** · repair — owner decision · change 6, proposal D186: X1b, settled with X1: opposition-normative's minor premise is receives_evaluation(A,X), the antecedent of its major premise, which corrects the book's misprint (W' for W) that the upstream file copied; as written the scheme argued that A receives X2, so it cannot receive X2
+  - before: `      - receives_evaluation(A,X2)`
+  - after: `      - receives_evaluation(A,X)`
 
 ### rhetorical_oppositions_normative
 
@@ -1114,12 +1196,24 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **788** · typo · source: 'rmd' (OCR for 'und')
   - before: `              Manfred Kienpointner, Alltagslogik, Struktur rmd Funktion von Argumentationmustern. `
   - after: `              Manfred Kienpointner, Alltagslogik, Struktur und Funktion von Argumentationmustern. `
+- **796** [insert after] · repair — owner decision · change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13)
+  - before: _(none)_
+  - after: `    exceptions:`
+- **796** [insert after] · repair — owner decision · change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13)
+  - before: _(none)_
+  - after: `      - unconsidered_alternative(A,B)`
 
 ### alternative_normative
 
 - **802** · typo · source: 'rmd' (OCR for 'und')
   - before: `              Manfred Kienpointner, Alltagslogik, Struktur rmd Funktion von Argumentationmustern. `
   - after: `              Manfred Kienpointner, Alltagslogik, Struktur und Funktion von Argumentationmustern. `
+- **806** · repair — owner decision · change 6, proposal D186: D017, D016: exclusiveness is stated in the premise, exclusive_requirement_alternatives(A,B), as the book's either-or premise reads and the schemes library has it, the proponent's to show; the conclusion is the negation of is_required(B), which meets only is_required(B): not required is not should not be done (D016). can_be_required/2 and not_required/1 are kept as orphans
+  - before: `      - not_required(B)`
+  - after: `      - ¬is_required(B)`
+- **808** · repair — owner decision · change 6, proposal D186: D017, D016: exclusiveness is stated in the premise, exclusive_requirement_alternatives(A,B), as the book's either-or premise reads and the schemes library has it, the proponent's to show; the conclusion is the negation of is_required(B), which meets only is_required(B): not required is not should not be done (D016). can_be_required/2 and not_required/1 are kept as orphans
+  - before: `      - can_be_required(A,B)`
+  - after: `      - exclusive_requirement_alternatives(A,B)`
 
 ### verbal_classification_vagueness
 
@@ -1643,6 +1737,12 @@ Format: **line** · category · reason, then the line before and after. An inser
   - before: `              American Philosophical Quaerterly 29 (1992), p. 386.`
   - after: `              American Philosophical Quarterly 29 (1992), p. 386.`
 
+### sign
+
+- **1171** · repair — owner decision · change 6, proposal D186: D002 (2026-11-22, the owner's standing rule): sign's exception names the finding and the proposition it would indicate, more_reliable(A,B), as the schemes library has it, so that another explanation shown against one sign argument does not defeat another; the 0-ary atom was one statement for every sign argument (audit REPORT §3.2). The alternative event is the answer's witness. The template, keyed /0, becomes /2, as D097 replaced interference/1
+  - before: `      - more_reliable`
+  - after: `      - more_reliable(A,B)`
+
 ### abductive_backward
 
 - **1187** · syntax · D154: a space before '(': Carneades' term parser accepts it, but WAG's readers do not (validate.py's parse and Go's predicateCall, internal/annotate): they read the formula as one atom, which an annotator who copies the template as written names, an atom no lexicon has (the reviews' P3). Decided by the owner on 2026-12-06 (proposal D042-D154)
@@ -2069,6 +2169,12 @@ Format: **line** · category · reason, then the line before and after. An inser
       - interference(E1,E2)
 `
 
+### correlation_to_cause
+
+- **1762** · repair — owner decision · change 6, proposal D186: D018: the target of correlation's second question (29/CQ2, any reason to think the correlation is more than a coincidence) is widened from explanatory_theory(E1,E2), a theory of how E1 causes E2, which is one such reason, to more_than_coincidence(E1,E2), a predicate of its own, an assumption still (the developer's note F7, after Walton, Reed and Macagno 2008, p. 329, and Walton 1995, p. 142); links.json records the migration. explanatory_theory/2 is kept as an orphan
+  - before: `      - explanatory_theory(E1,E2)`
+  - after: `      - more_than_coincidence(E1,E2)`
+
 ### negative_consequences
 
 - **1896** [insert after] · addition — owner decision · the book's 33/CQ3 (other, opposite consequences) applies to 33.1-33.4; walton.yml had its formula, the exception other_consequences, only in negative_consequences_prudential
@@ -2179,6 +2285,12 @@ Format: **line** · category · reason, then the line before and after. An inser
     exceptions:
       - good_outweighs(A,B)
       `
+
+### position_to_know
+
+- **1911** [insert after] · repair — owner decision · change 6, proposal D186: D010: position_to_know gets an exception for a source who is sincere but not reliable on the claim, scoped to the claim's domain, beside dishonest(W): the book's question 1/CQ2 asks whether the source is honest and reliable
+  - before: _(none)_
+  - after: `      - unreliable_in_domain(W,D)`
 
 ### positive_consequences
 
@@ -2757,6 +2869,18 @@ Format: **line** · category · reason, then the line before and after. An inser
   - before: `  - id: exeption_to_rule`
   - after: `  - id: exception_to_rule`
 
+### exception_to_rule
+
+- **1983** · repair — owner decision · change 6, proposal D186: D058: the exception compares the precedent case C with the current one, C2, naming both, as D001's two-case analogy does, with analogy's directional formula difference_against(C,C2,S), where relevant_differences(R,C) put the rule R where a case belongs; the similarity premise names both cases, similar_to(C,C2), analogy's predicate, so that C2 is bound in a premise (the developer's note F14, after Walton 1995, p. 148, and 2005, pp. 84, 144). similar_case/1 and relevant_differences/2 are kept as orphans
+  - before: `    variables: [S,C,R]`
+  - after: `    variables: [S,C,C2,R]`
+- **1986** · repair — owner decision · change 6, proposal D186: D058: the exception compares the precedent case C with the current one, C2, naming both, as D001's two-case analogy does, with analogy's directional formula difference_against(C,C2,S), where relevant_differences(R,C) put the rule R where a case belongs; the similarity premise names both cases, similar_to(C,C2), analogy's predicate, so that C2 is bound in a premise (the developer's note F14, after Walton 1995, p. 148, and 2005, pp. 84, 144). similar_case/1 and relevant_differences/2 are kept as orphans
+  - before: `      - similar_case(C)`
+  - after: `      - similar_to(C,C2)`
+- **1990** · repair — owner decision · change 6, proposal D186: D058: the exception compares the precedent case C with the current one, C2, naming both, as D001's two-case analogy does, with analogy's directional formula difference_against(C,C2,S), where relevant_differences(R,C) put the rule R where a case belongs; the similarity premise names both cases, similar_to(C,C2), analogy's predicate, so that C2 is bound in a premise (the developer's note F14, after Walton 1995, p. 148, and 2005, pp. 84, 144). similar_case/1 and relevant_differences/2 are kept as orphans
+  - before: `      - relevant_differences(R,C)`
+  - after: `      - difference_against(C,C2,S)`
+
 ### slippery_slope_base_case
 
 - **1995** · typo · title shared: slippery_slope_base_case and slippery_slope_inductive_step, the two halves of upstream Carneades' recursive encoding of the slippery slope argument (the compendium's 49, which cites the same pages of Walton 1992), were both 'Slippery Slope Argument', so a reader could not tell them apart; each keeps that title and names its half: the base case, from an action that would realize an event with horrible costs to not performing it; corrected by D154's change (change 4), between wave 1 and wave 2, since a title reaches the annotator's system prompt and every menu of schemes (the workspace's CATALOGUE-ERRATA.md, sections 10 and 11)
@@ -2825,6 +2949,39 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **2033** [insert after] · addition — owner decision · D031: the commitment form of sunk costs (25), a scheme of its own. Decided under the owner's standing rule of 2026-11-22 (proposal D022-D093)
   - before: _(none)_
   - after: _(none)_
+
+### verbal_classification
+
+- **2042** [insert after] · repair — owner decision · change 6, proposal D186: D032: verbal_classification gets an exception for a doubtful classification, doubtful_classification(F,G), which the book's 14/CQ2 asks about (a classification resting on a definition open to doubt)
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2042** [insert after] · repair — owner decision · change 6, proposal D186: D032: verbal_classification gets an exception for a doubtful classification, doubtful_classification(F,G), which the book's 14/CQ2 asks about (a classification resting on a definition open to doubt)
+  - before: _(none)_
+  - after: `      - doubtful_classification(F,G)`
+
+### witness_testimony
+
+- **2054** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
+  - before: `    variables: [W,D,S]`
+  - after: `    variables: [W,D,S,T]`
+- **2058** · repair — owner decision · change 6, proposal D186: D034: in_domain(S,D) in witness_testimony too, the order position_to_know and every other scheme use, so that one game question asks about both
+  - before: `      - in_domain(D,S)`
+  - after: `      - in_domain(S,D)`
+- **2060** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
+  - before: `      - asserts(W,S)`
+  - after: `      - testifies(W,T)`
+- **2060** [insert after] · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
+  - before: _(none)_
+  - after: `      - account_contains(T,S)`
+- **2062** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
+  - before: `      - internally_consistent(S)`
+  - after: `      - internally_consistent(T)`
+- **2064** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
+  - before: `      - inconsistent_with_known_facts(S)`
+  - after: `      - inconsistent_with_known_facts(T)`
+- **2065** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
+  - before: `      - inconsistent_with_other_witnesses(S)`
+  - after: `      - inconsistent_with_other_witnesses(T)`
 
 ### a_fortiori
 
@@ -3645,6 +3802,348 @@ Format: **line** · category · reason, then the line before and after. An inser
   - before: _(none)_
   - after: `      - good_outweighs_prospect(X,G)`
 
+### bridge_from_popular_opinion
+
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `  - id: bridge_from_popular_opinion`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `      title: From General Acceptance to the Claim (bridge)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `        WAG's bridge (decision D011, with D075; applied by change 6, proposal D186), after Walton 1999, pp.`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `        166-167, 224, 236, and Walton 2006, pp. 91-92: an explicit warrant from popular_opinion's conclusion to`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `        the claim, with an exception of its own, never counted as evidence beside the reason it bridges. Not in`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `        the compendium.`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `    variables: [A]`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `      - A`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `      - reason_in_favor(A)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own (D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)
+  - before: _(none)_
+  - after: `      - acceptance_not_evidence(A)`
+
+### predicted_to_possible
+
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: `  - id: predicted_to_possible`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: `      title: From a Predicted Event to a Possible One`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: `        WAG's scheme (decision D037, 2026-11-22; applied by change 6, proposal D186): an event that will occur`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: `        may occur, in the same context, so that a causal step from an actual cause (cause_to_effect, which`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: `        concludes will_occur) meets a modal step (cause_to_effect_modal, from may_occur) when the two are`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: `        chained (D037, D038). Nothing derives has_occurred from will_occur (D037). Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: `    variables: [E]`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: `      - may_occur(E)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so that a step from an actual cause meets a modal step when the two are chained; nothing derives has_occurred from will_occur
+  - before: _(none)_
+  - after: `      - will_occur(E)`
+
+### bridge_from_causal_chain
+
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `  - id: bridge_from_causal_chain`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `      title: From a Causal Chain to a Consequence (bridge)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `        WAG's bridges (decision D038, under D075; applied by change 6, proposal D186), after 28 (Walton, Reed and`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `        Macagno 2008, p. 328; Walton 1995, pp. 140-142): an action that brings about E, and E's causing G, back`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `        the consequence schemes' premise that the action brings about G, one causal link at a time, with cause to`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `        effect's exception interference(E,G). Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `    variables: [A,E,G]`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `      - brings_about(A,G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `      - brings_about(A,E)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `      - causes(E,G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `      - interference(E,G)`
+
+### bridge_from_causal_chain_modal
+
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `  - id: bridge_from_causal_chain_modal`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `      title: From a Possible Causal Chain to a Possible Consequence (bridge)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `        WAG's bridges (decision D038, under D075; applied by change 6, proposal D186), after 28 (Walton, Reed and`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `        Macagno 2008, p. 328; Walton 1995, pp. 140-142): the modal form of bridge_from_causal_chain, from an`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `        action that may bring about E, and E's causing G, to may_bring_about(A,G), the premise of the modal`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `        consequence schemes (D008). Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `    variables: [A,E,G]`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `      - may_bring_about(A,G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `      - may_bring_about(A,E)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `      - causes(E,G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)
+  - before: _(none)_
+  - after: `      - interference(E,G)`
+
+### precaution
+
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `  - id: precaution`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `      title: Precaution against a Catastrophic, Irreversible Harm`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `        WAG's domain version of negative_consequences_modal (candidate C008, decision D083, 2026-12-13; applied`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `        by change 6, proposal D186): the harm the action may bring about would be catastrophic and could not be`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `        undone, each a premise its arguer supports. It keeps the modal scheme's premises, exceptions and`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `        conclusion, so it reaches the practical conclusion only by bridge_from_possible_harm, whose premise asks`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `        whether the chance matters to the decision given what the harm would be: a merely conceivable harm is`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `        no veto. Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `    variables: [A,G]`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `      - may_be_unwise_to_perform(A,G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `      - may_bring_about(A,G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `      - bad(G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `      - catastrophic(G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `      - irreversible(G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `      - good_outweighs(A,G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `      - too_slight(A,G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept
+  - before: _(none)_
+  - after: `      - harm_discounted_by_bearer(A,G)`
+
+### greater_good
+
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `  - id: greater_good`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `      title: The Greater Good`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `        WAG's domain version of good_outweighs_bad (candidate C013, decision D083, 2026-12-13; applied by change`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `        6, proposal D186): an answer scheme (D075) that concludes negative consequences' exception`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `        good_outweighs(A,B) from a good G that the action A brings about, that matters more than the harm B,`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `        and that cannot be had without B. D083 added brings_about(A,G) to the candidate's sketch: A's bringing`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `        about what G needs does not give G. After the side-effects premise of practical reasoning (Walton 1998,`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `        The New Dialectic, p. 155). Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `    variables: [A,B,G]`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `      - good_outweighs(A,B)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `      - brings_about(A,B)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `      - bad(B)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `      - brings_about(A,G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `      - needed_for(B,G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `      - good(G)`
+- **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
+  - before: _(none)_
+  - after: `      - matters_more(G,B)`
+
 ## Schemes that cannot pass without a change of meaning
 
 Both instantiate correctly (every premise, assumption and exception, a conclusion, all ground), and their templates pass. They fail only the validator rule that each variable must occur in a premise. The rule exists because Carneades applies schemes by matching premises. `InstantiateScheme` with explicit parameters, which WAG uses, does not need it.
@@ -3665,17 +4164,17 @@ With these 5 edits (`walton.proposals.yml`), the two schemes pass the validator 
 - `common_folks_group_ad_populum`: the conclusion `accept_saying` is 0-ary, so every instance concludes the same statement.
 - `fear` (`prevent(Y)`) and `bias_ad_hominem` (`morally_bad(A)`): a premise has a "Therefore, …" template, so premise and conclusion may be swapped. (`from_example`'s, `both_properties`, was: D014 repaired it on 2026-12-04, proposal D014-D054.)
 - `division_generic` was a verbatim copy of `composition_generic` (parts → whole), where division goes from the whole to its parts (the category file A/2 has a `whole_into_parts` scheme): D042 repaired it on 2026-12-06, applied with D154 (proposal D042-D154). `composition_generic` is unchanged: its assumption `all_parts_has(A,P)` restates its premise rather than the heredity its question (9.1's CQ1) asks about.
-- `opposition-normative`: the premise `receives_evaluation(A,X2)` and the conclusion `cannot_receive_evaluation(A,X2)` are about the same evaluation X2; the premise is presumably about X. The 3-place premise uses `cannot_present_sametime`, while the unused template `cannot_opposite_evaluation/3` ("If %s receives the evaluation %s. It cannot receive the opposite evaluation %s…") looks like the intended predicate. I added a `cannot_present_sametime/3` template worded like the /2 one, and did not change the formula.
+- `opposition-normative`: the premise `receives_evaluation(A,X2)` and the conclusion `cannot_receive_evaluation(A,X2)` were about the same evaluation X2, the premise presumably about X; the 3-place premise used `cannot_present_sametime`, while the unused template `cannot_opposite_evaluation/3` looked like the intended predicate. The cleaning added a `cannot_present_sametime/3` template and did not change the formula. Change 6 (proposal D186, X1 and X1b) repaired both: `cannot_opposite_evaluation(A,X,X2)`, its template reworded, and `receives_evaluation(A,X)`; the /3 template went.
 - The other opposition schemes (`opposition-descriptive_1/2/3`, `rhetorical_oppositions_descriptive`; book p. 317–318) have the content errors the audit lists (REPORT.md 3.5). I renamed their primed variables and changed nothing else; they were not checked against the book.
 - `evidence_hypothesis_falsification` concluded `¬A`, which restated its premise `event_false(A)`, and assumed `sufficient_correlation(A,H)`, where verification has `sufficient_correlation(H,A)`: D054 repaired both on 2026-12-04 (proposal D014-D054).
-- `witness_testimony`: `in_domain(D,S)` reverses the order every other scheme uses (`in_domain(S,D)`). It is inherited from upstream Carneades.
+- `witness_testimony`: `in_domain(D,S)` reversed the order every other scheme uses (`in_domain(S,D)`), inherited from upstream Carneades: D034 repaired it in change 6 (proposal D186), with D035's variable for the testimony.
 - `bias`: the conditional premise `not_taken_both(X,C)` is about X, not the biased arguer A, so X is otherwise unconstrained.
 - `two_person_practical`: the exceptions `alternative_means(A,X)` and `side_effect_other_act(B,A)` do not fit the order of their templates' arguments ("alternative means of realizing %s other than %s"; "Carrying out %s … %s other goals").
 - `exceptional` (was `exeptional`): `case_exception(A)` is both a premise and an assumption, and `rule_can_waived(X)` uses X, which no other formula shares.
 - `verbal_slippery_slope`: I declared F, the property in `individuals_property(A1,F,A2)`. Every other formula uses P for the property, so F is probably P. As written, the conditional is not linked to P.
 - `threat` (was `treat`): the premise `position_to_know(X)` ("I am in position to bring about %s") shares its name with the position-to-know predicate `position_to_know/2`. Other predicates used with two arities: `data_set/1`–`/2`, `excuse/0`–`/1`, `group_member/1`–`/2`, `cannot_present_sametime/2`–`/3`, and `relevant_differences/1`–`/2` until the analogy decision of 2026-10-22 left `relevant_differences/1` unused. They are different statements and easy to confuse.
 - `abductive_backward`: `data_set(D,A)` has 2 arguments, but `abductive_forward` has `data_set(D)`. I added a `data_set/2` template ("%s is a set of data or supposed facts in case %s."); the role of A there is a guess.
-- `exception_to_rule` (was `exeption_to_rule`): the content is upstream Carneades `precedent` with a new id and title. The README says Walton renamed the scheme, but the formulas were not changed. Check against the book (AS57). Its exception `relevant_differences(R,C)` puts the rule where a case belongs (WAG's decision D058).
+- `exception_to_rule` (was `exeption_to_rule`): the content is upstream Carneades `precedent` with a new id and title. The README says Walton renamed the scheme, but the formulas were not changed. Check against the book (AS57). Its exception `relevant_differences(R,C)` put the rule where a case belongs: D058 repaired it in change 6 (proposal D186), the exception `difference_against(C,C2,S)` naming the precedent and the current case.
 - Templates I fitted to the formula as used, where the original template suggests the formula may have lost an argument: `strongly_occur(X)` (template had the consequences C too; since D055, on 2026-10-23, the formula is `strongly_occur(X,C)`), `cited_bad_consequences(X)` (the consequences; C occurs in `assert_bad(X,C)`), `excuse` in `regulative_rule` (template had the agent; `excuse/1` is taken by `plea_for_excuse`).
 - `biased/1` had two templates. The loaded one, "Arguer %s is biased.", is kept so loading is unchanged. It is also used for witnesses and sources (`credible_source`, `witness_testimony`), where upstream's deleted "%s is biased." fits better.
 - `waste` now uses `possible(X)`, whose existing template reads "Action %s is possible.", though X is a goal. `practical_reasoning2`'s `possible(G)` had the same mismatch until 2026-11-24, when it became `possible_goal(G)` (D088); the deleted `posible/1` read "%s is possible.".
@@ -3683,7 +4182,7 @@ With these 5 edits (`walton.proposals.yml`), the two schemes pass the validator 
 
 ### 0-ary atoms
 
-These 19 atoms stay 0-ary; only their language keys got `/0`. A 0-ary atom is one statement for every instance of its scheme, so answering it once answers it for all. That is right for a general principle and wrong for anything about the instance. I gave arguments only to `reapplication_sequence`, because the gate needed it. The others change which statement the scheme asserts and are left to the owner.
+These 18 atoms stay 0-ary; only their language keys got `/0`. A 0-ary atom is one statement for every instance of its scheme, so answering it once answers it for all. That is right for a general principle and wrong for anything about the instance. I gave arguments only to `reapplication_sequence`, because the gate needed it. The others change which statement the scheme asserts and are left to the owner. Sign's `more_reliable` was a nineteenth, until decision D002 gave it the finding and the proposition it would indicate, `more_reliable(A,B)` (change 6, proposal D186).
 
 | atom | scheme, role | what it is about | suggestion |
 |---|---|---|---|
@@ -3694,7 +4193,6 @@ These 19 atoms stay 0-ary; only their language keys got `/0`. A 0-ary atom is on
 | `more_important_ends` | end_and_means_2, premise | general principle | fine as 0-ary |
 | `not_normal` | negative_normal_expectations, conclusion | "the situation"; no variable | e.g. `not_normal(A)` |
 | `sufficient_evidence` | negative_practical, assumption | the search for evidence about A | e.g. `sufficient_evidence(A)` |
-| `more_reliable` | sign, exception | "the sign" = A | `more_reliable(A)` (as in cq_drafts.json) |
 | `reference_class` | retroductive, assumption | "this event"; no event variable | leave |
 | `attack_well_supported` | ad_hominem, assumption | the character attack on A | `attack_well_supported(A)` |
 | `character_relevant` | ad_hominem, assumption | "the argument" = S | `character_relevant(S)` |
@@ -3723,5 +4221,5 @@ These 19 atoms stay 0-ary; only their language keys got `/0`. A 0-ary atom is on
 - The stray " s" in the `data_account/2` template, and the soft hyphen in "pp.429­448".
 - `langugage:` occurs only in the category file `B_source-based-arguments/1_…yml`, not in `walton.yml`.
 - Negated formulas have no `¬p/n` WAG templates (WAG lint warning, see Gate).
-- Orphan templates (no scheme uses them; 55): `acceptable_action/1`, `action_fit_quality/0`, `alternative_action/2`, `alternative_means/2`, `another_category/2`, `bribed/1`, `bring_about_more_effectively/2`, `bringing_about_action/1`, `cannot_opposite_evaluation/3`, `carry_out_action/1`, `carry_out_right/2`, `carry_out_wrong/2`, `cited_bad_consequences/1`, `classified_under/1`, `conflict_goals/3`, `defeasibly_implies/2`, `do_other/1`, `goal_is_action/1`, `goals_higher_priority/2`, `have_goal/1`, `incompatible_consequences/2`, `incompatible_goal/1`, `misleading/1`, `more_acceptable_bringing/2`, `more_efficient_alternative_actions/2`, `more_on_point/2`, `necessary_action/2`, `negative_consequences/1`, `not_bring_about/1`, `other_consequences/1`, `other_goals_conflict/1`, `ought_to_bring_about/1`, `person_goal/2`, `position_to_know/1`, `positive_consequences/1`, `possible/1`, `possible_action/1`, `possible_agent/2`, `practicality_action/1`, `promote_more_effectively/2`, `prudential/1`, `realize_more_effectively/2`, `relevant_differences/1`, `should_carry_out/2`, `should_not/1`, `side_effect_action/2`, `side_effect_other_act/2`, `side_effects/2`, `strongly_occur/1`, `successful_account/2`, `sufficient_action/2`, `true_false/2`, `trustworthy/1`, `would_achieve/2`, `would_demote_value/2`.
+- Orphan templates (no scheme uses them; 61): `acceptable_action/1`, `action_fit_quality/0`, `alternative_action/2`, `alternative_means/2`, `another_category/2`, `bribed/1`, `bring_about_more_effectively/2`, `bringing_about_action/1`, `can_be_required/2`, `carry_out_action/1`, `carry_out_right/2`, `carry_out_wrong/2`, `cited_bad_consequences/1`, `classified_under/1`, `conflict_goals/3`, `defeasibly_implies/2`, `do_other/1`, `explanatory_theory/2`, `generally_true/1`, `goal_is_action/1`, `goals_higher_priority/2`, `have_goal/1`, `incompatible_consequences/2`, `incompatible_goal/1`, `misleading/1`, `more_acceptable_bringing/2`, `more_efficient_alternative_actions/2`, `more_on_point/2`, `necessary_action/2`, `negative_consequences/1`, `not_bring_about/1`, `not_required/1`, `other_consequences/1`, `other_goals_conflict/1`, `ought_to_bring_about/1`, `person_goal/2`, `position_to_know/1`, `positive_consequences/1`, `possible/1`, `possible_action/1`, `possible_agent/2`, `practicality_action/1`, `promote_more_effectively/2`, `prudential/1`, `realize_more_effectively/2`, `relevant_differences/1`, `relevant_differences/2`, `should_carry_out/2`, `should_not/1`, `side_effect_action/2`, `side_effect_other_act/2`, `side_effects/2`, `similar_case/1`, `strongly_occur/1`, `successful_account/2`, `sufficient_action/2`, `true_false/2`, `trustworthy/1`, `usually_properties/3`, `would_achieve/2`, `would_demote_value/2`.
 

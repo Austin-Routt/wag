@@ -2,7 +2,7 @@
 # the entries' game parts and formulas, and game/), with the NASCQ files beside
 # it. Do not edit them: edit the catalogue and generate them again
 # (docs/c5-game.md).
-# catalogue: 6632dc17a46e85d4
+# catalogue: 931e41abd715f8d8
 #
 # WAG Core Argumentation Schemes for Carneades-4
 #
@@ -110,6 +110,8 @@ language:
   ¬other_credible_sources_disagree/1: "No other credible source disputes %s."
   position_to_know/2: "%s is in a position to know about %s."
   ¬position_to_know/2: "%s is not in a position to know about %s."
+  unreliable_in_domain/2: "%s is not a reliable source on %s, however sincere."
+  ¬unreliable_in_domain/2: "%s is a reliable source on %s."
   similar_case/1: "%s is a similar case."
   ¬similar_case/1: "%s is not a similar case."
   in_case/2: "%s is true in the case of %s."
@@ -323,6 +325,7 @@ argument_schemes:
     - in_domain(S,D)
     exceptions:
     - dishonest(W)
+    - unreliable_in_domain(W,D)
 
   - id: analogy
     meta:

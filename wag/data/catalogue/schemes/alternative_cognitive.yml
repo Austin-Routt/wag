@@ -20,6 +20,8 @@ formulas:
   premises:
   - can_be_case(A,B)
   - plausibly_not_case(A)
+  exceptions:
+  - unconsidered_alternative(A,B)
   conclusions:
   - plausibly_case(B)
 book:
@@ -48,7 +50,19 @@ premise_map:
   label: Conclusion
   formulas: [{formula: plausibly_case(B), locus: conclusion}]
   status: generated
-critical_questions: []
+critical_questions:
+- id: walton/unconsidered_alternative
+  targets: [{formula: 'unconsidered_alternative(A,B)', locus: exception}]
+  note: 'No question of the book: 13 prints none. walton.yml''s exception since decision
+    D015 (proposal D186, change 6), the critic''s to show.'
+  paraphrase: Could something other than A and B be the case, a possibility that the
+    argument has not considered?
+  answer: 'The critic, who raises it with an argument. Against: a possibility other
+    than A and B that fits what is known and that the argument passed over (neither
+    the battery nor the starter motor, but a blocked fuel line), which undercuts the
+    argument through unconsidered_alternative(A,B). For: showing that A and B exhaust
+    the possibilities here, or that the other one is ruled out as well.'
+  status: drafted by Claude Code, 2026-12-24
 summary:
   text: Use it when two possibilities A and B are in play, either of which may hold,
     and A is shown to be unlikely, to conclude that B is likely the case. It rules
@@ -142,16 +156,15 @@ discrepancies:
 - kind: other
   about: critical questions
   detail: 'Neither the book (13 prints no questions) nor walton.yml (no assumptions
-    or exceptions) gives the scheme critical questions. Its usual weakness is the
-    disjunction, which does not say that A and B are the only possibilities: a third
-    one that the text overlooks, the attack ND describes on the disjunctive premise
-    of a dilemma (ND pp. 160–1).'
-  decision: 'Decided 2026-11-22 (D015): Yes: alternative_cognitive gets an exception
-    for an alternative not considered, the critic''s to show. Not yet applied. Before:
-    No question added: can_be_case(A,B) is a premise, so a third possibility is raised
-    as a challenge to it. open: whether walton.yml should add an exception for a further
-    alternative.'
-  status: drafted by Claude Code, 2026-10-22
+    or exceptions, until change 6) gave the scheme critical questions. Its usual weakness
+    is the disjunction, which does not say that A and B are the only possibilities:
+    a third one that the text overlooks, the attack ND describes on the disjunctive
+    premise of a dilemma (ND pp. 160–1).'
+  decision: 'Decided 2026-11-22 (D015) and applied 2026-12-24 (proposal D186, change
+    6): alternative_cognitive has the exception unconsidered_alternative(A,B), an
+    alternative not considered, the critic''s to show, asked as walton/unconsidered_alternative.
+    A denial that either A or B can be the case still goes against the premise can_be_case(A,B).'
+  status: drafted by Claude Code, 2026-12-24
 classification:
   source: independent
   reasoning: epistemic
@@ -189,3 +202,8 @@ history:
     two discrepancies (the ch. 3 deductive form; the lack of questions), the classification,
     specialises and the dialogue types. The book prints no questions under 13 and
     walton.yml has no assumptions or exceptions, so there are no questions to draft.
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'D015 applied (proposal D186, change 6): the question walton/unconsidered_alternative,
+    at the new exception unconsidered_alternative(A,B), and the discrepancy on the
+    critical questions recorded as applied'
