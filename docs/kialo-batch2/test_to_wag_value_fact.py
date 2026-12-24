@@ -22,7 +22,10 @@ discussions are made up for the tests. Cases VF6-VF11:
        statement and its negation on the board, and tie as two equal presumptions do (D182 (1)); the board keys no
        negation inside a statement ¬ (before, the denial was a statement of its own, and both stood);
   VF13 a thesis whose formula writes its nested negation ¬ is the game's claim, keyed not(...) as the board keys it,
-       and the report gives the claim's label (B2).
+       and the report gives the claim's label (B2);
+  VF14 a reply for a played claim's statement, which the board keys with not(...) inside and the reply's record writes
+       with ¬, is a move about that statement, not an argument of its own (B2: the replay compares the board's id as
+       norm reads it).
 
 It needs Go on PATH.
 
@@ -290,6 +293,26 @@ class ValueAndFact(unittest.TestCase):
                                           items(texts, {}, 'n.1'), case('fact', formula, 'n.1'))
         self.assertIn(key, board)
         self.assertEqual((handler.norm(rep['claim']), rep['claim_label']), (handler.norm(key), board[key]['label']))
+
+    def test_vf14_a_reply_for_a_statement_with_a_nested_negation(self):
+        # B2. The thesis writes its nested negation ¬; the board keys it not(...). A pro of the thesis, then a pro of
+        # that pro whose record concludes the same formula, as the record writes it: the second is played at the first's
+        # statement, as the first is played at the thesis.
+        formula = 'implies(rain,¬dry(the_road))'
+        texts = {'n.1': 'Rain leaves the road wet.', 'n.2': 'The drains overflow in rain.',
+                 'n.3': 'The road was wet after every storm this year.'}
+        records = {'format': 'wag-annotation/2', 'items': [
+            thesis('n.1', formula, texts['n.1']),
+            reply('n.2', texts['n.2'], 'drains_overflow(rain)', formula, 'independent_pro', 'for', 'n.1', formula),
+            reply('n.3', texts['n.3'], 'wet_after_storms(the_road)', formula, 'independent_pro', 'for', 'n.2', formula)]}
+        rep, rows = self.replay('nested-reply', records, items(texts, {'n.2': ('n.1', 'pro'), 'n.3': ('n.2', 'pro')}, 'n.1'),
+                                case('fact', formula, 'n.1'))
+        for cid in ('n.2', 'n.3'):
+            with self.subTest(claim=cid):
+                m = rows[cid]  # coded with Other: a move with Other about the statement
+                self.assertEqual((m['played'], m['integration'], m['executed']['type'],
+                                  handler.norm(m['executed'].get('target_stmt'))),
+                                 ('other', 'as_intended', 'support', handler.norm(formula)))
 
 
 if __name__ == '__main__':

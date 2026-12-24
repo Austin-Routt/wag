@@ -183,3 +183,34 @@ func TestTemplateProblem(t *testing.T) {
 		}
 	}
 }
+
+// A negation inside a formula, as pragmatic_inconsistency writes its premise
+// opposite_action(A,S,¬X), is keyed by the engine as not(X) since WAG's
+// change 6 (b), B2 (terms.NormalizeNegation: ¬X and not(X) are one negation,
+// and the key writes it not(X) inside a term). The instantiation check
+// compares a scheme's formula with the engine's statement through the same
+// normalizer, on both sides: a premise, an assumption, an exception and a
+// conclusion with an inner negation are instances of their scheme.
+const innerNegationFixture = `language:
+  opposite_action/3: "%s acts against %s, as in %s"
+  sees/2: "%s sees %s"
+  excuses/2: "%s excuses %s"
+  blames/2: "%s blames %s"
+argument_schemes:
+  - id: s
+    variables: [A, S, X]
+    premises: ["opposite_action(A,S,¬X)"]
+    assumptions: ["sees(A,¬X)"]
+    exceptions: ["excuses(A,¬¬¬X)"]
+    conclusions: ["blames(A,¬¬X)"]
+`
+
+func TestInnerNegationIsComparedAsTheEngineKeysIt(t *testing.T) {
+	r, _ := runCheckerFixture(t, innerNegationFixture)
+	if len(r.SchemeResults) != 1 {
+		t.Fatalf("scheme results: %+v", r.SchemeResults)
+	}
+	if s := r.SchemeResults[0]; !s.Pass || len(s.Problems) != 0 || !r.Gate["3_instantiate"] || !r.Pass {
+		t.Fatalf("a scheme with an inner negation fails instantiation: %+v (gate %v)", s, r.Gate)
+	}
+}
