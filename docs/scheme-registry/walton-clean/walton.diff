@@ -1,6 +1,6 @@
 --- walton.yml (original)
 +++ walton.yml (cleaned)
-@@ -7,66 +7,86 @@
+@@ -7,66 +7,88 @@
         Argumentation Schemes. Cambridge University Press.
  language: 
    accept_property_object/4: "If you accept %s acquire property %s or buy object %s, then you will a member of the group %s."
@@ -20,7 +20,9 @@
 -  action_fit_quality/1: "Description of action actually fit the quality."
 +  action_fit_quality/0: "Description of action actually fit the quality."
    action_realize_goal/2: "Carrying out this action %s is a means to realize %s."
++  action_rule_excuse/4: "Case %s supplies an exception, extenuating circumstance or excuse under rule %s for actor %s's noncompliance with action %s."
    action_will_help/2: "Proposed action %s will really help %s."
++  addressee_of/2: "%s is subject to the rule concerning %s."
    admired_people/2: "Everybody in this group of admired, popular people %s accepts %s."
    advocates_conclusion/3: "%s advocates argument %s , which has proposition %s as its conclusion."
 +  agent_bring_about/2: "Bringing about %s would lead to %s."
@@ -43,7 +45,8 @@
    alternative_means/2: "There are alternative means of realizing %s other than %s." 
    alternatives/2: "Either you must bring about %s, or %s will occur."
    another_category/2: " The object may look like it can be classified under %s but it is more justifiable to classify it under another category %s."
-   applicable/1: "Argument %s is applicable."
+-  applicable/1: "Argument %s is applicable."
++  applicable/1: "Rule %s applies to the case at hand."
 +  applied_to/2: "The criterion %s is applied to %s."
    arbitrary_defined_property/2: " If an argument, %s occurs in a context of dialogue that requires a certain level of nonarbitrary definition for a key property %s that occurs in argument, and if property is defined in an arbitrary way in argument, then a ought to be rejected as deficient."
    arbitrary_property/2: "Some property %s that occurs in %s is defined in a way that is arbitrary."
@@ -105,10 +108,13 @@
    carry_out/2: "Therefore, %s ought to carry out %s."
    carry_out_act/2: "%s carries out action %s."
    carry_out_action/1: "Therefore, you should carry out action %s."
-@@ -75,51 +95,73 @@
+@@ -74,82 +96,123 @@
+   carry_out_wrong/2: "Therefore, the wrong thing to do in %s is carry out %s."
    case/1: "%s is the case."
    case_exception/1: "The case of %s is an exception."
++  case_exception/2: "%[2]s is an exception to %[1]s."
    case_not_true/1: "It is not the case that %s is true."
++  case_of/2: "%s is a conclusion about the case %s."
 +  catastrophic/1: "%s would be catastrophic."
    causes/2: "Event %s causes event %s."
    causes_both/2: "Some other event causes both %s and %s."
@@ -141,6 +147,8 @@
 -  conflict_goals/2: "%s has some other goals %s that conflict with %s." 
 +  concludes_beyond/2: "The conclusion of argument %s claims more than %s."
 +  conflict_goals/3: "%s has some other goals %s that conflict with %s." 
++  conflicting_action_rule/4: "In case %s, an established rule conflicts with or overrides rule %s for actor %s and action %s."
++  conflicting_or_overriding_rule/2: "Another established rule conflicts with or overrides rule %s in its application to conclusion %s."
    consequences_presumption/2: "If I act on the presumption that %s is true, and is not true, consequences %s will follow."
 +  continues_trying/2: "%s would continue the effort to realize %s."
 +  contradictory/1: "%s cannot be so: it contradicts itself or what is granted."
@@ -176,7 +184,7 @@
    distress/1: "Individual %s is in distress, is suffering."
 -  do_obligator: "One must not do what is prohibite -obligator-."
 +  divisionally_hereditary/2: "If %s as a whole has property %s, each of its parts has it too."
-+  do_obligator/0: "One must not do what is prohibited -obligatory-."
++  do_obligator/0: "What is obligatory must be done, and what is prohibited must not be done."
    do_other/1: "Therefore, you should -ought to, practically speaking- bring about %s."
 +  done_in_time/2: "%s can be done before the decision on action %s must be taken."
 +  doubtful_classification/2: "Classing %s as a kind of %s rests on a definition that is open to doubt here."
@@ -186,18 +194,22 @@
    elite_group/1: "This group %s is elite, that is, everyone who belongs to it has prestige."
 +  end_too_slight/2: "In judging %s, the benefit of serving the end %s is too slight to justify a favourable verdict."
    ends_important/1: "%s should be regarded as highly important."
++  established_action_rule/4: "In case %s, rule %s is established for actor %s and requires action %s as an instance of its action types."
++  established_action_warrant/4: "In case %s, established rule %s obliges actor %s to perform included action %s unless a relevant exception applies."
    evaluation/3: "If %s is the case, then an evaluation %s is justified/conduct %s is required."
++  evaluation_justified/1: "The evaluation %s is justified."
    evaluation_justified/2: "Therefore, evaluation %s is justified/conduct %s is required."
-@@ -127,29 +169,40 @@
+   event_false/1: "%s has been observed to be false, in a given instance."
    event_quality/1: "The bringing about of this event fits a certain character quality %s."
    event_question/1: "%s brought about the event in question"
    event_true/1: "%s has been observed to be true, in a given instance."
 -  evidence_not_commited/2: "There are evidence in this particular case shows that %s is not committed to %s." 
 +  evidence_not_committed/2: "There are evidence in this particular case shows that %s is not committed to %s." 
++  exception_backed/2: "Unless %[2]s is a recognized kind of exception to %[1]s, there is evidence that the rule does not reach that case."
 +  exclusive_requirement_alternatives/2: "%s and %s are alternatives that cannot both be required."
    excuse/1: "%s fall under one of recognized categories of excuses for this type of case and this inclusion be justified in this case."
 -  excuse: "%s has an adequate excuse or an overriding duty."
-+  excuse/0: "The agent has an adequate excuse or an overriding duty."
++  excuse_or_overriding_duty/2: "%s has a good excuse, or a weightier duty, that sets aside the rule on %s."
    exemplify/1: "To have a %s image -an image of a perceptible property- is a prima facie reason to believe that the circumstances exemplify it."
    exempted/1: "Therefore, in this instance, I ought to be exempted from %s."
 +  expects/3: "%s expects %s to bring about %s."
@@ -236,7 +248,7 @@
    great_sacrifice/3: "If a great sacrifice %s has been made for %s, then the value %s of it will be greater."
    great_sacrifice_made/2: "A great sacrifice %s has been made for %s."
    great_side_effects/2: "There will be too great negative side effects of %s bringing about %s."
-@@ -162,11 +215,13 @@
+@@ -162,11 +225,13 @@
    group_member/2: "%s is a member,idea, habit, custom, product or method of %s."
    group_member_quality/3: "If %s has %s, its members ideas, habits, customs, products or methods %s will have it as well."
    group_quality/2: "Group %s has the quality %s."
@@ -251,7 +263,7 @@
    have_goal/1: "I have a goal %s."
    have_grounds_think/1: "Large majority have justified grounds to think %s is acceptable."
    help_needed/2: "All the %s ought to help all the %s. if it is in a situation needs help, and giving help would not be too costly."
-@@ -183,7 +238,9 @@
+@@ -183,7 +248,9 @@
    inadequate_definition/2: "%s is an inadequate definition of %s."
    inapplicable_rule/1: "Rule %s is inapplicable in this case."
    incompatible_consequences/2: "Bringing about %s has incompatible consequences with %s."
@@ -261,7 +273,7 @@
    inconsistent_commitment/1: "%s's commitments are inconsistent."
    inconsistent_with_known_facts/1: "%s is inconsistent with the known facts."
    inconsistent_with_other_experts/1:  "%s is inconsistent with what other experts assert."
-@@ -191,44 +248,75 @@
+@@ -191,44 +258,75 @@
    indicated_true/2: "%s is generally indicated as true when its sign %s is true."
    individual_property/2: "Individual %s, has property %s."
    individual_property_false/2: "But quite clearly it is false that %s has %s."
@@ -348,7 +360,7 @@
    not_bring_about/1: "Therefore, you had better not bring about %s"
    not_character_action/1: "Agent %s has some actions that don't fit into defined character."  
    not_do_appear/2: "If you do not bring about %s, then %s will occur."
-@@ -236,30 +324,33 @@
+@@ -236,30 +334,33 @@
    not_excuse/1: "%s does not fall under a recognized category and this pose a problem in future cases." 
    not_fit_action/1: "Agent %s actions definition fit the definition of quality." 
    not_given_credibility/1: "Therefore, %s should not be given as much credibility as it would have without the bias."
@@ -365,7 +377,8 @@
 +  not_required/1: "%s is not required."
    not_taken_both/2: "If %s is biased, then it is less likely to have taken the evidence on both sides into account in arriving at conclusion %s."
    not_too_costly/2: "%s 's carrying out %s would not be too costly that is the negative side effects would not be too great."
-   obligatory/1: "%s is prohibited -obligatory-."
+-  obligatory/1: "%s is prohibited -obligatory-."
++  obligatory/1: "%s is obligatory."
    observed/1:  "%s has been observed."
 -  occur/2: "If the respondent bring about %s then %s will occur."
 -  oficcial_rulebook: "In the official rulebook for %s -a rule governed institution, such as a game- it is stated that %s counts as %s."
@@ -393,7 +406,7 @@
    person_act/2: "Person %s done act %s." 
    person_acts_value/3: "%s acts %s will be %s."
    person_goal/2: "Person %s has goal %s."
-@@ -274,11 +365,11 @@
+@@ -274,11 +375,11 @@
    plausibly_not_case/1: "%s is plausibly not the case."
    plausibly_true/1: "Therefore, %s is plausibly true."
    pleader_committed/1: "I -the pleader- have committed %s."
@@ -408,7 +421,7 @@
    positive_affects/3: "The fact that value %s is positive affects the interpretation and therefore the evaluation of goal %s of agent %s, if value is good, it supports commitment to goal."
    positive_consequences/1: "Performing action %s would have positive consequences."
    possible/1: "Action %s is possible."
-@@ -288,109 +379,146 @@
+@@ -288,109 +389,153 @@
    possible_carry_out/2: "It is possible for %s to carry out %s." 
    possible_goal/1: "%s is possible."
    practicality_action/1: "Nothing unchangeable prevents me from bringing about %s, as far as I know."
@@ -467,10 +480,15 @@
    rule_can_waived/1: "If the case of %s is an exception, then the established rule can be waived in the case."
 -  rule_changed: "The rule has changed since the publication of the rulebook." 
 +  rule_changed/0: "The rule has changed since the publication of the rulebook." 
++  rule_conduct/2: "When %s is the case, the conduct %s is required."
++  rule_evaluation/2: "When %s is the case, the evaluation %s is justified."
++  rule_excepted/2: "The defeasible rule from %s to %s has an exception in this case."
++  rule_exception_or_excuse/2: "An exceptional case or an adequate excuse defeats rule %s in its application to conclusion %s."
    rule_of_case/2: "Rule %s is the ratio decidendi of case %s."
 -  rule_require/3: "Normally, rule %s requires or forbids a type o f action or inaction %s, which carries with it a sanction - penalty- %s."
 +  rule_require/3: "Normally, rule %s requires or forbids a type of action or inaction %s, which carries with it a sanction - penalty- %s."
    rule_waived/1: "Therefore, the established rule can be waived in the case of %s."
++  rule_waived/2: "%s can be waived for %s."
    sacrifice_made/2: "For the thing %s, sacrifice %s is made."
 -  sacrifice_value/2: "%s has a great value."
 -  same_meaning/2: "Speakers of %s believe that %s means the same as %s."
@@ -570,6 +588,8 @@
    valid/1: "Rule %s is valid."
    valid_rule/1: "The rule is valid for %s."
    valued_to_be_member/1: "Being a member of this group %s is highly valued for you."
++  waivable_for_exceptions/1: "%s can be waived for a case that is an exception to it."
++  waiver_takes_effect/2: "The waiver of %s for %s takes effect, since the rule's own terms except the case or the waiver has been granted."
    want_to_be_different/2: "%s want to be different from %s."
 -  waste_bad_thing: "If all %s 's previous attempts to realize %s are wasted, that would be a bad thing."
 +  wants/2: "%s wants %s."
@@ -585,7 +605,7 @@
    worthy_goal/1: "%s is a worthy goal."
    would_achieve/2: "Performing action %s would achieve goal %s."
    would_be_known/1: "%s would be known if it were true."
-@@ -399,7 +527,8 @@
+@@ -399,7 +544,8 @@
    would_demote_value/2: "Achieving the goal %s would demote the value %s."
    would_promote_value/2:  "Achieving the goal %s would promote the value %s."
    would_realize/2: "Performing %s would realize event %s."
@@ -595,7 +615,7 @@
    
  argument_schemes:
    - id: popular_opinion
-@@ -407,16 +536,14 @@
+@@ -407,16 +553,14 @@
        title: Argument From Popular Opinion
        source: >
                Douglas Walton, Fundamentals of Critical Argumentation. New York: Cambridge University Press, 2006, p. 91.
@@ -614,7 +634,7 @@
      exceptions:
        - doubting_general(A)
        
-@@ -428,7 +555,7 @@
+@@ -428,7 +572,7 @@
                Argumentation Schemes. Cambridge University Press, p. 311. 
      variables: [A,G]
      conclusions:
@@ -623,7 +643,7 @@
        - should_accept(A)
      premises:
        - reference_group_accepted(G,A)
-@@ -493,8 +620,8 @@
+@@ -493,8 +637,8 @@
                Argumentation Schemes. Cambridge University Press, p. 312.
      variables: [G,X,A]
      conclusions:
@@ -633,7 +653,7 @@
        - group_does(G,X,A)
        - acceptable_norm(X,A,G)
        - group_member(G)
-@@ -522,7 +649,7 @@
+@@ -522,7 +666,7 @@
                Argumentation Schemes. Cambridge University Press, p. 312.
      variables: [G,A,X]
      conclusions:
@@ -642,7 +662,7 @@
      premises:
        - admired_people(G,A)
        - group_action(X,G)
-@@ -566,9 +693,9 @@
+@@ -566,9 +710,9 @@
        - group_background(G)
        - respondent_member(G)
        
@@ -654,7 +674,7 @@
        source: >
                Douglas Walton , Fundamentals of Critical Argumentation. New York: Cambridge
                University Press, 2006, p. 93.
-@@ -576,7 +703,7 @@
+@@ -576,7 +720,7 @@
      conclusions:
        - acceptable_in_case(A)
      premises:
@@ -663,7 +683,7 @@
        - to_think_acceptable(A)
      assumptions: 
       - have_grounds_think(A)
-@@ -585,13 +712,14 @@
+@@ -585,13 +729,14 @@
      meta:
        title: Argument From Example
        source: >
@@ -682,7 +702,7 @@
      exceptions:
        - impair_general(A)
      assumptions: 
-@@ -603,11 +731,11 @@
+@@ -603,11 +748,11 @@
        source: >
                Ch. Perelman and L. Olbrechts-Tyteca, The New Rhetoric: A Treatise on Argumentation.
                Notre Dame, Ind.: University of Notre Dame Press, 1969, pp. 357-368.
@@ -696,7 +716,7 @@
        - same_properties(Y,P1,P2)
  
    - id: from_model
-@@ -621,7 +749,7 @@
+@@ -621,7 +766,7 @@
        - should_do(B,X)
      premises:
        - prestigious_individual(A,B)
@@ -705,7 +725,7 @@
        - worth_imitated(X,B)
  
    - id: from_antimodel
-@@ -642,36 +770,42 @@
+@@ -642,36 +787,42 @@
      meta:
        title: Practical Reasoning From Analogy - Positive Schema
        source: >
@@ -758,7 +778,7 @@
      assumptions: 
       - all_parts_has(A,P)
  
-@@ -681,14 +815,14 @@
+@@ -681,14 +832,14 @@
        source: >
               Ch. Perelman and L.Olbrechts-Tyteca, The New Rhetoric: A Treatise on Argumentation.
               Notre Dame, Ind.: University of Notre Dame Press, 1969, pp.231-233,234-241.
@@ -776,7 +796,7 @@
    
    - id: division_generic
      meta:
-@@ -697,11 +831,25 @@
+@@ -697,11 +848,25 @@
               Douglas Walton, Argument: The Logic of Fallacies, Toronto: McGraw-Hill Ryerson, 1982, pp.206-208.
      variables: [A,P]
      conclusions:
@@ -805,7 +825,7 @@
       
    - id: opposition-descriptive_1
      meta:
-@@ -709,11 +857,11 @@
+@@ -709,11 +874,11 @@
        source: >
                Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
                Argumentation Schemes. Cambridge University Press, p. 317. 
@@ -820,7 +840,7 @@
        - presents(A,P)
   
    - id: opposition-descriptive_2
-@@ -722,24 +870,24 @@
+@@ -722,24 +887,24 @@
        source: >
                Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
                Argumentation Schemes. Cambridge University Press, p. 317.
@@ -853,7 +873,7 @@
        - ¬presents(A,P)
  
    - id: opposition-normative
-@@ -748,12 +896,12 @@
+@@ -748,12 +913,12 @@
        source: >
                Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
                Argumentation Schemes. Cambridge University Press, p. 318.
@@ -870,7 +890,7 @@
  
    - id: rhetorical_oppositions_normative
      meta:
-@@ -761,11 +909,11 @@
+@@ -761,11 +926,11 @@
        source: >
               Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
               Argumentation Schemes. Cambridge University Press, p. 318.
@@ -885,7 +905,7 @@
        - treatment_required(X,A)
  
    - id: rhetorical_oppositions_descriptive
-@@ -774,18 +922,18 @@
+@@ -774,18 +939,18 @@
        source: >
               Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
               Argumentation Schemes. Cambridge University Press, p. 318.
@@ -908,7 +928,7 @@
                Stuttgart-Bad Cannstatt: Frommann-Holzboog, 1992, p.306.
               
      variables: [A,B]
-@@ -794,48 +942,50 @@
+@@ -794,48 +959,50 @@
      premises:
        - can_be_case(A,B)
        - plausibly_not_case(A)
@@ -970,7 +990,7 @@
        - arbitrary_property(F,A)
  
    - id: interaction_act_person_1
-@@ -866,12 +1016,12 @@
+@@ -866,12 +1033,12 @@
  
    - id: positive_value
      meta: 
@@ -986,7 +1006,7 @@
      variables: [V,A,G]
      conclusions: 
        - reason_retaining_goal(V,G)
-@@ -881,15 +1031,15 @@
+@@ -881,15 +1048,15 @@
  
    - id: negative_value
      meta:
@@ -1006,7 +1026,7 @@
      premises: 
        - judged_negative_value(V,A)
        - negative_affects(V,G,A)
-@@ -898,14 +1048,14 @@
+@@ -898,14 +1065,14 @@
      meta:
        title: Argumentation From Sacrifice 
        source: >
@@ -1023,7 +1043,7 @@
        - great_sacrifice_made(S,A)
  
    - id: group_1
-@@ -930,7 +1080,7 @@
+@@ -930,7 +1097,7 @@
                 Notre Dame, Ind.: University of Notre Dame Press, 1969, pp. 321-326. 
      variables: [G,Q,M]
      conclusions: 
@@ -1032,7 +1052,7 @@
      premises: 
        - group_quality(G,Q)
        - group_member(M,G)
-@@ -946,18 +1096,19 @@
+@@ -946,18 +1113,19 @@
               Douglas Walton, "Actions and Inconsistency: The Closure Problem of Practical Reasoning.
               "In Contemporary Action Theory, vol.1 , ed. Ghita Holmstrom-Hintikka and Raimo Tuomela. Dordrecht: Kluwer, 1997, p. 164.
               Douglas Walton, Slippery Slope Arguments. Newport News, Va.: Vale Press, 1992, pp. 89-90.
@@ -1059,7 +1079,7 @@
       - possible_goal(G)
       
    - id: practical_necessary_condition
-@@ -970,23 +1121,24 @@
+@@ -970,23 +1138,24 @@
               Douglas Walton, "Actions and Inconsistency: The Closure Problem of Practical Reasoning.
               "In Contemporary Action Theory, vol.1 , ed. Ghita Holmstrom-Hintikka and Raimo Tuomela. Dordrecht: Kluwer, 1997, p. 164.
               Douglas Walton, Slippery Slope Arguments. Newport News, Va.: Vale Press, 1992, pp. 89-90.
@@ -1099,7 +1119,7 @@
  
    - id: practical_sufficient_condition
      meta:
-@@ -998,43 +1150,47 @@
+@@ -998,43 +1167,47 @@
               Douglas Walton, "Actions and Inconsistency: The Closure Problem of Practical Reasoning.
               "In Contemporary Action Theory, vol.1 , ed. Ghita Holmstrom-Hintikka and Raimo Tuomela. Dordrecht: Kluwer, 1997, p. 164.
               Douglas Walton, Slippery Slope Arguments. Newport News, Va.: Vale Press, 1992, pp. 89-90.
@@ -1165,7 +1185,7 @@
                Notre Dame, Ind.: University of Notre Dame Press, 1969, pp. 273-278.
      variables: [X,Y]
      conclusions:
-@@ -1042,12 +1198,49 @@
+@@ -1042,12 +1215,49 @@
      premises:
        - means_to_end(X,Y)
        - good(Y)
@@ -1216,7 +1236,7 @@
                Notre Dame, Ind.: University of Notre Dame Press, 1969, pp. 273-278.
      variables: [X]
      conclusions:
-@@ -1060,14 +1253,14 @@
+@@ -1060,14 +1270,14 @@
      meta:
        title: Practical Reasoning - Argument From Ends and Means 3
        source: >
@@ -1233,7 +1253,7 @@
  
    - id: two_person_practical
      meta:
-@@ -1077,16 +1270,16 @@
+@@ -1077,16 +1287,16 @@
               Pennsylvania State University Press. 1997 p. 163.
      variables: [A,B,X,Y]
      conclusions:
@@ -1256,7 +1276,7 @@
       
    - id: waste
      meta:
-@@ -1102,13 +1295,52 @@
+@@ -1102,13 +1312,52 @@
        - stop_realize_wasted(A,X)
        - waste_bad_thing(A,X)
      assumptions: 
@@ -1311,7 +1331,7 @@
               Pennsylvania State University Press, 1996, pp. 84,86.
               Douglas Walton, A Pragmatic Theory of Fallacy. Tuscaloosa and London: 
               University of Alabama Press, 1995. p. 150.
-@@ -1124,7 +1356,7 @@
+@@ -1124,7 +1373,7 @@
      meta:
        title: Negative Practical Reasoning
        source: >
@@ -1320,7 +1340,7 @@
               Pennsylvania State University Press, 1996, pp. 84,86.
               Douglas Walton, A Pragmatic Theory of Fallacy. Tuscaloosa and London: 
               University of Alabama Press, 1995. p. 150.
-@@ -1140,12 +1372,12 @@
+@@ -1140,12 +1389,12 @@
      assumptions: 
       - sufficient_evidence   
       
@@ -1336,7 +1356,7 @@
      variables: [A,D,K]
      conclusions:
        - plausible_false(D,A)
-@@ -1168,7 +1400,7 @@
+@@ -1168,7 +1417,7 @@
        - finding_true(A)
        - indicated_true(B,A)
      exceptions:
@@ -1345,7 +1365,7 @@
      assumptions: 
       - strong_correlation(A,B)
       
-@@ -1184,7 +1416,7 @@
+@@ -1184,7 +1433,7 @@
        - plausible_hypothesis(A1)
      premises:
        - data_set(D,A)
@@ -1354,7 +1374,7 @@
      assumptions: 
       - sufficient_account(A1,D)
        
-@@ -1200,7 +1432,7 @@
+@@ -1200,7 +1449,7 @@
      premises:
        - data_set(D)
        - diagram_set(G,D,C)
@@ -1363,7 +1383,7 @@
  
    - id: abductive_action_to_character
      meta:
-@@ -1270,12 +1502,12 @@
+@@ -1270,12 +1519,12 @@
               Douglas Walton, Argumentation Schemes for Presumptive Reasoning. Mahwah, N.J.: Erlbaum, 1996, pp. 67-70.             
      variables: [H,A]
      conclusions:
@@ -1378,7 +1398,7 @@
  
    - id: negative_consequences_prudential
      meta:
-@@ -1286,14 +1518,15 @@
+@@ -1286,14 +1535,15 @@
               Douglas Walton, Scare Tactics. Dordrecht: Kluwer, 2000, p. 123.
      variables: [X,C]
      conclusions:
@@ -1397,7 +1417,7 @@
  
    - id: pragmatic_alternative
      meta:
-@@ -1302,33 +1535,33 @@
+@@ -1302,33 +1552,33 @@
               Douglas Walton, Scare Tactics. Dordrecht: Kluwer, 2000, p. 142.
      variables: [A,B]
      conclusions:
@@ -1439,7 +1459,7 @@
      premises:
        - alternative_bad(X,Y)
        - undesirable(Y)
-@@ -1340,7 +1573,7 @@
+@@ -1340,7 +1590,7 @@
               Douglas Walton, Scare Tactics. Dordrecht: Kluwer, 2000, p. 22.             
      variables: [X,Y]
      conclusions:
@@ -1448,7 +1468,7 @@
      premises:
        - not_do_appear(X,Y)
        - bad_for_you(Y)
-@@ -1354,7 +1587,7 @@
+@@ -1354,7 +1604,7 @@
               Douglas Walton, Scare Tactics. Dordrecht: Kluwer, 2000, p. 173.             
      variables: [X,Y]
      conclusions:
@@ -1457,7 +1477,7 @@
      premises:
        - occur(X,Y)
        - danger(Y)
-@@ -1385,7 +1618,7 @@
+@@ -1385,7 +1635,7 @@
               Douglas Walton, Appeal to Pity. Albany: State University of New York Press, 1991, pp. 105,155.
      variables: [B,X,A]
      conclusions:
@@ -1466,7 +1486,7 @@
      premises:
        - distress(A)
        - relieve(B,X)
-@@ -1405,7 +1638,7 @@
+@@ -1405,7 +1655,7 @@
               Argumentation 16 (2002), p. 490.
      variables: [A,X,Y]
      conclusions:
@@ -1475,7 +1495,7 @@
      premises:
        - committed(A,X)
        - also_committed(X,Y)
-@@ -1448,7 +1681,7 @@
+@@ -1448,7 +1698,7 @@
        - stronger_than_character(S)
      assumptions: 
       - attack_well_supported
@@ -1484,7 +1504,7 @@
  
    - id: pragmatic_inconsistency
      meta:
-@@ -1458,7 +1691,7 @@
+@@ -1458,7 +1708,7 @@
               Tuscaloosa: University of Alabama Press, 1998, pp. 218, 251.
      variables: [A,S,X]
      conclusions:
@@ -1493,7 +1513,7 @@
      premises:
        - advocates_conclusion(A,S,X)
        - opposite_action(A,S,¬X)
-@@ -1479,7 +1712,7 @@
+@@ -1479,7 +1729,7 @@
        - initial_commitment(A,S)
        - opposed_commitment(A,S)
      exceptions:
@@ -1502,7 +1522,7 @@
  
    - id: circumstantial_ad_hominem
      meta:
-@@ -1494,7 +1727,7 @@
+@@ -1494,7 +1744,7 @@
        - plausibility_decreased(A,S)
      premises:
        - advocates_conclusion(A,S,C)
@@ -1511,7 +1531,7 @@
        - credibility_questioned(A)
      assumptions: 
       - character_issue(A)  
-@@ -1547,14 +1780,14 @@
+@@ -1547,14 +1797,14 @@
      meta:
        title: Sorites Slippery Slope Argument
        source: >
@@ -1529,7 +1549,7 @@
        
    - id: verbal_slippery_slope
      meta:
-@@ -1562,18 +1795,48 @@
+@@ -1562,18 +1812,48 @@
        source: >
               Douglas Walton, A Pragmatic Theory of Fallacy. 
               Tuscaloosa and London: University of Alabama Press, 1995, p. 160.
@@ -1568,7 +1588,7 @@
 +             1995, p. 159. Douglas Walton, Slippery Slope Arguments. Newport News, Va.: Vale Press, 1992, pp. 93, 95.
 +    variables: [C0,C1,Cn,R]
 +    conclusions:
-+      - ¬case_exception(C0)
++      - ¬case_exception(R,C0)
 +    premises:
 +      - claimed_exception(C0,R)
 +      - sets_precedent(C0,C1,R)
@@ -1582,7 +1602,7 @@
        source: >
                Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
                Argumentation Schemes. Cambridge University Press, p. 342.             
-@@ -1581,14 +1844,14 @@
+@@ -1581,14 +1861,14 @@
      conclusions:
        - means_same(W,D)
      premises:
@@ -1600,7 +1620,7 @@
        source: >
                Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). 
                Argumentation Schemes. Cambridge University Press, p. 342.             
-@@ -1596,16 +1859,16 @@
+@@ -1596,16 +1876,16 @@
      conclusions:
        - counts_as(D,W)
      premises:
@@ -1621,16 +1641,100 @@
      variables: [W,D,L]
      conclusions:
        - means_same(W,D)
-@@ -1642,7 +1905,7 @@
+@@ -1615,17 +1895,32 @@
      exceptions:
-       - excuse
+       - without_correcting(W)
+       
+-  - id: rule
++  - id: rule_evaluative
+     meta:
+-      title: Argument From Rules - From Rules
++      title: Argument From Rules - Evaluative Form
+       source: >
+-             Peter Jan Schellens and Menno De Jong, "Argumentation Schemes in Persuasive  Brochures.
+-             "Argumentation 18, 2004, p. 311.
+-    variables: [E,A,C] 
++        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University
++        Press, ch. 9, entry 55.2 (its evaluative reading), p. 343. Peter Jan Schellens and Menno De Jong,
++        "Argumentation Schemes in Persuasive Brochures." Argumentation 18, 2004, p. 311. Decision D026.
++    variables: [A,E]
+     conclusions:
+-      - evaluation_justified(E,C)
++      - evaluation_justified(E)
+     premises:
+-      - evaluation(A,E,C)
++      - rule_evaluation(A,E)
++      - case(A)
++
++  - id: rule_prescriptive
++    meta:
++      title: Argument From Rules - Prescriptive Form
++      source: >
++        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University
++        Press, ch. 9, entry 55.2 (its prescriptive reading), p. 343. Peter Jan Schellens and Menno De Jong,
++        "Argumentation Schemes in Persuasive Brochures." Argumentation 18, 2004, p. 311. Decision D026.
++    variables: [A,C]
++    conclusions:
++      - is_required(C)
++    premises:
++      - rule_conduct(A,C)
+       - case(A)
+ 
+   - id: regulative_rule
+@@ -1639,24 +1934,44 @@
+     premises:
+       - obligatory(X)
+       - do_obligator
++      - addressee_of(A,X)
+     exceptions:
+-      - excuse
++      - excuse_or_overriding_duty(A,X)
  
 -  - id: exeptional
 +  - id: exceptional
      meta:
        title: Argument For An Exceptional Case
        source: >
-@@ -1696,11 +1959,16 @@
+              Douglas Walton, A Pragmatic Theory of Fallacy. 
+-             Tuscaloosa and London: University of Alabama Press, 1995, p. 148.
+-    variables: [A,X]
++             Tuscaloosa and London: University of Alabama Press, 1995, p. 147.
++    variables: [R,X]
+     conclusions:
+-      - rule_waived(A)
++      - rule_waived(R,X)
+     premises:
+-      - rule_can_waived(X)
+-      - case_exception(A)
++      - waivable_for_exceptions(R)
++      - case_exception(R,X)
+     assumptions:
+-      - case_exception(A)
++      - exception_backed(R,X)
+   
++  - id: bridge_from_exceptional_case
++    meta:
++      title: From an Exceptional Case to the Established Rule's Exception (bridge)
++      source: >
++        WAG's bridge (decisions D108 and D024): when an established rule R can be waived for a case X (the argument
++        for an exceptional case, compendium entry 56, p. 344), the waiver takes effect (the rule's own terms except
++        the case, or the waiver has been granted) and C is the conclusion about X, an exceptional case defeats R in
++        its application to C, the exception rule_exception_or_excuse(R,C) that the argument from an established
++        rule takes for its third question (55.1, p. 343). Walton (A Pragmatic Theory of Fallacy, 1995, p. 147)
++        presents the exceptional case as the critic's reply to that question, and so does the book itself (pp.
++        71-72), where the scheme for it follows the established rule's third question. Not in the compendium.
++    variables: [R,X,C]
++    conclusions:
++      - rule_exception_or_excuse(R,C)
++    premises:
++      - rule_waived(R,X)
++      - waiver_takes_effect(R,X)
++      - case_of(C,X)
++
+   - id: plea_for_excuse
+     meta:
+       title: Argument From Plea For Excuse
+@@ -1696,11 +2011,16 @@
               J.L. Pollock, "Defeasible Reasoning." Cognitive Science 11 (1987), pp. 481-518.
      variables: [P,M]
      conclusions:
@@ -1648,7 +1752,7 @@
      variables: [S,T,H]
      conclusions: [H]
      premises:
-@@ -1716,14 +1984,14 @@
+@@ -1716,14 +2036,14 @@
        source: >
          Douglas Walton, Fundamentals of Critical Argumentation,
          Cambridge University Press, New York 2006, p. 96-97.
@@ -1669,7 +1773,7 @@
  
    - id: appearance
      meta:
-@@ -1738,6 +2006,10 @@
+@@ -1738,6 +2058,10 @@
    - id: cause_to_effect
      meta:
        title: Argument from Cause to Effect
@@ -1680,7 +1784,7 @@
      variables: [E1,E2]
      conclusions:
        - will_occur(E2)
-@@ -1745,7 +2017,22 @@
+@@ -1745,7 +2069,22 @@
        - has_occurred(E1)
        - causes(E1,E2)
      exceptions:
@@ -1704,7 +1808,7 @@
  
    - id: correlation_to_cause
      meta:
-@@ -1759,7 +2046,7 @@
+@@ -1759,7 +2098,7 @@
      premises:
        - correlated(E1,E2)
      assumptions:
@@ -1713,7 +1817,47 @@
      exceptions:
        - causes_both(E1,E2)
          
-@@ -1894,6 +2181,27 @@
+@@ -1800,9 +2139,11 @@
+       title: Defeasible Modus Ponens
+     variables: [A,B]
+     premises:
+-      - implies(A,B)
++      - defeasibly_implies(A,B)
+       - A   
+     conclusions: [B]
++    exceptions:
++      - rule_excepted(A,B)
+ 
+   - id: established_rule
+     meta:
+@@ -1817,6 +2158,26 @@
+       - applicable(R)
+     assumptions:
+       - valid(R)
++    exceptions:
++      - conflicting_or_overriding_rule(R,C)
++      - rule_exception_or_excuse(R,C)
++
++  - id: established_rule_actor
++    meta:
++      title: Argument from an Established Rule - Actor and Action Form
++      source: >
++        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University
++        Press, ch. 9, entry 55.1, p. 343. As the schemes library has it (decision D025): the case, the rule, the
++        agent and the action type the entry names.
++    variables: [C,R,P,A]
++    conclusions:
++      - must_do(P,A)
++    premises:
++      - established_action_rule(C,R,P,A)
++      - established_action_warrant(C,R,P,A)
++    exceptions:
++      - conflicting_action_rule(C,R,P,A)
++      - action_rule_excuse(C,R,P,A)
+ 
+   - id: ethotic1
+     meta:
+@@ -1894,6 +2255,27 @@
      premises:
        - brings_about(A,G)
        - bad(G)
@@ -1741,7 +1885,7 @@
        
    - id: position_to_know
      meta:
-@@ -1909,6 +2217,7 @@
+@@ -1909,6 +2291,7 @@
        - in_domain(S,D)
      exceptions:
        - dishonest(W)
@@ -1749,7 +1893,7 @@
  
    - id: positive_consequences
      meta:
-@@ -1923,6 +2232,149 @@
+@@ -1923,6 +2306,149 @@
      premises:
        - brings_about(A,G)
        - good(G)
@@ -1899,7 +2043,7 @@
  
    - id: practical_reasoning1
      meta:
-@@ -1932,10 +2384,11 @@
+@@ -1932,10 +2458,11 @@
          Practical reasoning as presumptive argumentation using action
          based alternating transition systems. Artificial Intelligence 171,
          10-15 (2007), 855–874.
@@ -1912,7 +2056,7 @@
        - current_circumstances(S1)
        - would_bring_about(A,S1,S2)
        - would_be_realized(G,S2)
-@@ -1943,12 +2396,13 @@
+@@ -1943,12 +2470,13 @@
      assumptions:
        - legitimate_value(V)
        - worthy_goal(G)
@@ -1931,7 +2075,7 @@
  
    - id: practical_reasoning2
      meta:
-@@ -1956,57 +2410,75 @@
+@@ -1956,57 +2484,75 @@
        source: >
          Walton, Douglas (2015). Goal-Based Reasoning for Argumentation. 
          Cambridge University Press.
@@ -2023,7 +2167,7 @@
      variables: [E1,E2]
      conclusions:
        - horrible_costs(E1)
-@@ -2031,6 +2503,21 @@
+@@ -2031,6 +2577,21 @@
      exceptions:
        - future_losses_outweigh(A)
          
@@ -2045,7 +2189,7 @@
    - id: verbal_classification
      meta:
        title: Argument from Verbal Classification
-@@ -2040,6 +2527,8 @@
+@@ -2040,6 +2601,8 @@
      premises:
        - instance(O,F)
        - subclass(F,G)
@@ -2054,7 +2198,7 @@
  
    - id: witness_testimony
      meta:
-@@ -2051,18 +2540,464 @@
+@@ -2051,18 +2614,464 @@
          Artificial Intelligence and Law, Edinburgh, 2003. New York: ACM
          Press 2003, pp. 35.  Douglas Walton, Witness Testimony Evidence,
          Cambridge University Press, 2008.

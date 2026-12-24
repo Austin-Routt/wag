@@ -64,10 +64,52 @@ summary:
     O under G because O meets D.'
   status: drafted by Claude Code, 2026-12-24
 contrasts:
-- scheme: rule
-  text: rule applies an evaluation or a rule of conduct to a case; definition_unfolding
-    applies a definition, and concludes only that the thing meets it.
+- scheme: rule_physical_world_1
+  text: ""
+  status: todo
+- scheme: rule_physical_world_2
+  text: ""
+  status: todo
+- scheme: rule_mental_world
+  text: ""
+  status: todo
+- scheme: established_rule
+  text: 'established_rule applies a rule in force among agents, with its exceptions;
+    definition_unfolding applies a definition, strictly: no exception, its one side
+    condition an assumption.'
   status: drafted by Claude Code, 2026-12-24
+- scheme: established_rule_actor
+  text: ""
+  status: todo
+- scheme: rule_evaluative
+  text: rule_evaluative applies a rule that attaches an evaluation to a kind of situation,
+    and rule_prescriptive one that requires a conduct; definition_unfolding applies
+    a definition, and concludes only that the thing meets it.
+  status: drafted by Claude Code, 2026-12-24
+- scheme: rule_prescriptive
+  text: ""
+  status: todo
+- scheme: regulative_rule
+  text: ""
+  status: todo
+- scheme: exceptional
+  text: ""
+  status: todo
+- scheme: bridge_from_exceptional_case
+  text: ""
+  status: todo
+- scheme: exception_to_rule
+  text: ""
+  status: todo
+- scheme: plea_for_excuse
+  text: ""
+  status: todo
+- scheme: defeasible_modus_ponens
+  text: ""
+  status: todo
+- scheme: treat_alike
+  text: ""
+  status: todo
 - scheme: definition_to_verbal_classification
   text: definition_to_verbal_classification goes from a thing's meeting a definition
     to its class; definition_unfolding from its class to the definition's condition.
@@ -76,11 +118,6 @@ contrasts:
 - scheme: verbal_classification
   text: verbal_classification puts a thing in a class by a property it has; definition_unfolding
     draws out what the definition of the thing's class requires of it.
-  status: drafted by Claude Code, 2026-12-24
-- scheme: established_rule
-  text: 'established_rule applies a rule in force among agents, with its exceptions;
-    definition_unfolding applies a definition, strictly: no exception, its one side
-    condition an assumption.'
   status: drafted by Claude Code, 2026-12-24
 examples:
 - text: Twelve is even, and a number is even when two divides it, so two divides twelve.
@@ -137,3 +174,8 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D188 (change
     6 (a))
+- date: "2026-12-24"
+  by: Claude Code
+  what: the contrast with rule rewritten for its forms, as the rule family's branch
+    rewrote the others (D026; proposal D019-D020-D024-D026, version 6), merged on
+    change 6 (a)'s integration branch

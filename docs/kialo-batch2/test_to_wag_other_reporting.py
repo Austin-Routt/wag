@@ -462,6 +462,47 @@ class OtherReporting(unittest.TestCase):
                 self.assertIsNone(result['conclusion_preserved'])
                 self.assertNotIn('conclusion_change', result)
 
+    def test_t37_a_claim_whose_scheme_the_game_lacks_concludes_its_formula_on_the_board(self):
+        # Case T37 (D109, as choice (C6) of proposal D019-D020-D024-D026 reads it; d086-first-gold.md §6): a claim coded
+        # with a scheme the game lacks, played as a new Other argument, binds C to its instance's formula where that
+        # formula is a statement on the board (here the thesis), which the game takes as that statement (free.go), and
+        # its conclusion is compared: the same formula, so preserved, its label coverage_gap as before.
+        claim = 'should_be_performed(tax_meat)'
+        result, actions = self.route(wid='verbal_classification', new_statement=True, role='independent_pro',
+                                     polarity='for', conclusion=claim, new_conclusion=claim)
+        self.assertEqual(result['played'], 'other-new')
+        self.assertEqual(actions[-1]['variable_bindings']['C'], claim)
+        self.assertEqual((result['integration'], result['conclusion_preserved']), ('coverage_gap', True))
+        self.assertNotIn('conclusion_change', result)
+
+    def test_t38_a_coverage_gap_that_concludes_another_formula_names_both(self):
+        # Case T38 (D109, choice (C6)): the same claim, the game's move concluding another statement: the row is no
+        # success, and it names both formulas, as a conclusion_changed row does.
+        claim = 'should_be_performed(tax_meat)'
+        result, actions = self.route(wid='verbal_classification', new_statement=True, role='independent_pro',
+                                     polarity='for', conclusion=claim, new_conclusion='another_statement')
+        self.assertEqual(actions[-1]['variable_bindings']['C'], claim)
+        self.assertEqual((result['integration'], result['conclusion_preserved']), ('coverage_gap', False))
+        self.assertEqual(result['conclusion_change'], {'annotated': claim, 'executed': 'another_statement'})
+
+    def test_t39_not_on_the_board_or_coded_other_concludes_the_english(self):
+        # Case T39 (D109 does not reach them; T20 as before): a claim whose formula is no statement on the board, and a
+        # claim coded with Other whose formula is one, played as a new Other argument, conclude the claim's English
+        # (its conclusion's en), uncompared. (A claim coded with a scheme the game has, as 13292.61 is, is first
+        # played with that scheme, and reaches a new Other argument only if the game refuses it: D109 does not reach
+        # it either, by the same test of the scheme.)
+        claim = 'should_be_performed(tax_meat)'
+        for wid, conclusion in (('verbal_classification', 'good(tax_meat)'), ('other', claim)):
+            with self.subTest(wid=wid, conclusion=conclusion):
+                result, actions = self.route(wid=wid, new_statement=True, role='independent_pro', polarity='for',
+                                             conclusion=conclusion, new_conclusion='A synthetic claim of its own.')
+                self.assertEqual(result['played'], 'other-new')
+                # the fixture's English for the reply's conclusion (route's inst), not its formula
+                self.assertEqual(actions[-1]['variable_bindings']['C'], 'brings_about(tax_meat,starvation_from_reduced_meat_access)')
+                self.assertNotEqual(actions[-1]['variable_bindings']['C'], conclusion)
+                self.assertIsNone(result['conclusion_preserved'])
+                self.assertNotIn('conclusion_change', result)
+
     def test_t21_go_whitespace_in_a_conclusion_is_no_change(self):
         # As T9: the formulas are compared without Go's whitespace (a tab, U+00A0, U+3000), as
         # validate.py and agreement.py compare them.

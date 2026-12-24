@@ -150,7 +150,11 @@ Each claim's entry in the report keeps what the annotation intended
     one (Q2), its reason is an argument against the premise it doubts,
     question_changed too;
   - coverage_gap: its scheme is not one the game has, so it was played with
-    Other: the game lacks the scheme, the annotation is not at fault;
+    Other: the game lacks the scheme, the annotation is not at fault. Where
+    its move's conclusion is compared and is not the instance's, the row names
+    both (`conclusion_change`), as a conclusion_changed row does, and is no
+    success (D109, as choice (C6) of proposal D019-D020-D024-D026 reads it;
+    case T38);
   - a fragment (fit "fragment": the claim states a premise of its target's
     argument, and its scheme is the target's, not its own) is played as its
     own support of that premise, with Other: a partial instance of its
@@ -213,8 +217,12 @@ with not(...) as ¬ (T9, T21). Not compared: a challenge, which makes no
 argument; a move at an inference, an undercutter or an answer through a
 question whose locus is the argument, which concludes undercut(<its target>)
 (T19); and a new Other argument, which concludes the statement the game makes
-from the claim's English (null, T20). A free-text statement a move with Other
-made of a record's formula is compared as that formula (T32).
+from the claim's English (null, T20), unless the claim is coded with a scheme
+the game lacks and its instance's formula is a statement on the board when it
+is played: the move then binds C to that formula, which the game takes as that
+statement, and its conclusion is compared (D109, choice (C6); cases T37-T39). A
+free-text statement a move with Other made of a record's formula is compared as
+that formula (T32).
 
 Each played primary argument also has an `annotation_preservation` receipt:
 the source claim, annotated bindings and premise provenance beside the actual
@@ -1995,11 +2003,22 @@ def main():
         if tpart != "inference" and stmt:
             actions.append(("other", {"type": kind, "target_stmt_id": sid, "scheme_id": "AS:other",
                                       "variable_bindings": dict(own), "text": literal}))
+        # D109, as choice (C6) reads it (proposal D019-D020-D024-D026, change 6): a claim coded with a scheme the
+        # game lacks (one the extended game leaves out), played as a new Other argument, concludes the instance's own
+        # formula where that formula is a statement on the board when the claim is played (the game takes a text that
+        # is a statement's id as that statement, carneades/free.go), and its conclusion is then compared; else it
+        # concludes the claim's English, as before, uncompared (T20).
+        new_other_formula = None
         if tpart != "inference" and not stmt:
             if wag:
                 actions.append(("new", {"type": "support", "scheme_id": wag, "variable_bindings": bindings, "text": literal}))
+            c_text = conc_en
+            if not wag and not fragment and wid not in ("other", "none") and conc:
+                f = compact(conc)
+                if f in (state().get("statements") or {}):
+                    c_text = new_other_formula = f
             actions.append(("other-new", {"type": "support", "scheme_id": "AS:other", "text": literal,
-                                          "variable_bindings": dict(own, C=conc_en)}))
+                                          "variable_bindings": dict(own, C=c_text)}))
         comparison = COMPARISON.get(inst.get("comparison"))
         for how, act in actions:
             if comparison and wag and act.get("scheme_id") == wag:
@@ -2137,11 +2156,12 @@ def main():
         # an Other move made of a record's formula is compared as that formula
         # (formula_view): a move at a premise of a claim played with Other
         # concludes it, or its negation.
-        if how == "other-new":
+        if how == "other-new" and not new_other_formula:
             # A new Other argument concludes the statement the game makes from
             # the claim's English (its C), not a formula: not compared (T20).
             entry["conclusion_preserved"] = None
-        elif how in ("cq", "statement", "new", "other", "cq-other") and tpart != "inference":
+        elif how in ("cq", "statement", "new", "other", "cq-other", "other-new") and tpart != "inference":
+            # (A new Other argument of a claim whose scheme the game lacks, at its formula on the board: D109.)
             expected = norm(entry["intended"].get("conclusion"))
             if bound.get(how) and (entry.get("executed") or {}).get("scheme_id") in THESIS_INDEPENDENT:
                 # The answer variable bound to the target's whole formula: the move is compared with that formula, and
@@ -2164,6 +2184,10 @@ def main():
                 entry["integration"] = "failed"  # nothing to compare (T7, T8, T12)
             elif entry["integration"] == "as_intended" and seen != actual:
                 entry["integration"] = "conclusion_changed"
+                entry["conclusion_change"] = {"annotated": expected, "executed": actual}
+            elif entry["integration"] == "coverage_gap" and expected and actual and seen != actual:
+                # A coverage gap that concludes another formula than its instance names both (D109, choice (C6)), as a
+                # conclusion_changed row does; it counts as no success.
                 entry["conclusion_change"] = {"annotated": expected, "executed": actual}
         if subargument is not None and how in ("statement", "new"):
             # A sign at a practical target, played as a subargument: as intended (its own argument, compared as any) where

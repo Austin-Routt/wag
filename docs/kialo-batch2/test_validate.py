@@ -1476,6 +1476,20 @@ class Rules(unittest.TestCase):
         g['case'] = 'kialo-99999'
         self.fails(g, 'case.json', ['R16'], "the file names the case 'kialo-99999'")
 
+    def test_rt1_a_retired_scheme_is_refused_with_its_successors(self):
+        # Change 6 (D026; proposal D019-D020-D024-D026): rule is split, not renamed, so a record that names it is
+        # refused with its two forms and the decision (wag/data/annotation/retired.json); an id never retired is
+        # refused as before, with nothing added.
+        for wid, want in (('rule', '13292.46: unknown walton_id rule: retired by D026, replaced by rule_evaluative or '
+                                   'rule_prescriptive'),
+                          ('rule_of_thumb', '13292.46: unknown walton_id rule_of_thumb')):
+            with self.subTest(walton_id=wid):
+                g = copy.deepcopy(GOLD)
+                primary(item(g, '13292.46'))['scheme']['walton_id'] = wid
+                code, errors, out = run(g)
+                self.assertEqual(code, 1, out)
+                self.assertIn(want, errors, out)
+
     def test_r13_another_kialo_parents_conclusion(self):
         g = copy.deepcopy(GOLD)
         o = item(g, '13292.180')['target']['other_kialo_parents'][0]
@@ -1484,9 +1498,13 @@ class Rules(unittest.TestCase):
 
     def test_r16_the_pinned_inputs(self):
         g = copy.deepcopy(GOLD)
-        self.assertEqual(len(g['inputs']), 10, 'every input validate.py reads is pinned')
+        # 11 since change 6: retired.json (D026's retired rule) joined the inputs validate.py reads.
+        self.assertEqual(len(g['inputs']), 11, 'every input validate.py reads is pinned')
         g['inputs']['walton.yml'] = '0' * 64
         self.fails(g, 'inputs', ['R16'], 'the gold was checked against another walton.yml')
+        g = copy.deepcopy(GOLD)
+        g['inputs']['retired.json'] = '0' * 64
+        self.fails(g, 'inputs', ['R16'], 'the gold was checked against another retired.json')
         g['inputs']['positions.json'] = '0' * 64
         self.fails(g, 'inputs', ['R16'], 'another positions.json')
         g = copy.deepcopy(GOLD)
@@ -1882,7 +1900,7 @@ class English(unittest.TestCase):
             for rel in ('docs/kialo-batch2/validate.py', 'docs/kialo-batch2/gojson.py', 'docs/kialo-batch2/lexicon.json', 'docs/kialo-batch2/items.json',
                         'docs/kialo-batch2/case.json', 'docs/scheme-registry/walton-clean/walton.yml',
                         'docs/scheme-registry/walton-clean/id-migrations.json', 'docs/scheme-registry/links.json',
-                        'docs/scheme-registry/walton-clean/changes.json',
+                        'docs/scheme-registry/walton-clean/changes.json', 'wag/data/annotation/retired.json',
                         'wag/data/annotation/positions.json', 'wag/data/nascq/schemes.json',
                         'wag/data/nascq/critical_questions.json', 'wag/data/nascq/edges.json'):
                 os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
@@ -2017,7 +2035,7 @@ class EnglishCoverage(unittest.TestCase):
             for rel in ('docs/kialo-batch2/validate.py', 'docs/kialo-batch2/gojson.py', 'docs/kialo-batch2/lexicon.json', 'docs/kialo-batch2/items.json',
                         'docs/kialo-batch2/case.json', 'docs/scheme-registry/walton-clean/walton.yml',
                         'docs/scheme-registry/walton-clean/id-migrations.json', 'docs/scheme-registry/links.json',
-                        'docs/scheme-registry/walton-clean/changes.json',
+                        'docs/scheme-registry/walton-clean/changes.json', 'wag/data/annotation/retired.json',
                         'wag/data/annotation/positions.json', 'wag/data/nascq/schemes.json',
                         'wag/data/nascq/critical_questions.json', 'wag/data/nascq/edges.json'):
                 os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
@@ -2440,11 +2458,14 @@ class RenamedLinks(unittest.TestCase):
           'premises': [('premise', 'popular_practice(meat_production)'), ('premise', 'to_think_acceptable(meat_production)'),
                        ('assumption', 'have_grounds_think(meat_production)')],
           'conclusion': 'acceptable_in_case(meat_production)'}
-    # exceptional (56): its link keeps exeptional; CQ1 at case_exception(A).
-    EX = {'number': '56', 'bindings': {'A': 'meat_production', 'X': 'tax_meat'},
-          'premises': [('premise', 'rule_can_waived(tax_meat)'), ('premise', 'case_exception(meat_production)'),
-                       ('assumption', 'case_exception(meat_production)')],
-          'conclusion': 'rule_waived(meat_production)'}
+    # exceptional (56): its link keeps exeptional; CQ1 at case_exception(R,X). Since change 6 (D104) every formula
+    # names the rule R, and all but the major premise the case X; CQ2 asks the assumption exception_backed(R,X), which
+    # replaced the duplicated case_exception(A), and CQ3 the premise case_exception(R,X), as CQ1 does.
+    EX = {'number': '56', 'bindings': {'R': 'tax_meat', 'X': 'meat_production'},
+          'premises': [('premise', 'waivable_for_exceptions(tax_meat)'),
+                       ('premise', 'case_exception(tax_meat,meat_production)'),
+                       ('assumption', 'exception_backed(tax_meat,meat_production)')],
+          'conclusion': 'rule_waived(tax_meat,meat_production)'}
 
     # ad_hominem (42): its assumptions attack_well_supported and character_relevant have no arguments; links.json
     # maps 42 CQ2 to the second, misspelt character_revelant (case MG10).
@@ -2488,9 +2509,10 @@ class RenamedLinks(unittest.TestCase):
                      "R2 target popular_practice(meat_production) of popular_practice has CQs ['5 CQ1'] but kind=premise_attack")
 
     def test_mg3_the_exceptional_case(self):
-        self.accepted(self.reply('exceptional', self.EX, 'case_exception(meat_production)', 'cq_answer', '56 CQ1'))
-        self.refused(self.reply('exceptional', self.EX, 'case_exception(meat_production)', 'premise_attack', None),
-                     "R2 target case_exception(meat_production) of exceptional has CQs ['56 CQ1'] but kind=premise_attack")
+        self.accepted(self.reply('exceptional', self.EX, 'case_exception(tax_meat,meat_production)', 'cq_answer', '56 CQ1'))
+        self.refused(self.reply('exceptional', self.EX, 'case_exception(tax_meat,meat_production)', 'premise_attack', None),
+                     "R2 target case_exception(tax_meat,meat_production) of exceptional has CQs ['56 CQ1', '56 CQ3'] "
+                     "but kind=premise_attack")
 
     def test_mg10_a_formula_with_no_arguments_and_one_with_spaces(self):
         # MG10 (the check of proposal version 5 and batch P, W1): R2 reads a formula with no arguments by the
@@ -2510,9 +2532,9 @@ class RenamedLinks(unittest.TestCase):
 
     def test_mg4_an_upstream_id_reads_as_its_new_one(self):
         self.accepted(self.reply('popular_practise', self.PP, 'popular_practice(meat_production)', 'cq_answer', '5 CQ1'))
-        self.accepted(self.reply('exeptional', self.EX, 'case_exception(meat_production)', 'cq_answer', '56 CQ1'))
-        self.refused(self.reply('exeptional', self.EX, 'case_exception(meat_production)', 'premise_attack', None),
-                     "has CQs ['56 CQ1'] but kind=premise_attack")
+        self.accepted(self.reply('exeptional', self.EX, 'case_exception(tax_meat,meat_production)', 'cq_answer', '56 CQ1'))
+        self.refused(self.reply('exeptional', self.EX, 'case_exception(tax_meat,meat_production)', 'premise_attack', None),
+                     "has CQs ['56 CQ1', '56 CQ3'] but kind=premise_attack")
 
     def test_mg5_every_link_formula_is_its_schemes(self):
         # Every formula of links.json's question maps, read as R2 reads it (validate.py's own
@@ -2548,7 +2570,8 @@ class RenamedLinks(unittest.TestCase):
     INPUTS = ('docs/kialo-batch2/validate.py', 'docs/kialo-batch2/gojson.py', 'docs/kialo-batch2/lexicon.json',
               'docs/kialo-batch2/items.json', 'docs/kialo-batch2/case.json', 'docs/scheme-registry/walton-clean/walton.yml',
               'docs/scheme-registry/walton-clean/id-migrations.json', 'docs/scheme-registry/links.json',
-              'docs/scheme-registry/walton-clean/changes.json', 'wag/data/annotation/positions.json',
+              'docs/scheme-registry/walton-clean/changes.json', 'wag/data/annotation/retired.json',
+              'wag/data/annotation/positions.json',
               'wag/data/nascq/schemes.json', 'wag/data/nascq/critical_questions.json', 'wag/data/nascq/edges.json')
     CHANGES = 'docs/scheme-registry/walton-clean/changes.json'
 

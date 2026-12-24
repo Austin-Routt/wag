@@ -62,7 +62,7 @@ func TestExtendAddsTheExtendedSchemesAndChangesNoBaseNode(t *testing.T) {
 	if len(n.BackupEdges) != len(base.BackupEdges) {
 		t.Errorf("%d backup edges, %d in the base data", len(n.BackupEdges), len(base.BackupEdges))
 	}
-	for _, wid := range []string{"cause_to_effect_modal", "cause_to_effect", "verbal_classification", "established_rule", "rule",
+	for _, wid := range []string{"cause_to_effect_modal", "cause_to_effect", "verbal_classification", "established_rule", "rule_prescriptive",
 		"negative_consequences_prudential", "practical_necessary_condition", "end_and_means_1", "practical_analogy_positive"} {
 		s := n.GetScheme("AS:" + wid)
 		if s == nil || !s.Extended || s.CarneadesID != wid || s.ThesisIndependent {
@@ -144,11 +144,14 @@ func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
 		t.Error("no provisional typing: the default (walton.yml's own) is not marked")
 	}
 	// The nine schemes the replays played with Other: their questions'
-	// loci, and the precedent each exception follows. Since change 6
-	// (proposal D186) 14/CQ2 targets the exception doubtful_classification(F,G)
-	// too (D032), so it is two questions, one per formula; and
-	// exception_to_rule's exception compares the precedent with the current
-	// case (D058), analogy's formula, typed as the game types analogy's.
+	// loci, and the precedent each exception follows. The established
+	// rule's 55.1 CQ2 is asked at its exception since change 6 (D024,
+	// proposal D019-D020-D024-D026); before, it was a question about the
+	// inference, provisional too. Since change 6 (proposal D186) 14/CQ2
+	// targets the exception doubtful_classification(F,G) too (D032), so it
+	// is two questions, one per formula; and exception_to_rule's exception
+	// compares the precedent with the current case (D058), analogy's
+	// formula, typed as the game types analogy's.
 	want := map[string]string{
 		"CQ:cause_to_effect:28.CQ1":                                        "premise causes({E1},{E2})",
 		"CQ:cause_to_effect:28.CQ3":                                        "exception interference({E1},{E2}) CQ:intervening_actions",
@@ -157,7 +160,7 @@ func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
 		"CQ:verbal_classification:14.CQ2.b":                                "exception doubtful_classification({F},{G}) provisional",
 		"CQ:exception_to_rule:walton.difference_against":                   "exception difference_against({C},{C2},{S}) CQ:difference",
 		"CQ:established_rule:walton.valid":                                 "premise valid({R})",
-		"CQ:established_rule:55.1.CQ2":                                     "argument - provisional",
+		"CQ:established_rule:55.1.CQ2":                                     "exception conflicting_or_overriding_rule({R},{C}) provisional",
 		"CQ:negative_consequences_prudential:33.CQ3":                       "exception bad_outweighs({X},{C}) CQ:bad_outweighs",
 		"CQ:negative_consequences_prudential:walton.fails_to_avert":        "exception fails_to_avert({X},{C}) provisional",
 		"CQ:abduction:31.2.CQ2":                                            "exception more_coherent_explanation({T},{S}) CQ:other_event",

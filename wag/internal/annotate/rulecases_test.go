@@ -95,7 +95,8 @@ func flat(s string) string {
 }
 
 // The worked cases of the guidelines' rules on opposite consequences and
-// weighing (docs/kialo-batch2/rule-cases.yml, guidelines §3.1): every rule
+// weighing, and on rules and their exceptions (docs/kialo-batch2/rule-cases.yml,
+// guidelines §3.1 and §3.2): every rule
 // has a case and every case names rules that exist; every coding follows
 // walton.yml, and every formula that uses one of its predicates (an other
 // instance's too) gives it as many arguments as walton.yml does; a case that
@@ -170,7 +171,7 @@ func TestRuleCases(t *testing.T) {
 		}
 		for _, r := range cs.Rules {
 			if _, ok := rules[r]; !ok {
-				t.Errorf("%s: %s is not a rule of guidelines §3.1", cs.ID, r)
+				t.Errorf("%s: %s is not a rule of guidelines §3.1 or §3.2", cs.ID, r)
 				continue
 			}
 			rules[r]++

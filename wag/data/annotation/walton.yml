@@ -27,7 +27,9 @@ language:
   action_character/1: "Agent %s did something that can be classified as fitting a particular character quality."
   action_fit_quality/0: "Description of action actually fit the quality."
   action_realize_goal/2: "Carrying out this action %s is a means to realize %s."
+  action_rule_excuse/4: "Case %s supplies an exception, extenuating circumstance or excuse under rule %s for actor %s's noncompliance with action %s."
   action_will_help/2: "Proposed action %s will really help %s."
+  addressee_of/2: "%s is subject to the rule concerning %s."
   admired_people/2: "Everybody in this group of admired, popular people %s accepts %s."
   advocates_conclusion/3: "%s advocates argument %s , which has proposition %s as its conclusion."
   agent_bring_about/2: "Bringing about %s would lead to %s."
@@ -47,7 +49,7 @@ language:
   alternative_means/2: "There are alternative means of realizing %s other than %s." 
   alternatives/2: "Either you must bring about %s, or %s will occur."
   another_category/2: " The object may look like it can be classified under %s but it is more justifiable to classify it under another category %s."
-  applicable/1: "Argument %s is applicable."
+  applicable/1: "Rule %s applies to the case at hand."
   applied_to/2: "The criterion %s is applied to %s."
   arbitrary_defined_property/2: " If an argument, %s occurs in a context of dialogue that requires a certain level of nonarbitrary definition for a key property %s that occurs in argument, and if property is defined in an arbitrary way in argument, then a ought to be rejected as deficient."
   arbitrary_property/2: "Some property %s that occurs in %s is defined in a way that is arbitrary."
@@ -100,7 +102,9 @@ language:
   carry_out_wrong/2: "Therefore, the wrong thing to do in %s is carry out %s."
   case/1: "%s is the case."
   case_exception/1: "The case of %s is an exception."
+  case_exception/2: "%[2]s is an exception to %[1]s."
   case_not_true/1: "It is not the case that %s is true."
+  case_of/2: "%s is a conclusion about the case %s."
   catastrophic/1: "%s would be catastrophic."
   causes/2: "Event %s causes event %s."
   causes_both/2: "Some other event causes both %s and %s."
@@ -127,6 +131,8 @@ language:
   committed_to/2: "In this case, %s is committed to %s."
   concludes_beyond/2: "The conclusion of argument %s claims more than %s."
   conflict_goals/3: "%s has some other goals %s that conflict with %s." 
+  conflicting_action_rule/4: "In case %s, an established rule conflicts with or overrides rule %s for actor %s and action %s."
+  conflicting_or_overriding_rule/2: "Another established rule conflicts with or overrides rule %s in its application to conclusion %s."
   consequences_presumption/2: "If I act on the presumption that %s is true, and is not true, consequences %s will follow."
   continues_trying/2: "%s would continue the effort to realize %s."
   contradictory/1: "%s cannot be so: it contradicts itself or what is granted."
@@ -160,7 +166,7 @@ language:
   dishonest/1: "%s is dishonest."
   distress/1: "Individual %s is in distress, is suffering."
   divisionally_hereditary/2: "If %s as a whole has property %s, each of its parts has it too."
-  do_obligator/0: "One must not do what is prohibited -obligatory-."
+  do_obligator/0: "What is obligatory must be done, and what is prohibited must not be done."
   do_other/1: "Therefore, you should -ought to, practically speaking- bring about %s."
   done_in_time/2: "%s can be done before the decision on action %s must be taken."
   doubtful_classification/2: "Classing %s as a kind of %s rests on a definition that is open to doubt here."
@@ -169,16 +175,20 @@ language:
   elite_group/1: "This group %s is elite, that is, everyone who belongs to it has prestige."
   end_too_slight/2: "In judging %s, the benefit of serving the end %s is too slight to justify a favourable verdict."
   ends_important/1: "%s should be regarded as highly important."
+  established_action_rule/4: "In case %s, rule %s is established for actor %s and requires action %s as an instance of its action types."
+  established_action_warrant/4: "In case %s, established rule %s obliges actor %s to perform included action %s unless a relevant exception applies."
   evaluation/3: "If %s is the case, then an evaluation %s is justified/conduct %s is required."
+  evaluation_justified/1: "The evaluation %s is justified."
   evaluation_justified/2: "Therefore, evaluation %s is justified/conduct %s is required."
   event_false/1: "%s has been observed to be false, in a given instance."
   event_quality/1: "The bringing about of this event fits a certain character quality %s."
   event_question/1: "%s brought about the event in question"
   event_true/1: "%s has been observed to be true, in a given instance."
   evidence_not_committed/2: "There are evidence in this particular case shows that %s is not committed to %s." 
+  exception_backed/2: "Unless %[2]s is a recognized kind of exception to %[1]s, there is evidence that the rule does not reach that case."
   exclusive_requirement_alternatives/2: "%s and %s are alternatives that cannot both be required."
   excuse/1: "%s fall under one of recognized categories of excuses for this type of case and this inclusion be justified in this case."
-  excuse/0: "The agent has an adequate excuse or an overriding duty."
+  excuse_or_overriding_duty/2: "%s has a good excuse, or a weightier duty, that sets aside the rule on %s."
   exemplify/1: "To have a %s image -an image of a perceptible property- is a prima facie reason to believe that the circumstances exemplify it."
   exempted/1: "Therefore, in this instance, I ought to be exempted from %s."
   expects/3: "%s expects %s to bring about %s."
@@ -339,7 +349,7 @@ language:
   not_required/1: "%s is not required."
   not_taken_both/2: "If %s is biased, then it is less likely to have taken the evidence on both sides into account in arriving at conclusion %s."
   not_too_costly/2: "%s 's carrying out %s would not be too costly that is the negative side effects would not be too great."
-  obligatory/1: "%s is prohibited -obligatory-."
+  obligatory/1: "%s is obligatory."
   observed/1:  "%s has been observed."
   occur/2: "If the respondent goes ahead with %s, then %s will occur."
   official_rulebook/3: "In the official rulebook for %s -a rule governed institution, such as a game- it is stated that %s counts as %s."
@@ -430,9 +440,14 @@ language:
   right_to_do/2: "In %s, %s was the right course."
   rule_can_waived/1: "If the case of %s is an exception, then the established rule can be waived in the case."
   rule_changed/0: "The rule has changed since the publication of the rulebook." 
+  rule_conduct/2: "When %s is the case, the conduct %s is required."
+  rule_evaluation/2: "When %s is the case, the evaluation %s is justified."
+  rule_excepted/2: "The defeasible rule from %s to %s has an exception in this case."
+  rule_exception_or_excuse/2: "An exceptional case or an adequate excuse defeats rule %s in its application to conclusion %s."
   rule_of_case/2: "Rule %s is the ratio decidendi of case %s."
   rule_require/3: "Normally, rule %s requires or forbids a type of action or inaction %s, which carries with it a sanction - penalty- %s."
   rule_waived/1: "Therefore, the established rule can be waived in the case of %s."
+  rule_waived/2: "%s can be waived for %s."
   sacrifice_made/2: "For the thing %s, sacrifice %s is made."
   sacrifice_value/2: "%s has a great value %s."
   same_form/2: "%s argues from its premises to its conclusion by the same warrant as %s."
@@ -514,6 +529,8 @@ language:
   valid/1: "Rule %s is valid."
   valid_rule/1: "The rule is valid for %s."
   valued_to_be_member/1: "Being a member of this group %s is highly valued for you."
+  waivable_for_exceptions/1: "%s can be waived for a case that is an exception to it."
+  waiver_takes_effect/2: "The waiver of %s for %s takes effect, since the rule's own terms except the case or the waiver has been granted."
   want_to_be_different/2: "%s want to be different from %s."
   wants/2: "%s wants %s."
   waste_bad_thing/2: "If all the previous efforts of %s to realize %s were wasted, that would be a bad thing."
@@ -1833,7 +1850,7 @@ argument_schemes:
              1995, p. 159. Douglas Walton, Slippery Slope Arguments. Newport News, Va.: Vale Press, 1992, pp. 93, 95.
     variables: [C0,C1,Cn,R]
     conclusions:
-      - ¬case_exception(C0)
+      - ¬case_exception(R,C0)
     premises:
       - claimed_exception(C0,R)
       - sets_precedent(C0,C1,R)
@@ -1884,17 +1901,32 @@ argument_schemes:
     exceptions:
       - without_correcting(W)
       
-  - id: rule
+  - id: rule_evaluative
     meta:
-      title: Argument From Rules - From Rules
+      title: Argument From Rules - Evaluative Form
       source: >
-             Peter Jan Schellens and Menno De Jong, "Argumentation Schemes in Persuasive  Brochures.
-             "Argumentation 18, 2004, p. 311.
-    variables: [E,A,C] 
+        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University
+        Press, ch. 9, entry 55.2 (its evaluative reading), p. 343. Peter Jan Schellens and Menno De Jong,
+        "Argumentation Schemes in Persuasive Brochures." Argumentation 18, 2004, p. 311. Decision D026.
+    variables: [A,E]
     conclusions:
-      - evaluation_justified(E,C)
+      - evaluation_justified(E)
     premises:
-      - evaluation(A,E,C)
+      - rule_evaluation(A,E)
+      - case(A)
+
+  - id: rule_prescriptive
+    meta:
+      title: Argument From Rules - Prescriptive Form
+      source: >
+        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University
+        Press, ch. 9, entry 55.2 (its prescriptive reading), p. 343. Peter Jan Schellens and Menno De Jong,
+        "Argumentation Schemes in Persuasive Brochures." Argumentation 18, 2004, p. 311. Decision D026.
+    variables: [A,C]
+    conclusions:
+      - is_required(C)
+    premises:
+      - rule_conduct(A,C)
       - case(A)
 
   - id: regulative_rule
@@ -1908,24 +1940,44 @@ argument_schemes:
     premises:
       - obligatory(X)
       - do_obligator
+      - addressee_of(A,X)
     exceptions:
-      - excuse
+      - excuse_or_overriding_duty(A,X)
 
   - id: exceptional
     meta:
       title: Argument For An Exceptional Case
       source: >
              Douglas Walton, A Pragmatic Theory of Fallacy. 
-             Tuscaloosa and London: University of Alabama Press, 1995, p. 148.
-    variables: [A,X]
+             Tuscaloosa and London: University of Alabama Press, 1995, p. 147.
+    variables: [R,X]
     conclusions:
-      - rule_waived(A)
+      - rule_waived(R,X)
     premises:
-      - rule_can_waived(X)
-      - case_exception(A)
+      - waivable_for_exceptions(R)
+      - case_exception(R,X)
     assumptions:
-      - case_exception(A)
+      - exception_backed(R,X)
   
+  - id: bridge_from_exceptional_case
+    meta:
+      title: From an Exceptional Case to the Established Rule's Exception (bridge)
+      source: >
+        WAG's bridge (decisions D108 and D024): when an established rule R can be waived for a case X (the argument
+        for an exceptional case, compendium entry 56, p. 344), the waiver takes effect (the rule's own terms except
+        the case, or the waiver has been granted) and C is the conclusion about X, an exceptional case defeats R in
+        its application to C, the exception rule_exception_or_excuse(R,C) that the argument from an established
+        rule takes for its third question (55.1, p. 343). Walton (A Pragmatic Theory of Fallacy, 1995, p. 147)
+        presents the exceptional case as the critic's reply to that question, and so does the book itself (pp.
+        71-72), where the scheme for it follows the established rule's third question. Not in the compendium.
+    variables: [R,X,C]
+    conclusions:
+      - rule_exception_or_excuse(R,C)
+    premises:
+      - rule_waived(R,X)
+      - waiver_takes_effect(R,X)
+      - case_of(C,X)
+
   - id: plea_for_excuse
     meta:
       title: Argument From Plea For Excuse
@@ -2093,9 +2145,11 @@ argument_schemes:
       title: Defeasible Modus Ponens
     variables: [A,B]
     premises:
-      - implies(A,B)
+      - defeasibly_implies(A,B)
       - A   
     conclusions: [B]
+    exceptions:
+      - rule_excepted(A,B)
 
   - id: established_rule
     meta:
@@ -2110,6 +2164,26 @@ argument_schemes:
       - applicable(R)
     assumptions:
       - valid(R)
+    exceptions:
+      - conflicting_or_overriding_rule(R,C)
+      - rule_exception_or_excuse(R,C)
+
+  - id: established_rule_actor
+    meta:
+      title: Argument from an Established Rule - Actor and Action Form
+      source: >
+        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University
+        Press, ch. 9, entry 55.1, p. 343. As the schemes library has it (decision D025): the case, the rule, the
+        agent and the action type the entry names.
+    variables: [C,R,P,A]
+    conclusions:
+      - must_do(P,A)
+    premises:
+      - established_action_rule(C,R,P,A)
+      - established_action_warrant(C,R,P,A)
+    exceptions:
+      - conflicting_action_rule(C,R,P,A)
+      - action_rule_excuse(C,R,P,A)
 
   - id: ethotic1
     meta:

@@ -62,7 +62,8 @@ Left out (`excluded`, each with its reason): the schemes the game plays; credibl
 core.yml (Wyner's variant, kept for games recorded before 2026-10-13); a scheme with more than one conclusion (the
 game makes one main argument a move); a scheme with a ground formula, a premise, an assumption, an exception or a
 conclusion with no variable, which every instance of the scheme would share as one statement of the board (so one
-argument for an exception such as regulative_rule's excuse would undercut every instance of the scheme); and a
+argument against a premise such as regulative_rule's warrant do_obligator would undermine every instance of the
+scheme; its excuse, 0-ary until change 6, names the agent and the act since D105); and a
 scheme whose formulas a decided change still has to correct (PENDING below), until walton.yml has it.
 Each extended scheme weighs 0.5, as Other does, until a person verifies it (provisional).
 """
@@ -172,7 +173,6 @@ STATEMENT_PLACES = {
     ('deliberate/2', 1),                   # whether to accept proposition %s
     ('dialog_committed/2', 1),             # committed herself to proposition %s
     ('doubting_general/1', 0),             # reasons for doubting %s is generally true
-    ('evaluation/3', 0),                   # if %s is the case, then an evaluation ...
     ('event_false/1', 0),                  # %s has been observed to be false
     ('event_true/1', 0),                   # %s has been observed to be true
     ('evidence_not_committed/2', 1),       # not committed to %s
@@ -585,7 +585,10 @@ def generate():
                 out_cqs[cid] = cq
                 out_edges.append(edge)
 
-    used_lang = {k: wlang[k] for k in sorted(used_preds) if k not in core_lang and k in wlang}
+    # The connectives (D181) stay in the language whether or not a scheme uses them: a statement's value may be a
+    # conditional, implies(p,q) (wag/internal/carneades/statement_value.go), which defeasible modus ponens's rule
+    # premise wrote until change 6 (D020: defeasibly_implies(A,B) since).
+    used_lang = {k: wlang[k] for k in sorted(used_preds | CONNECTIVES) if k not in core_lang and k in wlang}
     sources = {p: sha(b) for p, b in [(WALTON, walton_b), (CORE, core_b)] + list(zip(BASE, base_b))}
     sources[CATALOGUE + '/<the extended schemes\' entries>'] = cat_digest.hexdigest()
     provisional = sorted(k for k, v in out_cqs.items() if v.get('provisional'))

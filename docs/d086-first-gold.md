@@ -555,7 +555,7 @@ they are new Other arguments.
 
 | Case | Setup | Expected |
 |---|---|---|
-| T20 | A claim played as a new Other argument (`other-new`), concluding the statement the game makes from its English | `conclusion_preserved` null: not compared; its label as before. In the batch, 13292.14, .46 and .61 |
+| T20 | A claim played as a new Other argument (`other-new`), concluding the statement the game makes from its English | `conclusion_preserved` null: not compared; its label as before. In the batch, 13292.14, .46 and .61. Amended 2026-12-24 (D109, as choice (C6) of proposal D019-D020-D024-D026 reads it): for a claim coded with a scheme the game lacks, both, as T37-T39 say; 13292.61, whose scheme the game has, as before, D109 not reaching it |
 | T21 | A claim whose annotated conclusion has a tab, U+00A0 or U+3000 in it, played to the same formula | `as_intended`, as T9: the formulas are compared without Go's whitespace, as `validate.py` and `agreement.py` compare them |
 | T22 | A claim at the conclusion of a claim labelled `conclusion_changed` | `cascade`: the statement it is about, the target's annotated conclusion, is not on the board |
 | T23 | T8 with an annotated conclusion, the executed argument showing none | `failed`, not `conclusion_changed` |
@@ -695,7 +695,7 @@ to read it so too. No item of the batch uses these schemes, so no figure changes
 |---|---|---|
 | MG1 | `validate.py` on the gold with a secondary instance of `popular_practice` added to 13292.2 (its link keeps the upstream id `popular_practise`, and its CQ1 the misspelt predicate, `popular_practise(A)`), and 13292.141 a `cq_answer` at that instance's premise `popular_practice(…)` naming `5 CQ1`, or at its assumption `have_grounds_think(…)` naming `5 CQ2` | Accepted (before: refused, "R2 cq_answer but popular_practice.popular_practice has no CQ") |
 | MG2 | As MG1, 13292.141 a `premise_attack` at `popular_practice(…)` | Refused, R2: the target has 5 CQ1, so the reply is a `cq_answer` (before: accepted) |
-| MG3 | As MG1 and MG2 with `exceptional` (56: its link keeps `exeptional`; CQ1 at `case_exception(A)`): 13292.141 a `cq_answer` at `case_exception(…)` naming `56 CQ1`, and a `premise_attack` there | The answer accepted and the attack refused, as in MG1 and MG2 (before: the reverse) |
+| MG3 | As MG1 and MG2 with `exceptional` (56: its link keeps `exeptional`; CQ1 at `case_exception(R,X)` since change 6's D104, `case_exception(A)` before): 13292.141 a `cq_answer` at `case_exception(…)` naming `56 CQ1`, and a `premise_attack` there | The answer accepted and the attack refused, as in MG1 and MG2 (before: the reverse); since D104, R2 asks 56 CQ1 and CQ3 at that premise |
 | MG4 | MG1 and MG3's answers with the instance coded by the upstream id (`popular_practise`, `exeptional`) | As with the cleaned id: an old id reads as its new one, in R2 as in the scheme table (before: `exeptional`'s answer accepted, `popular_practise`'s refused) |
 | MG5 | Every formula of `links.json`'s question maps, read as R2 reads it, against the formulas of its link's scheme in `walton.yml` | Each predicate is one of the scheme's (before: six were not) |
 
@@ -819,6 +819,9 @@ tests (`test_to_wag_other_reporting.py`):
 | T29 | A bare denial coded as the answer to `CQ:evidence`, at a premise where the game asks `CQ:likelihood` and then `CQ:evidence` alone; and one that names no question (a premise attack) | The first asks `CQ:evidence`, `as_intended`; the second asks `CQ:likelihood`, the first listed, `as_intended`, as before |
 | T30 | The same denial where the game takes `CQ:evidence` there only with an argument, or does not list it, or lists no question there; and one that names a question the game does not have (`28 CQ1`) | It asks the first question listed, or the generic challenge (`CQ:premise_acceptable`) when none is listed; taken, `question_changed`, with both questions; the summary counts the label, and the row is in neither `as_intended` nor `as_intended_not_other` |
 | T31 | A challenge the game refuses (Q2, or another refusal), asking the annotation's question or another | `duplicate` or `failed`, as before: the question is compared only on a challenge the game took |
+| T37 | A claim coded with a scheme the game lacks (one the extended game leaves out), played as a new Other argument, its instance's formula a statement on the board when it is played (D109, choice (C6)) | Other's C is that formula, which the game takes as that statement; the conclusion is compared: `coverage_gap`, `conclusion_preserved` true |
+| T38 | As T37, the game's move concluding another statement | `coverage_gap`, `conclusion_preserved` false, and the row names both formulas (`conclusion_change`), as a `conclusion_changed` row does: no success |
+| T39 | As T37, the formula on no statement of the board; and a claim coded Other whose formula is on the board | C is the claim's English, as before: `conclusion_preserved` null, not compared (T20) |
 
 ## 7. Out of this plan
 

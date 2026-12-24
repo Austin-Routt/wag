@@ -708,9 +708,9 @@
    ],
    "draft": 4,
    "review": "agreed",
-   "agreed_rev": "e8fee9be6b2966f8104527fc9ade6d4db0c571debae98e7a688615e8f594bf13",
+   "agreed_rev": "24fadd61d9755733c8b27b4e03e9e33ac7fed69ccdffefd82140224897507924",
    "agreed_by": "the owner's choice",
-   "agreed_date": "2026-12-24",
+   "agreed_date": "2026-12-16",
    "objections": [],
    "exchanges": [
     {
@@ -760,14 +760,6 @@
      "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
      "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the owner's choice) is carried to the new revision",
      "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
-    },
-    {
-     "exchange": "change 6",
-     "date": "2026-12-24",
-     "draft": 4,
-     "reviewer": "none: proposal D186 changes the catalogue, not this item's coding",
-     "developer": "its scheme's formulas mapped, or its scheme's new exception supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the owner's choice) is carried to the new revision",
-     "record": "docs/proposals/D186.yml; docs/kialo-batch2/recode_d186.py"
     }
    ]
   },
@@ -976,9 +968,9 @@
    ],
    "draft": 3,
    "review": "agreed",
-   "agreed_rev": "54c5ca21e55717a87917fd3786d381f63baed5e0f8fae00e1d9f02b25678566e",
+   "agreed_rev": "63756823e4ab70227b8174a1b3ec37d450e30a54d34202c5668398f273f0ee2a",
    "agreed_by": "the owner's choice",
-   "agreed_date": "2026-12-24",
+   "agreed_date": "2026-12-04",
    "objections": [],
    "joined": 1,
    "joined_why": "its challenge record at the classification premise named 13292.141, which backs its causal step 13292.2#2 now",
@@ -1006,14 +998,6 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
-    },
-    {
-     "exchange": "change 6",
-     "date": "2026-12-24",
-     "draft": 3,
-     "reviewer": "none: proposal D186 changes the catalogue, not this item's coding",
-     "developer": "its scheme's formulas mapped, or its scheme's new exception supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the owner's choice) is carried to the new revision",
-     "record": "docs/proposals/D186.yml; docs/kialo-batch2/recode_d186.py"
     }
    ]
   },
@@ -1117,9 +1101,9 @@
    ],
    "draft": 1,
    "review": "agreed",
-   "agreed_rev": "ad46d576ccd2a0c537b43646f70581928a4782d489859292cea0e8bdedb1730f",
+   "agreed_rev": "67eb0d29bcf4b8c17dda772b555a5be93d91daf3790b5dac0d7666368c3851dc",
    "agreed_by": "the owner's choice",
-   "agreed_date": "2026-12-24",
+   "agreed_date": "2026-12-04",
    "objections": [],
    "exchanges": [
     {
@@ -1129,14 +1113,6 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
-    },
-    {
-     "exchange": "change 6",
-     "date": "2026-12-24",
-     "draft": 1,
-     "reviewer": "none: proposal D186 changes the catalogue, not this item's coding",
-     "developer": "its scheme's formulas mapped, or its scheme's new exception supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the owner's choice) is carried to the new revision",
-     "record": "docs/proposals/D186.yml; docs/kialo-batch2/recode_d186.py"
     }
    ]
   },
@@ -1150,9 +1126,9 @@
    ],
    "draft": 3,
    "review": "agreed",
-   "agreed_rev": "01c3ebd33d5d5b752b36d6ce0891b6b4f265ae3a76d6479175d6cf1b3a96a569",
+   "agreed_rev": "a5b214887846b0197491c569fbf23f04f4b14efc023bea560544f4eb14cde70d",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-12-24",
+   "agreed_date": "2026-11-28",
    "objections": [],
    "exchanges": [
     {
@@ -1178,14 +1154,6 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
-    },
-    {
-     "exchange": "change 6",
-     "date": "2026-12-24",
-     "draft": 3,
-     "reviewer": "none: proposal D186 changes the catalogue, not this item's coding",
-     "developer": "its scheme's formulas mapped, or its scheme's new exception supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
-     "record": "docs/proposals/D186.yml; docs/kialo-batch2/recode_d186.py"
     }
    ]
   },

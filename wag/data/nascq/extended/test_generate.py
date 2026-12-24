@@ -54,7 +54,8 @@ class Generate(unittest.TestCase):
 
     def test_no_extended_scheme_has_a_ground_formula(self):
         # The review of game-moves (b6da10c), finding 4: a ground formula is one statement of the board that every
-        # instance of its scheme shares (one argument for regulative_rule's exception excuse undercut every instance).
+        # instance of its scheme shares (one argument for regulative_rule's exception excuse undercut every instance,
+        # until D105 gave the excuse the agent and the act in change 6; its warrant do_obligator is ground still).
         import yaml
         ext = yaml.safe_load(gen.generate()[1])
         n = json.loads(gen.generate()[0])
@@ -188,10 +189,12 @@ class Generate(unittest.TestCase):
                     continue
                 self.assertEqual(gen.var_type(v, fs, places, ''), 'proposition', (gid, v))
                 by_place += 1
-        # 36 until change 6; its proposal D186 added two answer variables: bridge_from_popular_opinion's A and
-        # witness_testimony's S (in the extended layer since D034 was applied); its proposal D188 two more, reductio's
-        # S and C, each a statement by its places (merged on change 6 (a)'s integration branch).
-        self.assertEqual((typed, by_place), (40, 1))
+        # 36 until change 6: rule's situation A, a statement by case/1's place, is the situation of each of its two
+        # forms since D026 (rule_evaluative's A and rule_prescriptive's A); proposal D186 added two answer variables,
+        # bridge_from_popular_opinion's A and witness_testimony's S (in the extended layer since D034 was applied), and
+        # proposal D188 two more, reductio's S and C, each a statement by its places (merged on change 6 (a)'s
+        # integration branch).
+        self.assertEqual((typed, by_place), (41, 1))
 
     def test_the_typing_follows_the_game_and_marks_the_default_provisional(self):
         # Finding 10: the default keeps walton.yml's own typing, an exception, provisionally; a question about the
@@ -222,13 +225,16 @@ class Generate(unittest.TestCase):
         # 21 until change 5; its proposal D173 (version 3) added ten exceptions of a kind the game types nowhere
         # (end_too_slight, incentive_prediction's, lesser_evil's two, parallel_argument_refutation's, the four
         # pragmatic schemes' and treat_alike's), each kept as walton.yml types it, provisionally. 31 until change 6;
-        # its proposal D186 added five: the new exceptions unconsidered_alternative (alternative_cognitive),
+        # its proposal D019-D020-D024-D026 (version 6) added three: established_rule_actor's two exceptions (55.1 CQ2
+        # and CQ3) and defeasible_modus_ponens's rule_excepted (walton/rule_excepted); established_rule's 55.1 CQ2 and
+        # CQ3, provisional before as questions about the inference, are provisional still, at their exceptions. Its
+        # proposal D186 added five: the new exceptions unconsidered_alternative (alternative_cognitive),
         # doubtful_classification (verbal_classification, 14/CQ2's second target) and acceptance_not_evidence
         # (bridge_from_popular_opinion), and witness_testimony's 3/CQ2 and 3/CQ5, in the layer since D034 was applied.
         # exception_to_rule's new exception, difference_against(C,C2,S), is typed as the game types analogy's. Its
-        # proposal D188 added two more (partial_ground's carries_over and track_record's changed_since); 38 as change 6
-        # (a)'s integration branch merges the two.
-        self.assertEqual(len(n['provisional']), 38)
+        # proposal D188 added two more (partial_ground's carries_over and track_record's changed_since): 41 as change
+        # 6 (a)'s integration branch merges the three.
+        self.assertEqual(len(n['provisional']), 41)
 
     def test_reading_fills_templates_as_go_does(self):
         self.assertEqual(gen.go_sprintf('I will bring about %[2]s if you go ahead with %[1]s.', ['{A}', '{B}']),

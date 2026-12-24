@@ -156,12 +156,13 @@ contrasts:
     brings about; choose positive_value when the reason is a value the agent holds
     that favours a goal.
   status: drafted by Claude Code, 2026-10-22
-- scheme: rule
-  text: Choose rule when the claim applies a principle to a case and concludes what
-    is justified or required; choose positive_value when the value is offered only
-    as a reason to keep a goal. An appeal to liberty that says what the state must
-    not do is rule (13292.29, below).
-  status: drafted by Claude Code, 2026-10-22
+- scheme: rule_prescriptive
+  text: Choose rule_prescriptive when the claim applies a principle to a case and
+    concludes what conduct is required; choose positive_value when the value is offered
+    only as a reason to keep a goal. An appeal to liberty that says what the state
+    must not do is the argument from rules, rule_prescriptive since change 6 (13292.29,
+    below).
+  status: drafted by Claude Code, 2026-12-24
 examples:
 - text: Tax revenue is not the primary reason to tax meat; there are other, more pressing
     issues, such as sustainability or animal welfare.
@@ -184,11 +185,12 @@ examples:
   kialo: "13292.29"
   coding: 'Near miss: liberty is the value invoked, but the text applies a principle
     (personal choices belong to the individual) to a case and concludes what the state
-    must not do, rather than giving a reason to keep or drop a goal; rule (E = individuals''
-    liberty over eating meat, A = eating meat is a personal choice, C = the state
-    stays out of it), as the gold codes it.'
+    must not do, rather than giving a reason to keep or drop a goal; rule_prescriptive
+    (A = eating meat is a personal choice, C = the state stays out of it), concluding
+    is_required(C), as the gold codes it since change 6 (D026), the secondary instance
+    under the bridge''s other step since the gold''s draft 5 (D138).'
   near_miss: true
-  status: drafted by Claude Code, 2026-10-22
+  status: drafted by Claude Code, 2026-12-24
 discrepancies:
 - kind: other
   about: game
@@ -254,3 +256,7 @@ history:
   what: 'Step C5.2''s switch (docs/c5-game.md): the game''s description runs in the
     book''s direction (D009), and its questions'' texts are the paraphrases; the game
     discrepancy and the note say what changed.'
+- date: "2026-12-24"
+  by: Claude Code
+  what: the contrast with rule rewritten for rule_prescriptive, and 13292.29's coding
+    (D026; proposal D019-D020-D024-D026, version 6)

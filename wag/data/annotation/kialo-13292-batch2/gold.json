@@ -6,13 +6,13 @@
   "items.json": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
   "lexicon.json": "3faab058f275808dc551a4743d8955198f9b7f7d78e90b291378ebe59740e1e5",
   "case.json": "89c477cb96cba28f4df3291ccd368a4e02181b403dec565b91a988dbb87094d9",
-  "walton.yml": "903837812c273dff1836ecb573137248d117c37fd05a50a4163c1421b95472de",
+  "walton.yml": "a46f57a98b763ba34c37a5b9dea41936c1627b2be9ab7a8fe1c1696622aa9ee3",
   "id-migrations.json": "a0c5bb7afa7cace779ed58fdcccc5a3e416987627f73bc270d40aa0ce3314995",
-  "links.json": "bff2c64111b269c2274b7db4a4a386fdc3788e8e31336891c5bf83e77fb9ed07",
+  "links.json": "740147a2110248131b1b06181620a24dfc37654126a2a96e11a088f2c7dde2b5",
   "positions.json": "b381694e6832de379580372821b1a3e756ee5a0666dfdd0ef2962871045377df",
-  "nascq/schemes.json": "d5b41a9fdd1921d34f8ccee0d7e53cae3e232dfed80990c352ecb95bf720128d",
-  "nascq/critical_questions.json": "76ad112dae821b94f85857015869250c00b904cf9a2f4efd6e30aa5f270949c4",
-  "nascq/edges.json": "3de3e2376f20835d9da06bd1d57724cd4dfaef690b65ed1226830c23edfd8931"
+  "nascq/schemes.json": "7e4dd0b560fbbf8cc416dbe0644e64cee8d48fd271577a3fb14405bc6979c4f8",
+  "nascq/critical_questions.json": "29168977843f2efcb2ff8c243b72547feda814eb68e359a6073a44bb3386d160",
+  "nascq/edges.json": "96117e79baf130f53eb24b97d253a40665d28ca3038ed1bbe89ec020dd7f6b47"
  },
  "status": "The first gold, in part (D086): 1 of its 50 items are verified by the owner (each such item's `verified`), and each is gold while it is the revision verified (R17). The others are made by language models. By the owner's decision of 2026-12-04 (D086, amended), the items agreed in d086-rounds.json at the revisions they have are gold v1 without the owner's item-by-item check, on the basis D086 records; an item's `verified` stays the record of a person's check.",
  "history": [
@@ -134,16 +134,6 @@
    "date": "2026-12-16",
    "by": "proposal D173, change 5 (recode_c5.py)",
    "what": "Three schemes gain exceptions (proposal D173, change 5; walton.yml through edits.py, CHANGE5_D173): positive_consequences better_alternative(A,G) and net_cost(A), negative_consequences net_benefit(A), end_and_means_1 end_too_slight(X,Y). Every instance of the three lists them, status supplied (17 claims, each item's adjudication says so). No coding changed: the gold is project reference v1, which change 5's gate reads from its frozen copy, and its Other steps are the census's (D174). Their agreement in d086-rounds.json is carried to their new revisions, an exchange 'change 5' saying why. The pins of walton.yml and positions.json renewed."
-  },
-  {
-   "date": "2026-12-24",
-   "by": "proposal D186, change 6 (recode_d186.py)",
-   "what": "Proposal D186 (change 6; walton.yml through edits.py, CHANGE6_D186) applies the register's decided fixes. Two of the schemes it changes are used here: alternative_normative's premise is exclusive_requirement_alternatives(A,B) and its conclusion the negation of is_required(B) (D017, D016), mapped in its one instance; verbal_classification gains the exception doubtful_classification(F,G) (D032), which each of its instances lists, status supplied. 4 claims, each item's adjudication says so. No coding changed: the gold is project reference v1. Their agreement in d086-rounds.json is carried to their new revisions, an exchange 'change 6' saying why. The pins of walton.yml and links.json renewed."
-  },
-  {
-   "date": "2026-12-24",
-   "by": "change 6 (a)'s integration branch (wt/change6a): the re-pin of the merged catalogue and game",
-   "what": "The re-pin of the merged catalogue and game: walton.yml is proposals D186's and D188's together (CHANGE6_D186, CHANGE6_D188), and the game's NASCQ files are change 6 (a)'s items A5 and A10 (AS:analogy in D001's two-case form with D057's backup edges; AS:sign's exception more_reliable(A,B) asked by CQ:other_event, D002; sign's practical_warrant mark, D103). validate.py refuses to re-pin the gold of 249d396 on them while five of its formulas are not walton.yml's instantiations, so recode_d186.py's mapping re-instantiates them first (13292.104's alternative_normative; the verbal_classification exception doubtful_classification(F,G), supplied, in 13292.2, .4 and .8). No coding changed. Change 6's one recode script, recode_c6.py, recodes the gold once, from its base, when the rule family's branch arrives; until then this re-pin only lets the suites run."
   }
  ],
  "items": [
@@ -3632,8 +3622,8 @@
      "premises": [
       {
        "role": "premise",
-       "formula": "exclusive_requirement_alternatives(regulate_animal_farming_industry,tax_meat)",
-       "en": "'governments regulate the animal farming industry' and 'governments put a tax on meat' are alternatives that cannot both be required.",
+       "formula": "can_be_required(regulate_animal_farming_industry,tax_meat)",
+       "en": "Either 'governments regulate the animal farming industry' or 'governments put a tax on meat' can be required.",
        "status": "explicit",
        "note": "\"rather than\""
       },
@@ -3646,10 +3636,10 @@
       }
      ],
      "conclusion": {
-      "formula": "¬is_required(tax_meat)",
+      "formula": "not_required(tax_meat)",
       "en": "'governments put a tax on meat' is not required."
      },
-     "note": "The 'rather than' contrast: of the two measures, regulation is the one required, so the tax is not required; ¬is_required(tax_meat) links the alternative to the thesis."
+     "note": "The 'rather than' contrast: of the two measures, regulation is the one required, so the tax is not required; not_required(tax_meat) links the alternative to the thesis."
     }
    ],
    "role": {
@@ -3802,14 +3792,6 @@
        "instances"
       ],
       "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
-     },
-     {
-      "date": "2026-12-24",
-      "by": "proposal D186, change 6 (recode_d186.py)",
-      "fields": [
-       "instances"
-      ],
-      "what": "alternative_normative's formulas mapped (proposal D186; D017, D016): can_be_required to exclusive_requirement_alternatives, not_required to the negation of is_required; its coding unchanged"
      }
     ]
    },
@@ -4844,13 +4826,6 @@
        "en": "'significant sources of greenhouse gas emissions that contribute to climate change' is a subclass of 'activities that are bad for the environment'.",
        "status": "supplied",
        "note": "significant contributors to climate change are bad for the environment"
-      },
-      {
-       "role": "exception",
-       "formula": "doubtful_classification(significant_ghg_source,environmentally_harmful_activity)",
-       "en": "Classing 'significant sources of greenhouse gas emissions that contribute to climate change' as a kind of 'activities that are bad for the environment' rests on a definition that is open to doubt here.",
-       "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-24 (proposal D186, change 6; decision D032): a classification resting on a definition open to doubt is an exception, the critic's to support."
       }
      ],
      "conclusion": {
@@ -5037,14 +5012,6 @@
        "notes"
       ],
       "what": "its notes name the discussion's environmental argument, 13292.1#2 (D096)"
-     },
-     {
-      "date": "2026-12-24",
-      "by": "proposal D186, change 6 (recode_d186.py)",
-      "fields": [
-       "instances"
-      ],
-      "what": "the new exception of its scheme (proposal D186; D032), supplied; its coding unchanged"
      }
     ]
    }
@@ -5557,13 +5524,6 @@
        "en": "'activities whose feed monocultures devastate soil health' is a subclass of 'activities that are bad for the environment'.",
        "status": "supplied",
        "note": "activities that devastate soil health are bad for the environment"
-      },
-      {
-       "role": "exception",
-       "formula": "doubtful_classification(soil_devastating_activity,environmentally_harmful_activity)",
-       "en": "Classing 'activities whose feed monocultures devastate soil health' as a kind of 'activities that are bad for the environment' rests on a definition that is open to doubt here.",
-       "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-24 (proposal D186, change 6; decision D032): a classification resting on a definition open to doubt is an exception, the critic's to support."
       }
      ],
      "conclusion": {
@@ -5732,14 +5692,6 @@
        "instances.premises"
       ],
       "what": "13292.4#2's exception names its effect: interference(meat_production,feed_monocultures) (D071, D097); 13292.4#3's exception names its effect: interference(feed_monocultures,global_soil_health_devastated) (D071, D097)"
-     },
-     {
-      "date": "2026-12-24",
-      "by": "proposal D186, change 6 (recode_d186.py)",
-      "fields": [
-       "instances"
-      ],
-      "what": "the new exception of its scheme (proposal D186; D032), supplied; its coding unchanged"
      }
     ]
    }
@@ -5792,13 +5744,6 @@
        "en": "'meat consumption above what dietary guidelines recommend' is a subclass of 'unhealthy meat consumption'.",
        "status": "supplied",
        "note": "rests on the authority of the dietary guidelines (secondary instance)"
-      },
-      {
-       "role": "exception",
-       "formula": "doubtful_classification(meat_consumption_above_guidelines,unhealthy_meat_consumption)",
-       "en": "Classing 'meat consumption above what dietary guidelines recommend' as a kind of 'unhealthy meat consumption' rests on a definition that is open to doubt here.",
-       "status": "supplied",
-       "note": "exception: presumed not to hold unless shown. Since 2026-12-24 (proposal D186, change 6; decision D032): a classification resting on a definition open to doubt is an exception, the critic's to support."
       }
      ],
      "conclusion": {
@@ -5961,14 +5906,6 @@
        "target"
       ],
       "what": "D102: its relation to 13292.115's premise is unresolved (premise_backing, the formula {\"unresolved\": why}, no question), where it was a cq_answer to CQ:likelihood at that premise; exchange 2's objection, accepted"
-     },
-     {
-      "date": "2026-12-24",
-      "by": "proposal D186, change 6 (recode_d186.py)",
-      "fields": [
-       "instances"
-      ],
-      "what": "the new exception of its scheme (proposal D186; D032), supplied; its coding unchanged"
      }
     ]
    }

@@ -2,9 +2,11 @@
 # decisions D055 and D059, 2026-10-23; practical reasoning's side effects,
 # D070 and D091, 2026-11-24; possible consequences, how serious, on whom,
 # what happens anyway and consequences offered for truth, D008, D065,
-# D066, D069, D072 and D074, 2026-11-25), with their codings.
+# D066, D069, D072 and D074, 2026-11-25) and §3.2 (rules and their
+# exceptions, D108 and the rule family's decisions, change 6, 2026-12-24),
+# with their codings.
 #
-# Each case names the rules it shows (OC1-OC18), the Kialo claim (or none,
+# Each case names the rules it shows (OC1-OC19), the Kialo claim (or none,
 # for a constructed case), a short paraphrase in our own words, its target,
 # its coding in the gold's format (instances, role, and the target as
 # target.actual), and why. The codings leave out what format 2 of the
@@ -12,7 +14,8 @@
 # a conclusion target's formula: docs/annotation-records.md); the test
 # compares what both carry.
 # A test (wag/internal/annotate, TestRuleCases) checks that:
-#   - every rule of §3.1 has a case, and every case names rules of §3.1;
+#   - every rule of §3.1 and §3.2 has a case, and every case names rules of
+#     §3.1 or §3.2;
 #   - every coding follows walton.yml (the gold's own checker);
 #   - a case that is a claim of batch 2 is coded as gold.json codes it, and
 #     a claim of the batch's discussion that is not in the gold is marked
@@ -682,17 +685,17 @@ cases:
     coding:
       instances:
       - primary: false
-        scheme: {walton_id: rule, fit: explicit}
-        bindings: {E: individual_liberty_over_meat_eating, A: meat_eating_is_personal_choice, C: state_stays_out_of_meat_eating}
+        scheme: {walton_id: rule_prescriptive, fit: explicit}
+        bindings: {A: meat_eating_is_personal_choice, C: state_stays_out_of_meat_eating}
         premises:
-        - {role: premise, formula: 'evaluation(meat_eating_is_personal_choice,individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)'}
+        - {role: premise, formula: 'rule_conduct(meat_eating_is_personal_choice,state_stays_out_of_meat_eating)'}
         - {role: premise, formula: 'case(meat_eating_is_personal_choice)'}
-        conclusion: {formula: 'evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)'}
+        conclusion: {formula: 'is_required(state_stays_out_of_meat_eating)'}
       - primary: true
         scheme: {walton_id: other, fit: reconstructed}
         bindings: {}
         premises:
-        - {role: premise, formula: 'evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)'}
+        - {role: premise, formula: 'is_required(state_stays_out_of_meat_eating)'}
         - {role: premise, formula: 'tax_meat_involves_state_in_meat_eating'}
         conclusion: {formula: '¬should_be_performed(tax_meat)'}
       role: {kind: rebuttal, cq: null, polarity: against}
@@ -704,7 +707,9 @@ cases:
       C007; since the gold's draft 5 (M8, §5 item 5) the primary is the step
       that reaches the target, from the rule's conclusion (the state stays out
       of meat eating) to the verdict against the tax, an other instance, with
-      the rule as a secondary one.
+      the rule as a secondary one. Since change 6 (D026, recode_c6.py) the rule
+      is its prescriptive form, rule_prescriptive, concluding that the conduct
+      is required, as the gold reads it.
 
   - id: OC6-a
     rules: [OC6, OC2]
@@ -778,8 +783,9 @@ cases:
         scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
         bindings: {A: meat_tax_cannot_be_collected, B: '¬brings_about(tax_meat,emissions_cut)'}
         premises:
-        - {role: premise, formula: 'implies(meat_tax_cannot_be_collected,¬brings_about(tax_meat,emissions_cut))'}
+        - {role: premise, formula: 'defeasibly_implies(meat_tax_cannot_be_collected,¬brings_about(tax_meat,emissions_cut))'}
         - {role: premise, formula: 'meat_tax_cannot_be_collected'}
+        - {role: exception, formula: 'rule_excepted(meat_tax_cannot_be_collected,¬brings_about(tax_meat,emissions_cut))'}
         conclusion: {formula: '¬brings_about(tax_meat,emissions_cut)'}
       role: {kind: cq_answer, cq: 'CQ:likelihood', polarity: against}
     why: >-
@@ -908,8 +914,9 @@ cases:
         scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
         bindings: {A: 'should_be_performed(ration_power_this_winter)', B: '¬should_be_performed(leave_power_unrationed_this_winter)'}
         premises:
-        - {role: premise, formula: 'implies(should_be_performed(ration_power_this_winter),¬should_be_performed(leave_power_unrationed_this_winter))'}
+        - {role: premise, formula: 'defeasibly_implies(should_be_performed(ration_power_this_winter),¬should_be_performed(leave_power_unrationed_this_winter))'}
         - {role: premise, formula: 'should_be_performed(ration_power_this_winter)'}
+        - {role: exception, formula: 'rule_excepted(should_be_performed(ration_power_this_winter),¬should_be_performed(leave_power_unrationed_this_winter))'}
         conclusion: {formula: '¬should_be_performed(leave_power_unrationed_this_winter)'}
       - primary: false
         scheme: {walton_id: lesser_evil, fit: explicit}
@@ -1182,8 +1189,9 @@ cases:
         scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
         bindings: {A: renewal_takes_three_months, B: 'fails_to_avert(renew_passport,miss_sisters_wedding)'}
         premises:
-        - {role: premise, formula: 'implies(renewal_takes_three_months,fails_to_avert(renew_passport,miss_sisters_wedding))'}
+        - {role: premise, formula: 'defeasibly_implies(renewal_takes_three_months,fails_to_avert(renew_passport,miss_sisters_wedding))'}
         - {role: premise, formula: 'renewal_takes_three_months'}
+        - {role: exception, formula: 'rule_excepted(renewal_takes_three_months,fails_to_avert(renew_passport,miss_sisters_wedding))'}
         conclusion: {formula: 'fails_to_avert(renew_passport,miss_sisters_wedding)'}
       role: {kind: undercutter, cq: null, polarity: against}
     why: >-
@@ -1262,8 +1270,9 @@ cases:
         scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
         bindings: {A: closures_remote_and_loss_modest, B: '¬matters_to_decision(tax_meat,butchers_close)'}
         premises:
-        - {role: premise, formula: 'implies(closures_remote_and_loss_modest,¬matters_to_decision(tax_meat,butchers_close))'}
+        - {role: premise, formula: 'defeasibly_implies(closures_remote_and_loss_modest,¬matters_to_decision(tax_meat,butchers_close))'}
         - {role: premise, formula: 'closures_remote_and_loss_modest'}
+        - {role: exception, formula: 'rule_excepted(closures_remote_and_loss_modest,¬matters_to_decision(tax_meat,butchers_close))'}
         conclusion: {formula: '¬matters_to_decision(tax_meat,butchers_close)'}
       role: {kind: premise_attack, cq: null, polarity: against}
     why: >-
@@ -1364,8 +1373,9 @@ cases:
         scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
         bindings: {A: regional_trial_ends_after_budget_vote, B: '¬done_in_time(regional_trial,tax_meat)'}
         premises:
-        - {role: premise, formula: 'implies(regional_trial_ends_after_budget_vote,¬done_in_time(regional_trial,tax_meat))'}
+        - {role: premise, formula: 'defeasibly_implies(regional_trial_ends_after_budget_vote,¬done_in_time(regional_trial,tax_meat))'}
         - {role: premise, formula: 'regional_trial_ends_after_budget_vote'}
+        - {role: exception, formula: 'rule_excepted(regional_trial_ends_after_budget_vote,¬done_in_time(regional_trial,tax_meat))'}
         conclusion: {formula: '¬done_in_time(regional_trial,tax_meat)'}
       role: {kind: premise_attack, cq: null, polarity: against}
     why: >-
@@ -1471,8 +1481,9 @@ cases:
         scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
         bindings: {A: costs_fall_on_polluting_producers, B: 'harm_discounted_by_bearer(tax_meat,costs_raised_for_large_producers)'}
         premises:
-        - {role: premise, formula: 'implies(costs_fall_on_polluting_producers,harm_discounted_by_bearer(tax_meat,costs_raised_for_large_producers))'}
+        - {role: premise, formula: 'defeasibly_implies(costs_fall_on_polluting_producers,harm_discounted_by_bearer(tax_meat,costs_raised_for_large_producers))'}
         - {role: premise, formula: 'costs_fall_on_polluting_producers'}
+        - {role: exception, formula: 'rule_excepted(costs_fall_on_polluting_producers,harm_discounted_by_bearer(tax_meat,costs_raised_for_large_producers))'}
         conclusion: {formula: 'harm_discounted_by_bearer(tax_meat,costs_raised_for_large_producers)'}
       role: {kind: cq_answer, cq: 'CQ:harm_discounted', polarity: against}
     why: >-
@@ -1494,8 +1505,9 @@ cases:
         scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
         bindings: {A: savings_go_to_well_off_homeowners, B: 'gain_discounted_by_bearer(heat_pump_grant,energy_bills_cut)'}
         premises:
-        - {role: premise, formula: 'implies(savings_go_to_well_off_homeowners,gain_discounted_by_bearer(heat_pump_grant,energy_bills_cut))'}
+        - {role: premise, formula: 'defeasibly_implies(savings_go_to_well_off_homeowners,gain_discounted_by_bearer(heat_pump_grant,energy_bills_cut))'}
         - {role: premise, formula: 'savings_go_to_well_off_homeowners'}
+        - {role: exception, formula: 'rule_excepted(savings_go_to_well_off_homeowners,gain_discounted_by_bearer(heat_pump_grant,energy_bills_cut))'}
         conclusion: {formula: 'gain_discounted_by_bearer(heat_pump_grant,energy_bills_cut)'}
       role: {kind: cq_answer, cq: 'CQ:gain_discounted', polarity: against}
     why: >-
@@ -1600,3 +1612,125 @@ cases:
       the same debate (OC1-b), undercuts that argument alone and does not reach
       this one, as an exception about believing would have (D074, as the owner
       refined it on 2026-11-25).
+
+  - id: OC19-a
+    rules: [OC19]
+    claim: (constructed) Under the argument that Ana's missed exam paper scores zero, by the exam board's rule - she missed it for an operation, and the board's rules waive the zero for a documented medical absence.
+    target: an argument from an established rule (55.1), the zero rule applied to Ana's missed paper
+    coding:
+      instances:
+      - primary: false
+        scheme: {walton_id: exceptional, fit: explicit}
+        bindings: {R: zero_rule, X: anas_missed_paper}
+        premises:
+        - {role: premise, formula: 'waivable_for_exceptions(zero_rule)'}
+        - {role: premise, formula: 'case_exception(zero_rule,anas_missed_paper)'}
+        - {role: assumption, formula: 'exception_backed(zero_rule,anas_missed_paper)'}
+        conclusion: {formula: 'rule_waived(zero_rule,anas_missed_paper)'}
+      - primary: true
+        scheme: {walton_id: bridge_from_exceptional_case, fit: reconstructed}
+        bindings: {R: zero_rule, X: anas_missed_paper, C: anas_paper_scores_zero}
+        premises:
+        - {role: premise, formula: 'rule_waived(zero_rule,anas_missed_paper)'}
+        - {role: premise, formula: 'waiver_takes_effect(zero_rule,anas_missed_paper)'}
+        - {role: premise, formula: 'case_of(anas_paper_scores_zero,anas_missed_paper)'}
+        conclusion: {formula: 'rule_exception_or_excuse(zero_rule,anas_paper_scores_zero)'}
+      role: {kind: cq_answer, cq: '55.1 CQ3', polarity: against}
+    why: >-
+      A claim that the case at hand is an exception, against the generic form:
+      the exceptional case (56) is the secondary instance, concluding that the
+      rule can be waived for Ana's paper, and the bridge the primary one, at
+      the established-rule argument's exception (D108). The claim says that the
+      rule's own terms except the case, so waiver_takes_effect is explicit;
+      rule_waived is the secondary instance's conclusion, and case_of, that the
+      zero is the conclusion about this paper, is supplied. The exception names
+      the zero rule and that conclusion, so it defeats this application and no
+      other. A reply that the board refused the waiver attacks
+      waiver_takes_effect, and leaves her case's being an exception standing.
+
+  - id: OC19-b
+    rules: [OC19]
+    claim: (constructed) Under the argument that the night porter must lock the fire doors at ten, by the house rules for night staff - tonight the porter is at the hospital with an injured guest.
+    target: an argument from an established rule in its actor and action form (established_rule_actor), that the night porter must lock the fire doors
+    coding:
+      instances:
+      - primary: true
+        scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
+        bindings: {A: porter_at_hospital_with_guest, B: 'action_rule_excuse(tonight_shift,house_rules_night_staff,night_porter,lock_fire_doors)'}
+        premises:
+        - {role: premise, formula: 'defeasibly_implies(porter_at_hospital_with_guest,action_rule_excuse(tonight_shift,house_rules_night_staff,night_porter,lock_fire_doors))'}
+        - {role: premise, formula: 'porter_at_hospital_with_guest'}
+        - {role: exception, formula: 'rule_excepted(porter_at_hospital_with_guest,action_rule_excuse(tonight_shift,house_rules_night_staff,night_porter,lock_fire_doors))'}
+        conclusion: {formula: 'action_rule_excuse(tonight_shift,house_rules_night_staff,night_porter,lock_fire_doors)'}
+      role: {kind: cq_answer, cq: '55.1 CQ3', polarity: against}
+    why: >-
+      Against the actor and action form the exception is
+      action_rule_excuse(C,R,P,A), which no scheme concludes: the bridge's
+      conclusion does not meet it, so the claim is coded by R5.4, the step from
+      its reason to the exception a defeasible modus ponens, its conditional
+      supplied. Its reason is a bare fact here, which no scheme of its own fits;
+      where one did, it would be a secondary instance. An answer route to this
+      question is a candidate (the registry).
+
+  - id: OC19-c
+    rules: [OC19]
+    claim: (constructed) Under the argument that Ben's missed exam paper scores zero, by the exam board's rule - his absence was a family emergency, the kind of case the rule can be waived for.
+    target: an argument from an established rule (55.1), the zero rule applied to Ben's missed paper
+    coding:
+      instances:
+      - primary: false
+        scheme: {walton_id: exceptional, fit: explicit}
+        bindings: {R: zero_rule, X: bens_missed_paper}
+        premises:
+        - {role: premise, formula: 'waivable_for_exceptions(zero_rule)'}
+        - {role: premise, formula: 'case_exception(zero_rule,bens_missed_paper)'}
+        - {role: assumption, formula: 'exception_backed(zero_rule,bens_missed_paper)'}
+        conclusion: {formula: 'rule_waived(zero_rule,bens_missed_paper)'}
+      - primary: true
+        scheme: {walton_id: other, fit: reconstructed}
+        bindings: {}
+        premises:
+        - {role: premise, formula: 'rule_waived(zero_rule,bens_missed_paper)'}
+        conclusion: {formula: 'rule_exception_or_excuse(zero_rule,bens_paper_scores_zero)'}
+      role: {kind: cq_answer, cq: '55.1 CQ3', polarity: against}
+    why: >-
+      The claim shows that the case qualifies, but not that the waiver was
+      granted, nor that the rule's own terms except the case: it argues the
+      exception without making it out, as the critic must (D003). So the step
+      to the exception is other, from what it states, and its notes say that
+      the waiver's effect is not shown, as OC15 codes a reply that does not make
+      an answer scheme's conditions out. A defeasible modus ponens there would
+      carry any case that qualifies to the exception, whatever the board did,
+      which the bridge's second premise is there to prevent (choice (C5)).
+
+  - id: OC19-d
+    rules: [OC19]
+    claim: (constructed) Under the argument that Carla must pay the library's late fine on her books, by its fines rule - she was in hospital for the three weeks the books were overdue.
+    target: an argument from an established rule (55.1), the library's fines rule applied to Carla's books
+    coding:
+      instances:
+      - primary: false
+        scheme: {walton_id: plea_for_excuse, fit: reconstructed}
+        bindings: {R: library_fines_rule, T: returning_books_late, S: late_fine, E: carla_in_hospital_three_weeks}
+        premises:
+        - {role: premise, formula: 'rule_require(library_fines_rule,returning_books_late,late_fine)'}
+        - {role: premise, formula: 'pleader_committed(returning_books_late)'}
+        - {role: premise, formula: 'special_circumstances(carla_in_hospital_three_weeks)'}
+        - {role: assumption, formula: 'excuse(carla_in_hospital_three_weeks)'}
+        - {role: exception, formula: 'not_excuse(carla_in_hospital_three_weeks)'}
+        conclusion: {formula: 'exempted(late_fine)'}
+      - primary: true
+        scheme: {walton_id: defeasible_modus_ponens, fit: reconstructed}
+        bindings: {A: exempted(late_fine), B: 'rule_exception_or_excuse(library_fines_rule,carla_pays_late_fine)'}
+        premises:
+        - {role: premise, formula: 'defeasibly_implies(exempted(late_fine),rule_exception_or_excuse(library_fines_rule,carla_pays_late_fine))'}
+        - {role: premise, formula: 'exempted(late_fine)'}
+        - {role: exception, formula: 'rule_excepted(exempted(late_fine),rule_exception_or_excuse(library_fines_rule,carla_pays_late_fine))'}
+        conclusion: {formula: 'rule_exception_or_excuse(library_fines_rule,carla_pays_late_fine)'}
+      role: {kind: cq_answer, cq: '55.1 CQ3', polarity: against}
+    why: >-
+      An excuse, against the generic form: its reason is a plea for excuse
+      (58), the secondary instance, and the step from the plea's conclusion to
+      the established rule's exception a defeasible modus ponens, the primary
+      one, by R5.4, since the bridge reaches the exceptional case only. An
+      answer route from a plea for excuse is a candidate (the registry).
