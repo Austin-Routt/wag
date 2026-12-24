@@ -570,9 +570,9 @@ def free_keys(inst, act, argument):
 
 
 def head(formula):
-    """A formula's predicate and arity, its negation's own (¬p is p's), ("p", 0) for an atom; None for a variable
-    alone (a template such as generic support's A) or what reads as no formula."""
-    f = compact(formula).lstrip("¬")
+    """A formula's predicate and arity, its negation's own (¬p is p's, in either spelling: not(p) is ¬p, norm), ("p",
+    0) for an atom; None for a variable alone (a template such as generic support's A) or what reads as no formula."""
+    f = norm(formula).lstrip("¬")
     m = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)(?:\((.*)\))?", f, re.S)
     if not m or m.group(1)[:1].isupper():
         return None
@@ -622,28 +622,48 @@ def move_keys(inst, act, argument):
     return free_keys(inst, act, argument) or template_keys(inst, act, argument)
 
 
+# The tokens norm reads a formula by: a negation written as a term, not(X), and a bracket that only groups a term
+# ((X): one after no name), neither after a letter, a digit or _ (cannot(p) and knot(p) are predicates of their own);
+# any other bracket, a term's or a list's; and a comma, which makes not(a,b) a predicate of two arguments and no
+# negation.
+NORM_TOKEN = re.compile(r"(?P<neg>(?<!\w)not\()|(?P<group>(?<!\w)\()|(?P<open>[(\[])|(?P<close>[)\]])|(?P<comma>,)")
+
+
 def norm(formula):
-    """A formula as the replay compares it: without the whitespace Go's strings.Fields removes
-    (GO_SPACE; case T21: a tab, U+00A0 or U+3000 is no difference, as validate.py and agreement.py
-    compare formulas), and not(...) written as ¬."""
+    """A formula as the replay compares it: as the engine keys it (docs/game-rules.md §1, "One proposition, one
+    statement"; terms.NormalizeNegation), in the replay's own writing. Without the whitespace Go's strings.Fields
+    removes (GO_SPACE; case T21: a tab, U+00A0 or U+3000 is no difference, as validate.py and agreement.py compare
+    formulas); not(...) written as ¬, also inside a formula (an answer can place it in a premise:
+    implies(a,not(p(x)))); a bracket that only groups a term left out (¬(p) is ¬p); and double negations cancelled, in
+    either spelling and mixed: ¬¬p, not(not(p)), ¬not(p) and not(¬p) are p, and s(not(¬x)) is s(x). Two formulas the
+    engine keys alike are alike under norm, and two it keys apart differ (test_to_wag_norm.py, on a table of the
+    engine's own keys). norm writes a negation inside a formula ¬, where the board writes not(...): a move names the
+    board's literal id (template_keys, board_id), and the replay compares the two through norm.
+
+    A formula's negation is negated first, then normalized: norm("¬" + f), or negation(norm(f)); not "¬" + norm(f),
+    which is ¬¬p for the negation of ¬p, which the board keys p. Before (the code review of 24 December 2026,
+    CODE-3), norm cancelled no double negation, and the replay read ¬¬p and not(not(p)) as other formulas than p,
+    which the board keys p."""
     f = compact(formula)
-    if "not(" not in f:
+    if "(" not in f and "¬¬" not in f:
         return f
-    # Answers can place not(...) inside a premise, e.g. implies(a,not(p(x))).
-    # Compare the two spellings even there, but send the board's literal id (template_keys).
-    # Match unary not only, leaving predicate names such as cannot(...) alone.
     stack, chars = [], list(f)
-    for token in re.finditer(r"(?<![A-Za-z0-9_])not\(|[(),]", f):
-        if token[0].endswith("("):
-            stack.append(token.start() if token[0] == "not(" else None)
-        elif stack and token[0] == ",":
-            stack[-1] = None
+    for token in NORM_TOKEN.finditer(f):
+        kind, at = token.lastgroup, token.start()
+        if kind in ("neg", "group", "open"):
+            stack.append((kind if kind != "open" else None, at))
+        elif kind == "comma":
+            if stack:
+                stack[-1] = (None, stack[-1][1])
         elif stack:
-            start = stack.pop()
-            if start is not None and token.start() > start + 4:
-                chars[start:start+4] = ["¬", "", "", ""]
-                chars[token.start()] = ""
-    return "".join(chars)
+            opened, start = stack.pop()
+            if opened == "neg" and at > start + 4:          # not(X): ¬X
+                chars[start:start + 4] = ["¬", "", "", ""]
+                chars[at] = ""
+            elif opened == "group" and at > start + 1:      # (X): X
+                chars[start] = chars[at] = ""
+    # Each run of negations is one negation or none: ¬ is a prefix of a term, so ¬¬X is the negation of ¬X.
+    return re.sub("¬+", lambda m: "¬" if len(m[0]) % 2 else "", "".join(chars))
 
 
 def negation(x):
@@ -1880,8 +1900,8 @@ def main():
         # An instance whose conclusion is neither the target nor its opposite
         # (an amended action, an alternative) is an argument of its own.
         # The statement is compared as norm reads it: the board writes a negation inside it not(...) (change 6 (b),
-        # B2), the record ¬.
-        if stmt and conc and not contrary_reply and conc not in (norm(stmt), "¬" + norm(stmt)) and norm(stmt) != "¬" + conc and (a.get("role") or {}).get("kind") in (
+        # B2), the record ¬; its negation is negated, then normalized (norm).
+        if stmt and conc and not contrary_reply and conc not in (norm(stmt), norm("¬" + stmt)) and (a.get("role") or {}).get("kind") in (
                 "action_amendment", "alternative_means", "independent_pro", "independent_con", "none", "clarification"):
             stmt = None
         # The record's formulas as the board has them, where it has them otherwise (contrary_as_negation): the statement
@@ -2128,7 +2148,9 @@ def main():
             # concludes the one or the other (Walton and Gordon 2015, p. 520: the same statement can be the
             # conclusion of more than one argument); or it is an amendment or another course, an argument of its own.
             if how == "new" and tclaim and tclaim != thesis_id and not trec:
-                game = (norm(claim), "¬" + norm(claim))
+                # The claim's negation is negated, then normalized: that of ¬p is p, as the board keys it, not ¬¬p
+                # (the code review of 24 December 2026, CODE-3).
+                game = (norm(claim), norm("¬" + claim))
                 lands = norm(tgt.get("formula")) in game and norm(entry["executed"].get("conclusion")) in game
                 if not lands and (a.get("role") or {}).get("kind") not in ("action_amendment", "alternative_means"):
                     entry["integration"] = "cascade"
