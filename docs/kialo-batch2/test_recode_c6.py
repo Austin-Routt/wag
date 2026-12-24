@@ -536,11 +536,17 @@ class TheGold(unittest.TestCase):
             self.assertIn('D186', e['exchanges'][-1]['record'], cid)
 
     def test_one_history_entry_for_every_section(self):
-        last = self.gold['history'][-1]
-        self.assertEqual(last['by'], rc6.BY)
+        # The recode writes one entry, which names every section. Later entries of other causes, dated on or after it,
+        # may follow it (the gold's re-pin after the system review's CAT-8, 24 December 2026).
+        history = self.gold['history']
+        at = [i for i, h in enumerate(history) if h['by'] == rc6.BY]
+        self.assertEqual(len(at), 1)
+        entry = history[at[0]]
         for word in ('rule family', 'D186', 'D188', 'item A5'):
-            self.assertIn(word, last['what'])
-        self.assertEqual(sum(1 for h in self.gold['history'] if h['by'] == rc6.BY), 1)
+            self.assertIn(word, entry['what'])
+        for later in history[at[0] + 1:]:
+            self.assertNotEqual(later['by'], rc6.BY)
+            self.assertGreaterEqual(later['date'], entry['date'])
 
     def test_a_second_recode_changes_nothing_and_the_gold_mode_refuses(self):
         out, rc = rc6.recode(self.gold, WALTON, self.lex, *rc6.load_readings('gold')[:2])
