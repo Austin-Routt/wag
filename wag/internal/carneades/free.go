@@ -154,7 +154,12 @@ func (a *Adapter) Decide(stmtID, decision string) (string, error) {
 	default:
 		return "", fmt.Errorf("unknown decision %q (accepted, rejected, undecided)", decision)
 	}
-	s := a.Graph.Statements[stmtID]
+	// The statement the moderator names, however its negations are written
+	// (BoardKey; change 6 (b), B2).
+	var s *caes.Statement
+	if k := a.boardKey(stmtID); k != "" {
+		s = a.Graph.Statements[k]
+	}
 	if s == nil {
 		return "", fmt.Errorf("statement %q not found", stmtID)
 	}

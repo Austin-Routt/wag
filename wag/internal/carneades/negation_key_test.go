@@ -134,3 +134,22 @@ func TestB2APatternNamesTheBoardsPremise(t *testing.T) {
 		t.Error("B2.4 not(undercut(a1)) is not read as an undercutter's negation")
 	}
 }
+
+// B2.5: the moderator's decision names the statement of the board however it
+// writes the negation inside it, and is recorded for the board's statement.
+func TestB2TheModeratorNamesTheBoardsStatement(t *testing.T) {
+	a := NewAdapter()
+	s := a.findOrCreateStatement("asserts(w,not(p))")
+	for _, named := range []string{"asserts(w,¬p)", "asserts(w,not(p))", "asserts(w,¬¬¬p)"} {
+		id, err := a.Decide(named, DecisionAccepted)
+		if err != nil || id != s.Id || a.Decision(s.Id) != DecisionAccepted {
+			t.Errorf("B2.5 Decide(%q) = %q, %v; decision %s", named, id, err, a.Decision(s.Id))
+		}
+		if _, err := a.Decide(named, DecisionUndecided); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := a.Decide("asserts(w,¬q)", DecisionAccepted); err == nil || !strings.Contains(err.Error(), "not found") {
+		t.Errorf("B2.5 a statement the board does not have: %v", err)
+	}
+}

@@ -56,7 +56,9 @@ statement is keyed `not(X)`, as the engine writes a statement that is the
 value of a variable: `asserts(w,¬p)` and `asserts(w,not(p))` are the one
 statement `asserts(w,not(p))`. A move may name a statement in either
 spelling (`target_stmt_id`, `target_premise_id`, a value for a statement
-variable, Other's free text), and the board reads it so. Until 24 December
+variable, Other's free text, the statement of an evidence offer), and so may
+a moderator's decision, a model's prediction of a label and a request for a
+statement's moves: the board reads each so. Until 24 December
 2026 the two spellings were two statements, so that two identical moves could
 end with opposite labels. A value typed for a statement variable still writes
 a negation `¬` (D181), unless it names a statement of the board.

@@ -466,13 +466,23 @@ func (gs *GameState) beforeValidation(a nascq.ProposedAction) (nascq.ProposedAct
 // not(X) inside it, or ¬¬X, is the board's statement
 // (carneades.Adapter.BoardKey; change 6 (b), B2). A player and the replay
 // write a negation ¬; the board keys one inside a statement not(X), as the
-// engine writes it. A turn and the preview read a move so.
+// engine writes it. A turn and the preview read a move so: its target
+// statement, its target premise, and the statement an evidence offer is for
+// (the fields a model's references name, server.refs.resolveAction); the
+// offer is copied, not changed where the caller holds it.
 func (gs *GameState) boardKeys(a nascq.ProposedAction) nascq.ProposedAction {
 	if a.TargetStmtID != "" {
 		a.TargetStmtID = gs.Adapter.BoardKey(a.TargetStmtID)
 	}
 	if a.TargetPremiseID != "" {
 		a.TargetPremiseID = gs.Adapter.BoardKey(a.TargetPremiseID)
+	}
+	if a.Offer != nil && a.Offer.Statement != "" {
+		if k := gs.Adapter.BoardKey(a.Offer.Statement); k != a.Offer.Statement {
+			o := *a.Offer
+			o.Statement = k
+			a.Offer = &o
+		}
 	}
 	return a
 }
