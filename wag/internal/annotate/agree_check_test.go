@@ -15,7 +15,7 @@ func TestAgreementMatchesPython(t *testing.T) {
 	read := func(p string) map[string]Annotation {
 		b, err := os.ReadFile(p)
 		if err != nil {
-			t.Skip(err)
+			t.Fatal(err)
 		}
 		m, err := parseAnnotations(b)
 		if err != nil {

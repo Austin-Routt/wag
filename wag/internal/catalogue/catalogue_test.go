@@ -108,7 +108,7 @@ func TestCommittedCatalogueIsCurrent(t *testing.T) {
 	s := sources(t)
 	dir := filepath.Join(root, filepath.FromSlash(Dir))
 	if _, err := os.Stat(dir); err != nil {
-		t.Skip("no catalogue yet")
+		t.Fatal("no catalogue:", err)
 	}
 	r, err := Check(dir, s, DefaultOptions())
 	if err != nil {
@@ -471,7 +471,7 @@ func TestCommittedRegister(t *testing.T) {
 		t.Fatal(err)
 	}
 	if reg == nil {
-		t.Skip("no register")
+		t.Fatalf("no register: %s is not here", RegisterFile)
 	}
 	entries, _, err := ReadDir(filepath.Join(root, filepath.FromSlash(Dir)))
 	if err != nil {
@@ -1113,7 +1113,7 @@ func TestCommittedCandidates(t *testing.T) {
 		t.Fatal(err)
 	}
 	if cr == nil {
-		t.Skip("no candidates registry")
+		t.Fatalf("no candidates registry: %s is not here", CandidatesFile)
 	}
 	reg, err := LoadRegister(root)
 	if err != nil {
@@ -1732,7 +1732,8 @@ func TestProposalLinksMapEveryPremise(t *testing.T) {
 func TestProposalRenamedSchemeLinks(t *testing.T) {
 	s := sources(t)
 	if s.migrate("exeption_to_rule") != "exception_to_rule" {
-		t.Skip("id-migrations.json no longer renames exeption_to_rule")
+		t.Fatal("id-migrations.json no longer renames exeption_to_rule: the test needs a scheme links.json names by its " +
+			"upstream id (exeption_to_rule at 57 since change 6, exeptional at 56 before): give it another")
 	}
 	w, ok := findWalton(s, "exception_to_rule")
 	if !ok {
@@ -1782,7 +1783,8 @@ func TestProposalRenamedSchemeLinks(t *testing.T) {
 func TestMG6ProposalReadsLinksThroughTheEdits(t *testing.T) {
 	s := sources(t)
 	if s.edited("popular_practice", "popular_practise(A)") != "popular_practice(A)" {
-		t.Skip("the cleaning no longer edits popular_practise(A)")
+		t.Fatal("the cleaning no longer edits popular_practise(A): the test needs a formula of a link that the " +
+			"cleaning edits: give it another")
 	}
 	w, ok := findWalton(s, "popular_practice")
 	if !ok {
@@ -1839,7 +1841,8 @@ func TestProposalPrintedQuestionsWithoutFormula(t *testing.T) {
 		}
 	}
 	if len(empty) == 0 {
-		t.Skip("links.json now maps every question of 60 to a formula")
+		t.Fatal("links.json now maps every question of 60 to a formula: the test needs a printed question that a " +
+			"link maps to no formula: give it another")
 	}
 	p := &Proposal{Decisions: []string{"D999"}, Title: "t", Schemes: []Scheme{w}}
 	for _, f := range CheckProposal(p, s) {
