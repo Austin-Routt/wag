@@ -87,6 +87,66 @@ def record():
     ]}
 
 
+def record_d186():
+    """A planted record for D186's section: one claim for each scheme it maps or reads."""
+    return {'format': 'wag-annotation/2', 'items': [
+        item('d.1', [ins('d.1#1', 'alternative_normative', {'A': 'lock_doors', 'B': 'sign_guest_in'},
+                         [('premise', 'can_be_required(lock_doors,sign_guest_in)', 'explicit'),
+                          ('premise', 'is_required(lock_doors)', 'explicit')], 'not_required(sign_guest_in)')]),
+        item('d.2', [ins('d.2#1', 'verbal_classification', {'O': 'case_0', 'F': 'case_a', 'G': 'x_is_costly'},
+                         [('premise', 'instance(case_0,case_a)', 'explicit'),
+                          ('premise', 'subclass(case_a,x_is_costly)', 'supplied')], 'instance(case_0,x_is_costly)')]),
+        item('d.3', [ins('d.3#1', 'sign', {'A': 'p_fact', 'B': 'q_fact'},
+                         [('premise', 'finding_true(p_fact)', 'explicit'), ('premise', 'indicated_true(q_fact,p_fact)', 'supplied'),
+                          ('assumption', 'strong_correlation(p_fact,q_fact)', 'supplied'),
+                          ('exception', 'more_reliable', 'supplied')], 'true_in_situation(q_fact)')],
+             challenges=[{'instance': 'd.3#1', 'formula': 'more_reliable', 'cq': '30 CQ2', 'type': 'planted',
+                          'wag_cq': None, 'note': 'planted'}]),
+        item('d.4', [ins('d.4#1', 'position_to_know', {'W': 'staff_member', 'D': 'club_rule', 'S': 'q_fact'},
+                         [('premise', 'position_to_know(staff_member,club_rule)', 'explicit'),
+                          ('premise', 'asserts(staff_member,q_fact)', 'explicit'),
+                          ('premise', 'in_domain(q_fact,club_rule)', 'supplied'),
+                          ('exception', 'dishonest(staff_member)', 'supplied')], 'q_fact')]),
+        item('d.5', [ins('d.5#1', 'popular_opinion', {'A': 'q_fact'},
+                         [('premise', 'generally_true(q_fact)', 'explicit'), ('premise', 'favor(q_fact)', 'supplied'),
+                          ('assumption', 'generally_accepted(q_fact)', 'supplied'),
+                          ('exception', 'doubting_general(q_fact)', 'supplied')], 'reason_in_favor(q_fact)')]),
+        item('d.6', [ins('d.6#1', 'illustration', {'X': 'case_n', 'Y': 'case_1', 'P1': 'p_fact', 'P2': 'q_fact'},
+                         [('premise', 'usually_properties(case_n,p_fact,q_fact)', 'explicit'),
+                          ('premise', 'same_properties(case_1,p_fact,q_fact)', 'explicit')], 'valid_rule(case_1)')]),
+        item('d.7', [ins('d.7#1', 'exception_to_rule', {'S': 'q_fact', 'C': 'case_0', 'R': 'zero_rule'},
+                         [('premise', 'similar_case(case_0)', 'explicit'), ('premise', 'rule_of_case(zero_rule,case_0)', 'explicit'),
+                          ('premise', 'has_conclusion(zero_rule,q_fact)', 'supplied'),
+                          ('exception', 'relevant_differences(zero_rule,case_0)', 'supplied'),
+                          ('exception', 'inapplicable_rule(zero_rule)', 'supplied')], 'q_fact')]),
+    ]}
+
+
+def record_game():
+    """A planted record for the game's section: an analogy, two challenges naming the book's questions, a reply whose
+    role names the book's first question at the analogy's difference exception, and controls."""
+    an = ins('g.1#1', 'analogy', {'P1': 'p_fact', 'P2': 'q_fact', 'C1': 'case_0', 'C2': 'case_1'},
+             [('premise', 'similar_to(case_0,case_1)', 'explicit'), ('premise', 'in_case(p_fact,case_0)', 'explicit'),
+              ('premise', 'corresponds(p_fact,q_fact)', 'supplied'),
+              ('exception', 'difference_against(case_0,case_1,q_fact)', 'supplied')], 'q_fact')
+    reply = ins('g.2#1', 'other', {}, [('premise', 'p_fact', 'explicit')], 'difference_against(case_0,case_1,q_fact)')
+    doc = {'format': 'wag-annotation/2', 'items': [
+        item('g.1', [an], challenges=[
+            {'instance': 'g.1#1', 'formula': 'difference_against(case_0,case_1,q_fact)', 'cq': '7 CQ1', 'type': 'planted',
+             'wag_cq': None, 'note': 'planted'},
+            {'instance': 'g.1#1', 'formula': 'q_fact', 'cq': '7 CQ3', 'type': 'planted', 'wag_cq': None, 'note': 'planted'},
+            # controls: a question the game names already, and the book's first question at a premise
+            {'instance': 'g.1#1', 'formula': 'difference_against(case_0,case_1,q_fact)', 'cq': '7 CQ1', 'type': 'planted',
+             'wag_cq': 'CQ:difference', 'note': 'planted'},
+            {'instance': 'g.1#1', 'formula': 'similar_to(case_0,case_1)', 'cq': '7 CQ1', 'type': 'planted',
+             'wag_cq': None, 'note': 'planted'}]),
+        item('g.2', [reply], target={'claim': 'g.1', 'instance': 'g.1#1', 'part': 'exception',
+                                     'formula': 'difference_against(case_0,case_1,q_fact)'}),
+    ]}
+    doc['items'][1]['role'] = {'kind': 'cq_answer', 'polarity': 'against', 'cq': '7 CQ1'}
+    return doc
+
+
 def by_id(doc):
     return {i['id']: i for it in doc['items'] for i in it['instances']}
 
@@ -119,12 +179,55 @@ class Run:
 
 class Table(unittest.TestCase):
     def test_one_section_per_proposal_the_rule_familys_filled(self):
-        self.assertEqual(list(rc6.MAPPING), ['D019-D020-D024-D026', 'D186', 'D188'])
-        self.assertEqual(rc6.MAPPING['D186']['schemes'], {})
+        # Since change 6 (a)'s integration: D186's section holds recode_d186.py's mappings and the other schemes D186
+        # changes, and the game's section (item A5) its analogy's questions; D188's stays empty.
+        self.assertEqual(list(rc6.MAPPING), ['D019-D020-D024-D026', 'D186', 'D188', 'GAME'])
         self.assertEqual(rc6.MAPPING['D188']['schemes'], {})
+        self.assertEqual(rc6.MAPPING['GAME']['schemes'], {})
         self.assertEqual(sorted(rc6.MAPPING['D019-D020-D024-D026']['schemes']),
                          ['defeasible_modus_ponens', 'established_rule', 'exceptional', 'precedent_slippery_slope',
                           'regulative_rule', 'rule'])
+        self.assertEqual(sorted(rc6.MAPPING['D186']['schemes']),
+                         ['alternative_cognitive', 'alternative_normative', 'correlation_to_cause', 'exception_to_rule',
+                          'illustration', 'opposition-normative', 'popular_opinion', 'position_to_know', 'sign',
+                          'verbal_classification', 'witness_testimony'])
+        self.assertEqual(sorted(rc6.MAPPING['GAME']['questions']), ['analogy'])
+
+    def test_d186s_mappings_give_walton_ymls_present_formulas(self):
+        # Each D186 mapping, applied to its scheme's change-5 form, is walton.yml's present form; the two whose new
+        # form binds a new variable say why they need a reading.
+        for sid, m in rc6.D186['schemes'].items():
+            with self.subTest(scheme=sid):
+                if sid in ('witness_testimony', 'exception_to_rule'):
+                    self.assertIn('reading', m)
+                    self.assertNotIn('before', m)
+                    continue
+                before = m['before']
+                out = {k: list(before.get(k) or []) for k in ('premises', 'assumptions', 'exceptions', 'conclusions')}
+                for role, old in m.get('remove') or []:
+                    out[role + 's'].remove(old)
+                for role, old, new in m.get('rename') or []:
+                    out[role + 's'] = [new if f == old else f for f in out[role + 's']]
+                if m.get('conclusion'):
+                    old, new = m['conclusion']
+                    out['conclusions'] = [new if f == old else f for f in out['conclusions']]
+                for role, f in m.get('add') or []:
+                    out[role + 's'].append(f)
+                now = {k: list(W[sid].get(k) or []) for k in ('premises', 'assumptions', 'exceptions', 'conclusions')}
+                self.assertEqual({k: sorted(v) for k, v in out.items()}, {k: sorted(v) for k, v in now.items()})
+                self.assertEqual(sorted(m.get('variables') or before['variables']), sorted(W[sid]['variables']))
+                self.assertNotEqual({k: before.get(k) or [] for k in ('premises', 'assumptions', 'exceptions', 'conclusions')},
+                                    {k: W[sid].get(k) or [] for k in ('premises', 'assumptions', 'exceptions', 'conclusions')})
+
+    def test_the_games_questions_are_the_games(self):
+        # The game's section names the questions the game asks its analogy at those loci (the NASCQ files).
+        with open(os.path.join(REPO, 'wag', 'data', 'nascq', 'edges.json'), encoding='utf-8') as fh:
+            edges = json.load(fh)
+        asked = {(e.get('cq'), e.get('locus'), e.get('pattern')) for e in edges.get('ask_edges') or edges.get('ask') or []
+                 if e.get('scheme') == 'AS:analogy'}
+        for q in rc6.GAME['questions']['analogy']:
+            with self.subTest(q=q['cq']):
+                self.assertTrue([x for x in asked if x[0] == q['wag_cq'] and x[1] == q['locus']], (q, sorted(asked)))
 
     def test_the_mapping_gives_walton_ymls_present_formulas(self):
         # Each mapped scheme's change-5 form, mapped, is walton.yml's present one (its forms', for rule), and walton.yml
@@ -223,6 +326,74 @@ class CopyMode(unittest.TestCase):
                          {'defeasible_modus_ponens': 1, 'established_rule': 1, 'precedent_slippery_slope': 1,
                           'regulative_rule': 1})
         self.assertEqual(rep['counts']['carried'], 4)
+
+    def test_d186s_mappings(self):
+        doc = record_d186()
+        r = self.Run(doc)
+        self.assertEqual(r.p.returncode, 0, r.p.stdout + r.p.stderr)
+        out, rep = r.load(r.out), r.load(r.rep)
+        x = by_id(out)
+        # alternative_normative: the premise renamed in place, the conclusion the negation of is_required(B), its
+        # English as not_required's read (a negation has no template)
+        self.assertEqual([p['formula'] for p in x['d.1#1']['premises']],
+                         ['exclusive_requirement_alternatives(lock_doors,sign_guest_in)', 'is_required(lock_doors)'])
+        self.assertEqual(x['d.1#1']['conclusion'], {'formula': '\u00acis_required(sign_guest_in)', 'en': 'x'})
+        # verbal_classification: the exception supplied, with recode_d186.py's note
+        self.assertEqual(x['d.2#1']['premises'][-1]['formula'], 'doubtful_classification(case_a,x_is_costly)')
+        self.assertEqual(x['d.2#1']['premises'][-1]['status'], 'supplied')
+        self.assertIn('a classification resting on a definition open to doubt', x['d.2#1']['premises'][-1]['note'])
+        # sign: the 0-ary exception names the finding and the event, and the challenge at it follows
+        self.assertEqual(x['d.3#1']['premises'][-1]['formula'], 'more_reliable(p_fact,q_fact)')
+        self.assertEqual(out['items'][2]['challenges'][0]['formula'], 'more_reliable(p_fact,q_fact)')
+        # position_to_know: its new exception supplied, the critic's
+        self.assertEqual([p['formula'] for p in x['d.4#1']['premises'] if p['role'] == 'exception'],
+                         ['dishonest(staff_member)', 'unreliable_in_domain(staff_member,club_rule)'])
+        self.assertIn("the critic's to support", x['d.4#1']['premises'][-1]['note'])
+        # popular_opinion: one acceptance premise, its status kept; the assumption that wrote it again goes
+        self.assertEqual([(p['role'], p['formula'], p['status']) for p in x['d.5#1']['premises']],
+                         [('premise', 'generally_accepted(q_fact)', 'explicit'), ('premise', 'favor(q_fact)', 'supplied'),
+                          ('exception', 'doubting_general(q_fact)', 'supplied')])
+        # illustration: the rule over any individual, and X gone from the bindings
+        self.assertEqual(x['d.6#1']['bindings'], {'Y': 'case_1', 'P1': 'p_fact', 'P2': 'q_fact'})
+        self.assertEqual(x['d.6#1']['premises'][0]['formula'], 'usually_properties(p_fact,q_fact)')
+        # exception_to_rule: its current case is a new variable, so a reading, left as it is and reported
+        self.assertEqual(x['d.7#1'], doc['items'][6]['instances'][0])
+        self.assertEqual({(n['instance'], n['walton_id']): n['needed_for_validity'] for n in rep['needs_a_reading']},
+                         {('d.7#1', 'exception_to_rule'): True})
+        self.assertEqual(rep['counts']['mapped_by_scheme'],
+                         {'alternative_normative': 1, 'illustration': 1, 'popular_opinion': 1, 'position_to_know': 1,
+                          'sign': 1, 'verbal_classification': 1})
+        # each mapped instance is walton.yml's present form now (the second run changes nothing)
+        again = self.Run(out)
+        self.assertEqual(again.p.returncode, 0, again.p.stderr)
+        self.assertEqual(again.load(again.rep)['counts']['changes'], 0)
+        out2, rc = rc6.recode(doc, WALTON, LEX, {}, {})
+        self.assertEqual(rc6.undo(out2, rc.edits), doc, 'a removal is undone too')
+
+    def test_d186_carries_its_formulas_into_the_instances_note(self):
+        doc = record_d186()
+        doc['items'][0]['instances'][0]['note'] = 'planted: it concludes not_required(sign_guest_in), not not_required_x'
+        out, rc = rc6.recode(doc, WALTON, LEX, {}, {})
+        self.assertEqual(by_id(out)['d.1#1']['note'],
+                         'planted: it concludes \u00acis_required(sign_guest_in), not not_required_x')
+
+    def test_the_games_section_names_the_games_questions(self):
+        doc = record_game()
+        r = self.Run(doc)
+        self.assertEqual(r.p.returncode, 0, r.p.stdout + r.p.stderr)
+        out, rep = r.load(r.out), r.load(r.rep)
+        ch = out['items'][0]['challenges']
+        self.assertEqual([c['wag_cq'] for c in ch], ['CQ:difference', 'CQ:other_case', 'CQ:difference', None])
+        self.assertEqual(out['items'][1]['role']['cq'], 'CQ:difference')
+        self.assertEqual(rep['counts']['questions_named'], 3)
+        self.assertEqual(sorted((q['where'], q['wag_cq']) for q in rep['questions_named']),
+                         [('challenge', 'CQ:difference'), ('challenge', 'CQ:other_case'), ('role', 'CQ:difference')])
+        # the formulas are untouched, and a second run changes nothing
+        self.assertEqual([i['premises'] for it in out['items'] for i in it['instances']],
+                         [i['premises'] for it in doc['items'] for i in it['instances']])
+        again = self.Run(out)
+        self.assertEqual(again.p.returncode, 0, again.p.stderr)
+        self.assertEqual(again.load(again.rep)['counts']['changes'], 0)
 
     def test_the_report_pins_and_the_run_checks_itself(self):
         doc = record()
@@ -329,6 +500,33 @@ class TheGold(unittest.TestCase):
         self.assertEqual(x['13292.29#2']['premises'][0]['formula'], 'is_required(state_stays_out_of_meat_eating)')
         for iid in ('13292.190#1', '13292.29#2'):
             self.assertNotIn('rule', [a.get('walton_id') for a in x[iid]['scheme']['alternatives']], iid)
+
+    def test_d186s_items_are_as_recode_d186_made_them(self):
+        # D186's section, from the gold of change 5: 13292.104#3's alternative_normative formulas mapped (its English
+        # and note following), and verbal_classification's new exception supplied in 13292.2, .4 and .8.
+        x = by_id(self.gold)
+        i = x['13292.104#3']
+        self.assertEqual(i['conclusion']['formula'], '\u00acis_required(tax_meat)')
+        self.assertTrue(any(p['formula'].startswith('exclusive_requirement_alternatives(') for p in i['premises']))
+        self.assertNotIn('not_required(', json.dumps(i))
+        for cid in ('13292.2', '13292.4', '13292.8'):
+            vc = [v for v in x.values() if v['id'].startswith(cid + '#') and v['scheme']['walton_id'] == 'verbal_classification'
+                  and v['scheme'].get('fit') != 'fragment']
+            self.assertTrue(vc, cid)
+            for v in vc:
+                self.assertEqual([p['status'] for p in v['premises'] if p['formula'].startswith('doubtful_classification(')],
+                                 ['supplied'], v['id'])
+        for cid in ('13292.104', '13292.2', '13292.4', '13292.8'):
+            e = self.rounds[cid]
+            self.assertEqual((e['review'], e['exchanges'][-1]['exchange']), ('agreed', 'change 6'), cid)
+            self.assertIn('D186', e['exchanges'][-1]['record'], cid)
+
+    def test_one_history_entry_for_every_section(self):
+        last = self.gold['history'][-1]
+        self.assertEqual(last['by'], rc6.BY)
+        for word in ('rule family', 'D186', 'D188', 'item A5'):
+            self.assertIn(word, last['what'])
+        self.assertEqual(sum(1 for h in self.gold['history'] if h['by'] == rc6.BY), 1)
 
     def test_a_second_recode_changes_nothing_and_the_gold_mode_refuses(self):
         out, rc = rc6.recode(self.gold, WALTON, self.lex, *rc6.load_readings('gold')[:2])

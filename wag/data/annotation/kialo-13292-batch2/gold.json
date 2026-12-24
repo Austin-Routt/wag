@@ -6,13 +6,14 @@
   "items.json": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
   "lexicon.json": "3faab058f275808dc551a4743d8955198f9b7f7d78e90b291378ebe59740e1e5",
   "case.json": "89c477cb96cba28f4df3291ccd368a4e02181b403dec565b91a988dbb87094d9",
-  "walton.yml": "a46f57a98b763ba34c37a5b9dea41936c1627b2be9ab7a8fe1c1696622aa9ee3",
+  "walton.yml": "13ec4c21b5114db493dd351cb6f5fd74dca31fb012c5bb9b3f977e13b0ea3172",
   "id-migrations.json": "a0c5bb7afa7cace779ed58fdcccc5a3e416987627f73bc270d40aa0ce3314995",
-  "links.json": "740147a2110248131b1b06181620a24dfc37654126a2a96e11a088f2c7dde2b5",
-  "positions.json": "b381694e6832de379580372821b1a3e756ee5a0666dfdd0ef2962871045377df",
-  "nascq/schemes.json": "7e4dd0b560fbbf8cc416dbe0644e64cee8d48fd271577a3fb14405bc6979c4f8",
-  "nascq/critical_questions.json": "29168977843f2efcb2ff8c243b72547feda814eb68e359a6073a44bb3386d160",
-  "nascq/edges.json": "96117e79baf130f53eb24b97d253a40665d28ca3038ed1bbe89ec020dd7f6b47"
+  "retired.json": "0bd90cf723fd46799b84317bd43a39d660bff38b89ad7428a4f71ceb8664551e",
+  "links.json": "7e0fa6744fb613f7ac20b028a0deccdcd0226788f20b17123d0f583a5fe196e6",
+  "positions.json": "63c31dcd3946bcc4d18068e197a45e61b0608d67ced31ea93f1240d3bbbad806",
+  "nascq/schemes.json": "d5b41a9fdd1921d34f8ccee0d7e53cae3e232dfed80990c352ecb95bf720128d",
+  "nascq/critical_questions.json": "76ad112dae821b94f85857015869250c00b904cf9a2f4efd6e30aa5f270949c4",
+  "nascq/edges.json": "3de3e2376f20835d9da06bd1d57724cd4dfaef690b65ed1226830c23edfd8931"
  },
  "status": "The first gold, in part (D086): 1 of its 50 items are verified by the owner (each such item's `verified`), and each is gold while it is the revision verified (R17). The others are made by language models. By the owner's decision of 2026-12-04 (D086, amended), the items agreed in d086-rounds.json at the revisions they have are gold v1 without the owner's item-by-item check, on the basis D086 records; an item's `verified` stays the record of a person's check.",
  "history": [
@@ -134,6 +135,11 @@
    "date": "2026-12-16",
    "by": "proposal D173, change 5 (recode_c5.py)",
    "what": "Three schemes gain exceptions (proposal D173, change 5; walton.yml through edits.py, CHANGE5_D173): positive_consequences better_alternative(A,G) and net_cost(A), negative_consequences net_benefit(A), end_and_means_1 end_too_slight(X,Y). Every instance of the three lists them, status supplied (17 claims, each item's adjudication says so). No coding changed: the gold is project reference v1, which change 5's gate reads from its frozen copy, and its Other steps are the census's (D174). Their agreement in d086-rounds.json is carried to their new revisions, an exchange 'change 5' saying why. The pins of walton.yml and positions.json renewed."
+  },
+  {
+   "date": "2026-12-24",
+   "by": "change 6 (recode_c6.py): proposals D019-D020-D024-D026 (version 6) and D186, and the game's item A5",
+   "what": "Change 6's recode, every section of recode_c6.py at once, from the gold of change 5. The rule family (proposal D019-D020-D024-D026, version 6; walton.yml through edits.py, RULES_F20): rule is retired for its two forms (D026), and the gold's two rule instances, 13292.46#1 and 13292.29#1, are read as rule_prescriptive, the proposal's reading; 13292.29#2's premise carries is_required(state_stays_out_of_meat_eating), the two challenges at their rule premises follow, and the alternatives that named rule, 13292.190#1's and 13292.29#2's, name rule_prescriptive. The catalogue fixes (proposal D186; CHANGE6_D186), as recode_d186.py mapped them, which this script replaces: alternative_normative's premise is exclusive_requirement_alternatives(A,B) and its conclusion the negation of is_required(B) (D017, D016), mapped in its one instance, 13292.104#3; verbal_classification gains the exception doubtful_classification(F,G) (D032), which each of its instances lists, status supplied (13292.2, 13292.4 and 13292.8). The candidates (proposal D188) recode nothing, and the game's analogy (item A5) names no question of the gold anew. No other item uses a changed scheme. 13292.46 and 13292.29 go back to review in d086-rounds.json; the agreements of 13292.190, 13292.104, 13292.2, 13292.4 and 13292.8 are carried, an exchange 'change 6' saying why. The pins renewed (walton.yml, links.json, positions.json, the game's NASCQ files, and retired.json, which validate.py reads since)."
   }
  ],
  "items": [
@@ -3622,8 +3628,8 @@
      "premises": [
       {
        "role": "premise",
-       "formula": "can_be_required(regulate_animal_farming_industry,tax_meat)",
-       "en": "Either 'governments regulate the animal farming industry' or 'governments put a tax on meat' can be required.",
+       "formula": "exclusive_requirement_alternatives(regulate_animal_farming_industry,tax_meat)",
+       "en": "'governments regulate the animal farming industry' and 'governments put a tax on meat' are alternatives that cannot both be required.",
        "status": "explicit",
        "note": "\"rather than\""
       },
@@ -3636,10 +3642,10 @@
       }
      ],
      "conclusion": {
-      "formula": "not_required(tax_meat)",
+      "formula": "¬is_required(tax_meat)",
       "en": "'governments put a tax on meat' is not required."
      },
-     "note": "The 'rather than' contrast: of the two measures, regulation is the one required, so the tax is not required; not_required(tax_meat) links the alternative to the thesis."
+     "note": "The 'rather than' contrast: of the two measures, regulation is the one required, so the tax is not required; ¬is_required(tax_meat) links the alternative to the thesis."
     }
    ],
    "role": {
@@ -3792,6 +3798,14 @@
        "instances"
       ],
       "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
+     },
+     {
+      "date": "2026-12-24",
+      "by": "change 6 (recode_c6.py): proposals D019-D020-D024-D026 (version 6) and D186, and the game's item A5",
+      "fields": [
+       "instances"
+      ],
+      "what": "alternative_normative's formulas mapped (proposal D186; D017, D016): can_be_required to exclusive_requirement_alternatives, not_required to the negation of is_required; its coding unchanged"
      }
     ]
    },
@@ -4826,6 +4840,13 @@
        "en": "'significant sources of greenhouse gas emissions that contribute to climate change' is a subclass of 'activities that are bad for the environment'.",
        "status": "supplied",
        "note": "significant contributors to climate change are bad for the environment"
+      },
+      {
+       "en": "Classing 'significant sources of greenhouse gas emissions that contribute to climate change' as a kind of 'activities that are bad for the environment' rests on a definition that is open to doubt here.",
+       "formula": "doubtful_classification(significant_ghg_source,environmentally_harmful_activity)",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-24 (proposal D186, change 6; decision D032): a classification resting on a definition open to doubt is an exception, the critic's to support.",
+       "role": "exception",
+       "status": "supplied"
       }
      ],
      "conclusion": {
@@ -5012,6 +5033,14 @@
        "notes"
       ],
       "what": "its notes name the discussion's environmental argument, 13292.1#2 (D096)"
+     },
+     {
+      "date": "2026-12-24",
+      "by": "change 6 (recode_c6.py): proposals D019-D020-D024-D026 (version 6) and D186, and the game's item A5",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exception of its scheme (proposal D186; D032), supplied; its coding unchanged"
      }
     ]
    }
@@ -5524,6 +5553,13 @@
        "en": "'activities whose feed monocultures devastate soil health' is a subclass of 'activities that are bad for the environment'.",
        "status": "supplied",
        "note": "activities that devastate soil health are bad for the environment"
+      },
+      {
+       "en": "Classing 'activities whose feed monocultures devastate soil health' as a kind of 'activities that are bad for the environment' rests on a definition that is open to doubt here.",
+       "formula": "doubtful_classification(soil_devastating_activity,environmentally_harmful_activity)",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-24 (proposal D186, change 6; decision D032): a classification resting on a definition open to doubt is an exception, the critic's to support.",
+       "role": "exception",
+       "status": "supplied"
       }
      ],
      "conclusion": {
@@ -5692,6 +5728,14 @@
        "instances.premises"
       ],
       "what": "13292.4#2's exception names its effect: interference(meat_production,feed_monocultures) (D071, D097); 13292.4#3's exception names its effect: interference(feed_monocultures,global_soil_health_devastated) (D071, D097)"
+     },
+     {
+      "date": "2026-12-24",
+      "by": "change 6 (recode_c6.py): proposals D019-D020-D024-D026 (version 6) and D186, and the game's item A5",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exception of its scheme (proposal D186; D032), supplied; its coding unchanged"
      }
     ]
    }
@@ -5744,6 +5788,13 @@
        "en": "'meat consumption above what dietary guidelines recommend' is a subclass of 'unhealthy meat consumption'.",
        "status": "supplied",
        "note": "rests on the authority of the dietary guidelines (secondary instance)"
+      },
+      {
+       "en": "Classing 'meat consumption above what dietary guidelines recommend' as a kind of 'unhealthy meat consumption' rests on a definition that is open to doubt here.",
+       "formula": "doubtful_classification(meat_consumption_above_guidelines,unhealthy_meat_consumption)",
+       "note": "exception: presumed not to hold unless shown. Since 2026-12-24 (proposal D186, change 6; decision D032): a classification resting on a definition open to doubt is an exception, the critic's to support.",
+       "role": "exception",
+       "status": "supplied"
       }
      ],
      "conclusion": {
@@ -5906,6 +5957,14 @@
        "target"
       ],
       "what": "D102: its relation to 13292.115's premise is unresolved (premise_backing, the formula {\"unresolved\": why}, no question), where it was a cq_answer to CQ:likelihood at that premise; exchange 2's objection, accepted"
+     },
+     {
+      "date": "2026-12-24",
+      "by": "change 6 (recode_c6.py): proposals D019-D020-D024-D026 (version 6) and D186, and the game's item A5",
+      "fields": [
+       "instances"
+      ],
+      "what": "the new exception of its scheme (proposal D186; D032), supplied; its coding unchanged"
      }
     ]
    }
@@ -5922,7 +5981,7 @@
      "id": "13292.46#1",
      "primary": true,
      "scheme": {
-      "walton_id": "rule",
+      "walton_id": "rule_prescriptive",
       "compendium": "55.2",
       "wag_id": null,
       "fit": "explicit",
@@ -5939,15 +5998,14 @@
       ]
      },
      "bindings": {
-      "E": "beef_warrants_higher_tax",
       "A": "beef_impact_far_greater",
       "C": "tax_beef_more_than_wild_game"
      },
      "premises": [
       {
        "role": "premise",
-       "formula": "evaluation(beef_impact_far_greater,beef_warrants_higher_tax,tax_beef_more_than_wild_game)",
-       "en": "If 'beef production has a far greater environmental impact (emissions, land, water, reactive nitrogen) than other meats' is the case, then an evaluation 'a higher tax rate on beef is justified' is justified/conduct 'beef is taxed at a higher rate than wild game such as venison' is required.",
+       "formula": "rule_conduct(beef_impact_far_greater,tax_beef_more_than_wild_game)",
+       "en": "When 'beef production has a far greater environmental impact (emissions, land, water, reactive nitrogen) than other meats' is the case, the conduct 'beef is taxed at a higher rate than wild game such as venison' is required.",
        "status": "explicit",
        "note": "the stated principle 'the tax should be linked directly to the environmental impact', applied to beef"
       },
@@ -5960,8 +6018,8 @@
       }
      ],
      "conclusion": {
-      "formula": "evaluation_justified(beef_warrants_higher_tax,tax_beef_more_than_wild_game)",
-      "en": "Therefore, evaluation 'a higher tax rate on beef is justified' is justified/conduct 'beef is taxed at a higher rate than wild game such as venison' is required."
+      "formula": "is_required(tax_beef_more_than_wild_game)",
+      "en": "'beef is taxed at a higher rate than wild game such as venison' is required."
      }
     }
    ],
@@ -6002,7 +6060,7 @@
      "wag_cq": null,
      "type": "severity or value",
      "instance": "13292.46#1",
-     "formula": "evaluation(beef_impact_far_greater,beef_warrants_higher_tax,tax_beef_more_than_wild_game)",
+     "formula": "rule_conduct(beef_impact_far_greater,tax_beef_more_than_wild_game)",
      "note": "is taxing by impact the right principle? administrative cost (cf. 13292.149)"
     },
     {
@@ -6031,6 +6089,15 @@
       "by": "developer (D086 draft 1)",
       "fields": [],
       "what": "Drafted: the reference's coding kept: the argument from rules (the rule, tax by impact; the case, beef's impact; the conclusion, beef taxed higher) fits what the claim states; no consequence of the graded tax is stated."
+     },
+     {
+      "date": "2026-12-24",
+      "by": "change 6 (recode_c6.py): proposals D019-D020-D024-D026 (version 6) and D186, and the game's item A5",
+      "fields": [
+       "challenges",
+       "instances"
+      ],
+      "what": "its rule instance read as rule_prescriptive, as proposal D019-D020-D024-D026 reads the gold (D026: the evaluation part, a higher rate on beef, is the rule's content, read as the conduct): its rule premise rule_conduct(A,C), its conclusion is_required(C), E dropped; the challenge at its rule premise follows. Its coding changed, so back to review"
      }
     ]
    }
@@ -7156,7 +7223,7 @@
         "why_not": "'it may be beneficial' hedges the evaluation; the causal fact the proposal rests on (most of the emissions come from beef) is stated outright, and the mood follows the causal link (D008)"
        },
        {
-        "walton_id": "rule",
+        "walton_id": "rule_prescriptive",
         "why_not": "unlike 13292.46, no general principle of tax design is stated"
        }
       ]
@@ -7342,6 +7409,14 @@
        "instances"
       ],
       "what": "the new exceptions of its scheme (proposal D173), supplied; its coding unchanged"
+     },
+     {
+      "date": "2026-12-24",
+      "by": "change 6 (recode_c6.py): proposals D019-D020-D024-D026 (version 6) and D186, and the game's item A5",
+      "fields": [
+       "instances"
+      ],
+      "what": "its alternative rule named rule_prescriptive, the form it means (tax design, a conduct; the proposal's reading); its coding unchanged"
      }
     ]
    }
@@ -8746,7 +8821,7 @@
      "id": "13292.29#1",
      "primary": false,
      "scheme": {
-      "walton_id": "rule",
+      "walton_id": "rule_prescriptive",
       "compendium": "55.2",
       "wag_id": null,
       "fit": "explicit",
@@ -8767,15 +8842,14 @@
       ]
      },
      "bindings": {
-      "E": "individual_liberty_over_meat_eating",
       "A": "meat_eating_is_personal_choice",
       "C": "state_stays_out_of_meat_eating"
      },
      "premises": [
       {
        "role": "premise",
-       "formula": "evaluation(meat_eating_is_personal_choice,individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)",
-       "en": "If 'eating meat is a personal choice' is the case, then an evaluation 'individuals are at liberty to decide whether and how much meat to eat' is justified/conduct 'the state stays out of individuals' meat eating' is required.",
+       "formula": "rule_conduct(meat_eating_is_personal_choice,state_stays_out_of_meat_eating)",
+       "en": "When 'eating meat is a personal choice' is the case, the conduct 'the state stays out of individuals' meat eating' is required.",
        "status": "explicit",
        "note": "\"individuals are at liberty to do as they wish, and the state should have nothing to do with it\" states the rule for personal choices"
       },
@@ -8787,8 +8861,8 @@
       }
      ],
      "conclusion": {
-      "formula": "evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)",
-      "en": "Therefore, evaluation 'individuals are at liberty to decide whether and how much meat to eat' is justified/conduct 'the state stays out of individuals' meat eating' is required."
+      "formula": "is_required(state_stays_out_of_meat_eating)",
+      "en": "'the state stays out of individuals' meat eating' is required."
      }
     },
     {
@@ -8802,7 +8876,7 @@
       "confidence": 0.5,
       "alternatives": [
        {
-        "walton_id": "rule",
+        "walton_id": "rule_prescriptive",
         "why_not": "kept as the secondary instance 13292.29#1, the claim's own argument (55.2): it concludes that the state should stay out of meat eating, a step short of the verdict against the tax that the rebuttal argues (§5 item 5, M8)"
        }
       ],
@@ -8812,8 +8886,8 @@
      "premises": [
       {
        "role": "premise",
-       "formula": "evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)",
-       "en": "Therefore, evaluation 'individuals are at liberty to decide whether and how much meat to eat' is justified/conduct 'the state stays out of individuals' meat eating' is required.",
+       "formula": "is_required(state_stays_out_of_meat_eating)",
+       "en": "'the state stays out of individuals' meat eating' is required.",
        "status": "explicit",
        "note": "\"the state should have nothing to do with it\": the conclusion of the claim's rule (13292.29#1)"
       },
@@ -8857,7 +8931,7 @@
      "wag_cq": null,
      "type": "severity or value",
      "instance": "13292.29#1",
-     "formula": "evaluation(meat_eating_is_personal_choice,individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)",
+     "formula": "rule_conduct(meat_eating_is_personal_choice,state_stays_out_of_meat_eating)",
      "note": "13292.55: majorities accept taxes on tobacco and alcohol despite personal choice"
     },
     {
@@ -8905,6 +8979,15 @@
        "notes"
       ],
       "what": "M8: a primary that concludes against the target (other, reconstructed); the rule instance secondary"
+     },
+     {
+      "date": "2026-12-24",
+      "by": "change 6 (recode_c6.py): proposals D019-D020-D024-D026 (version 6) and D186, and the game's item A5",
+      "fields": [
+       "challenges",
+       "instances"
+      ],
+      "what": "its secondary rule instance read as rule_prescriptive, as the proposal reads the gold (the liberty to choose is the rule's content, read as the conduct): rule_conduct(A,C), concluding is_required(C), E dropped; #2's premise that carries #1's conclusion carries is_required(state_stays_out_of_meat_eating), the challenge at the rule premise follows, and #2's alternative rule is rule_prescriptive. Its coding changed, so back to review"
      }
     ]
    }

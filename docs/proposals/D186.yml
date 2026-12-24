@@ -159,7 +159,9 @@ effects:
 - 'The batch-2 gold: docs/kialo-batch2/recode_d186.py maps alternative_normative''s formulas in its one instance (13292.104#3) and in
   the draft-4 fixture''s, and lists verbal_classification''s new exception, supplied, in its three (13292.2, .4, .8); no coding changes;
   the agreement is carried, the pins renewed (walton.yml, links.json) and the copy made. Its replay report (wag-report.json) is made
-  again. Synthetic test records that used explanatory_theory or sign''s 0-ary exception take the new formulas.'
+  again. Synthetic test records that used explanatory_theory or sign''s 0-ary exception take the new formulas. On change 6 (a)''s
+  integration, the mappings are recode_c6.py''s D186 section, which recodes the gold once with every section of change 6, and
+  recode_d186.py is removed.'
 - Proposal D001-D028-D029's precedent near miss binds C2 and says why, as proposal D004-D075 bound P in D055-D059's examples; the views
   of the proposals whose examples use a changed scheme are made again.
 - 'The released records (the seven releases, the gold''s copies, the reference''s copy and release v2) are recoded by change 6''s own

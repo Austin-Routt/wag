@@ -730,7 +730,8 @@ decisions:
   status: decided
   items:
     - {entry: established_rule, kind: book-walton, about: "CQ2 and CQ3"}
-    - {entry: rule, kind: other, about: "critical questions"}
+    - {entry: rule_evaluative, kind: other, about: "critical questions"}
+    - {entry: rule_prescriptive, kind: other, about: "critical questions"}
   decided:
     date: "2026-11-22"
     by: owner (standing rule of 2026-11-22)
@@ -770,7 +771,8 @@ decisions:
   priority: 2
   status: decided
   items:
-    - {entry: rule, kind: book-walton, about: "E and C"}
+    - {entry: rule_evaluative, kind: book-walton, about: "E and C"}
+    - {entry: rule_prescriptive, kind: book-walton, about: "E and C"}
   decided:
     date: "2026-11-22"
     by: owner (standing rule of 2026-11-22)

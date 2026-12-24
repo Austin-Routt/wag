@@ -1,16 +1,18 @@
 """Change 6's recode: a record of change 5's catalogue mapped to change 6's (REGISTER-C6 §4), driven by one table.
 
 usage:
-    python3 -I recode_c6.py --gold [--report REPORT.json]
+    python3 -I recode_c6.py --gold [--readings gold] [--report REPORT.json]
     python3 -I recode_c6.py IN.json --out OUT.json --lexicon LEXICON.json [--report REPORT.json] [--readings R]
 
 The table (MAPPING) has one section per proposal of change 6. Each section maps the instances of the schemes its
 proposal changes: for each scheme, its formulas as change 5 left them (`before`), the premises it renames, the
 premises it adds and the conclusion it changes, as the proposal's effects give them; a scheme whose new form a
 mapping cannot reach (one retired for two forms, or one whose formulas gain a variable no formula bound) says why a
-reading is needed instead. The rule family's section (proposal D019-D020-D024-D026, version 6) is filled; D186's
-(the catalogue fixes, on another branch) and D188's (the candidates, which add schemes and recode nothing) are empty
-and marked so: a section is filled where its proposal is applied.
+reading is needed instead. The rule family's section (proposal D019-D020-D024-D026, version 6) is filled, and so is
+D186's (the catalogue fixes: the mappings recode_d186.py made, which this script replaces, and the other schemes D186
+changes); D188's (the candidates, which add schemes and recode nothing) is empty and marked so. The game's section
+(GAME, change 6 (a)'s item A5) changes no formula: the game asks its analogy in D001's two-case form, so a challenge
+or a role that names the book's question where the game now asks one names the game's (wag_cq, or the role's cq).
 
 An instance of a scheme of the table is recoded when its premises are the scheme's `before` formulas with its
 bindings (a fragment's, those it states): its premises renamed in place, keeping their status and note, its added
@@ -30,13 +32,15 @@ wag-recode-c6-readings/1: by instance id, the form read, the instance's bindings
 who read it and why), or, for the batch-2 gold, by the proposal itself (its section's gold readings; --readings gold
 applies them to a copy of that gold).
 
-Gold mode (--gold): the batch-2 gold in place, as recode_c5.py recoded it, with the proposal's readings. It refuses a
-gold other than the one it was written for (its sha256). Each changed item's adjudication records the recode, and the
-gold's history says what changed. d086-rounds.json: an item whose coding the recode changes (13292.46 and 13292.29,
-whose rule instances are read as rule_prescriptive) goes back to review, at its next draft, not reviewed, its
-agreement not carried; an item whose coding is unchanged but for a renamed alternative (13292.190) keeps its
-agreement, carried to its new revision with an exchange that says why. Then validate.py --repin renews the gold's
-pins, and the gold is copied to the annotation engine's copy (wag/data/annotation/kialo-13292-batch2/).
+Gold mode (--gold, with the proposals' readings, --readings gold, the default): the batch-2 gold in place, as
+recode_c5.py recoded it, every section at once. It refuses a gold other than the one it was written for (its sha256).
+Each changed item's adjudication records the recode, and the gold's history says what changed, in one entry.
+d086-rounds.json: an item whose coding the recode changes (13292.46 and 13292.29, whose rule instances are read as
+rule_prescriptive) goes back to review, at its next draft, not reviewed, its agreement not carried; an item whose
+coding is unchanged but for a renamed alternative (13292.190), or whose formulas are mapped or whose scheme's new
+exception is supplied (D186: 13292.104, 13292.2, 13292.4 and 13292.8), keeps its agreement, carried to its new
+revision with an exchange that says why. Then validate.py --repin renews the gold's pins, and the gold is copied to
+the annotation engine's copy (wag/data/annotation/kialo-13292-batch2/).
 
 Copy mode (IN --out OUT): any record in the gold's or a release's format, written to OUT, the input untouched; no
 adjudication or history is added (the report is the record). It checks itself before it writes, as
@@ -68,7 +72,7 @@ COPY = REPO + 'wag/data/annotation/kialo-13292-batch2/'
 FORMAT = 'wag-recode-c6/1'
 READINGS_FORMAT = 'wag-recode-c6-readings/1'
 WHEN = '2026-12-24'
-BY = 'proposal D019-D020-D024-D026 (version 6), change 6 (recode_c6.py)'
+BY = 'change 6 (recode_c6.py): proposals D019-D020-D024-D026 (version 6) and D186, and the game\'s item A5'
 ROLES = (('premise', 'premises'), ('assumption', 'assumptions'), ('exception', 'exceptions'))
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -151,13 +155,129 @@ RULE_FAMILY = {
     'gold_alternatives': {'13292.190#1': 'rule_prescriptive', '13292.29#2': 'rule_prescriptive'},
 }
 
+# D186, the catalogue fixes (change 6; docs/proposals/D186.yml, "Effects"): recode_d186.py's two mappings, of the
+# schemes the batch-2 gold uses (alternative_normative, verbal_classification), and the other schemes D186 changes,
+# mapped where a mapping reaches the new form and read where a new variable must be bound.
+D186_ADDED = ("exception: presumed not to hold unless shown. Since 2026-12-24 (proposal D186, change 6; decision "
+              "{decisions}): {why}")
+D186 = {
+    'proposal': 'D186',
+    'note': ("The catalogue fixes (proposal D186): alternative_normative's formulas (D017, D016) and "
+             "verbal_classification's exception (D032), as recode_d186.py mapped them; sign's exception with its "
+             "arguments (D002), the new exceptions of position_to_know (D010) and alternative_cognitive (D015), "
+             "popular_opinion's one acceptance premise (D012, D013), correlation_to_cause's assumption (D018), "
+             "opposition-normative's two premises (X1, X1b) and illustration's rule (X2); witness_testimony's testimony "
+             "and exception_to_rule's current case are new variables, a reading (D035, D058)."),
+    'added_note': D186_ADDED,
+    'schemes': {
+        'alternative_normative': {
+            'decisions': 'D017, D016',
+            'before': {'variables': ['A', 'B'], 'premises': ['can_be_required(A,B)', 'is_required(A)'],
+                       'conclusions': ['not_required(B)']},
+            'rename': [('premise', 'can_be_required(A,B)', 'exclusive_requirement_alternatives(A,B)')],
+            'conclusion': ('not_required(B)', '¬is_required(B)'),
+            # a negation has no template in walton.yml: its English reads as not_required/1's did (recode_d186.py)
+            'keep_english': ['conclusion'],
+        },
+        'verbal_classification': {
+            'decisions': 'D032',
+            'before': {'variables': ['O', 'F', 'G'], 'premises': ['instance(O,F)', 'subclass(F,G)'],
+                       'conclusions': ['instance(O,G)']},
+            'add': [('exception', 'doubtful_classification(F,G)')],
+            # recode_d186.py's note, word for word
+            'added_note': ("exception: presumed not to hold unless shown. Since 2026-12-24 (proposal D186, change 6; "
+                           "decision D032): a classification resting on a definition open to doubt is an exception, the "
+                           "critic's to support."),
+        },
+        'sign': {
+            'decisions': 'D002',
+            'before': {'variables': ['A', 'B'], 'premises': ['finding_true(A)', 'indicated_true(B,A)'],
+                       'assumptions': ['strong_correlation(A,B)'], 'exceptions': ['more_reliable'],
+                       'conclusions': ['true_in_situation(B)']},
+            # the 0-ary exception, one statement for every sign argument, names the instance's finding and event
+            'rename': [('exception', 'more_reliable', 'more_reliable(A,B)')],
+        },
+        'position_to_know': {
+            'decisions': 'D010',
+            'before': {'variables': ['W', 'D', 'S'], 'premises': ['position_to_know(W,D)', 'asserts(W,S)', 'in_domain(S,D)'],
+                       'exceptions': ['dishonest(W)'], 'conclusions': ['S']},
+            'add': [('exception', 'unreliable_in_domain(W,D)')],
+            'why': "a source sincere but not reliable on the claim's domain is an exception, the critic's to support.",
+        },
+        'popular_opinion': {
+            'decisions': 'D012, D013',
+            'before': {'variables': ['A'], 'premises': ['generally_true(A)', 'favor(A)'],
+                       'assumptions': ['generally_accepted(A)'], 'exceptions': ['doubting_general(A)'],
+                       'conclusions': ['reason_in_favor(A)']},
+            # one acceptance premise, read as accepted: the premise keeps its status, and the assumption that wrote it
+            # again goes
+            'rename': [('premise', 'generally_true(A)', 'generally_accepted(A)')],
+            'remove': [('assumption', 'generally_accepted(A)')],
+        },
+        'alternative_cognitive': {
+            'decisions': 'D015',
+            'before': {'variables': ['A', 'B'], 'premises': ['can_be_case(A,B)', 'plausibly_not_case(A)'],
+                       'conclusions': ['plausibly_case(B)']},
+            'add': [('exception', 'unconsidered_alternative(A,B)')],
+            'why': "an alternative the argument did not consider is an exception, the critic's to support.",
+        },
+        'correlation_to_cause': {
+            'decisions': 'D018',
+            'before': {'variables': ['E1', 'E2'], 'premises': ['correlated(E1,E2)'],
+                       'assumptions': ['explanatory_theory(E1,E2)'], 'exceptions': ['causes_both(E1,E2)'],
+                       'conclusions': ['causes(E1,E2)']},
+            'rename': [('assumption', 'explanatory_theory(E1,E2)', 'more_than_coincidence(E1,E2)')],
+        },
+        'opposition-normative': {
+            'decisions': 'X1, X1b',
+            'before': {'variables': ['A', 'X', 'X2'], 'premises': ['cannot_present_sametime(A,X,X2)', 'receives_evaluation(A,X2)'],
+                       'conclusions': ['cannot_receive_evaluation(A,X2)']},
+            'rename': [('premise', 'cannot_present_sametime(A,X,X2)', 'cannot_opposite_evaluation(A,X,X2)'),
+                       ('premise', 'receives_evaluation(A,X2)', 'receives_evaluation(A,X)')],
+        },
+        'illustration': {
+            'decisions': 'X2',
+            'before': {'variables': ['X', 'Y', 'P1', 'P2'], 'premises': ['usually_properties(X,P1,P2)', 'same_properties(Y,P1,P2)'],
+                       'conclusions': ['valid_rule(Y)']},
+            'rename': [('premise', 'usually_properties(X,P1,P2)', 'usually_properties(P1,P2)')],
+            'variables': ['Y', 'P1', 'P2'],  # X, in no other formula, goes
+        },
+        'witness_testimony': {
+            'decisions': 'D034, D035',
+            'reading': ("its testimony T is a variable no formula bound (D035: testifies(W,T) and account_contains(T,S) in "
+                        "place of asserts(W,S)), so which account the witness gave is a reading of the claim"),
+        },
+        'exception_to_rule': {
+            'decisions': 'D058',
+            'reading': ("its current case C2 is a variable no formula bound (D058: similar_to(C,C2) and "
+                        "difference_against(C,C2,S)), so which case the claim is about, beside the precedent, is a "
+                        "reading of the claim"),
+        },
+    },
+}
+
+# The game's section (change 6 (a), item A5; D001, D057): no formula changes. The game asks its analogy in D001's
+# two-case form, so it asks the book's 7/CQ1 at the exception difference_against(C1,C2,P2), as CQ:difference, and 7/CQ3
+# at the conclusion, as CQ:other_case. A challenge that names the book's question there and no game question gets the
+# game's (wag_cq); a cq_answer role, or another parent's, whose cq is the book's question at that exception names the
+# game's (validate.py's R2 reads the role's cq as the game's question where the game asks one).
+GAME = {
+    'proposal': "change 6 (a), item A5 (the game's analogy; D001, D057)",
+    'schemes': {},
+    'questions': {
+        'analogy': [
+            {'cq': '7 CQ1', 'locus': 'exception', 'predicate': 'difference_against', 'wag_cq': 'CQ:difference'},
+            {'cq': '7 CQ3', 'locus': 'conclusion', 'wag_cq': 'CQ:other_case'},
+        ],
+    },
+}
+
 MAPPING = collections.OrderedDict([
     ('D019-D020-D024-D026', RULE_FAMILY),
-    # D186, the catalogue fixes: applied on another branch of change 6. EMPTY HERE: that branch fills this section
-    # if its fixes change a formula a record uses.
-    ('D186', {'proposal': 'D186 (catalogue fixes; another branch)', 'schemes': {}}),
+    ('D186', D186),
     # D188, the candidates: new schemes only, so no record is recoded. EMPTY, and meant to stay so.
     ('D188', {'proposal': 'D188 (candidates; no recode)', 'schemes': {}}),
+    ('GAME', GAME),
 ])
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -357,6 +477,7 @@ class Recode:
         self.mapped = []
         self.carried = []
         self.needs = []
+        self.asked = []
         self.fallback = []
 
     # -- edits, recorded so that they can be undone ------------------------------------------------------------
@@ -373,6 +494,11 @@ class Recode:
         self.edits.append((list(path) + [len(lst)], 'insert', None, copy.deepcopy(value)))
         lst.append(value)
 
+    def remove(self, doc, path):
+        lst = get(doc, path[:-1])
+        self.edits.append((list(path), 'delete', copy.deepcopy(lst[path[-1]]), None))
+        del lst[path[-1]]
+
     # -- one record ----------------------------------------------------------------------------------------------
     def run(self, doc):
         out = copy.deepcopy(doc)
@@ -388,7 +514,63 @@ class Recode:
                 self.alternative(out, ['items', i, 'instances', j], claim, ins)
             self.fallback += english.fallback
         self.carry(out, changed)
+        self.questions(out)
         return out
+
+    def questions(self, doc):
+        """The game's section: a challenge or a role naming the book's question where the game now asks its own."""
+        rules = {}
+        for key, sec in MAPPING.items():
+            for wid, qs in (sec.get('questions') or {}).items():
+                rules.setdefault(wid, []).extend((key, q) for q in qs)
+        if not rules:
+            return
+        items = doc.get('items') or []
+        by_id = {}
+        for it in items:
+            for x in it.get('instances') or []:
+                by_id[x.get('id')] = x
+
+        def asks(ins, formula):
+            """The (section, rule) whose game question is asked at formula of ins, or None."""
+            if not isinstance(ins, dict) or not isinstance(formula, str):
+                return None
+            f = nows(formula)
+            for key, q in rules.get((ins.get('scheme') or {}).get('walton_id'), []):
+                if q['locus'] == 'conclusion':
+                    if f == nows((ins.get('conclusion') or {}).get('formula')):
+                        return key, q
+                elif any(p.get('role') == q['locus'] and nows(p.get('formula')) == f for p in ins.get('premises') or []):
+                    t = parse(f)
+                    if t is not None and t[0] == 'cmp' and t[1] == q['predicate']:
+                        return key, q
+            return None
+
+        for i, it in enumerate(items):
+            claim = it.get('kialo_claim_id')
+            for k, c in enumerate(it.get('challenges') or []):
+                hit = asks(by_id.get(c.get('instance')), c.get('formula'))
+                if hit and c.get('cq') == hit[1]['cq'] and not c.get('wag_cq'):
+                    self.set(doc, ['items', i, 'challenges', k, 'wag_cq'], hit[1]['wag_cq'])
+                    self.asked.append({'claim': claim, 'where': 'challenge', 'instance': c.get('instance'),
+                                       'cq': c.get('cq'), 'wag_cq': hit[1]['wag_cq'], 'section': hit[0]})
+            role = it.get('role') if isinstance(it.get('role'), dict) else {}
+            t = it.get('target') if isinstance(it.get('target'), dict) else {}
+            a = t.get('actual') if isinstance(t.get('actual'), dict) else None
+            if a and role.get('kind') == 'cq_answer' and a.get('part') != 'conclusion':
+                hit = asks(by_id.get(a.get('instance')), a.get('formula'))
+                if hit and hit[1]['locus'] == a.get('part') and role.get('cq') == hit[1]['cq']:
+                    self.set(doc, ['items', i, 'role', 'cq'], hit[1]['wag_cq'])
+                    self.asked.append({'claim': claim, 'where': 'role', 'instance': a.get('instance'),
+                                       'cq': hit[1]['cq'], 'wag_cq': hit[1]['wag_cq'], 'section': hit[0]})
+            for j, o in enumerate(t.get('other_kialo_parents') if isinstance(t.get('other_kialo_parents'), list) else []):
+                if not isinstance(o, dict) or o.get('role') != 'cq_answer' or o.get('part') == 'conclusion':
+                    continue
+                hit = asks(by_id.get(o.get('instance')), o.get('formula'))
+                if hit and hit[1]['locus'] == o.get('part') and o.get('cq') == hit[1]['cq']:
+                    self.set(doc, ['items', i, 'target', 'other_kialo_parents', j, 'cq'], hit[1]['wag_cq'])
+                    self.asked.append({'claim': claim, 'where': 'another parent', 'instance': o.get('instance'),
+                                       'cq': hit[1]['cq'], 'wag_cq': hit[1]['wag_cq'], 'section': hit[0]})
 
     def instance(self, doc, path, claim, ins, english):
         s = ins.get('scheme') or {}
@@ -423,12 +605,23 @@ class Recode:
                                'why': m['reading']})
             return None
         spec = m['forms'][form] if form else m
-        new_b = {v: b[v] for v in spec['variables']} if form else b
+        new_b = {v: b[v] for v in spec['variables'] if v in b} if form or 'variables' in spec else b
         fmap, what = {}, []
         if form:
             self.set(doc, path + ['scheme', 'walton_id'], form)
             self.set(doc, path + ['bindings'], new_b)
             what.append('%s read as %s (%s)' % (wid, form, self.readings[iid].get('by')))
+        elif new_b != b:
+            # a variable the new form drops, in no formula of it (D186: illustration's X)
+            self.set(doc, path + ['bindings'], new_b)
+            what.append('bindings %s' % ', '.join(sorted(new_b)))
+        for role, old in spec.get('remove') or []:
+            o = nows(subst(old, b))
+            for k, p in reversed(list(enumerate(ins.get('premises') or []))):
+                if p.get('role') == role and nows(p.get('formula')) == o:
+                    self.remove(doc, path + ['premises', k])
+                    what.append('%s %s removed' % (role, old))
+                    break
         for role, old, new in spec.get('rename') or []:
             o, n = nows(subst(old, b)), nows(subst(new, new_b))
             for k, p in enumerate(ins.get('premises') or []):
@@ -444,7 +637,7 @@ class Recode:
             c = ins.get('conclusion') or {}
             if nows(c.get('formula')) == o:
                 self.set(doc, path + ['conclusion', 'formula'], n)
-                if 'en' in c:
+                if 'en' in c and 'conclusion' not in (spec.get('keep_english') or []):
                     self.set(doc, path + ['conclusion', 'en'], english(n))
                 fmap[o] = n
                 what.append('conclusion %s -> %s' % (old, new))
@@ -453,11 +646,19 @@ class Recode:
                 g = nows(subst(f, new_b))
                 if variables(g):
                     raise SystemExit('%s: %s binds no atom for %s' % (claim, iid, f))
-                note = sec['added_note'].format(role=role, decisions=m['decisions'],
-                                                unless=', unless the claim states it' if role == 'premise' else '')
+                note = (m.get('added_note') or sec['added_note']).format(
+                    role=role, decisions=m['decisions'], why=m.get('why', ''),
+                    unless=', unless the claim states it' if role == 'premise' else '')
                 self.append(doc, path + ['premises'], {'en': english(g), 'formula': g, 'note': note, 'role': role,
                                                        'status': 'supplied'})
                 what.append('%s %s added, supplied' % (role, f))
+        if isinstance(ins.get('note'), str) and fmap:
+            note = ins['note']
+            for o, n in sorted(fmap.items(), key=lambda x: -len(x[0])):
+                note = re.sub(r'(?<![A-Za-z0-9_])' + re.escape(o) + r'(?![A-Za-z0-9_(])', lambda _: n, note)
+            if note != ins['note']:
+                self.set(doc, path + ['note'], note)
+                what.append('note: its formulas as they now are')
         self.mapped.append({'claim': claim, 'instance': iid, 'walton_id': wid,
                             'now': form or wid, 'section': key, 'what': what})
         return fmap
@@ -575,6 +776,8 @@ def undo(out, edits):
             if parent[path[-1]] != after:
                 return None
             del parent[path[-1]]
+        elif kind == 'delete':
+            parent.insert(path[-1], copy.deepcopy(before))
         elif before is MISSING:
             del parent[path[-1]]
         else:
@@ -648,11 +851,12 @@ def report_of(rc, extra):
     rep.update({
         'table': {k: sorted(s['schemes']) for k, s in MAPPING.items()},
         'counts': {'mapped': len(rc.mapped), 'mapped_by_scheme': dict(sorted(by.items())),
+                   'questions_named': len(rc.asked),
                    'carried': len(rc.carried),
                    'needs_a_reading': len(rc.needs),
                    'needs_a_reading_for_validity': sum(1 for x in rc.needs if x['needed_for_validity']),
                    'changes': len(rc.edits)},
-        'mapped': rc.mapped, 'carried': rc.carried, 'needs_a_reading': rc.needs,
+        'mapped': rc.mapped, 'carried': rc.carried, 'needs_a_reading': rc.needs, 'questions_named': rc.asked,
         'english_not_from_a_template': sorted(set(rc.fallback)),
     })
     return rep
@@ -712,7 +916,29 @@ def gold_mode(report_path):
                      "alternative rule is rule_prescriptive. Its coding changed, so back to review"),
         '13292.190': ("its alternative rule named rule_prescriptive, the form it means (tax design, a conduct; the "
                       "proposal's reading); its coding unchanged"),
+        # D186 (recode_d186.py's words)
+        '13292.104': ("alternative_normative's formulas mapped (proposal D186; D017, D016): can_be_required to "
+                      "exclusive_requirement_alternatives, not_required to the negation of is_required; its coding "
+                      "unchanged"),
+        '13292.2': "the new exception of its scheme (proposal D186; D032), supplied; its coding unchanged",
+        '13292.4': "the new exception of its scheme (proposal D186; D032), supplied; its coding unchanged",
+        '13292.8': "the new exception of its scheme (proposal D186; D032), supplied; its coding unchanged",
     }
+    # Why an agreement is carried, and the record, for an item whose coding the recode leaves as it was.
+    CARRIED = {
+        '13292.190': ("none: the proposal renames a retired scheme an alternative named, not this item's coding",
+                      'docs/proposals/D019-D020-D024-D026.yml; docs/kialo-batch2/recode_c6.py'),
+        '13292.104': ("none: proposal D186 changes the catalogue, not this item's coding",
+                      'docs/proposals/D186.yml; docs/kialo-batch2/recode_c6.py'),
+        '13292.2': ("none: proposal D186 changes the catalogue, not this item's coding",
+                    'docs/proposals/D186.yml; docs/kialo-batch2/recode_c6.py'),
+        '13292.4': ("none: proposal D186 changes the catalogue, not this item's coding",
+                    'docs/proposals/D186.yml; docs/kialo-batch2/recode_c6.py'),
+        '13292.8': ("none: proposal D186 changes the catalogue, not this item's coding",
+                    'docs/proposals/D186.yml; docs/kialo-batch2/recode_c6.py'),
+    }
+    for x in rc.asked:
+        done.setdefault(x['claim'], [])
     if sorted(done) != sorted(WHAT):
         raise SystemExit('the gold: the items changed are %s, not the ones this recode was written for' % sorted(done))
     for cid in done:
@@ -722,14 +948,22 @@ def gold_mode(report_path):
             {'date': WHEN, 'by': BY, 'fields': fields, 'what': WHAT[cid]})
     out['history'].append({
         'date': WHEN, 'by': BY,
-        'what': ("Change 6, the rule family (proposal D019-D020-D024-D026, version 6; walton.yml through edits.py, "
-                 "RULES_F20): rule is retired for its two forms (D026), and the gold's two rule instances, 13292.46#1 "
-                 "and 13292.29#1, are read as rule_prescriptive, the proposal's reading; 13292.29#2's premise carries "
+        'what': ("Change 6's recode, every section of recode_c6.py at once, from the gold of change 5. The rule family "
+                 "(proposal D019-D020-D024-D026, version 6; walton.yml through edits.py, RULES_F20): rule is retired "
+                 "for its two forms (D026), and the gold's two rule instances, 13292.46#1 and 13292.29#1, are read as "
+                 "rule_prescriptive, the proposal's reading; 13292.29#2's premise carries "
                  "is_required(state_stays_out_of_meat_eating), the two challenges at their rule premises follow, and "
-                 "the alternatives that named rule, 13292.190#1's and 13292.29#2's, name rule_prescriptive. No other "
-                 "item uses a changed scheme. 13292.46 and 13292.29 go back to review in d086-rounds.json; "
-                 "13292.190's agreement is carried, an exchange 'change 6' saying why. The pins renewed "
-                 "(walton.yml, links.json, positions.json, and retired.json, which validate.py reads since).")})
+                 "the alternatives that named rule, 13292.190#1's and 13292.29#2's, name rule_prescriptive. The "
+                 "catalogue fixes (proposal D186; CHANGE6_D186), as recode_d186.py mapped them, which this script "
+                 "replaces: alternative_normative's premise is exclusive_requirement_alternatives(A,B) and its "
+                 "conclusion the negation of is_required(B) (D017, D016), mapped in its one instance, 13292.104#3; "
+                 "verbal_classification gains the exception doubtful_classification(F,G) (D032), which each of its "
+                 "instances lists, status supplied (13292.2, 13292.4 and 13292.8). The candidates (proposal D188) "
+                 "recode nothing, and the game's analogy (item A5) names no question of the gold anew. No other item "
+                 "uses a changed scheme. 13292.46 and 13292.29 go back to review in d086-rounds.json; the agreements "
+                 "of 13292.190, 13292.104, 13292.2, 13292.4 and 13292.8 are carried, an exchange 'change 6' saying "
+                 "why. The pins renewed (walton.yml, links.json, positions.json, the game's NASCQ files, and "
+                 "retired.json, which validate.py reads since).")})
     rounds = json.load(open(ROUNDS, encoding='utf-8'))
     R = rounds['claims']
     for cid in done:
@@ -747,12 +981,13 @@ def gold_mode(report_path):
             e.update(draft=e['draft'] + 1, review='not reviewed', agreed_rev=None, agreed_by=None, agreed_date=None,
                      objections=[])
         else:
+            reviewer, record = CARRIED[cid]
             e.update(agreed_rev=item_rev(G[cid]), agreed_date=WHEN)
             e.setdefault('exchanges', []).append({
                 'exchange': 'change 6', 'date': WHEN, 'draft': e['draft'],
-                'reviewer': "none: the proposal renames a retired scheme an alternative named, not this item's coding",
+                'reviewer': reviewer,
                 'developer': WHAT[cid] + ', so the agreement (' + e['agreed_by'] + ') is carried to the new revision',
-                'record': 'docs/proposals/D019-D020-D024-D026.yml; docs/kialo-batch2/recode_c6.py'})
+                'record': record})
     left = [c for c, e in R.items() if e['review'] == 'agreed' and e['agreed_rev'] != item_rev(G[c])]
     if left:
         raise SystemExit('agreed at another revision than they have: %s' % left)
@@ -761,8 +996,9 @@ def gold_mode(report_path):
         fh.write(json.dumps(rounds, indent=1, ensure_ascii=False) + '\n')
     with open(GOLD, 'w', encoding='utf-8') as fh:
         fh.write(text)
-    print('%d instances mapped, %d formulas carried, in %d items (%s); back to review: %s; checking the gold '
-          '(validate.py --repin)' % (len(rc.mapped), len(rc.carried), len(done), ', '.join(done), ', '.join(BACK_TO_REVIEW)))
+    print('%d instances mapped, %d formulas carried, %d questions named, in %d items (%s); back to review: %s; checking '
+          'the gold (validate.py --repin)' % (len(rc.mapped), len(rc.carried), len(rc.asked), len(done), ', '.join(done),
+                                             ', '.join(BACK_TO_REVIEW)))
     run = subprocess.run([sys.executable, '-I', '-B', DOC + 'validate.py', '--repin'], capture_output=True, text=True)
     print(run.stdout.strip()[-1500:])
     if run.returncode != 0:
@@ -832,8 +1068,9 @@ def main(argv=None):
                                        "gold" % READINGS_FORMAT)
     args = ap.parse_args(argv)
     if args.gold:
-        if args.input or args.out or args.lexicon or args.readings:
-            ap.error('--gold takes no input, output, lexicon or readings: it recodes the batch-2 gold in place')
+        if args.input or args.out or args.lexicon or args.readings not in (None, 'gold'):
+            ap.error("--gold takes no input, output or lexicon, and only the proposals' readings (--readings gold): it "
+                     "recodes the batch-2 gold in place")
         return gold_mode(args.report)
     if not (args.input and args.out and args.lexicon):
         ap.error('the copy mode needs IN, --out and --lexicon (or --gold)')
