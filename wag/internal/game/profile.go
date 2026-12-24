@@ -205,17 +205,26 @@ func (p *Profile) ValueReadings(stmt string) []string {
 // written, as the Go check (annotate's Case.readKind), validate.py and the
 // replay read it, so that all four take a case record for the same kind; a
 // kind that is none of the three, null among them, is refused, as they
-// refuse it.
+// refuse it. A record that does not read, or whose thesis is neither an
+// object nor null, is refused, not read as a thesis of policy (CODE-10 of
+// the review of 24 December 2026: the read errors were dropped; its caller,
+// ProfileFromCase, had refused such a record already).
 func thesisKind(b []byte) (string, error) {
 	var top, thesis map[string]json.RawMessage
-	_ = json.Unmarshal(b, &top)
-	_ = json.Unmarshal(top["thesis"], &thesis) // none, or no object: a thesis that names no kind
+	if err := json.Unmarshal(b, &top); err != nil {
+		return "", fmt.Errorf("the case record: %v", err)
+	}
+	if raw, ok := top["thesis"]; ok {
+		if err := json.Unmarshal(raw, &thesis); err != nil { // null is none: a thesis that names no kind
+			return "", fmt.Errorf("the case record's thesis is not an object: %v", err)
+		}
+	}
 	raw, ok := thesis["kind"]
 	if !ok {
 		return "policy", nil
 	}
 	var kind any
-	_ = json.Unmarshal(raw, &kind)
+	_ = json.Unmarshal(raw, &kind) // raw is one JSON value, read whole above
 	if s, _ := kind.(string); s == "policy" || s == "value" || s == "fact" {
 		return s, nil
 	}
