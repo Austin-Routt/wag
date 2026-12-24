@@ -195,6 +195,10 @@ groups:
       derivation as an argument from evidence to a hypothesis (2019,
       pp. 11-12). The questions ask what a check cannot settle by itself.
 
+  - id: rules-and-exceptions
+    name: "Rules and their exceptions"
+    families: [F20]
+    about: "Forms and answer routes the rule family (F20) lacks once proposal D019-D020-D024-D026 is applied (change 6): the regulative rule's prohibition form, which no item needs yet, and answers to the established rule's third question that the bridge from an exceptional case does not give, an excuse among them. Until they are added, a claim of an excuse is coded by the guidelines' R5.4 (OC19)."
 candidates:
   # --- case-comparison ---------------------------------------------------------
   - id: C001
@@ -3535,3 +3539,57 @@ candidates:
       - "Then the mathematics context preset that weights it (D179, part 2), with its test."
     open:
       - "Who may cite a check in a game, and what counts as its source: the formal statement, the checker's name and version, and its output?"
+  - id: C036
+    name: "Argument from a regulative rule, prohibition form"
+    kind: scheme
+    relation:
+      kind: variant
+      base: [regulative_rule]
+      why: "The regulative rule (55.3) in the form that forbids an act, as the schemes library writes it (regulative_rule_prohibition, the library proposal D019-D020-D024-D026 names): a rule that forbids X for those it addresses, so A must not do X, with the excuse scoped to the agent and the act, as D105 scopes the obligation form's."
+    group: rules-and-exceptions
+    found:
+      - "The developer, from proposal D019-D020-D024-D026 (version 6), at its application, 2026-12-24"
+    confidence: medium
+    what: "An argument that an agent must not do an act because a rule that addresses the agent forbids it, barring an excuse or a weightier duty of that agent."
+    compares: "a rule that forbids an act, and an agent it addresses"
+    concludes: "that the agent must not do the act"
+    closest:
+      - item: regulative_rule
+        why: "It argues from an act's being obligatory to its having to be done; a prohibition is coded with it only by reading the act as an omission, which hides which act the rule names."
+    sources:
+      - "Walton, Reed and Macagno 2008, pp. 343-344: the regulative rule (55.3), whose major premise covers what is obligatory and what is prohibited."
+      - "The schemes library (Austin-Routt/walton-argumentation-schemes-for-carneades-4 at 024b86b; docs/proposals/D019-D020-D024-D026.yml): regulative_rule_prohibition, beside the obligation form."
+    exempt: "A gap shown by analysis: walton.yml's regulative rule has the obligation form alone, and proposal D019-D020-D024-D026 leaves the prohibition form out, since no item needs it (its 'What stays')."
+    needs:
+      - "Items that need it: a claim that someone must not do something because a rule addressing them forbids it."
+      - "Then a sketch on the regulative rule's formulas and three examples with a near miss, for the candidates process (D047)."
+    open:
+      - "Whether the obligation form, with the act read as an omission, codes such claims well enough."
+  - id: C037
+    name: "Answers to the established rule's third question that the bridge does not give"
+    kind: scheme
+    relation:
+      kind: composition
+      base: [bridge_from_exceptional_case, plea_for_excuse, established_rule_actor]
+      why: "An answer scheme, as the bridge from an exceptional case is one (D108): from an exceptional case or an excuse to the actor and action form's exception action_rule_excuse(C,R,P,A), which no scheme concludes, and from a plea for excuse (58) to the generic form's rule_exception_or_excuse(R,C), the excuse half of 55.1's third question, which the bridge does not reach."
+    group: rules-and-exceptions
+    found:
+      - "The developer, from proposal D019-D020-D024-D026 (version 6), at its application, 2026-12-24"
+    confidence: medium
+    what: "An answer to the established rule's third question that concludes the exception it asks about: for the actor and action form, from an exceptional case or an excuse; for the generic form, from a plea for excuse."
+    compares: "an exceptional case or an excuse, and the established rule's application it answers"
+    concludes: "the established rule's exception for that application"
+    closest:
+      - item: bridge_from_exceptional_case
+        why: "It concludes the generic form's exception from an exceptional case whose waiver takes effect, and reaches neither the actor form's exception nor an excuse."
+      - item: plea_for_excuse
+        why: "It concludes that the pleader is exempted from the rule's sanction, not the established rule's exception, so it answers 55.1's third question only through a defeasible modus ponens (the guidelines' R5.4, OC19)."
+    sources:
+      - "Walton, Reed and Macagno 2008, p. 343 (55.1's third question: an exceptional case, extenuating circumstances or an excuse) and p. 344 (56 and 58)."
+      - "Walton 1995, A Pragmatic Theory of Fallacy, p. 147: the argument for an exceptional case as the reply to the established rule's third question."
+    exempt: "A gap shown by analysis: proposal D019-D020-D024-D026 adds the bridge from an exceptional case to the generic form's exception only, which D108 asks; until this is added, such a claim is coded by R5.4 (the guidelines' OC19, cases OC19-b and OC19-d)."
+    needs:
+      - "A sketch for each route, an excuse's tie to its rule and conclusion among its premises, and three examples with a near miss, for the candidates process (D047)."
+    open:
+      - "Whether one answer scheme takes both forms' exceptions, or each form has its own."
+      - "Whether the excuse route needs a premise that the excuse takes effect, as the bridge's waiver_takes_effect(R,X) does (choice (C5))."

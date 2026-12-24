@@ -156,7 +156,8 @@ class ValueAndFact(unittest.TestCase):
         # D073, D096, D181. Pro replies to Con's reconstruction, recorded under the thesis.
         texts = {'f.1': 'The ferry reduces absences.', 'f.2': 'Absences fell more among ferry riders.'}
         opposite = '¬' + REDUCES
-        conditional = 'implies(clinic,' + opposite + ')'
+        # Since change 6 (D020) the step's rule premise is defeasibly_implies(A,B).
+        conditional = 'defeasibly_implies(clinic,' + opposite + ')'
         th = thesis('f.1', REDUCES, texts['f.1'])
         th['instances'].append({
             'id': 'f.1#2', 'primary': False, 'by': 'the discussion',
@@ -166,7 +167,7 @@ class ValueAndFact(unittest.TestCase):
         for scheme, part, target, board, conclusion in (
                 ('other', 'conclusion', opposite, opposite, REDUCES),
                 ('none', 'conclusion', opposite, opposite, REDUCES),
-                ('other', 'premise', conditional, 'implies(clinic,not(' + REDUCES + '))', '¬' + conditional)):
+                ('other', 'premise', conditional, 'defeasibly_implies(clinic,not(' + REDUCES + '))', '¬' + conditional)):
             with self.subTest(scheme=scheme, part=part):
                 r = reply('f.2', texts['f.2'], 'fewer_absences', conclusion,
                           'rebuttal' if part == 'conclusion' else 'premise_attack', 'against', 'f.1', target)
@@ -190,12 +191,12 @@ class ValueAndFact(unittest.TestCase):
             return {'id': claim + '#2', 'primary': False, 'by': 'the discussion',
                     'scheme': {'walton_id': 'defeasible_modus_ponens', 'fit': 'reconstructed'},
                     'bindings': {'A': ground, 'B': conclusion}, 'conclusion': {'formula': conclusion},
-                    'premises': [{'role': 'premise', 'formula': 'implies(%s,%s)' % (ground, conclusion)},
+                    'premises': [{'role': 'premise', 'formula': 'defeasibly_implies(%s,%s)' % (ground, conclusion)},
                                  {'role': 'premise', 'formula': ground}]}
 
         for inner in ('¬' + safe, 'not(' + safe + ')'):
             with self.subTest(inner=inner):
-                cond = 'implies(corrosion,%s)' % inner
+                cond = 'defeasibly_implies(corrosion,%s)' % inner
                 th = thesis('b.1', safe, texts['b.1'])
                 th['instances'].append(step('b.1', 'corrosion', '¬' + safe))
                 r = reply('b.2', texts['b.2'], 'surface_only', '¬' + cond, 'premise_attack', 'against', 'b.1', cond)
@@ -209,7 +210,7 @@ class ValueAndFact(unittest.TestCase):
                                         case('fact', safe, 'b.1'))
                 self.assertEqual(rows['b.2']['integration'], 'as_intended')
                 on_board = rows['b.2']['executed']['conclusion']
-                self.assertEqual(on_board, '¬implies(corrosion,not(%s))' % safe)
+                self.assertEqual(on_board, '¬defeasibly_implies(corrosion,not(%s))' % safe)
                 st = next(d for d in rep['discussion'] if d['instance'] == 'b.2#2')
                 self.assertTrue(st['played'], st.get('error'))
                 self.assertEqual(st['target_stmt'], on_board)

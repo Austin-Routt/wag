@@ -562,7 +562,10 @@ def generate():
                 out_cqs[cid] = cq
                 out_edges.append(edge)
 
-    used_lang = {k: wlang[k] for k in sorted(used_preds) if k not in core_lang and k in wlang}
+    # The connectives (D181) stay in the language whether or not a scheme uses them: a statement's value may be a
+    # conditional, implies(p,q) (wag/internal/carneades/statement_value.go), which defeasible modus ponens's rule
+    # premise wrote until change 6 (D020: defeasibly_implies(A,B) since).
+    used_lang = {k: wlang[k] for k in sorted(used_preds | CONNECTIVES) if k not in core_lang and k in wlang}
     sources = {p: sha(b) for p, b in [(WALTON, walton_b), (CORE, core_b)] + list(zip(BASE, base_b))}
     sources[CATALOGUE + '/<the extended schemes\' entries>'] = cat_digest.hexdigest()
     provisional = sorted(k for k, v in out_cqs.items() if v.get('provisional'))

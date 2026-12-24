@@ -42,8 +42,8 @@
   "not_played": 0,
   "revealed": 1
  },
- "data_sha256": "5315a2788cfae180",
- "annotation_sha256": "a3a469e11e2ea96ba76004b4bad35fe71db758a5ee40abe76206e87e56204b66",
+ "data_sha256": "485dea19d7488733",
+ "annotation_sha256": "112acca8a4dc63bc307874e194dbbce52959dc55ed137b3e245e59308380cf70",
  "items_sha256": "db9e8468bb41f4a0078e93f0252c615e05282ffe48fd9ab0dce5fcff8bc0771f",
  "case_sha256": "89c477cb96cba28f4df3291ccd368a4e02181b403dec565b91a988dbb87094d9",
  "annotation_preservation": {
@@ -3523,11 +3523,11 @@
   },
   {
    "claim": "13292.46",
-   "scheme": "rule",
+   "scheme": "rule_prescriptive",
    "role": "action_amendment",
    "intended": {
-    "walton_id": "rule",
-    "wag_id": "AS:rule",
+    "walton_id": "rule_prescriptive",
+    "wag_id": "AS:rule_prescriptive",
     "fit": "explicit",
     "role": "action_amendment",
     "cq": null,
@@ -3536,20 +3536,20 @@
     "target_instance": "13292.1#1",
     "target_part": "conclusion",
     "target_formula": "should_be_performed(tax_meat)",
-    "conclusion": "evaluation_justified(beef_warrants_higher_tax,tax_beef_more_than_wild_game)"
+    "conclusion": "is_required(tax_beef_more_than_wild_game)"
    },
    "side": "pro",
    "played": "new",
    "arg": "a215",
    "executed": {
     "how": "new",
-    "scheme_id": "AS:rule",
+    "scheme_id": "AS:rule_prescriptive",
     "cq": null,
     "target_arg": null,
     "target_stmt": null,
     "type": "support",
     "arg": "a215",
-    "conclusion": "evaluation_justified(beef_warrants_higher_tax,tax_beef_more_than_wild_game)"
+    "conclusion": "is_required(tax_beef_more_than_wild_game)"
    },
    "integration": "as_intended",
    "conclusion_preserved": true,
@@ -3574,19 +3574,18 @@
     },
     "annotated": {
      "bindings": {
-      "E": "beef_warrants_higher_tax",
       "A": "beef_impact_far_greater",
       "C": "tax_beef_more_than_wild_game"
      },
      "conclusion": {
-      "formula": "evaluation_justified(beef_warrants_higher_tax,tax_beef_more_than_wild_game)",
-      "en": "Therefore, evaluation 'a higher tax rate on beef is justified' is justified/conduct 'beef is taxed at a higher rate than wild game such as venison' is required."
+      "formula": "is_required(tax_beef_more_than_wild_game)",
+      "en": "'beef is taxed at a higher rate than wild game such as venison' is required."
      },
      "premises": [
       {
        "role": "premise",
-       "formula": "evaluation(beef_impact_far_greater,beef_warrants_higher_tax,tax_beef_more_than_wild_game)",
-       "en": "If 'beef production has a far greater environmental impact (emissions, land, water, reactive nitrogen) than other meats' is the case, then an evaluation 'a higher tax rate on beef is justified' is justified/conduct 'beef is taxed at a higher rate than wild game such as venison' is required.",
+       "formula": "rule_conduct(beef_impact_far_greater,tax_beef_more_than_wild_game)",
+       "en": "When 'beef production has a far greater environmental impact (emissions, land, water, reactive nitrogen) than other meats' is the case, the conduct 'beef is taxed at a higher rate than wild game such as venison' is required.",
        "status": "explicit",
        "note": "the stated principle 'the tax should be linked directly to the environmental impact', applied to beef"
       },
@@ -3602,15 +3601,14 @@
     },
     "executed": {
      "argument": "a215",
-     "scheme": "AS:rule",
+     "scheme": "AS:rule_prescriptive",
      "bindings": {
       "A": "beef impact far greater",
-      "C": "tax beef more than wild game",
-      "E": "beef warrants higher tax"
+      "C": "tax beef more than wild game"
      },
-     "conclusion": "evaluation_justified(beef_warrants_higher_tax,tax_beef_more_than_wild_game)",
+     "conclusion": "is_required(tax_beef_more_than_wild_game)",
      "premises": [
-      "evaluation(beef_impact_far_greater,beef_warrants_higher_tax,tax_beef_more_than_wild_game)",
+      "rule_conduct(beef_impact_far_greater,tax_beef_more_than_wild_game)",
       "case(beef_impact_far_greater)"
      ],
      "exceptions": []
@@ -5526,24 +5524,24 @@
     "arg": "a312",
     "conclusion": "¬should_be_performed(tax_meat)",
     "formula_of": {
-     "text_57e47ae88cb56d8c": "tax_meat_involves_state_in_meat_eating",
-     "text_6cd4d1bcf67f7910": "evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)"
+     "text_39260c26bfc33cd5": "is_required(state_stays_out_of_meat_eating)",
+     "text_57e47ae88cb56d8c": "tax_meat_involves_state_in_meat_eating"
     }
    },
    "secondary": [
     {
      "instance": "13292.29#1",
-     "scheme": "rule",
-     "wag_id": "AS:rule",
-     "premise": "text_6cd4d1bcf67f7910",
+     "scheme": "rule_prescriptive",
+     "wag_id": "AS:rule_prescriptive",
+     "premise": "text_39260c26bfc33cd5",
      "played": true,
      "how": "other",
      "arg": "a315",
-     "conclusion": "text_6cd4d1bcf67f7910",
+     "conclusion": "text_39260c26bfc33cd5",
      "conclusion_preserved": true,
      "integration": "failed",
      "fallback_after": [
-      "statement: S9: Argument From Rules - From Rules cannot conclude text_6cd4d1bcf67f7910: its conclusion has the form evaluation_justified(E,C)"
+      "statement: S9: Argument From Rules - Prescriptive Form cannot conclude text_39260c26bfc33cd5: its conclusion has the form is_required(C)"
      ]
     }
    ],
@@ -5573,8 +5571,8 @@
      "premises": [
       {
        "role": "premise",
-       "formula": "evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)",
-       "en": "Therefore, evaluation 'individuals are at liberty to decide whether and how much meat to eat' is justified/conduct 'the state stays out of individuals' meat eating' is required.",
+       "formula": "is_required(state_stays_out_of_meat_eating)",
+       "en": "'the state stays out of individuals' meat eating' is required.",
        "status": "explicit",
        "note": "\"the state should have nothing to do with it\": the conclusion of the claim's rule (13292.29#1)"
       },
@@ -5593,12 +5591,12 @@
      "scheme": "AS:other",
      "bindings": {
       "C": "¬should_be_performed(tax_meat)",
-      "P1": "evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)",
+      "P1": "is_required(state_stays_out_of_meat_eating)",
       "P2": "tax_meat_involves_state_in_meat_eating"
      },
      "conclusion": "¬should_be_performed(tax_meat)",
      "premises": [
-      "text_6cd4d1bcf67f7910",
+      "text_39260c26bfc33cd5",
       "text_57e47ae88cb56d8c"
      ],
      "exceptions": []
@@ -5609,12 +5607,12 @@
     "premises": {
      "equal": false,
      "missing": [
-      "evaluation_justified(individual_liberty_over_meat_eating,state_stays_out_of_meat_eating)",
+      "is_required(state_stays_out_of_meat_eating)",
       "tax_meat_involves_state_in_meat_eating"
      ],
      "added": [
-      "text_57e47ae88cb56d8c",
-      "text_6cd4d1bcf67f7910"
+      "text_39260c26bfc33cd5",
+      "text_57e47ae88cb56d8c"
      ]
     },
     "exceptions": {

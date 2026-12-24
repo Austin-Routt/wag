@@ -1696,21 +1696,24 @@ func TestProposalLinksMapEveryPremise(t *testing.T) {
 }
 
 // The check of D022-D093 version 2: links.json names a renamed scheme by its
-// upstream id (exeptional for exceptional, at 56), and every lookup of a
-// scheme's link migrates it: the entry is the scheme's, its printed
-// questions are asked of a proposal, a question the link maps is held to
-// the formula it maps, and one it maps to no formula has nothing to target.
+// upstream id (exeption_to_rule for exception_to_rule, at 57), and every
+// lookup of a scheme's link migrates it: the entry is the scheme's, its
+// printed questions are asked of a proposal, a question the link maps is held
+// to the formula it maps, and one it maps to no formula has nothing to
+// target. The fixture was exceptional's link at 56 (exeptional) until change 6,
+// whose D104 gives 56's questions formulas of their own; 57's link keeps its
+// upstream id and a question at no formula, as 56's had.
 func TestProposalRenamedSchemeLinks(t *testing.T) {
 	s := sources(t)
-	if s.migrate("exeptional") != "exceptional" {
-		t.Skip("id-migrations.json no longer renames exeptional")
+	if s.migrate("exeption_to_rule") != "exception_to_rule" {
+		t.Skip("id-migrations.json no longer renames exeption_to_rule")
 	}
-	w, ok := findWalton(s, "exceptional")
+	w, ok := findWalton(s, "exception_to_rule")
 	if !ok {
-		t.Fatal("walton.yml has no exceptional")
+		t.Fatal("walton.yml has no exception_to_rule")
 	}
-	if es := linkedEntries(s, "exceptional"); !in(es, "56") {
-		t.Errorf("linkedEntries(exceptional) = %v, want 56 (links.json names it exeptional)", es)
+	if es := linkedEntries(s, "exception_to_rule"); !in(es, "57") {
+		t.Errorf("linkedEntries(exception_to_rule) = %v, want 57 (links.json names it exeption_to_rule)", es)
 	}
 	found := func(p *Proposal, want string, isErr bool) bool {
 		for _, f := range CheckProposal(p, s) {
@@ -1721,24 +1724,24 @@ func TestProposalRenamedSchemeLinks(t *testing.T) {
 		return false
 	}
 	p := &Proposal{Decisions: []string{"D999"}, Title: "t", Schemes: []Scheme{w}}
-	if !found(p, "56/CQ1 is printed for 56, and the catalogue will carry it for exceptional", false) {
+	if !found(p, "57/CQ1 is printed for 57, and the catalogue will carry it for exception_to_rule", false) {
 		t.Errorf("a renamed scheme's printed question is not asked of it: %v", CheckProposal(p, s))
 	}
-	// links.json maps 56/CQ1 to case_exception(A): another target is held to it.
-	p.Questions = map[string][]PQuery{"exceptional": {{ID: "56/CQ1", Asks: "q", Target: "rule_can_waived(X)"}}}
-	if !found(p, "links.json maps 56/CQ1 of exceptional to case_exception(A)", false) {
+	// links.json maps 57/CQ1 to inapplicable_rule(R): another target is held to it.
+	p.Questions = map[string][]PQuery{"exception_to_rule": {{ID: "57/CQ1", Asks: "q", Target: "similar_case(C)"}}}
+	if !found(p, "links.json maps 57/CQ1 of exception_to_rule to inapplicable_rule(R)", false) {
 		t.Errorf("a renamed scheme's question is not held to its link's formula: %v", CheckProposal(p, s))
 	}
-	p.Questions = map[string][]PQuery{"exceptional": {{ID: "56/CQ1", Asks: "q", Target: "case_exception(A)"}}}
-	if found(p, "56/CQ1", true) || found(p, "links.json maps 56/CQ1", false) {
+	p.Questions = map[string][]PQuery{"exception_to_rule": {{ID: "57/CQ1", Asks: "q", Target: "inapplicable_rule(R)"}}}
+	if found(p, "57/CQ1", true) || found(p, "links.json maps 57/CQ1", false) {
 		t.Errorf("a renamed scheme's question at its link's formula is refused: %v", CheckProposal(p, s))
 	}
-	// 56/CQ2 maps to no formula: not borrowed, and nothing to target.
-	p.Questions = map[string][]PQuery{"exceptional": {{ID: "56/CQ2", Asks: "q", Target: "rule_can_waived(X)"}}}
+	// 57/CQ2 maps to no formula: not borrowed, and nothing to target.
+	p.Questions = map[string][]PQuery{"exception_to_rule": {{ID: "57/CQ2", Asks: "q", Target: "similar_case(C)"}}}
 	if found(p, "borrowed", true) {
 		t.Errorf("a renamed scheme's printed question is called borrowed: %v", CheckProposal(p, s))
 	}
-	if !found(p, "links.json maps CQ2 of exceptional to no formula, so the question has nothing to target", false) {
+	if !found(p, "links.json maps CQ2 of exception_to_rule to no formula, so the question has nothing to target", false) {
 		t.Errorf("a renamed scheme's question without a formula passes silently: %v", CheckProposal(p, s))
 	}
 }

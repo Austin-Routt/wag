@@ -158,6 +158,7 @@ language:
   if_treatment_required/4: "If the treatment %s is required for the subject %s, for the contrary subject %s the contrary treatment %s is required."
   image/2: "Person %s has a %s image -an image of a perceptible property-."
   impair_general/1: "Special circumstances of example %s impair its generalizability."
+  implies/2: "%s implies %s."
   in/2: "%s contains %s as a member."
   inadequate_definition/2: "%s is an inadequate definition of %s."
   inapplicable_rule/1: "Rule %s is inapplicable in this case."

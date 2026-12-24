@@ -45,12 +45,14 @@ func TestAStatementVariableTakesTheStatementItsValueNames(t *testing.T) {
 		}
 	}
 
+	// Since change 6 (D020) the rule premise of generic support is defeasibly_implies(A,B), and the
+	// argument lists the exception rule_excepted(A,B) (D019), as every instance of the scheme does.
 	r := move(generic("¬ wage_freeze"))
 	if r.Result["accepted"] != true {
 		t.Fatalf("generic support from ¬ wage_freeze: %v", r.Result)
 	}
 	a := r.State.Arguments[r.Result["arg_ids"].([]interface{})[0].(string)]
-	if got := strings.Join(a.Premises, " "); got != "implies(¬wage_freeze,will_occur(price_rise)) ¬wage_freeze" ||
+	if got := strings.Join(a.Premises, " "); got != "defeasibly_implies(¬wage_freeze,will_occur(price_rise)) ¬wage_freeze" ||
 		a.Conclusion != "will_occur(price_rise)" {
 		t.Fatalf("the argument from ¬ wage_freeze: premises %s, conclusion %s", got, a.Conclusion)
 	}
@@ -64,7 +66,7 @@ func TestAStatementVariableTakesTheStatementItsValueNames(t *testing.T) {
 		t.Fatalf("generic support from a conditional: %v", r.Result)
 	}
 	a = r.State.Arguments[r.Result["arg_ids"].([]interface{})[0].(string)]
-	if got := strings.Join(a.Premises, " "); got != "implies(implies(wage_freeze,¬price_rise),will_occur(price_rise)) implies(wage_freeze,¬price_rise)" {
+	if got := strings.Join(a.Premises, " "); got != "defeasibly_implies(implies(wage_freeze,¬price_rise),will_occur(price_rise)) implies(wage_freeze,¬price_rise)" {
 		t.Fatalf("the argument from a conditional: premises %s", got)
 	}
 	if r := move(map[string]interface{}{"type": "abstain"}); r.Result["accepted"] != true {
@@ -75,7 +77,7 @@ func TestAStatementVariableTakesTheStatementItsValueNames(t *testing.T) {
 		t.Fatalf("generic support from words: %v", r.Result)
 	}
 	a = r.State.Arguments[r.Result["arg_ids"].([]interface{})[0].(string)]
-	if got := strings.Join(a.Premises, " "); got != "implies(wage_freeze_ends,will_occur(price_rise)) wage_freeze_ends" {
+	if got := strings.Join(a.Premises, " "); got != "defeasibly_implies(wage_freeze_ends,will_occur(price_rise)) wage_freeze_ends" {
 		t.Fatalf("the argument from words: premises %s", got)
 	}
 }

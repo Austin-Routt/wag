@@ -143,14 +143,17 @@ func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
 		t.Error("no provisional typing: the default (walton.yml's own) is not marked")
 	}
 	// The nine schemes the replays played with Other: their questions'
-	// loci, and the precedent each exception follows.
+	// loci, and the precedent each exception follows. The established
+	// rule's 55.1 CQ2 is asked at its exception since change 6 (D024,
+	// proposal D019-D020-D024-D026); before, it was a question about the
+	// inference, provisional too.
 	want := map[string]string{
 		"CQ:cause_to_effect:28.CQ1":                                        "premise causes({E1},{E2})",
 		"CQ:cause_to_effect:28.CQ3":                                        "exception interference({E1},{E2}) CQ:intervening_actions",
 		"CQ:cause_to_effect_modal:28.CQ3":                                  "exception interference({E1},{E2}) CQ:intervening_actions",
 		"CQ:verbal_classification:14.CQ2":                                  "premise subclass({F},{G})",
 		"CQ:established_rule:walton.valid":                                 "premise valid({R})",
-		"CQ:established_rule:55.1.CQ2":                                     "argument - provisional",
+		"CQ:established_rule:55.1.CQ2":                                     "exception conflicting_or_overriding_rule({R},{C}) provisional",
 		"CQ:negative_consequences_prudential:33.CQ3":                       "exception bad_outweighs({X},{C}) CQ:bad_outweighs",
 		"CQ:negative_consequences_prudential:walton.fails_to_avert":        "exception fails_to_avert({X},{C}) provisional",
 		"CQ:abduction:31.2.CQ2":                                            "argument - CQ:other_event",

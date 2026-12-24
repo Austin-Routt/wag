@@ -147,7 +147,7 @@ nodes:
     if_no: k19
   k19:
     ask: Does it appeal to a rule, a norm or an obligation that the action follows or breaks?
-    if_yes: {schemes: [rule, regulative_rule, established_rule, exception_to_rule, exceptional, plea_for_excuse]}
+    if_yes: {schemes: [rule_evaluative, rule_prescriptive, regulative_rule, established_rule, established_rule_actor, exception_to_rule, exceptional, bridge_from_exceptional_case, plea_for_excuse]}
     if_no: k19a
   k19a:
     ask: Does it appeal to what people commonly do (a practice)?
@@ -239,8 +239,8 @@ nodes:
     if_no: k37
   k37:
     ask: Does it claim that the case is an exception to the rule (special circumstances, an excuse, a recognised kind of exception)?
-    if_yes: {schemes: [exceptional, plea_for_excuse, exception_to_rule]}
-    if_no: {schemes: [rule, established_rule, regulative_rule, defeasible_modus_ponens]}
+    if_yes: {schemes: [exceptional, bridge_from_exceptional_case, plea_for_excuse, exception_to_rule]}
+    if_no: {schemes: [rule_evaluative, rule_prescriptive, established_rule, established_rule_actor, regulative_rule, defeasible_modus_ponens]}
   k39:
     ask: Does it argue that a term is defined arbitrarily or vaguely, so that a classification should be rejected?
     if_yes: {schemes: [verbal_classification_arbitrariness, verbal_classification_vagueness]}
