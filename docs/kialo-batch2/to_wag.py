@@ -1397,10 +1397,10 @@ def main():
                 if keys:
                     at["keys"] = arg_keys[arg] = keys
                     if how in ("other", "other-new"):
-                        formula_of.update((k, f) for f, k in keys.items() if k != f)
+                        formula_of.update((k, f) for f, k in keys.items() if norm(k) != f)
                 if how in ("other", "other-new"):
                     at["other"] = True
-                if how == "other-new" and sconc and isinstance(concl, str) and concl != sconc:
+                if how == "other-new" and sconc and isinstance(concl, str) and norm(concl) != norm(sconc):
                     # Its conclusion, free text on the board, stands for the stage's formula: a reply at it is made there.
                     at["formula"] = sconc
                     formula_of.setdefault(concl, sconc)
@@ -1670,7 +1670,7 @@ def main():
             if keys:
                 played[cid]["keys"] = keys
                 if act.get("scheme_id") == "AS:other":
-                    formula_of.update((k, f) for f, k in keys.items() if k != f)
+                    formula_of.update((k, f) for f, k in keys.items() if norm(k) != f)
             played_inst[inst.get("id") or cid] = played[cid]
             entry["played"], entry["arg"] = how, arg
             entry["executed"] = {"how": how, "scheme_id": act["scheme_id"], "target_stmt": stmt, "type": "support",
@@ -1787,7 +1787,8 @@ def main():
                 # The premise as its argument has it (board_id: free text, where it was played with Other).
                 arg, f = trec["arg"], board_id(tgt0.get("formula"), trec)
                 asked = [o["cq"] for o in call(base, f"/api/games/{gid}/moves?target={arg}") or []
-                         if isinstance(o, dict) and o.get("locus") == "premise" and o.get("stmt") == f and o.get("question")]
+                         if isinstance(o, dict) and o.get("locus") == "premise" and isinstance(o.get("stmt"), str)
+                         and norm(o["stmt"]) == norm(f) and o.get("question")]
                 if named in asked:
                     res = move(side, {"type": "question", "target_arg_id": arg, "answers_cq_id": named, "target_premise_id": f},
                                f"Kialo {cid}: a bare denial, played as the challenge its record names (D147)").get("result") or {}
@@ -1820,7 +1821,7 @@ def main():
                             premise_id = (got.get("premises") or [reason])[0]
                             played[cid] = {"arg": arg2, "conclusion": premise_id}  # its statement: the argument's premise
                             played_inst[inst.get("id") or cid] = played[cid]
-                            if premise_id != reason:
+                            if norm(premise_id) != norm(reason):
                                 formula_of.setdefault(premise_id, reason)
                             entry["played"], entry["arg"] = "other", arg2
                             entry["executed"] = {"how": "other", "scheme_id": "AS:other", "type": "attack", "target_stmt": f,
@@ -1878,7 +1879,9 @@ def main():
                               and conc in contraries_of(norm(stmt), contrary))
         # An instance whose conclusion is neither the target nor its opposite
         # (an amended action, an alternative) is an argument of its own.
-        if stmt and conc and not contrary_reply and conc not in (stmt, "¬" + stmt) and stmt != "¬" + conc and (a.get("role") or {}).get("kind") in (
+        # The statement is compared as norm reads it: the board writes a negation inside it not(...) (change 6 (b),
+        # B2), the record ¬.
+        if stmt and conc and not contrary_reply and conc not in (norm(stmt), "¬" + norm(stmt)) and norm(stmt) != "¬" + conc and (a.get("role") or {}).get("kind") in (
                 "action_amendment", "alternative_means", "independent_pro", "independent_con", "none", "clarification"):
             stmt = None
         # The record's formulas as the board has them, where it has them otherwise (contrary_as_negation): the statement
@@ -2007,7 +2010,8 @@ def main():
         # game lacks (one the extended game leaves out), played as a new Other argument, concludes the instance's own
         # formula where that formula is a statement on the board when the claim is played (the game takes a text that
         # is a statement's id as that statement, carneades/free.go), and its conclusion is then compared; else it
-        # concludes the claim's English, as before, uncompared (T20).
+        # concludes the claim's English, as before, uncompared (T20). The statement is looked up as norm reads it: a
+        # negation inside it the board keys not(...) (change 6 (b), B2), the record ¬; the move names the board's key.
         new_other_formula = None
         if tpart != "inference" and not stmt:
             if wag:
@@ -2015,8 +2019,10 @@ def main():
             c_text = conc_en
             if not wag and not fragment and wid not in ("other", "none") and conc:
                 f = compact(conc)
-                if f in (state().get("statements") or {}):
-                    c_text = new_other_formula = f
+                board = state().get("statements") or {}
+                key = f if f in board else next((k for k in board if isinstance(k, str) and norm(k) == norm(f)), None)
+                if key is not None:
+                    c_text = new_other_formula = key
             actions.append(("other-new", {"type": "support", "scheme_id": "AS:other", "text": literal,
                                           "variable_bindings": dict(own, C=c_text)}))
         comparison = COMPARISON.get(inst.get("comparison"))
@@ -2067,7 +2073,7 @@ def main():
                 if keys:
                     played[cid]["keys"] = arg_keys[arg] = keys
                     if act.get("scheme_id") == "AS:other":
-                        formula_of.update((k, f) for f, k in keys.items() if k != f)
+                        formula_of.update((k, f) for f, k in keys.items() if norm(k) != f)
                 played_inst[inst.get("id") or cid] = played[cid]
                 entry["played"] = how
                 entry["arg"] = arg
@@ -2235,8 +2241,13 @@ def main():
                 primary(annotation), source_items[entry["claim"]], annotation,
                 arg, actual_actions.get(entry["arg"]))
     with_statuses(report, statuses)
+    # The claim's label, under the key the game gives the thesis's formula: a negation inside it, which the record may
+    # write ¬, the game keys not(...), as its engine writes it (change 6 (b), B2), and norm compares the two alike. Any
+    # other difference from the formula (an alias the game reads as its action) is looked up as written, as before.
+    board_claim = s.get("claim")
+    claim_key = board_claim if isinstance(board_claim, str) and norm(board_claim) == norm(claim) else claim
     summary = summarize(report, discussion, missing, not_in_items, pins, gid, title, claim,
-                        s["statements"].get(claim, {}).get("label"), exp.get("data_sha256"), kind=thesis_kind)
+                        s["statements"].get(claim_key, {}).get("label"), exp.get("data_sha256"), kind=thesis_kind)
     finish(args, summary, exp, missing, not_in_items, order)
 
 

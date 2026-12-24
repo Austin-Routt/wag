@@ -174,6 +174,20 @@ compared; cases T37-T39) changes none of its rows. The seven releases are recode
 their four `rule` instances are read (13292.46#2, 13292.29#2, 14258.1668#1 and 14258.1803#2): until then
 `validate.py` refuses them.
 
+**One identity for a proposition** (2026-12-24; change 6 (b), B2; `../game-rules.md` §1). The game keys a negation
+nested in a statement alike, written ¬X or `not(X)`: as its engine writes it inside a term, `not(X)`, with double
+negations cancelled in either spelling, and a move may name a statement in either spelling (a target, a premise, a
+statement variable's value, Other's free text). Before, the record's `¬asserts(w,¬q)` was a statement of its own
+beside the game's `asserts(w,not(q))`, and the two moves ended as about two propositions. The replay compares the two
+spellings alike already (`norm`), and sends a premise's id as the game wrote it (`template_keys`, `free_keys`); it now
+also looks the claim's label up under the key the game gives the thesis's formula, and compares through `norm` the
+board ids it compared as written: a played claim's statement with a reply's conclusion (a reply for a statement with a
+nested negation was played as an argument of its own), the premise the game's question at an argument is about, and the
+statements an Other move made of a record's formulas, which it records as free text only where the id is not the
+formula. Cases VF12-VF14 (`test_to_wag_value_fact.py`). The gold has no nested negation: `wag-report.json` is unchanged (H1), and the export is
+kept as it was. A row that names a board id with a nested negation the record writes ¬ now names it with `not(...)`
+(`executed`, `formula_of`), as rows of the game's own answers did.
+
 ## Checking and replaying, from a clean checkout
 
 ```sh

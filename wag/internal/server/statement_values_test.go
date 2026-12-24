@@ -52,7 +52,9 @@ func TestAStatementVariableTakesTheStatementItsValueNames(t *testing.T) {
 		t.Fatalf("generic support from ¬ wage_freeze: %v", r.Result)
 	}
 	a := r.State.Arguments[r.Result["arg_ids"].([]interface{})[0].(string)]
-	if got := strings.Join(a.Premises, " "); got != "defeasibly_implies(¬wage_freeze,will_occur(price_rise)) ¬wage_freeze" ||
+	// A negation inside a statement is keyed not(X), as the engine writes it
+	// (change 6 (b), B2); the premise ¬wage_freeze keeps its sign.
+	if got := strings.Join(a.Premises, " "); got != "defeasibly_implies(not(wage_freeze),will_occur(price_rise)) ¬wage_freeze" ||
 		a.Conclusion != "will_occur(price_rise)" {
 		t.Fatalf("the argument from ¬ wage_freeze: premises %s, conclusion %s", got, a.Conclusion)
 	}
@@ -66,7 +68,7 @@ func TestAStatementVariableTakesTheStatementItsValueNames(t *testing.T) {
 		t.Fatalf("generic support from a conditional: %v", r.Result)
 	}
 	a = r.State.Arguments[r.Result["arg_ids"].([]interface{})[0].(string)]
-	if got := strings.Join(a.Premises, " "); got != "defeasibly_implies(implies(wage_freeze,¬price_rise),will_occur(price_rise)) implies(wage_freeze,¬price_rise)" {
+	if got := strings.Join(a.Premises, " "); got != "defeasibly_implies(implies(wage_freeze,not(price_rise)),will_occur(price_rise)) implies(wage_freeze,not(price_rise))" {
 		t.Fatalf("the argument from a conditional: premises %s", got)
 	}
 	if r := move(map[string]interface{}{"type": "abstain"}); r.Result["accepted"] != true {

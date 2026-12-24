@@ -982,7 +982,9 @@ func (s *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 		}
 		writeJSON(w, moves(ss.GS, target))
 	case "stmt":
-		id := r.URL.Query().Get("id")
+		// The statement named, however its negations are written (change 6
+		// (b), B2: carneades.Adapter.BoardKey).
+		id := ss.GS.Adapter.BoardKey(r.URL.Query().Get("id"))
 		if ss.GS.Adapter.Graph.Statements[id] == nil {
 			httpError(w, fmt.Errorf("no statement %q", id), http.StatusNotFound)
 			return

@@ -133,8 +133,10 @@ func answerForm(arg *caes.Argument, allowAnswerFold bool) bool {
 		if name != v.Name {
 			continue
 		}
-		bound, ok1 := terms.ReadString(arg.Parameters[i])
-		claim, ok2 := terms.ReadString(StatementTerm(arg.Conclusion.Id))
+		// One statement, however its negations are written (change 6 (b),
+		// B2: the negation identity, terms.ReadFormula).
+		bound, ok1 := terms.ReadFormula(arg.Parameters[i])
+		claim, ok2 := terms.ReadFormula(StatementTerm(arg.Conclusion.Id))
 		return ok1 && ok2 && bound.String() == claim.String()
 	}
 	return false

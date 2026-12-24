@@ -46,6 +46,23 @@ Arguments are instances of the schemes in `data/schemes/core.yml`. The NASCQ
 | conclusion C | side effects (a further bad consequence, D095 (1)) | argues ¬C: rebuts | argues C: supports |
 | argument | the inference as a whole (an extended scheme's question that targets no formula; sign's other event until change 6 (a), which asks it at sign's exception, below) | argues `undercut(a)`: undercuts | argues ¬`undercut(a)`: the undercutter becomes an issue |
 
+**One proposition, one statement** (change 6 (b), B2). A statement is named
+by the key the engine gives its formula. A negation is written `¬X` or, as
+a term, `not(X)`, and the two are one negation; double negations cancel in
+either spelling and mixed (`¬¬p`, `not(not(p))` and `¬not(p)` are `p`). A
+statement's leading negation is its sign: `¬p` is the opposing position of
+`p`, and a formula that is wholly `not(p)` is `¬p`. A negation inside a
+statement is keyed `not(X)`, as the engine writes a statement that is the
+value of a variable: `asserts(w,¬p)` and `asserts(w,not(p))` are the one
+statement `asserts(w,not(p))`. A move may name a statement in either
+spelling (`target_stmt_id`, `target_premise_id`, a value for a statement
+variable, Other's free text, the statement of an evidence offer), and so may
+a moderator's decision, a model's prediction of a label and a request for a
+statement's moves: the board reads each so. Until 24 December
+2026 the two spellings were two statements, so that two identical moves could
+end with opposite labels. A value typed for a statement variable still writes
+a negation `¬` (D181), unless it names a statement of the board.
+
 **Any statement can be argued for or against.** A premise, a conclusion,
 an exception someone raised, and the claim are all statements. A move about
 a statement (`target_stmt_id`) argues for it, or for its opposite, as one

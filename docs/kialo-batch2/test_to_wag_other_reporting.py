@@ -23,14 +23,15 @@ class OtherReporting(unittest.TestCase):
 
     def route(self, wid='other', role='premise_attack', polarity='against', cq=None, refuse_cq=False, new_statement=False, conclusion_kind="matched", lose_reply=False, part='premise', new_conclusion='new_statement',
               conclusion=None, parent_wid='negative_consequences', parent_concludes=None, board=None, cq_error='S-test: scripted CQ refusal',
-              target_formula=None, thesis_formula=None, moves=None, refuse_assert=None):
+              target_formula=None, thesis_formula=None, moves=None, refuse_assert=None, statements=()):
         # conclusion: the reply's annotated conclusion, given (T21, T22); parent_wid: the parent's scheme (one the
         # game lacks plays it with Other, T24); parent_concludes: the formula the parent's argument concludes in
         # place of its annotated one (T22); board: with it, a move about a statement that is neither the thesis,
         # an argument's conclusion nor one of these is refused (S7), as the game refuses it (T22); cq_error: the
         # refusal of a scripted CQ route (T24); target_formula, thesis_formula: the reply's target formula and the
         # thesis's conclusion as written (T25); moves: the options the game lists at an argument
-        # (/api/games/{id}/moves?target=...), each a dict as MoveOption is (T29-T31; else none is listed).
+        # (/api/games/{id}/moves?target=...), each a dict as MoveOption is (T29-T31; else none is listed); statements:
+        # more statements on the board, as the game keys them (T40).
         # Every call is kept in self.calls.
         claim = 'should_be_performed(tax_meat)'
         premise = 'brings_about(tax_meat,starvation_from_reduced_meat_access)'
@@ -57,6 +58,7 @@ class OtherReporting(unittest.TestCase):
                   'reply': [{'claim_id': 'parent', 'relation': 'pro' if polarity == 'for' else 'con'}]}
         items = {'discussion': {'thesis_claim_id': 'thesis'}, 'items': [{'kialo_claim_id': x['kialo_claim_id'], 'text': 'Synthetic routing fixture', 'kialo_parents': placed.get(x['kialo_claim_id'], [])} for x in ann['items']]}
         state = {'id': 'test', 'active': 'Pro', 'arguments': {}, 'statements': {claim: {'label': 'out'}}}
+        state['statements'].update((k, {'label': 'in'}) for k in statements)
         actions = []
         self.calls = []
 
@@ -484,6 +486,19 @@ class OtherReporting(unittest.TestCase):
         self.assertEqual(actions[-1]['variable_bindings']['C'], claim)
         self.assertEqual((result['integration'], result['conclusion_preserved']), ('coverage_gap', False))
         self.assertEqual(result['conclusion_change'], {'annotated': claim, 'executed': 'another_statement'})
+
+    def test_t40_a_coverage_gap_finds_its_formula_under_the_boards_key(self):
+        # Case T40 (D109 with B2, change 6 (b): one key for a proposition): the record writes a negation inside its
+        # formula ¬, the board keys it not(...), as the engine writes it inside a term; the lookup reads the two alike
+        # (norm), the move binds C to the board's key, which the game takes as that statement, and the conclusion is
+        # compared, the same proposition, so preserved.
+        written, keyed = 'implies(tax_meat,\u00acmeat_affordable)', 'implies(tax_meat,not(meat_affordable))'
+        result, actions = self.route(wid='verbal_classification', new_statement=True, role='independent_pro',
+                                     polarity='for', conclusion=written, new_conclusion=keyed, statements={keyed})
+        self.assertEqual(result['played'], 'other-new')
+        self.assertEqual(actions[-1]['variable_bindings']['C'], keyed)
+        self.assertEqual((result['integration'], result['conclusion_preserved']), ('coverage_gap', True))
+        self.assertNotIn('conclusion_change', result)
 
     def test_t39_not_on_the_board_or_coded_other_concludes_the_english(self):
         # Case T39 (D109 does not reach them; T20 as before): a claim whose formula is no statement on the board, and a

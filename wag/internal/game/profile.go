@@ -461,11 +461,37 @@ func (gs *GameState) beforeValidation(a nascq.ProposedAction) (nascq.ProposedAct
 	return a, p, nil
 }
 
+// boardKeys names the statements a move names as the board keys them: one
+// written with its negations otherwise than the board writes them, ¬X or
+// not(X) inside it, or ¬¬X, is the board's statement
+// (carneades.Adapter.BoardKey; change 6 (b), B2). A player and the replay
+// write a negation ¬; the board keys one inside a statement not(X), as the
+// engine writes it. A turn and the preview read a move so: its target
+// statement, its target premise, and the statement an evidence offer is for
+// (the fields a model's references name, server.refs.resolveAction); the
+// offer is copied, not changed where the caller holds it.
+func (gs *GameState) boardKeys(a nascq.ProposedAction) nascq.ProposedAction {
+	if a.TargetStmtID != "" {
+		a.TargetStmtID = gs.Adapter.BoardKey(a.TargetStmtID)
+	}
+	if a.TargetPremiseID != "" {
+		a.TargetPremiseID = gs.Adapter.BoardKey(a.TargetPremiseID)
+	}
+	if a.Offer != nil && a.Offer.Statement != "" {
+		if k := gs.Adapter.BoardKey(a.Offer.Statement); k != a.Offer.Statement {
+			o := *a.Offer
+			o.Statement = k
+			a.Offer = &o
+		}
+	}
+	return a
+}
+
 // Validate validates a move as a turn would, without playing it: the
 // profile's rules (P1 to P5) around NASCQ's (S0 to S9). The preview uses
 // it, so that it accepts the moves the game accepts.
 func (gs *GameState) Validate(a nascq.ProposedAction) (*nascq.ValidatedAction, error) {
-	a, p, err := gs.beforeValidation(a)
+	a, p, err := gs.beforeValidation(gs.boardKeys(a))
 	if err != nil {
 		return nil, err
 	}

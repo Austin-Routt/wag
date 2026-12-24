@@ -51,6 +51,7 @@ func (gs *GameState) executeTurn(action nascq.ProposedAction) (*TurnResult, erro
 	}
 
 	player := gs.ActivePlayer()
+	action = gs.boardKeys(action)
 
 	// A game without a record set reads no evidence field, as before E1
 	// (docs/e1-evidence.md, E1.7, B3): its moves are played and recorded

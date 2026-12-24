@@ -102,7 +102,9 @@ func (a *Adapter) conclusionOf(schemeID string) (*caes.Scheme, terms.Term, error
 	if len(scheme.Conclusions) != 1 {
 		return nil, nil, fmt.Errorf("scheme %s has %d conclusions", schemeID, len(scheme.Conclusions))
 	}
-	c, ok := terms.ReadString(scheme.Conclusions[0])
+	// Read with the negation identity, as the statement it is unified with
+	// is keyed (change 6 (b), B2: ¬X inside a term is not(X)).
+	c, ok := terms.ReadFormula(scheme.Conclusions[0])
 	if !ok {
 		return nil, nil, fmt.Errorf("the conclusion %q of scheme %s does not parse", scheme.Conclusions[0], schemeID)
 	}
@@ -111,9 +113,10 @@ func (a *Adapter) conclusionOf(schemeID string) (*caes.Scheme, terms.Term, error
 
 // unifier returns the values (terms) that the scheme's variables in its
 // conclusion c take when c unifies with the statement stmtID, or why they
-// do not unify.
+// do not unify. A value inside the statement writes a negation not(X), as
+// the board keys it there.
 func unifier(scheme *caes.Scheme, c terms.Term, stmtID string) (map[string]string, error) {
-	s, ok := terms.ReadString(stmtID)
+	s, ok := terms.ReadFormula(stmtID)
 	if !ok {
 		return nil, fmt.Errorf("%s is not a formula", stmtID)
 	}

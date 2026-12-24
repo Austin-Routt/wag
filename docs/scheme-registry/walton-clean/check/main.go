@@ -286,12 +286,19 @@ func main() {
 			b = terms.AddBinding(terms.NewVariable(v), terms.Atom(c), b)
 		}
 		sr.Params = params
+		// A formula and the statement the engine made of it are compared as
+		// the engine keys a statement, on both sides (terms.NormalizeNegation:
+		// ¬X and not(X) are one negation, written not(X) inside a term, since
+		// WAG's change 6 (b), B2): pragmatic_inconsistency's premise
+		// opposite_action(A,S,¬X) is the engine's
+		// opposite_action(k_a,k_s,not(k_x)).
+		key := terms.Normalize
 		expect := func(f string) (string, bool) {
 			t, ok := terms.ReadString(f)
 			if !ok {
 				return "", false
 			}
-			return terms.Substitute(t, b).String(), true
+			return terms.NormalizeNegation(terms.Substitute(t, b)).String(), true
 		}
 		groundCheck := func(kind, id string) {
 			t, ok := terms.ReadString(id)
@@ -351,7 +358,7 @@ func main() {
 				sr.Problems = append(sr.Problems, a.Id+": no conclusion")
 			} else {
 				groundCheck("conclusion", a.Conclusion.Id)
-				if !concls[a.Conclusion.Id] {
+				if !concls[key(a.Conclusion.Id)] {
 					sr.Problems = append(sr.Problems, fmt.Sprintf("%s: conclusion %q is not an instance of a scheme conclusion", a.Id, a.Conclusion.Id))
 				}
 				if t, ok := terms.ReadString(a.Conclusion.Id); ok && t.Type() != terms.AtomType {
@@ -363,7 +370,7 @@ func main() {
 			} else {
 				for j, p := range a.Premises {
 					e, _ := expect(formulas[j])
-					if p.Stmt == nil || p.Stmt.Id != e {
+					if p.Stmt == nil || key(p.Stmt.Id) != e {
 						got := "<nil>"
 						if p.Stmt != nil {
 							got = p.Stmt.Id
@@ -378,7 +385,7 @@ func main() {
 		}
 		assumed := map[string]bool{}
 		for _, a := range ag.Assumptions {
-			assumed[a] = true
+			assumed[key(a)] = true
 		}
 		for _, f := range s.Assumptions {
 			if e, ok := expect(f); ok && !assumed[e] {
@@ -400,7 +407,7 @@ func main() {
 					}
 					id := ea.Premises[0].Stmt.Id
 					if j < len(s.Exceptions) {
-						if e, ok := expect(s.Exceptions[j]); !ok || e != id {
+						if e, ok := expect(s.Exceptions[j]); !ok || e != key(id) {
 							sr.Problems = append(sr.Problems, fmt.Sprintf("exception %d is %q, expected instance of %q", j+1, id, s.Exceptions[j]))
 						}
 					}
