@@ -7,6 +7,8 @@ language:
   acceptable_in_case/1: "Therefore, %s is acceptable in this case."
   acceptable_norm/3: "Doing %s or accepting %s shows that they are an acceptable norm of conduct for %s."
   acceptable_premises/1: "The premises of %s are plainly acceptable."
+  acceptance_not_evidence/1: "In this matter, the general acceptance of %s is no evidence that it is true: those who accept it are not placed to know, or the question calls for proof of another kind."
+  account_contains/2: "The account %s includes the statement that %s."
   act_value/2: "Done act %s is attributed the value %s."
   action_character/1: "Agent %s did something that can be classified as fitting a particular character quality."
   action_realize_goal/2: "Carrying out this action %s is a means to realize %s."
@@ -41,22 +43,23 @@ language:
   bad_outweighs_prospect/2: "What %s leads to that is bad matters more than the prospect of %s."
   bears_against/2: "The difference %s tells against %s."
   believe_it/1: "Recalling %s is a prima facie reason to believe it."
+  believes/2: "%s believes %s to be true."
   beyond_contention/2: "It is clearly beyond contention that %s , has %s."
   biased_not_take_part/3: "Person %s 's bias is a failure to honestly take part in a type of dialogue %s, that %s is part of."
   blocks/3: "%s would keep %s from bringing about %s."
   bring_relief/2: "Therefore, %s ought to bring about %s."
   brings_about_as_fully/3: "The action %s would bring about %s at least as fully as the action %s."
   can_be_case/2: "Either %s or %s can be the case."
-  can_be_required/2: "Either %s or %s can be required."
   can_carry_out/2: "%s can carry out %s."
   can_do/2: "%s is in a position to undertake %s."
+  cannot_opposite_evaluation/3: "If %s is given the evaluation %s, it cannot, in the same respect and at the same time, be given the opposite evaluation %s."
   cannot_present_sametime/2: "%s cannot present %s at the same time and in the same respect."
-  cannot_present_sametime/3: "%s cannot present %s and %s at the same time and in the same respect."
   cannot_receive_evaluation/2: "%s cannot receive the evaluation %s at the same time and in the same respect."
   carry_out/2: "Therefore, %s ought to carry out %s."
   carry_out_act/2: "%s carries out action %s."
   case/1: "%s is the case."
   case_exception/1: "The case of %s is an exception."
+  catastrophic/1: "%s would be catastrophic."
   causes/2: "Event %s causes event %s."
   causes_both/2: "Some other event causes both %s and %s."
   certainty_no_need/2: "In argument %s property %s doesn't need to be certain for the sake of the argument."
@@ -99,6 +102,7 @@ language:
   differs/3: "%s and %s differ in %s."
   distress/1: "Individual %s is in distress, is suffering."
   divisionally_hereditary/2: "If %s as a whole has property %s, each of its parts has it too."
+  doubtful_classification/2: "Classing %s as a kind of %s rests on a definition that is open to doubt here."
   doubting_general/1: "There are some strong reasons for doubting %s is generally true."
   easy_to_achieve/1: "%s is easy to achieve."
   end_too_slight/2: "In judging %s, the benefit of serving the end %s is too slight to justify a favourable verdict."
@@ -107,20 +111,19 @@ language:
   event_false/1: "%s has been observed to be false, in a given instance."
   event_true/1: "%s has been observed to be true, in a given instance."
   evidence_not_committed/2: "There are evidence in this particular case shows that %s is not committed to %s."
+  exclusive_requirement_alternatives/2: "%s and %s are alternatives that cannot both be required."
   excuse/1: "%s fall under one of recognized categories of excuses for this type of case and this inclusion be justified in this case."
   exemplify/1: "To have a %s image -an image of a perceptible property- is a prima facie reason to believe that the circumstances exemplify it."
   exempted/1: "Therefore, in this instance, I ought to be exempted from %s."
   expects/3: "%s expects %s to bring about %s."
   expert_in_knowledge/1: "%s is a group of experts in a domain of knowledge"
   explanation/2: "Theory %s explains %s."
-  explanatory_theory/2: "There exists a theory explaining how event %s causes event %s."
   fails_to_avert/2: "Doing %s would fail to avert %s."
   favor/1: "If %s is generally accepted as true that gives a reason in favor of it."
   feasible/1: "It is feasible to perform the action %s."
   forced_choice/3: "%s must take one of the courses %s and %s, and can take either."
   future_losses_outweigh/1: "Future losses of completing the action %s outweigh its value."
-  generally_accepted/1: "%s generally accepted as true."
-  generally_true/1: "%s is generally accepted as true."
+  generally_accepted/1: "%s is generally accepted as true."
   goal_achievable_without_any/3: "%s could reach %s without using any of the means %s."
   goal_good_group/1: "Your goal is to be a good person, or a member of a group %s with good qualities."
   good_group/2: "Everybody who is good, or who represents a group %s with good qualities, accepts policy %s."
@@ -151,12 +154,15 @@ language:
   if_treatment_required/4: "If the treatment %s is required for the subject %s, for the contrary subject %s the contrary treatment %s is required."
   image/2: "Person %s has a %s image -an image of a perceptible property-."
   impair_general/1: "Special circumstances of example %s impair its generalizability."
+  implausible/1: "%s is implausible."
   implies/2: "%s implies %s."
   in/2: "%s contains %s as a member."
   inadequate_definition/2: "%s is an inadequate definition of %s."
   inapplicable_rule/1: "Rule %s is inapplicable in this case."
   incompatible_consequences/3: "For %s, %s would have consequences that work against %s."
   inconsistent_commitment/1: "%s's commitments are inconsistent."
+  inconsistent_with_known_facts/1: "%s is inconsistent with the known facts."
+  inconsistent_with_other_witnesses/1: "%s is inconsistent with what other witnesses assert."
   individual_property/2: "Individual %s, has property %s."
   individual_property_false/2: "But quite clearly it is false that %s has %s."
   individuals_property/3: "If %s, has %s then, %s has it too."
@@ -164,7 +170,9 @@ language:
   initial_presumption/1: "At the outset, %s is presumed acceptable."
   instance/2: "%s is an instance of class %s."
   interference/2: "Another causal factor in this case keeps, or would keep, %s from bringing about %s."
+  internally_consistent/1: "%s is internally consistent."
   intolerable_exception/2: "Making an exception of %s to the rule %s would be intolerable."
+  irreversible/1: "%s could not be undone."
   is_a/2: "%s is %s."
   is_required/1: "%s is required."
   judged_negative_value/2: "Value %s is negative as judged by agent %s."
@@ -189,9 +197,11 @@ language:
   morally_bad/1: "Therefore, %s is a morally bad person."
   more_acceptable_bringing/3: "%s would rather bring about %s than leave %s undone."
   more_coherent_explanation/2: "There exists a more coherent explanation than theory %s of observation %s."
+  more_than_coincidence/2: "The correlation between %s and %s is more than a coincidence."
   must_present_complementary_contrary/3: "If %s does not present the predicate %s, it must present the complementary contrary predicate %s at the same time and in the same respect."
   must_present_sametime/2: "%s must present %s at the same time and in the same respect."
   necessary_action/4: "%s chose %s, among the means %s, as an acceptable or the best means needed for %s."
+  needed_for/2: "%s is needed for %s."
   needed_nonarbitrary/2: "%s occurs in a context of dialogue that requires a nonarbitrary definition for a key property %s that occurs in argument."
   negative_affects/3: "That value %s is negative bears on how goal %s of agent %s is judged: a bad value counts against commitment to the goal."
   negligible_for_decision/2: "Under the criteria for deciding on action %s, the outcome %s, at so small an extent, does not count."
@@ -207,7 +217,6 @@ language:
   not_has_property/2: "Therefore, you can't truly say that %s, has %s"
   not_indicator/1: "The circumstances such that having a %s image is not a reliable indicator of it."
   not_presents_predicate/3: "If %s does not present the predicate %s, it must present the contradictory predicate %s at the same time and in the same respect."
-  not_required/1: "%s is not required."
   not_taken_both/2: "If %s is biased, then it is less likely to have taken the evidence on both sides into account in arriving at conclusion %s."
   not_too_costly/2: "%s 's carrying out %s would not be too costly that is the negative side effects would not be too great."
   observed/1: "%s has been observed."
@@ -261,7 +270,6 @@ language:
   receives_evaluation/2: "%s receives the evaluation %s."
   relation_converse_relation/4: "If %s is in relation %s with %s they can be in the converse relation %s."
   relation_with/3: "%s is in relation %s with %s."
-  relevant_differences/2: "There are relevant differences between case %s and case %s."
   relevant_disanalogy/2: "%s and %s differ in a respect that bears on whether their premises support their conclusions."
   relieve/2: "If %s brings about %s, it will relieve or help to relieve this distress."
   right_to_do/2: "In %s, %s was the right course."
@@ -301,6 +309,7 @@ language:
   sufficient_correlation/2: "Correlation between %s and %s is sufficient."
   sunk_costs/2: "The costs incurred performing %s thus far are %s."
   tells_intend/3: "%s, intending to realize %s, told %s so."
+  testifies/2: "%s gave %s as testimony."
   therefore_true/1: "Therefore %s is true."
   third_option/3: "%s has a course open other than %s and %s, so that neither need be taken."
   to_think_acceptable/1: "That gives a reason to think that %s is acceptable."
@@ -309,11 +318,11 @@ language:
   true_propositions_contained/2: "It has not been established that all the true propositions in %s are contained in %s."
   typical_example/1: "Example %s is a typical example of the kinds of cases the generalization covers."
   unacceptable_conclusion/1: "The conclusion of %s is plainly unacceptable."
+  unconsidered_alternative/2: "Something other than %s and %s, which was not considered, could be the case."
   undercut/1: "%s does not support its conclusion."
   undesirable/1: "%s is bad or undesirable, from your point of view."
   uninvestigated/1: "The truth of %s has not been sufficiently investigated."
   usually_properties/2: "Usually, whatever has property %s also has property %s."
-  usually_properties/3: "Usually, if %s has property %s it also has property %s."
   vague_defined_property/2: "If an argument %s, occurs in a context of dialogue that requires a certain level of precision but some property %s that occurs in argument is defined in a way that is too vague to meet the requirement of that level of precision,then argument ought to be rejected as deficient."
   vague_property/3: "Property %s is vague, and so generally, if %s, has it then you can't deny that the next closely neighboring individual %s, has it."
   vagueness_rejected/1: "Therefore, %s ought to be rejected as deficient."
@@ -341,10 +350,8 @@ argument_schemes:
     conclusions:
     - "reason_in_favor(A)"
     premises:
-    - "generally_true(A)"
-    - "favor(A)"
-    assumptions:
     - "generally_accepted(A)"
+    - "favor(A)"
     exceptions:
     - "doubting_general(A)"
   - id: position_to_know_ad_populum
@@ -448,11 +455,11 @@ argument_schemes:
     meta:
       title: "Argument From Illustration"
       source: "Ch. Perelman and L. Olbrechts-Tyteca, The New Rhetoric: A Treatise on Argumentation. Notre Dame, Ind.: University of Notre Dame Press, 1969, pp. 357-368."
-    variables: [X, Y, P1, P2]
+    variables: [Y, P1, P2]
     conclusions:
     - "valid_rule(Y)"
     premises:
-    - "usually_properties(X,P1,P2)"
+    - "usually_properties(P1,P2)"
     - "same_properties(Y,P1,P2)"
   - id: from_model
     meta:
@@ -585,8 +592,8 @@ argument_schemes:
     conclusions:
     - "cannot_receive_evaluation(A,X2)"
     premises:
-    - "cannot_present_sametime(A,X,X2)"
-    - "receives_evaluation(A,X2)"
+    - "cannot_opposite_evaluation(A,X,X2)"
+    - "receives_evaluation(A,X)"
   - id: rhetorical_oppositions_normative
     meta:
       title: "Rhetorical Argument From Opposition - Normative Schemes"
@@ -617,15 +624,17 @@ argument_schemes:
     premises:
     - "can_be_case(A,B)"
     - "plausibly_not_case(A)"
+    exceptions:
+    - "unconsidered_alternative(A,B)"
   - id: alternative_normative
     meta:
       title: "Argument From Alternatives - Normative Schemes"
       source: "Manfred Kienpointner, Alltagslogik, Struktur und Funktion von Argumentationmustern. Stuttgart-Bad Cannstatt: Frommann-Holzboog, 1992, p.306."
     variables: [A, B]
     conclusions:
-    - "not_required(B)"
+    - "¬is_required(B)"
     premises:
-    - "can_be_required(A,B)"
+    - "exclusive_requirement_alternatives(A,B)"
     - "is_required(A)"
   - id: verbal_classification_vagueness
     meta:
@@ -1324,7 +1333,7 @@ argument_schemes:
     premises:
     - "correlated(E1,E2)"
     assumptions:
-    - "explanatory_theory(E1,E2)"
+    - "more_than_coincidence(E1,E2)"
     exceptions:
     - "causes_both(E1,E2)"
   - id: definition_to_verbal_classification
@@ -1425,15 +1434,15 @@ argument_schemes:
     meta:
       title: "Argument From Exception to a Rule"
       source: "Douglas Walton, A Pragmatic Theory of Fallacy, The University of Alabama Press, Tuscaloosa and London, 1995, p. 148"
-    variables: [S, C, R]
+    variables: [S, C, C2, R]
     conclusions:
     - "S"
     premises:
-    - "similar_case(C)"
+    - "similar_to(C,C2)"
     - "rule_of_case(R,C)"
     - "has_conclusion(R,S)"
     exceptions:
-    - "relevant_differences(R,C)"
+    - "difference_against(C,C2,S)"
     - "inapplicable_rule(R)"
   - id: slippery_slope_base_case
     meta:
@@ -1488,6 +1497,28 @@ argument_schemes:
     premises:
     - "instance(O,F)"
     - "subclass(F,G)"
+    exceptions:
+    - "doubtful_classification(F,G)"
+  - id: witness_testimony
+    meta:
+      title: "Argument from Witness Testimony"
+      source: "Douglas Walton, Henry Prakken, Chris Reed, Argumentation Schemes and Generalisations in Reasoning about Evidence, Proceedings of the 9th International Conference on Artificial Intelligence and Law, Edinburgh, 2003. New York: ACM Press 2003, pp. 35. Douglas Walton, Witness Testimony Evidence, Cambridge University Press, 2008."
+    variables: [W, D, S, T]
+    conclusions:
+    - "S"
+    premises:
+    - "position_to_know(W,D)"
+    - "in_domain(S,D)"
+    - "believes(W,S)"
+    - "testifies(W,T)"
+    - "account_contains(T,S)"
+    assumptions:
+    - "internally_consistent(T)"
+    exceptions:
+    - "inconsistent_with_known_facts(T)"
+    - "inconsistent_with_other_witnesses(T)"
+    - "biased(W)"
+    - "implausible(S)"
   - id: a_fortiori
     meta:
       title: "Argument a fortiori"
@@ -1658,3 +1689,77 @@ argument_schemes:
     - "weighs_in_judging(X,G)"
     exceptions:
     - "good_outweighs_prospect(X,G)"
+  - id: bridge_from_popular_opinion
+    meta:
+      title: "From General Acceptance to the Claim (bridge)"
+      source: "WAG's bridge (decision D011, with D075; applied by change 6, proposal D186), after Walton 1999, pp. 166-167, 224, 236, and Walton 2006, pp. 91-92: an explicit warrant from popular_opinion's conclusion to the claim, with an exception of its own, never counted as evidence beside the reason it bridges. Not in the compendium."
+    variables: [A]
+    conclusions:
+    - "A"
+    premises:
+    - "reason_in_favor(A)"
+    exceptions:
+    - "acceptance_not_evidence(A)"
+  - id: predicted_to_possible
+    meta:
+      title: "From a Predicted Event to a Possible One"
+      source: "WAG's scheme (decision D037, 2026-11-22; applied by change 6, proposal D186): an event that will occur may occur, in the same context, so that a causal step from an actual cause (cause_to_effect, which concludes will_occur) meets a modal step (cause_to_effect_modal, from may_occur) when the two are chained (D037, D038). Nothing derives has_occurred from will_occur (D037). Not in the compendium."
+    variables: [E]
+    conclusions:
+    - "may_occur(E)"
+    premises:
+    - "will_occur(E)"
+  - id: bridge_from_causal_chain
+    meta:
+      title: "From a Causal Chain to a Consequence (bridge)"
+      source: "WAG's bridges (decision D038, under D075; applied by change 6, proposal D186), after 28 (Walton, Reed and Macagno 2008, p. 328; Walton 1995, pp. 140-142): an action that brings about E, and E's causing G, back the consequence schemes' premise that the action brings about G, one causal link at a time, with cause to effect's exception interference(E,G). Not in the compendium."
+    variables: [A, E, G]
+    conclusions:
+    - "brings_about(A,G)"
+    premises:
+    - "brings_about(A,E)"
+    - "causes(E,G)"
+    exceptions:
+    - "interference(E,G)"
+  - id: bridge_from_causal_chain_modal
+    meta:
+      title: "From a Possible Causal Chain to a Possible Consequence (bridge)"
+      source: "WAG's bridges (decision D038, under D075; applied by change 6, proposal D186), after 28 (Walton, Reed and Macagno 2008, p. 328; Walton 1995, pp. 140-142): the modal form of bridge_from_causal_chain, from an action that may bring about E, and E's causing G, to may_bring_about(A,G), the premise of the modal consequence schemes (D008). Not in the compendium."
+    variables: [A, E, G]
+    conclusions:
+    - "may_bring_about(A,G)"
+    premises:
+    - "may_bring_about(A,E)"
+    - "causes(E,G)"
+    exceptions:
+    - "interference(E,G)"
+  - id: precaution
+    meta:
+      title: "Precaution against a Catastrophic, Irreversible Harm"
+      source: "WAG's domain version of negative_consequences_modal (candidate C008, decision D083, 2026-12-13; applied by change 6, proposal D186): the harm the action may bring about would be catastrophic and could not be undone, each a premise its arguer supports. It keeps the modal scheme's premises, exceptions and conclusion, so it reaches the practical conclusion only by bridge_from_possible_harm, whose premise asks whether the chance matters to the decision given what the harm would be: a merely conceivable harm is no veto. Not in the compendium."
+    variables: [A, G]
+    conclusions:
+    - "may_be_unwise_to_perform(A,G)"
+    premises:
+    - "may_bring_about(A,G)"
+    - "bad(G)"
+    - "catastrophic(G)"
+    - "irreversible(G)"
+    exceptions:
+    - "good_outweighs(A,G)"
+    - "too_slight(A,G)"
+    - "harm_discounted_by_bearer(A,G)"
+  - id: greater_good
+    meta:
+      title: "The Greater Good"
+      source: "WAG's domain version of good_outweighs_bad (candidate C013, decision D083, 2026-12-13; applied by change 6, proposal D186): an answer scheme (D075) that concludes negative consequences' exception good_outweighs(A,B) from a good G that the action A brings about, that matters more than the harm B, and that cannot be had without B. D083 added brings_about(A,G) to the candidate's sketch: A's bringing about what G needs does not give G. After the side-effects premise of practical reasoning (Walton 1998, The New Dialectic, p. 155). Not in the compendium."
+    variables: [A, B, G]
+    conclusions:
+    - "good_outweighs(A,B)"
+    premises:
+    - "brings_about(A,B)"
+    - "bad(B)"
+    - "brings_about(A,G)"
+    - "needed_for(B,G)"
+    - "good(G)"
+    - "matters_more(G,B)"

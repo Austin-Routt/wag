@@ -157,9 +157,10 @@ WAG2W = {k: v['carneades_id'] for k, v in json.load(open(NASCQ + 'schemes.json')
 # The game's scheme that plays each walton.yml scheme (R16: an instance's wag_id).
 GAME_OF = {w: k for k, w in WAG2W.items()}
 # The answer schemes (D075): each concludes an exception of another scheme. Since change 5 (proposal D173,
-# 2026-12-16) also factor_interference, slight_consequence, relevant_difference and better_course.
+# 2026-12-16) also factor_interference, slight_consequence, relevant_difference and better_course; since change 6
+# (proposal D186, 2026-12-24) greater_good, good_outweighs_bad's domain version (D083, candidate C013).
 ANSWER_SCHEMES = ('bad_outweighs_good', 'good_outweighs_bad', 'better_means', 'finding_out_first',
-                  'factor_interference', 'slight_consequence', 'relevant_difference', 'better_course')
+                  'factor_interference', 'slight_consequence', 'relevant_difference', 'better_course', 'greater_good')
 errors, unresolved_values = [], []
 def err(m): errors.append(m)
 

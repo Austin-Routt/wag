@@ -839,7 +839,7 @@ candidates:
       by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12)"
       result: domain
       into: "good_outweighs_bad"
-      recorded: "docs/decisions.yml D083: brings_about(A,G) added to the sketch; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument"
+      recorded: "docs/decisions.yml D083: brings_about(A,G) added to the sketch. Applied by proposal D186 (change 6, 2026-12-24) as greater_good, a domain version of good_outweighs_bad, through change 6's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind). Its sketch's two questions target premises, so the scheme has none: needed_for(B,G) and matters_more(G,B) are challenged"
     found:
       - "the independent review of proposal D055-D059, version 1, 2026-10-22"
     confidence: low
@@ -902,68 +902,6 @@ candidates:
         note: It is sometimes right to put someone at risk of death for society's benefit, as with prisoners carried in police cars; a harm accepted for a greater good, without saying it is needed for it.
         found: review of D055-D059 v2
         verified: session check, 2026-10-22
-    sketch:
-      note: On D055-D059 version 2's good_outweighs.
-      schemes:
-        - id: greater_good
-          meta:
-            title: The greater good (candidate)
-            source: Candidate C013, not in the compendium.
-          variables: [A, B, G]
-          premises: ["brings_about(A,B)", "bad(B)", "brings_about(A,G)", "needed_for(B,G)", "good(G)", "matters_more(G,B)"]
-          assumptions: []
-          exceptions: []
-          conclusions: ["good_outweighs(A,B)"]
-      language:
-        needed_for/2: "%s is needed for %s."
-      questions:
-        greater_good:
-          - {id: C013/Q1, asks: "Could G be had without B?", target: "needed_for(B,G)"}
-          - {id: C013/Q2, asks: "Does G really matter more than B?", target: "matters_more(G,B)"}
-    examples:
-      - scheme: greater_good
-        title: The jab
-        invented: true
-        use: argument
-        text: The jab hurts, but without it the child is not protected from measles, which matters far more than a moment's pain.
-        bindings:
-          A: the parents having the child vaccinated
-          B: the child feeling the pain of the jab
-          G: the child being protected from measles
-      - scheme: greater_good
-        title: Suffering and greater goods
-        kialo: "2629.1471"
-        use: argument
-        text: Suffering may be inextricably tied to far greater good things, the loss of which would not be worth the abolition of suffering.
-        bindings:
-          A: God permitting suffering
-          B: suffering in the world
-          G: far greater goods that cannot exist without suffering
-        attacks:
-          - question: C013/Q1
-            text: An all-powerful being could bring about those goods without the suffering; nothing shows that they need it.
-      - scheme: greater_good
-        title: Training camp
-        invented: true
-        use: argument
-        text: The camp is gruelling, but a team cannot get match-fit without it, and being fit for the season matters more than three weeks of sore legs.
-        bindings:
-          A: the club holding a pre-season training camp
-          B: three weeks of sore and tired players
-          G: the team being fit for the season
-        attacks:
-          - question: C013/Q2
-            text: Two players were injured at last year's camp and missed half the season.
-      - scheme: positive_consequences
-        title: Protection from measles
-        invented: true
-        use: near-miss
-        near_miss_of: greater_good
-        text: Vaccinating the child protects it from measles, so the parents should do it.
-        bindings:
-          A: the parents having the child vaccinated
-          G: the child being protected from measles
-        note: It cites a good consequence but sets it against no harm, so it is positive consequences.
     needs:
       - "A premise that the action brings about the good, beside the harm's being needed for it: causing something a good needs does not show that the action produces the good. (ChatGPT's stage review, 2026-11-22; D083 waits for the sketch)"
     open:
@@ -1088,7 +1026,7 @@ candidates:
       by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12)"
       result: domain
       into: "negative_consequences_modal"
-      recorded: "docs/decisions.yml D083; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument"
+      recorded: "docs/decisions.yml D083. Applied by proposal D186 (change 6, 2026-12-24) as precaution, a domain version of negative_consequences_modal (the harm catastrophic and irreversible, each a premise; the modal scheme's exceptions and conclusion, so that it reaches the practical conclusion only by bridge_from_possible_harm), through change 6's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind). The sketch's exceptions are not taken: a negligible chance is the bridge's premise matters_to_decision(A,G), and a precaution that costs more is the modal scheme's good_outweighs(A,G)"
     found:
       - "the independent review of proposal D055-D059, version 1, 2026-10-22"
     confidence: medium
@@ -1151,70 +1089,6 @@ candidates:
         note: The dangers of enhancement may be hard to undo, since what would be lost, humanity, cannot be got back; irreversibility without a claim of catastrophe.
         found: review of D055-D059 v4
         verified: session check, 2026-10-23
-    sketch:
-      schemes:
-        - id: precaution
-          meta:
-            title: Precaution against a catastrophic, irreversible risk (candidate)
-            source: Candidate C008, not in the compendium.
-          variables: [A, G]
-          premises: ["may_bring_about(A,G)", "catastrophic(G)", "irreversible(G)"]
-          assumptions: []
-          exceptions: ["negligible_risk(A,G)", "precaution_costs_outweigh(A)"]
-          conclusions: ["¬should_be_performed(A)"]
-      language:
-        catastrophic/1: "%s would be catastrophic."
-        irreversible/1: "%s could not be undone."
-        negligible_risk/2: "The chance that the action %s brings about %s is too small to count."
-        precaution_costs_outweigh/1: "Not doing %s would cost more than the risk it avoids."
-      questions:
-        precaution:
-          - {id: C008/Q1, asks: "Is the chance that doing A brings about G so small that it can be set aside?", target: "negligible_risk(A,G)"}
-          - {id: C008/Q2, asks: "Would not doing A cost more than the risk it avoids?", target: "precaution_costs_outweigh(A)"}
-    examples:
-      - scheme: precaution
-        title: Dimming the sun
-        invented: true
-        use: argument
-        text: Spraying particles into the stratosphere might disrupt the monsoon, which would be a catastrophe that could not be reversed, so it should not be done.
-        bindings:
-          A: spraying particles into the stratosphere
-          G: the monsoon failing
-        attacks:
-          - question: C008/Q2
-            text: Without it, warming will disrupt the monsoon anyway, and more surely.
-      - scheme: precaution
-        title: Editing newborns
-        invented: true
-        use: argument
-        text: Editing the genes of newborns might change our descendants in ways no one could undo, so it should not be allowed.
-        bindings:
-          A: editing the genes of newborns
-          G: inherited changes to humanity that no one could undo
-        note: In our words, after Kialo 13564.175 and 13564.70.
-      - scheme: precaution
-        title: Gene-drive mosquitoes
-        invented: true
-        use: argument
-        text: Releasing gene-drive mosquitoes might wipe out a species that other animals depend on, which could not be undone, so they should not be released.
-        bindings:
-          A: releasing gene-drive mosquitoes
-          G: the collapse of species that depend on the mosquito
-        attacks:
-          - question: C008/Q1
-            text: The targeted species is one of three thousand mosquito species, and no animal is known to depend on it alone.
-          - question: C008/Q2
-            text: Malaria kills hundreds of thousands a year; not releasing them costs more than the risk.
-      - scheme: negative_consequences
-        title: Flooding the valley
-        invented: true
-        use: near-miss
-        near_miss_of: precaution
-        text: Building the dam would flood the farms in the valley, so it should not be built.
-        bindings:
-          A: building the dam
-          G: the valley's farms being flooded
-        note: The harm is certain and not catastrophic; nothing is weighed against a small chance, so it is negative consequences.
     needs:
       - "Magnitude, uncertainty, irreversibility, proportionality and the risks of the alternatives or of mitigation: a merely conceivable harm is not an automatic veto. (ChatGPT's stage review, 2026-11-22; D083 waits for the sketch)"
     open:

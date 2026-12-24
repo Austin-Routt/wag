@@ -18,6 +18,8 @@ formulas:
   premises:
   - instance(O,F)
   - subclass(F,G)
+  exceptions:
+  - doubtful_classification(F,G)
   conclusions:
   - instance(O,G)
 book:
@@ -66,18 +68,22 @@ critical_questions:
   book:
     entry: "14"
     label: CQ2
-  targets: [{formula: 'subclass(F,G)', locus: premise}]
-  note: no exception for doubtful word usage. The question targets the classification
-    premise; walton.yml's subclass(F,G) is a strict inclusion, so a usage that holds
-    only for most Fs is a reason to deny it (see the discrepancy on the classification
-    premise).
+  targets: [{formula: 'subclass(F,G)', locus: premise}, {formula: 'doubtful_classification(F,G)',
+      locus: exception}]
+  note: The question targets the classification premise and, since decision D032 (proposal
+    D186, change 6), the exception doubtful_classification(F,G), a classification
+    resting on a definition open to doubt, which the book's question asks about. walton.yml's
+    subclass(F,G) is a strict inclusion, so a usage that holds only for most Fs is
+    a reason to deny it (see the discrepancy on the classification premise).
   paraphrase: Is counting F as G just one way of using the word for G, which others
     could fairly reject?
-  answer: 'The proponent, once asked. Against: showing that ordinary or technical
-    usage does not count every F as a G, or that doing so is one disputed usage among
-    others (a loaded label), which undermines subclass(F,G). For: an accepted definition,
-    a standard usage, or a shared rule that counts F as G.'
-  status: drafted by Claude Code, 2026-10-22
+  answer: 'The proponent, once asked, for the premise; the critic, who raises it with
+    an argument, for the exception. Against: showing that ordinary or technical usage
+    does not count every F as a G, which undermines subclass(F,G); or that counting
+    F as G rests on a definition open to doubt here (a stipulated or loaded label),
+    which undercuts the argument through doubtful_classification(F,G). For: an accepted
+    definition, a standard usage, or a shared rule that counts F as G.'
+  status: drafted by Claude Code, 2026-12-24
 summary:
   text: 'Use it when a thing, act or policy O is put in a category G because O has
     a property F and whatever has F counts as G, as when a label that carries a verdict
@@ -166,15 +172,15 @@ discrepancies:
   detail: The book's classification premise says that whatever has F can be classified
     as G, and its ch. 2 version lets this premise be a defeasible generalisation,
     open to exceptions (p. 68). walton.yml writes subclass(F,G), a strict inclusion
-    of classes, and gives the scheme no exceptions, which makes it the deductive form
-    of ch. 2 (p. 66). It also speaks of classes where the book speaks of properties.
-  decision: 'Decided 2026-11-22 (D032): An exception for a doubtful classification,
-    doubtful_classification(F,G). Not yet applied. Before: No change for now: read
-    subclass(F,G) as "Fs are, as a rule, counted as Gs", and put any doubt about the
-    generalisation, or about the usage behind it, through 14/CQ2 against that premise.
-    open: whether walton.yml should mark the classification premise as defeasible,
-    or add an exception for a doubtful usage.'
-  status: drafted by Claude Code, 2026-10-22
+    of classes, and gave the scheme no exceptions until change 6, which made it the
+    deductive form of ch. 2 (p. 66). It also speaks of classes where the book speaks
+    of properties.
+  decision: 'Decided 2026-11-22 (D032) and applied 2026-12-24 (proposal D186, change
+    6): verbal_classification has the exception doubtful_classification(F,G), and
+    14/CQ2 targets it beside subclass(F,G). A doubt about the usage or the definition
+    behind the classification is the critic''s to argue, through the exception; a
+    denial that Fs are Gs at all goes against subclass(F,G).'
+  status: drafted by Claude Code, 2026-12-24
 classification:
   source: independent
   reasoning: epistemic
@@ -213,3 +219,8 @@ history:
   what: 'Revised after the independent model check of 2026-10-22 (findings applied:
     14/CQ2 paraphrased afresh; a near miss that does not repeat definition_to_verbal_classification''s
     example)'
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'D032 applied (proposal D186, change 6): 14/CQ2 targets subclass(F,G) and
+    the new exception doubtful_classification(F,G); its answer and note, and the discrepancy
+    on the classification premise'

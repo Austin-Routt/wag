@@ -234,7 +234,7 @@ func kindFiles(kind string) map[string]any {
 				"id": "fx.1#2", "primary": false, "by": "the discussion", "scheme": scheme("correlation_to_cause", "reconstructed", 0.6),
 				"bindings": map[string]any{"E1": "evening_screen_use", "E2": "poor_sleep"},
 				"premises": []any{pm("premise", corr, "inferred", "fx.2"),
-					pm("assumption", "explanatory_theory(evening_screen_use,poor_sleep)", "supplied", ""), pm("exception", both, "supplied", "")},
+					pm("assumption", "more_than_coincidence(evening_screen_use,poor_sleep)", "supplied", ""), pm("exception", both, "supplied", "")},
 				"conclusion": map[string]any{"formula": thesis, "en": thesis}}},
 				role("none", nil, nil), thesisTarget, nil),
 			record("fx.2", text["fx.2"], []any{none("fx.2", corr)}, role("cq_answer", "for", "29 CQ1"),

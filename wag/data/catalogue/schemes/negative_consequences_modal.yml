@@ -276,12 +276,21 @@ contrasts:
 - scheme: good_outweighs_bad
   text: ""
   status: todo
+- scheme: greater_good
+  text: ""
+  status: todo
 - scheme: positive_consequences_modal
   text: 'A sided flip, variants in F15, not a polarity pair (D053): they conclude
     two predicates. Their shared exception too_slight(A,G) is neutral as to polarity;
     the bearer exception is sided (gain_discounted_by_bearer for A, harm_discounted_by_bearer
     against it).'
   status: drafted by Claude Code, 2026-11-25
+- scheme: precaution
+  text: precaution is this scheme with the harm said to be catastrophic and irreversible,
+    each a premise its arguer supports (D083, candidate C008); choose precaution when
+    the claim rests on the size and permanence of the possible harm, and this scheme
+    for a possible harm offered without them.
+  status: drafted by Claude Code, 2026-12-24
 - scheme: bridge_from_possible_good
   text: ""
   status: todo
@@ -318,6 +327,15 @@ contrasts:
 - scheme: pragmatic_evaluation_bad_modal
   text: ""
   status: todo
+- scheme: bridge_from_causal_chain
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain_modal
+  text: 'bridge_from_causal_chain_modal backs this scheme''s premise may_bring_about(A,G)
+    from a causal link: the action may bring about E, and E tends to bring about G.
+    Code the bridge for the step to the premise, and this scheme for the argument
+    from the harm.'
+  status: drafted by Claude Code, 2026-12-24
 examples:
 - text: Taxing meat might force producers to use cheaper and more dangerous means
     of producing meat.
@@ -417,3 +435,7 @@ history:
   by: Claude Code
   what: 'change 5 (proposal D173): too_slight answered by slight_consequence, the
     bearer exception by R5.4'
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'change 6 (proposal D186): the contrasts with precaution, its domain version
+    (D083), and with the modal causal bridge (D038) drafted'

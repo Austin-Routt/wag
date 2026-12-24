@@ -58,13 +58,17 @@ critical_questions:
     entry: "28"
     label: CQ1
   targets: [{formula: 'causes(E1,E2)', locus: premise}]
-  paraphrase: How reliably do events like E1 bring about events like E2 — always,
-    usually, or only now and then?
+  note: Since decision D036 (proposal D186, change 6) causes(E1,E2) is read as a tendency,
+    strong or weak, and the first question asks whether it is strong enough for the
+    scheme's conclusion, here that E2 will occur (cause_to_effect_modal asks it for
+    may_occur(E2)).
+  paraphrase: How strongly do events like E1 tend to bring about events like E2, and
+    is the tendency strong enough to show that E2 will occur here?
   answer: 'The proponent, once asked. Against: evidence that events like E1 produce
-    E2 rarely, or only under conditions this case lacks, which undermines causes(E1,E2)
-    or leaves it too weak to carry the conclusion. For: evidence that E1 regularly
-    brings about E2 in cases like this one.'
-  status: drafted by Claude Code, 2026-10-22
+    E2 rarely, or only under conditions this case lacks, so that the tendency is too
+    weak to show that E2 will occur, which undermines causes(E1,E2) as the argument
+    needs it. For: evidence that E1 regularly brings about E2 in cases like this one.'
+  status: drafted by Claude Code, 2026-12-24
 - id: 28/CQ2
   book:
     entry: "28"
@@ -111,6 +115,9 @@ contrasts:
     expected or merely possible, as with a policy not yet adopted, or when the text
     says only that the effect could or might follow.
   status: drafted by Claude Code, 2026-10-22
+- scheme: predicted_to_possible
+  text: ""
+  status: todo
 - scheme: correlation_to_cause
   text: Choose cause_to_effect when the causal link is taken as given and used to
     predict an effect in a case; choose correlation_to_cause when the point of the
@@ -136,6 +143,12 @@ contrasts:
     names the factor; a denial that events like E1 bring about events like E2 attacks
     causes(E1,E2) (28/CQ1).'
   status: drafted by Claude Code, 2026-12-16
+- scheme: bridge_from_causal_chain
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain_modal
+  text: ""
+  status: todo
 - scheme: positive_consequences
   text: Choose positive_consequences when the effect is cited to argue that an action
     should be done; choose cause_to_effect when the point is only that the effect
@@ -274,10 +287,14 @@ discrepancies:
   detail: A step's conclusion will_occur(E2) is not the next step's minor premise
     has_occurred(E2), nor cause_to_effect_modal's may_occur(E2), so chained steps
     do not meet in the argument graph.
-  decision: 'As in cause_to_effect_modal''s discrepancy on chaining, where the question
-    is left to the owner: until then, state or supply the next step''s minor premise
-    and say in the coding that it is the previous step''s conclusion.'
-  status: drafted by Claude Code, 2026-10-22
+  decision: 'Decided 2026-11-22 (D037, D038) and applied 2026-12-24 (proposal D186,
+    change 6): nothing derives has_occurred from will_occur, so a step''s will_occur(E2)
+    is the next cause_to_effect step''s has_occurred(E2) only when that occurrence
+    is stated or supplied as a premise of its own. predicted_to_possible takes will_occur(E2)
+    to may_occur(E2), the minor premise of a cause_to_effect_modal step, in the same
+    context; a chain behind a consequence argument backs its brings_about(A,G) through
+    bridge_from_causal_chain.'
+  status: drafted by Claude Code, 2026-12-24
 classification:
   source: independent
   reasoning: epistemic
@@ -347,3 +364,8 @@ history:
 - date: "2026-12-16"
   by: Claude Code
   what: 'change 5 (proposal D173): factor_interference named as the answer at interference'
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'D036 applied (proposal D186, change 6): 28/CQ1 asks whether the tendency
+    is strong enough for the conclusion that E2 will occur; the chaining discrepancy
+    names predicted_to_possible and the bridge (D037, D038)'

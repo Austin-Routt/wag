@@ -143,12 +143,18 @@ func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
 		t.Error("no provisional typing: the default (walton.yml's own) is not marked")
 	}
 	// The nine schemes the replays played with Other: their questions'
-	// loci, and the precedent each exception follows.
+	// loci, and the precedent each exception follows. Since change 6
+	// (proposal D186) 14/CQ2 targets the exception doubtful_classification(F,G)
+	// too (D032), so it is two questions, one per formula; and
+	// exception_to_rule's exception compares the precedent with the current
+	// case (D058), analogy's formula, typed as the game types analogy's.
 	want := map[string]string{
 		"CQ:cause_to_effect:28.CQ1":                                        "premise causes({E1},{E2})",
 		"CQ:cause_to_effect:28.CQ3":                                        "exception interference({E1},{E2}) CQ:intervening_actions",
 		"CQ:cause_to_effect_modal:28.CQ3":                                  "exception interference({E1},{E2}) CQ:intervening_actions",
-		"CQ:verbal_classification:14.CQ2":                                  "premise subclass({F},{G})",
+		"CQ:verbal_classification:14.CQ2.a":                                "premise subclass({F},{G})",
+		"CQ:verbal_classification:14.CQ2.b":                                "exception doubtful_classification({F},{G}) provisional",
+		"CQ:exception_to_rule:walton.difference_against":                   "exception difference_against({C},{C2},{S}) CQ:difference",
 		"CQ:established_rule:walton.valid":                                 "premise valid({R})",
 		"CQ:established_rule:55.1.CQ2":                                     "argument - provisional",
 		"CQ:negative_consequences_prudential:33.CQ3":                       "exception bad_outweighs({X},{C}) CQ:bad_outweighs",

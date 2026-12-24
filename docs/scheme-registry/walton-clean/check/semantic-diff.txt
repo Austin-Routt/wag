@@ -1,9 +1,11 @@
-popular_opinion                          assumptions  [] -> ['generally_accepted(A)']
+popular_opinion                          premises     ['generally_true(A)', 'favor(A)'] -> ['generally_accepted(A)', 'favor(A)']
 moral_justification_ad_populum_excuse    premises     ['morally_acceptable_action(X,A)', 'group_does(G,X,A)', 'acceptable_norm(X,A,G)', 'group_member(G)'] -> ['group_does(G,X,A)', 'acceptable_norm(X,A,G)', 'group_member(G)']
 moral_justification_ad_populum_excuse    conclusions  [] -> ['morally_acceptable_action(X,A)']
 appeal_to_vanity_ad_populum              conclusions  ['carry_out_action(X)'] -> ['should_be_performed(X)']
 from_example                             premises     ['both_properties(A,P1,P2)'] -> ['has_properties(A,P1,P2)']
 from_example                             conclusions  ['has_properties(A,P1,P2)'] -> ['usually_properties(P1,P2)']
+illustration                             variables    ['X', 'Y', 'P1', 'P2'] -> ['Y', 'P1', 'P2']
+illustration                             premises     ['usually_properties(X,P1,P2)', 'same_properties(Y,P1,P2)'] -> ['usually_properties(P1,P2)', 'same_properties(Y,P1,P2)']
 from_model                               premises     ['prestigious_individual(A,B)', 'carry_out_act (A,X)', 'worth_imitated(X,B)'] -> ['prestigious_individual(A,B)', 'carry_out_act(A,X)', 'worth_imitated(X,B)']
 practical_analogy_positive               variables    ['A1', 'A2', 'X'] -> ['A1', 'A2', 'X1', 'X2']
 practical_analogy_positive               premises     ['right_to_do(A1,X)', 'similar_to(A1,A2)'] -> ['right_to_do(A1,X1)', 'similar_to(A1,A2)', 'corresponds(X1,X2)']
@@ -17,7 +19,11 @@ part_in_whole                            variables    ['Y', 'X', 'P'] -> ['Y', '
 division_generic                         premises     ['all_parts_property(A,P)'] -> ['has_property(A,P)']
 division_generic                         assumptions  ['all_parts_has(A,P)'] -> ['divisionally_hereditary(A,P)']
 division_generic                         conclusions  ['has_property(A,P)'] -> ['all_parts_property(A,P)']
+opposition-normative                     premises     ['cannot_present_sametime(A,X,X2)', 'receives_evaluation(A,X2)'] -> ['cannot_opposite_evaluation(A,X,X2)', 'receives_evaluation(A,X)']
 rhetorical_oppositions_normative         premises     ['if_treatment_required(X,A,A2,X)', 'treatment_required(X,A)'] -> ['if_treatment_required(X,A,A2,X2)', 'treatment_required(X,A)']
+alternative_cognitive                    exceptions   [] -> ['unconsidered_alternative(A,B)']
+alternative_normative                    premises     ['can_be_required(A,B)', 'is_required(A)'] -> ['exclusive_requirement_alternatives(A,B)', 'is_required(A)']
+alternative_normative                    conclusions  ['not_required(B)'] -> ['¬is_required(B)']
 verbal_classification_vagueness          variables    ['A', 'P'] -> ['A', 'F']
 verbal_classification_arbitrariness      premises     ['arbitrary_defined_property(A,F)', 'needed_nonarbitrary((A,F)', 'arbitrary_property(F,A)'] -> ['arbitrary_defined_property(A,F)', 'needed_nonarbitrary(A,F)', 'arbitrary_property(F,A)']
 negative_value                           conclusions  ['reason_retaining_goal(V,G)'] -> ['reason_retracting_goal(V,G)']
@@ -45,6 +51,7 @@ two_person_practical                     exceptions   ['alternative_means(A,X)',
 two_person_practical                     conclusions  ['should_carry_out(A,Y)'] -> ['should_do(A,Y)']
 waste                                    assumptions  ['possible(X)'] -> ['possible_goal(X)']
 waste                                    exceptions   [] -> ['reassessment_against_continuing(A,X)']
+sign                                     exceptions   ['more_reliable'] -> ['more_reliable(A,B)']
 abductive_backward                       premises     ['data_set(D,A)', 'data_account (A1,D)'] -> ['data_set(D,A)', 'data_account(A1,D)']
 evidence_hypothesis_falsification        assumptions  ['sufficient_correlation(A,H)'] -> ['sufficient_correlation(H,A)']
 evidence_hypothesis_falsification        conclusions  ['¬A'] -> ['¬H']
@@ -64,7 +71,9 @@ analogy                                  premises     ['similar_case(C)', 'in_ca
 analogy                                  exceptions   ['relevant_differences(C)', 'more_on_point(A,C)'] -> ['difference_against(C1,C2,P2)']
 analogy                                  conclusions  ['A'] -> ['P2']
 cause_to_effect                          exceptions   ['interference(E1)'] -> ['interference(E1,E2)']
+correlation_to_cause                     assumptions  ['explanatory_theory(E1,E2)'] -> ['more_than_coincidence(E1,E2)']
 negative_consequences                    exceptions   [] -> ['good_outweighs(A,G)', 'too_slight(A,G)', 'harm_discounted_by_bearer(A,G)', 'net_benefit(A)']
+position_to_know                         exceptions   ['dishonest(W)'] -> ['dishonest(W)', 'unreliable_in_domain(W,D)']
 positive_consequences                    exceptions   [] -> ['bad_outweighs(A,G)', 'too_slight(A,G)', 'gain_discounted_by_bearer(A,G)', 'better_alternative(A,G)', 'net_cost(A)']
 practical_reasoning1                     variables    ['A', 'S1', 'S2', 'G', 'V'] -> ['A', 'S1', 'S2', 'G', 'V', 'P']
 practical_reasoning1                     premises     ['current_circumstances(S1)', 'would_bring_about(A,S1,S2)', 'would_be_realized(G,S2)', 'would_promote_value(G,V)'] -> ['goal_of_agent(P,G)', 'current_circumstances(S1)', 'would_bring_about(A,S1,S2)', 'would_be_realized(G,S2)', 'would_promote_value(G,V)']
@@ -74,14 +83,24 @@ practical_reasoning2                     variables    ['A', 'S1', 'S2', 'G'] -> 
 practical_reasoning2                     premises     ['current_circumstances(S1)', 'would_bring_about(A,S1,S2)', 'would_be_realized(G,S2)'] -> ['goal_of_agent(P,G)', 'current_circumstances(S1)', 'would_bring_about(A,S1,S2)', 'would_be_realized(G,S2)']
 practical_reasoning2                     assumptions  ['possible(A)', 'possible(G)'] -> ['possible_bring_about(P,A)', 'possible_goal(G)']
 practical_reasoning2                     exceptions   ['bring_about_more_effectively(S2,A)', 'realize_more_effectively(G,A)', 'intervening_actions(A,G)', 'side_effects(A,S1)', 'incompatible_goal(G)'] -> ['bring_about_more_effectively(P,S2,A)', 'realize_more_effectively(P,G,A)', 'intervening_actions(A,G)', 'bad_outweighs(A,G)', 'incompatible_goal(P,G)']
+exception_to_rule                        variables    ['S', 'C', 'R'] -> ['S', 'C', 'C2', 'R']
+exception_to_rule                        premises     ['similar_case(C)', 'rule_of_case(R,C)', 'has_conclusion(R,S)'] -> ['similar_to(C,C2)', 'rule_of_case(R,C)', 'has_conclusion(R,S)']
+exception_to_rule                        exceptions   ['relevant_differences(R,C)', 'inapplicable_rule(R)'] -> ['difference_against(C,C2,S)', 'inapplicable_rule(R)']
 slippery_slope_base_case                 conclusions  ['negative_consequences(A)'] -> ['¬should_be_performed(A)']
-77 scheme-level difference(s) after renames
-added by the owner's decision (not compared): whole_into_parts, end_and_means_bad, end_and_means_less_bad, bridge_from_agent, bridge_from_continuing, full_slippery_slope, precedent_slippery_slope, cause_to_effect_modal, negative_consequences_reasoning, bad_outweighs_good, good_outweighs_bad, positive_consequences_modal, negative_consequences_modal, bridge_from_possible_good, bridge_from_possible_harm, harm_reduction, finding_out_first, better_means, sunk_costs_precommitment, a_fortiori, parallel_argument_refutation, incentive_prediction, lesser_evil, factor_interference, slight_consequence, relevant_difference, better_course, treat_alike, counterexample, pragmatic_evaluation_good, pragmatic_evaluation_bad, pragmatic_evaluation_good_modal, pragmatic_evaluation_bad_modal
-language: 392 -> 499 keys; keys only in clean: 143, only in original: 35, same key with a changed template: 35
+verbal_classification                    exceptions   [] -> ['doubtful_classification(F,G)']
+witness_testimony                        variables    ['W', 'D', 'S'] -> ['W', 'D', 'S', 'T']
+witness_testimony                        premises     ['position_to_know(W,D)', 'in_domain(D,S)', 'believes(W,S)', 'asserts(W,S)'] -> ['position_to_know(W,D)', 'in_domain(S,D)', 'believes(W,S)', 'testifies(W,T)', 'account_contains(T,S)']
+witness_testimony                        assumptions  ['internally_consistent(S)'] -> ['internally_consistent(T)']
+witness_testimony                        exceptions   ['inconsistent_with_known_facts(S)', 'inconsistent_with_other_witnesses(S)', 'biased(W)', 'implausible(S)'] -> ['inconsistent_with_known_facts(T)', 'inconsistent_with_other_witnesses(T)', 'biased(W)', 'implausible(S)']
+94 scheme-level difference(s) after renames
+added by the owner's decision (not compared): whole_into_parts, end_and_means_bad, end_and_means_less_bad, bridge_from_agent, bridge_from_continuing, full_slippery_slope, precedent_slippery_slope, cause_to_effect_modal, negative_consequences_reasoning, bad_outweighs_good, good_outweighs_bad, positive_consequences_modal, negative_consequences_modal, bridge_from_possible_good, bridge_from_possible_harm, harm_reduction, finding_out_first, better_means, sunk_costs_precommitment, a_fortiori, parallel_argument_refutation, incentive_prediction, lesser_evil, factor_interference, slight_consequence, relevant_difference, better_course, treat_alike, counterexample, pragmatic_evaluation_good, pragmatic_evaluation_bad, pragmatic_evaluation_good_modal, pragmatic_evaluation_bad_modal, bridge_from_popular_opinion, predicted_to_possible, bridge_from_causal_chain, bridge_from_causal_chain_modal, precaution, greater_good
+language: 392 -> 509 keys; keys only in clean: 153, only in original: 35, same key with a changed template: 37
   +  accept_all_steps/2 'Opinion runs so that whoever comes to accept one case in the series from %s to %s will be carried on to accept the next.'
   +  accept_saying/0 'Therefore, you should accept what I say.'
   +  acceptable_action/2 'For %s, %s is an acceptable thing to do.'
   +  acceptable_premises/1 'The premises of %s are plainly acceptable.'
+  +  acceptance_not_evidence/1 'In this matter, the general acceptance of %s is no evidence that it is true: those who accept it are not placed to know, or the question calls for proof of another kind.'
+  +  account_contains/2 'The account %s includes the statement that %s.'
   +  action_fit_quality/0 'Description of action actually fit the quality.'
   +  agent_bring_about/2 'Bringing about %s would lead to %s.'
   +  alike_for/3 '%s and %s are alike in every respect that matters to the criterion %s.'
@@ -102,7 +121,7 @@ language: 392 -> 499 keys; keys only in clean: 143, only in original: 35, same k
   +  bring_about_more_effectively/3 'There is a way for %s to reach the state %s more effectively than %s.'
   +  brings_about_as_fully/3 'The action %s would bring about %s at least as fully as the action %s.'
   +  can_do/2 '%s is in a position to undertake %s.'
-  +  cannot_present_sametime/3 '%s cannot present %s and %s at the same time and in the same respect.'
+  +  catastrophic/1 '%s would be catastrophic.'
   +  character_relevant/0 'In the type of dialogue in which the argument was used issue of character relevant.'
   +  choice_at/2 '%s, there is a choice between %s and not doing so.'
   +  cited_bad_consequences/2 'If you go ahead with %s, the bad consequence cited, %s, will follow.'
@@ -121,7 +140,9 @@ language: 392 -> 499 keys; keys only in clean: 143, only in original: 35, same k
   +  divisionally_hereditary/2 'If %s as a whole has property %s, each of its parts has it too.'
   +  do_obligator/0 'One must not do what is prohibited -obligatory-.'
   +  done_in_time/2 '%s can be done before the decision on action %s must be taken.'
+  +  doubtful_classification/2 'Classing %s as a kind of %s rests on a definition that is open to doubt here.'
   +  end_too_slight/2 'In judging %s, the benefit of serving the end %s is too slight to justify a favourable verdict.'
+  +  exclusive_requirement_alternatives/2 '%s and %s are alternatives that cannot both be required.'
   +  excuse/0 'The agent has an adequate excuse or an overriding duty.'
   +  expects/3 '%s expects %s to bring about %s.'
   +  fails_to_avert/2 'Doing %s would fail to avert %s.'
@@ -140,6 +161,7 @@ language: 392 -> 499 keys; keys only in clean: 143, only in original: 35, same k
   +  initial_presumption/1 'At the outset, %s is presumed acceptable.'
   +  interference/2 'Another causal factor in this case keeps, or would keep, %s from bringing about %s.'
   +  intolerable_exception/2 'Making an exception of %s to the rule %s would be intolerable.'
+  +  irreversible/1 '%s could not be undone.'
   +  leads_to/2 '%s leads to %s.'
   +  leads_to_next/3 'In the chain of cases from %s through %s to %s, every case brings on the following one, through causal, precedent or analogical links.'
   +  led_to_step/2 'Accepting a case in the series from %s to %s will in fact carry people on to the next one.'
@@ -160,8 +182,10 @@ language: 392 -> 499 keys; keys only in clean: 143, only in original: 35, same k
   +  more_acceptable_bringing/3 '%s would rather bring about %s than leave %s undone.'
   +  more_effective_means/4 'For %s, %s would realize %s more effectively than %s: more surely, sooner or at lower cost.'
   +  more_important_ends/0 'Ends are more important than the means used to achieve them.'
-  +  more_reliable/0 'There are more reliable account for the sign.'
+  +  more_reliable/2 'The finding %s is more reliably accounted for by something other than %s.'
+  +  more_than_coincidence/2 'The correlation between %s and %s is more than a coincidence.'
   +  necessary_action/4 '%s chose %s, among the means %s, as an acceptable or the best means needed for %s.'
+  +  needed_for/2 '%s is needed for %s.'
   +  negligible_for_decision/2 'Under the criteria for deciding on action %s, the outcome %s, at so small an extent, does not count.'
   +  net_benefit/1 'All told, the benefits of the action %s outweigh its costs.'
   +  net_cost/1 'All told, the costs of the action %s outweigh its benefits.'
@@ -208,10 +232,13 @@ language: 392 -> 499 keys; keys only in clean: 143, only in original: 35, same k
   +  sufficient_action/4 '%s chose %s, among the means %s, as an acceptable or the best means that would be enough for %s.'
   +  sufficient_evidence/0 'search for the evidence progress is sufficient.'
   +  synonymous/0 'Whenever expressions are referentially coextensive, they are synonymous.'
+  +  testifies/2 '%s gave %s as testimony.'
   +  third_option/3 '%s has a course open other than %s and %s, so that neither need be taken.'
   +  too_slight/2 'In deciding on action %s, %s is too slight a consequence to count.'
   +  unacceptable_conclusion/1 'The conclusion of %s is plainly unacceptable.'
+  +  unconsidered_alternative/2 'Something other than %s and %s, which was not considered, could be the case.'
   +  undercut/1 '%s does not support its conclusion.'
+  +  unreliable_in_domain/2 '%s is not a reliable source on %s, however sincere.'
   +  usually_properties/2 'Usually, whatever has property %s also has property %s.'
   +  wants/2 '%s wants %s.'
   +  waste_bad_thing/2 'If all the previous efforts of %s to realize %s were wasted, that would be a bad thing.'
@@ -261,11 +288,13 @@ language: 392 -> 499 keys; keys only in clean: 143, only in original: 35, same k
   ~  assert_bad/2 'I hereby assert that in fact I wil l see to it that %s occurs if you bring about %s.' -> 'I will bring about %[2]s if you go ahead with %[1]s.'
   ~  based_on_evidence/1 'The assertion %v is based on evidence.' -> 'The assertion %s is based on evidence.'
   ~  bring_about_more_effectively/2 'There exists an action that would bring about % more effectively than %s.' -> 'There exists an action that would bring about %s more effectively than %s.'
+  ~  cannot_opposite_evaluation/3 'If %s receives the evaluation %s. It cannot receive the opposite evaluation %s at the same time and in the same respect.' -> 'If %s is given the evaluation %s, it cannot, in the same respect and at the same time, be given the opposite evaluation %s.'
   ~  certainty_no_need/2 "In arguement %s property %s doesn't need to be certain for the sake of the argument." -> "In argument %s property %s doesn't need to be certain for the sake of the argument."
   ~  character_issue/1 "Character is an issue in dialogue, and more specifically, %s 's argument depent on his/her credibility." -> "Character is an issue in dialogue, and more specifically, %s 's argument depends on his/her credibility."
   ~  cited_bad_consequences/1 'If you bring about %s, some cited bad consequences, %s, will follow.' -> 'If you bring about %s, some cited bad consequences will follow.'
   ~  easy_to_achieve/1 '%s is easy to achive.' -> '%s is easy to achieve.'
   ~  favor/1 'If %s is generally accepted as truei that gives a reason in favor of %s.' -> 'If %s is generally accepted as true that gives a reason in favor of it.'
+  ~  generally_accepted/1 '%s generally accepted as true.' -> '%s is generally accepted as true.'
   ~  good_group/2 'Everybody who is good, or who represen ts a group %s with good qualities, accepts policy %s.' -> 'Everybody who is good, or who represents a group %s with good qualities, accepts policy %s.'
   ~  has_property/2 'Therefore, %s has property %s.' -> '%s has property %s.'
   ~  initial_commitment/2 '%s has claimed or indicated that he is committed to proposition %s. Generally, or by vinue of what he has said in the past.' -> '%s has claimed or indicated that he is committed to proposition %s. Generally, or by virtue of what he has said in the past.'

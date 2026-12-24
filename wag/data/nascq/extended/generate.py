@@ -122,18 +122,16 @@ INFERENCE_KIND = {
 }
 
 # Decided changes to a scheme's formulas that walton.yml does not have yet: the scheme is left out while it keeps the
-# formula the decision corrects (formula, reason).
-PENDING = {
-    'witness_testimony': ('in_domain(D,S)',
-                          'it keeps the reversed in_domain(D,S) that D034 corrects to in_domain(S,D), as '
-                          'position_to_know has it, not yet applied in walton.yml: left out until D034 is applied'),
-}
+# formula the decision corrects (formula, reason). None since change 6 (proposal D186, 2026-12-24) applied D034:
+# witness_testimony, left out while it kept the reversed in_domain(D,S), has in_domain(S,D), as position_to_know has it.
+PENDING = {}
 
 IDENT = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
 # The connectives whose arguments are statements (D181).
 CONNECTIVES = {'implies/2'}
 # The places of the extended schemes' predicates that take a statement (D181), reviewed on 23 December 2026 by the
-# English of the language's templates and the schemes that fill them: (predicate/arity, argument position), each with
+# English of the language's templates and the schemes that fill them, and for the templates change 6 adds on 24
+# December 2026 (proposal D186; generally_true/1 went with its only use): (predicate/arity, argument position), each with
 # the words that show it. Left out on review, though their English could take a statement: should_accept/1 ("you
 # should accept %s"), whose filler in moral_justification_ad_populum is a policy ("accepts policy %s");
 # to_think_acceptable/1 ("%s is acceptable"), whose filler in popular_practice is a practice ("%s is a popular
@@ -141,6 +139,8 @@ CONNECTIVES = {'implies/2'}
 # pragmatic_inconsistency is the argument ("advocates argument %s"); diagram_set/3, place 2 ("a respective
 # conclusion %s"), which stands for each diagram's conclusion, not one statement.
 STATEMENT_PLACES = {
+    ('acceptance_not_evidence/1', 0),      # that %s is generally accepted is no evidence that it is true (D186)
+    ('account_contains/2', 1),             # the account %s includes the statement %s (D186)
     ('admired_people/2', 1),               # admired people ... accepts %s
     ('advocates_conclusion/3', 2),         # which has proposition %s as its conclusion
     ('also_committed_questioned/3', 1),    # committed herself to proposition %s
@@ -162,8 +162,7 @@ STATEMENT_PLACES = {
     ('event_true/1', 0),                   # %s has been observed to be true
     ('evidence_not_committed/2', 1),       # not committed to %s
     ('favor/1', 0),                        # if %s is generally accepted as true ...
-    ('generally_accepted/1', 0),           # %s generally accepted as true
-    ('generally_true/1', 0),               # %s is generally accepted as true
+    ('generally_accepted/1', 0),           # %s is generally accepted as true
     ('group_accepted/2', 1),               # everybody in this group accepts %s (and %s is true, plausibly true)
     ('group_does/3', 2),                   # accepts proposition %s as a policy
     ('has_conclusion/2', 1),               # rule %s has conclusion %s
@@ -187,6 +186,8 @@ STATEMENT_PLACES = {
     ('reasonable_case/1', 0),              # reasonable to believe that %s is the case
     ('special_proposition/2', 0),          # %s is a special type of proposition
     ('therefore_true/1', 0),               # therefore %s is true
+    ('unconsidered_alternative/2', 0),     # something other than %s and %s, not considered, could be the case (D186)
+    ('unconsidered_alternative/2', 1),
     ('would_be_known/1', 0),               # %s would be known if it were true
 }
 

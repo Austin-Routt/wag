@@ -36,7 +36,9 @@
 # scheme of walton.yml is in some leaf, and that the regression items reach the reference's scheme by the path their
 # record implies. Change 5 (proposal D173, 2026-12-16) put its fourteen schemes in the leaves of their families, with
 # no new question: the pragmatic schemes beside ends and means (k17a asks for an effect that may follow too), the
-# answer schemes beside the schemes they answer.
+# answer schemes beside the schemes they answer. Change 6 (proposal D186, 2026-12-24) put its six the same way: the bridge
+# from popular opinion beside it, the domain versions beside their bases (greater_good with the weighings, precaution
+# with the possible harm and its bridge), and the causal switch and bridges beside cause to effect.
 format: wag-scheme-key/1
 version: 2
 unit: >-
@@ -91,7 +93,7 @@ nodes:
     if_no: k11
   k11:
     ask: Is the source a group or the public, with what many people or a group believe, accept or do as the reason?
-    if_yes: {schemes: [popular_opinion, pop_scheme, position_to_know_ad_populum, expert_opinion_ad_populum, deliberation_ad_populum, moral_justification_ad_populum, moral_justification_ad_populum_excuse, snob_appeal_ad_populum, appeal_to_vanity_ad_populum, rhetoric_ad_populum, common_folk_ad_populum, common_folks_group_ad_populum, popular_practice]}
+    if_yes: {schemes: [popular_opinion, pop_scheme, position_to_know_ad_populum, expert_opinion_ad_populum, deliberation_ad_populum, moral_justification_ad_populum, moral_justification_ad_populum_excuse, snob_appeal_ad_populum, appeal_to_vanity_ad_populum, rhetoric_ad_populum, common_folk_ad_populum, common_folks_group_ad_populum, popular_practice, bridge_from_popular_opinion]}
     if_no: k11a
   k11a:
     ask: Is the source a person whose conduct is offered as an example to imitate or to avoid?
@@ -131,7 +133,7 @@ nodes:
     if_no: {schemes: [end_and_means_bad, pragmatic_evaluation_bad, pragmatic_evaluation_bad_modal]}
   k18:
     ask: Does the reason weigh a good consequence against a bad one (that the action's good outweighs its bad, or the reverse)?
-    if_yes: {schemes: [good_outweighs_bad, bad_outweighs_good, slight_consequence]}
+    if_yes: {schemes: [good_outweighs_bad, bad_outweighs_good, slight_consequence, greater_good]}
     if_no: k18a
   k18a:
     ask: Does it argue that something is worth finding out before the decision is made?
@@ -215,7 +217,7 @@ nodes:
     if_no: k31a
   k31a:
     ask: Is the bad outcome only possible (the action may bring it about), with the claim that the possibility matters to the decision?
-    if_yes: {schemes: [negative_consequences_modal, bridge_from_possible_harm]}
+    if_yes: {schemes: [negative_consequences_modal, bridge_from_possible_harm, precaution]}
     if_no: k31b
   k31b:
     ask: Does the bad outcome go against the agent's own goals, or is the action a means to a bad end?
@@ -268,7 +270,7 @@ nodes:
   k48:
     ask: Does it infer the causal relation itself from a correlation?
     if_yes: {schemes: [correlation_to_cause]}
-    if_no: {schemes: [cause_to_effect, cause_to_effect_modal, factor_interference]}
+    if_no: {schemes: [cause_to_effect, cause_to_effect_modal, factor_interference, predicted_to_possible, bridge_from_causal_chain, bridge_from_causal_chain_modal]}
   k49:
     ask: Does it rest on one particular case, or on a comparison of cases, rather than on a general property?
     if_yes: k54

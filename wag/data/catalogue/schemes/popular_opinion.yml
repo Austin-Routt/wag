@@ -20,10 +20,8 @@ walton:
 formulas:
   variables: [A]
   premises:
-  - generally_true(A)
-  - favor(A)
-  assumptions:
   - generally_accepted(A)
+  - favor(A)
   exceptions:
   - doubting_general(A)
   conclusions:
@@ -44,12 +42,11 @@ families:
 premise_map:
 - entry: "4"
   label: General Acceptance Premise
-  formulas: [{formula: generally_true(A), locus: premise}, {formula: generally_accepted(A),
-      locus: assumption}]
-  note: predicate name says "true", template says "generally accepted as true". Added
-    the assumption generally_accepted(A), which has the same reading as the premise
-    and so encodes the same book premise.
-  status: drafted by Claude Code, 2026-10-22
+  formulas: [{formula: generally_accepted(A), locus: premise}]
+  note: 'the one acceptance premise, named so that it reads as accepted, not as true
+    (decisions D012 and D013, proposal D186): walton.yml had the premise generally_true(A)
+    and the assumption generally_accepted(A), with the same reading'
+  status: drafted by Claude Code, 2026-12-24
 - entry: "4"
   label: Presumption Premise
   formulas: [{formula: favor(A), locus: premise}]
@@ -63,23 +60,22 @@ critical_questions:
   book:
     entry: "4"
     label: CQ1
-  targets: [{formula: generally_true(A), locus: premise}, {formula: generally_accepted(A),
-      locus: assumption}]
-  note: In upstream walton.yml and the category file B/4, generally_accepted(A) sits
-    under the misspelled key "assumption:", which Carneades ignores, so the formula
-    was dropped at load; the cleaned walton.yml lists it under assumptions. Both formulas
-    have the same English reading, that A is widely accepted as true (see the discrepancy
+  targets: [{formula: generally_accepted(A), locus: premise}]
+  note: Since decisions D012 and D013 (proposal D186, change 6) walton.yml has one
+    acceptance premise, generally_accepted(A), which reads as accepted, not as true,
+    and is a premise as the compendium prints it; before, the premise generally_true(A)
+    and the assumption generally_accepted(A) said the same thing (see the discrepancy
     on the general acceptance premise). The book's ch. 4 asks the same of a large
-    majority of a reference group (p. 124). The book's ch. 4 puts the burden of this
-    question on the critic (p. 124); walton.yml makes it a premise, and the catalogue
-    follows walton.yml (see the discrepancy on the CQ1 burden).
+    majority of a reference group (p. 124), and puts the burden of this question on
+    the critic (p. 124); walton.yml makes it a premise, and the catalogue follows
+    walton.yml (see the discrepancy on the CQ1 burden).
   paraphrase: Is there real evidence that most people hold A, or is its popularity
     only asserted?
   answer: 'The proponent, once asked. Against: a poll or other evidence that opinion
     on A is divided, or that only a small or unrepresentative group holds it, which
-    undermines generally_true(A) and its duplicate generally_accepted(A). For: a representative
-    poll, or signs that A is common knowledge among those concerned.'
-  status: drafted by Claude Code, 2026-10-22
+    undermines generally_accepted(A). For: a representative poll, or signs that A
+    is common knowledge among those concerned.'
+  status: drafted by Claude Code, 2026-12-24
 - id: 4/CQ2
   book:
     entry: "4"
@@ -167,22 +163,28 @@ contrasts:
     that doing it is acceptable; choose popular_opinion when it cites what most people
     believe to conclude that there is a reason for A.
   status: drafted by Claude Code, 2026-10-22
+- scheme: bridge_from_popular_opinion
+  text: 'popular_opinion concludes only that general acceptance gives a reason for
+    A; choose bridge_from_popular_opinion for the further step from that reason to
+    A itself, where the claim backs A. Code both: popular_opinion for the reason,
+    the bridge for the step.'
+  status: drafted by Claude Code, 2026-12-24
 examples:
 - text: Most people in a national poll say that standing desks are better for your
     back, so there is some reason to think they are.
-  coding: 'A = standing desks are better for one''s back. Stated: generally_true(A)
-    (the poll), favor(A) (the step from acceptance to a reason). Supplied: generally_accepted(A),
-    which duplicates the premise. Conclusion: reason_in_favor(A). Those polled have
-    no special access to the matter, which keeps it popular_opinion, not position_to_know_ad_populum;
-    4/CQ2 would bring in the medical evidence.'
-  status: drafted by Claude Code, 2026-10-22
+  coding: 'A = standing desks are better for one''s back. Stated: generally_accepted(A)
+    (the poll), favor(A) (the step from acceptance to a reason). Conclusion: reason_in_favor(A).
+    Those polled have no special access to the matter, which keeps it popular_opinion,
+    not position_to_know_ad_populum; 4/CQ2 would bring in the medical evidence.'
+  status: drafted by Claude Code, 2026-12-24
 - text: Almost everyone now accepts that eating a lot of processed meat is bad for
     you.
-  coding: 'A = eating a lot of processed meat is bad for one''s health. Stated: generally_true(A).
-    Supplied: favor(A), generally_accepted(A). Conclusion: reason_in_favor(A). Offered
-    as a pro of a meat tax, it would back a premise about harm to health; 4/CQ1 asks
-    what shows that "almost everyone" accepts it.'
-  status: drafted by Claude Code, 2026-10-22
+  coding: 'A = eating a lot of processed meat is bad for one''s health. Stated: generally_accepted(A).
+    Supplied: favor(A). Conclusion: reason_in_favor(A). Offered as a pro of a meat
+    tax, it would back a premise about harm to health; 4/CQ1 asks what shows that
+    the acceptance is as wide as the claim says. A claim that goes on to A itself
+    adds the step bridge_from_popular_opinion.'
+  status: drafted by Claude Code, 2026-12-24
 - text: Most of the farmers in the valley have switched to drip irrigation, so it
     must be the sensible way to water crops here.
   coding: 'Near miss: it cites what most farmers do, and concludes that doing it is
@@ -194,16 +196,16 @@ examples:
 discrepancies:
 - kind: book-walton
   about: General Acceptance Premise
-  detail: 'walton.yml encodes the book''s one general acceptance premise twice: as
+  detail: 'walton.yml encoded the book''s one general acceptance premise twice: as
     the premise generally_true(A) and as the assumption generally_accepted(A), whose
-    English readings say the same thing (one template lacks a verb). The premise''s
-    name says "true", where the book''s premise is about acceptance.'
-  decision: 'Decided 2026-11-22 (D012): The duplicate goes: one acceptance premise
-    stays, named so that it reads as accepted, not as true. Not yet applied. Before:
-    Treat the two as one statement: 4/CQ1 targets both, and the premise map now lists
-    both. open: drop the assumption from walton.yml, or rename generally_true to say
-    what it means.'
-  status: drafted by Claude Code, 2026-10-22
+    English readings said the same thing (one template lacked a verb). The premise''s
+    name said "true", where the book''s premise is about acceptance.'
+  decision: 'Decided 2026-11-22 (D012) and applied 2026-12-24 (proposal D186, change
+    6): one acceptance premise stays, generally_accepted(A), named so that it reads
+    as accepted, not as true; its template reads "is generally accepted as true".
+    The premise generally_true(A) and the assumption are gone, and 4/CQ1 and the premise
+    map target the one premise.'
+  status: drafted by Claude Code, 2026-12-24
 - kind: book-walton
   about: ch. 4 forms
   detail: 'The book''s ch. 4 versions speak of a large majority of a named reference
@@ -222,13 +224,14 @@ discrepancies:
   detail: walton.yml concludes reason_in_favor(A), as the compendium's entry does;
     it is a statement about A, not A itself, so in an argument graph it does not support
     A without a further step. pop_scheme, by contrast, concludes is_true(A) and should_accept(A).
-  decision: 'Decided 2026-11-22 (D011): No. popular_opinion keeps reason_in_favor(A),
-    as the book concludes. Where a game needs it to meet A, a bridge scheme connects
-    them, with its own exception (D075''s rule for bridges). Not yet applied. Before:
-    open: whether the conclusion should be A, so that the argument can back a claim
-    directly, as a game move needs. Until then, code the conclusion as walton.yml
-    has it and say in the coding which claim it backs.'
-  status: drafted by Claude Code, 2026-10-22
+  decision: 'Decided 2026-11-22 (D011) and applied 2026-12-24 (proposal D186, change
+    6): popular_opinion keeps reason_in_favor(A), as the book concludes. Where a game
+    needs the argument to meet A, bridge_from_popular_opinion connects them, an explicit
+    warrant with an exception of its own, acceptance_not_evidence(A) (D075''s rule
+    for bridges), never counted as evidence beside the reason it bridges. Code the
+    conclusion as walton.yml has it, and the further step to A, where the claim backs
+    A itself, with the bridge.'
+  status: drafted by Claude Code, 2026-12-24
 - kind: other
   about: assumption key
   detail: Upstream walton.yml and the category file B_source-based-arguments/4 list
@@ -244,14 +247,13 @@ discrepancies:
   detail: The book's ch. 4 puts the burden of the first two critical points, whether
     the majority really accepts A and whether other evidence tells against A, on the
     opponent (p. 124). The compendium's CQ1 asks what evidence supports the acceptance,
-    and walton.yml makes it the premise generally_true(A), the proponent's burden
+    and walton.yml makes it the premise generally_accepted(A), the proponent's burden
     once asked.
-  decision: 'Decided 2026-11-22 (D013): No: general acceptance is a premise, as the
-    compendium prints it (4). A context that presumes it is a later option of the
-    game, not a change to the scheme. Not yet applied. Before: Follow walton.yml:
-    the formulas decide. open: whether the acceptance should be presumed, as an assumption,
-    as ch. 4 suggests.'
-  status: drafted by Claude Code, 2026-10-22
+  decision: 'Decided 2026-11-22 (D013) and applied 2026-12-24 (proposal D186, change
+    6): general acceptance is a premise, generally_accepted(A), as the compendium
+    prints it (4). A context that presumes it is a later option of the game, not a
+    change to the scheme.'
+  status: drafted by Claude Code, 2026-12-24
 classification:
   source: dependent
   reasoning: ""
@@ -292,3 +294,8 @@ history:
   what: 'Revised after the independent model check of 2026-10-22 (findings applied:
     the CQ1 burden of ch. 4 recorded; 4/CQ1 paraphrased afresh; a poll of people without
     special access as the first example; two details corrected; the specialises note)'
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'D012, D013 and D011 applied (proposal D186, change 6): one premise generally_accepted(A),
+    which the premise map and 4/CQ1 target; the examples'' codings, three discrepancies
+    and the contrast with bridge_from_popular_opinion drafted'

@@ -64,7 +64,10 @@ func TestPromptsRefusesAnUnknownDataset(t *testing.T) {
 }
 
 // The annotators' instrument is frozen for its gate: `wag-llm prompts
-// --dataset kialo-13292-batch2` writes, byte for byte, what change 5 wrote
+// --dataset kialo-13292-batch2` writes, byte for byte, what change 6's
+// catalogue writes (proposal D186, 2026-12-24: walton.yml, questions.json and
+// families.json change; its system prompt 334,370 characters, sha256
+// 1452ffcb…), which change 6 (a)'s gate runs. Change 5's wrote
 // (decisions D172 and D173, 2026-12-17, proposal D173's version 3: its system
 // prompt 325,872 characters, sha256 342caede…), which change 5's gate runs;
 // versions 1 and 2, which their reviews stopped before any run, were 314,126
@@ -87,10 +90,10 @@ func TestTheAnnotatorsInstrumentIsFrozen(t *testing.T) {
 	if err := json.Unmarshal(b, &pf); err != nil {
 		t.Fatal(err)
 	}
-	const system = "342caededf36780eeb966ff8a6802f6ad8fcb5992328680f66fdddff90bfb50e"
-	const file = "907c9609779cfdfcb35a83f71cfd537ac896bc4b6dbd64b7fbe97187b40b1e86"
-	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 325872 {
-		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 325872", pf.SystemSHA256, len([]rune(pf.System)), system)
+	const system = "1452ffcbb8056b54a295cc03c735fa8a822a347fc584b70ea7dfdbd83fdf4f1e"
+	const file = "575ed94807e30608940eef6c989318433fbdbf004e75bcaa2dc9f84e4931147e"
+	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 334370 {
+		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 334370", pf.SystemSHA256, len([]rune(pf.System)), system)
 	}
 	if h := sha256.Sum256(b); hex.EncodeToString(h[:]) != file {
 		t.Errorf("the prompts file changed: sha256 %s, frozen %s", hex.EncodeToString(h[:]), file)

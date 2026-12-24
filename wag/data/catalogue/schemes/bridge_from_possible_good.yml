@@ -171,6 +171,9 @@ contrasts:
 - scheme: good_outweighs_bad
   text: ""
   status: todo
+- scheme: greater_good
+  text: ""
+  status: todo
 - scheme: positive_consequences_modal
   text: 'The modal variant concludes that A may be worth doing for G; the bridge takes
     that conclusion, with matters_to_decision(A,G), to should_be_performed(A). Code
@@ -178,6 +181,9 @@ contrasts:
     §3.1, OC15).'
   status: drafted by Claude Code, 2026-11-25
 - scheme: negative_consequences_modal
+  text: ""
+  status: todo
+- scheme: precaution
   text: ""
   status: todo
 - scheme: bridge_from_possible_harm
@@ -215,6 +221,12 @@ contrasts:
   text: ""
   status: todo
 - scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain_modal
   text: ""
   status: todo
 examples:

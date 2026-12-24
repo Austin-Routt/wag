@@ -101,17 +101,22 @@ critical_questions:
     entry: "49"
     label: CQ3
   targets: [{formula: 'causes(E1,E2)', locus: premise}]
-  note: Weakest link. The book's question tells the critic where to aim and to put
-    the questions proper to that kind of link; for a causal link these are cause_to_effect's
-    (how strong, what evidence, what could interfere).
+  note: 'Weakest link. The book''s question tells the critic where to aim and to put
+    the questions proper to that kind of link; for a causal link these are cause_to_effect''s
+    (how strong, what evidence, what could interfere). The slope''s question on the
+    strength of its link (decision D036, proposal D186, change 6): causes(E1,E2) is
+    read as a tendency, strong or weak, and this question asks whether the weakest
+    link is strong enough for the conclusion; the book''s first question, 49/CQ1,
+    asks which steps are stated, and keeps its text.'
   paraphrase: Which link in the chain is the weakest, and does the one event there
     really lead to the next?
   answer: 'The proponent, once asked. Against: evidence that at this link E1 would
     probably not lead to E2 (a check on the way, a point where someone must decide,
-    a low likelihood), which undermines causes(E1,E2); every earlier step depends
-    on it, so a broken link stops the slope. For: evidence that E1 would very likely
-    lead to E2 in the circumstances.'
-  status: drafted by Claude Code, 2026-10-22
+    a low likelihood), so that the link is too weak to carry the bad outcome back
+    to E1, which undermines causes(E1,E2); every earlier step depends on it, so a
+    broken link stops the slope. For: evidence that E1 would very likely lead to E2
+    in the circumstances.'
+  status: drafted by Claude Code, 2026-12-24
 summary:
   text: 'Use it for one link of a causal slippery slope: an event E1 would lead to
     an event E2, and E2 would entail horrible costs, so E1 would entail them too.
@@ -136,6 +141,9 @@ contrasts:
     for a hypothetical causal step whose effect is the point, or that explains, beside
     a consequences argument, how its consequence could come about.
   status: drafted by Claude Code, 2026-10-22
+- scheme: predicted_to_possible
+  text: ""
+  status: todo
 - scheme: correlation_to_cause
   text: 'Not a close relative: correlation_to_cause argues for a causal link from
     a correlation. It may back the premise causes(E1,E2) of an inductive step, but
@@ -146,6 +154,12 @@ contrasts:
     no claim that one event brings on the other and no evaluation passed along.'
   status: drafted by Claude Code, 2026-10-22
 - scheme: factor_interference
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain_modal
   text: ""
   status: todo
 - scheme: slippery_slope_base_case
@@ -203,20 +217,14 @@ discrepancies:
   detail: In the book each step would plausibly lead to the next, in the circumstances
     and so far as anyone can tell, and the steps need not be causal. walton.yml's
     link is causes(E1,E2), the same unqualified causal premise as cause_to_effect's.
-  decision: 'Decided 2026-11-22 (D036): The first: causes(E1,E2) is read as a tendency,
-    strong or weak, and each scheme''s first question asks whether it is strong enough
-    for its conclusion, as the book''s question on the strength of the causal generalization
-    does. The modal schemes cover what may happen (D008). (The review proposed links
-    typed by strength; the book carries strength in its question, and a strength argument
-    would change every causal scheme.) Not yet applied. Before: No change for now:
-    read causes(E1,E2) here as "E1 would plausibly lead to E2 in these circumstances",
-    and treat a weak link as a reason to answer 49/CQ3 against it. open: whether causes(E1,E2)
-    should get a weaker counterpart for the slope''s links. cause_to_effect_modal
-    (2026-10-22, audit N8) does not give one: it keeps causes(E1,E2) and makes only
-    the cause and the effect possible (its discrepancy on the Major Premise). Slopes
-    whose steps are precedents or classifications have schemes of their own (50, 51,
-    52), only two of them in walton.yml.'
-  status: drafted by Claude Code, 2026-10-22
+  decision: 'Decided 2026-11-22 (D036) and applied 2026-12-24 (proposal D186, change
+    6): causes(E1,E2) is read as a tendency, strong or weak, here that E1 would plausibly
+    lead to E2 in these circumstances. The question on whether the link is strong
+    enough for the conclusion is 49/CQ3, on the weakest link; 49/CQ1, the book''s
+    first question, asks which steps are stated, and is not reworded. No weaker counterpart
+    of causes(E1,E2) is added. Slopes whose steps are precedents or classifications
+    have schemes of their own (50, 51, 52), only two of them in walton.yml.'
+  status: drafted by Claude Code, 2026-12-24
 - kind: book-walton
   about: Conclusion
   detail: horrible_costs(E1), that each intermediate event would entail horrible costs,
@@ -300,3 +308,8 @@ history:
     the example of 13292.14 says how the gold codes the claim''s causal steps now
     (cause_to_effect_modal), after the independent review of the identity contract
     (E5).'
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'D036 applied (proposal D186, change 6): 49/CQ3, the slope''s question on
+    the strength of its link, asks whether the weakest link is strong enough for the
+    conclusion; the discrepancy on the recursive premise says why 49/CQ1 is not reworded'

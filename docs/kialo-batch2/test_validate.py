@@ -616,14 +616,16 @@ class Rules(unittest.TestCase):
         # Sign's CQ:other_event is asked of the argument: a challenge about
         # the whole instance (formula null) names it, one at a formula does
         # not. The sign instance is planted (the gold has none); its
-        # exception more_reliable takes no argument, a formula, not an atom.
+        # exception names the finding and the event since D002 (proposal
+        # D186), more_reliable(A,B), where it was the 0-ary more_reliable.
         def plant(formula):
             g = copy.deepcopy(GOLD)
             it = item(g, '13292.9')
             iid = next_id(it)
             b = {'A': 'meat_industry_harmed', 'B': 'tax_revenue_reduced'}
             prem = [('premise', 'finding_true(meat_industry_harmed)'), ('premise', 'indicated_true(tax_revenue_reduced,meat_industry_harmed)'),
-                    ('assumption', 'strong_correlation(meat_industry_harmed,tax_revenue_reduced)'), ('exception', 'more_reliable')]
+                    ('assumption', 'strong_correlation(meat_industry_harmed,tax_revenue_reduced)'),
+                    ('exception', 'more_reliable(meat_industry_harmed,tax_revenue_reduced)')]
             it['instances'].append({'id': iid, 'primary': False, 'bindings': b,
                                     'scheme': {'walton_id': 'sign', 'compendium': None, 'wag_id': 'AS:sign', 'fit': 'reconstructed',
                                                'confidence': 0.4, 'alternatives': []},
@@ -3093,7 +3095,7 @@ def kind_discussion(kind):
                 'id': 'fx.1#2', 'primary': False, 'by': 'the discussion', 'scheme': scheme('correlation_to_cause', 'reconstructed', 0.6),
                 'bindings': {'E1': 'evening_screen_use', 'E2': 'poor_sleep'},
                 'premises': [pm('premise', corr, 'inferred', 'fx.2'),
-                             pm('assumption', 'explanatory_theory(evening_screen_use,poor_sleep)'), pm('exception', both)],
+                             pm('assumption', 'more_than_coincidence(evening_screen_use,poor_sleep)'), pm('exception', both)],
                 'conclusion': {'formula': thesis, 'en': thesis}}], role('none', None), thesis_target),
             record('fx.2', text['fx.2'], [none('fx.2', corr)], role('cq_answer', 'for', '29 CQ1'),
                    target('fx.1', 'pro', 'fx.1', 'fx.1#2', 'premise', corr), narrative_form='none'),

@@ -176,6 +176,9 @@ contrasts:
 - scheme: good_outweighs_bad
   text: ""
   status: todo
+- scheme: greater_good
+  text: ""
+  status: todo
 - scheme: positive_consequences_modal
   text: ""
   status: todo
@@ -185,6 +188,9 @@ contrasts:
     agent''s own goals is coded with negative_consequences_modal and its bridge, with
     33.3 named in notes (docs/kialo-batch2/guidelines.md §3.1, OC15).'
   status: drafted by Claude Code, 2026-11-25
+- scheme: precaution
+  text: ""
+  status: todo
 - scheme: bridge_from_possible_good
   text: ""
   status: todo
@@ -216,6 +222,12 @@ contrasts:
   text: ""
   status: todo
 - scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain_modal
   text: ""
   status: todo
 - scheme: practical_reasoning2
