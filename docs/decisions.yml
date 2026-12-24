@@ -1121,7 +1121,8 @@ decisions:
   docs: ["docs/plan.md §7 item 1"]
   decided:
     date: "2026-11-22"
-    by: owner (standing rule of 2026-11-22)
+    by: owner (standing rule of 2026-11-22); superseded by the owner, 2026-12-24 ("The book's text is in WAG's
+      public repository is fine; this is a settled matter.")
     decision: >-
       No book text in the public repository, as plan §1 says: the
       transcription of pp. 1-138 moves to the private workspace; the copy
@@ -1130,7 +1131,13 @@ decisions:
       repeat the book are rewritten in our words. Rewriting the public history
       is D078. (The review allowed scoped excerpts in public; that contradicts
       plan §1.)
-    recorded: "docs/decisions.yml; docs/plan.md (its recorded dispositions: \"The implementation remains open\"); to apply: the transcription of pp. 1-138 (docs/book-catalogue) to the private workspace, the copy check from hashed word sequences, the quoted questions as paraphrases, and walton.yml's templates that repeat the book in our words (the register audit of 2026-12-21)"
+      Superseded by the owner on 2026-12-24: the book's text in WAG's public
+      repository is fine, and the matter is settled. The transcription of
+      pp. 1-138 (docs/book-catalogue), the quoted questions and walton.yml's
+      templates stay as they are; nothing is moved, paraphrased or rewritten
+      for this decision. The licences still do not cover the book's text
+      (LICENSING.md), and the copy check stays as it is.
+    recorded: "docs/decisions.yml; docs/plan.md §7 item 1; LICENSING.md; README.md (known issue 6); superseded by the owner on 2026-12-24, so nothing remains to be done"
 
 - id: D046
   title: Paid model access
