@@ -529,6 +529,9 @@ def generate():
                     tt = parse(f)
                     k = key(tt)
                     rd = reading(tt, lang).rstrip('.')
+                    # A connective that joins the template's sentence to the scheme's earlier premise ("But, if you do
+                    # not do ..."), which the question does not continue (the system review of 24 December 2026, CAT-3).
+                    rd = re.sub(r'^(?:But|And|So|Yet),?\s+', '', rd)
                     if len(rd) > 1 and rd[0].isupper() and rd[1].islower():
                         rd = rd[0].lower() + rd[1:]  # a sentence of walton.yml's, read inside the question
                     if r in ('premise', 'assumption'):

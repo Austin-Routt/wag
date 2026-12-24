@@ -4390,7 +4390,7 @@
    "name": "Argument From Negative Consequences - Prudential Inference: 33 CQ2",
    "semantic_type": "action",
    "book": "33/CQ2",
-   "question_template_en": "Does it hold that but, if you do not do {X}, some consequence {C}, which will be very bad for you, will occur, or is likely to occur?",
+   "question_template_en": "Does it hold that if you do not do {X}, some consequence {C}, which will be very bad for you, will occur, or is likely to occur?",
    "typed_as": "premise",
    "typing": "walton.yml's premise, asked at the premise as every game scheme asks its premises' and assumptions' questions (CQ:expertise, CQ:possibility); the proponent answers",
    "answer_en": {
