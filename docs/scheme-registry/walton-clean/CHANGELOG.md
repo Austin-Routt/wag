@@ -1,29 +1,29 @@
 # walton.yml cleanup: changelog
 
-Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (2790 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): the same 111 schemes in the same order, 34 of them changed by the owner's decisions (`ad_baculum`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `danger`, `division_generic`, `end_and_means_1`, `evidence_hypothesis_falsification`, `fear`, `from_example`, `group_2`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `waste`), and 33 added by them (`a_fortiori`, `bad_outweighs_good`, `better_course`, `better_means`, `bridge_from_agent`, `bridge_from_continuing`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `counterexample`, `end_and_means_bad`, `end_and_means_less_bad`, `factor_interference`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `harm_reduction`, `incentive_prediction`, `lesser_evil`, `negative_consequences_modal`, `negative_consequences_reasoning`, `parallel_argument_refutation`, `positive_consequences_modal`, `pragmatic_evaluation_bad`, `pragmatic_evaluation_bad_modal`, `pragmatic_evaluation_good`, `pragmatic_evaluation_good_modal`, `precedent_slippery_slope`, `relevant_difference`, `slight_consequence`, `sunk_costs_precommitment`, `treat_alike`, `whole_into_parts`); 144 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
+Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (2864 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): 110 of the upstream 111 schemes, in the same order, 38 of them changed by the owner's decisions (`ad_baculum`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `danger`, `defeasible_modus_ponens`, `division_generic`, `end_and_means_1`, `established_rule`, `evidence_hypothesis_falsification`, `exceptional`, `fear`, `from_example`, `group_2`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `regulative_rule`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `waste`); 1 removed by them (`rule`: the first upstream scheme a decision removes, retired for its two forms, D026); and 37 added by them (`a_fortiori`, `bad_outweighs_good`, `better_course`, `better_means`, `bridge_from_agent`, `bridge_from_continuing`, `bridge_from_exceptional_case`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `counterexample`, `end_and_means_bad`, `end_and_means_less_bad`, `established_rule_actor`, `factor_interference`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `harm_reduction`, `incentive_prediction`, `lesser_evil`, `negative_consequences_modal`, `negative_consequences_reasoning`, `parallel_argument_refutation`, `positive_consequences_modal`, `pragmatic_evaluation_bad`, `pragmatic_evaluation_bad_modal`, `pragmatic_evaluation_good`, `pragmatic_evaluation_good_modal`, `precedent_slippery_slope`, `relevant_difference`, `rule_evaluative`, `rule_prescriptive`, `slight_consequence`, `sunk_costs_precommitment`, `treat_alike`, `whole_into_parts`); 147 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
 
 ## Gate
 
 `check/main.go` (Go, the Carneades-4 at `carneades-4`, the repository's root), one process per file. Since 2026-11-22 that is the schemes library's engine with WAG's fixes ([`CARNEADES_FORK.md`](../../../CARNEADES_FORK.md)). Check 1 also decodes with yaml.v2 `UnmarshalStrict`, which rejects unknown keys (`assumption:`) and duplicate keys. The engine's own import is now strict too. When it refuses a file, the check reads the file again leniently, as the engine before 2026-11-22 did (a duplicate key keeps its last value, an unknown field is dropped), so that checks 2–4 and the semantic diff still run; the import error stays in the report.
 
-| | original | syntax fixes only | **cleaned** | cleaned + 2 proposals (not applied) |
+| | original | syntax fixes only | **cleaned** | cleaned + 1 proposal (not applied) |
 |---|---|---|---|---|
 | 1 YAML / import error | yaml: line 733: mapping values are not allowe | yaml: unmarshal errors: line 56: key "biased/…; read leniently | none | none |
 | 1 strict-decode errors | 1 | 3 | 0 | 0 |
 | 1 stderr during import | none | yes | none | none |
-| 2 validator problems (before / after instantiation) | – | 142 / 155 | 5 / 5 | 0 / 0 |
-| 3 schemes failing InstantiateScheme checks | – | 34 of 111 | 0 of 144 | 0 of 144 |
+| 2 validator problems (before / after instantiation) | – | 142 / 155 | 3 / 3 | 0 / 0 |
+| 3 schemes failing InstantiateScheme checks | – | 34 of 111 | 0 of 147 | 0 of 147 |
 | 4 language problems | – | 93 | 0 | 0 |
-| schemes passing checks 2–4 | – | 66 of 111 | 142 of 144 | 144 of 144 |
+| schemes passing checks 2–4 | – | 66 of 111 | 146 of 147 | 147 of 147 |
 | **GATE** | **FAIL** | **FAIL** | **FAIL** | **PASS** |
 
 (The validator count before instantiation for the syntax-only file includes one entry for the term-parser errors printed to stderr, and 4 for the reserved names `is` (D084) and `true` (repaired by the cleaning), which the engine's validator has reported since 2026-11-22; the audit's 137 is the same list without these 5.)
 
-**The cleaned file does not pass the whole gate.** Checks 1, 3 and 4 pass for all 144 schemes, and check 2 passes for 142. Two fail one validator rule only: every variable must occur in a premise. In `ad_hominem` and `regulative_rule`, a variable occurs only in the conclusion or an exception. Fixing that means adding or changing a premise, which the rules for this cleanup forbid. See [Schemes that cannot pass without a change of meaning](#schemes-that-cannot-pass-without-a-change-of-meaning). D084 renamed the reserved predicate `is/2` to `is_a/2` in `group_2`, `rule_physical_world_1` and the language key, preserving the template and argument order. The engine reported three related reserved-name problems before this migration; they are now gone. These schemes still instantiate correctly (check 3), and WAG's loader does not run the validator.
+**The cleaned file does not pass the whole gate.** Checks 1, 3 and 4 pass for all 147 schemes, and check 2 passes for 146. One fails one validator rule only: every variable must occur in a premise. In `ad_hominem`, a variable occurs only in the conclusion or an exception. Fixing that means adding or changing a premise, which the rules for this cleanup forbid. See [Schemes that cannot pass without a change of meaning](#schemes-that-cannot-pass-without-a-change-of-meaning). D084 renamed the reserved predicate `is/2` to `is_a/2` in `group_2`, `rule_physical_world_1` and the language key, preserving the template and argument order. The engine reported three related reserved-name problems before this migration; they are now gone. The scheme still instantiates correctly (check 3), and WAG's loader does not run the validator. `regulative_rule` failed the same rule until 2026-12-24, when decision D105 (proposal D019-D020-D024-D026) gave its agent a premise of its own, `addressee_of(A,X)`.
 
 WAG's own lint (`wag-cli --lint --data DIR`, with the cleaned file as `schemes/core.yml` and a copy of WAG's NASCQ data) reports **0 errors and 1 warning** for the cleaned file. The warning is `no template for ¬/1`: WAG's convention is a `¬p/n` key per negated predicate, and without one a negation reads "it is not the case that …". WAG's lint no longer loads the syntax-only file, since the engine's import became strict (`check/wag-lint-syntax-only.txt`; before 2026-11-22 it reported 58 language findings). Its NASCQ findings come from WAG's data, which targets `core.yml`, and are not about this file.
 
-`check/semantic-diff.txt` compares what Carneades loads from the syntax-only file and from the cleaned file, after the renames below. The only scheme-level differences are the syntax fixes that restore a dropped formula (`popular_opinion`, `verbal_classification_arbitrariness`), the two formulas that lose the space before their bracket (`from_model`'s `carry_out_act(A,X)` and `abductive_backward`'s `data_account(A1,D)`, D154: Carneades' parser accepts the space, and the dumps give each formula as written), the three variable declarations, the four D081 repairs accepted under delegated authority, and the owner's decisions (below; the added scheme is listed, not compared). The six primed-variable schemes are identical apart from the variable names.
+`check/semantic-diff.txt` compares what Carneades loads from the syntax-only file and from the cleaned file, after the renames below. The only scheme-level differences are the syntax fixes that restore a dropped formula (`popular_opinion`, `verbal_classification_arbitrariness`), the two formulas that lose the space before their bracket (`from_model`'s `carry_out_act(A,X)` and `abductive_backward`'s `data_account(A1,D)`, D154: Carneades' parser accepts the space, and the dumps give each formula as written), the three variable declarations, the four D081 repairs accepted under delegated authority, and the owner's decisions (below; the added schemes and the removed one, `rule`, are listed, not compared). The six primed-variable schemes are identical apart from the variable names.
 
 ## Diff size
 
@@ -34,11 +34,11 @@ WAG's own lint (`wag-cli --lint --data DIR`, with the cleaned file as `schemes/c
 | variable | 24 | 22 |
 | template | 46 | 44 |
 | repair — needs approval | 0 | 0 |
-| repair — owner decision | 184 | 154 |
-| addition — owner decision | 654 | 64 |
-| **total** | **1039** | **352** distinct lines (a line can carry edits of several categories) |
+| repair — owner decision | 215 | 182 |
+| addition — owner decision | 735 | 79 |
+| **total** | **1151** | **388** distinct lines (a line can carry edits of several categories) |
 
-Unified diff against the original (`walton.diff`): 279 lines removed, 1000 added. That is 273 lines changed in place, 6 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), 7 inserted (the templates `cannot_present_sametime/3` and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); 838 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
+Unified diff against the original (`walton.diff`): 296 lines removed, 1091 added. That is 277 lines changed in place, 19 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), the conclusion that was listed as a premise, `rule`'s twelve lines (D026) and `excuse/0` (D105)), 7 inserted (the templates `cannot_present_sametime/3` and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); 950 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
 
 Typo edits by kind: predicate names (incl. 1 key deleted) 48, template words 26, sources 22, titles 16, scheme ids 4, other 1. The `popular_practise` rename also renames the scheme id (counted under predicate names). The titles count includes the 5 lines inserted for `abduction`'s `meta` block (D154): its key, its title, and its source's key and two lines.
 
@@ -76,6 +76,7 @@ These change what schemes say, add one, or apply an authorized vocabulary migrat
 | `finding_out_first` (new) | written for WAG: premises `settles_whether(I,A,G)`, `done_in_time(I,A)` and `worth_its_costs(I,A,G)`; conclusion `worth_finding_out_first(A,G)` (new templates) | 2026-11-26 | Decision D095 (3), taken by the owner (WAG's proposal D095, version 2, after an independent review). The answer scheme for the bridges' exception: it concludes the exception from the conditions of the owner's declaration under D053, that an investigation I would settle whether A brings about G, reliably enough, before the decision on A must be taken, at a cost and risk worth bearing, so that the game can tell a made-out answer from a bare claim of knowability. No premise makes the decision wait. After Walton, The New Dialectic (1998), p. 203, and Fundamentals of Critical Argumentation (2006), p. 85; not in the compendium. |
 | `cause_to_effect`, `cause_to_effect_modal` | exception `interference(E1)` → `interference(E1,E2)`; the template `interference/1` replaced by `interference/2`; `cause_to_effect`'s source names the book's entry 28 (p. 328) and the reference it prints | 2026-11-27 | Decisions D071 (2026-11-22) and D097 (2026-11-27), and D040 (WAG's proposal D040-D071-D097, version 2, after an independent review). A formula with the cause alone was shared by every causal step from that cause, and in Carneades an exception that holds undercuts every argument that lists it: an answer that blocked one effect blocked the steps to all the others. The exception names the effect it blocks; the template says that another causal factor in the case keeps, or would keep, the cause from bringing about the effect. |
 | `division_generic` | premise `all_parts_property(A,P)` → `has_property(A,P)`; conclusion `has_property(A,P)` → `all_parts_property(A,P)`; assumption `all_parts_has(A,P)` → `divisionally_hereditary(A,P)` (new template); the template `has_property/2` loses its "Therefore," | 2026-12-06 | Decision D042 (2026-11-22), applied with D154 (2026-12-06), which the owner decided after the reviews of wave 0 (WAG's proposal D042-D154). `division_generic` was a copy of `composition_generic`, from the parts to the whole, the registry's one tolerated error. Division runs from the whole to its parts (the compendium's 10.1, p. 317; its cited source, Woods and Walton 1982, pp. 206–208): composition's two statements the other way round (p. 208), with an assumption of its own, that the property passes from the whole to each of its parts (its divisional heredity, p. 207), which 10.1's question asks about. `has_property(A,P)` is now a premise as well as a conclusion, so its template no longer opens with a conclusion's "Therefore,". The new template is in our own words. |
+| `defeasible_modus_ponens`, `established_rule`, `regulative_rule`, `exceptional`, `precedent_slippery_slope`; `established_rule_actor`, `rule_evaluative`, `rule_prescriptive`, `bridge_from_exceptional_case` (new); `rule` (removed) | defeasible modus ponens: premise `implies(A,B)` → `defeasibly_implies(A,B)`, exception `rule_excepted(A,B)`; the established rule: exceptions `conflicting_or_overriding_rule(R,C)` and `rule_exception_or_excuse(R,C)`; the regulative rule: premise `addressee_of(A,X)`, exception `excuse` → `excuse_or_overriding_duty(A,X)`; the exceptional case: variables `[A,X]` → `[R,X]`, `rule_can_waived(X)` → `waivable_for_exceptions(R)`, `case_exception(A)` → `case_exception(R,X)`, the duplicated assumption `case_exception(A)` → `exception_backed(R,X)`, conclusion `rule_waived(R,X)`, source p. 148 → p. 147; the precedent slope: conclusion `¬case_exception(C0)` → `¬case_exception(R,C0)`; `rule` retired for its evaluative and prescriptive forms; the established rule's actor and action form and the bridge from an exceptional case added; templates: eighteen added, `applicable/1`, `do_obligator/0` and `obligatory/1` reworded, `excuse/0` removed | 2026-12-24 | Decisions D019, D020, D024, D025 and D026 (2026-11-22, under the owner's standing rule) and D104-D108 (registered under it on 2026-11-28), WAG's proposal D019-D020-D024-D026, version 6, applied on change 6 (a)'s branch with the recommended texts of its choices (C1)-(C7), pending the owner's answers to (C1), (C4) and (C6). An exception names what it blocks: the defeasible rule from A to B, the established rule R in its application to C, the regulative rule's agent and act. The book's 55.2 prints an evaluation and a conduct with a slash, so `rule` bound both in every formula; each reading is now a scheme of its own. The exceptional case binds its rule and its case, as the book's 56 (p. 344) and its source (Walton 1995, p. 147) tie them, and its assumption is 56's second question as a statement, where the premise was listed again (point (g)). The bridge carries a qualifying case whose waiver takes effect to the established rule's third exception (D108). Templates are our own, or the schemes library's where the decisions adopt its wording. |
 
 ## D081 repairs accepted after independent source review
 
@@ -153,6 +154,12 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **17** · template · template has no %s for arity 1; no scheme uses the predicate, so the arity is set to fit the template instead of inventing an argument (used by: no scheme)
   - before: `  action_fit_quality/1: "Description of action actually fit the quality."`
   - after: `  action_fit_quality/0: "Description of action actually fit the quality."`
+- **18** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, the schemes library's (D024, D025, D105) (used by: established_rule_actor)
+  - before: _(none)_
+  - after: `  action_rule_excuse/4: "Case %s supplies an exception, extenuating circumstance or excuse under rule %s for actor %s's noncompliance with action %s."`
+- **19** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, the schemes library's (D024, D025, D105) (used by: regulative_rule)
+  - before: _(none)_
+  - after: `  addressee_of/2: "%s is subject to the rule concerning %s."`
 - **21** [insert after] · addition — owner decision · template for the 33.3 scheme added below, in our own words (the category file's repeats the book) (used by: negative_consequences_reasoning)
   - before: _(none)_
   - after: `  agent_bring_about/2: "Bringing about %s would lead to %s."`
@@ -180,6 +187,11 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **34** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: treat_alike)
   - before: _(none)_
   - after: `  applied_to/2: "The criterion %s is applied to %s."`
+- **34** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); point (b): a template corrected, our own words or the schemes library's (applicable/1 of a rule, not of an argument; the book's slash printed as 'prohibited -obligatory-' in the obligation form) (used by: established_rule)
+  - before: `  applicable/1: "Argument %s is applicable."
+  applied_to/2: "The criterion %s is applied to %s."`
+  - after: `  applicable/1: "Rule %s applies to the case at hand."
+  applied_to/2: "The criterion %s is applied to %s."`
 - **38** · typo · misspelled predicate (used by: pragmatic_inconsistency)
   - before: `  arguement_not_accepted/2: "Therefore, %s's argument %s should not be accepted."`
   - after: `  argument_not_accepted/2: "Therefore, %s's argument %s should not be accepted."`
@@ -255,6 +267,12 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **69** · typo · misspelled predicate (used by: opposition-normative)
   - before: `  cannot_recieve_evaluation/2: "%s cannot receive the evaluation %s at the same time and in the same respect."`
   - after: `  cannot_receive_evaluation/2: "%s cannot receive the evaluation %s at the same time and in the same respect."`
+- **76** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, in our own words (used by: exceptional, precedent_slippery_slope)
+  - before: _(none)_
+  - after: `  case_exception/2: "%[2]s is an exception to %[1]s."`
+- **77** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, in our own words (used by: bridge_from_exceptional_case)
+  - before: _(none)_
+  - after: `  case_of/2: "%s is a conclusion about the case %s."`
 - **80** · typo · template word 'arguement' (used by: verbal_classification_vagueness)
   - before: `  certainity_no_need/2: "In arguement %s property %s doesn't need to be certain for the sake of the argument." `
   - after: `  certainity_no_need/2: "In argument %s property %s doesn't need to be certain for the sake of the argument." `
@@ -294,6 +312,12 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **97** · template · the template has 3 %s and both schemes use conflict_goals(P,A2,A) with 3 arguments (used by: no scheme)
   - before: `  conflict_goals/2: "%s has some other goals %s that conflict with %s." `
   - after: `  conflict_goals/3: "%s has some other goals %s that conflict with %s." `
+- **97** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, the schemes library's (D024, D025, D105) (used by: established_rule_actor)
+  - before: _(none)_
+  - after: `  conflicting_action_rule/4: "In case %s, an established rule conflicts with or overrides rule %s for actor %s and action %s."`
+- **97** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, the schemes library's (D024, D025, D105) (used by: established_rule)
+  - before: _(none)_
+  - after: `  conflicting_or_overriding_rule/2: "Another established rule conflicts with or overrides rule %s in its application to conclusion %s."`
 - **98** [insert after] · addition — owner decision · template for the formulas of proposal D022-D093, in our own words (used by: bridge_from_continuing)
   - before: _(none)_
   - after: `  continues_trying/2: "%s would continue the effort to realize %s."`
@@ -336,6 +360,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **118** · typo · template words 'prohibite -obligator-' (cf. obligatory/1: 'prohibited -obligatory-') (used by: regulative_rule)
   - before: `  do_obligator/0: "One must not do what is prohibite -obligator-."`
   - after: `  do_obligator/0: "One must not do what is prohibited -obligatory-."`
+- **118** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); point (b): a template corrected, our own words or the schemes library's (applicable/1 of a rule, not of an argument; the book's slash printed as 'prohibited -obligatory-' in the obligation form) (used by: regulative_rule)
+  - before: `  do_obligator/0: "One must not do what is prohibited -obligatory-."`
+  - after: `  do_obligator/0: "What is obligatory must be done, and what is prohibited must not be done."`
 - **119** [insert after] · addition — owner decision · template for the answer scheme's premises (D095), in our own words (used by: finding_out_first)
   - before: _(none)_
   - after: `  done_in_time/2: "%s can be done before the decision on action %s must be taken."`
@@ -348,15 +375,33 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **122** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: end_and_means_1)
   - before: _(none)_
   - after: `  end_too_slight/2: "In judging %s, the benefit of serving the end %s is too slight to justify a favourable verdict."`
+- **123** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, the schemes library's (D024, D025, D105) (used by: established_rule_actor)
+  - before: _(none)_
+  - after: `  established_action_rule/4: "In case %s, rule %s is established for actor %s and requires action %s as an instance of its action types."`
+- **123** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, the schemes library's (D024, D025, D105) (used by: established_rule_actor)
+  - before: _(none)_
+  - after: `  established_action_warrant/4: "In case %s, established rule %s obliges actor %s to perform included action %s unless a relevant exception applies."`
+- **124** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, in our own words (used by: rule_evaluative)
+  - before: _(none)_
+  - after: `  evaluation_justified/1: "The evaluation %s is justified."`
 - **130** · typo · misspelled predicate (used by: inconsistent_commitment)
   - before: `  evidence_not_commited/2: "There are evidence in this particular case shows that %s is not committed to %s." `
   - after: `  evidence_not_committed/2: "There are evidence in this particular case shows that %s is not committed to %s." `
-- **132** · template · language key without /arity; regulative_rule uses 'excuse' with 0 arguments (excuse/1 is a different predicate, used by plea_for_excuse) (used by: plea_for_excuse, regulative_rule)
+- **130** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, in our own words (used by: exceptional)
+  - before: _(none)_
+  - after: `  exception_backed/2: "Unless %[2]s is a recognized kind of exception to %[1]s, there is evidence that the rule does not reach that case."`
+- **131** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, in our own words (choice (C4): the schemes library's repeats eight words of 55.3's rebuttal factor, D043) (used by: regulative_rule)
+  - before: _(none)_
+  - after: `  excuse_or_overriding_duty/2: "%s has a good excuse, or a weightier duty, that sets aside the rule on %s."`
+- **132** · template · language key without /arity; regulative_rule uses 'excuse' with 0 arguments (excuse/1 is a different predicate, used by plea_for_excuse) (used by: plea_for_excuse)
   - before: `  excuse: "%s has an adequate excuse or an overriding duty."`
   - after: `  excuse/0: "%s has an adequate excuse or an overriding duty."`
-- **132** · template · excuse is used with 0 arguments, so the template may not contain %s (used by: plea_for_excuse, regulative_rule)
+- **132** · template · excuse is used with 0 arguments, so the template may not contain %s (used by: plea_for_excuse)
   - before: `  excuse/0: "%s has an adequate excuse or an overriding duty."`
   - after: `  excuse/0: "The agent has an adequate excuse or an overriding duty."`
+- **132** [delete] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); point (f), D105: excuse/0 goes with the 0-ary excuse; it is used by no scheme (used by: plea_for_excuse)
+  - before: `  excuse/0: "The agent has an adequate excuse or an overriding duty."`
+  - after: _(none)_
 - **134** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: incentive_prediction)
   - before: _(none)_
   - after: `  expects/3: "%s expects %s to bring about %s."`
@@ -549,6 +594,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **245** · template · malformed verb '%i' printed '%!i(string=...)s' (used by: alternative_normative)
   - before: `  not_required/1: "%is not required."`
   - after: `  not_required/1: "%s is not required."`
+- **248** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); point (b): a template corrected, our own words or the schemes library's (applicable/1 of a rule, not of an argument; the book's slash printed as 'prohibited -obligatory-' in the obligation form) (used by: regulative_rule)
+  - before: `  obligatory/1: "%s is prohibited -obligatory-."`
+  - after: `  obligatory/1: "%s is obligatory."`
 - **250** · repair — owner decision · D062: danger concludes about the action, not the danger (37). Decided under the owner's standing rule of 2026-11-22 (proposal D022-D093) The template, in our own words. (used by: danger)
   - before: `  occur/2: "If the respondent bring about %s then %s will occur."`
   - after: `  occur/2: "If the respondent goes ahead with %s, then %s will occur."`
@@ -671,9 +719,24 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **323** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses rule_changed with 0 argument(s) and the template has 0 %s (used by: rule_physical_world_2)
   - before: `  rule_changed: "The rule has changed since the publication of the rulebook." `
   - after: `  rule_changed/0: "The rule has changed since the publication of the rulebook." `
+- **323** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, in our own words (used by: rule_prescriptive)
+  - before: _(none)_
+  - after: `  rule_conduct/2: "When %s is the case, the conduct %s is required."`
+- **323** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, in our own words (used by: rule_evaluative)
+  - before: _(none)_
+  - after: `  rule_evaluation/2: "When %s is the case, the evaluation %s is justified."`
+- **323** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, in our own words (used by: defeasible_modus_ponens)
+  - before: _(none)_
+  - after: `  rule_excepted/2: "The defeasible rule from %s to %s has an exception in this case."`
+- **323** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, the schemes library's (D024, D025, D105) (used by: bridge_from_exceptional_case, established_rule)
+  - before: _(none)_
+  - after: `  rule_exception_or_excuse/2: "An exceptional case or an adequate excuse defeats rule %s in its application to conclusion %s."`
 - **325** · typo · template word 'o f' (OCR) (used by: plea_for_excuse)
   - before: `  rule_require/3: "Normally, rule %s requires or forbids a type o f action or inaction %s, which carries with it a sanction - penalty- %s."`
   - after: `  rule_require/3: "Normally, rule %s requires or forbids a type of action or inaction %s, which carries with it a sanction - penalty- %s."`
+- **326** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, in our own words (used by: bridge_from_exceptional_case, exceptional)
+  - before: _(none)_
+  - after: `  rule_waived/2: "%s can be waived for %s."`
 - **328** · template · sacrifice_value is used with 2 arguments (A,V); the value V was printed as '%!(EXTRA ...)' (used by: sacrifice)
   - before: `  sacrifice_value/2: "%s has a great value."`
   - after: `  sacrifice_value/2: "%s has a great value %s."`
@@ -785,6 +848,12 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **385** · typo · misspelled predicate (used by: verbal_classification_vagueness)
   - before: `  vaguness_recejted/1: " Therefore, %s ought to be rejected as deficient."`
   - after: `  vagueness_rejected/1: " Therefore, %s ought to be rejected as deficient."`
+- **388** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, in our own words (used by: exceptional)
+  - before: _(none)_
+  - after: `  waivable_for_exceptions/1: "%s can be waived for a case that is an exception to it."`
+- **388** [insert after] · addition — owner decision · template for proposal D019-D020-D024-D026's schemes, in our own words (used by: bridge_from_exceptional_case)
+  - before: _(none)_
+  - after: `  waiver_takes_effect/2: "The waiver of %s for %s takes effect, since the rule's own terms except the case or the waiver has been granted."`
 - **389** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: incentive_prediction)
   - before: _(none)_
   - after: `  wants/2: "%s wants %s."`
@@ -1882,6 +1951,69 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **1573** [insert after] · addition — owner decision · compendium 50, the Precedent Slippery Slope Argument, formalized nowhere upstream; written for WAG by the owner's decision of 2026-10-22, one formula per printed premise (the Related Cases Premise split into the first pair and the chain), the end case Cn as the intolerable one (the book prints C0; see the comment above), and the conclusion ¬case_exception(C0), which meets the argument for an exceptional case it counters (p. 117)
   - before: _(none)_
   - after: _(none)_
+- **1573** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); point (a), registered under D104: the precedent slope's conclusion names the rule, so that it still meets the exceptional case's premise case_exception(R,X) for the same rule and case
+  - before: `
+  - id: full_slippery_slope
+    meta:
+      title: Full Slippery Slope Argument
+      source: >
+             Douglas Walton, Slippery Slope Arguments. Newport News, Va.: Vale Press, 1992, pp. 200, 203.
+    variables: [C0,C1,C2]
+    conclusions:
+      - not_acceptable_step(C0)
+    premises:
+      - initial_presumption(C0)
+      - leads_to_next(C0,C1,C2)
+      - accept_all_steps(C0,C2)
+    assumptions:
+      - led_to_step(C0,C2)
+
+  - id: precedent_slippery_slope
+    meta:
+      title: Precedent Slippery Slope Argument
+      source: >
+             Douglas Walton, A Pragmatic Theory of Fallacy. Tuscaloosa and London: University of Alabama Press,
+             1995, p. 159. Douglas Walton, Slippery Slope Arguments. Newport News, Va.: Vale Press, 1992, pp. 93, 95.
+    variables: [C0,C1,Cn,R]
+    conclusions:
+      - ¬case_exception(C0)
+    premises:
+      - claimed_exception(C0,R)
+      - sets_precedent(C0,C1,R)
+      - precedent_chain(C1,Cn,R)
+      - intolerable_exception(Cn,R)
+`
+  - after: `
+  - id: full_slippery_slope
+    meta:
+      title: Full Slippery Slope Argument
+      source: >
+             Douglas Walton, Slippery Slope Arguments. Newport News, Va.: Vale Press, 1992, pp. 200, 203.
+    variables: [C0,C1,C2]
+    conclusions:
+      - not_acceptable_step(C0)
+    premises:
+      - initial_presumption(C0)
+      - leads_to_next(C0,C1,C2)
+      - accept_all_steps(C0,C2)
+    assumptions:
+      - led_to_step(C0,C2)
+
+  - id: precedent_slippery_slope
+    meta:
+      title: Precedent Slippery Slope Argument
+      source: >
+             Douglas Walton, A Pragmatic Theory of Fallacy. Tuscaloosa and London: University of Alabama Press,
+             1995, p. 159. Douglas Walton, Slippery Slope Arguments. Newport News, Va.: Vale Press, 1992, pp. 93, 95.
+    variables: [C0,C1,Cn,R]
+    conclusions:
+      - ¬case_exception(R,C0)
+    premises:
+      - claimed_exception(C0,R)
+      - sets_precedent(C0,C1,R)
+      - precedent_chain(C1,Cn,R)
+      - intolerable_exception(Cn,R)
+`
 
 ### rule_physical_world_1
 
@@ -1916,11 +2048,227 @@ Format: **line** · category · reason, then the line before and after. An inser
   - before: `             Wayrw Grennan, Informal Logic, Montreal: McGill-Queen's University Press, 1997, p. 196.`
   - after: `             Wayne Grennan, Informal Logic, Montreal: McGill-Queen's University Press, 1997, p. 196.`
 
+### rule_evaluative
+
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `  - id: rule_evaluative`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `    meta:`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `      title: Argument From Rules - Evaluative Form`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `      source: >`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `        Press, ch. 9, entry 55.2 (its evaluative reading), p. 343. Peter Jan Schellens and Menno De Jong,`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `        "Argumentation Schemes in Persuasive Brochures." Argumentation 18, 2004, p. 311. Decision D026.`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `    variables: [A,E]`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `    conclusions:`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `      - evaluation_justified(E)`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `    premises:`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `      - rule_evaluation(A,E)`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `      - case(A)`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: _(none)_
+
+### rule_prescriptive
+
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `  - id: rule_prescriptive`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `    meta:`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `      title: Argument From Rules - Prescriptive Form`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `      source: >`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `        Press, ch. 9, entry 55.2 (its prescriptive reading), p. 343. Peter Jan Schellens and Menno De Jong,`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `        "Argumentation Schemes in Persuasive Brochures." Argumentation 18, 2004, p. 311. Decision D026.`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `    variables: [A,C]`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `    conclusions:`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `      - is_required(C)`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `    premises:`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `      - rule_conduct(A,C)`
+- **1617** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: _(none)_
+  - after: `      - case(A)`
+
+### rule
+
+- **1618** [delete] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: `  - id: rule`
+  - after: _(none)_
+- **1619** [delete] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: `    meta:`
+  - after: _(none)_
+- **1620** [delete] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: `      title: Argument From Rules - From Rules`
+  - after: _(none)_
+- **1621** [delete] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: `      source: >`
+  - after: _(none)_
+- **1622** [delete] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: `             Peter Jan Schellens and Menno De Jong, "Argumentation Schemes in Persuasive  Brochures.`
+  - after: _(none)_
+- **1623** [delete] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: `             "Argumentation 18, 2004, p. 311.`
+  - after: _(none)_
+- **1624** [delete] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: `    variables: [E,A,C] `
+  - after: _(none)_
+- **1625** [delete] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: `    conclusions:`
+  - after: _(none)_
+- **1626** [delete] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: `      - evaluation_justified(E,C)`
+  - after: _(none)_
+- **1627** [delete] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: `    premises:`
+  - after: _(none)_
+- **1628** [delete] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: `      - evaluation(A,E,C)`
+  - after: _(none)_
+- **1629** [delete] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))
+  - before: `      - case(A)`
+  - after: _(none)_
+
+### regulative_rule
+
+- **1641** [insert after] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D105: the regulative rule names its addressee, addressee_of(A,X), and scopes its excuse to the agent and the act, excuse_or_overriding_duty(A,X), as the schemes library has them; the 0-ary excuse goes
+  - before: _(none)_
+  - after: `      - addressee_of(A,X)`
+- **1643** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D105: the regulative rule names its addressee, addressee_of(A,X), and scopes its excuse to the agent and the act, excuse_or_overriding_duty(A,X), as the schemes library has them; the 0-ary excuse goes
+  - before: `      - excuse`
+  - after: `      - excuse_or_overriding_duty(A,X)`
+
 ### exeptional → exceptional
 
 - **1645** · typo · scheme id 'exeptional'
   - before: `  - id: exeptional`
   - after: `  - id: exceptional`
+
+### exceptional
+
+- **1650** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); point (e): the exceptional case's source is Walton 1995, p. 147, where the scheme is; p. 148 holds the argument from precedent
+  - before: `             Tuscaloosa and London: University of Alabama Press, 1995, p. 148.`
+  - after: `             Tuscaloosa and London: University of Alabama Press, 1995, p. 147.`
+- **1651** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D104: the exceptional case names its rule R and its case X (choice (C1): every formula names R, and every one but the general major premise names X); exception_backed(R,X), 56/CQ2 presumed, replaces the duplicate case_exception(A)
+  - before: `    variables: [A,X]`
+  - after: `    variables: [R,X]`
+- **1653** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D104: the exceptional case names its rule R and its case X (choice (C1): every formula names R, and every one but the general major premise names X); exception_backed(R,X), 56/CQ2 presumed, replaces the duplicate case_exception(A)
+  - before: `      - rule_waived(A)`
+  - after: `      - rule_waived(R,X)`
+- **1655** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D104: the exceptional case names its rule R and its case X (choice (C1): every formula names R, and every one but the general major premise names X); exception_backed(R,X), 56/CQ2 presumed, replaces the duplicate case_exception(A)
+  - before: `      - rule_can_waived(X)`
+  - after: `      - waivable_for_exceptions(R)`
+- **1656** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D104: the exceptional case names its rule R and its case X (choice (C1): every formula names R, and every one but the general major premise names X); exception_backed(R,X), 56/CQ2 presumed, replaces the duplicate case_exception(A)
+  - before: `      - case_exception(A)`
+  - after: `      - case_exception(R,X)`
+- **1658** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D104: the exceptional case names its rule R and its case X (choice (C1): every formula names R, and every one but the general major premise names X); exception_backed(R,X), 56/CQ2 presumed, replaces the duplicate case_exception(A)
+  - before: `      - case_exception(A)`
+  - after: `      - exception_backed(R,X)`
+
+### bridge_from_exceptional_case
+
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `  - id: bridge_from_exceptional_case`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `    meta:`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `      title: From an Exceptional Case to the Established Rule's Exception (bridge)`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `      source: >`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `        WAG's bridge (decisions D108 and D024): when an established rule R can be waived for a case X (the argument`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `        for an exceptional case, compendium entry 56, p. 344), the waiver takes effect (the rule's own terms except`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `        the case, or the waiver has been granted) and C is the conclusion about X, an exceptional case defeats R in`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `        its application to C, the exception rule_exception_or_excuse(R,C) that the argument from an established`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `        rule takes for its third question (55.1, p. 343). Walton (A Pragmatic Theory of Fallacy, 1995, p. 147)`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `        presents the exceptional case as the critic's reply to that question, and so does the book itself (pp.`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `        71-72), where the scheme for it follows the established rule's third question. Not in the compendium.`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `    variables: [R,X,C]`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `    conclusions:`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `      - rule_exception_or_excuse(R,C)`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `    premises:`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `      - rule_waived(R,X)`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `      - waiver_takes_effect(R,X)`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: `      - case_of(C,X)`
+- **1659** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D108: from the exceptional case to the established rule's exception, a bridge with three premises (choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)
+  - before: _(none)_
+  - after: _(none)_
 
 ### memory
 
@@ -2068,6 +2416,84 @@ Format: **line** · category · reason, then the line before and after. An inser
     exceptions:
       - interference(E1,E2)
 `
+
+### defeasible_modus_ponens
+
+- **1803** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D020: its rule premise is defeasibly_implies(A,B), which walton.yml had unused, not the strict implies(A,B)
+  - before: `      - implies(A,B)`
+  - after: `      - defeasibly_implies(A,B)`
+- **1805** [insert after] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D019: defeasible modus ponens gets an exception for the case at hand, which names the rule's two ends
+  - before: _(none)_
+  - after: `    exceptions:`
+- **1805** [insert after] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D019: defeasible modus ponens gets an exception for the case at hand, which names the rule's two ends
+  - before: _(none)_
+  - after: `      - rule_excepted(A,B)`
+
+### established_rule
+
+- **1819** [insert after] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D024: the established rule's exceptions, a conflicting or overriding rule (55.1 CQ2) and an exceptional case or excuse (55.1 CQ3), each scoped to the rule R and the conclusion C, as the schemes library has them
+  - before: _(none)_
+  - after: `    exceptions:`
+- **1819** [insert after] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D024: the established rule's exceptions, a conflicting or overriding rule (55.1 CQ2) and an exceptional case or excuse (55.1 CQ3), each scoped to the rule R and the conclusion C, as the schemes library has them
+  - before: _(none)_
+  - after: `      - conflicting_or_overriding_rule(R,C)`
+- **1819** [insert after] · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D024: the established rule's exceptions, a conflicting or overriding rule (55.1 CQ2) and an exceptional case or excuse (55.1 CQ3), each scoped to the rule R and the conclusion C, as the schemes library has them
+  - before: _(none)_
+  - after: `      - rule_exception_or_excuse(R,C)`
+
+### established_rule_actor
+
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `  - id: established_rule_actor`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `    meta:`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `      title: Argument from an Established Rule - Actor and Action Form`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `      source: >`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `        Press, ch. 9, entry 55.1, p. 343. As the schemes library has it (decision D025): the case, the rule, the`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `        agent and the action type the entry names.`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `    variables: [C,R,P,A]`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `    conclusions:`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `      - must_do(P,A)`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `    premises:`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `      - established_action_rule(C,R,P,A)`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `      - established_action_warrant(C,R,P,A)`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `    exceptions:`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `      - conflicting_action_rule(C,R,P,A)`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: `      - action_rule_excuse(C,R,P,A)`
+- **1820** [insert after] · addition — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D025: the established rule's actor and action form, beside the generic form, as the schemes library's established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate
+  - before: _(none)_
+  - after: _(none)_
 
 ### negative_consequences
 
@@ -3647,16 +4073,15 @@ Format: **line** · category · reason, then the line before and after. An inser
 
 ## Schemes that cannot pass without a change of meaning
 
-Both instantiate correctly (every premise, assumption and exception, a conclusion, all ground), and their templates pass. They fail only the validator rule that each variable must occur in a premise. The rule exists because Carneades applies schemes by matching premises. `InstantiateScheme` with explicit parameters, which WAG uses, does not need it.
+It instantiates correctly (every premise, assumption and exception, a conclusion, all ground), and its templates pass. It fails only the validator rule that each variable must occur in a premise. The rule exists because Carneades applies schemes by matching premises. `InstantiateScheme` with explicit parameters, which WAG uses, does not need it.
 
 | scheme | variable(s) in no premise | where they occur | proposal (in `tools/proposals.py`, not applied) |
 |---|---|---|---|
 | `ad_hominem` | S (the argument) | conclusion `bad_not_accepted(A,S)`, exception `stronger_than_character(S)` | add premise `advocates(A,S)` ("%s advocates argument %s."), which the conclusion "A's argument S" presupposes. Walton's scheme has the argument only in the conclusion, so this adds a premise |
-| `regulative_rule` | A (agent) | conclusion `must_do(A,X)` | Grennan's scheme names the agent only in the conclusion. Proposal: apply the norm premise to A, `do_obligator(A)` ("%s must not do what is prohibited -obligatory-."). This turns the general norm into a claim about A |
 
-With these 5 edits (`walton.proposals.yml`), the two schemes pass the validator (`proposals-check.txt`). The validator reports 0 problems.
+With these 2 edits (`walton.proposals.yml`), the scheme passes the validator (`proposals-check.txt`). The validator reports 0 problems.
 
-`practical_necessary_condition` and `practical_sufficient_condition` failed the same rule until 2026-11-24: their agent P and other goal A2 were in no premise. Proposal D004-D075 (decisions D030 and D090) states the agent in each premise and replaces A2's exception with `incompatible_goal(P,G)`, so both pass; the repairs this file proposed for them were withdrawn then.
+`practical_necessary_condition` and `practical_sufficient_condition` failed the same rule until 2026-11-24: their agent P and other goal A2 were in no premise. Proposal D004-D075 (decisions D030 and D090) states the agent in each premise and replaces A2's exception with `incompatible_goal(P,G)`, so both pass; the repairs this file proposed for them were withdrawn then. `regulative_rule` failed it until 2026-12-24 (its agent A was in the conclusion alone): decision D105 (proposal D019-D020-D024-D026) states that the rule addresses the agent, `addressee_of(A,X)`, and scopes its excuse to the agent and the act, `excuse_or_overriding_duty(A,X)`, so it passes; the repair this file proposed for it, `do_obligator(A)`, was withdrawn then.
 
 ## Semantic concerns (left unchanged: these load and instantiate)
 
@@ -3671,19 +4096,18 @@ With these 5 edits (`walton.proposals.yml`), the two schemes pass the validator 
 - `witness_testimony`: `in_domain(D,S)` reverses the order every other scheme uses (`in_domain(S,D)`). It is inherited from upstream Carneades.
 - `bias`: the conditional premise `not_taken_both(X,C)` is about X, not the biased arguer A, so X is otherwise unconstrained.
 - `two_person_practical`: the exceptions `alternative_means(A,X)` and `side_effect_other_act(B,A)` do not fit the order of their templates' arguments ("alternative means of realizing %s other than %s"; "Carrying out %s … %s other goals").
-- `exceptional` (was `exeptional`): `case_exception(A)` is both a premise and an assumption, and `rule_can_waived(X)` uses X, which no other formula shares.
 - `verbal_slippery_slope`: I declared F, the property in `individuals_property(A1,F,A2)`. Every other formula uses P for the property, so F is probably P. As written, the conditional is not linked to P.
-- `threat` (was `treat`): the premise `position_to_know(X)` ("I am in position to bring about %s") shares its name with the position-to-know predicate `position_to_know/2`. Other predicates used with two arities: `data_set/1`–`/2`, `excuse/0`–`/1`, `group_member/1`–`/2`, `cannot_present_sametime/2`–`/3`, and `relevant_differences/1`–`/2` until the analogy decision of 2026-10-22 left `relevant_differences/1` unused. They are different statements and easy to confuse.
+- `threat` (was `treat`): the premise `position_to_know(X)` ("I am in position to bring about %s") shares its name with the position-to-know predicate `position_to_know/2`. Other predicates used with two arities: `data_set/1`–`/2`, `group_member/1`–`/2`, `cannot_present_sametime/2`–`/3`, `relevant_differences/1`–`/2` until the analogy decision of 2026-10-22 left `relevant_differences/1` unused, and `evaluation_justified/1`–`/2`, `rule_waived/1`–`/2` and `case_exception/1`–`/2` since 2026-12-24 (proposal D019-D020-D024-D026 left the old forms unused, as orphans). They are different statements and easy to confuse. (`excuse/0`–`/1` was one until 2026-12-24, when D105 removed `excuse/0`.)
 - `abductive_backward`: `data_set(D,A)` has 2 arguments, but `abductive_forward` has `data_set(D)`. I added a `data_set/2` template ("%s is a set of data or supposed facts in case %s."); the role of A there is a guess.
 - `exception_to_rule` (was `exeption_to_rule`): the content is upstream Carneades `precedent` with a new id and title. The README says Walton renamed the scheme, but the formulas were not changed. Check against the book (AS57). Its exception `relevant_differences(R,C)` puts the rule where a case belongs (WAG's decision D058).
-- Templates I fitted to the formula as used, where the original template suggests the formula may have lost an argument: `strongly_occur(X)` (template had the consequences C too; since D055, on 2026-10-23, the formula is `strongly_occur(X,C)`), `cited_bad_consequences(X)` (the consequences; C occurs in `assert_bad(X,C)`), `excuse` in `regulative_rule` (template had the agent; `excuse/1` is taken by `plea_for_excuse`).
+- Templates I fitted to the formula as used, where the original template suggests the formula may have lost an argument: `strongly_occur(X)` (template had the consequences C too; since D055, on 2026-10-23, the formula is `strongly_occur(X,C)`), `cited_bad_consequences(X)` (the consequences; C occurs in `assert_bad(X,C)`). (`excuse` in `regulative_rule`, whose template had the agent, went on 2026-12-24 with `excuse/0`: D105 gave the scheme `excuse_or_overriding_duty(A,X)`.)
 - `biased/1` had two templates. The loaded one, "Arguer %s is biased.", is kept so loading is unchanged. It is also used for witnesses and sources (`credible_source`, `witness_testimony`), where upstream's deleted "%s is biased." fits better.
 - `waste` now uses `possible(X)`, whose existing template reads "Action %s is possible.", though X is a goal. `practical_reasoning2`'s `possible(G)` had the same mismatch until 2026-11-24, when it became `possible_goal(G)` (D088); the deleted `posible/1` read "%s is possible.".
 - Titles: `verbal_classification_vagueness` had the title of `definition_to_verbal_classification`, `rule_mental_world` an empty title, `slippery_slope_base_case` and `slippery_slope_inductive_step` one title for both, and `abduction` no `meta`. The same change as D042's repaired them on 2026-12-09 (D154's change 4; typo edits, above): a title reaches the annotator's system prompt and every menu of schemes. Two titles are their compendium entries' names: `verbal_classification_vagueness` is "Argument From Vagueness of a Verbal Classification" (16), and `rule_mental_world` "Argument For Constitutive Rule Claims - Mental World Premise" (54.3 under 54, in its siblings' form). Three add a marker of our own to an entry's name: `abduction` is "Abductive Argumentation Scheme (Carneades' form)" (31's name; on 2026-12-09 it was our own "Generic Abduction", revised on 2026-12-10), with a source citing 31.1's page (p. 329), which it shares with `abductive_backward`, and the slippery slope's two halves are "Slippery Slope Argument - Base Case" and "Slippery Slope Argument - Inductive Step" (49's name).
 
 ### 0-ary atoms
 
-These 19 atoms stay 0-ary; only their language keys got `/0`. A 0-ary atom is one statement for every instance of its scheme, so answering it once answers it for all. That is right for a general principle and wrong for anything about the instance. I gave arguments only to `reapplication_sequence`, because the gate needed it. The others change which statement the scheme asserts and are left to the owner.
+These 18 atoms stay 0-ary; only their language keys got `/0`. A 0-ary atom is one statement for every instance of its scheme, so answering it once answers it for all. That is right for a general principle and wrong for anything about the instance. I gave arguments only to `reapplication_sequence`, because the gate needed it. The others change which statement the scheme asserts and are left to the owner.
 
 | atom | scheme, role | what it is about | suggestion |
 |---|---|---|---|
@@ -3704,24 +4128,23 @@ These 19 atoms stay 0-ary; only their language keys got `/0`. A 0-ary atom is on
 | `correctly_report` | rule_physical_world_2, premise | general principle | fine as 0-ary |
 | `rule_changed` | rule_physical_world_2, exception | the rule of `official_rulebook(I,D,W)` | e.g. `rule_changed(I,D,W)` |
 | `speakers_correct` | rule_mental_world, premise | general principle | fine as 0-ary |
-| `do_obligator` | regulative_rule, premise | general norm ("One must…") | see the regulative_rule proposal |
-| `excuse` | regulative_rule, exception | the agent's excuse (template had %s) | needs a name other than `excuse/1`, e.g. `has_excuse(A)` |
+| `do_obligator` | regulative_rule, premise | general norm ("What is obligatory must be done…", reworded on 2026-12-24) | fine as 0-ary: the warrant every regulative-rule argument shares (D105 kept it; the agent is in `addressee_of(A,X)`) |
 
 ## Unused variables
 
 - **Original, declared but used in no formula:** `part_in_whole` P and `verbal_classification_vagueness` P. Each was the misnamed form of a variable the formulas use but nobody declared (A and F respectively), so the declaration was corrected (lines 684, 817), not left. The primed variables P', X', A', R' (6 schemes) were declared, but the parser cannot read them; they were renamed P2, X2, A2, R2.
 - **Cleaned file, declared but used in no formula:** 0.
-- **Cleaned file, used but in no premise** (the validator counts these as unused): `ad_hominem` S; `regulative_rule` A. See above.
+- **Cleaned file, used but in no premise** (the validator counts these as unused): `ad_hominem` S. See above. (`regulative_rule` A until 2026-12-24, when D105 gave it the premise `addressee_of(A,X)`.)
 - **Undeclared variables in the original:** A in `part_in_whole`, F in `verbal_classification_vagueness`, X in `sacrifice` (repaired to V), F in `verbal_slippery_slope` (declared). The cleaned file has none.
 
 ## Left alone on purpose
 
 - Grammar and wording in templates (e.g. "you will a member", "There are evidence", "If %s than %s", "an typical"). Only misspelled words and OCR splits were fixed.
-- `common_folk_ad_populum` id, `do_obligator` name, `rule_can_waived` name: not misspellings.
+- `common_folk_ad_populum` id, `do_obligator` name: not misspellings.
 - Titles beginning "Argumentation From …" (`sacrifice`, `regulative_rule`), empty sources (`retroductive`, `cause_to_effect`, `defeasible_modus_ponens`, `verbal_classification`), and stray spaces in sources.
 - The double space in `-  vagueness_rejected(A)`: the parser accepts it. (A space before `(` in `carry_out_act (A,X)` and `data_account (A1,D)`, which the parser accepts too, was left until D154 removed it on 2026-12-06: WAG's readers took each formula for one atom.)
 - The stray " s" in the `data_account/2` template, and the soft hyphen in "pp.429­448".
 - `langugage:` occurs only in the category file `B_source-based-arguments/1_…yml`, not in `walton.yml`.
 - Negated formulas have no `¬p/n` WAG templates (WAG lint warning, see Gate).
-- Orphan templates (no scheme uses them; 55): `acceptable_action/1`, `action_fit_quality/0`, `alternative_action/2`, `alternative_means/2`, `another_category/2`, `bribed/1`, `bring_about_more_effectively/2`, `bringing_about_action/1`, `cannot_opposite_evaluation/3`, `carry_out_action/1`, `carry_out_right/2`, `carry_out_wrong/2`, `cited_bad_consequences/1`, `classified_under/1`, `conflict_goals/3`, `defeasibly_implies/2`, `do_other/1`, `goal_is_action/1`, `goals_higher_priority/2`, `have_goal/1`, `incompatible_consequences/2`, `incompatible_goal/1`, `misleading/1`, `more_acceptable_bringing/2`, `more_efficient_alternative_actions/2`, `more_on_point/2`, `necessary_action/2`, `negative_consequences/1`, `not_bring_about/1`, `other_consequences/1`, `other_goals_conflict/1`, `ought_to_bring_about/1`, `person_goal/2`, `position_to_know/1`, `positive_consequences/1`, `possible/1`, `possible_action/1`, `possible_agent/2`, `practicality_action/1`, `promote_more_effectively/2`, `prudential/1`, `realize_more_effectively/2`, `relevant_differences/1`, `should_carry_out/2`, `should_not/1`, `side_effect_action/2`, `side_effect_other_act/2`, `side_effects/2`, `strongly_occur/1`, `successful_account/2`, `sufficient_action/2`, `true_false/2`, `trustworthy/1`, `would_achieve/2`, `would_demote_value/2`.
+- Orphan templates (no scheme uses them; 60): `acceptable_action/1`, `action_fit_quality/0`, `alternative_action/2`, `alternative_means/2`, `another_category/2`, `bribed/1`, `bring_about_more_effectively/2`, `bringing_about_action/1`, `cannot_opposite_evaluation/3`, `carry_out_action/1`, `carry_out_right/2`, `carry_out_wrong/2`, `case_exception/1`, `cited_bad_consequences/1`, `classified_under/1`, `conflict_goals/3`, `do_other/1`, `evaluation/3`, `evaluation_justified/2`, `goal_is_action/1`, `goals_higher_priority/2`, `have_goal/1`, `implies/2`, `incompatible_consequences/2`, `incompatible_goal/1`, `misleading/1`, `more_acceptable_bringing/2`, `more_efficient_alternative_actions/2`, `more_on_point/2`, `necessary_action/2`, `negative_consequences/1`, `not_bring_about/1`, `other_consequences/1`, `other_goals_conflict/1`, `ought_to_bring_about/1`, `person_goal/2`, `position_to_know/1`, `positive_consequences/1`, `possible/1`, `possible_action/1`, `possible_agent/2`, `practicality_action/1`, `promote_more_effectively/2`, `prudential/1`, `realize_more_effectively/2`, `relevant_differences/1`, `rule_can_waived/1`, `rule_waived/1`, `should_carry_out/2`, `should_not/1`, `side_effect_action/2`, `side_effect_other_act/2`, `side_effects/2`, `strongly_occur/1`, `successful_account/2`, `sufficient_action/2`, `true_false/2`, `trustworthy/1`, `would_achieve/2`, `would_demote_value/2`.
 

@@ -62,7 +62,7 @@ func TestExtendAddsTheExtendedSchemesAndChangesNoBaseNode(t *testing.T) {
 	if len(n.BackupEdges) != len(base.BackupEdges) {
 		t.Errorf("%d backup edges, %d in the base data", len(n.BackupEdges), len(base.BackupEdges))
 	}
-	for _, wid := range []string{"cause_to_effect_modal", "cause_to_effect", "verbal_classification", "established_rule", "rule",
+	for _, wid := range []string{"cause_to_effect_modal", "cause_to_effect", "verbal_classification", "established_rule", "rule_prescriptive",
 		"negative_consequences_prudential", "practical_necessary_condition", "end_and_means_1", "practical_analogy_positive"} {
 		s := n.GetScheme("AS:" + wid)
 		if s == nil || !s.Extended || s.CarneadesID != wid || s.ThesisIndependent {

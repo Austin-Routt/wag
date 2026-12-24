@@ -57,7 +57,8 @@ Left out (`excluded`, each with its reason): the schemes the game plays; credibl
 core.yml (Wyner's variant, kept for games recorded before 2026-10-13); a scheme with more than one conclusion (the
 game makes one main argument a move); a scheme with a ground formula, a premise, an assumption, an exception or a
 conclusion with no variable, which every instance of the scheme would share as one statement of the board (so one
-argument for an exception such as regulative_rule's excuse would undercut every instance of the scheme); and a
+argument against a premise such as regulative_rule's warrant do_obligator would undermine every instance of the
+scheme; its excuse, 0-ary until change 6, names the agent and the act since D105); and a
 scheme whose formulas a decided change still has to correct (PENDING below), until walton.yml has it.
 Each extended scheme weighs 0.5, as Other does, until a person verifies it (provisional).
 """
@@ -157,7 +158,6 @@ STATEMENT_PLACES = {
     ('deliberate/2', 1),                   # whether to accept proposition %s
     ('dialog_committed/2', 1),             # committed herself to proposition %s
     ('doubting_general/1', 0),             # reasons for doubting %s is generally true
-    ('evaluation/3', 0),                   # if %s is the case, then an evaluation ...
     ('event_false/1', 0),                  # %s has been observed to be false
     ('event_true/1', 0),                   # %s has been observed to be true
     ('evidence_not_committed/2', 1),       # not committed to %s

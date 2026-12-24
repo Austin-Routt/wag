@@ -20,8 +20,9 @@ formulas:
   premises:
   - obligatory(X)
   - do_obligator
+  - addressee_of(A,X)
   exceptions:
-  - excuse
+  - excuse_or_overriding_duty(A,X)
   conclusions:
   - must_do(A,X)
 book:
@@ -30,12 +31,17 @@ book:
   pages: 343-344
   parent: "55"
   match: exact
-  note: Same title and source (Grennan 1997, p. 169).
+  note: Same title and source (Grennan 1997, p. 169). Since D105 the agent is in a
+    premise, addressee_of(A,X), and the rebuttal factor names the agent and the act,
+    as the schemes library has them. The entry prints the conclusion's polarity the
+    other way round from its premise and warrant, a probable misprint the compendium
+    transcription notes; this scheme takes the obligation reading, obligatory with
+    must.
   status: generated
 families:
 - family: F20
   name: Rules, exceptions and excuses
-  relation: specialization
+  relation: variant
   note: regulative rule
   status: generated
 premise_map:
@@ -45,32 +51,108 @@ premise_map:
   status: generated
 - entry: "55.3"
   label: Warrant
-  formulas: [{formula: do_obligator, locus: premise}]
-  note: 0-ary
+  formulas: [{formula: do_obligator, locus: premise}, {formula: 'addressee_of(A,X)',
+      locus: premise}]
+  note: 'the warrant, 0-ary, with the agent it binds: that the rule addresses A is
+    not printed, and the conclusion needs it (D105)'
   status: generated
 - entry: "55.3"
   label: Conclusion
   formulas: [{formula: 'must_do(A,X)', locus: conclusion}]
-  note: the agent A occurs only in the conclusion
   status: generated
 critical_questions:
 - id: 55.3/Rebuttal Factor 1
   book:
     entry: "55.3"
     label: Rebuttal Factor 1
-  targets: [{formula: excuse, locus: exception}]
-  note: 0-ary; does not name the agent
-  paraphrase: ""
-  answer: ""
-  status: generated
+  targets: [{formula: 'excuse_or_overriding_duty(A,X)', locus: exception}]
+  note: 'It names the agent and the act (D105), not a rule or an occasion: an excuse
+    of A for X undercuts every regulative-rule argument that A must do X, whatever
+    rule or occasion it cites, and leaves another agent''s obligation standing.'
+  paraphrase: Does A have a good excuse for not doing X, or a weightier duty that
+    sets the rule aside?
+  answer: 'The critic, who raises it with an argument for the exception (D003): an
+    excuse of A for not doing X, or a weightier duty of A that sets the rule aside.
+    For: that the excuse is not one the rule allows, or that no duty outweighs it
+    here.'
+  status: drafted by Claude Code, 2026-12-24
 summary:
   text: ""
   status: todo
 contrasts:
-- scheme: rule
+- scheme: rule_physical_world_1
   text: ""
   status: todo
-examples: []
+- scheme: rule_physical_world_2
+  text: ""
+  status: todo
+- scheme: rule_mental_world
+  text: ""
+  status: todo
+- scheme: established_rule
+  text: ""
+  status: todo
+- scheme: established_rule_actor
+  text: ""
+  status: todo
+- scheme: rule_evaluative
+  text: ""
+  status: todo
+- scheme: rule_prescriptive
+  text: ""
+  status: todo
+- scheme: exceptional
+  text: ""
+  status: todo
+- scheme: bridge_from_exceptional_case
+  text: ""
+  status: todo
+- scheme: exception_to_rule
+  text: ""
+  status: todo
+- scheme: plea_for_excuse
+  text: ""
+  status: todo
+- scheme: defeasible_modus_ponens
+  text: ""
+  status: todo
+- scheme: treat_alike
+  text: ""
+  status: todo
+examples:
+- text: Checking each prescription for a controlled drug twice is obligatory, the
+    rule on it addresses the night pharmacist as much as anyone, and what is obligatory
+    must be done; so the night pharmacist must check each such prescription twice.
+  coding: 'regulative_rule: A = the night pharmacist; X = checking each controlled-drug
+    prescription twice. Pressed with 55.3/Rebuttal Factor 1: "Tonight a cardiac arrest
+    on the ward needs every pharmacist there: a weightier duty, for as long as it
+    lasts." Pressed with a challenge of addressee_of(A,X): "The double-check rule
+    is addressed to the dispensing technicians; the pharmacist signs once, after them."
+    The excuse names the night pharmacist and the act (D105), so it leaves the day
+    pharmacist''s obligation standing; the 0-ary excuse undercut every regulative-rule
+    argument at once. The answer example of established_rule''s entry backs the premise
+    obligatory(X). Invented (proposal D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-24
+- text: Wearing a helmet on the building site is obligatory, the rule on it covers
+    visitors, and what is obligatory must be done; so the visiting inspector must
+    wear a helmet.
+  coding: 'regulative_rule: A = the visiting inspector; X = wearing a helmet on the
+    site. Pressed with 55.3/Rebuttal Factor 1: "The inspector has a medical exemption
+    after head surgery and wears a protective visor instead." Pressed with a challenge
+    of obligatory(X): "Helmets are required only in the lifting zones, and the inspector
+    will stay in the site office." Invented (proposal D019-D020-D024-D026, version
+    6).'
+  status: drafted by Claude Code, 2026-12-24
+- text: Going onto the site without a helmet would leave the inspector's head unprotected
+    from falling bolts, which is bad; so the inspector should not go on without one.
+  coding: 'Near miss of regulative_rule: it is negative_consequences (A = the inspector
+    going onto the site without a helmet; G = the inspector''s head being unprotected
+    from falling bolts). A bad consequence of the act, with no rule that makes the
+    opposite obligatory: negative consequences, categorical, since the consequence
+    would follow (guidelines §3: a consequence that could follow is coded with the
+    modal variant). Invented (proposal D019-D020-D024-D026, version 6).'
+  near_miss: true
+  status: drafted by Claude Code, 2026-12-24
 discrepancies: []
 classification:
   source: ""
@@ -92,3 +174,7 @@ history:
   by: wag-cli --catalogue-gen
   what: skeleton generated from walton.yml, links.json, families.json and the game's
     NASCQ
+- date: "2026-12-24"
+  by: Claude Code
+  what: its questions' texts and the examples of proposal D019-D020-D024-D026, version
+    6 (change 6 (a))

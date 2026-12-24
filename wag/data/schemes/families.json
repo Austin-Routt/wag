@@ -1037,7 +1037,7 @@
     "book-ch9: 54-58 consecutive",
     "walton: category files C/2 \"defeasible rule-based arguments\" and C/4"
    ],
-   "generic": "rule",
+   "generic": "",
    "members": [
     {
      "scheme": "rule_physical_world_1",
@@ -1059,17 +1059,30 @@
     },
     {
      "scheme": "established_rule",
-     "relation": "specialization",
+     "relation": "variant",
      "compendium": "55.1"
     },
     {
-     "scheme": "rule",
-     "relation": "generic",
-     "compendium": "55.2"
+     "scheme": "established_rule_actor",
+     "relation": "variant",
+     "compendium": "55.1",
+     "note": "the established rule's actor and action form, naming the agent and the action type (decision D025; proposal D019-D020-D024-D026, as the schemes library's established_rule_actor); it concludes must_do(P,A), the regulative rule's predicate"
+    },
+    {
+     "scheme": "rule_evaluative",
+     "relation": "variant",
+     "compendium": "55.2",
+     "note": "55.2's evaluative reading, an evaluation justified in a situation (decision D026, 2026-11-22; proposal D019-D020-D024-D026): rule bound an evaluation and a conduct in every formula, the book's slash, and is retired for its two forms"
+    },
+    {
+     "scheme": "rule_prescriptive",
+     "relation": "variant",
+     "compendium": "55.2",
+     "note": "55.2's prescriptive reading, a conduct required in a situation (decision D026; proposal D019-D020-D024-D026): it concludes is_required(C), the statement the argument from alternatives uses"
     },
     {
      "scheme": "regulative_rule",
-     "relation": "specialization",
+     "relation": "variant",
      "compendium": "55.3",
      "note": "regulative rule"
     },
@@ -1077,18 +1090,24 @@
      "scheme": "exceptional",
      "relation": "counterpart",
      "compendium": "56",
-     "note": "waives the rule"
+     "note": "waives the rule: of established_rule, whose application it answers, waived for the case (55.1's third question; decision D104 binds its rule and its case)"
+    },
+    {
+     "scheme": "bridge_from_exceptional_case",
+     "relation": "related",
+     "note": "a bridge (decision D108; proposal D019-D020-D024-D026): from the exceptional case's conclusion and the waiver's taking effect to the established rule's exception rule_exception_or_excuse(R,C), the answer to 55.1's third question"
     },
     {
      "scheme": "exception_to_rule",
      "relation": "counterpart",
      "compendium": "57",
-     "note": "walton.yml content: precedent case"
+     "note": "walton.yml content: precedent case; of established_rule, whose application it answers, changed by a precedent"
     },
     {
      "scheme": "plea_for_excuse",
      "relation": "counterpart",
-     "compendium": "58"
+     "compendium": "58",
+     "note": "of established_rule, whose application it answers, excused for the agent"
     },
     {
      "scheme": "defeasible_modus_ponens",

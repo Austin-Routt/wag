@@ -129,11 +129,12 @@ contrasts:
     when the conclusion says what O is. The book calls the established-rule scheme
     the pragmatic counterpart of this one (p. 70).
   status: drafted by Claude Code, 2026-10-22
-- scheme: rule
-  text: Choose rule when the general premise attaches an evaluation or a required
-    conduct to a kind of situation; choose verbal_classification when it attaches
-    a category, and the conclusion is O's membership in it.
-  status: drafted by Claude Code, 2026-10-22
+- scheme: rule_evaluative
+  text: Choose rule_evaluative when the general premise attaches an evaluation to
+    a kind of situation, and rule_prescriptive when it attaches a required conduct;
+    choose verbal_classification when it attaches a category, and the conclusion is
+    O's membership in it.
+  status: drafted by Claude Code, 2026-12-24
 examples:
 - text: Meat production creates significant greenhouse gas emissions which contribute
     to climate change.
@@ -213,3 +214,7 @@ history:
   what: 'Revised after the independent model check of 2026-10-22 (findings applied:
     14/CQ2 paraphrased afresh; a near miss that does not repeat definition_to_verbal_classification''s
     example)'
+- date: "2026-12-24"
+  by: Claude Code
+  what: the contrast with rule rewritten for its forms (D026; proposal D019-D020-D024-D026,
+    version 6)

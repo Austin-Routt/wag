@@ -76,7 +76,13 @@ contrasts:
     reply objects to unequal treatment, not when it argues that what held there holds
     here.
   status: drafted by Claude Code, 2026-12-17
-- scheme: rule
+- scheme: rule_physical_world_1
+  text: ""
+  status: todo
+- scheme: rule_physical_world_2
+  text: ""
+  status: todo
+- scheme: rule_mental_world
   text: ""
   status: todo
 - scheme: established_rule
@@ -85,6 +91,33 @@ contrasts:
     one. A reply coded with treat_alike undercuts the argument that applies the criterion
     here, at its inference.
   status: drafted by Claude Code, 2026-12-17
+- scheme: established_rule_actor
+  text: ""
+  status: todo
+- scheme: rule_evaluative
+  text: ""
+  status: todo
+- scheme: rule_prescriptive
+  text: ""
+  status: todo
+- scheme: regulative_rule
+  text: ""
+  status: todo
+- scheme: exceptional
+  text: ""
+  status: todo
+- scheme: bridge_from_exceptional_case
+  text: ""
+  status: todo
+- scheme: exception_to_rule
+  text: ""
+  status: todo
+- scheme: plea_for_excuse
+  text: ""
+  status: todo
+- scheme: defeasible_modus_ponens
+  text: ""
+  status: todo
 examples:
 - text: There are already states in the European Union that do not meet the European
     Union's standards and expectations.

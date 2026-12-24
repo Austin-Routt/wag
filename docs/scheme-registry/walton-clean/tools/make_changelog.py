@@ -88,15 +88,21 @@ def main(outdir):
     nschemes = len(dump["schemes"])
     added = sorted({r["scheme"] for r in rows if r["category"].startswith("addition") and r["change"] == "insert after"
                     and r["scheme"] not in ("language",) and r["after"].lstrip().startswith("- id:")})
-    changed = sorted({r["scheme_after"] for r in rows if r["category"] in OWNER and r["scheme"] != "language"} - set(added))
+    # A scheme a decision removes (since 2026-12-24: rule, D026) has its "- id:" line deleted by an owner's op.
+    removed = sorted({r["scheme_after"] for r in rows if r["category"] in OWNER and r["change"] == "delete"
+                      and r["before"].strip() == "- id: " + r["scheme"]})
+    changed = sorted({r["scheme_after"] for r in rows if r["category"] in OWNER and r["scheme"] != "language"}
+                     - set(added) - set(removed))
     cleanp = os.path.join(outdir, "check", "walton.clean.yml")
     nlines = len(open(cleanp, encoding="utf-8").read().split("\n")) if os.path.exists(cleanp) else "?"
     w("Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, "
       "SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` "
       f"({nlines} lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): "
-      f"the same 111 schemes in the same order, {len(changed)} of them changed by the owner's decisions "
-      f"({', '.join('`' + c + '`' for c in changed)}), and {len(added)} added by them "
-      f"({', '.join('`' + a + '`' for a in added)}); {nschemes} in all. "
+      f"{111 - len(removed)} of the upstream 111 schemes, in the same order, {len(changed)} of them changed by the owner's "
+      f"decisions ({', '.join('`' + c + '`' for c in changed)}); {len(removed)} removed by them "
+      f"({', '.join('`' + r + '`' for r in removed)}: the first upstream scheme a decision removes, retired for its two "
+      "forms, D026); and "
+      f"{len(added)} added by them ({', '.join('`' + a + '`' for a in added)}); {nschemes} in all. "
       "See [Changes decided by the owner](#changes-decided-by-the-owner). "
       "Every edit below is also in `changes.json` and is produced by "
       "`tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are "
@@ -113,7 +119,7 @@ def main(outdir):
       "the engine before 2026-11-22 did (a duplicate key keeps its last value, an unknown field is dropped), so that "
       "checks 2–4 and the semantic diff still run; the import error stays in the report.")
     w("")
-    w("| | original | syntax fixes only | **cleaned** | cleaned + 2 proposals (not applied) |")
+    w("| | original | syntax fixes only | **cleaned** | cleaned + 1 proposal (not applied) |")
     w("|---|---|---|---|---|")
 
     def import_cell(r):
@@ -147,19 +153,20 @@ def main(outdir):
     clean = reports.get("clean")
     if clean and not clean["pass"]:
         nfail = len(clean.get("scheme_failures") or {})
-        if sorted(clean.get("scheme_failures") or {}) != ["ad_hominem", "regulative_rule"]:
-            raise SystemExit("make_changelog.py: the schemes that fail the validator are not the two this text names: "
+        if sorted(clean.get("scheme_failures") or {}) != ["ad_hominem"]:
+            raise SystemExit("make_changelog.py: the schemes that fail the validator are not the one this text names: "
                              + ", ".join(sorted(clean.get("scheme_failures") or {})))
         w(f"**The cleaned file does not pass the whole gate.** Checks 1, 3 and 4 pass for all {nschemes} schemes, and check 2 "
-          f"passes for {nschemes - nfail}. Two fail one validator rule only: every variable must occur in a premise. In "
-          "`ad_hominem` and `regulative_rule`, a variable "
+          f"passes for {nschemes - nfail}. One fails one validator rule only: every variable must occur in a premise. In "
+          "`ad_hominem`, a variable "
           "occurs only in the conclusion or an exception. Fixing that means adding or changing a premise, "
           "which the rules for this cleanup forbid. See [Schemes that cannot pass without a change of meaning]"
           "(#schemes-that-cannot-pass-without-a-change-of-meaning). D084 renamed the reserved predicate `is/2` to `is_a/2` "
           "in `group_2`, `rule_physical_world_1` and the language key, preserving the template and argument order. "
           "The engine reported three related reserved-name problems before this migration; they are now gone. "
-          "These schemes still instantiate correctly (check 3), and WAG's loader does not "
-          "run the validator.")
+          "The scheme still instantiates correctly (check 3), and WAG's loader does not "
+          "run the validator. `regulative_rule` failed the same rule until 2026-12-24, when decision D105 (proposal "
+          "D019-D020-D024-D026) gave its agent a premise of its own, `addressee_of(A,X)`.")
         w("")
     w("WAG's own lint (`wag-cli --lint --data DIR`, with the cleaned file as `schemes/core.yml` and a copy of WAG's NASCQ data) "
       "reports **0 errors and 1 warning** for the cleaned file. The warning is `no template for ¬/1`: WAG's convention is a "
@@ -173,7 +180,8 @@ def main(outdir):
       "(`popular_opinion`, `verbal_classification_arbitrariness`), the two formulas that lose the space before their "
       "bracket (`from_model`'s `carry_out_act(A,X)` and `abductive_backward`'s `data_account(A1,D)`, D154: Carneades' "
       "parser accepts the space, and the dumps give each formula as written), the three variable declarations, the four "
-      "D081 repairs accepted under delegated authority, and the owner's decisions (below; the added scheme is listed, not compared). The six "
+      "D081 repairs accepted under delegated authority, and the owner's decisions (below; the added schemes and the "
+      "removed one, `rule`, are listed, not compared). The six "
       "primed-variable schemes are identical apart from the variable names.")
     w("")
 
@@ -202,7 +210,8 @@ def main(outdir):
     nadd = sum(1 for r in rows if r["category"] in OWNER)
     w(f"Unified diff against the original (`walton.diff`): {minus} lines removed, {plus} added. That is "
       f"{minus - ndel} lines changed in place, {ndel} deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, "
-      f"`both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), {nins} inserted (the templates `cannot_present_sametime/3` "
+      f"`both_properties/3` with its only use (D014), the conclusion that was listed as a premise, `rule`'s twelve lines "
+      f"(D026) and `excuse/0` (D105)), {nins} inserted (the templates `cannot_present_sametime/3` "
       f"and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); {nadd} of the recorded edits are authorized decisions "
       "(including the D081 conclusion move, below).")
     w("")
@@ -460,6 +469,27 @@ def main(outdir):
       "from the whole to each of its parts (its divisional heredity, p. 207), which 10.1's question asks about. "
       "`has_property(A,P)` is now a premise as well as a conclusion, so its template no longer opens with a conclusion's "
       "\"Therefore,\". The new template is in our own words. |")
+    w("| `defeasible_modus_ponens`, `established_rule`, `regulative_rule`, `exceptional`, `precedent_slippery_slope`; "
+      "`established_rule_actor`, `rule_evaluative`, `rule_prescriptive`, `bridge_from_exceptional_case` (new); `rule` "
+      "(removed) | defeasible modus ponens: premise `implies(A,B)` → `defeasibly_implies(A,B)`, exception "
+      "`rule_excepted(A,B)`; the established rule: exceptions `conflicting_or_overriding_rule(R,C)` and "
+      "`rule_exception_or_excuse(R,C)`; the regulative rule: premise `addressee_of(A,X)`, exception `excuse` → "
+      "`excuse_or_overriding_duty(A,X)`; the exceptional case: variables `[A,X]` → `[R,X]`, `rule_can_waived(X)` → "
+      "`waivable_for_exceptions(R)`, `case_exception(A)` → `case_exception(R,X)`, the duplicated assumption "
+      "`case_exception(A)` → `exception_backed(R,X)`, conclusion `rule_waived(R,X)`, source p. 148 → p. 147; the "
+      "precedent slope: conclusion `¬case_exception(C0)` → `¬case_exception(R,C0)`; `rule` retired for its evaluative "
+      "and prescriptive forms; the established rule's actor and action form and the bridge from an exceptional case "
+      "added; templates: eighteen added, `applicable/1`, `do_obligator/0` and `obligatory/1` reworded, `excuse/0` "
+      "removed | 2026-12-24 | Decisions D019, D020, D024, D025 and D026 (2026-11-22, under the owner's standing rule) "
+      "and D104-D108 (registered under it on 2026-11-28), WAG's proposal D019-D020-D024-D026, version 6, applied on "
+      "change 6 (a)'s branch with the recommended texts of its choices (C1)-(C7), pending the owner's answers to (C1), "
+      "(C4) and (C6). An exception names what it blocks: the defeasible rule from A to B, the established rule R in its "
+      "application to C, the regulative rule's agent and act. The book's 55.2 prints an evaluation and a conduct with "
+      "a slash, so `rule` bound both in every formula; each reading is now a scheme of its own. The exceptional case "
+      "binds its rule and its case, as the book's 56 (p. 344) and its source (Walton 1995, p. 147) tie them, and its "
+      "assumption is 56's second question as a statement, where the premise was listed again (point (g)). The bridge "
+      "carries a qualifying case whose waiver takes effect to the established rule's third exception (D108). "
+      "Templates are our own, or the schemes library's where the decisions adopt its wording. |")
     w("")
 
     # ---- repairs list -------------------------------------------------------
@@ -565,20 +595,19 @@ def main(outdir):
     # ---- cannot pass ----------------------------------------------------------
     w("## Schemes that cannot pass without a change of meaning")
     w("")
-    w("Both instantiate correctly (every premise, assumption and exception, a conclusion, all ground), and their "
-      "templates pass. They fail only the validator rule that each variable must occur in a premise. The rule exists "
+    w("It instantiates correctly (every premise, assumption and exception, a conclusion, all ground), and its "
+      "templates pass. It fails only the validator rule that each variable must occur in a premise. The rule exists "
       "because Carneades applies schemes by matching premises. `InstantiateScheme` with explicit parameters, which WAG "
       "uses, does not need it.")
     w("")
     w("| scheme | variable(s) in no premise | where they occur | proposal (in `tools/proposals.py`, not applied) |")
     w("|---|---|---|---|")
     w("| `ad_hominem` | S (the argument) | conclusion `bad_not_accepted(A,S)`, exception `stronger_than_character(S)` | add premise `advocates(A,S)` (\"%s advocates argument %s.\"), which the conclusion \"A's argument S\" presupposes. Walton's scheme has the argument only in the conclusion, so this adds a premise |")
-    w("| `regulative_rule` | A (agent) | conclusion `must_do(A,X)` | Grennan's scheme names the agent only in the conclusion. Proposal: apply the norm premise to A, `do_obligator(A)` (\"%s must not do what is prohibited -obligatory-.\"). This turns the general norm into a claim about A |")
     w("")
     prop = reports.get("proposals") or {}
     left = prop.get("validator_before_instantiation") or []
     other = [x for x in left if "a reserved name" not in x]
-    w(f"With these {len(PROPOSALS)} edits (`walton.proposals.yml`), the two schemes pass the validator "
+    w(f"With these {len(PROPOSALS)} edits (`walton.proposals.yml`), the scheme passes the validator "
       f"(`proposals-check.txt`). " + (f"The validator's other {len(left)} problems are the reserved name `is` (D084, not yet applied)."
                                      if left and not other else
                                      "The validator reports 0 problems." if not left else
@@ -587,7 +616,10 @@ def main(outdir):
     w("`practical_necessary_condition` and `practical_sufficient_condition` failed the same rule until 2026-11-24: "
       "their agent P and other goal A2 were in no premise. Proposal D004-D075 (decisions D030 and D090) states the agent "
       "in each premise and replaces A2's exception with `incompatible_goal(P,G)`, so both pass; the repairs this file "
-      "proposed for them were withdrawn then.")
+      "proposed for them were withdrawn then. `regulative_rule` failed it until 2026-12-24 (its agent A was in the "
+      "conclusion alone): decision D105 (proposal D019-D020-D024-D026) states that the rule addresses the agent, "
+      "`addressee_of(A,X)`, and scopes its excuse to the agent and the act, `excuse_or_overriding_duty(A,X)`, so it "
+      "passes; the repair this file proposed for it, `do_obligator(A)`, was withdrawn then.")
     w("")
 
     # ---- semantic concerns ----------------------------------------------------
@@ -598,7 +630,7 @@ def main(outdir):
     w("")
     w("### 0-ary atoms")
     w("")
-    w("These 19 atoms stay 0-ary; only their language keys got `/0`. A 0-ary atom is one statement for every instance of "
+    w(f"These {len(ZERO_ARY)} atoms stay 0-ary; only their language keys got `/0`. A 0-ary atom is one statement for every instance of "
       "its scheme, so answering it once answers it for all. That is right for a general principle and wrong for anything "
       "about the instance. I gave arguments only to `reapplication_sequence`, because the gate needed it. The others "
       "change which statement the scheme asserts and are left to the owner.")
@@ -618,8 +650,8 @@ def main(outdir):
       "The primed variables P', X', A', R' (6 schemes) were declared, but the parser cannot read them; they were renamed P2, X2, A2, R2.")
     unused = (clean or {}).get("declared_but_unused_variables") or []
     w(f"- **Cleaned file, declared but used in no formula:** {len(unused)}.")
-    w("- **Cleaned file, used but in no premise** (the validator counts these as unused): `ad_hominem` S; "
-      "`regulative_rule` A. See above.")
+    w("- **Cleaned file, used but in no premise** (the validator counts these as unused): `ad_hominem` S. See above. "
+      "(`regulative_rule` A until 2026-12-24, when D105 gave it the premise `addressee_of(A,X)`.)")
     w("- **Undeclared variables in the original:** A in `part_in_whole`, F in `verbal_classification_vagueness`, X in "
       "`sacrifice` (repaired to V), F in `verbal_slippery_slope` (declared). The cleaned file has none.")
     w("")
@@ -667,13 +699,14 @@ CONCERNS = [
     "`bias`: the conditional premise `not_taken_both(X,C)` is about X, not the biased arguer A, so X is otherwise unconstrained.",
     "`two_person_practical`: the exceptions `alternative_means(A,X)` and `side_effect_other_act(B,A)` do not fit the order "
     "of their templates' arguments (\"alternative means of realizing %s other than %s\"; \"Carrying out %s … %s other goals\").",
-    "`exceptional` (was `exeptional`): `case_exception(A)` is both a premise and an assumption, and `rule_can_waived(X)` uses X, "
-    "which no other formula shares.",
     "`verbal_slippery_slope`: I declared F, the property in `individuals_property(A1,F,A2)`. Every other formula uses P for "
     "the property, so F is probably P. As written, the conditional is not linked to P.",
     "`threat` (was `treat`): the premise `position_to_know(X)` (\"I am in position to bring about %s\") shares its name with the "
-    "position-to-know predicate `position_to_know/2`. Other predicates used with two arities: `data_set/1`–`/2`, `excuse/0`–`/1`, "
-    "`group_member/1`–`/2`, `cannot_present_sametime/2`–`/3`, and `relevant_differences/1`–`/2` until the analogy decision of 2026-10-22 left `relevant_differences/1` unused. They are different statements and easy to confuse.",
+    "position-to-know predicate `position_to_know/2`. Other predicates used with two arities: `data_set/1`–`/2`, "
+    "`group_member/1`–`/2`, `cannot_present_sametime/2`–`/3`, `relevant_differences/1`–`/2` until the analogy decision of 2026-10-22 left `relevant_differences/1` unused, and "
+    "`evaluation_justified/1`–`/2`, `rule_waived/1`–`/2` and `case_exception/1`–`/2` since 2026-12-24 (proposal D019-D020-D024-D026 "
+    "left the old forms unused, as orphans). They are different statements and easy to confuse. (`excuse/0`–`/1` was one until "
+    "2026-12-24, when D105 removed `excuse/0`.)",
     "`abductive_backward`: `data_set(D,A)` has 2 arguments, but `abductive_forward` has `data_set(D)`. I added a `data_set/2` "
     "template (\"%s is a set of data or supposed facts in case %s.\"); the role of A there is a guess.",
     "`exception_to_rule` (was `exeption_to_rule`): the content is upstream Carneades `precedent` with a new id and title. "
@@ -682,7 +715,8 @@ CONCERNS = [
     "Templates I fitted to the formula as used, where the original template suggests the formula may have lost an argument: "
     "`strongly_occur(X)` (template had the consequences C too; since D055, on 2026-10-23, the formula is "
     "`strongly_occur(X,C)`), `cited_bad_consequences(X)` (the consequences; C occurs in "
-    "`assert_bad(X,C)`), `excuse` in `regulative_rule` (template had the agent; `excuse/1` is taken by `plea_for_excuse`).",
+    "`assert_bad(X,C)`). (`excuse` in `regulative_rule`, whose template had the agent, went on 2026-12-24 with `excuse/0`: "
+    "D105 gave the scheme `excuse_or_overriding_duty(A,X)`.)",
     "`biased/1` had two templates. The loaded one, \"Arguer %s is biased.\", is kept so loading is unchanged. It is also used "
     "for witnesses and sources (`credible_source`, `witness_testimony`), where upstream's deleted \"%s is biased.\" fits better.",
     "`waste` now uses `possible(X)`, whose existing template reads \"Action %s is possible.\", though X is a goal. "
@@ -719,14 +753,13 @@ ZERO_ARY = [
     ("`correctly_report`", "rule_physical_world_2, premise", "general principle", "fine as 0-ary"),
     ("`rule_changed`", "rule_physical_world_2, exception", "the rule of `official_rulebook(I,D,W)`", "e.g. `rule_changed(I,D,W)`"),
     ("`speakers_correct`", "rule_mental_world, premise", "general principle", "fine as 0-ary"),
-    ("`do_obligator`", "regulative_rule, premise", "general norm (\"One must…\")", "see the regulative_rule proposal"),
-    ("`excuse`", "regulative_rule, exception", "the agent's excuse (template had %s)", "needs a name other than `excuse/1`, e.g. `has_excuse(A)`"),
+    ("`do_obligator`", "regulative_rule, premise", "general norm (\"What is obligatory must be done…\", reworded on 2026-12-24)", "fine as 0-ary: the warrant every regulative-rule argument shares (D105 kept it; the agent is in `addressee_of(A,X)`)"),
 ]
 
 LEFT = [
     "Grammar and wording in templates (e.g. \"you will a member\", \"There are evidence\", \"If %s than %s\", \"an typical\"). "
     "Only misspelled words and OCR splits were fixed.",
-    "`common_folk_ad_populum` id, `do_obligator` name, `rule_can_waived` name: not misspellings.",
+    "`common_folk_ad_populum` id, `do_obligator` name: not misspellings.",
     "Titles beginning \"Argumentation From …\" (`sacrifice`, `regulative_rule`), empty sources (`retroductive`, `cause_to_effect`, "
     "`defeasible_modus_ponens`, `verbal_classification`), and stray spaces in sources.",
     "The double space in `-  vagueness_rejected(A)`: the parser accepts it. (A space before `(` in `carry_out_act (A,X)` "

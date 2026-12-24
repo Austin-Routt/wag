@@ -9,7 +9,7 @@ error: CQ:difference: asked of AS:analogy: exception locus relevant_differences/
 error: CQ:other_case: asked of AS:analogy: exception locus more_on_point/2 is not an exception of Carneades scheme analogy
 warning: language: no template for ¬all_properties/2
 warning: language: no template for ¬applied_to/2
-warning: language: no template for ¬case_exception/1
+warning: language: no template for ¬case_exception/2
 warning: language: no template for ¬decides/2
 warning: language: no template for ¬has_property/2
 warning: language: no template for ¬known/1

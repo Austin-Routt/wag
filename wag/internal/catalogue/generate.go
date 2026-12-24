@@ -27,7 +27,7 @@ var Tier1 = []string{
 	// sources
 	"expert_opinion", "position_to_know", "witness_testimony", "popular_opinion",
 	// classification and rules
-	"verbal_classification", "definition_to_verbal_classification", "rule", "established_rule",
+	"verbal_classification", "definition_to_verbal_classification", "rule_evaluative", "rule_prescriptive", "established_rule",
 	// alternatives and costs
 	"alternative_cognitive", "alternative_normative", "sunk_costs", "waste",
 	// slippery slope
