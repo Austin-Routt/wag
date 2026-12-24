@@ -209,6 +209,15 @@ retired:
   - phrase: so small an effect does not count
     now: under the criteria for deciding on A, the outcome G, at so small an extent, does not count (OC9)
     why: proposal D173 version 3, after the named model's review of version 2 (D047), 2026-12-17
+  - phrase: "`wag_cq` the game's, null when the game has none"
+    now: wag_cq is the core game's question, null when the core game has none (guidelines §4, Challenges; §8 item 1)
+    why: change 6 (decision D187), fault 16 of the third review of proposal D173, 2026-12-24
+  - phrase: "`cq` names the game's (a WAG ID)"
+    now: where the core game asks a question at the formula, cq names the core game's (guidelines §5 item 3; §8 item 1)
+    why: change 6 (decision D187), fault 16 of the third review of proposal D173, 2026-12-24
+  - phrase: only where the game asks none at its formula
+    now: a challenge's wag_cq is null only where the core game asks none at its formula (guidelines §5 item 3; §8 item 1)
+    why: change 6 (decision D187), fault 16 of the third review of proposal D173, 2026-12-24
 cases:
   - id: OC1-a
     rules: [OC1]
