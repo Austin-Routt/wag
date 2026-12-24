@@ -453,18 +453,13 @@ decisions:
     - tools/check-registry-result.py
     note: the game's data is generated from the catalogue (catalogue-gen, in the gate), for the schemes the game plays
   D043:
-    status: pending
+    status: no-change
     verified: true
-    components:
-      catalogue: pending
-      process: applied
     evidence:
-    - docs/plan.md ("The implementation remains open")
-    - docs/book-catalogue (the transcription of pp. 1-138, still public)
-    blocker: 'the current tree''s cleanup (stage 2), in no planned change yet: the audit proposes it before release v2 is
-      published'
-    note: no book text in the public repository is decided; the transcription of pp. 1-138 is still in docs/book-catalogue,
-      and plan.md counts 173 of walton.yml's 393 templates sharing eight or more words with the compendium
+    - docs/book-catalogue (the transcription stays, by the owner's answer of 2026-12-24)
+    note: superseded by the owner on 2026-12-24 ("The book's text is in WAG's public repository is fine; this is a
+      settled matter."); the transcription, the quoted questions and walton.yml's templates stay
+
   D046:
     status: partial
     verified: true

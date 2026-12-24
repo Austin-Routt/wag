@@ -320,11 +320,10 @@ minimum is complete; the decision still judges its meaning and its `needs`.
 
 The earlier questions in this section now have these recorded dispositions:
 
-1. **Book text in the public tree (D043) and history (D078).** D043 assigns the
-   transcription, source quotations and repeated templates to the current-tree
-   cleanup in stage 2: retain private source material, use labels/page references
-   and paraphrases publicly, and preserve the copy check with hashed word
-   sequences. The implementation remains open. D078 preserves the existing
+1. **Book text in the public tree (D043) and history (D078).** The owner
+   settled D043 on 2026-12-24: the book's text in the public repository is
+   fine. The transcription, source quotations and repeated templates stay in
+   the current tree, and the copy check stays as it is. D078 preserves the existing
    public history. The deleted *New Dialectic* PDF therefore remains in that
    history; rewriting it is not a remaining choice in this plan. The measured
    inventory (173 of `walton.yml`'s 393 templates share eight or more words with

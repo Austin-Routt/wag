@@ -108,7 +108,7 @@ In order of importance. Each issue links to the document that explains it. **Thi
    - **`docs/The New Dialectic.pdf`, the whole of Walton's 1998 book, was deleted on 2026-10-15,** but it is still in the history (commit f891090), which the owner decided on 2026-11-22 to keep as it is (D078). See [part 9 §5](docs/review-2026-10-15-part9.md#5-the-book-in-the-repository) and [part 10](docs/review-2026-10-15-part10.md).
    - `docs/book-catalogue/` transcribes the scheme book's schemes and critical questions as printed.
    - **`walton.yml`'s English templates repeat the book.** 173 of its 393 templates share eight or more words in a row with the compendium (measured 2026-10-22). The catalogue does not copy them ([`wag/data/catalogue/README.md`](wag/data/catalogue/README.md)).
-   - Taking the book's text out of the current tree is D043's work in stage 2 ([plan §0](docs/plan.md#0-from-2026-11-22-the-order-of-work)); the licences do not cover it ([`LICENSING.md`](LICENSING.md)).
+   - The book's text stays in the current tree: the owner settled this on 2026-12-24 (D043, as superseded). The licences do not cover it ([`LICENSING.md`](LICENSING.md)).
 7. **Current claim-centred play does not yet implement a complete dialogue protocol.**
    - WAG has no participant commitment stores or public claim-retraction moves; each future protocol needs explicit roles, move effects, duties, stages and outcomes. The current pass/concession rule is a game outcome.
    - The points modes match no dialogue type.

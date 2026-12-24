@@ -68,7 +68,8 @@ the licence, and say what you changed.
   the quotations in the repository; the transcription in
   `docs/book-catalogue/`; and the English templates of `walton.yml` where
   they repeat the book (the README, issue 6). They are cited for research
-  and criticism. D043 takes the book's text out of the current tree.
+  and criticism. The book's text stays in the current tree, as the owner
+  settled on 2026-12-24 (D043, as superseded).
 - **Kialo's content.** The claims of Kialo discussions, quoted in the
   annotation items and the pilot's files, belong to their authors under
   Kialo's terms. WAG's labels on them are CC BY 4.0.
