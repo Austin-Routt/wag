@@ -651,25 +651,57 @@ func (a *Adapter) LabelsWeighted(reweigh func(arg *caes.Argument) (float64, bool
 func (a *Adapter) IsAcyclic() bool {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	return a.cycle(nil, false) == nil
+}
 
+// Cycle returns a cycle of the graph, as IsAcyclic finds one (nil if there
+// is none): its statements, each depending on the next, the last the first
+// again. A statement depends on the premises and the undercutter of each
+// argument for it, and of each argument for another position of its issue.
+// The search starts at the statements from, in order, then goes through the
+// others in the order of their ids, so that one graph names one cycle; a
+// cycle through the statement a search starts at begins there. It names the
+// statements that close a cycle a move would make (PLAY-7 of the review of
+// 24 December 2026: the refusal named none).
+func (a *Adapter) Cycle(from ...string) []string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.cycle(from, true)
+}
+
+// cycle is IsAcyclic's depth-first search: it returns the first cycle it
+// meets, as Cycle does, searching from the statements from, then from the
+// others, in the order of their ids if ordered, else in the map's (IsAcyclic
+// needs no order, and runs after every move).
+//
+// IMPORTANT: Caller must hold a.mu.
+func (a *Adapter) cycle(from []string, ordered bool) []string {
 	const (
 		white = 0 // unvisited
 		gray  = 1 // in current DFS stack — a revisit means cycle
 		black = 2 // fully explored
 	)
 	color := make(map[string]int) // statement ID → color
+	var path, found []string      // the statements of the current DFS stack; the cycle met
 
 	var visitStmt func(string) bool
 	var visitArg func(string) bool
 
 	visitStmt = func(sid string) bool {
 		if color[sid] == gray {
-			return false // cycle: this statement is already on the current path
+			// cycle: this statement is already on the current path
+			i := len(path) - 1
+			for i > 0 && path[i] != sid {
+				i--
+			}
+			found = append(append([]string{}, path[max(i, 0):]...), sid)
+			return false
 		}
 		if color[sid] == black {
 			return true // already fully explored, no cycle through here
 		}
 		color[sid] = gray
+		path = append(path, sid)
 		stmt := a.Graph.Statements[sid]
 		if stmt != nil {
 			for _, arg := range stmt.Args {
@@ -696,6 +728,7 @@ func (a *Adapter) IsAcyclic() bool {
 				}
 			}
 		}
+		path = path[:len(path)-1]
 		color[sid] = black
 		return true
 	}
@@ -720,14 +753,26 @@ func (a *Adapter) IsAcyclic() bool {
 		return true
 	}
 
-	for sid := range a.Graph.Statements {
-		if color[sid] == white {
-			if !visitStmt(sid) {
-				return false
-			}
+	visit := func(sid string) bool { return color[sid] != white || visitStmt(sid) }
+	for _, sid := range from {
+		if !visit(sid) {
+			return found
 		}
 	}
-	return true
+	if ordered {
+		for _, sid := range SortedKeys(a.Graph.Statements) {
+			if !visit(sid) {
+				return found
+			}
+		}
+		return nil
+	}
+	for sid := range a.Graph.Statements {
+		if !visit(sid) {
+			return found
+		}
+	}
+	return nil
 }
 
 // ---------------------------------------------------------------------------
