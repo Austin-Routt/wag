@@ -169,8 +169,9 @@ class Generate(unittest.TestCase):
                 self.assertEqual(gen.var_type(v, fs, places, ''), 'proposition', (gid, v))
                 by_place += 1
         # 36 until change 6; its proposal D186 added two answer variables: bridge_from_popular_opinion's A and
-        # witness_testimony's S (in the extended layer since D034 was applied).
-        self.assertEqual((typed, by_place), (38, 1))
+        # witness_testimony's S (in the extended layer since D034 was applied); its proposal D188 two more, reductio's
+        # S and C, each a statement by its places (merged on change 6 (a)'s integration branch).
+        self.assertEqual((typed, by_place), (40, 1))
 
     def test_the_typing_follows_the_game_and_marks_the_default_provisional(self):
         # Finding 10: the default keeps walton.yml's own typing, an exception, provisionally; a question about the
@@ -204,8 +205,10 @@ class Generate(unittest.TestCase):
         # its proposal D186 added five: the new exceptions unconsidered_alternative (alternative_cognitive),
         # doubtful_classification (verbal_classification, 14/CQ2's second target) and acceptance_not_evidence
         # (bridge_from_popular_opinion), and witness_testimony's 3/CQ2 and 3/CQ5, in the layer since D034 was applied.
-        # exception_to_rule's new exception, difference_against(C,C2,S), is typed as the game types analogy's.
-        self.assertEqual(len(n['provisional']), 36)
+        # exception_to_rule's new exception, difference_against(C,C2,S), is typed as the game types analogy's. Its
+        # proposal D188 added two more (partial_ground's carries_over and track_record's changed_since); 38 as change 6
+        # (a)'s integration branch merges the two.
+        self.assertEqual(len(n['provisional']), 38)
 
     def test_reading_fills_templates_as_go_does(self):
         self.assertEqual(gen.go_sprintf('I will bring about %[2]s if you go ahead with %[1]s.', ['{A}', '{B}']),

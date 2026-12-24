@@ -1,6 +1,6 @@
 # walton.yml cleanup: changelog
 
-Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (2912 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): the same 111 schemes in the same order, 45 of them changed by the owner's decisions (`ad_baculum`, `alternative_cognitive`, `alternative_normative`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `correlation_to_cause`, `danger`, `division_generic`, `end_and_means_1`, `evidence_hypothesis_falsification`, `exception_to_rule`, `fear`, `from_example`, `group_2`, `illustration`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `opposition-normative`, `popular_opinion`, `position_to_know`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `sign`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `verbal_classification`, `waste`, `witness_testimony`), and 39 added by them (`a_fortiori`, `bad_outweighs_good`, `better_course`, `better_means`, `bridge_from_agent`, `bridge_from_causal_chain`, `bridge_from_causal_chain_modal`, `bridge_from_continuing`, `bridge_from_popular_opinion`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `counterexample`, `end_and_means_bad`, `end_and_means_less_bad`, `factor_interference`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `greater_good`, `harm_reduction`, `incentive_prediction`, `lesser_evil`, `negative_consequences_modal`, `negative_consequences_reasoning`, `parallel_argument_refutation`, `positive_consequences_modal`, `pragmatic_evaluation_bad`, `pragmatic_evaluation_bad_modal`, `pragmatic_evaluation_good`, `pragmatic_evaluation_good_modal`, `precaution`, `precedent_slippery_slope`, `predicted_to_possible`, `relevant_difference`, `slight_consequence`, `sunk_costs_precommitment`, `treat_alike`, `whole_into_parts`); 150 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
+Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (2068 lines, 111 schemes, SHA-256 `1976202ac6bd538526ea75488659ec9880641ec03534d6e098f6f6dd1bcc099c`). Output: `walton.yml` (3004 lines, after a 5-line notice of the modification that the licence asks for, `tools/header.txt`): the same 111 schemes in the same order, 45 of them changed by the owner's decisions (`ad_baculum`, `alternative_cognitive`, `alternative_normative`, `analogy`, `appeal_to_vanity_ad_populum`, `cause_to_effect`, `correlation_to_cause`, `danger`, `division_generic`, `end_and_means_1`, `evidence_hypothesis_falsification`, `exception_to_rule`, `fear`, `from_example`, `group_2`, `illustration`, `moral_justification_ad_populum_excuse`, `negative_consequences`, `negative_consequences_prudential`, `negative_value`, `opposition-normative`, `popular_opinion`, `position_to_know`, `positive_consequences`, `practical_analogy_negative`, `practical_analogy_positive`, `practical_goal`, `practical_inference`, `practical_necessary_condition`, `practical_reasoning1`, `practical_reasoning2`, `practical_sufficient_condition`, `pragmatic_alternative`, `rhetorical_oppositions_normative`, `rule_physical_world_1`, `sacrifice`, `sign`, `slippery_slope_base_case`, `slippery_slope_inductive_step`, `sorites_slippery_slope`, `threat`, `two_person_practical`, `verbal_classification`, `waste`, `witness_testimony`), and 43 added by them (`a_fortiori`, `bad_outweighs_good`, `better_course`, `better_means`, `bridge_from_agent`, `bridge_from_causal_chain`, `bridge_from_causal_chain_modal`, `bridge_from_continuing`, `bridge_from_popular_opinion`, `bridge_from_possible_good`, `bridge_from_possible_harm`, `cause_to_effect_modal`, `counterexample`, `definition_unfolding`, `end_and_means_bad`, `end_and_means_less_bad`, `factor_interference`, `finding_out_first`, `full_slippery_slope`, `good_outweighs_bad`, `greater_good`, `harm_reduction`, `incentive_prediction`, `lesser_evil`, `negative_consequences_modal`, `negative_consequences_reasoning`, `parallel_argument_refutation`, `partial_ground`, `positive_consequences_modal`, `pragmatic_evaluation_bad`, `pragmatic_evaluation_bad_modal`, `pragmatic_evaluation_good`, `pragmatic_evaluation_good_modal`, `precaution`, `precedent_slippery_slope`, `predicted_to_possible`, `reductio`, `relevant_difference`, `slight_consequence`, `sunk_costs_precommitment`, `track_record`, `treat_alike`, `whole_into_parts`); 154 in all. See [Changes decided by the owner](#changes-decided-by-the-owner). Every edit below is also in `changes.json` and is produced by `tools/apply_edits.py` from the list in `tools/edits.py`; `check/run.sh` rebuilds everything. Line numbers are those of the original file.
 
 ## Gate
 
@@ -12,14 +12,14 @@ Input: `walton.yml` from `walton-argumentation-schemes-for-carneades-4-master` (
 | 1 strict-decode errors | 1 | 3 | 0 | 0 |
 | 1 stderr during import | none | yes | none | none |
 | 2 validator problems (before / after instantiation) | – | 142 / 155 | 5 / 5 | 0 / 0 |
-| 3 schemes failing InstantiateScheme checks | – | 34 of 111 | 0 of 150 | 0 of 150 |
+| 3 schemes failing InstantiateScheme checks | – | 34 of 111 | 0 of 154 | 0 of 154 |
 | 4 language problems | – | 93 | 0 | 0 |
-| schemes passing checks 2–4 | – | 66 of 111 | 148 of 150 | 150 of 150 |
+| schemes passing checks 2–4 | – | 66 of 111 | 152 of 154 | 154 of 154 |
 | **GATE** | **FAIL** | **FAIL** | **FAIL** | **PASS** |
 
 (The validator count before instantiation for the syntax-only file includes one entry for the term-parser errors printed to stderr, and 4 for the reserved names `is` (D084) and `true` (repaired by the cleaning), which the engine's validator has reported since 2026-11-22; the audit's 137 is the same list without these 5.)
 
-**The cleaned file does not pass the whole gate.** Checks 1, 3 and 4 pass for all 150 schemes, and check 2 passes for 148. Two fail one validator rule only: every variable must occur in a premise. In `ad_hominem` and `regulative_rule`, a variable occurs only in the conclusion or an exception. Fixing that means adding or changing a premise, which the rules for this cleanup forbid. See [Schemes that cannot pass without a change of meaning](#schemes-that-cannot-pass-without-a-change-of-meaning). D084 renamed the reserved predicate `is/2` to `is_a/2` in `group_2`, `rule_physical_world_1` and the language key, preserving the template and argument order. The engine reported three related reserved-name problems before this migration; they are now gone. These schemes still instantiate correctly (check 3), and WAG's loader does not run the validator.
+**The cleaned file does not pass the whole gate.** Checks 1, 3 and 4 pass for all 154 schemes, and check 2 passes for 152. Two fail one validator rule only: every variable must occur in a premise. In `ad_hominem` and `regulative_rule`, a variable occurs only in the conclusion or an exception. Fixing that means adding or changing a premise, which the rules for this cleanup forbid. See [Schemes that cannot pass without a change of meaning](#schemes-that-cannot-pass-without-a-change-of-meaning). D084 renamed the reserved predicate `is/2` to `is_a/2` in `group_2`, `rule_physical_world_1` and the language key, preserving the template and argument order. The engine reported three related reserved-name problems before this migration; they are now gone. These schemes still instantiate correctly (check 3), and WAG's loader does not run the validator.
 
 WAG's own lint (`wag-cli --lint --data DIR`, with the cleaned file as `schemes/core.yml` and a copy of WAG's NASCQ data) reports **0 errors and 1 warning** for the cleaned file. The warning is `no template for ¬/1`: WAG's convention is a `¬p/n` key per negated predicate, and without one a negation reads "it is not the case that …". WAG's lint no longer loads the syntax-only file, since the engine's import became strict (`check/wag-lint-syntax-only.txt`; before 2026-11-22 it reported 58 language findings). Its NASCQ findings come from WAG's data, which targets `core.yml`, and are not about this file.
 
@@ -35,10 +35,10 @@ WAG's own lint (`wag-cli --lint --data DIR`, with the cleaned file as `schemes/c
 | template | 46 | 44 |
 | repair — needs approval | 0 | 0 |
 | repair — owner decision | 221 | 186 |
-| addition — owner decision | 766 | 66 |
-| **total** | **1188** | **376** distinct lines (a line can carry edits of several categories) |
+| addition — owner decision | 858 | 76 |
+| **total** | **1280** | **381** distinct lines (a line can carry edits of several categories) |
 
-Unified diff against the original (`walton.diff`): 298 lines removed, 1141 added. That is 290 lines changed in place, 8 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), 7 inserted (the templates `cannot_present_sametime/3` and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); 987 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
+Unified diff against the original (`walton.diff`): 298 lines removed, 1233 added. That is 290 lines changed in place, 8 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), and the conclusion that was listed as a premise), 7 inserted (the templates `cannot_present_sametime/3` and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); 1079 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
 
 Typo edits by kind: predicate names (incl. 1 key deleted) 48, template words 26, sources 22, titles 16, scheme ids 4, other 1. The `popular_practise` rename also renames the scheme id (counted under predicate names). The titles count includes the 5 lines inserted for `abduction`'s `meta` block (D154): its key, its title, and its source's key and two lines.
 
@@ -280,6 +280,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **69** · typo · misspelled predicate (used by: opposition-normative)
   - before: `  cannot_recieve_evaluation/2: "%s cannot receive the evaluation %s at the same time and in the same respect."`
   - after: `  cannot_receive_evaluation/2: "%s cannot receive the evaluation %s at the same time and in the same respect."`
+- **69** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: partial_ground)
+  - before: _(none)_
+  - after: `  carries_over/2: "What the grounds of argument %s show of %s holds for the rest of its conclusion too."`
 - **77** [insert after] · addition — owner decision · template of candidate C008's sketch (docs/candidates.yml), our own words; change 6, proposal D186: D083 (used by: precaution)
   - before: _(none)_
   - after: `  catastrophic/1: "%s would be catastrophic."`
@@ -289,6 +292,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **80** · typo · misspelled predicate (used by: verbal_classification_vagueness)
   - before: `  certainity_no_need/2: "In argument %s property %s doesn't need to be certain for the sake of the argument." `
   - after: `  certainty_no_need/2: "In argument %s property %s doesn't need to be certain for the sake of the argument." `
+- **80** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: track_record)
+  - before: _(none)_
+  - after: `  changed_since/2: "%[1]s, or the conditions of %[2]s, have changed since the record was made."`
 - **85** · typo · template word 'depent' (used by: circumstantial_ad_hominem)
   - before: `  character_issue/1: "Character is an issue in dialogue, and more specifically, %s 's argument depent on his/her credibility."`
   - after: `  character_issue/1: "Character is an issue in dialogue, and more specifically, %s 's argument depends on his/her credibility."`
@@ -319,12 +325,18 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **91** · typo · misspelled predicate (used by: circumstantial_ad_hominem)
   - before: `  commited_opposite/2: "%s is personally committed to the opposite of %s, as shown by commitments expressed in her/ his personal actions or personal circumstances expressing such commitments."`
   - after: `  committed_opposite/2: "%s is personally committed to the opposite of %s, as shown by commitments expressed in her/ his personal actions or personal circumstances expressing such commitments."`
+- **96** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: partial_ground)
+  - before: _(none)_
+  - after: `  concludes_beyond/2: "The conclusion of argument %s claims more than %s."`
 - **97** · template · the template has 3 %s and both schemes use conflict_goals(P,A2,A) with 3 arguments (used by: no scheme)
   - before: `  conflict_goals/2: "%s has some other goals %s that conflict with %s." `
   - after: `  conflict_goals/3: "%s has some other goals %s that conflict with %s." `
 - **98** [insert after] · addition — owner decision · template for the formulas of proposal D022-D093, in our own words (used by: bridge_from_continuing)
   - before: _(none)_
   - after: `  continues_trying/2: "%s would continue the effort to realize %s."`
+- **98** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: reductio)
+  - before: _(none)_
+  - after: `  contradictory/1: "%s cannot be so: it contradicts itself or what is granted."`
 - **102** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses correctly_report with 0 argument(s) and the template has 0 %s (used by: rule_physical_world_2)
   - before: `  correctly_report: "Oflicial rulelebooks correctly report the rules in force."`
   - after: `  correctly_report/0: "Oflicial rulelebooks correctly report the rules in force."`
@@ -337,12 +349,18 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **103** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: better_course)
   - before: _(none)_
   - after: `  costs_less/2: "%s costs less, or is easier, than %s."`
+- **104** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: partial_ground)
+  - before: _(none)_
+  - after: `  covers_only/2: "The grounds of argument %s bear only on %s."`
 - **110** [insert after] · template · abductive_backward uses data_set(D,A) with 2 arguments; only data_set/1 had a template (used by: abductive_backward, abductive_forward)
   - before: _(none)_
   - after: `  data_set/2: "%s is a set of data or supposed facts in case %s."`
 - **110** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: treat_alike)
   - before: _(none)_
   - after: `  decides/2: "The criterion %s should decide the case of %s."`
+- **111** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: definition_unfolding)
+  - before: _(none)_
+  - after: `  defined_by/2: "%s is defined by the condition %s."`
 - **112** [insert after] · addition — owner decision · template for the formulas of proposal D022-D093, in our own words (used by: bridge_from_agent, bridge_from_continuing)
   - before: _(none)_
   - after: `  deliberating_agent/2: "It falls to %s to decide whether to go ahead with %s."`
@@ -406,6 +424,12 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **141** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: lesser_evil)
   - before: _(none)_
   - after: `  forced_choice/3: "%s must take one of the courses %s and %s, and can take either."`
+- **141** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: reductio)
+  - before: _(none)_
+  - after: `  follows_under/2: "On the supposition that %s, it follows that %s."`
+- **141** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: track_record)
+  - before: _(none)_
+  - after: `  further_case/2: "%[1]s is a further case of %[2]s, like those the record is made of."`
 - **142** [insert after] · repair — owner decision · template for the consequences' new formulas (D008, D065, D069, D072), in our own words (used by: positive_consequences, positive_consequences_modal)
   - before: _(none)_
   - after: `  gain_discounted_by_bearer/2: "In deciding on action %s, the gain %s counts for less because of whom it would go to."`
@@ -496,6 +520,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **205** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: incentive_prediction)
   - before: _(none)_
   - after: `  likely_to_do/2: "%s is likely to undertake %s."`
+- **205** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: track_record)
+  - before: _(none)_
+  - after: `  likely_shows/3: "%[1]s is likely to show %[3]s in %[2]s too."`
 - **206** [insert after] · addition — owner decision · template for the answer schemes (D064, D075, D089), in our own words (used by: bad_outweighs_good, good_outweighs_bad, greater_good)
   - before: _(none)_
   - after: `  matters_more/2: "%s matters more than %s."`
@@ -607,6 +634,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **251** · typo · misspelled predicate (used by: rule_physical_world_2)
   - before: `  oficcial_rulebook/3: "In the official rulebook for %s -a rule governed institution, such as a game- it is stated that %s counts as %s."`
   - after: `  official_rulebook/3: "In the official rulebook for %s -a rule governed institution, such as a game- it is stated that %s counts as %s."`
+- **251** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: reductio)
+  - before: _(none)_
+  - after: `  only_supposition/2: "Getting from %s to %s rests on no other open supposition, only on what is granted."`
 - **252** · repair — owner decision · D093: found in drafting step C4 and in the review of its first version: practical reasoning's formulas for the goal and the questions, the goal's possibility, and the templates of the changed schemes. Decided under the owner's instruction of 2026-11-25 to go with the recommended choices (proposal D022-D093) The template, in our own words. (used by: fear)
   - before: `  only_way_prevent/2: "But the only way for you to prevent %s is bring about %s."`
   - after: `  only_way_prevent/2: "The only way for you to prevent %s is %s."`
@@ -708,12 +738,18 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **312** · typo · misspelled predicate (used by: opposition-normative)
   - before: `  recieves_evaluation/2: "%s receives the evaluation %s." `
   - after: `  receives_evaluation/2: "%s receives the evaluation %s." `
+- **312** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: track_record)
+  - before: _(none)_
+  - after: `  record_at/3: "%[1]s has a record of %[3]s at %[2]s."`
 - **313** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses reference_class with 0 argument(s) and the template has 0 %s (used by: retroductive)
   - before: `  reference_class: "Reference class of other agents who also might have brought about this event and also have same character is sufficient."`
   - after: `  reference_class/0: "Reference class of other agents who also might have brought about this event and also have same character is sufficient."`
 - **318** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: parallel_argument_refutation)
   - before: _(none)_
   - after: `  relevant_disanalogy/2: "%s and %s differ in a respect that bears on whether their premises support their conclusions."`
+- **319** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: track_record)
+  - before: _(none)_
+  - after: `  representative_record/2: "The record of %s at %s is long, recent and complete enough to show how it does at that task."`
 - **321** · repair — owner decision · the template nearly repeated the book's premise and had a stray comma; rewritten in our own words for the two-case form (D028, D029) (used by: practical_analogy_positive)
   - before: `  right_to_do/2: "The right thing to do in %s, was to carry out action %s."`
   - after: `  right_to_do/2: "In %s, %s was the right course."`
@@ -801,6 +837,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **364** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses sufficient_evidence with 0 argument(s) and the template has 0 %s (used by: negative_practical)
   - before: `  sufficient_evidence: "search for the evidence progress is sufficient."`
   - after: `  sufficient_evidence/0: "search for the evidence progress is sufficient."`
+- **365** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: reductio)
+  - before: _(none)_
+  - after: `  supposed/1: "Suppose, for the argument, that %s."`
 - **366** · template · language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses synonymous with 0 argument(s) and the template has 0 %s (used by: rule_physical_world_1)
   - before: `  synonymous: "Whenever expressions are referentially coextensive, they are synonymous."`
   - after: `  synonymous/0: "Whenever expressions are referentially coextensive, they are synonymous."`
@@ -828,7 +867,7 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **378** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: parallel_argument_refutation)
   - before: _(none)_
   - after: `  unacceptable_conclusion/1: "The conclusion of %s is plainly unacceptable."`
-- **378** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: parallel_argument_refutation)
+- **378** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: parallel_argument_refutation, partial_ground)
   - before: _(none)_
   - after: `  undercut/1: "%s does not support its conclusion."`
 - **378** [insert after] · repair — owner decision · template for proposal D186 (change 6), in our own words; change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13) (used by: alternative_cognitive)
@@ -840,6 +879,9 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **381** [insert after] · repair — owner decision · template for the rule over any individual (D014), in our own words; both_properties/3 goes with its only use (used by: from_example, illustration)
   - before: _(none)_
   - after: `  usually_properties/2: "Usually, whatever has property %s also has property %s."`
+- **381** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words (used by: definition_unfolding)
+  - before: _(none)_
+  - after: `  used_in_sense/2: "Here %s is meant in the sense given by the definition %s."`
 - **385** · typo · misspelled predicate (used by: verbal_classification_vagueness)
   - before: `  vaguness_recejted/1: " Therefore, %s ought to be rejected as deficient."`
   - after: `  vagueness_rejected/1: " Therefore, %s ought to be rejected as deficient."`
@@ -4143,6 +4185,252 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **2068** [insert after] · addition — owner decision · change 6, proposal D186: D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme for negative consequences' exception good_outweighs(A,B)
   - before: _(none)_
   - after: `      - matters_more(G,B)`
+
+### partial_ground
+
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: partial_ground`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: Argument from a Ground That Covers Only Part of the Conclusion`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's scheme from draft D-02 (the Other analysis, 16 December 2026; the census of 18 December 2026: four`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        sightings in four discussions; proposal D188, to be decided under D047 in change 6 (a)'s round). An`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        undercutter: the grounds of an argument bear only on part of what it concludes (some of the cases, an earlier`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        time, a condition), so the argument as stated does not support its conclusion; that what the grounds show of`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        that part holds for the rest too is its exception, the original arguer's to show. The traditional secundum`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        quid, and the converse accident of argument from example (Woods and Walton 1982, pp. 64-66; Walton 1992, pp.`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        73-75). Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [A,K]`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - undercut(A)`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - covers_only(A,K)`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - concludes_beyond(A,K)`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - carries_over(A,K)`
+
+### track_record
+
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: track_record`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: Argument from a Track Record`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's scheme from draft D-03 (the Other analysis, 16 December 2026; the census of 18 December 2026: three`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        sightings in three discussions; proposal D188, to be decided under D047 in change 6 (a)'s round). From an`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        agent's, a source's or a method's record at a kind of task to how it will likely do in a further case of that`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        kind: the chain from acts to a disposition and from the disposition to an act (Walton 2006, Character`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        Evidence, pp. 182-183), with a narrow disposition at one kind of task in place of a trait of character (p.`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        11). The record's quality Q may be good or bad; that the record is representative is an assumption, and a`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        change since it was made an exception. Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [A,T,Q,N]`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - likely_shows(A,N,Q)`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - record_at(A,T,Q)`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - further_case(N,T)`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    assumptions:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - representative_record(A,T)`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    exceptions:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - changed_since(A,T)`
+
+### definition_unfolding
+
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: definition_unfolding`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: Unfolding a Definition`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's scheme from candidate C028 (decision D176, 2026-12-22; proposal D188, change 6 (a)). From a thing's`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        being of a defined kind to its meeting the definition's condition: the converse of`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        definition_to_verbal_classification, and a rule of proof writing (Velleman 2019, p. 105; Cummings 2020, p.`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        37). Among the arguments by rule, a strict child of established_rule (D177): no exception; that the term is`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        meant in the definition's sense is an assumption. Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [O,G,D]`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - satisfies_definition(O,D)`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - instance(O,G)`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - defined_by(G,D)`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    assumptions:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - used_in_sense(G,D)`
+
+### reductio
+
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: _(none)_
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `  - id: reductio`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    meta:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      title: Reductio ad Absurdum`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      source: >`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        WAG's scheme from candidate C029 (decision D176, 2026-12-22; proposal D188, change 6 (a)). A supposition is`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        refuted by an impossibility derived from it with what is granted; listed under deductive reasoning by Walton,`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        Reed and Macagno (2008, p. 349) and Walton (2013, p. 110). Strict (D177): no exception; that the derivation`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `        used no other open supposition is an assumption. Not in the compendium.`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    variables: [S,C]`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    conclusions:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - ¬S`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    premises:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - supposed(S)`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - follows_under(S,C)`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - contradictory(C)`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `    assumptions:`
+- **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
+  - before: _(none)_
+  - after: `      - only_supposition(S,C)`
 
 ## Schemes that cannot pass without a change of meaning
 

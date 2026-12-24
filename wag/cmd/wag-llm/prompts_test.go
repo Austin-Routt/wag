@@ -66,12 +66,16 @@ func TestPromptsRefusesAnUnknownDataset(t *testing.T) {
 // The annotators' instrument is frozen for its gate: `wag-llm prompts
 // --dataset kialo-13292-batch2` writes, byte for byte, change 6 (a)'s prompt as
 // its integration branch merges it (wt/change6a): the guidelines' version 6
-// (decision D187) and change 6's catalogue (proposal D186: walton.yml,
-// questions.json and families.json), 337,808 characters, sha256 19680fbc….
-// Change 6 (a)'s other items change it again, and its gate runs the prompt of
-// the commit it measures. The guidelines' version 6 alone (2026-12-24) gave
-// 329,310 characters, sha256 87f2b174…, of which only the guidelines differ
-// from change 5's; the catalogue alone (D186) 334,370, sha256 1452ffcb….
+// (decision D187), change 6's catalogue (proposal D186: walton.yml,
+// questions.json and families.json) and its candidate schemes (proposal D188:
+// the walton.yml and families.json of the four schemes it adds), 344,757
+// characters, sha256 99adff8f…. Change 6 (a)'s other items change it again,
+// and its gate runs the prompt of the commit it measures. The guidelines'
+// version 6 alone (2026-12-24) gave 329,310 characters, sha256 87f2b174…, of
+// which only the guidelines differ from change 5's; the catalogue alone (D186)
+// 334,370, sha256 1452ffcb… (its families.json wrote one character, ¬, as an
+// escape, five characters more than the file it merges into); the candidate
+// schemes alone (D188) 332,826, sha256 edffefa7….
 // Change 5's (decisions D172 and D173, 2026-12-17, proposal D173's version 3),
 // which change 5's gate ran, was 325,872 characters, sha256 342caede…; versions
 // 1 and 2, which their reviews stopped before any run, were 314,126
@@ -94,10 +98,10 @@ func TestTheAnnotatorsInstrumentIsFrozen(t *testing.T) {
 	if err := json.Unmarshal(b, &pf); err != nil {
 		t.Fatal(err)
 	}
-	const system = "19680fbca65cf2b07f7fed35eb3b16817febebfa591e482a20d751364dc58ce0"
-	const file = "0a8fe4268ba9ffd2e2f54e0e59c29ee657913dedbbf6d9de2b2fafb5c0379eb4"
-	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 337808 {
-		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 337808", pf.SystemSHA256, len([]rune(pf.System)), system)
+	const system = "99adff8fca603ff9b73a2521c90f01f8358958518a5088a13232e5894cf8fcc9"
+	const file = "a29fd5af39674ebfabe3c3694335887f12611a4a083284c0bdd3e2c8f40a077e"
+	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 344757 {
+		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 344757", pf.SystemSHA256, len([]rune(pf.System)), system)
 	}
 	if h := sha256.Sum256(b); hex.EncodeToString(h[:]) != file {
 		t.Errorf("the prompts file changed: sha256 %s, frozen %s", hex.EncodeToString(h[:]), file)

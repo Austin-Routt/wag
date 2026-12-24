@@ -147,6 +147,9 @@ contrasts:
     for a general claim. A case cited as a warning is antimodel, or negative consequences,
     not example.
   status: drafted by Claude Code, 2026-10-22
+- scheme: partial_ground
+  text: ""
+  status: todo
 - scheme: analogy
   text: 'Choose analogy when the case is used to conclude something about one other
     case; choose from_example when it is used to support a general claim. One case
