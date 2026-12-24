@@ -473,6 +473,18 @@ func (n *NASCQ) fit(va *ValidatedAction, scheme *ASNode, graph GraphQuerier) err
 		return nil
 	}
 	stmt, what := n.concluded(va, graph)
+	if stmt == "" && va.Locus.Kind == LocusArgument && va.Type == "attack" && va.TargetArgID != "" {
+		// Change 6 (b), B3: a scheme whose conclusion is an argument's
+		// undercutter (refutation by parallel argument concludes undercut(A))
+		// attacks the inference of the argument it names: its conclusion
+		// unifies with the target's undercutter, which fixes A to the target.
+		// The adapter concludes the target's undercutter statement
+		// (carneades.Answer at LocusArgument).
+		if fixed, err := graph.Fits(scheme.CarneadesID, UndercutterOf(va.TargetArgID), va.VariableBindings); err == nil {
+			va.Fixed = fixed
+			return nil
+		}
+	}
 	if stmt == "" {
 		return fmt.Errorf("S9: %s cannot conclude %s; argue it with Other, or with a scheme whose conclusion is any statement (%s)",
 			scheme.Name, what, strings.Join(n.answerSchemes(), ", "))
@@ -484,6 +496,11 @@ func (n *NASCQ) fit(va *ValidatedAction, scheme *ASNode, graph GraphQuerier) err
 	va.Fixed = fixed
 	return nil
 }
+
+// UndercutterOf is the statement that an argument's inference fails, as the
+// engine names it (carneades.UndercutterID, which a test of the game keeps
+// equal to it).
+func UndercutterOf(argID string) string { return "undercut(" + argID + ")" }
 
 // fitAnswer performs S9 for an answer to a critical question backed by a
 // scheme without an answer variable: the answering argument concludes the
@@ -571,21 +588,35 @@ func fixes(s *ASNode, stmt string, given map[string]string, graph GraphQuerier) 
 // "" if no scheme without an answer variable can conclude it (an
 // undercutter, or the opposite of a statement with several).
 func (n *NASCQ) concluded(va *ValidatedAction, graph GraphQuerier) (string, string) {
+	return concludedBy(va.Type, va.Locus, va.LocusStmtID, va.TargetArgID, graph)
+}
+
+// ConcludedStatement returns the statement that a move of the type given,
+// about the locus given of its target, concludes, as S9 reads it
+// (concluded): "" for an undercutter, or where no one statement is
+// concluded. The game's profile reads it for a template the board offers as
+// for a move made (P5, D103).
+func ConcludedStatement(typ string, locus Locus, locusStmt, targetArg string, graph GraphQuerier) string {
+	stmt, _ := concludedBy(typ, locus, locusStmt, targetArg, graph)
+	return stmt
+}
+
+func concludedBy(typ string, locus Locus, locusStmt, targetArg string, graph GraphQuerier) (string, string) {
 	var stmt string
-	switch va.Locus.Kind {
+	switch locus.Kind {
 	case LocusStatement, LocusPremise:
-		stmt = va.LocusStmtID
+		stmt = locusStmt
 	case LocusConclusion:
-		stmt = graph.ArgumentConclusion(va.TargetArgID)
+		stmt = graph.ArgumentConclusion(targetArg)
 	case LocusException: // an attack argues the exception, a defence its opposite
-		if va.Type == "attack" {
-			return va.LocusStmtID, va.LocusStmtID
+		if typ == "attack" {
+			return locusStmt, locusStmt
 		}
-		return graph.Statement(va.LocusStmtID).Opposite, "the opposite of " + va.LocusStmtID
+		return graph.Statement(locusStmt).Opposite, "the opposite of " + locusStmt
 	default: // the inference: the undercutter
-		return "", "that the inference of " + va.TargetArgID + " does not hold"
+		return "", "that the inference of " + targetArg + " does not hold"
 	}
-	if va.Type == "support" {
+	if typ == "support" {
 		return stmt, stmt
 	}
 	return graph.Statement(stmt).Opposite, "the opposite of " + stmt

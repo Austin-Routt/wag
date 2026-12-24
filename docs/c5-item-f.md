@@ -196,6 +196,19 @@ are pinned here; whether P5 should reach them is put to the owner (c5-game.md, C
 | A8.6 | pr; Con rebuts pr directly with AS:sign (an attack of type rebuttal, answering no question) | accepted |
 | A8.7 | pr; Con argues against `should_be_performed(tax_meat)` with AS:sign, a move about the statement | accepted |
 
+Added 2026-12-23 with change 6 (b), D103 (the owner's answer to the question above: P5 reaches every
+named route of the same unreviewed warrant). The rule reads a mark in the game's data, sign's
+`practical_warrant: unreviewed`, which change 6 (a) adds; these cases play on a copy of the data with the
+mark set (`newFGameD103`), and the cases above, on the shipped data, are unchanged until then.
+
+| Case | Board, then the move (sign's warrant marked) | Expected |
+|---|---|---|
+| A8.3 | c1; A5.1's answer, and its supporting polarity | refused, P5 (D103) |
+| A8.5 | the moves offered about pr and c1, and about the board's statements | none made with AS:sign concludes `should_be_performed(A)` or its negation; on the shipped data, A5.1's two answers at c1 still offered |
+| A8.6 | A8.6 above | refused, P5 (D103); with no profile, accepted, concluding `¬should_be_performed(tax_meat)` |
+| A8.7 | A8.7 above, and the supporting move about the statement | refused, P5 (D103); with no profile, accepted |
+| A8.8 | c1; Pro supports c1's premise `brings_about(tax_meat,emissions_fall)` with AS:sign | accepted: sign still supports a descriptive premise |
+
 ### A9. The bridges' exception bounded (D099 (4), (5); step C5.3)
 
 | Case | Board, then the move | Expected |

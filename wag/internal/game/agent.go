@@ -449,7 +449,7 @@ func (gs *GameState) BuildObservation() *Observation {
 	// questions, and the arguments for and against the statements on the
 	// board.
 	actions := gs.EnumerateActions(argIDs)
-	actions = append(actions, gs.NASCQ.EnumerateStatementActions(gs.bridge, gs.BoardStatements())...)
+	actions = append(actions, gs.EnumerateStatementActions(gs.BoardStatements())...)
 	// The game binds an agent place to the profile's agent (P2): no player
 	// fills it, a person at the terminal included.
 	for i := range actions {

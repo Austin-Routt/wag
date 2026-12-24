@@ -740,7 +740,7 @@ func stmtMoves(gs *game.GameState, stmtID string) *StmtMoves {
 	if info := gs.Bridge().Statement(stmtID); info.Opposite != "" {
 		sm.Opposite, sm.OppositeText = info.Opposite, gs.Say(info.Opposite)
 	}
-	for _, t := range gs.NASCQ.EnumerateStatementActions(gs.Bridge(), []string{stmtID}) {
+	for _, t := range gs.EnumerateStatementActions([]string{stmtID}) {
 		ss := StmtScheme{Scheme: t.SchemeID, Fixed: t.Fixed}
 		for v, val := range t.Fixed {
 			if ss.FixedText == nil {

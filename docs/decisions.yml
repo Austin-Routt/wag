@@ -5872,3 +5872,33 @@ decisions:
       with every row, second step and label as on cd65ddb (0 of 2,470 and 0 of
       2,888 statements change); no step of them met the case.
     recorded: "docs/kialo-batch2/to_wag.py (board_id); test: test_to_wag_value_fact.py VF11, which fails on the line before with the record's nested negation in either spelling and passes after; the replays in the workspace's verify/release-v2-2026-12-23/BUILT.md"
+- id: D184
+  title: A scheme that concludes an argument's undercutter attacks that argument's inference
+  question: >-
+    Release v2's importer kept two steps coded with refutation by parallel
+    argument as Other at the inference they refute (the workspace's
+    verify/release-v2-2026-12-23/REGISTER.md §9, the correction to K2), because
+    the game refused at an inference every scheme without an answer variable
+    before it read the conclusion (S9), though the scheme concludes undercut(A).
+    Should a scheme whose conclusion is an argument's undercutter attack the
+    inference of the argument it names?
+  category: game
+  blocks: [game, release]
+  decider: owner
+  priority: 2
+  status: decided
+  docs: ["docs/game-rules.md (S9)", "wag-workspace verify/change6-2026-12-23/PLAN.md (B3)"]
+  decided:
+    date: "2026-12-23"
+    by: "owner (\"Can you build change6 now?\", on the developer's change 6 (b), item B3)"
+    decision: >-
+      Yes. At an inference, S9 accepts an attack made with a scheme without an
+      answer variable when its conclusion unifies with the target's undercutter,
+      undercut(target): that fixes the scheme's argument variable to the target,
+      and the adapter concludes the target's undercutter, as it does for Other
+      there. A scheme whose conclusion is not an undercutter is still refused at
+      an inference, and so is a refutation that names another argument. It
+      changes no row of today's releases or the stand-in release v2, where the
+      two such steps are coded Other; release v2's importer may then write their
+      own scheme.
+    recorded: "wag/internal/nascq/validation.go (fit, UndercutterOf); test: wag/internal/server/parallel_refutation_test.go (TestB3...); docs/game-rules.md"

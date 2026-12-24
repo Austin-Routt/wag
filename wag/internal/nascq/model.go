@@ -130,6 +130,14 @@ type ASNode struct {
 	// their own words; there is no Carneades scheme behind it.
 	Free bool `json:"free,omitempty"`
 
+	// PracticalWarrant "unreviewed" marks a scheme whose warrant to a
+	// practical conclusion is not reviewed (D103): in a game with a profile,
+	// a move made with it that concludes should_be_performed(A) or its
+	// negation is refused (P5), by any route, and not offered. "" leaves its
+	// moves as they are; data recorded before the mark (data/frozen) has
+	// none, so its games replay as they were played.
+	PracticalWarrant string `json:"practical_warrant,omitempty"`
+
 	// DescriptionEN says in one sentence what the scheme is for, for players.
 	DescriptionEN string `json:"description_en,omitempty"`
 	// CuesEN are words and phrases that typically signal the scheme in a

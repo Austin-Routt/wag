@@ -583,7 +583,7 @@ func (ss *Session) promptStatements(w func(string, ...interface{}), st *State, s
 	} else {
 		w("Select a referenced statement ([s3], or [¬s3] for an opposite). These schemes have an answer part that is filled in for a legal target: %s. An argument for a restricted exception must use a scheme allowed by its question. The other schemes only where listed here, with the parts the statement fixes (leave those out):\n", strings.Join(any, ", "))
 	}
-	acts := gs.NASCQ.EnumerateStatementActions(gs.Bridge(), stmts)
+	acts := gs.EnumerateStatementActions(stmts)
 	extra := map[string][]string{}
 	for _, t := range acts {
 		sc := gs.NASCQ.GetScheme(t.SchemeID)

@@ -712,6 +712,21 @@ func TestItemFBackupEdges(t *testing.T) {
 // newFGameNoProfile is item F's board without a profile, as a game made
 // before step C5.2: no rule of the profile (P1 to P5) applies, and a move
 // binds practical reasoning's P itself.
+// newFGameD103 is newFGame with sign's game record marking its warrant to a
+// practical conclusion unreviewed (nascq.ASNode.PracticalWarrant), as the
+// data will once change 6 (a) marks it: P5 then reaches every route (D103).
+// Each game loads its own copy of the data, so the mark stays in this one.
+func newFGameD103(t *testing.T) *fgame {
+	t.Helper()
+	g := newFGame(t)
+	s := g.gs.NASCQ.GetScheme("AS:sign")
+	if s == nil {
+		t.Fatal("no AS:sign in the data")
+	}
+	s.PracticalWarrant = "unreviewed"
+	return g
+}
+
 func newFGameNoProfile(t *testing.T) *fgame {
 	t.Helper()
 	g := newFGame(t)
@@ -828,12 +843,12 @@ func TestItemFStepC53(t *testing.T) {
 		g.refuse("Con", answer("attack", "CQ:side_effect", "AS:sign", pg, strain), "P5")
 	})
 	t.Run("A8.3", func(t *testing.T) {
-		g := newFGame(t)
+		// D103: P5 reaches sign's answer at positive consequences'
+		// side-effect question, of either polarity.
+		g := newFGameD103(t)
 		c1 := g.c1()
-		ans := g.play("Con", answer("attack", "CQ:side_effect", "AS:sign", c1, strain))
-		if got := g.conclusion(ans); got != "¬"+shouldTax {
-			t.Fatalf("the answer concludes %s", got)
-		}
+		g.refuse("Con", answer("attack", "CQ:side_effect", "AS:sign", c1, strain), "P5: in WAG's first profile Argument from Sign does not conclude")
+		g.refuse("Pro", answer("support", "CQ:side_effect", "AS:sign", c1, vb("A", "emissions_fell_where_meat_was_taxed")), "P5: in WAG's first profile Argument from Sign does not conclude")
 	})
 	t.Run("A8.4", func(t *testing.T) {
 		g := newFGameNoProfile(t)
@@ -856,17 +871,33 @@ func TestItemFStepC53(t *testing.T) {
 			}
 			return m
 		}
-		g := newFGame(t)
+		u := newFGame(t) // the shipped data: sign's warrant not marked
+		if m := signAnswers(u, u.c1()); !m["attack"] || !m["support"] {
+			t.Errorf("A5.1's answers are not offered at c1: %v", m)
+		}
+		g := newFGameD103(t)
 		c1, pr := g.c1(), g.pr()
 		if m := signAnswers(g, pr); len(m) != 0 {
 			t.Errorf("the answers P5 refuses are offered at pr: %v", m)
 		}
-		if m := signAnswers(g, c1); !m["attack"] || !m["support"] {
-			t.Errorf("A5.1's answers are not offered at c1: %v", m)
+		if m := signAnswers(g, c1); len(m) != 0 {
+			t.Errorf("the answers P5 refuses since D103 are offered at c1: %v", m)
 		}
 		for _, a := range g.gs.BuildObservation().AvailableActions {
-			if a.TargetArgID == pr && a.AnswersCQID == "CQ:side_effect" && a.SchemeID == "AS:sign" {
+			if (a.TargetArgID == pr || a.TargetArgID == c1) && a.AnswersCQID == "CQ:side_effect" && a.SchemeID == "AS:sign" {
 				t.Errorf("offered to the computer players: %+v", a)
+			}
+		}
+		// No move made with sign that concludes what should be done is
+		// offered, by any route (D103): a rebuttal, an answer, a move about
+		// the statement.
+		offered := append(g.gs.EnumerateActions([]string{pr, c1}), g.gs.EnumerateStatementActions(g.gs.BoardStatements())...)
+		for _, a := range offered {
+			if a.SchemeID != "AS:sign" || a.Type == "question" {
+				continue
+			}
+			if stmt := nascq.ConcludedStatement(a.Type, a.Locus, a.LocusStmtID, a.TargetArgID, g.gs.bridge); claimAction(stmt) != "" {
+				t.Errorf("a sign move concluding %s is offered: %+v", stmt, a)
 			}
 		}
 		h := newFGameNoProfile(t)
@@ -875,23 +906,46 @@ func TestItemFStepC53(t *testing.T) {
 		if m := signAnswers(h, prh); !m["attack"] || !m["support"] {
 			t.Errorf("without a profile, sign's answers at pr are not offered: %v", m)
 		}
+		c1h := h.c1()
+		if m := signAnswers(h, c1h); !m["attack"] || !m["support"] {
+			t.Errorf("without a profile, sign's answers at c1 are not offered: %v", m)
+		}
 	})
 
 	t.Run("A8.6", func(t *testing.T) {
-		g := newFGame(t)
+		// D103: the direct rebuttal of practical reasoning made with sign.
+		g := newFGameD103(t)
 		pr := g.pr()
-		r := g.play("Con", nascq.ProposedAction{Type: "attack", AttackType: "rebuttal", SchemeID: "AS:sign", TargetArgID: pr, VariableBindings: strain})
-		if got := g.conclusion(r); got != "¬"+shouldTax {
+		g.refuse("Con", nascq.ProposedAction{Type: "attack", AttackType: "rebuttal", SchemeID: "AS:sign", TargetArgID: pr, VariableBindings: strain}, "P5: in WAG's first profile Argument from Sign does not conclude")
+		// With no profile it plays, concluding the recommendation's negation.
+		h := newFGameNoProfile(t)
+		prh := h.play("Pro", support("AS:practical_reasoning", vb("A", "tax_meat", "S1", "high_emissions", "S2", "low_emissions",
+			"G", "emissions_fall", "V", "sustainability", "P", DefaultAgent)))
+		r := h.play("Con", nascq.ProposedAction{Type: "attack", AttackType: "rebuttal", SchemeID: "AS:sign", TargetArgID: prh, VariableBindings: strain})
+		if got := h.conclusion(r); got != "¬"+shouldTax {
 			t.Fatalf("the rebuttal concludes %s", got)
 		}
 	})
 	t.Run("A8.7", func(t *testing.T) {
-		g := newFGame(t)
+		// D103: sign for or against should_be_performed(A), at the statement.
+		g := newFGameD103(t)
 		g.pr()
-		r := g.play("Con", about("attack", "AS:sign", shouldTax, strain))
-		if got := g.conclusion(r); got != "¬"+shouldTax {
+		g.refuse("Con", about("attack", "AS:sign", shouldTax, strain), "P5: in WAG's first profile Argument from Sign does not conclude")
+		g.refuse("Pro", about("support", "AS:sign", shouldTax, vb("A", "emissions_fell_where_meat_was_taxed")), "P5: in WAG's first profile Argument from Sign does not conclude")
+		h := newFGameNoProfile(t)
+		h.play("Pro", support("AS:practical_reasoning", vb("A", "tax_meat", "S1", "high_emissions", "S2", "low_emissions",
+			"G", "emissions_fall", "V", "sustainability", "P", DefaultAgent)))
+		r := h.play("Con", about("attack", "AS:sign", shouldTax, strain))
+		if got := h.conclusion(r); got != "¬"+shouldTax {
 			t.Fatalf("the argument concludes %s", got)
 		}
+	})
+	t.Run("A8.8", func(t *testing.T) {
+		// D103: sign still supports a descriptive premise of a consequence
+		// argument, in the first profile.
+		g := newFGameD103(t)
+		g.c1()
+		g.play("Pro", about("support", "AS:sign", brings1, vb("A", "emissions_fell_where_meat_was_taxed")))
 	})
 
 	t.Run("A9.1", func(t *testing.T) {

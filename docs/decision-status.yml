@@ -991,14 +991,15 @@ decisions:
     evidence:
     - wag/internal/annotate/measure.go
   D103:
-    status: pending
+    status: partial
     verified: true
     components:
-      game: pending
+      game: partial
     evidence:
-    - wag/internal/game/profile.go (unreviewedAnswer checks only question routes)
-    blocker: 'change 6 (b), the engine''s meaning: unit tests and replays (PLAN-REVISED step 7)'
-    note: the restriction misses the statement and rebuttal routes
+    - wag/internal/game/profile.go (unreviewedWarrant, EnumerateStatementActions)
+    - wag/internal/game/itemf_test.go (A8.3, A8.5 to A8.8 on a marked copy of the data)
+    blocker: 'change 6 (a): sign''s game record marks its practical warrant unreviewed (practical_warrant), a line of the annotator''s prompt, so the change''s gate measures it'
+    note: 'change 6 (b) gives the game the rule by every route (the answers, the direct rebuttal and the move about the statement, and the menus of moves about arguments and statements); it reads the data''s mark, which the shipped data does not have yet'
   D104:
     status: pending
     verified: true
@@ -1674,3 +1675,12 @@ decisions:
     - docs/kialo-batch2/test_to_wag_value_fact.py (VF11)
     note: Today's seven releases and the stand-in release v2 replay with every row, second step and label as on cd65ddb
       (0 of 2,470 and 0 of 2,888 statements change); no step of them met the case.
+  D184:
+    status: applied
+    verified: true
+    components:
+      game: applied
+    evidence:
+    - wag/internal/nascq/validation.go (fit, UndercutterOf)
+    - wag/internal/server/parallel_refutation_test.go
+    note: change 6 (b), B3; no replay row changes (the two steps are coded Other in the stand-in)
