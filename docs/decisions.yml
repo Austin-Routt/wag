@@ -3061,7 +3061,7 @@ decisions:
     by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6)"
     decision: >-
       Yes: regulative_rule states that the agent is subject to the rule, addressee_of(A,X), and its exception names the agent and the act, excuse_or_overriding_duty(A,X), as the schemes library has them; the 0-ary excuse goes.
-    recorded: "proposal D019-D020-D024-D026, version 6, applied by change 6 (a), 2026-12-24: walton.yml through edits.py (RULES_F20) (on its branch, merged after its D047 review and its gate); the template of excuse_or_overriding_duty/2 is in our words, as D043 requires, since the library's repeats eight words of the book (the proposal's choice (C4), settled under D043, as the developer told the owner on 2026-12-24)"
+    recorded: "proposal D019-D020-D024-D026, version 6, applied by change 6 (a), 2026-12-24: walton.yml through edits.py (RULES_F20) (on its branch, merged after its D047 review and its gate); the template of excuse_or_overriding_duty/2 is in our words, as D043 then required, since the library's repeats eight words of the book (the proposal's choice (C4), settled under D043, as the developer told the owner on 2026-12-24); later that day the owner superseded D043, so the template stays as built and the library's words may be taken in change 7 if the owner chooses"
 
 - id: D106
   title: One mapping for 55.1's first question
@@ -5955,3 +5955,56 @@ decisions:
       wag/internal/carneades/negation_key_test.go, wag/internal/server/board_key_test.go, carneades-4
       terms/negation_test.go and caes/nested_negation_test.go, the checker''s
       TestInnerNegationIsComparedAsTheEngineKeysIt, docs/kialo-batch2/test_to_wag_value_fact.py (VF12 to VF14)'
+
+- id: D186
+  title: 'Change 6''s catalogue fixes: proposal D186 as applied'
+  question: Proposal D186 applies sixteen fixes the owner decided earlier (among them D001, D002, D010, D011, D020, D034,
+    D037, D038 and D083's C008 and C013) to walton.yml, with two forms the developer settled from the literature (X1,
+    X2) and five by the notes (F4, F7, F10, F13, F14). Is the proposal sound as applied, and do its settlements stand?
+  category: scheme
+  blocks:
+  - catalogue
+  - play
+  decider: owner (the named model's D047 review, read under the owner's standing rule, docs/process.md; then change 6's
+    gate)
+  priority: 2
+  status: open
+  docs:
+  - docs/proposals/D186.yml
+  - wag-workspace verify/change6-2026-12-23/REGISTER-C6.md (§2, the third and sixth amendments)
+  - wag-workspace verify/change6-2026-12-23/decisions/INDEX.md (X1 to X3, F4 to F14)
+
+- id: D187
+  title: The coding guidelines' version 6
+  question: Version 6 of the annotators' guidelines (docs/kialo-batch2/guidelines.md, §8) adds the coding rules change 6
+    needs, with a dated erratum of 24 December 2026 to the worked record of §4. Do its rules say what they mean,
+    contradict no other rule, and code the cases they name as the catalogue intends?
+  category: annotation
+  blocks:
+  - annotation
+  - release
+  decider: owner (the named model's D047 review, read under the owner's standing rule, docs/process.md; then change 6's
+    gate)
+  priority: 2
+  status: open
+  docs:
+  - docs/kialo-batch2/guidelines.md
+  - wag-workspace verify/change6-2026-12-23/REGISTER-C6.md (§2, the sixth amendment)
+
+- id: D188
+  title: 'Four candidate schemes: partial_ground, track_record, definition_unfolding and reductio'
+  question: The census of Other steps and D176 brought four candidates, C036 (D-02, partial_ground), C037 (D-03,
+    track_record), C028 (definition_unfolding) and C029 (reductio), applied on change 6 (a)'s branch as proposal D188
+    proposes them. Is each added, merged, given a domain version, or rejected?
+  category: scheme
+  blocks:
+  - catalogue
+  - play
+  decider: owner (under D047 as amended the named model decides candidates in the owner's place and the developer
+    checks; an answer but add on C028 or C029 goes to the owner)
+  priority: 2
+  status: open
+  docs:
+  - docs/proposals/D188.yml
+  - docs/candidates.yml (C028, C029, C036, C037)
+  - wag-workspace verify/change6-2026-12-23/REGISTER-C6.md (§2, the third amendment, item 4)
