@@ -191,7 +191,7 @@ class Table(unittest.TestCase):
                          ['alternative_cognitive', 'alternative_normative', 'correlation_to_cause', 'exception_to_rule',
                           'illustration', 'opposition-normative', 'popular_opinion', 'position_to_know', 'sign',
                           'verbal_classification', 'witness_testimony'])
-        self.assertEqual(sorted(rc6.MAPPING['GAME']['questions']), ['analogy'])
+        self.assertEqual(sorted(rc6.MAPPING['GAME']['questions']), ['analogy', 'sign'])
 
     def test_d186s_mappings_give_walton_ymls_present_formulas(self):
         # Each D186 mapping, applied to its scheme's change-5 form, is walton.yml's present form; the two whose new
@@ -223,11 +223,12 @@ class Table(unittest.TestCase):
         # The game's section names the questions the game asks its analogy at those loci (the NASCQ files).
         with open(os.path.join(REPO, 'wag', 'data', 'nascq', 'edges.json'), encoding='utf-8') as fh:
             edges = json.load(fh)
-        asked = {(e.get('cq'), e.get('locus'), e.get('pattern')) for e in edges.get('ask_edges') or edges.get('ask') or []
-                 if e.get('scheme') == 'AS:analogy'}
-        for q in rc6.GAME['questions']['analogy']:
-            with self.subTest(q=q['cq']):
-                self.assertTrue([x for x in asked if x[0] == q['wag_cq'] and x[1] == q['locus']], (q, sorted(asked)))
+        for wid, gid in (('analogy', 'AS:analogy'), ('sign', 'AS:sign')):
+            asked = {(e.get('cq'), e.get('locus'), e.get('pattern')) for e in edges.get('ask_edges') or edges.get('ask') or []
+                     if e.get('scheme') == gid}
+            for q in rc6.GAME['questions'][wid]:
+                with self.subTest(scheme=wid, q=q['cq']):
+                    self.assertTrue([x for x in asked if x[0] == q['wag_cq'] and x[1] == q['locus']], (q, sorted(asked)))
 
     def test_the_mapping_gives_walton_ymls_present_formulas(self):
         # Each mapped scheme's change-5 form, mapped, is walton.yml's present one (its forms', for rule), and walton.yml
@@ -342,9 +343,11 @@ class CopyMode(unittest.TestCase):
         self.assertEqual(x['d.2#1']['premises'][-1]['formula'], 'doubtful_classification(case_a,x_is_costly)')
         self.assertEqual(x['d.2#1']['premises'][-1]['status'], 'supplied')
         self.assertIn('a classification resting on a definition open to doubt', x['d.2#1']['premises'][-1]['note'])
-        # sign: the 0-ary exception names the finding and the event, and the challenge at it follows
+        # sign: the 0-ary exception names the finding and the event, and the challenge at it follows, naming the game's
+        # question there since item A5 (the game's section)
         self.assertEqual(x['d.3#1']['premises'][-1]['formula'], 'more_reliable(p_fact,q_fact)')
         self.assertEqual(out['items'][2]['challenges'][0]['formula'], 'more_reliable(p_fact,q_fact)')
+        self.assertEqual(out['items'][2]['challenges'][0]['wag_cq'], 'CQ:other_event')
         # position_to_know: its new exception supplied, the critic's
         self.assertEqual([p['formula'] for p in x['d.4#1']['premises'] if p['role'] == 'exception'],
                          ['dishonest(staff_member)', 'unreliable_in_domain(staff_member,club_rule)'])
@@ -369,6 +372,17 @@ class CopyMode(unittest.TestCase):
         self.assertEqual(again.load(again.rep)['counts']['changes'], 0)
         out2, rc = rc6.recode(doc, WALTON, LEX, {}, {})
         self.assertEqual(rc6.undo(out2, rc.edits), doc, 'a removal is undone too')
+
+    def test_d167s_reading_of_a_classifications_conclusion(self):
+        # D167: a classification's conclusion instance(x,G) written G(x) is change 5's form all the same; the recode
+        # supplies the new exception and leaves the conclusion as written.
+        doc = record_d186()
+        v = doc['items'][1]['instances'][0]
+        v['conclusion'] = {'formula': 'x_is_costly(case_0)', 'en': 'x'}
+        out, rc = rc6.recode(doc, WALTON, LEX, {}, {})
+        w = by_id(out)['d.2#1']
+        self.assertEqual(w['conclusion']['formula'], 'x_is_costly(case_0)')
+        self.assertEqual(w['premises'][-1]['formula'], 'doubtful_classification(case_a,x_is_costly)')
 
     def test_d186_carries_its_formulas_into_the_instances_note(self):
         doc = record_d186()

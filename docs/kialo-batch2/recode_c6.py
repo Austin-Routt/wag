@@ -256,18 +256,23 @@ D186 = {
     },
 }
 
-# The game's section (change 6 (a), item A5; D001, D057): no formula changes. The game asks its analogy in D001's
-# two-case form, so it asks the book's 7/CQ1 at the exception difference_against(C1,C2,P2), as CQ:difference, and 7/CQ3
-# at the conclusion, as CQ:other_case. A challenge that names the book's question there and no game question gets the
-# game's (wag_cq); a cq_answer role, or another parent's, whose cq is the book's question at that exception names the
-# game's (validate.py's R2 reads the role's cq as the game's question where the game asks one).
+# The game's section (change 6 (a), item A5; D001, D057, D002): no formula changes. The game asks its analogy in
+# D001's two-case form, so it asks the book's 7/CQ1 at the exception difference_against(C1,C2,P2), as CQ:difference,
+# and 7/CQ3 at the conclusion, as CQ:other_case; and it asks sign's CQ:other_event at sign's exception
+# more_reliable(A,B), the book's 30/CQ2, where it asked it of the whole argument (the exception had no arguments
+# before D186, whose section names them). A challenge that names the book's question there and no game question gets
+# the game's (wag_cq); a cq_answer role, or another parent's, whose cq is the book's question at that exception names
+# the game's (validate.py's R2 reads the role's cq as the game's question where the game asks one).
 GAME = {
-    'proposal': "change 6 (a), item A5 (the game's analogy; D001, D057)",
+    'proposal': "change 6 (a), item A5 (the game's analogy and sign; D001, D057, D002)",
     'schemes': {},
     'questions': {
         'analogy': [
             {'cq': '7 CQ1', 'locus': 'exception', 'predicate': 'difference_against', 'wag_cq': 'CQ:difference'},
             {'cq': '7 CQ3', 'locus': 'conclusion', 'wag_cq': 'CQ:other_case'},
+        ],
+        'sign': [
+            {'cq': '30 CQ2', 'locus': 'exception', 'predicate': 'more_reliable', 'wag_cq': 'CQ:other_event'},
         ],
     },
 }
@@ -667,6 +672,10 @@ class Recode:
         want = shape(formulas, b)
         got = premises_of(ins)
         concl = [nows(subst(c, b)) for c in formulas.get('conclusions') or []]
+        # D167: instance(x,G) may be written G(x), G a value word (validate.py's value_word_reading, which checks
+        # the word against the case's contraries; the recode leaves the conclusion as it is written)
+        concl += ['%s(%s)' % (m.group(2), m.group(1)) for m in
+                  (re.fullmatch(r'instance\(([^(),]+),([^(),]+)\)', c) for c in concl) if m]
         c = nows((ins.get('conclusion') or {}).get('formula'))
         if fragment:
             return not (got - want) and (c in concl or c in ('', None))
