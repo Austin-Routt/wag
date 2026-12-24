@@ -25,6 +25,7 @@ The second round of formalizing Kialo claims as Walton scheme instances, as the 
 | `recode_c2.py` | The recoding of the gold for proposal D004-D075 (2026-11-24): practical reasoning's agent and goal premise, 13292.45 on the repaired necessary-condition scheme, the side effects that rank nothing as rebuttals (13292.174, .5), the better means (13292.104, .123, with 13292.208), 13292.147 as a proposal of another course, the weighing claims 13292.43 and 13292.127 with C003's answer schemes, and the challenge records. A one-off, kept as the record; it refuses to run twice. |
 | `recode_c4.py` | The recoding of the gold for proposal D022-D093 (2026-11-26): 13292.3's end-and-means instance lists the borrowed exception `means_bad_outweighs(X,Y)` (D023), supplied, with a note. A one-off, kept as the record; it refuses to run twice. |
 | `recode_c5.py` | The recoding of the gold for proposal D173, change 5 (2026-12-16): the instances of positive consequences, negative consequences and end and means list the exceptions the proposal adds (`better_alternative(A,G)`, `net_cost(A)`, `net_benefit(A)`, `end_too_slight(X,Y)`), supplied, with a note; no coding changes, so the 17 items' agreement in `d086-rounds.json` is carried to their new revisions. A one-off, kept as the record; it refuses to run twice. |
+| `recode_c6.py`, `test_recode_c6.py` | Change 6's one recode (2026-12-24), driven by a table with one section per proposal: the rule family's (proposal D019-D020-D024-D026: defeasible modus ponens's rule premise and exception, the established rule's exceptions, the regulative rule's agent, the precedent slope's rule; `rule`'s two forms and the exceptional case's rule left to a reading), and the empty sections of D186 (another branch) and D188 (no recode). Gold mode (`--gold`): the gold in place, with the proposal's readings of its two `rule` instances (`rule_prescriptive`), 13292.46 and 13292.29 back to review in `d086-rounds.json`, 13292.190's agreement carried; it refuses to run twice. Copy mode: any record in the gold's or a release's format, IN to OUT, checking itself as `migrate_c5_exceptions.py` does, with a report that pins its inputs and output and lists the readings it needs; it does not guess one. |
 | `recode_gaps_1129.py` | The recoding of the gold for the owner's decisions of 2026-11-29 after the pilot's phase 1 (D115, D123): 13292.1#2's efficacy premise supplied, with the step from less consumption to less production disclosed (exchange 3's objection "Kind 4", adopted as given), and 13292.141's second reading accepted beside its target (`target.accepted`); both items agreed by the owner's choice in `d086-rounds.json`. No formula, scheme, role or target changes. A one-off, kept as the record; it refuses to run on another gold. |
 | `flags.py`, `test_flags.py` | The passages in which an annotator flags its own doubt (D122, since 2026-11-29): for each annotator of a WAG annotation run, the claims whose notes or reasoning summaries say "could also be read", "strict reading", "uncertain" and the like, with the passage around each. It judges nothing: a claim it lists is one to read first when a run is checked against the gold, and one to bring to the gold's review rounds where the doubt is about the gold's own reading. Its phrases are those of the pilot's phase-1 analysis, unchanged (26 matches in 18 claims and 21 in 17 on its two runs). `test_flags.py` runs its cases in CI. |
 | `adjudication.md` | The disagreements by kind, how they were resolved, and what they say about the guidelines. |
@@ -136,6 +137,27 @@ formula outside its language (D181's S2: a bridge's ground carried from a record
 words) is sent once more with the words of the record's premise that states it, as the game's message asks, and its
 row says so (`with_words`; release v2's `REGISTER.md` §9; cases M13-M14). Today's seven releases replay with every
 label as before.
+
+**Change 6, the rule family** (2026-12-24; proposal D019-D020-D024-D026, version 6, `../proposals/D019-D020-D024-D026.md`;
+the guidelines' §3.2 and §8 item 5). `walton.yml`'s rule family changed: `rule` is retired for its two forms,
+`rule_evaluative` and `rule_prescriptive` (D026), and a record that names it is refused with them
+(`../../wag/data/annotation/retired.json`, which `validate.py` pins); defeasible modus ponens writes its rule
+`defeasibly_implies(A,B)` and lists `rule_excepted(A,B)`; the established rule lists its two exceptions; the
+bridge from an exceptional case answers its third question (OC19). `recode_c6.py --gold` recoded the gold: its two
+`rule` instances, 13292.46#1 and 13292.29#1, are `rule_prescriptive` (the proposal's reading), 13292.29#2's premise
+that carries #1's conclusion is `is_required(state_stays_out_of_meat_eating)`, the two challenges at their rule
+premises follow, and the two alternatives that named `rule` name `rule_prescriptive`; 13292.46 and 13292.29 are back
+to review, 13292.190's agreement is carried, and the gold is re-pinned. The replay was made again with the recoded
+gold on a server built from this change's code, whose extended layer was made again (its data's sha256 is
+`485dea19d7488733`, from `5315a2788cfae180`). Two rows change, as the proposal expected: 13292.46 is played as a new
+argument with `AS:rule_prescriptive`, concluding `is_required(tax_beef_more_than_wild_game)`, as intended (with
+`AS:rule` before); 13292.29's stage #1 is tried with `AS:rule_prescriptive` at #2's free-text premise and refused
+(S9), and played there with Other, as it was with `AS:rule`. No count changes (42 as intended, 5 failed, 1 revealed,
+1 duplicate), and no row is a coverage gap, so D109's rule (choice (C6): a claim coded with a scheme the game lacks,
+played as a new Other argument, concludes its instance's formula where that formula is on the board, and is
+compared; cases T37-T39) changes none of its rows. The seven releases are recoded by `recode_c6.py`'s copy mode once
+their four `rule` instances are read (13292.46#2, 13292.29#2, 14258.1668#1 and 14258.1803#2): until then
+`validate.py` refuses them.
 
 ## Checking and replaying, from a clean checkout
 
