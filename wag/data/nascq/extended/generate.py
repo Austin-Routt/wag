@@ -140,6 +140,8 @@ CONNECTIVES = {'implies/2'}
 # practice"); descriptions_opposite/2, place 1 ("committed to the opposite of %s"), whose filler in
 # pragmatic_inconsistency is the argument ("advocates argument %s"); diagram_set/3, place 2 ("a respective
 # conclusion %s"), which stands for each diagram's conclusion, not one statement.
+# Added with proposal D188 (change 6 (a), 2026-12-24): reductio's places, each a statement by its template's English: the
+# supposition and what follows from it (supposed, follows_under, only_supposition) and the impossibility (contradictory).
 STATEMENT_PLACES = {
     ('admired_people/2', 1),               # admired people ... accepts %s
     ('advocates_conclusion/3', 2),         # which has proposition %s as its conclusion
@@ -154,6 +156,7 @@ STATEMENT_PLACES = {
     ('commitment_contrary_evidence/2', 1), # might not be committed to %s
     ('commitment_support_evidence/2', 1),  # the claim that %s is committed to %s
     ('committed/2', 1),                    # committed to proposition %s
+    ('contradictory/1', 0),                # %s cannot be so: it contradicts itself or what is granted (D188)
     ('deliberate/2', 1),                   # whether to accept proposition %s
     ('dialog_committed/2', 1),             # committed herself to proposition %s
     ('doubting_general/1', 0),             # reasons for doubting %s is generally true
@@ -162,6 +165,8 @@ STATEMENT_PLACES = {
     ('event_true/1', 0),                   # %s has been observed to be true
     ('evidence_not_committed/2', 1),       # not committed to %s
     ('favor/1', 0),                        # if %s is generally accepted as true ...
+    ('follows_under/2', 0),                # on the supposition that %s, it follows that %s (D188)
+    ('follows_under/2', 1),
     ('generally_accepted/1', 0),           # %s generally accepted as true
     ('generally_true/1', 0),               # %s is generally accepted as true
     ('group_accepted/2', 1),               # everybody in this group accepts %s (and %s is true, plausibly true)
@@ -172,6 +177,8 @@ STATEMENT_PLACES = {
     ('initial_commitment/2', 1),           # committed to proposition %s
     ('known/1', 0),                        # %s is known to be true
     ('not_taken_both/2', 1),               # in arriving at conclusion %s
+    ('only_supposition/2', 0),             # getting from %s to %s rests on no other open supposition (D188)
+    ('only_supposition/2', 1),
     ('opposed_commitment/2', 1),           # not really committed to %s
     ('opposite_action/3', 2),              # personally committed to %s
     ('out_group_not_accept/2', 0),         # if you do not accept %s (the group accepts %s, above)
@@ -186,6 +193,7 @@ STATEMENT_PLACES = {
     ('reasonable_believe/1', 0),           # it is reasonable to believe %s
     ('reasonable_case/1', 0),              # reasonable to believe that %s is the case
     ('special_proposition/2', 0),          # %s is a special type of proposition
+    ('supposed/1', 0),                     # suppose, for the argument, that %s (D188)
     ('therefore_true/1', 0),               # therefore %s is true
     ('would_be_known/1', 0),               # %s would be known if it were true
 }

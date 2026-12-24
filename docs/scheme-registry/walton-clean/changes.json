@@ -429,6 +429,17 @@
   "reason": "misspelled predicate"
  },
  {
+  "line": 69,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  carries_over/2: \"What the grounds of argument %s show of %s holds for the rest of its conclusion too.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
+ },
+ {
   "line": 80,
   "change": "edit",
   "scheme": "language",
@@ -449,6 +460,17 @@
   "before": "  certainity_no_need/2: \"In argument %s property %s doesn't need to be certain for the sake of the argument.\" ",
   "after": "  certainty_no_need/2: \"In argument %s property %s doesn't need to be certain for the sake of the argument.\" ",
   "reason": "misspelled predicate"
+ },
+ {
+  "line": 80,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  changed_since/2: \"%[1]s, or the conditions of %[2]s, have changed since the record was made.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
  },
  {
   "line": 85,
@@ -561,6 +583,17 @@
   "reason": "misspelled predicate"
  },
  {
+  "line": 96,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  concludes_beyond/2: \"The conclusion of argument %s claims more than %s.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
+ },
+ {
   "line": 97,
   "change": "edit",
   "scheme": "language",
@@ -581,6 +614,17 @@
   "before": "",
   "after": "  continues_trying/2: \"%s would continue the effort to realize %s.\"",
   "reason": "template for the formulas of proposal D022-D093, in our own words"
+ },
+ {
+  "line": 98,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  contradictory/1: \"%s cannot be so: it contradicts itself or what is granted.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
  },
  {
   "line": 102,
@@ -627,6 +671,17 @@
   "reason": "template for proposal D173's schemes, in our own words"
  },
  {
+  "line": 104,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  covers_only/2: \"The grounds of argument %s bear only on %s.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
+ },
+ {
   "line": 110,
   "change": "insert after",
   "scheme": "language",
@@ -647,6 +702,17 @@
   "before": "",
   "after": "  decides/2: \"The criterion %s should decide the case of %s.\"",
   "reason": "template for proposal D173's schemes, in our own words"
+ },
+ {
+  "line": 111,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  defined_by/2: \"%s is defined by the condition %s.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
  },
  {
   "line": 112,
@@ -856,6 +922,28 @@
   "before": "",
   "after": "  forced_choice/3: \"%s must take one of the courses %s and %s, and can take either.\"",
   "reason": "template for proposal D173's schemes, in our own words"
+ },
+ {
+  "line": 141,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  follows_under/2: \"On the supposition that %s, it follows that %s.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
+ },
+ {
+  "line": 141,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  further_case/2: \"%[1]s is a further case of %[2]s, like those the record is made of.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
  },
  {
   "line": 142,
@@ -1164,6 +1252,17 @@
   "before": "",
   "after": "  likely_to_do/2: \"%s is likely to undertake %s.\"",
   "reason": "template for proposal D173's schemes, in our own words"
+ },
+ {
+  "line": 205,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  likely_shows/3: \"%[1]s is likely to show %[3]s in %[2]s too.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
  },
  {
   "line": 206,
@@ -1540,6 +1639,17 @@
   "reason": "misspelled predicate"
  },
  {
+  "line": 251,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  only_supposition/2: \"Getting from %s to %s rests on no other open supposition, only on what is granted.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
+ },
+ {
   "line": 252,
   "change": "edit",
   "scheme": "language",
@@ -1903,6 +2013,17 @@
   "reason": "misspelled predicate"
  },
  {
+  "line": 312,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  record_at/3: \"%[1]s has a record of %[3]s at %[2]s.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
+ },
+ {
   "line": 313,
   "change": "edit",
   "scheme": "language",
@@ -1923,6 +2044,17 @@
   "before": "",
   "after": "  relevant_disanalogy/2: \"%s and %s differ in a respect that bears on whether their premises support their conclusions.\"",
   "reason": "template for proposal D173's schemes, in our own words"
+ },
+ {
+  "line": 319,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  representative_record/2: \"The record of %s at %s is long, recent and complete enough to show how it does at that task.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
  },
  {
   "line": 321,
@@ -2244,6 +2376,17 @@
   "reason": "language key without /arity is never used by Carneades (it looks up name/arity); every scheme uses sufficient_evidence with 0 argument(s) and the template has 0 %s"
  },
  {
+  "line": 365,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  supposed/1: \"Suppose, for the argument, that %s.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
+ },
+ {
   "line": 366,
   "change": "edit",
   "scheme": "language",
@@ -2352,6 +2495,17 @@
   "before": "",
   "after": "  usually_properties/2: \"Usually, whatever has property %s also has property %s.\"",
   "reason": "template for the rule over any individual (D014), in our own words; both_properties/3 goes with its only use"
+ },
+ {
+  "line": 381,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  used_in_sense/2: \"Here %s is meant in the sense given by the definition %s.\"",
+  "reason": "template for proposal D188's schemes, in our own words"
  },
  {
   "line": 385,
@@ -11427,5 +11581,863 @@
   "before": "",
   "after": "      - good_outweighs_prospect(X,G)",
   "reason": "change 5, proposal D173 (the Other analysis and its pilot census, 16 December 2026): a scheme or exception the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  - id: partial_ground",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    meta:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      title: Argument from a Ground That Covers Only Part of the Conclusion",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      source: >",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        WAG's scheme from draft D-02 (the Other analysis, 16 December 2026; the census of 18 December 2026: four",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        sightings in four discussions; proposal D188, to be decided under D047 in change 6 (a)'s round). An",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        undercutter: the grounds of an argument bear only on part of what it concludes (some of the cases, an earlier",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        time, a condition), so the argument as stated does not support its conclusion; that what the grounds show of",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        that part holds for the rest too is its exception, the original arguer's to show. The traditional secundum",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        quid, and the converse accident of argument from example (Woods and Walton 1982, pp. 64-66; Walton 1992, pp.",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        73-75). Not in the compendium.",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    variables: [A,K]",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    conclusions:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - undercut(A)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    premises:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - covers_only(A,K)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - concludes_beyond(A,K)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    exceptions:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "partial_ground",
+  "scheme_after": "partial_ground",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - carries_over(A,K)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  - id: track_record",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    meta:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      title: Argument from a Track Record",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      source: >",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        WAG's scheme from draft D-03 (the Other analysis, 16 December 2026; the census of 18 December 2026: three",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        sightings in three discussions; proposal D188, to be decided under D047 in change 6 (a)'s round). From an",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        agent's, a source's or a method's record at a kind of task to how it will likely do in a further case of that",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        kind: the chain from acts to a disposition and from the disposition to an act (Walton 2006, Character",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        Evidence, pp. 182-183), with a narrow disposition at one kind of task in place of a trait of character (p.",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        11). The record's quality Q may be good or bad; that the record is representative is an assumption, and a",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        change since it was made an exception. Not in the compendium.",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    variables: [A,T,Q,N]",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    conclusions:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - likely_shows(A,N,Q)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    premises:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - record_at(A,T,Q)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - further_case(N,T)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    assumptions:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - representative_record(A,T)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    exceptions:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "track_record",
+  "scheme_after": "track_record",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - changed_since(A,T)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  - id: definition_unfolding",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    meta:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      title: Unfolding a Definition",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      source: >",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        WAG's scheme from candidate C028 (decision D176, 2026-12-22; proposal D188, change 6 (a)). From a thing's",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        being of a defined kind to its meeting the definition's condition: the converse of",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        definition_to_verbal_classification, and a rule of proof writing (Velleman 2019, p. 105; Cummings 2020, p.",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        37). Among the arguments by rule, a strict child of established_rule (D177): no exception; that the term is",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        meant in the definition's sense is an assumption. Not in the compendium.",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    variables: [O,G,D]",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    conclusions:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - satisfies_definition(O,D)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    premises:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - instance(O,G)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - defined_by(G,D)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    assumptions:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "definition_unfolding",
+  "scheme_after": "definition_unfolding",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - used_in_sense(G,D)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  - id: reductio",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    meta:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      title: Reductio ad Absurdum",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      source: >",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        WAG's scheme from candidate C029 (decision D176, 2026-12-22; proposal D188, change 6 (a)). A supposition is",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        refuted by an impossibility derived from it with what is granted; listed under deductive reasoning by Walton,",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        Reed and Macagno (2008, p. 349) and Walton (2013, p. 110). Strict (D177): no exception; that the derivation",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "        used no other open supposition is an assumption. Not in the compendium.",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    variables: [S,C]",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    conclusions:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - ¬S",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    premises:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - supposed(S)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - follows_under(S,C)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - contradictory(C)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "    assumptions:",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
+ },
+ {
+  "line": 2068,
+  "change": "insert after",
+  "scheme": "reductio",
+  "scheme_after": "reductio",
+  "category": "addition — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "      - only_supposition(S,C)",
+  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
  }
 ]

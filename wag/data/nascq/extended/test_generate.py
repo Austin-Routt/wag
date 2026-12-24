@@ -156,7 +156,8 @@ class Generate(unittest.TestCase):
                     continue
                 self.assertEqual(gen.var_type(v, fs, places, ''), 'proposition', (gid, v))
                 by_place += 1
-        self.assertEqual((typed, by_place), (36, 1))
+        # 36 until change 6 (a); its proposal D188 adds reductio's S and C, each a statement by its places.
+        self.assertEqual((typed, by_place), (38, 1))
 
     def test_the_typing_follows_the_game_and_marks_the_default_provisional(self):
         # Finding 10: the default keeps walton.yml's own typing, an exception, provisionally; a question about the
@@ -186,8 +187,9 @@ class Generate(unittest.TestCase):
         self.assertEqual(sorted(k for k, v in n['critical_questions'].items() if v.get('provisional')), n['provisional'])
         # 21 until change 5; its proposal D173 (version 3) added ten exceptions of a kind the game types nowhere
         # (end_too_slight, incentive_prediction's, lesser_evil's two, parallel_argument_refutation's, the four
-        # pragmatic schemes' and treat_alike's), each kept as walton.yml types it, provisionally.
-        self.assertEqual(len(n['provisional']), 31)
+        # pragmatic schemes' and treat_alike's), each kept as walton.yml types it, provisionally; change 6 (a)'s proposal
+        # D188 two more (partial_ground's carries_over and track_record's changed_since).
+        self.assertEqual(len(n['provisional']), 33)
 
     def test_reading_fills_templates_as_go_does(self):
         self.assertEqual(gen.go_sprintf('I will bring about %[2]s if you go ahead with %[1]s.', ['{A}', '{B}']),

@@ -45,6 +45,11 @@
      "relation": "related",
      "compendium": "4.3",
      "note": "a group of experts; also in F02"
+    },
+    {
+     "scheme": "track_record",
+     "relation": "related",
+     "note": "a source's record of accuracy as the ground of its reliability, beside credible_source, which rests a source's credibility on its reputation or record (draft D-03; proposal D188); also F14"
     }
    ]
   },
@@ -156,6 +161,11 @@
      "relation": "counterpart",
      "compendium": "6.4",
      "note": "negative counterpart of 6.3"
+    },
+    {
+     "scheme": "partial_ground",
+     "relation": "related",
+     "note": "an undercutter of an argument whose conclusion reaches beyond its ground (draft D-02; change 6 (a), proposal D188, decided under D047 in change 6 (a)'s round): the converse accident of argument from example, as a scheme of its own; where the attacked argument is an argument from example, that scheme's own questions (typicality, special circumstances) come first"
     }
    ]
   },
@@ -718,6 +728,11 @@
      "scheme": "counterexample",
      "relation": "related",
      "note": "a counterexample to a general claim (draft D-01; change 5, proposal D173, decided under D047 in change 5's round): one case with the first property that lacks the second; evidence_hypothesis_falsification refutes a hypothesis by a failed prediction"
+    },
+    {
+     "scheme": "track_record",
+     "relation": "related",
+     "note": "from an agent's, a source's or a method's record at a kind of task to how it will likely do in a further case (draft D-03; change 6 (a), proposal D188, decided under D047 in change 6 (a)'s round): the chain of 31.3 and 31.4, with a disposition at one kind of task in place of a trait of character; also F01"
     }
    ]
   },
@@ -1099,6 +1114,11 @@
      "scheme": "treat_alike",
      "relation": "related",
      "note": "it concludes ¬decides(R,C1), that the criterion should not decide this case, undercutting the argument that applies it there; also F04"
+    },
+    {
+     "scheme": "definition_unfolding",
+     "relation": "related",
+     "note": "unfolding a definition (candidate C028; decision D176; change 6 (a), proposal D188): a strict child of established_rule (D177), the definition applied as the rule, with no exception; it runs the other way from definition_to_verbal_classification (F07)"
     }
    ]
   },
@@ -1125,6 +1145,22 @@
      "scheme": "memory",
      "relation": "variant",
      "compendium": "60"
+    }
+   ]
+  },
+  {
+   "id": "F22",
+   "name": "Deductive reasoning",
+   "basis": [
+    "book-p.349: deductive reasoning, the first kind of reasoning in the book's classification (deductive modus ponens, disjunctive syllogism, hypothetical syllogism, reductio ad absurdum); Walton 2013, p. 110, keeps the list",
+    "D177: a small, closed deductive family of strict schemes, each entering through the candidates process (C029 through D176)"
+   ],
+   "generic": "",
+   "members": [
+    {
+     "scheme": "reductio",
+     "relation": "subtype",
+     "note": "reductio ad absurdum (candidate C029; decision D176; change 6 (a), proposal D188), which the book lists under deductive reasoning (p. 349): strict (D177), its one side condition, that the derivation used no other open supposition, an assumption"
     }
    ]
   }

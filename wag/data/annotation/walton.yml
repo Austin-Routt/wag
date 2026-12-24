@@ -91,6 +91,7 @@ language:
   cannot_present_sametime/2: "%s cannot present %s at the same time and in the same respect."
   cannot_present_sametime/3: "%s cannot present %s and %s at the same time and in the same respect."
   cannot_receive_evaluation/2: "%s cannot receive the evaluation %s at the same time and in the same respect."
+  carries_over/2: "What the grounds of argument %s show of %s holds for the rest of its conclusion too."
   carry_out/2: "Therefore, %s ought to carry out %s."
   carry_out_act/2: "%s carries out action %s."
   carry_out_action/1: "Therefore, you should carry out action %s."
@@ -102,6 +103,7 @@ language:
   causes/2: "Event %s causes event %s."
   causes_both/2: "Some other event causes both %s and %s."
   certainty_no_need/2: "In argument %s property %s doesn't need to be certain for the sake of the argument." 
+  changed_since/2: "%[1]s, or the conditions of %[2]s, have changed since the record was made."
   character/1: "Agent %s has a character quality of a kind that has been defined."
   character_action/1: "Therefore, if %s carries out some action in the future, this action is likely to be classifiable as fitting under that character quality."
   character_defined/1: "Agent %s 's character defined well."
@@ -121,9 +123,11 @@ language:
   commitment_support_evidence/2: "There is a evidence that supports the claim that %s is committed to %s."
   committed/2: "In this case it was shown that %s is committed to proposition %s, according to the evidence of what he said or did."
   committed_to/2: "In this case, %s is committed to %s."
+  concludes_beyond/2: "The conclusion of argument %s claims more than %s."
   conflict_goals/3: "%s has some other goals %s that conflict with %s." 
   consequences_presumption/2: "If I act on the presumption that %s is true, and is not true, consequences %s will follow."
   continues_trying/2: "%s would continue the effort to realize %s."
+  contradictory/1: "%s cannot be so: it contradicts itself or what is granted."
   contrary_treatment_required/2: " The contrary treatment %s is required for the subject %s."
   contributing_action/2: "Doing act %s contributes to goal %s."
   converse_relation/3: "%s can be in converse relation %s with %s."
@@ -132,6 +136,7 @@ language:
   corresponds/2: "In the other case, the counterpart of %s is %s."
   costs_less/2: "%s costs less, or is easier, than %s."
   counts_as/2: "%s counts as %s." 
+  covers_only/2: "The grounds of argument %s bear only on %s."
   credibility_questioned/1: "%s's credibility as a sincere person who believes in his own argument has been put into question by the two premises above."
   credible_source/2: "Witness %s is a credible source for the domain %s."
   current_circumstances/1: "%s is the case in the current circumstances."
@@ -141,6 +146,7 @@ language:
   data_set/2: "%s is a set of data or supposed facts in case %s."
   decides/2: "The criterion %s should decide the case of %s."
   defeasibly_implies/2: "If %s is true then presumably %s is also true."
+  defined_by/2: "%s is defined by the condition %s."
   deliberate/2: "Group %s has deliberated intelligently and extensively on whether to accept proposition %s or not."
   deliberating_agent/2: "It falls to %s to decide whether to go ahead with %s."
   descriptions_opposite/2: " Description of action imply that %s is personally committed to the opposite of %s."
@@ -181,6 +187,8 @@ language:
   feasible/1: "It is feasible to perform the action %s."
   finding_true/1: "Finding %s is true in this situation."
   forced_choice/3: "%s must take one of the courses %s and %s, and can take either."
+  follows_under/2: "On the supposition that %s, it follows that %s."
+  further_case/2: "%[1]s is a further case of %[2]s, like those the record is made of."
   future_losses_outweigh/1: "Future losses of completing the action %s outweigh its value."
   gain_discounted_by_bearer/2: "In deciding on action %s, the gain %s counts for less because of whom it would go to."
   generally_accepted/1: "%s generally accepted as true."
@@ -263,6 +271,7 @@ language:
   less_bad_as_means/2: "Being a means to the good end %[2]s would make %[1]s less bad."
   less_bad/2: "%s is less bad than %s."
   likely_to_do/2: "%s is likely to undertake %s."
+  likely_shows/3: "%[1]s is likely to show %[3]s in %[2]s too."
   looks_like/2: "%s looks like a %s."
   matters_more/2: "%s matters more than %s."
   matters_to_decision/2: "The chance that action %s brings about %s is large enough, given what that consequence would be, to bear on whether the action should be performed."
@@ -327,6 +336,7 @@ language:
   observed/1:  "%s has been observed."
   occur/2: "If the respondent goes ahead with %s, then %s will occur."
   official_rulebook/3: "In the official rulebook for %s -a rule governed institution, such as a game- it is stated that %s counts as %s."
+  only_supposition/2: "Getting from %s to %s rests on no other open supposition, only on what is granted."
   only_way_prevent/2: "The only way for you to prevent %s is %s."
   opposed_commitment/2: "Other evidence in this particular case shows that %s is not really committed to %s."
   opposite_action/3: "%s has carried out an action, or set of actions, that imply that %s is personally committed to %s."
@@ -399,6 +409,7 @@ language:
   reassessment_against_continuing/2: "Leaving aside past losses that cannot be recovered, a reassessment of the costs and benefits from now on goes against %s continuing to try to realize %s."
   recalls/2: "Person %s recalls %s."
   receives_evaluation/2: "%s receives the evaluation %s." 
+  record_at/3: "%[1]s has a record of %[3]s at %[2]s."
   reference_class/0: "Reference class of other agents who also might have brought about this event and also have same character is sufficient."
   reference_group_accepted/2: "Everybody in particular group %s accepts %s"
   relation_converse_relation/4: "If %s is in relation %s with %s they can be in the converse relation %s."
@@ -407,6 +418,7 @@ language:
   relevant_differences/2: "There are relevant differences between case %s and case %s."
   relevant_disanalogy/2: "%s and %s differ in a respect that bears on whether their premises support their conclusions."
   relieve/2: "If %s brings about %s, it will relieve or help to relieve this distress."
+  representative_record/2: "The record of %s at %s is long, recent and complete enough to show how it does at that task."
   respondent_member/1: "You, the respondent are a member of this audience, group %s."
   right_to_do/2: "In %s, %s was the right course."
   rule_can_waived/1: "If the case of %s is an exception, then the established rule can be waived in the case."
@@ -462,6 +474,7 @@ language:
   sufficient_correlation/2: "Correlation between %s and %s is sufficient."
   sufficient_evidence/0: "search for the evidence progress is sufficient."
   sunk_costs/2:  "The costs incurred performing %s thus far are %s."
+  supposed/1: "Suppose, for the argument, that %s."
   synonymous/0: "Whenever expressions are referentially coextensive, they are synonymous."
   tells_intend/3: "%s, intending to realize %s, told %s so."
   therefore_true/1: "Therefore %s is true."
@@ -483,6 +496,7 @@ language:
   uninvestigated/1: "The truth of %s has not been sufficiently investigated."
   untrustworthy/1: "%s is untrustworthy."
   usually_properties/2: "Usually, whatever has property %s also has property %s."
+  used_in_sense/2: "Here %s is meant in the sense given by the definition %s."
   usually_properties/3: "Usually, if %s has property %s it also has property %s."
   vague_defined_property/2: "If an argument %s, occurs in a context of dialogue that requires a certain level of precision but some property %s that occurs in argument is defined in a way that is too vague to meet the requirement of that level of precision,then argument ought to be rejected as deficient." 
   vague_property/3: "Property %s is vague, and so generally, if %s, has it then you can't deny that the next closely neighboring individual %s, has it."
@@ -2793,3 +2807,81 @@ argument_schemes:
       - weighs_in_judging(X,G)
     exceptions:
       - good_outweighs_prospect(X,G)
+
+  - id: partial_ground
+    meta:
+      title: Argument from a Ground That Covers Only Part of the Conclusion
+      source: >
+        WAG's scheme from draft D-02 (the Other analysis, 16 December 2026; the census of 18 December 2026: four
+        sightings in four discussions; proposal D188, to be decided under D047 in change 6 (a)'s round). An
+        undercutter: the grounds of an argument bear only on part of what it concludes (some of the cases, an earlier
+        time, a condition), so the argument as stated does not support its conclusion; that what the grounds show of
+        that part holds for the rest too is its exception, the original arguer's to show. The traditional secundum
+        quid, and the converse accident of argument from example (Woods and Walton 1982, pp. 64-66; Walton 1992, pp.
+        73-75). Not in the compendium.
+    variables: [A,K]
+    conclusions:
+      - undercut(A)
+    premises:
+      - covers_only(A,K)
+      - concludes_beyond(A,K)
+    exceptions:
+      - carries_over(A,K)
+
+  - id: track_record
+    meta:
+      title: Argument from a Track Record
+      source: >
+        WAG's scheme from draft D-03 (the Other analysis, 16 December 2026; the census of 18 December 2026: three
+        sightings in three discussions; proposal D188, to be decided under D047 in change 6 (a)'s round). From an
+        agent's, a source's or a method's record at a kind of task to how it will likely do in a further case of that
+        kind: the chain from acts to a disposition and from the disposition to an act (Walton 2006, Character
+        Evidence, pp. 182-183), with a narrow disposition at one kind of task in place of a trait of character (p.
+        11). The record's quality Q may be good or bad; that the record is representative is an assumption, and a
+        change since it was made an exception. Not in the compendium.
+    variables: [A,T,Q,N]
+    conclusions:
+      - likely_shows(A,N,Q)
+    premises:
+      - record_at(A,T,Q)
+      - further_case(N,T)
+    assumptions:
+      - representative_record(A,T)
+    exceptions:
+      - changed_since(A,T)
+
+  - id: definition_unfolding
+    meta:
+      title: Unfolding a Definition
+      source: >
+        WAG's scheme from candidate C028 (decision D176, 2026-12-22; proposal D188, change 6 (a)). From a thing's
+        being of a defined kind to its meeting the definition's condition: the converse of
+        definition_to_verbal_classification, and a rule of proof writing (Velleman 2019, p. 105; Cummings 2020, p.
+        37). Among the arguments by rule, a strict child of established_rule (D177): no exception; that the term is
+        meant in the definition's sense is an assumption. Not in the compendium.
+    variables: [O,G,D]
+    conclusions:
+      - satisfies_definition(O,D)
+    premises:
+      - instance(O,G)
+      - defined_by(G,D)
+    assumptions:
+      - used_in_sense(G,D)
+
+  - id: reductio
+    meta:
+      title: Reductio ad Absurdum
+      source: >
+        WAG's scheme from candidate C029 (decision D176, 2026-12-22; proposal D188, change 6 (a)). A supposition is
+        refuted by an impossibility derived from it with what is granted; listed under deductive reasoning by Walton,
+        Reed and Macagno (2008, p. 349) and Walton (2013, p. 110). Strict (D177): no exception; that the derivation
+        used no other open supposition is an assumption. Not in the compendium.
+    variables: [S,C]
+    conclusions:
+      - ¬S
+    premises:
+      - supposed(S)
+      - follows_under(S,C)
+      - contradictory(C)
+    assumptions:
+      - only_supposition(S,C)

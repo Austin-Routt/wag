@@ -71,7 +71,7 @@ nodes:
     if_no: k9
   k3:
     ask: Does it reason between a person's actions and their character or values, from what they did to what they are like, or the reverse?
-    if_yes: {schemes: [interaction_act_person_1, interaction_act_person_2, abductive_action_to_character, abductive_character_to_action, retroductive, incentive_prediction]}
+    if_yes: {schemes: [interaction_act_person_1, interaction_act_person_2, abductive_action_to_character, abductive_character_to_action, retroductive, incentive_prediction, track_record]}
     if_no: k4
   k4:
     ask: Does it take a source's good or bad moral character as a reason to accept or reject what the source asserts?
@@ -255,7 +255,7 @@ nodes:
     if_no: k44
   k44:
     ask: Does the classification rest on a definition (the thing meets the definition of the class)?
-    if_yes: {schemes: [definition_to_verbal_classification]}
+    if_yes: {schemes: [definition_to_verbal_classification, definition_unfolding]}
     if_no: {schemes: [verbal_classification, appearance]}
   k45:
     ask: Does it go through a chain of steps, each accepted because the one before it is?
@@ -296,7 +296,7 @@ nodes:
   k58:
     ask: Does it compare two particular cases (rather than generalise from one case)?
     if_yes: {schemes: [analogy, practical_analogy_positive, practical_analogy_negative, a_fortiori, relevant_difference, treat_alike, parallel_argument_refutation]}
-    if_no: {schemes: [from_example, illustration, counterexample]}
+    if_no: {schemes: [from_example, illustration, counterexample, partial_ground]}
   k59:
     ask: Does it compare the case with an opposite or contrary case (what holds of the contrary)?
     if_yes: {schemes: [rhetorical_oppositions_normative, rhetorical_oppositions_descriptive, opposition-normative]}
@@ -307,7 +307,7 @@ nodes:
     if_no: k56
   k56:
     ask: Does it argue for a hypothesis from evidence (the best explanation of what is observed, or a prediction the evidence confirms or refutes)?
-    if_yes: {schemes: [abduction, abductive_backward, abductive_forward, retroductive, evidence_hypothesis_verification, evidence_hypothesis_falsification]}
+    if_yes: {schemes: [abduction, abductive_backward, abductive_forward, retroductive, evidence_hypothesis_verification, evidence_hypothesis_falsification, reductio]}
     if_no: k57
   k57:
     ask: Does it apply a stated conditional ("if A, then B") that no more specific scheme fits?

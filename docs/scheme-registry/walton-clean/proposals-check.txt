@@ -3,7 +3,7 @@ walton-check walton.proposals.yml
 == 1. import ==
 strict YAML decode (unknown or duplicate keys): 0 error(s)
 stderr during import: ""
-schemes: 144, language keys: 500
+schemes: 148, language keys: 514
 
 == 2. Carneades validator ==
 before instantiation: 0 problem(s)
@@ -154,7 +154,11 @@ after instantiating every scheme: 0 problem(s)
 142 pragmatic_evaluation_bad                   PASS  args=1/1 premises+assumptions=2 exceptions=1
 143 pragmatic_evaluation_good_modal            PASS  args=1/1 premises+assumptions=3 exceptions=1
 144 pragmatic_evaluation_bad_modal             PASS  args=1/1 premises+assumptions=3 exceptions=1
-schemes failing instantiation: 0 of 144
+145 partial_ground                             PASS  args=1/1 premises+assumptions=2 exceptions=1
+146 track_record                               PASS  args=1/1 premises+assumptions=3 exceptions=1
+147 definition_unfolding                       PASS  args=1/1 premises+assumptions=3 exceptions=0
+148 reductio                                   PASS  args=1/1 premises+assumptions=4 exceptions=0
+schemes failing instantiation: 0 of 148
 
 == 4. language ==
 0 problem(s)
@@ -162,7 +166,7 @@ schemes failing instantiation: 0 of 144
 declared variables used in no formula (informational): 0
 
 == per scheme (checks 2-4) ==
-schemes passing every check: 144 of 144
+schemes passing every check: 148 of 148
 problems not tied to one scheme (language keys etc.): 0
 
 == GATE ==
