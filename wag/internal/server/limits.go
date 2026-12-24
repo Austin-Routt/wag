@@ -148,11 +148,19 @@ func looksLikeFormula(claim string) bool {
 
 // checkNewClaim refuses, for a new game, a claim that is too large, and two
 // claims that read as one thing on the board and are another to the game
-// (findings B4 and B5), so that no scheme could ever argue for them:
+// (findings B4 and B5):
 //   - a formula that does not read (an unclosed parenthesis): it became a
-//     statement of free text, with no warning;
-//   - not(p): the board shows it as p's negation ("... should not be done"),
-//     but the engine's negation is ¬p, and not(p) is a statement of its own.
+//     statement of free text, with no warning, which no scheme could argue
+//     for;
+//   - a claim written not(p): it is asked for in the spelling the board keys
+//     it by, ¬p (for ¬not(p) and not(not(p)), p). Since D185 the engine
+//     reads not(...) as ¬, but the game reads a claim as it is written to
+//     find the action a recommendation names (canonicalClaim, D063's
+//     CheckClaim, the action withClaim declares), and finds it only in the
+//     spelling ¬should_be_performed(...). Until the review of 24 December
+//     2026 (CODE-4) the refusal said not(p) was a statement of its own,
+//     which D185 had made untrue, and advised ¬ of the term inside: ¬p for
+//     ¬not(p), whose key is p, the opposite claim.
 //
 // A game loaded from an export is not checked for these two: it is replayed
 // as it was played.
@@ -169,7 +177,12 @@ func checkNewClaim(claim string) error {
 			"write it as predicate(part, ...), each part a name without spaces, such as causes(heavy_use, anxiety), or as a plain sentence", claim)
 	}
 	if c, isCompound := t.(terms.Compound); isCompound && c.Functor == "not" && len(c.Args) == 1 {
-		return fmt.Errorf("write the claim's negation as ¬%s: not(...) is a statement of its own to the game, which no scheme concludes, though the board would show it as the negation", c.Args[0].String())
+		key := claim
+		if k, ok := terms.ReadFormula(claim); ok {
+			key = k.String()
+		}
+		return fmt.Errorf("write the claim as %s, the statement the board keys it by: the engine reads not(...) as the negation ¬ (D185), "+
+			"but the game reads the claim as it is written, and finds the action of a recommendation only when its negation is written ¬", key)
 	}
 	return nil
 }

@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/yourorg/wag/data"
+
+	"github.com/carneades/carneades-4/src/engine/terms"
 )
 
 // The review of 13 December 2026: what a request may carry (ADV-1, ADV-3),
@@ -113,7 +115,10 @@ func TestAnOversizedMoveIsRefused(t *testing.T) {
 // parenthesis left open became a statement of free text with no warning, and
 // not(p) was shown on the board as p's negation while the game held it for a
 // statement of its own, which no scheme concludes: in both, no argument from
-// consequences or practical reasoning could ever bear on the claim.
+// consequences or practical reasoning could ever bear on the claim. Since
+// D185 the engine keys not(p) as ¬p; the claim is asked for in that
+// spelling, the one the game reads a recommendation in
+// (TestANotClaimIsAdvisedItsBoardKey).
 func TestANewGamesClaimReadsAsItIsShown(t *testing.T) {
 	ts := newTestServer(t)
 	defer ts.Close()
@@ -121,8 +126,8 @@ func TestANewGamesClaimReadsAsItIsShown(t *testing.T) {
 		"causes(heavy_social_media_use,":              "does not read as one",
 		"causes(a,b))":                                "does not read as one",
 		"causes(heavy social media use, anxiety)":     "does not read as one",
-		"not(should_be_performed(tax_meat))":          "write the claim's negation as ¬should_be_performed(tax_meat)",
-		"not(not(should_be_performed(tax_meat)))":     "write the claim's negation as ¬",
+		"not(should_be_performed(tax_meat))":          "write the claim as ¬should_be_performed(tax_meat),",
+		"not(not(should_be_performed(tax_meat)))":     "write the claim as should_be_performed(tax_meat),",
 		"should_be_performed(tax_meat) and good(tax)": "does not read as one",
 	} {
 		if code, body := newGameCode(t, ts, claim); code != 400 || !strings.Contains(body, want) {
@@ -143,6 +148,40 @@ func TestANewGamesClaimReadsAsItIsShown(t *testing.T) {
 		if code, body := newGameCode(t, ts, claim); code != 200 {
 			t.Errorf("claim %q: HTTP %d %s", claim, code, body)
 		}
+	}
+}
+
+// A claim written with not(...) is refused with the advice to write it as
+// the board keys it (D185: not(p) is ¬p, and two negations cancel), and that
+// advice is a claim the server takes. Until the review of 24 December 2026
+// (CODE-4) the refusal said not(...) was a statement of its own and advised
+// ¬ of the term inside: for ¬not(p), whose key is p, it advised ¬p, the
+// opposite claim, and for not(not(p)) it advised ¬not(p), which it refused
+// too.
+func TestANotClaimIsAdvisedItsBoardKey(t *testing.T) {
+	const p = "should_be_performed(tax_meat)"
+	for claim, key := range map[string]string{
+		"not(" + p + ")":             "¬" + p,
+		"¬not(" + p + ")":            p,
+		"not(not(" + p + "))":        p,
+		"not(¬" + p + ")":            p,
+		"¬ ¬not(" + p + ")":          "¬" + p,
+		"not(causes(a,b))":           "¬causes(a,b)",
+		"¬not(asserts(w,¬p))":        "asserts(w,not(p))",
+		"not(not(not(causes(a,b))))": "¬causes(a,b)",
+	} {
+		t.Run(claim, func(t *testing.T) {
+			if k, ok := terms.ReadFormula(claim); !ok || k.String() != key {
+				t.Fatalf("fixture: the board keys %s as %v (read: %v), not %s", claim, k, ok, key)
+			}
+			err := checkNewClaim(claim)
+			if err == nil || !strings.HasPrefix(err.Error(), "write the claim as "+key+", ") {
+				t.Fatalf("checkNewClaim(%q) = %v; want the advice to write it as %s", claim, err, key)
+			}
+			if err := checkNewClaim(key); err != nil {
+				t.Errorf("the advised claim %s is refused: %v", key, err)
+			}
+		})
 	}
 }
 
