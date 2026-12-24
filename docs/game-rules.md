@@ -757,17 +757,17 @@ is not opened read-only.
 
 ## 9. The extended schemes
 
-The game's own schemes are the 17 of its NASCQ (`data/nascq/*.json`, `data/schemes/core.yml`), generated from
-the catalogue. The annotation's collection, `walton.yml`, has 130. A game made with `"extended": true` (the
+The game's own schemes are the <!--count:core_schemes-->17<!--/count--> of its NASCQ (`data/nascq/*.json`, `data/schemes/core.yml`), generated from
+the catalogue. The annotation's collection, `walton.yml`, has <!--count:schemes-->157<!--/count-->. A game made with `"extended": true` (the
 new-game form's *Also the extended schemes*; `to_wag.py` asks for it whenever `/api/meta` says the server has
-them) also plays 97 others: each `walton.yml` scheme the game lacks, but `credible_source` (a scheme of
+them) also plays <!--count:extended_schemes-->125<!--/count--> others, with <!--count:extended_questions-->173<!--/count--> questions: each `walton.yml` scheme the game lacks, but `credible_source` (a scheme of
 `core.yml` already, Wyner's form, kept for old games), `pop_scheme` (two conclusions: a move makes one
-argument), the 13 schemes with a ground formula, and `witness_testimony` (`excluded`, each with its reason). A
+argument) and the <!--count:left_out_ground-->13<!--/count--> schemes with a ground formula, each in `excluded` with its reason. A
 ground formula, a premise, assumption, exception or conclusion with no variable, would be one statement of the
 board that every instance of its scheme shares: one argument for `regulative_rule`'s exception `excuse` would
-undercut every instance of `regulative_rule` (the review of 11 December, finding 4). `witness_testimony` keeps
-the reversed `in_domain(D,S)` that D034 corrects to `in_domain(S,D)`, as `position_to_know` has it; it is left
-out until `walton.yml` has the correction (the generator's `PENDING`). A game made without them plays exactly
+undercut every instance of `regulative_rule` (the review of 11 December, finding 4). `witness_testimony` was
+left out until `walton.yml` had D034's `in_domain(S,D)`, as `position_to_know` has it, in place of the reversed
+`in_domain(D,S)`; it plays since change 6 (a) made that correction (the generator's `PENDING` is empty). A game made without them plays exactly
 what it played before.
 
 - **Where they are.** `wag/data/nascq/extended/`: `schemes.yml` (the Carneades side: each scheme's block as
@@ -829,7 +829,7 @@ what it played before.
   fortiori and an action in the practical analogies (D001), so the game's analogy, which types them, leaves the
   practical analogies' `X1` an entity and `X2` an action.
 - **Identity.** A game's data fingerprint (`data_sha256`) is that of the data it reads: an extended game's covers
-  the two files, a game without them keeps the base data's (`a0352a9944190d8b`), so every game, export and trace
+  the two files (today <!--count:fingerprint_extended-->`c0d7d24c6b3797d8`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`b29eb8c00eac6df8`<!--/count-->), so every game, export and trace
   recorded before loads as before. A server on data without them (a frozen folder has no `nascq/extended/`)
   refuses to load an extended game, saying so. A game with a record set takes no extended schemes: its pins do
   not cover them.

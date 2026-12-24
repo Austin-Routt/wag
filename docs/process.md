@@ -181,8 +181,43 @@ A decision raised in several entries is one decision that lists them all. For ex
 1. Record the outcome in the register.
 2. Update the entries it lists, so that they no longer say "Open".
 3. Make the change in the source it concerns: `edits.py` for a formula, the guidelines for annotation.
+4. Say where it applies, and whether it is applied there, in its row of the decision status (below), and say what is left in the register's `recorded` ("to apply: ..."), in the same change that applies it or leaves it pending. A change's merge checklist includes both: the gate holds the two files to each other, not to the code.
 
 **The owner's standing rule (2026-11-22).** A recommendation of an external review that the developer has checked and agrees with is the owner's decision; the developer records it with `by: owner (standing rule of 2026-11-22)` and says where and why it changed the recommendation. Where the developer disagrees and can settle the question by reasoning from the owner's earlier decisions and this plan, it records that outcome and its reason; where it cannot, it asks the owner, explicitly. Questions of fact that the register gives to a verifier stay open until a person has checked them: a model's reading is recorded in the question. A decided change to formulas still goes through a proposal check and an independent review (below) before `edits.py`; only the owner's reading of the view is replaced by the rule, and a departure from the decided text is put to the owner as a choice of its own (§3). Decisions an external review takes, or says it was given the authority to take, are recommendations under this rule like any other; they replace no decision the owner has taken (the owner, 2026-11-22).
+
+### The decision status: where each decision applies, and whether it is applied there
+
+[`decision-status.yml`](decision-status.yml) (format `wag-decision-status/1`, since the register's audit of 21 December 2026) has one row for each decision of the register:
+
+| Field | Values |
+|---|---|
+| status | `applied`; `partial` (some of it applied); `pending`; `policy` (a rule of process, recorded, nothing to build); `no-change` (decided to keep things as they were); `research` (kept outside the main engine); `open` (not decided) |
+| components | where it applies, each `applied`, `partial`, `pending`, `research` or `n/a`: `catalogue`, `game`, `annotation`, `releases`, `process` |
+| verified | `true` when someone checked it in the code or data (the audit of 21 December; for change 6 (a)'s decisions, the update of 24 December on its branch), `false` when it is the register's record, not re-checked |
+| evidence | the files, commits or records that show it; a path of this repository must exist |
+| blocker | what a `pending`, `partial` or `research` row waits for |
+| note | what the row needs to be read right |
+
+**What its checker does** (`tools/check_decision_status.py`, with its test `tools/test_check_decision_status.py`; the gate's step `decision-status` and CI's data job):
+- every decision of the register has one row, and no row names another;
+- every status, component and value is one of the vocabulary's;
+- a decision open in the register is open in the status, and only such a decision;
+- a `pending`, `partial` or `research` row names its blocker;
+- the register's `recorded` says "to apply" exactly when the row is `pending` or `partial`: a marker on an applied decision is stale, and a pending decision without one hides what is left;
+- every evidence path of this repository exists.
+
+It cannot see whether a row is true of the code: a status says `applied` because someone checked, and the row's evidence names what was checked. The system review of 24 December 2026 found change 6 (a)'s branch applying decisions its status file still called pending (its DOC-5), and D053 called applied with its registry check never built (DOC-9): the rows were updated by hand, on that branch, after checking each decision in its code and data.
+
+### The counts the documents state
+
+`tools/check_doc_counts.py`, with its test, runs in the gate (its step `doc-counts`) and in CI's data job. A number that README.md or the rulebook's §9 states as current is marked by an invisible comment on each side, `<!--count:KEY-->N<!--/count-->`, and the check computes each key from the tree and fails on any marked value that differs (`--list` prints every key, its value and what it counts; `--write` puts the computed values in). It counts:
+- `walton.yml`'s schemes; the catalogue's entries by tier;
+- the discrepancies the entries record: the items of the `discrepancies` lists of `wag/data/catalogue/schemes/*.yml`, in all and in tier 1's entries (the README's discrepancy counts; before 24 December they were written by hand, with no method stated);
+- the schemes and questions the game plays, in its core (`wag/data/nascq/*.json`) and its extended layer (`wag/data/nascq/extended/nascq.json`), and the `walton.yml` schemes it leaves out, each with the reason the extended layer's `excluded` gives;
+- the data's fingerprints, computed as the game computes them (`Data.Hash`; for the base data, the value `wag-cli --catalogue-gen` prints as "data ...");
+- the register's decisions, decided and open, and the rows of the decision status by status.
+
+A dated number, one that says when it was counted, is not marked: it stays true of its date.
 
 ### Proposals: examples before a scheme changes
 
@@ -250,10 +285,9 @@ A test keeps every committed proposal valid and its view current.
   - the upstream `walton.yml` fetched and checked against its recorded SHA-256, and `check/run.sh` reproducing every committed file.
 - **Every check at once** ([`tools/check-all.sh`](../tools/check-all.sh), since 2026-11-26): CI's steps, in step with `ci.yml`, run on a working tree with the `go` and `python3` on the path, given the upstream `walton.yml`; each step's output in a log, the exit status 0 only if all pass.
 - **A review bundle for a reviewer with no network** ([`tools/review-bundle.sh`](../tools/review-bundle.sh), since 2026-11-26): one commit with one commit of history, the Go modules of all four modules as a file proxy, and the upstream `walton.yml`; its `run-offline.sh` runs every check with no network (Go 1.24 or newer, Python 3 with PyYAML). Made because no external reviewer could build WAG's Go packages without a module proxy (the review of 26 November).
-- **The status report (to build):** one command prints every figure the documents need:
-  - entries and items by status;
-  - open decisions;
-  - schemes and questions in the game;
+- **The decision status and the documents' counts** (since 2026-12-21 and 2026-12-24): `tools/check_decision_status.py` holds [`decision-status.yml`](decision-status.yml) to the register, and `tools/check_doc_counts.py` holds the counts README.md and the rulebook's §9 mark to the data (§5). Both run in the gate and in CI's data job.
+- **The status report (in part):** one command is to print every figure the documents need. `tools/check_doc_counts.py --list` prints the schemes and questions in the game, the catalogue's entries by tier and their discrepancies, the data's fingerprints, and the decisions by status. Still to bring into it:
+  - entries and items by status (today in `wag-cli --catalogue-check`'s summary line);
   - how well the schemes connect;
   - play counts.
 

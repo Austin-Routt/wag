@@ -45,6 +45,7 @@ step catalogue-gen bash -c 'go run ./cmd/wag-cli --catalogue-gen && git diff --e
 step catalogue-check go run ./cmd/wag-cli --catalogue-check
 step registry bash -c 'python3 ../tools/test_registry_gate.py && bash ../tools/check-registry.sh'
 step decision-status bash -c 'python3 -I ../tools/test_check_decision_status.py && python3 -I ../tools/check_decision_status.py'
+step doc-counts bash -c 'python3 -I ../tools/test_check_doc_counts.py && python3 -I ../tools/check_doc_counts.py'
 
 # The Python job.
 cd "$root" || exit 2
