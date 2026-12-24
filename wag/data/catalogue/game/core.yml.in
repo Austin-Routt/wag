@@ -2,10 +2,11 @@
 #
 # The game's schemes (docs/c5-game.md): each game scheme's block is made
 # from its catalogue entry, with walton.yml's formulas unless the entry
-# records its own (analogy and sign, until their families' steps), and the
-# language's sentences are walton.yml's templates or the ones game/language.yml
-# records, with the reason each differs. Wyner's credible-source scheme is kept
-# for games recorded before 2026-10-13.
+# records its own (sign's, until walton.yml's exception more_reliable has
+# its arguments, D002), and the language's sentences are walton.yml's
+# templates or the ones game/language.yml records, with the reason each
+# differs. Wyner's credible-source scheme is kept for games recorded before
+# 2026-10-13.
 #
 # Variable names are preserved exactly from the formulas so that
 # InstantiateScheme substitution works correctly.

@@ -613,17 +613,31 @@ class Rules(unittest.TestCase):
             self.fails(g, cid, ['R2'], f"names the game's {cq}, which the game asks {where}")
 
     def test_r2_challenge_a_question_of_the_whole_argument(self):
-        # Sign's CQ:other_event is asked of the argument: a challenge about
-        # the whole instance (formula null) names it, one at a formula does
-        # not. The sign instance is planted (the gold has none); its
-        # exception more_reliable takes no argument, a formula, not an atom.
+        # Sign's CQ:other_event was the game's question of the whole argument
+        # until change 6 (a); since, the game asks it at sign's exception
+        # more_reliable(A,B) (D002), and asks no question of the whole
+        # argument. A challenge about the whole instance (formula null) that
+        # names it passes R2, which reads a challenge at a formula. One at a
+        # premise passes too while walton.yml's sign has the 0-ary
+        # more_reliable, a predicate R2 cannot match to the game's
+        # more_reliable(A,B) (a formula of the game's own form, as analogy's
+        # relevant_differences was); once walton.yml gives the exception its
+        # arguments (D002, through edits.py), it is refused, as a question
+        # the game asks at another formula of the scheme is. The sign
+        # instance is planted (the gold has none), with walton.yml's
+        # exception as it stands.
+        with open(os.path.join(REPO, 'docs', 'scheme-registry', 'walton-clean', 'walton.yml'), encoding='utf-8') as fh:
+            import yaml
+            sign = {s['id']: s for s in yaml.safe_load(fh)['argument_schemes']}['sign']
+        exc = 'more_reliable(meat_industry_harmed,tax_revenue_reduced)' if 'more_reliable(A,B)' in sign['exceptions'] else 'more_reliable'
+
         def plant(formula):
             g = copy.deepcopy(GOLD)
             it = item(g, '13292.9')
             iid = next_id(it)
             b = {'A': 'meat_industry_harmed', 'B': 'tax_revenue_reduced'}
             prem = [('premise', 'finding_true(meat_industry_harmed)'), ('premise', 'indicated_true(tax_revenue_reduced,meat_industry_harmed)'),
-                    ('assumption', 'strong_correlation(meat_industry_harmed,tax_revenue_reduced)'), ('exception', 'more_reliable')]
+                    ('assumption', 'strong_correlation(meat_industry_harmed,tax_revenue_reduced)'), ('exception', exc)]
             it['instances'].append({'id': iid, 'primary': False, 'bindings': b,
                                     'scheme': {'walton_id': 'sign', 'compendium': None, 'wag_id': 'AS:sign', 'fit': 'reconstructed',
                                                'confidence': 0.4, 'alternatives': []},
@@ -632,8 +646,11 @@ class Rules(unittest.TestCase):
             it['challenges'].append({'cq': None, 'wag_cq': 'CQ:other_event', 'type': 'other cause', 'instance': iid, 'formula': formula})
             return g
         self.passes(plant(None))
-        self.fails(plant('finding_true(meat_industry_harmed)'), '13292.9', ['R2'],
-                   "names the game's CQ:other_event, which the game asks of the whole argument")
+        if exc == 'more_reliable':
+            self.passes(plant('finding_true(meat_industry_harmed)'))
+        else:
+            self.fails(plant('finding_true(meat_industry_harmed)'), '13292.9', ['R2'],
+                       "names the game's CQ:other_event, which the game asks at more_reliable(...)")
 
     def test_r2_challenge_of_an_answer_scheme(self):
         # The game plays the answer schemes but asks them nothing.

@@ -7,6 +7,7 @@ package game
 import (
 	"encoding/json"
 	"fmt"
+	"os"
 	"sort"
 	"strings"
 	"testing"
@@ -37,11 +38,33 @@ func itemfProfile() *Profile {
 
 func newFGame(t *testing.T) *fgame {
 	t.Helper()
-	ad, err := carneades.NewAdapterFromYAML(data.CoreYAML)
+	return newFGameOn(t, data.CoreYAML, data.SchemesJSON, data.CQsJSON, data.EdgesJSON)
+}
+
+// newFGameBeforeMark is newFGame on the game's data before change 6 (a)
+// marked sign's warrant to a practical conclusion unreviewed
+// (data/frozen/8768b69a348c00dc): with no mark, P5 goes by D099 (3)'s route
+// alone, as the games recorded on that data were played.
+func newFGameBeforeMark(t *testing.T) *fgame {
+	t.Helper()
+	const dir = "../../data/frozen/8768b69a348c00dc/"
+	read := func(p string) []byte {
+		b, err := os.ReadFile(dir + p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	return newFGameOn(t, read("schemes/core.yml"), read("nascq/schemes.json"), read("nascq/critical_questions.json"), read("nascq/edges.json"))
+}
+
+func newFGameOn(t *testing.T, core, schemes, cqs, edges []byte) *fgame {
+	t.Helper()
+	ad, err := carneades.NewAdapterFromYAML(core)
 	if err != nil {
 		t.Fatal(err)
 	}
-	n, err := nascq.LoadFromBytes(data.SchemesJSON, data.CQsJSON, data.EdgesJSON)
+	n, err := nascq.LoadFromBytes(schemes, cqs, edges)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -293,6 +316,13 @@ const (
 	worthDF   = "worth_finding_out_first(tax_meat,demand_falls)"
 )
 
+// analogyCases are the bindings of an analogy made where its target fixes
+// P2, its answer variable: the claim that held in the source case and the
+// two cases (the two-case form since change 6 (a), D001).
+func analogyCases() map[string]string {
+	return vb("P1", "the_sugar_tax_cut_sugar_use", "C1", "the_sugar_tax", "C2", "the_meat_tax")
+}
+
 func vb(kv ...string) map[string]string {
 	m := map[string]string{}
 	for i := 0; i+1 < len(kv); i += 2 {
@@ -338,6 +368,16 @@ func (g *fgame) n3() string {
 }
 func (g *fgame) nm() string {
 	return g.play("Con", support("AS:negative_consequences_modal", vb("A", "tax_meat", "G", "food_costlier")))
+}
+
+// an and s are the analogy and the sign of the board since change 6 (a)
+// (docs/c5-item-f.md, A10 and A11).
+func (g *fgame) an() string {
+	return g.play("Pro", support("AS:analogy", vb("P1", "the_sugar_tax_cut_sugar_use", "P2", "the_meat_tax_cuts_meat_use",
+		"C1", "the_sugar_tax", "C2", "the_meat_tax")))
+}
+func (g *fgame) s() string {
+	return g.play("Pro", support("AS:sign", vb("A", "smoke_seen", "B", "fire_nearby")))
 }
 func (g *fgame) mPlus(gv string) string {
 	return g.play("Pro", support("AS:consequences_modal", vb("A", "tax_meat", "G", gv)))
@@ -633,7 +673,7 @@ func TestItemFBackupEdges(t *testing.T) {
 		g.mPlus("demand_falls")
 		bp := g.bPlus("demand_falls")
 		g.refuse("Con", answer("attack", "CQ:worth_finding_out_first", "AS:sign", bp, vb("A", "a_pilot_is_planned")), "S5")
-		g.refuse("Con", answer("attack", "CQ:worth_finding_out_first", "AS:analogy", bp, vb("C", "the_sugar_tax")), "S5")
+		g.refuse("Con", answer("attack", "CQ:worth_finding_out_first", "AS:analogy", bp, analogyCases()), "S5")
 	})
 	t.Run("A4.9", func(t *testing.T) {
 		g := newFGame(t)
@@ -665,7 +705,11 @@ func TestItemFBackupEdges(t *testing.T) {
 	})
 
 	t.Run("A5.1", func(t *testing.T) {
-		g := newFGame(t)
+		// Since change 6 (a) the first profile refuses this answer (A8.3,
+		// D103: the shipped data marks sign's warrant); the route itself,
+		// D009's backup edge, plays in a game with no profile (the
+		// registration's amendment of 23 December).
+		g := newFGameNoProfile(t)
 		c1 := g.c1()
 		ans := g.play("Con", answer("attack", "CQ:side_effect", "AS:sign", c1, vb("A", "food_banks_report_strain")))
 		if got := g.conclusion(ans); got != "¬"+shouldTax {
@@ -709,24 +753,136 @@ func TestItemFBackupEdges(t *testing.T) {
 	})
 }
 
+// Change 6 (a) (docs/c5-item-f.md, A10 and A11): analogy's explicit backup
+// edges and its counter-analogy (D057, D001), and sign's CQ:other_event at
+// its exception more_reliable(A,B) (D002). Written before the tests ran.
+func TestItemFChange6a(t *testing.T) {
+	const meatUse = "the_meat_tax_cuts_meat_use"
+	const reliable = "more_reliable(smoke_seen,fire_nearby)"
+	t.Run("A10.1", func(t *testing.T) {
+		g := newFGame(t)
+		c1 := g.c1()
+		ans := g.play("Pro", answer("support", "CQ:likelihood", "AS:analogy", c1, analogyCases()))
+		if got := g.conclusion(ans); got != brings1 {
+			t.Fatalf("the answer concludes %s", got)
+		}
+	})
+	t.Run("A10.2", func(t *testing.T) {
+		g := newFGame(t)
+		c1 := g.c1()
+		ans := g.play("Con", answer("attack", "CQ:bad_outweighs", "AS:analogy", c1, analogyCases()))
+		if got := g.conclusion(ans); got != bad1 {
+			t.Fatalf("the answer concludes %s", got)
+		}
+		g.mustIn(bad1)
+		g.outOfForce(c1)
+	})
+	t.Run("A10.3", func(t *testing.T) {
+		g := newFGame(t)
+		an := g.an()
+		ans := g.play("Con", answer("attack", "CQ:other_case", "AS:analogy", an,
+			vb("P1", "the_soda_tax_left_soda_use_unchanged", "C1", "the_soda_tax", "C2", "the_meat_tax")))
+		if got := g.conclusion(ans); got != "¬"+meatUse {
+			t.Fatalf("the counter-analogy concludes %s", got)
+		}
+		g.inForce(an)
+		g.mustNotIn(meatUse)
+		g.recordedRebuttal("CQ:other_case", an, "AS:analogy")
+	})
+	t.Run("A10.4", func(t *testing.T) {
+		g := newFGame(t)
+		c1 := g.c1()
+		g.refuse("Con", answer("attack", "CQ:side_effect", "AS:analogy", c1, analogyCases()), "S5")
+	})
+	t.Run("A10.5", func(t *testing.T) {
+		// Recorded after the first run: a value given for the answer
+		// variable is not read on a move with a target; the game binds P2 to
+		// the premise answered (the page had S9).
+		g := newFGame(t)
+		c1 := g.c1()
+		b := analogyCases()
+		b["P2"] = "demand_falls"
+		ans := g.play("Pro", answer("support", "CQ:likelihood", "AS:analogy", c1, b))
+		if got := g.conclusion(ans); got != brings1 {
+			t.Fatalf("the answer concludes %s", got)
+		}
+		if g.gs.Adapter.Graph.Statements["demand_falls"] != nil {
+			t.Fatal("the value given for P2 is a statement of the board")
+		}
+	})
+	t.Run("A10.5b", func(t *testing.T) {
+		g := newFGame(t)
+		c1 := g.c1()
+		a := answer("support", "CQ:likelihood", "AS:analogy", c1, analogyCases())
+		a.TargetPremiseID = "good(emissions_fall)"
+		g.refuse("Pro", a, "S8")
+	})
+	t.Run("A10.6", func(t *testing.T) {
+		g := newFGame(t)
+		an := g.an()
+		ans := g.play("Pro", answer("support", "CQ:other_case", "AS:analogy", an,
+			vb("P1", "the_tobacco_tax_cut_smoking", "C1", "the_tobacco_tax", "C2", "the_meat_tax")))
+		if got := g.conclusion(ans); got != meatUse {
+			t.Fatalf("the defence concludes %s", got)
+		}
+	})
+	t.Run("A10.7", func(t *testing.T) {
+		g := newFGame(t)
+		c1 := g.c1()
+		g.refuse("Con", answer("attack", "CQ:other_case", "AS:analogy", c1, analogyCases()), "S3")
+	})
+	t.Run("A11.1", func(t *testing.T) {
+		g := newFGame(t)
+		s := g.s()
+		g.refuse("Con", ask("CQ:other_event", s), "Q1")
+	})
+	t.Run("A11.2", func(t *testing.T) {
+		g := newFGame(t)
+		s := g.s()
+		ans := g.play("Con", answer("attack", "CQ:other_event", "AS:expert_opinion", s, vb("W", "dr_lee", "D", "fire_science")))
+		if got := g.conclusion(ans); got != reliable {
+			t.Fatalf("the answer concludes %s", got)
+		}
+		g.mustIn(reliable)
+		g.outOfForce(s)
+	})
+	t.Run("A11.3", func(t *testing.T) {
+		g := newFGame(t)
+		s := g.s()
+		g.play("Con", answer("attack", "CQ:other_event", nascq.OtherSchemeID, s, vb("P1", "a smoke machine at the fair")))
+		g.mustIn(reliable)
+		g.outOfForce(s)
+	})
+	t.Run("A11.4", func(t *testing.T) {
+		g := newFGame(t)
+		s := g.s()
+		ans := g.play("Pro", answer("support", "CQ:other_event", nascq.OtherSchemeID, s, vb("P1", "no fair today")))
+		if got := g.conclusion(ans); got != "¬"+reliable {
+			t.Fatalf("the defence concludes %s", got)
+		}
+		g.inForce(s)
+	})
+	t.Run("A11.5", func(t *testing.T) {
+		g := newFGame(t)
+		s := g.s()
+		s2 := g.play("Pro", support("AS:sign", vb("A", "ash_falling", "B", "fire_nearby")))
+		g.play("Con", answer("attack", "CQ:other_event", "AS:expert_opinion", s, vb("W", "dr_lee", "D", "fire_science")))
+		g.outOfForce(s)
+		g.inForce(s2)
+	})
+	t.Run("A11.6", func(t *testing.T) {
+		g := newFGame(t)
+		s := g.s()
+		ans := g.play("Con", answer("attack", "CQ:other_event", "AS:analogy", s, analogyCases()))
+		if got := g.conclusion(ans); got != reliable {
+			t.Fatalf("the answer concludes %s", got)
+		}
+	})
+}
+
 // newFGameNoProfile is item F's board without a profile, as a game made
 // before step C5.2: no rule of the profile (P1 to P5) applies, and a move
 // binds practical reasoning's P itself.
-// newFGameD103 is newFGame with sign's game record marking its warrant to a
-// practical conclusion unreviewed (nascq.ASNode.PracticalWarrant), as the
-// data will once change 6 (a) marks it: P5 then reaches every route (D103).
-// Each game loads its own copy of the data, so the mark stays in this one.
-func newFGameD103(t *testing.T) *fgame {
-	t.Helper()
-	g := newFGame(t)
-	s := g.gs.NASCQ.GetScheme("AS:sign")
-	if s == nil {
-		t.Fatal("no AS:sign in the data")
-	}
-	s.PracticalWarrant = "unreviewed"
-	return g
-}
-
 func newFGameNoProfile(t *testing.T) *fgame {
 	t.Helper()
 	g := newFGame(t)
@@ -844,11 +1000,19 @@ func TestItemFStepC53(t *testing.T) {
 	})
 	t.Run("A8.3", func(t *testing.T) {
 		// D103: P5 reaches sign's answer at positive consequences'
-		// side-effect question, of either polarity.
-		g := newFGameD103(t)
+		// side-effect question, of either polarity, on the shipped data,
+		// which marks sign's warrant since change 6 (a). On the data before
+		// the mark the answer plays, as the games recorded on it were played:
+		// the mark is what switches the rule on.
+		g := newFGame(t)
 		c1 := g.c1()
 		g.refuse("Con", answer("attack", "CQ:side_effect", "AS:sign", c1, strain), "P5: in WAG's first profile Argument from Sign does not conclude")
 		g.refuse("Pro", answer("support", "CQ:side_effect", "AS:sign", c1, vb("A", "emissions_fell_where_meat_was_taxed")), "P5: in WAG's first profile Argument from Sign does not conclude")
+		b := newFGameBeforeMark(t)
+		ans := b.play("Con", answer("attack", "CQ:side_effect", "AS:sign", b.c1(), strain))
+		if got := b.conclusion(ans); got != "¬"+shouldTax {
+			t.Fatalf("on the data before the mark, the answer concludes %s", got)
+		}
 	})
 	t.Run("A8.4", func(t *testing.T) {
 		g := newFGameNoProfile(t)
@@ -871,11 +1035,11 @@ func TestItemFStepC53(t *testing.T) {
 			}
 			return m
 		}
-		u := newFGame(t) // the shipped data: sign's warrant not marked
+		u := newFGameBeforeMark(t) // the data before change 6 (a): sign's warrant not marked
 		if m := signAnswers(u, u.c1()); !m["attack"] || !m["support"] {
-			t.Errorf("A5.1's answers are not offered at c1: %v", m)
+			t.Errorf("on the data before the mark, A5.1's answers are not offered at c1: %v", m)
 		}
-		g := newFGameD103(t)
+		g := newFGame(t) // the shipped data: sign's warrant marked
 		c1, pr := g.c1(), g.pr()
 		if m := signAnswers(g, pr); len(m) != 0 {
 			t.Errorf("the answers P5 refuses are offered at pr: %v", m)
@@ -914,7 +1078,7 @@ func TestItemFStepC53(t *testing.T) {
 
 	t.Run("A8.6", func(t *testing.T) {
 		// D103: the direct rebuttal of practical reasoning made with sign.
-		g := newFGameD103(t)
+		g := newFGame(t)
 		pr := g.pr()
 		g.refuse("Con", nascq.ProposedAction{Type: "attack", AttackType: "rebuttal", SchemeID: "AS:sign", TargetArgID: pr, VariableBindings: strain}, "P5: in WAG's first profile Argument from Sign does not conclude")
 		// With no profile it plays, concluding the recommendation's negation.
@@ -928,7 +1092,7 @@ func TestItemFStepC53(t *testing.T) {
 	})
 	t.Run("A8.7", func(t *testing.T) {
 		// D103: sign for or against should_be_performed(A), at the statement.
-		g := newFGameD103(t)
+		g := newFGame(t)
 		g.pr()
 		g.refuse("Con", about("attack", "AS:sign", shouldTax, strain), "P5: in WAG's first profile Argument from Sign does not conclude")
 		g.refuse("Pro", about("support", "AS:sign", shouldTax, vb("A", "emissions_fell_where_meat_was_taxed")), "P5: in WAG's first profile Argument from Sign does not conclude")
@@ -943,7 +1107,7 @@ func TestItemFStepC53(t *testing.T) {
 	t.Run("A8.8", func(t *testing.T) {
 		// D103: sign still supports a descriptive premise of a consequence
 		// argument, in the first profile.
-		g := newFGameD103(t)
+		g := newFGame(t)
 		g.c1()
 		g.play("Pro", about("support", "AS:sign", brings1, vb("A", "emissions_fell_where_meat_was_taxed")))
 	})
@@ -953,7 +1117,7 @@ func TestItemFStepC53(t *testing.T) {
 		g.mPlus("demand_falls")
 		g.bPlus("demand_falls")
 		g.refuse("Con", about("support", "AS:sign", worthDF, vb("A", "a_pilot_is_planned")), worthRefused)
-		g.refuse("Con", about("support", "AS:analogy", worthDF, vb("C", "the_sugar_tax")), worthRefused)
+		g.refuse("Con", about("support", "AS:analogy", worthDF, analogyCases()), worthRefused)
 	})
 	t.Run("A9.1b", func(t *testing.T) {
 		g := newFGame(t)
@@ -986,13 +1150,15 @@ func TestItemFStepC53(t *testing.T) {
 	})
 	// An undercutter of b+ answering no question, made with the scheme given.
 	undercut := func(bp, scheme, ground string) nascq.ProposedAction {
-		b := map[string]string{
-			nascq.OtherSchemeID: "P1",
-			"AS:sign":           "A",
-			"AS:analogy":        "C",
+		b := map[string]map[string]string{
+			nascq.OtherSchemeID: vb("P1", "the_vote_comes_first"),
+			"AS:sign":           vb("A", "the_vote_comes_first"),
+			// Analogy's two-case form (change 6 (a), D001): the vote came first
+			// in a like case.
+			"AS:analogy": vb("P1", "the_vote_came_first", "C1", "the_sugar_tax", "C2", "the_meat_tax"),
 		}[scheme]
 		return nascq.ProposedAction{Type: "attack", AttackType: "undercutter", SchemeID: scheme, TargetArgID: bp, Ground: ground,
-			VariableBindings: vb(b, "the_vote_comes_first")}
+			VariableBindings: b}
 	}
 	t.Run("A9.3", func(t *testing.T) {
 		g := newFGame(t)
@@ -1123,7 +1289,7 @@ func TestItemFStepC53(t *testing.T) {
 func TestItemFExceptionForm(t *testing.T) {
 	worthRefused := "S5: " + worthDF + " is the exception"
 	signFor := about("support", "AS:sign", worthDF, vb("A", "a_pilot_is_planned"))
-	analogyFor := about("support", "AS:analogy", worthDF, vb("C", "the_sugar_tax"))
+	analogyFor := about("support", "AS:analogy", worthDF, analogyCases())
 	otherFor := about("support", nascq.OtherSchemeID, worthDF, vb("P1", "a pilot is planned"))
 	onBoard := func(g *fgame, stmts ...string) {
 		for _, s := range stmts {

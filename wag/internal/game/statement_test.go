@@ -98,7 +98,10 @@ func TestSignAboutAStatementOfItsForm(t *testing.T) {
 	t.Run("a defence of its conclusion", func(t *testing.T) {
 		gs := newGame(t)
 		a1 := play(t, gs, sign("support", "", vb("A", finding, "B", fort)))
-		play(t, gs, nascq.ProposedAction{Type: "question", AnswersCQID: "CQ:other_event", TargetArgID: a1})
+		// Con passes: since change 6 (a) CQ:other_event is asked at sign's
+		// exception, which is argued, not asked alone (D002); the question
+		// asked here before answered nothing the defence does.
+		pass(t, gs)
 		a2 := play(t, gs, nascq.ProposedAction{Type: "support", SchemeID: "AS:sign", TargetArgID: a1, VariableBindings: vb("A", "old_maps_show_walls")})
 		if got := premises(gs, a2); got != "finding_true(old_maps_show_walls) indicated_true("+fort+",old_maps_show_walls) strong_correlation(old_maps_show_walls,"+fort+")" {
 			t.Fatalf("the defence of %s's conclusion argues from %s", a1, got)

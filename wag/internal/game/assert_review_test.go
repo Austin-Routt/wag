@@ -56,10 +56,13 @@ func TestAStatementAssertedAgainByAThirdPlayerIsQuestionedAgain(t *testing.T) {
 // answers no question (Prakken 2008, ms. p. 7: why is answered by an
 // argument for what it questions): an assertion for an inference weighs
 // nothing, so a question at the inference keeps the argument out of force
-// until it is answered, whichever came first.
+// until it is answered, whichever came first. Played on the data before
+// change 6 (a), whose sign asks CQ:other_event at the inference: the shipped
+// data asks it at sign's exception since (D002), and asks no scheme's
+// question at the inference.
 func TestAnAssertionForAnInferenceAnswersNoQuestion(t *testing.T) {
 	for _, first := range []string{"question", "assertion"} {
-		gs := newDataGame(t, "Pro", "Con")
+		gs := newGameBefore6a(t, "Pro", "Con")
 		gs.Config.MaxTurns = 0
 		a1 := play(t, gs, nascq.ProposedAction{Type: "support", SchemeID: "AS:sign",
 			VariableBindings: map[string]string{"A": "wet streets", "B": "rain"}}) // Pro

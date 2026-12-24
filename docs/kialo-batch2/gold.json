@@ -10,9 +10,9 @@
   "id-migrations.json": "a0c5bb7afa7cace779ed58fdcccc5a3e416987627f73bc270d40aa0ce3314995",
   "links.json": "740147a2110248131b1b06181620a24dfc37654126a2a96e11a088f2c7dde2b5",
   "positions.json": "b381694e6832de379580372821b1a3e756ee5a0666dfdd0ef2962871045377df",
-  "nascq/schemes.json": "7e4dd0b560fbbf8cc416dbe0644e64cee8d48fd271577a3fb14405bc6979c4f8",
-  "nascq/critical_questions.json": "29168977843f2efcb2ff8c243b72547feda814eb68e359a6073a44bb3386d160",
-  "nascq/edges.json": "96117e79baf130f53eb24b97d253a40665d28ca3038ed1bbe89ec020dd7f6b47"
+  "nascq/schemes.json": "d5b41a9fdd1921d34f8ccee0d7e53cae3e232dfed80990c352ecb95bf720128d",
+  "nascq/critical_questions.json": "76ad112dae821b94f85857015869250c00b904cf9a2f4efd6e30aa5f270949c4",
+  "nascq/edges.json": "3de3e2376f20835d9da06bd1d57724cd4dfaef690b65ed1226830c23edfd8931"
  },
  "status": "The first gold, in part (D086): 1 of its 50 items are verified by the owner (each such item's `verified`), and each is gold while it is the revision verified (R17). The others are made by language models. By the owner's decision of 2026-12-04 (D086, amended), the items agreed in d086-rounds.json at the revisions they have are gold v1 without the owner's item-by-item check, on the basis D086 records; an item's `verified` stays the record of a person's check.",
  "history": [
@@ -134,6 +134,11 @@
    "date": "2026-12-16",
    "by": "proposal D173, change 5 (recode_c5.py)",
    "what": "Three schemes gain exceptions (proposal D173, change 5; walton.yml through edits.py, CHANGE5_D173): positive_consequences better_alternative(A,G) and net_cost(A), negative_consequences net_benefit(A), end_and_means_1 end_too_slight(X,Y). Every instance of the three lists them, status supplied (17 claims, each item's adjudication says so). No coding changed: the gold is project reference v1, which change 5's gate reads from its frozen copy, and its Other steps are the census's (D174). Their agreement in d086-rounds.json is carried to their new revisions, an exchange 'change 5' saying why. The pins of walton.yml and positions.json renewed."
+  },
+  {
+   "date": "2026-12-24",
+   "by": "change 6 (a), items A5 and A10 (decisions D001, D057, D002 and D103; the game's data)",
+   "what": "The game's NASCQ files change: AS:analogy plays walton.yml's two-case form (P1, P2, C1, C2, answer variable P2), CQ:difference is asked at difference_against(C1,C2,P2), CQ:truth at in_case(P1,C1) and CQ:other_case at the conclusion, and analogy backs, by explicit backup edges, the questions asked at a premise, an assumption or an exception, and CQ:other_case (D001, D057); AS:sign asks CQ:other_event at its exception more_reliable(A,B) (D002); sign's record marks its warrant to a practical conclusion unreviewed (D103). No instance, target or coding changed: R2 now finds CQ:difference at analogy's difference_against and CQ:other_event at sign's more_reliable, which no item of the gold answers. The gold was checked again on the new files and the pins of the three NASCQ files renewed (validate.py --repin)."
   }
  ],
  "items": [

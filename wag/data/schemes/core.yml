@@ -2,16 +2,17 @@
 # the entries' game parts and formulas, and game/), with the NASCQ files beside
 # it. Do not edit them: edit the catalogue and generate them again
 # (docs/c5-game.md).
-# catalogue: 6632dc17a46e85d4
+# catalogue: 10462397da5babd8
 #
 # WAG Core Argumentation Schemes for Carneades-4
 #
 # The game's schemes (docs/c5-game.md): each game scheme's block is made
 # from its catalogue entry, with walton.yml's formulas unless the entry
-# records its own (analogy and sign, until their families' steps), and the
-# language's sentences are walton.yml's templates or the ones game/language.yml
-# records, with the reason each differs. Wyner's credible-source scheme is kept
-# for games recorded before 2026-10-13.
+# records its own (sign's, until walton.yml's exception more_reliable has
+# its arguments, D002), and the language's sentences are walton.yml's
+# templates or the ones game/language.yml records, with the reason each
+# differs. Wyner's credible-source scheme is kept for games recorded before
+# 2026-10-13.
 #
 # Variable names are preserved exactly from the formulas so that
 # InstantiateScheme substitution works correctly.
@@ -88,6 +89,8 @@ language:
   ¬indicated_true/2: "%s is not generally indicated when %s holds."
   strong_correlation/2: "%s and %s are strongly correlated."
   ¬strong_correlation/2: "%s and %s are not strongly correlated."
+  more_reliable/2: "%s is accounted for more reliably by an event other than %s."
+  ¬more_reliable/2: "%s is not accounted for more reliably by any event other than %s."
   expert/2: "%s is an expert in %s."
   ¬expert/2: "%s is not an expert in %s."
   in_domain/2: "%s is a matter of %s."
@@ -110,14 +113,14 @@ language:
   ¬other_credible_sources_disagree/1: "No other credible source disputes %s."
   position_to_know/2: "%s is in a position to know about %s."
   ¬position_to_know/2: "%s is not in a position to know about %s."
-  similar_case/1: "%s is a similar case."
-  ¬similar_case/1: "%s is not a similar case."
+  similar_to/2: "%s is similar to %s."
+  ¬similar_to/2: "%s is not similar to %s."
   in_case/2: "%s is true in the case of %s."
   ¬in_case/2: "%s is not true in the case of %s."
-  relevant_differences/1: "The case of %s differs in relevant ways."
-  ¬relevant_differences/1: "The case of %s does not differ in relevant ways."
-  more_on_point/2: "%s is false in a case more on point than %s."
-  ¬more_on_point/2: "%s is not false in any case more on point than %s."
+  corresponds/2: "In the other case, the counterpart of %s is %s."
+  ¬corresponds/2: "In the other case, the counterpart of %s is not %s."
+  difference_against/3: "%s and %s differ in a way that tells against %s."
+  ¬difference_against/3: "%s and %s do not differ in a way that tells against %s."
   may_be_worth_performing/2: "Action %s may be worth performing for the sake of %s."
   ¬may_be_worth_performing/2: "It is not the case that action %s may be worth performing for the sake of %s."
   may_bring_about/2: "The action %s may bring about %s."
@@ -267,6 +270,8 @@ argument_schemes:
     - indicated_true(B,A)
     assumptions:
     - strong_correlation(A,B)
+    exceptions:
+    - more_reliable(A,B)
 
   # As in walton.yml (Walton 1997, the book's scheme 2): the game's Argument
   # from Expert Opinion. Its six critical questions are its three premises,
@@ -329,16 +334,18 @@ argument_schemes:
       title: Argument from Analogy
       source: Walton (2006)
     variables:
-    - A
-    - C
+    - P1
+    - P2
+    - C1
+    - C2
     conclusions:
-    - A
+    - P2
     premises:
-    - similar_case(C)
-    - in_case(A,C)
+    - similar_to(C1,C2)
+    - in_case(P1,C1)
+    - corresponds(P1,P2)
     exceptions:
-    - relevant_differences(C)
-    - more_on_point(A,C)
+    - difference_against(C1,C2,P2)
 
   # The modal variants (D008): an action that may bring about a consequence.
   # Their conclusions bear on the decision only through a bridge.

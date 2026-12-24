@@ -30,7 +30,9 @@ func reviewExport(t *testing.T, s *Server, req NewGameRequest) *Export {
 	}
 	ss := s.add(gs, req.Seats, "identity regression", "new", 42)
 	ss.Request = &req
-	_, err = gs.ExecuteTurn(nascq.ProposedAction{Type: "support", SchemeID: "AS:analogy", VariableBindings: map[string]string{"C": "case one", "A": "claim one"}})
+	// Analogy's two-case form since change 6 (a) (D001).
+	_, err = gs.ExecuteTurn(nascq.ProposedAction{Type: "support", SchemeID: "AS:analogy", VariableBindings: map[string]string{
+		"P1": "claim one", "P2": "claim two", "C1": "case one", "C2": "case two"}})
 	if err != nil {
 		t.Fatal(err)
 	}

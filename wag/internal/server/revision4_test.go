@@ -16,10 +16,14 @@ const (
 	rev3Conceded = "a953364dec29582e" // the claim asserted by Alice and conceded by Bob
 )
 
-// concededDebate is a debate whose claim Alice asserts and Bob concedes.
-func concededDebate(t *testing.T, revision int) (string, func() string) {
+// concededDebate is a debate whose claim Alice asserts and Bob concedes, on the shipped data, or on the frozen
+// data named.
+func concededDebate(t *testing.T, revision int, frozen ...string) (string, func() string) {
 	t.Helper()
 	ts := newTestServer(t)
+	if len(frozen) > 0 {
+		ts = newHandlerServer(t, onFrozen(t, frozen[0]))
+	}
 	t.Cleanup(ts.Close)
 	st := newDebate(t, ts, revision, map[string]any{"title": "revision 3"})
 	for _, reply := range []string{`{"action":{"type":"assert","statement":"should_be_performed(tax_meat)"}}`,
@@ -34,12 +38,14 @@ func concededDebate(t *testing.T, revision int) (string, func() string) {
 }
 
 // A game made with revision 3 reads as it did, byte for byte (a replay compares prompts by digest), whatever
-// revision 4 changed: the sentences, the explanation of a claim no argument has reached, and a concession's.
+// revision 4 changed: the sentences, the explanation of a claim no argument has reached, and a concession's. The
+// digests are of the data they were taken on, which change 6 (a) changed (analogy, sign): the game is played on its
+// frozen copy, as a game recorded on it replays (--data).
 func TestRevision3PromptIsUnchanged(t *testing.T) {
-	srv, ts := newTestServerWith(t)
-	defer ts.Close()
+	srv := onFrozen(t, rev3Data)
+	ts := newHandlerServer(t, srv)
 	if h := srv.data.Hash(); h != rev3Data {
-		t.Skipf("the scheme data changed (%s): the digests are of %s", h, rev3Data)
+		t.Fatalf("the frozen data %s fingerprints as %s", rev3Data, h)
 	}
 	sum := func(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s)))[:16] }
 	if got := sum(promptOf(t, ts, newDebate(t, ts, 3, map[string]any{"title": "revision 3"}).ID)); got != rev3Empty {
@@ -49,7 +55,7 @@ func TestRevision3PromptIsUnchanged(t *testing.T) {
 	if got := sum(promptOf(t, ts, free.ID)); got != rev3FreeText {
 		t.Errorf("revision 3's prompt for a free-text claim changed: %s, was %s", got, rev3FreeText)
 	}
-	_, prompt := concededDebate(t, 3)
+	_, prompt := concededDebate(t, 3, rev3Data)
 	if got := sum(prompt()); got != rev3Conceded {
 		t.Errorf("revision 3's prompt after a concession changed: %s, was %s", got, rev3Conceded)
 	}

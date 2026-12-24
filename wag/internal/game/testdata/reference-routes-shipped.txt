@@ -1,4 +1,4 @@
-data 8768b69a348c00dc profile {"agent":"decider","actors":[{"id":"decider","text":"the one who decides whether to take the actions argued about"},{"id":"farmers","text":"farmers"}],"actions":[{"id":"tax_meat","actor":"decider","aliases":["meat_tax"]},{"id":"subsidy_plants","actor":"decider"},{"id":"farmers_strike","actor":"farmers"}],"situation":"the present one"}
+data 7fe4c92215962f8d profile {"agent":"decider","actors":[{"id":"decider","text":"the one who decides whether to take the actions argued about"},{"id":"farmers","text":"farmers"}],"actions":[{"id":"tax_meat","actor":"decider","aliases":["meat_tax"]},{"id":"subsidy_plants","actor":"decider"},{"id":"farmers_strike","actor":"farmers"}],"situation":"the present one"}
 A1.1 bad_outweighs_good at a consequence: moves=2 digest=2f9515288fa24a20567167221396c346efee65e9d9a11a8f9a9d5f7b0f7fa8f0 state=52a81b6f758dbc181945d66a6557acccbdf52ace24b3f08d89534d2c377cc8b5
 A1.2 one weighing for consequences and practical reasoning: moves=4 digest=3a2788c6f61e8a95daa015d6a5c235456e5a1c638897b44852e35f7d54dc699e state=7b642b8f288e70c43749e347f2a01c73356c32238ec61fa0160c6e8028040754
 A2.2 good_outweighs_bad for both negative arguments: moves=5 digest=408e0b705aa97065c96b2c1c139463dd182969098cc2594aceb667f92a6614e4 state=bf104f9c650d0d00088c336c3a23cf4aca72711aec8c611df8b2850a915451f8
@@ -6,11 +6,15 @@ A3.1 better_means, sooner: moves=2 digest=774f60220504701099d4432bec68b196552857
 A4.1 finding_out_first for both bridges: moves=8 digest=7c8115bafb2286c1d2b054ebaa1ce58329a9748a60dd4d686666d1bfe737576a state=c6e55421dd241b949ec7e7fa95b96042d6a4a95da52a27b0bec5349ae32c544d
 A4.4 an expert at the bridges' question, then CQ:expertise: moves=5 digest=64b1380907e6a5b7f266c40b86b088868de392b5acd6a38d2ef27d83cb6d34a8 state=8af6293ce3b11df887ed686aec1ae655fc0460ef0fecbe740cf080390ffeff08
 A4.11 a bridge before its modal argument: moves=3 digest=4dec1eebb8c15d8315dcec3a0830786e5df9deab2e8cce5eabbfc153707d951e state=6e14da7d366facfd3000fc92b24b9db2075ee29be0c9127720b4b48b409f603a
-A5.1 sign at CQ:side_effect: moves=2 digest=aeacf85835a840df4ac9c3eb88c63e61bc4a9dfa28c4484c81df89e0151ad581 state=632fb0518b3507c44ea24827045fd1cde3d93aab35b961e7530414f98d91b5cd
-A5.2 sign at CQ:possibility: moves=2 digest=e4288a64efc8259d54682560a207ab7705ced0d170ef61fcf64bc73119550dbb state=5b474627417bd42c268b9068be40e71e4c42b383d7d0ac85c6113257b0050c61
-A5.3 sign at CQ:goal_possible: moves=2 digest=832b7a487e70a140e1dc62034c68d5818bf082df9f077fd4a6a6b9bc0a04712b state=6587eaf38ff248470806d7be19538138cbe8859dc9c2ce739ffe959eee17495f
+A5.1 sign at CQ:side_effect, with no profile: moves=2 digest=a8a12944fbbf3d60040acda6063aa0829ec6856c925e5988053b0a95af61c8b2 state=04c386ab8bcb8c9f7a7a3172b1348ac4f34cd8710c6f57beef9bcc9930d51d33
+A5.2 sign at CQ:possibility: moves=2 digest=89b7ed73fad1e4edc2a972b08ff568f13d06c14e6db9a59e3b89613a35905a79 state=321c6267e5eb41aae9de4110624672f7b2d55543159e1f83b2d277892b923b0b
+A5.3 sign at CQ:goal_possible: moves=2 digest=256d141c4d4d05b382c0a42f8f27f46d640f5b2c35fb138426e42e5e7cade33f state=45c579bf05acfce6dccba216615c7ba4f4e1b78f19ef405469d0023042a2fbf4
 A6.1 consequences at CQ:opposite_consequences: moves=3 digest=962538c24cf806e593d186440dbf2ce71dcc8cfb1a09a11025e30a63619be9fa state=16017952fe52b417bd83e3db7b94030cef328085f3fd72939580dd9bf268fdbf
 A7.1 negative consequences at CQ:side_effect: moves=2 digest=38de964f36e518495620932ccaa4c98ef8365edf716c1ab3f2b68189bc8e8c73 state=e28736117ddfd39f85cf7a7696bff7ca0201d9e3ec29476c8d3f684044c0cf43
+A10.1 analogy at CQ:likelihood, a premise: moves=3 digest=c1094cf0519b0b47f8cdfa7feed61a28af2a61b017e9d8b2b98f60105a3444dd state=f278b66ec2325551c07a4772631d4e3af788667e58384bbac6446d47d64505b7
+A10.2 analogy at CQ:bad_outweighs, an exception: moves=2 digest=8a92fce5fa761d1995051485b61e0a6bac67ff25566a5fdf46a649534a201f9b state=5fdcc2d50b4dba18685c9af3c02d7bdec2667c58362dbd5e3815324f42dd53a0
+A10.3 the counter-analogy at CQ:other_case: moves=2 digest=38e01012769eaa3f7ed4680b55450e0d88f56b8d329b3773ebf1174ed603accd state=a2eaa3bb1947658b796a1edb900186995a732b5dcc639a83e7181c762511c0f5
+A11.2 an expert at sign's CQ:other_event, its exception: moves=2 digest=6b900f8467f6178743e60fe3a11af98e2afc858767958ca86a4a8a800caa8bc1 state=a8d9693e008f76384e1f7aa12359c9ba72a972212f6cb2c5f952da8f0f125e76
 B1 Other at CQ:too_slight: moves=2 digest=a30423c4ed71355006e40599306dc11755f8b58821c28b7651ca52960f7288b5 state=686e1428bf15b11249ecbef242927ef525f0d19fdd92d761a6ce5c174c3542dc
 B2 too_slight on both sides: moves=4 digest=2196476ba9fbd2c3c70bd4ac29f6085f0f9d71f9776aec91ee15bb5e69866266 state=b53d36405f1d6b0b3d1218dd6d1e387f1af0dc5682905442925c0a4213524eba
 B3 CQ:relevance asked of Other: moves=3 digest=790ae35656587e7f3e13ae6afe3e1f2a8ddf675a5ad1a88f9e85f2c5ff657644 state=0ad3c4daa69e1bedc2d4a6d42b7604b032025b3da6681faf4c7d284993cbe48e
@@ -23,6 +27,6 @@ E3 an alias, and a new action declared: moves=2 digest=5ec44585a01272cd196d97e2c
 CQ:modal_likelihood and CQ:modal_evidence asked: moves=5 digest=e56d3490a5f19d9ae0c6f14442f62ed6c4fc19d392ef6ef71ff6e8103417b227 state=72dc327f80d252af368c6a34de190586d25a287db0330d12077fb19b791332f2
 Other at a modal argument's too_slight and gain_discounted: moves=4 digest=e698f4ddaa453b62308297df3c1187ef6af24434c532b1cc61cd321aabc8fef7 state=b5602201b14fad2f4abcc1c2641e14735ea44d8780df7aabad24b7b75f8c1a38
 Other at CQ:harm_discounted: moves=3 digest=f0c1de4e81e83efcf2211ebac99813ae101057e54ff7448800052e2ea8d835a7 state=15d2e9e3266451ae68a305a57dc855d32c271fcb8701c8d4ad8a17d28516e1ed
-CQ:correlation asked of sign; Other at position to know's CQ:honesty: moves=4 digest=dc8bbd72253f698b7af49f800f87d6ea5c721021308be7ede50f0f5c4d273552 state=ea17ea6c41fcbdf91d96071104d70ed2ae7735ab9e43efb667e0ce97443f2519
+CQ:correlation asked of sign; Other at position to know's CQ:honesty: moves=4 digest=8fef0722affa6338d27835851472e7576b89b529f08b677ddf3cdbc3fb9c7791 state=8d04930039ba2c283bbdbc5d3c82cbea6d30c7aef12a29ae259f01b19bbf7c53
 Other at practical reasoning's other goals and best means: moves=4 digest=cd646c1c25b33ddcb404f082f28f9827aed8f0181c1b1cf87403b851b292fb2c state=339763dd3193e7f8fa2b19260c653582183d9ce46d9306689b401e7aac5ff95e
 Other at practical reasoning with a goal's conflicting goals and intervening actions: moves=4 digest=f8eaa9c35cba0c23f9c6c872f5bf4a18d172e09152dab138b39116f1d40b66e9 state=131a53c333bf1c67d5c3cd7b683bf96d65642d683dde8a6a97d21db7d3f346de

@@ -24,11 +24,16 @@ const premiseTax = "may_be_worth_performing(tax,clean_air)"
 // premiseTax is questioned below. It returns the game and the bridge's ID.
 func standaloneAnswerGame(t *testing.T, mode string) (*GameState, string) {
 	t.Helper()
-	ad, err := carneades.NewAdapterFromYAML(data.CoreYAML)
+	return standaloneAnswerGameOn(t, mode, data.CoreYAML, data.SchemesJSON, data.CQsJSON, data.EdgesJSON)
+}
+
+func standaloneAnswerGameOn(t *testing.T, mode string, core, schemes, cqs, edges []byte) (*GameState, string) {
+	t.Helper()
+	ad, err := carneades.NewAdapterFromYAML(core)
 	if err != nil {
 		t.Fatal(err)
 	}
-	n, err := nascq.LoadFromBytes(data.SchemesJSON, data.CQsJSON, data.EdgesJSON)
+	n, err := nascq.LoadFromBytes(schemes, cqs, edges)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -166,8 +171,10 @@ func TestStandaloneSupportDoesNotAnswerAnInferenceQuestion(t *testing.T) {
 	}
 }
 
+// Played on the data before change 6 (a), whose sign asks CQ:other_event at
+// the inference: the shipped data asks it at sign's exception since (D002).
 func inferenceQuestionNotAnswered(t *testing.T, mode string) {
-	gs, _ := standaloneAnswerGame(t, mode)
+	gs, _ := standaloneAnswerGameOn(t, mode, before6aCore, before6aSchemes, before6aCQs, before6aEdges)
 	r := standaloneAnswerPlay(t, gs, nascq.ProposedAction{Type: "support", SchemeID: "AS:sign",
 		VariableBindings: map[string]string{"A": "clouds", "B": "rain"}})
 	standaloneAnswerPlay(t, gs, nascq.ProposedAction{Type: "question", TargetArgID: r.ArgIDs[0], AnswersCQID: "CQ:other_event"})

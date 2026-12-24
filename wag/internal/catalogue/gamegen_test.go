@@ -558,10 +558,21 @@ func TestGameGenAcrossMark(t *testing.T) {
 	if got := edges.Backup[0]["across"]; got != "D009" {
 		t.Fatalf("the first backup edge's mark is %q", got)
 	}
-	for _, e := range edges.Backup[1:] {
-		if _, ok := e["across"]; ok {
-			t.Fatalf("an edge not marked has a mark: %v", e)
+	// Every edge has the mark order.yml gives it, and an edge with none has
+	// none (since change 6 (a), analogy's edges to questions of other
+	// semantic types are marked D057).
+	unmarked := 0
+	for i, e := range edges.Backup {
+		want := d.Order.Backup[i].Across
+		if got, ok := e["across"]; got != want || ok != (want != "") {
+			t.Fatalf("the backup edge %v has the mark %q, order.yml's %q", e, got, want)
 		}
+		if want == "" {
+			unmarked++
+		}
+	}
+	if unmarked == 0 {
+		t.Fatal("no backup edge without a mark")
 	}
 	n, err := nascq.LoadFromBytes(gen.Files["nascq/schemes.json"], gen.Files["nascq/critical_questions.json"], gen.Files["nascq/edges.json"])
 	if err != nil {

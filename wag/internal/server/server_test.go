@@ -570,7 +570,8 @@ func TestContext(t *testing.T) {
 		t.Fatalf("config: %+v", st.Config)
 	}
 	mr := post(t, ts, "/api/games/"+st.ID+"/move", map[string]interface{}{"action": nascq.ProposedAction{Type: "support", SchemeID: "AS:analogy",
-		VariableBindings: map[string]string{"C": "Denmark's fat tax", "A": "food taxes change diets"}}})
+		VariableBindings: map[string]string{"C1": "Denmark's fat tax", "C2": "a food tax here", "P1": "Denmark's fat tax changed diets",
+			"P2": "a food tax here would change diets"}}})
 	if a := mr.State.Arguments["a1"]; a == nil || a.BaseWeight != 0.45 {
 		t.Fatalf("an analogy in a scientific inquiry: %+v", a)
 	}

@@ -53,6 +53,7 @@ game:
     - observed
     evidence: recommended
     evidence_note_en: where the sign was observed
+    practical_warrant: unreviewed
   core:
     meta:
       title: Argument from Sign
@@ -67,6 +68,8 @@ game:
     - indicated_true(B,A)
     assumptions:
     - strong_correlation(A,B)
+    exceptions:
+    - more_reliable(A,B)
   status: generated
 formulas:
   variables: [A, B]
@@ -133,35 +136,28 @@ critical_questions:
   book:
     entry: "30"
     label: CQ2
+  game:
+    id: CQ:other_event
+    text: Is there an event other than {B} that would explain the finding {A} better
+      than {B} does?
+    locus: exception
+    pattern: more_reliable(A,B)
   targets: [{formula: more_reliable, locus: exception}]
-  note: '0-ary exception: it names neither the sign nor the event (see the discrepancy
-    on CQ2). The game asks the same thing as game/CQ:other_event, at the argument
-    locus, because its copy of sign lacks the exception.'
+  note: 'walton.yml''s exception is 0-ary: it names neither the sign nor the event
+    (see the discrepancy on CQ2). Since change 6 (a) (2026-12-24) the game asks this
+    question, CQ:other_event, at its own exception more_reliable(A,B), which names
+    both (D002), so the critic raises it with an argument. Before, the game asked
+    it as game/CQ:other_event, "Would some cause other than B account better for the
+    observed A?", at the argument locus: an undercutting question that put the argument
+    out of force until the proponent answered.'
   paraphrase: Is there an event other than B that would explain the finding A better
     than B does?
   answer: 'The critic, who raises it with an argument. Against: an event other than
     B that would also produce A and is more likely in this situation (a fake, a faulty
     instrument, another condition with the same symptom), which undercuts the argument
-    through more_reliable. For: showing that the rival accounts are absent here, or
-    less likely than B.'
-  status: drafted by Claude Code, 2026-10-22
-- id: game/CQ:other_event
-  game:
-    id: CQ:other_event
-    text: Would some cause other than {B} account better for the observed {A}?
-    locus: argument
-  targets: []
-  undercuts: true
-  note: 'The game''s form of 30/CQ2, at the argument locus. Its burden differs from
-    walton.yml''s: asking this question puts the argument out of force until the proponent
-    answers, while the exception more_reliable must be argued by the critic (see the
-    game-differs discrepancy).'
-  paraphrase: Would some cause other than B account better for the observed A?
-  answer: 'The proponent, once asked: the argument is out of force until answered.
-    Against: a rival account of A that fits this situation better than B, which undercuts
-    the argument. For: reasons why B remains the best account of A here, such as the
-    absence of the rival''s other traces.'
-  status: drafted by Claude Code, 2026-10-22
+    through more_reliable(A,B). For: showing that the rival accounts are absent here,
+    or less likely than B.'
+  status: drafted by Claude Code, 2026-12-24
 summary:
   text: 'Use it when a finding A, observed in a situation, is taken to show that B
     holds there, because findings like A usually go with B. It infers from an indicator
@@ -236,14 +232,21 @@ discrepancies:
 - kind: game-differs
   about: exception more_reliable
   detail: The game's core.yml lacks the exception more_reliable of walton.yml.
-  decision: Keep the game as it is for now. Its argument-locus question CQ:other_event
-    does the exception's work without the 0-ary formula, which would be one statement
-    shared by every sign argument. When walton.yml gives the exception arguments (see
-    the discrepancy on CQ2), add it to core.yml and point CQ:other_event at it with
-    locus exception; the burden then moves from the proponent (an undercutting question)
-    to the critic, as walton.yml's exception has it, and 30/CQ2 and game/CQ:other_event
-    become one question.
-  status: drafted by Claude Code, 2026-10-22
+  decision: 'Done in change 6 (a) (2026-12-24; D002): the game''s core has the exception
+    with its arguments, more_reliable(A,B), and CQ:other_event asks it at the exception,
+    so the burden moved from the proponent (an undercutting question) to the critic,
+    as walton.yml''s exception has it, and 30/CQ2 and game/CQ:other_event are one
+    question. Until walton.yml''s exception has the arguments too (D002, through edits.py),
+    the game plays sign''s own formulas; then the two are the same. Before: keep the
+    game as it is, its argument-locus question doing the exception''s work without
+    the 0-ary formula, which would be one statement shared by every sign argument.'
+  status: drafted by Claude Code, 2026-12-24
+- kind: game-differs
+  about: exception more_reliable(A,B)
+  detail: The game's core.yml has the exception more_reliable(A,B), which walton.yml
+    lacks.
+  decision: ""
+  status: generated
 - kind: book-walton
   about: CQ2
   detail: 'The book''s CQ2 is about this sign and the event it is taken to signify.
@@ -254,11 +257,13 @@ discrepancies:
   decision: 'Decided 2026-11-22 (D002): Sign''s exception names the finding and the
     proposition it would indicate: more_reliable(A,B), as the schemes library has
     it, so that an alternative explanation proven against one sign argument does not
-    defeat another. The alternative event is the answer''s witness. Not yet applied.
-    Before: A defect in walton.yml''s formula. Proposed repair: give the exception
-    the sign and the event, for example more_reliable(A,B) ("an event other than B
-    accounts for A more reliably"); the cleaning''s CHANGELOG and the audit''s cq_drafts.json
-    suggest more_reliable(A). open: the owner''s decision on the 0-ary atoms (docs/review-2026-10-13-part5.md
+    defeat another. The alternative event is the answer''s witness. In the game since
+    change 6 (a) (2026-12-24): its core plays more_reliable(A,B) and asks CQ:other_event
+    there; walton.yml''s formula through edits.py. Before: A defect in walton.yml''s
+    formula. Proposed repair: give the exception the sign and the event, for example
+    more_reliable(A,B) ("an event other than B accounts for A more reliably"); the
+    cleaning''s CHANGELOG and the audit''s cq_drafts.json suggest more_reliable(A).
+    open: the owner''s decision on the 0-ary atoms (docs/review-2026-10-13-part5.md
     §4). Until then, 30/CQ2 targets the exception as it stands.'
   status: drafted by Claude Code, 2026-10-22
 - kind: other
@@ -266,15 +271,18 @@ discrepancies:
   detail: Since step C5.2 the game asks the book's CQ1 as sign's own question, CQ:correlation,
     at strong_correlation(A,B) (D009; before, the shared CQ:likelihood), and its premise
     reads "{B} is generally indicated when {A} holds", keeping the book's "generally".
-    CQ:other_event asks for a better explanation of A, close to the book's CQ2, but
-    as an undercutting question (see the game-differs discrepancy). The game also
-    lets sign back answers to CQ:side_effect, CQ:possibility and CQ:goal_possible,
-    practical-reasoning questions the book does not connect with sign; on practical
-    reasoning CQ:side_effect is the rebuttal route since step C5.2 (D095 (1)), so
-    sign's answer there is a rebuttal. WAG's first profile leaves that answer out
-    until its warrant is reviewed (D099 (3), the profile's P5, since step C5.3's code);
-    how far P5 reaches is D103's question. At positive consequences the answer is
-    played as before (D009). Since step C5.3's switch CQ:side_effect is of semantic
+    Since change 6 (a) (2026-12-24) CQ:other_event is the book's CQ2, asked at the
+    exception more_reliable(A,B) (D002); before, it was an undercutting question at
+    the argument locus (see the game-differs discrepancy). The game also lets sign
+    back answers to CQ:side_effect, CQ:possibility and CQ:goal_possible, practical-reasoning
+    questions the book does not connect with sign; on practical reasoning CQ:side_effect
+    is the rebuttal route since step C5.2 (D095 (1)), so sign's answer there is a
+    rebuttal. WAG's first profile leaves that answer out until its warrant is reviewed
+    (D099 (3), the profile's P5, since step C5.3's code). Since change 6 (a) sign's
+    game record marks its warrant to a practical conclusion unreviewed (practical_warrant),
+    so P5 reaches every route by which sign concludes what should be done, its answer
+    at positive consequences' CQ:side_effect included (D103); a game with no profile
+    plays them as before (D009). Since step C5.3's switch CQ:side_effect is of semantic
     type action, so sign's edge to it crosses types (causality to action) and carries
     the across mark D009 in game/order.yml.
   decision: 'Decided 2026-11-22 (D009): Yes: the generated NASCQ takes its question
@@ -344,3 +352,10 @@ history:
     (3), P5; its reach is D103''s question), and that its edge to that question, across
     semantic types since the switch, is marked across: D009 (the independent review
     of the switch, N4).'
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'Change 6 (a), items A5 and A10 (D002, D103): the game''s core plays the exception
+    more_reliable(A,B), and CQ:other_event asks it at the exception as 30/CQ2, game/CQ:other_event
+    merged into it, its text 30/CQ2''s paraphrase; the game record marks sign''s warrant
+    to a practical conclusion unreviewed (practical_warrant), so P5 reaches every
+    route (D103); the discrepancies say so.'
