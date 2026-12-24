@@ -3,6 +3,8 @@ package server
 import (
 	"crypto/sha256"
 	"fmt"
+	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -21,6 +23,12 @@ func concededDebate(t *testing.T, revision int) (string, func() string) {
 	t.Helper()
 	ts := newTestServer(t)
 	t.Cleanup(ts.Close)
+	return concededDebateOn(t, ts, revision)
+}
+
+// concededDebateOn is concededDebate on the server ts.
+func concededDebateOn(t *testing.T, ts *httptest.Server, revision int) (string, func() string) {
+	t.Helper()
 	st := newDebate(t, ts, revision, map[string]any{"title": "revision 3"})
 	for _, reply := range []string{`{"action":{"type":"assert","statement":"should_be_performed(tax_meat)"}}`,
 		`{"action":{"type":"concede","target_stmt_id":"should_be_performed(tax_meat)"}}`} {
@@ -35,11 +43,25 @@ func concededDebate(t *testing.T, revision int) (string, func() string) {
 
 // A game made with revision 3 reads as it did, byte for byte (a replay compares prompts by digest), whatever
 // revision 4 changed: the sentences, the explanation of a claim no argument has reached, and a concession's.
+// Once the shipped data changes (change 6's catalogue, proposal D186), the game is asked on the data the digests
+// were taken on, frozen under its fingerprint (wag/data/frozen).
 func TestRevision3PromptIsUnchanged(t *testing.T) {
 	srv, ts := newTestServerWith(t)
 	defer ts.Close()
 	if h := srv.data.Hash(); h != rev3Data {
-		t.Skipf("the scheme data changed (%s): the digests are of %s", h, rev3Data)
+		d, err := ReadData(filepath.Join("..", "..", "data", "frozen", rev3Data))
+		if err != nil {
+			t.Skipf("the scheme data changed (%s), and the data the digests are of (%s) is not frozen: %v", h, rev3Data, err)
+		}
+		frozen, err := New(d, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if h := frozen.data.Hash(); h != rev3Data {
+			t.Fatalf("the frozen data %s is %s", rev3Data, h)
+		}
+		ts = httptest.NewServer(frozen.Handler())
+		defer ts.Close()
 	}
 	sum := func(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s)))[:16] }
 	if got := sum(promptOf(t, ts, newDebate(t, ts, 3, map[string]any{"title": "revision 3"}).ID)); got != rev3Empty {
@@ -49,7 +71,7 @@ func TestRevision3PromptIsUnchanged(t *testing.T) {
 	if got := sum(promptOf(t, ts, free.ID)); got != rev3FreeText {
 		t.Errorf("revision 3's prompt for a free-text claim changed: %s, was %s", got, rev3FreeText)
 	}
-	_, prompt := concededDebate(t, 3)
+	_, prompt := concededDebateOn(t, ts, 3)
 	if got := sum(prompt()); got != rev3Conceded {
 		t.Errorf("revision 3's prompt after a concession changed: %s, was %s", got, rev3Conceded)
 	}
