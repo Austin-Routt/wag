@@ -226,7 +226,7 @@ Fields this contract does not name are allowed and not read.
 | `id` | yes | `<claim>#<n>`: the item's claim ID, `#`, and a positive number (no leading zero) |
 | `primary` | yes | `true` for exactly one instance of the item, a lone instance too. An annotator's record lists it first, as `<claim>#1`; a gold keeps the ids its history gave them (R12) |
 | `context` | no (the case's default) | A context of the case |
-| `scheme` | yes | `walton_id`, `compendium` (null if none), `wag_id` (null if none), `fit`, `confidence`, `alternatives`; `description` optional |
+| `scheme` | yes | `walton_id`, `compendium` (null if none), `wag_id` (the core game's scheme, null if it has none; an extended game may still play the scheme: §10, R16), `fit`, `confidence`, `alternatives`; `description` optional |
 | `bindings` | yes | Every variable of the scheme, each to an atom; in a fragment, a variable of formulas it does not state is `{"unstated": "<why>"}` |
 | `premises` | yes | As in format 1: `role`, `formula`, `en`, `status`; `note` optional; `cite` when `status` is `inferred` (R19), and not needed otherwise |
 | `conclusion` | yes | `formula` (null only for `other` when it concludes no formula, for `none` when the claim states no proposition, and for a fragment whose conclusion names a variable it leaves unstated: no formula can be written without it; a `none` instance otherwise concludes the claim's own statement, since 2026-11-29, D111), `en` |
@@ -360,7 +360,7 @@ as `1`, and an object's keys in sorted order, not in the file's (finding 6).
 | R13 | A target, and each `other_kialo_parents` entry that names a part (any part, the inference included), names an instance of its claim, and a formula of that instance in that part; a format-1 target names the primary instance's | yes |
 | R14 | An agent position is bound to an actor of the case, an action position to an action or an alias of one, and every action of an instance with an agent is its agent's; and the thesis's primary instance concludes `should_be_performed` of the case's thesis action (the guidelines §4; the Go check since 2026-11-29, D111). Since change 3 (D140 (d)): by the thesis's kind, the case record's formula for a thesis of value or fact (§3), whose atoms are the lexicon's, and a value's predicate `good`, `bad` or one `contraries` declares. Since revision 3.1, each kind's formula (the reviews of revision 3: A E11, B change-3 E2): a value's evaluates no action of the case, nor an alias of one; a fact's is no verdict on an action, so not `should_be_performed`, negated or not, whatever its argument, and it is an atom, or a predicate applied to atoms with no empty argument, negated or not. A negated evaluation is a fact | yes (with a case record); the thesis's kind and formula when it reads the case record, which it then refuses |
 | R15 | An instance's context is one of the case's, and a claim's primary instance is in its target instance's context | yes (with a case record) |
-| R16 | Every field of §4–§8, each of its type; nulls only where §8 allows them, markers only where it allows them; no `re_parented`; `kialo_parent` and `kialo_relation` as `items.json` has them (the thesis's `null` target of a reply is read as its three nulls, §4); a gold names its case and pins every input it is checked against. Since change 3: `narrative_form`, where given, is one of `story`, `anecdote`, `example` and `none` (never null); `proposed_atoms`, where given, is a non-empty object from snake_case atoms (`\Z`) the lexicon lacks to a non-blank English | yes, since 2026-12-03, but a gold's case and pins (before, in part); an instance's `wag_id` is the game's scheme that plays its scheme, or null |
+| R16 | Every field of §4–§8, each of its type; nulls only where §8 allows them, markers only where it allows them; no `re_parented`; `kialo_parent` and `kialo_relation` as `items.json` has them (the thesis's `null` target of a reply is read as its three nulls, §4); a gold names its case and pins every input it is checked against. Since change 3: `narrative_form`, where given, is one of `story`, `anecdote`, `example` and `none` (never null); `proposed_atoms`, where given, is a non-empty object from snake_case atoms (`\Z`) the lexicon lacks to a non-blank English | yes, since 2026-12-03, but a gold's case and pins (before, in part); an instance's `wag_id` is the core game's scheme for its scheme, or null when the core game has none (an extended game may still play it, §10) |
 | R17 | A `verified` item's revision and its claim's text are the ones verified, `by` is the owner, and it has no unresolved value | no |
 | R18 | An instance whose fit is `explicit` has every premise-role formula (`role: premise`) explicit; an assumption or exception may be supplied (guidelines §5 item 6; since D086 round 1's draft 2, 2026-11-27). The guidelines also ask that the text state the conclusion (since 2026-12-03, D135): that is the annotator's reading, which no check reads | yes |
 | R19 | An inferred premise cites (`cite`) another claim of the discussion, the one that says it: a claim `items.json` lists, of the batch or of a claim's context (its parents, ancestors, siblings and children) (guidelines §2 item 3; since the same draft; the context's claims since the independent review of that draft) | yes, since 2026-11-28 (the output format, guidelines §4, has `cite`; ChatGPT's patch 02 of exchange 2): the citation's type, that it names another claim, and that the dataset lists it; with no dataset, the first two |
@@ -389,8 +389,15 @@ Rules that change in format 2:
   there, it names a question the game asks of the scheme at a formula of the game's own form, one
   `walton.yml`'s scheme lacks (analogy's `relevant_differences`), not one asked at another formula of the
   scheme, at its conclusion or of the whole argument; and none when the game asks the scheme none.
-- **R16** (since step C5.2): an instance's `wag_id` is the game's scheme for its `walton.yml` scheme, as the
-  pinned `schemes.json` maps them, or null when the game plays none.
+- **R16** (since step C5.2): an instance's `wag_id` is the core game's scheme for its `walton.yml` scheme, as the
+  pinned `schemes.json` maps them, or null when the core game has none. The core game's `schemes.json` holds its 17
+  schemes, so `wag_id` names one of them or nothing. A null does not mean that the game cannot play the scheme: a
+  game made with the extended schemes (`docs/game-rules.md` §9; the replay, `to_wag.py`, asks for them) plays each
+  `walton.yml` scheme the core game lacks as `AS:<walton_id>`, but for those the extended layer leaves out, each
+  with its reason (`wag/data/nascq/extended/nascq.json`, `excluded`: a ground formula that every instance would
+  share, `pop_scheme`'s two conclusions, and `credible_source`, a `core.yml` id kept for games recorded before
+  2026-10-13), which neither layer plays. No field records the extended layer's scheme: it is `AS:` and the
+  `walton_id`.
 
 ## 11. Agreement
 
