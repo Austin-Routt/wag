@@ -3450,7 +3450,7 @@ decisions:
       (Bezou-Vrakatseli et al. 2024, p. 3633; Ruiz-Dolz et al. 2025, p. 7429),
       and the papers' fixed temperature (Bezou-Vrakatseli et al. 2025, p.
       13669) is not available.
-    recorded: "PROTOCOL's phase 1b and the gate's rule version 3, the adapter's calibrate report and the kit, in the workspace; the owner ran it for changes 3, 4 and 5 (D046; the workspace's verify/change5-2026-12-16/REGISTER-C5.md) (the register audit of 2026-12-21)"
+    recorded: "PROTOCOL's phase 1b and the gate's rule version 3, the adapter's calibrate report and the kit, in the workspace; the owner ran it for changes 3, 4 and 5 (D046; the workspace's verify/change5-2026-12-16/REGISTER-C5.md) (the register audit of 2026-12-21). Note of 2026-12-24 (the system review of that day, METH-7): the two papers cited for \"Runs spread\" (Bezou-Vrakatseli et al. 2024, p. 3633; Ruiz-Dolz et al. 2025, p. 7429) report scores that vary across test sets (a run for each held-out debate; small changes in the test sample), not one prompt run twice on the same items, so they do not bear on the noise floor; that rests on the project's own two calibration runs (phase 1b). The decision is unchanged."
 
 - id: D122
   title: After phase 1, the annotator's flags, no examples, and model comparisons later (R6-R8)
@@ -3610,7 +3610,7 @@ decisions:
       The rule for weighing story strength is decided before competing stories
       are played (Bex & Verheij 2012, p. 330); "no story wins" stays a
       legitimate outcome.
-    recorded: "wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §5.3; applied with the story family (D125)"
+    recorded: "wag-workspace verify/native-story-chr-2026-11-30/REVIEW.md §5.3; applied with the story family (D125). Note of 2026-12-24 (the system review of that day, LIT-14): Bex and Verheij 2012, p. 330 supports only the criterion, that a story is judged by how well the evidence supports it; that the weighing rule is fixed before competing stories are played, and that no story winning is a legitimate outcome, are WAG's own procedural rules, not that page's. The decision is unchanged."
 
 - id: D128
   title: Proof certificates for mathematical claims first; for other obligations only stated and bound (N-5)
@@ -4122,7 +4122,7 @@ decisions:
       Such discussions enter the gold now; the replay marks those of value
       and fact not played until the persuasion protocol (D087) gives them a
       profile. The held-out discussions are drawn stratified by kind.
-    recorded: "docs/kialo-protocol.md, K2, K3 and K18. Applied by change 3 (revision 3 of the Kialo package, 2026-12-05): the case record's thesis.kind and formula (docs/annotation-records.md §3), R14 by kind and the declared contraries in R20 in validate.py and the Go check, the guidelines §6 items 2 and 3, and the replay, which plays no discussion of value or fact until D087's protocol (to_wag.py, no_profile); its gate run (D121) is wave 0's first step (K34)."
+    recorded: "docs/kialo-protocol.md, K2, K3 and K18. Applied by change 3 (revision 3 of the Kialo package, 2026-12-05): the case record's thesis.kind and formula (docs/annotation-records.md §3), R14 by kind and the declared contraries in R20 in validate.py and the Go check, the guidelines §6 items 2 and 3, and the replay, which plays no discussion of value or fact until D087's protocol (to_wag.py, no_profile); its gate run (D121) is wave 0's first step (K34). Note of 2026-12-24 (the system review of that day, LIT-13): the question's reasoning that the game WAG has is a deliberation (Walton 2014, p. 36; Hitchcock, McBurney and Parsons 2001) is superseded by D163: WAG's debate game is a persuasion dialogue (Gordon, Prakken and Walton 2007, p. 3; Walton 1998, p. 37), and Walton 2014, p. 36 tells the two apart by their goal, persuasion adversarial and deliberation collaborative. The decision, (d), is unchanged; D163 amends it."
 
 - id: D141
   title: How new Kialo discussions are taken in, designated and annotated
@@ -4295,7 +4295,7 @@ decisions:
       Bayesian evidence perspective grounded in a census of models"): no
       person's sample is scheduled; validation is by a census of models
       (D171), and the records still claim no human-verified accuracy.
-    recorded: "docs/kialo-protocol.md (K11, K12, K19, K26, K29; 2026-12-05); reaffirmed 2026-12-14 (wag-workspace verify/meta-review-2026-12-13/08-LUISTO.md)."
+    recorded: "docs/kialo-protocol.md (K11, K12, K19, K26, K29; 2026-12-05); reaffirmed 2026-12-14 (wag-workspace verify/meta-review-2026-12-13/08-LUISTO.md). Note of 2026-12-24 (the system review of that day, METH-7 and METH-9): (1) Huang et al. 2024, PDF p. 2 names other models only as one kind of feedback from outside the model; in the paper's own test, critique and debate among models did no better than majority voting at an equal number of responses (pp. 2 and 7), and it warns that wrong feedback misleads models easily (p. 9): it gives no evidence that other models' feedback calibrates a consensus. (2) Gold v1 on 13292, listed above among the references people have already made, was made by models: it is project reference v1 (D145), which the owner verified on one item, 13292.218; a calibration against it measures agreement with a model-made reference on one development discussion. K26 carries the same note (docs/kialo-protocol.md, version 3.2.0). The decision is unchanged."
 
 - id: D144
   title: A target's instance after convergence, found by the inference's structure
