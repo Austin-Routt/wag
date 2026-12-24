@@ -195,7 +195,9 @@ func (ss *Session) play(action nascq.ProposedAction, t *Trace, rep *Reply) (*gam
 			if strings.EqualFold(id, "claim") {
 				id = gs.Claim
 			}
-			id = r.resolve(id)
+			// A reference, or the statement named however its negations
+			// are written (change 6 (b), B2: carneades.Adapter.BoardKey).
+			id = gs.Adapter.BoardKey(r.resolve(id))
 			c := ExpectCheck{Stmt: id, Predicted: e.Label, Actual: "absent"}
 			if l, ok := labels[id]; ok {
 				c.Actual = labelName(l)

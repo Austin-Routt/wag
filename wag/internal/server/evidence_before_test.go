@@ -3,12 +3,14 @@ package server
 import (
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/yourorg/wag/internal/llm"
+	"github.com/yourorg/wag/internal/manifest"
 )
 
 // Y7 (docs/e1-evidence.md): an export and a trace made before E1, with
@@ -68,33 +70,59 @@ func TestY7AGameMadeBeforeE1(t *testing.T) {
 		t.Fatal("Y7: the loaded game's export has evidence records")
 	}
 	// The resume, from a folder of the data folder, with the profiles it was
-	// played with.
+	// played with. The trace began on the engine before change 6 (b), B2 (one
+	// identity for a proposition: terms.NormalizeNegation), and a server whose
+	// engine is another does not go on with a game (its pins differ,
+	// startDiffers), as after any change of the engine. Its copy given this
+	// build's engine pin resumes as before: its three moves name no nested
+	// negation, which is all the two engines key otherwise.
 	store := t.TempDir()
 	dir := filepath.Join(store, "games", "2026-11-27_080012_game1")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	for name, b := range map[string][]byte{"export.json": export, "trace.jsonl": trace} {
-		if err := os.WriteFile(filepath.Join(dir, name), b, 0o644); err != nil {
+	var start struct {
+		Pins struct {
+			Engine string `json:"engine_sha256"`
+		} `json:"pins"`
+	}
+	if err := json.Unmarshal([]byte(strings.SplitN(string(trace), "\n", 2)[0]), &start); err != nil || len(start.Pins.Engine) != 64 {
+		t.Fatalf("Y7: the trace's start pins no engine: %v", err)
+	}
+	repinned := []byte(strings.Replace(string(trace), start.Pins.Engine, manifest.EngineSHA256, 1))
+	// put writes the folder's export and trace, and starts a server on the data
+	// folder with the game's profiles.
+	put := func(tr []byte) *httptest.Server {
+		for name, b := range map[string][]byte{"export.json": export, "trace.jsonl": tr} {
+			if err := os.WriteFile(filepath.Join(dir, name), b, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		srv, ts := newFrozenServer(t, beforeC53)
+		if err := srv.SetStore(store); err != nil {
 			t.Fatal(err)
 		}
-	}
-	srv, ts2 := newFrozenServer(t, beforeC53)
-	if err := srv.SetStore(store); err != nil {
-		t.Fatal(err)
-	}
-	ps, err := llm.ProfilesFrom(filepath.Join("testdata", "e1-before", "profiles.json"), nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, p := range ps {
-		c, err := llm.NewClient(p)
+		ps, err := llm.ProfilesFrom(filepath.Join("testdata", "e1-before", "profiles.json"), nil)
 		if err != nil {
 			t.Fatal(err)
 		}
-		c.Sleep = llm.NoWait
-		srv.AddModel(c)
+		for _, p := range ps {
+			c, err := llm.NewClient(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c.Sleep = llm.NoWait
+			srv.AddModel(c)
+		}
+		return ts
 	}
+	if start.Pins.Engine != manifest.EngineSHA256 {
+		code, out := resumeHTTP(t, put(trace), "games/2026-11-27_080012_game1")
+		if e, _ := out["error"].(string); code != http.StatusBadRequest || !strings.Contains(e, "its pins differ") {
+			t.Fatalf("Y7: the resume on another engine: %d %v", code, out["error"])
+		}
+	}
+	ts2 := put(repinned)
 	code, out := resumeHTTP(t, ts2, "games/2026-11-27_080012_game1")
 	if code != http.StatusOK {
 		t.Fatalf("Y7: the resume: %d %v", code, out["error"])

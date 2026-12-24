@@ -14,7 +14,8 @@ import (
 // nascq.ASNode.StatementVariables). A value given for one is read with the
 // engine's own formula reader (terms.ReadFormula), so that a value written
 // as a formula is that formula, keyed as the board keys its statements ("¬
-// p", "¬(p)" and "¬p" are one key, "¬¬p" is "p"). Before, every value was
+// p", "¬(p)" and "¬p" are one key, "¬¬p" is "p", and a negation inside it,
+// ¬X or not(X), is not(X): change 6 (b), B2). Before, every value was
 // made an atom of its letters (SanitizeBinding): "implies(p,q)" became the
 // atom implies_p_q, a statement of its own that no move had made, and "¬p"
 // became p, its opposite. A value in words is still the one atom the game
@@ -54,7 +55,12 @@ func (a *Adapter) statementValue(val string) (string, error) {
 	if strings.Count(s, "(") == strings.Count(s, ")") && !onlyNegations(s) {
 		// (Unbalanced brackets and negation signs alone are not read: the
 		// reader would only warn, see findOrCreateStatement.)
-		if t, ok := terms.ReadFormula(s); ok {
+		if written, ok := terms.ReadString(s); ok {
+			// The value as the board keys it (terms.ReadFormula). The language
+			// is checked on the value as it was written (outsideLanguage):
+			// the board writes a negation inside a statement not(X) (change 6
+			// (b), B2), and a value that writes one so is still refused.
+			t := terms.NormalizeNegation(written)
 			switch x := t.(type) {
 			case terms.Compound:
 				if !terms.Ground(x, nil) {
@@ -68,9 +74,9 @@ func (a *Adapter) statementValue(val string) (string, error) {
 					(a.Graph == nil || a.Graph.Statements[id] == nil) {
 					return "", fmt.Errorf("names an undercutter %s that is not on the board", id)
 				}
-				if bad := a.outsideLanguage(x); bad != "" {
+				if bad := a.outsideLanguage(written); bad != "" {
 					if bad == "not/1" {
-						return "", fmt.Errorf("writes a negation not(...); the game writes it ¬, as in ¬p")
+						return "", errWritesNot
 					}
 					return "", fmt.Errorf("is a formula with %s, which neither the game's language nor a statement of "+
 						"the board has: write a formula of the language (p, ¬p, implies(p,q)) or a statement of the "+
@@ -85,7 +91,11 @@ func (a *Adapter) statementValue(val string) (string, error) {
 				}
 				return canonicalAtoms(x).String(), nil
 			case terms.Atom:
-				return SanitizeBinding(s), nil
+				// ¬¬p is p; not(not(p)) is refused as not(...) is anywhere.
+				if a.outsideLanguage(written) == "not/1" {
+					return "", errWritesNot
+				}
+				return SanitizeBinding(x.String()), nil
 			}
 		}
 	}
@@ -118,13 +128,22 @@ func canonicalAtoms(t terms.Term) terms.Term {
 	return t
 }
 
+// errWritesNot refuses a value that writes a negation not(...) (D181): a
+// player writes it ¬. Inside a statement the board keys it not(X) (change 6
+// (b), B2), so a statement of the board that has one may be named as the
+// board writes it.
+var errWritesNot = fmt.Errorf("writes a negation not(...); the game writes it ¬, as in ¬p")
+
 // outsideLanguage returns the first predicate of t (functor/arity, in reading
 // order) that the graph's language does not have, in a part of t that is no
 // statement of the board, "" if there is none: a part the board has is a
 // statement, whatever its predicates (a claim set in words of its own,
-// exceeded(lead_level)). A negation (¬, as the reader writes it) is no
-// predicate; an argument that is not a compound term (an atom, a number) is
-// none either.
+// exceeded(lead_level)). t is a value as it was written (terms.ReadString),
+// and a part is looked up under the key the board gives it
+// (terms.NormalizeNegation: ¬X and not(X) are one negation). A negation
+// written ¬ is no predicate; one written not(...) is not/1, which the
+// language does not have; an argument that is not a compound term (an atom,
+// a number) is none either.
 //
 // IMPORTANT: Caller must hold a.mu.
 func (a *Adapter) outsideLanguage(t terms.Term) string {
@@ -141,7 +160,7 @@ func (a *Adapter) outsideLanguage(t terms.Term) string {
 		return ""
 	}
 	if a.Graph != nil {
-		if _, on := a.Graph.Statements[c.String()]; on {
+		if _, on := a.Graph.Statements[terms.NormalizeNegation(c).String()]; on {
 			return ""
 		}
 	}
@@ -195,7 +214,9 @@ func (a *Adapter) statementValues(schemeID string, bindings map[string]string, s
 
 // sameStatement reports whether a value given for a variable names the
 // statement f that a target fixes it to: the value as it is, as the atom made
-// of it, or as the formula it reads as.
+// of it, or as the formula it reads as. A value fixed inside a statement
+// writes a negation not(X), as the board keys it there (change 6 (b), B2):
+// ¬x given for a value not(x) names it.
 func sameStatement(given, f string) bool {
 	if given == f || SanitizeBinding(given) == f {
 		return true
@@ -204,5 +225,5 @@ func sameStatement(given, f string) bool {
 		return false
 	}
 	t, ok := terms.ReadFormula(strings.TrimSpace(given))
-	return ok && t.String() == f
+	return ok && (t.String() == f || t.String() == terms.Normalize(f))
 }
