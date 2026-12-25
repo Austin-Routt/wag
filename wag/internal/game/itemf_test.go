@@ -789,6 +789,126 @@ func TestItemFChange6a(t *testing.T) {
 		g.mustNotIn(meatUse)
 		g.recordedRebuttal("CQ:other_case", an, "AS:analogy")
 	})
+	// A10.3b to A10.3f and A10.6b, added after the D047 review of change 6
+	// (a), round 3 (GAME #1, blocking), and written in the page before they
+	// ran: the game binds the counter-analogy's C2 to the target's (S9).
+	soda := func(c2 ...string) map[string]string {
+		b := vb("P1", "the_soda_tax_left_soda_use_unchanged", "C1", "the_soda_tax")
+		for _, c := range c2 {
+			b["C2"] = c
+		}
+		return b
+	}
+	keptC2 := func(g *fgame, an string) {
+		g.t.Helper()
+		for _, w := range []string{"S9: Argument from Analogy at the conclusion of " + an,
+			"argues to " + an + "'s target case", an + `'s C2 is the_meat_tax, not "`, "Leave C2 out: the game binds it"} {
+			if !strings.Contains(g.gs.LastRejection, w) {
+				g.t.Fatalf("the refusal does not say %q: %s", w, g.gs.LastRejection)
+			}
+		}
+	}
+	t.Run("A10.3b", func(t *testing.T) {
+		g := newFGame(t)
+		an := g.an()
+		g.refuse("Con", answer("attack", "CQ:other_case", "AS:analogy", an, soda("the_tobacco_tax")), "S9")
+		keptC2(g, an)
+		if !strings.Contains(g.gs.LastRejection, `not "the_tobacco_tax"`) {
+			t.Fatalf("the refusal does not name the value given: %s", g.gs.LastRejection)
+		}
+	})
+	t.Run("A10.3c", func(t *testing.T) {
+		g := newFGame(t)
+		an := g.an()
+		ans := g.play("Con", answer("attack", "CQ:other_case", "AS:analogy", an, soda()))
+		if got := g.conclusion(ans); got != "¬"+meatUse {
+			t.Fatalf("the counter-analogy concludes %s", got)
+		}
+		var prem []string
+		for _, p := range g.gs.Adapter.Graph.Arguments[ans].Premises {
+			prem = append(prem, p.Stmt.Id)
+		}
+		want := []string{"similar_to(the_soda_tax,the_meat_tax)", "in_case(the_soda_tax_left_soda_use_unchanged,the_soda_tax)",
+			"corresponds(the_soda_tax_left_soda_use_unchanged,not(the_meat_tax_cuts_meat_use))"}
+		if fmt.Sprint(prem) != fmt.Sprint(want) {
+			t.Fatalf("the counter-analogy's premises are %v, want %v", prem, want)
+		}
+		const exc = "difference_against(the_soda_tax,the_meat_tax,not(the_meat_tax_cuts_meat_use))"
+		if got := g.gs.Adapter.ExceptionMatching(ans, "difference_against({C1},{C2},{P2})"); got != exc || g.gs.Adapter.Graph.Statements[exc] == nil {
+			t.Fatalf("the counter-analogy's exception is %q, want %s on the board", got, exc)
+		}
+		if c2 := g.gs.MoveHistory[len(g.gs.MoveHistory)-1].Action.VariableBindings["C2"]; c2 != "the_meat_tax" {
+			t.Fatalf("the move's record binds C2 to %q", c2)
+		}
+		g.inForce(an)
+		g.mustNotIn(meatUse)
+		g.recordedRebuttal("CQ:other_case", an, "AS:analogy")
+	})
+	t.Run("A10.3d", func(t *testing.T) {
+		g := newFGame(t)
+		an := g.an()
+		rebut := func(b map[string]string) nascq.ProposedAction {
+			return nascq.ProposedAction{Type: "attack", AttackType: "rebuttal", SchemeID: "AS:analogy", TargetArgID: an, VariableBindings: b}
+		}
+		g.refuse("Con", rebut(soda("the_tobacco_tax")), "S9")
+		keptC2(g, an)
+		ans := g.play("Con", rebut(soda()))
+		if got := g.conclusion(ans); got != "¬"+meatUse {
+			t.Fatalf("the rebuttal concludes %s", got)
+		}
+		if c2 := g.gs.Adapter.ArgumentBindings(ans)["C2"]; c2 != "the_meat_tax" {
+			t.Fatalf("the rebuttal's C2 is %q", c2)
+		}
+	})
+	t.Run("A10.3e", func(t *testing.T) {
+		g := newFGame(t)
+		an := g.an()
+		var offered []string
+		for _, tm := range g.gs.EnumerateActions([]string{an}) {
+			if tm.AnswersCQID != "CQ:other_case" || tm.SchemeID != "AS:analogy" {
+				continue
+			}
+			offered = append(offered, tm.Type)
+			if tm.Fixed["C2"] != "the_meat_tax" || !tm.Bound("C2") || !tm.Bound("P2") || tm.Bound("C1") || tm.Bound("P1") {
+				t.Fatalf("the %s offered binds %v (answer variable %s)", tm.Type, tm.Fixed, tm.AnswerVariable)
+			}
+		}
+		if fmt.Sprint(offered) != "[attack support]" {
+			t.Fatalf("offered at CQ:other_case with analogy: %v", offered)
+		}
+	})
+	t.Run("A10.3f", func(t *testing.T) {
+		g := newFGame(t)
+		g.an()
+		ans := g.play("Con", about("attack", "AS:analogy", meatUse, soda("the_tobacco_tax")))
+		if got := g.conclusion(ans); got != "¬"+meatUse {
+			t.Fatalf("the move about the statement concludes %s", got)
+		}
+		if c2 := g.gs.Adapter.ArgumentBindings(ans)["C2"]; c2 != "the_tobacco_tax" {
+			t.Fatalf("its C2 is %q", c2)
+		}
+	})
+	t.Run("A10.6b", func(t *testing.T) {
+		g := newFGame(t)
+		an := g.an()
+		g.refuse("Pro", answer("support", "CQ:other_case", "AS:analogy", an,
+			vb("P1", "the_tobacco_tax_cut_smoking", "C1", "the_tobacco_tax", "C2", "the_soda_tax")), "S9")
+		keptC2(g, an)
+	})
+	t.Run("A10.3g", func(t *testing.T) {
+		// Added with the planted defects, before it ran: the binding is the
+		// conclusion's alone.
+		g := newFGame(t)
+		an := g.an()
+		ans := g.play("Con", answer("attack", "CQ:truth", "AS:analogy", an,
+			vb("P1", "the_levy_left_sugar_use_unchanged", "C1", "the_old_sugar_levy", "C2", "the_sugar_tax")))
+		if got := g.conclusion(ans); got != "¬in_case(the_sugar_tax_cut_sugar_use,the_sugar_tax)" {
+			t.Fatalf("the answer concludes %s", got)
+		}
+		if c2 := g.gs.Adapter.ArgumentBindings(ans)["C2"]; c2 != "the_sugar_tax" {
+			t.Fatalf("its C2 is %q", c2)
+		}
+	})
 	t.Run("A10.4", func(t *testing.T) {
 		g := newFGame(t)
 		c1 := g.c1()

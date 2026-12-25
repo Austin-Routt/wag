@@ -76,6 +76,15 @@ type GraphQuerier interface {
 	// neither kind.
 	AnswerFits(schemeID, answerVar, stmtID string, given map[string]string) (map[string]string, error)
 
+	// Keeps returns the values (terms) that the argument argID gave its
+	// scheme's variables vars, for a move whose argument keeps them (an
+	// analogy at the conclusion of an analogy keeps its target case, C2:
+	// targetCases), or an error saying why a value the mover gave (given)
+	// names another, as Fits says it of a value a statement fixes. A
+	// variable the argument records no value for (an argument not made by
+	// instantiating a scheme) is left out.
+	Keeps(argID string, vars []string, given map[string]string) (map[string]string, error)
+
 	// StatementValue returns the statement a value given for a variable that
 	// stands for a statement names (D181, ASNode.StatementVariables): a
 	// formula of the game's language or of the board's statements, as the
@@ -248,7 +257,9 @@ func instantiateTemplates(scheme *ASNode, bindings map[string]string) (premises 
 //	    designates an exception of the target
 //	S9: Scheme fit — a direct move or a move about a statement concludes
 //	    the statement it is about, or its opposite, so its scheme must be
-//	    able to conclude that (see fit)
+//	    able to conclude that (see fit); and a move at the conclusion of an
+//	    argument of its own scheme keeps that argument's target case where
+//	    the scheme names one (an analogy's C2: keepCase)
 //
 // The checks run in the order S0, S1, the target (S7, S3, Q1, S5, S8),
 // S9, S2, S6: S9 fixes some variables that S2 would otherwise ask for.
@@ -328,6 +339,9 @@ func (n *NASCQ) Validate(action ProposedAction, graph GraphQuerier) (*ValidatedA
 		if err := n.fitAnswer(va, scheme, graph); err != nil {
 			return nil, err
 		}
+	}
+	if err := n.keepCase(va, scheme, graph); err != nil {
+		return nil, err
 	}
 	if err := n.validateScheme(va, scheme, graph); err != nil {
 		return nil, err
@@ -570,6 +584,80 @@ func (n *NASCQ) bindAnswer(va *ValidatedAction, scheme *ASNode, graph GraphQueri
 	}
 	va.Fixed = fixed
 	return what, nil
+}
+
+// targetCases names, for a scheme whose conclusion is a claim about one of
+// the cases it names, the variable that names that case, and why an argument
+// of the scheme made at the conclusion of another argument of it keeps that
+// argument's value. The scheme data has no field for it, and a backup edge
+// binds nothing, so the game names it here, as the profile names P5's routes.
+//
+// Analogy's C2 is its target case: P2 says of C2 what P1 says of C1 (D001).
+// An analogy made at the conclusion of an analogy, as the answer to
+// CQ:other_case of either polarity or as a direct rebuttal or defence,
+// concludes the target's claim or its opposite, a claim about the target's
+// case, from a case of its own: the counter-analogy argues from a further
+// case, C1, to the target, C2, for the opposite of the claim (D057; the
+// guidelines' §3 and §8 item 10), so its premises are similar_to(C3,C2),
+// in_case(Q,C3) and corresponds(Q,¬P2), and its exception
+// difference_against(C3,C2,¬P2). Until the D047 review of change 6 (a),
+// round 3 (GAME #1), a counter-analogy whose C2 named another case was
+// accepted (docs/c5-item-f.md, A10.3b).
+var targetCases = map[string]struct{ Var, Why string }{
+	"AS:analogy": {Var: "C2", Why: "it argues from a case of its own, its C1, to that target, as the counter-analogy " +
+		"of CQ:other_case does for the opposite claim (D001, D057)"},
+}
+
+// keepCase performs S9 for a move made at the conclusion of an argument of
+// its own scheme where the scheme names a target case (targetCases): the
+// move's argument keeps the target's case, which the mover need not give
+// (va.Fixed), and a value that names another case is refused. A move about
+// a statement names no argument, and keeps nothing.
+func (n *NASCQ) keepCase(va *ValidatedAction, scheme *ASNode, graph GraphQuerier) error {
+	kept, err := n.caseKept(scheme, va.TargetArgID, va.Locus, va.VariableBindings, graph)
+	if err != nil || len(kept) == 0 {
+		return err
+	}
+	if va.Fixed == nil {
+		va.Fixed = make(map[string]string, len(kept))
+	}
+	for v, x := range kept {
+		va.Fixed[v] = x
+	}
+	return nil
+}
+
+// caseKept returns the value of the target case (targetCases) that an
+// argument of the scheme s, made at the given locus of the argument
+// targetArg, keeps from it, or an error saying why a value the mover gave
+// (given) names another case; nil when the move keeps none: its scheme
+// names no target case, the move is not at the conclusion of an argument of
+// the same scheme, or the target records no value for the case.
+func (n *NASCQ) caseKept(s *ASNode, targetArg string, locus Locus, given map[string]string, graph GraphQuerier) (map[string]string, error) {
+	tc, ok := targetCases[s.ID]
+	if !ok || targetArg == "" || locus.Kind != LocusConclusion {
+		return nil, nil
+	}
+	if _, has := s.Variables[tc.Var]; !has || n.schemeOf(graph, targetArg) != s.ID {
+		return nil, nil
+	}
+	kept, err := graph.Keeps(targetArg, []string{tc.Var}, given)
+	if err != nil {
+		return nil, fmt.Errorf("S9: %s at the conclusion of %s, an argument of the same scheme, argues to %s's target case: %v; %s. Leave %s out: the game binds it",
+			s.Name, targetArg, targetArg, err, tc.Why, tc.Var)
+	}
+	return kept, nil
+}
+
+// schemeOf returns the game scheme of the argument argID: the one recorded,
+// or, for a graph from before that record, the one of its engine scheme
+// (as validateTarget and EnumerateActions read it); "" for none.
+func (n *NASCQ) schemeOf(graph GraphQuerier, argID string) string {
+	id := graph.ArgumentSchemeID(argID)
+	if _, ok := n.Schemes[id]; !ok {
+		id = n.FindNASCQSchemeID(id)
+	}
+	return id
 }
 
 // fixes returns the values the variables of the scheme's conclusion take for

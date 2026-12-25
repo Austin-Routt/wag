@@ -199,7 +199,13 @@ in each case, `similar_to(C1,C2)`, `in_case(P1,C1)` and
 questions are CQ:difference at the exception, CQ:truth at
 `in_case(P1,C1)`, and CQ:other_case at the conclusion, which a
 counter-analogy answers: an analogy from another case for the opposite of
-`P2`, a rebuttal that Carneades weighs. Its reach as an answer is decision
+`P2`, a rebuttal that Carneades weighs. The counter-analogy argues from its
+own case to the target: the game binds its `C2` to the target's `C2`, as it
+binds `P2` to the answer, and refuses a `C2` that names another case (S9),
+and so for every analogy made at an analogy's conclusion, a defence at
+CQ:other_case or a direct rebuttal or defence (since the D047 review of
+change 6 (a), round 3; item F, A10.3b). A move about a statement names no
+analogy, and binds nothing. Its reach as an answer is decision
 D057: explicit backup edges, to every question the game asks at a premise
 (it asks none at an assumption locus: CQ:correlation, at sign's assumption
 strong_correlation(A,B), is asked at the premise locus, and analogy backs it)
