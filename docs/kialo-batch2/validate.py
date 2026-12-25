@@ -25,7 +25,7 @@ except for the adjudication records and the pinned inputs.
 
 A file is format 2 when it says so ("format": "wag-annotation/2";
 docs/annotation-records.md, decision D092), else format 1: format 1 is
-checked by the rules it was made under (R1-R11), format 2 by R2-R22."""
+checked by the rules it was made under (R1-R11), format 2 by R2-R22, R24 and R25."""
 import hashlib, json, os, re, sys
 import yaml
 # The batch's JSON reader, gojson.py beside this file, loaded by its path (case GJ1): not through
@@ -1187,6 +1187,48 @@ for it in gold['items']:
         if ins.get('primary') and tp is not None:
             want, got = goals(tp), goals(ins)
             if got != want: err(f'{cid}: R9 better_means goal premise {got} is not the answered argument\'s {want}')
+    # R25 (format 2; D011, proposal D186; guidelines §8 item 6, since the D047 review of change 6, round 3, D186 6):
+    # popular opinion's reason has its parent in the record. popular_opinion concludes only that general acceptance
+    # gives a reason for A, reason_in_favor(A), and it is the one scheme of walton.yml that concludes it (case PO6).
+    # Where a claim argues that A holds because it is generally accepted, popular_opinion is its secondary instance and
+    # bridge_from_popular_opinion the step from that instance's conclusion to A, the bridge's premise (supplied, with a
+    # note that names the instance), so that the bridge is never counted beside the reason it bridges (D011). So the
+    # premise reason_in_favor(A) of a bridge, whatever its status, and a premise or assumption reason_in_favor(A) of
+    # any other instance that is supplied (an Other step from it, as a released record has), is the conclusion of a
+    # secondary popular_opinion instance of the same record, for the same A, read without spaces. A premise the claim
+    # states (explicit) or that another claim says (inferred, cited: R19) is not supplied: only a bridge's needs its
+    # parent then. Which instance the note names is free text, which no rule reads. Before, nothing checked where a
+    # bridge's reason came from: the bridge's bare premise took one from anywhere, or from nothing.
+    pops = [x for x in it['instances'] if F2 and MIGRATED.get(x['scheme']['walton_id'], x['scheme']['walton_id'])
+            == 'popular_opinion']
+    for ins in it['instances'] if F2 else []:
+        w = MIGRATED.get(ins['scheme']['walton_id'], ins['scheme']['walton_id'])
+        for pm in ins['premises']:
+            f = nows(pm['formula'])
+            neg, p, args = parse(f)
+            if pm['role'] not in ('premise', 'assumption') or neg or p != 'reason_in_favor' or len(args) != 1:
+                continue
+            if w != 'bridge_from_popular_opinion' and pm['status'] != 'supplied':
+                continue
+            if any(x is not ins and x.get('primary') is not True and nows((x.get('conclusion') or {}).get('formula')) == f
+                   for x in pops):
+                continue
+            seen = []
+            for x in pops:
+                g = nows((x.get('conclusion') or {}).get('formula'))
+                if x is not ins:
+                    seen.append(f'{x.get("id")}, which concludes it, is primary' if g == f else
+                                f'{x.get("id")} concludes {g or "nothing"}')
+            seen = f' ({"; ".join(seen)})' if seen else ''
+            if w == 'bridge_from_popular_opinion':
+                err(f'{cid}: R25 {ins.get("id")} is popular opinion\'s bridge, but no secondary popular_opinion instance '
+                    f'of {cid} concludes its premise {f}{seen}: the bridge carries the reason that the claim\'s own '
+                    'popular_opinion instance concludes, and is never counted beside it (D011; guidelines §8 item 6)')
+            else:
+                err(f'{cid}: R25 {ins.get("id")}\'s premise {f} is supplied, but no secondary popular_opinion instance '
+                    f'of {cid} concludes it{seen}: popular_opinion is the one scheme that concludes reason_in_favor(A), '
+                    'so a supplied reason for A is the conclusion of the claim\'s own popular_opinion instance (D011; '
+                    'guidelines §8 item 6)')
     # R11 (D075): an answer scheme argues the exception it concludes, so a
     # claim whose primary instance is one is at an exception (R8 then makes
     # it the one it concludes), unless it is a fragment that backs a premise
@@ -1373,6 +1415,40 @@ if F2:
                     err(f'{cid}: R20 {ins.get("id")}\'s premise {f} cites {x}, but only the discussion\'s instance '
                         f'of {x} has it: a reconstruction is not a claim; cite the claim that states it, or mark it supplied')
 
+# R24 (format 2; guidelines §3.2; D024, D058; proposal D186 #3 and X4, since the D047 review of change 6, round 3): a
+# conclusion of the rule family is about one case. exception_to_rule concludes S, what the precedent's rule concludes
+# for the current case C2, whose exceptions difference_against(C,C2,S) and inapplicable_rule(R,C2) name C2; the
+# established rule's C is the conclusion about its case at hand, which the bridge from an exceptional case ties to that
+# case X by case_of(C,X) (OC19). No formula of exception_to_rule ties S to C2: the guidelines do, binding S to an atom
+# for C2's conclusion, never to one that another case shares, as the established rule's C (D024), since an exception
+# that names C2 leaves a shared S standing through another case's application (D186). So, across the file, a
+# conclusion that an instance binds for one case (exception_to_rule's S for its C2, the bridge's C for its X) is bound
+# by no instance for another: an S used again for another current case, or crossed with the one another case's
+# instance binds, is refused at each instance that binds it, naming the others. What the bindings do not show is not
+# refused: an established rule names no case (its C is about the case at hand, which only the bridge's case_of(C,X)
+# names), so an established rule that concludes an exception_to_rule's S may be that rule applied to C2 itself, beside
+# its precedent (case PC6); and two current cases whose conclusions are crossed, with nothing else binding either
+# conclusion, are a permutation of atoms that no formula tells apart (PC4): only a formula that names C2 with S would.
+if F2:
+    TIES = []  # (conclusion, case, claim, instance id, variable), each without spaces
+    for it in gold['items']:
+        cid = it.get('kialo_claim_id')
+        if cid in MALFORMED or cid not in kp:
+            continue
+        for ins in it['instances']:
+            w = MIGRATED.get(ins['scheme']['walton_id'], ins['scheme']['walton_id'])
+            var, of = {'exception_to_rule': ('S', 'C2'), 'bridge_from_exceptional_case': ('C', 'X')}.get(w, (None, None))
+            b = ins['bindings']
+            if var and text(b.get(var)) and text(b.get(of)):
+                TIES.append((nows(b[var]), nows(b[of]), cid, ins.get('id'), var))
+    for s, case, cid, iid, var in TIES:
+        others = sorted((y[3], y[4], y[1]) for y in TIES if y[0] == s and y[1] != case)
+        if others:
+            err(f'{cid}: R24 {iid} binds {var} to {s}, its conclusion about the case {case}, but '
+                + ', and '.join(f'{o} binds {v} to it for the case {c}' for o, v, c in others)
+                + ': bind each case\'s conclusion to an atom of its own, never to one that another case shares, and '
+                'name each case with one atom (guidelines §3.2; D024, D186)')
+
 # R21 (a gold; guidelines §4: the English in `en` uses walton.yml's language templates): the English of
 # each formula that is one positive predicate over atoms of the lexicon, with a template in walton.yml,
 # is that template filled with the atoms' lexicon texts, each in single quotes, as the recode scripts
@@ -1477,14 +1553,16 @@ if F2 and IS_GOLD:
     print('OK: order, schemes and bindings, premises/conclusions = walton.yml instantiations, R2, R4, R7, R8, R9, R10, R11, '
           'R12 ids, R13 exact targets, R14 actors and actions and the thesis by its kind, R15 contexts, R16 the field contract '
           'and the pinned inputs, R17 verifications, R18 explicit fit, R19 cited inferences, R20 the discussion\'s instances, '
-          'R21 the gold\'s English, R22 attacks against their targets, atoms in lexicon or proposed')
+          'R21 the gold\'s English, R22 attacks against their targets, R24 one case for each rule family conclusion, '
+          'R25 popular opinion\'s reason from its instance, atoms in lexicon or proposed')
 elif F2:
     # A file that is not the adjudicated gold is not checked for R21, its adjudication records or the pinned inputs
     # (this file's first lines): the line named them as checked all the same (the review of 13 December 2026, P2).
     print('OK: order, schemes and bindings, premises/conclusions = walton.yml instantiations, R2, R4, R7, R8, R9, R10, R11, '
           'R12 ids, R13 exact targets, R14 actors and actions and the thesis by its kind, R15 contexts, R16 the field contract, '
           'R17 verifications, R18 explicit fit, R19 cited inferences, R20 the discussion\'s instances, R22 attacks against '
-          'their targets, atoms in lexicon or proposed (not the adjudicated gold: R21 its English, the adjudication records '
-          'and the pinned inputs are not checked)')
+          'their targets, R24 one case for each rule family conclusion, R25 popular opinion\'s reason from its instance, '
+          'atoms in lexicon or proposed (not the adjudicated gold: R21 its English, the adjudication records and the '
+          'pinned inputs are not checked)')
 else:
     print('OK: order, schemes and bindings, premises/conclusions = walton.yml instantiations, R1, R2, R4, R7, R8, R9, R10, R11, target formulas in primary instances, atoms in lexicon')

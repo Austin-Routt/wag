@@ -197,7 +197,7 @@ kept as it was. A row that names a board id with a nested negation the record wr
 ## Checking and replaying, from a clean checkout
 
 ```sh
-python3 -I validate.py                      # gold.json (format 2): walton.yml instantiation, targets, rules R2–R22, lexicon, pins
+python3 -I validate.py                      # gold.json (format 2): walton.yml instantiation, targets, rules R2–R22, R24 and R25, lexicon, pins
 python3 -I test_validate.py                 # each rule from R8 on catches the defects it is for
 python3 -I validate.py gold-format1.json    # the format-1 gold, by the rules it was made under (R1–R11), against format1/walton.yml
 python3 -I validate.py FILE.json           # any current annotation file (an annotator's, or a model's), by its format's rules

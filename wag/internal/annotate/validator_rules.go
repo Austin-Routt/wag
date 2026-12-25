@@ -32,6 +32,15 @@ import (
 //     against its target, a conclusion or premise of its target's instance:
 //     the formula's negation, or of an evaluation its contrary; a bare
 //     assertion (none) at a premise its own statement, never that premise;
+//   - R24 (guidelines §3.2; D024, D186; since round 3 of change 6's D047
+//     review): a conclusion of the rule family is about one case: no
+//     instance binds exception_to_rule's S, or the bridge from an
+//     exceptional case's C, for another case than the one an instance of
+//     the record or of the annotator's other records binds it for;
+//   - R25 (D011; guidelines §8 item 6; since the same round): a bridge from
+//     popular opinion, or a supplied premise reason_in_favor(A), has its
+//     parent: a secondary popular_opinion instance of the record that
+//     concludes it;
 //   - every atom of its formulas and bindings is an atom of the lexicon, or
 //     one the record proposes with its English (D142, as amended; change 3),
 //     and no atom it proposes is the lexicon's;
@@ -522,6 +531,79 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 			}
 		}
 	}
+	// R25 (D011; proposal D186; guidelines §8 item 6; round 3 of change 6's
+	// D047 review, D186 6), as validate.py checks it: popular_opinion, the
+	// one scheme of walton.yml that concludes reason_in_favor(A), is the
+	// secondary instance of a claim that argues from general acceptance, and
+	// the bridge from popular opinion carries its conclusion to A, never
+	// counted beside it. So the premise reason_in_favor(A) of a bridge,
+	// whatever its status, and a premise or assumption reason_in_favor(A) of
+	// any other instance that is supplied, is the conclusion of a secondary
+	// popular_opinion instance of the same record, for the same A, read
+	// without spaces. Which instance the premise's note names is free text,
+	// which no rule reads.
+	var pops []int
+	for k, x := range insts {
+		in, _ := x.(map[string]any)
+		if sc, _ := in["scheme"].(map[string]any); sc["walton_id"] == "popular_opinion" {
+			pops = append(pops, k)
+		}
+	}
+	for k, x := range insts {
+		in, _ := x.(map[string]any)
+		sc, _ := in["scheme"].(map[string]any)
+		bridge := sc["walton_id"] == "bridge_from_popular_opinion"
+		ps, _ := in["premises"].([]any)
+		for _, y := range ps {
+			pm, _ := y.(map[string]any)
+			s, _ := pm["formula"].(string)
+			f := compact(s)
+			neg, p, args := parseFormula(f)
+			if role := pm["role"]; role != "premise" && role != "assumption" || neg || p != "reason_in_favor" || len(args) != 1 {
+				continue
+			}
+			if !bridge && pm["status"] != "supplied" {
+				continue
+			}
+			found, seen := false, []string(nil)
+			for _, j := range pops {
+				if j == k {
+					continue
+				}
+				o, _ := insts[j].(map[string]any)
+				cm, _ := o["conclusion"].(map[string]any)
+				g, _ := cm["formula"].(string)
+				g = compact(g)
+				isPrimary, _ := o["primary"].(bool)
+				switch {
+				case g == f && !isPrimary:
+					found = true
+				case g == f:
+					seen = append(seen, pyText(o["id"])+", which concludes it, is primary")
+				case g == "":
+					seen = append(seen, pyText(o["id"])+" concludes nothing")
+				default:
+					seen = append(seen, pyText(o["id"])+" concludes "+g)
+				}
+			}
+			if found {
+				continue
+			}
+			why := ""
+			if len(seen) > 0 {
+				why = " (" + strings.Join(seen, "; ") + ")"
+			}
+			cid := pyText(a["kialo_claim_id"])
+			if bridge {
+				add("R25 %s is popular opinion's bridge, but no secondary popular_opinion instance of %s concludes its premise %s%s: the bridge carries the reason that the claim's own popular_opinion instance concludes, and is never counted beside it (D011; guidelines §8 item 6)", pyText(in["id"]), cid, f, why)
+			} else {
+				add("R25 %s's premise %s is supplied, but no secondary popular_opinion instance of %s concludes it%s: popular_opinion is the one scheme that concludes reason_in_favor(A), so a supplied reason for A is the conclusion of the claim's own popular_opinion instance (D011; guidelines §8 item 6)", pyText(in["id"]), f, cid, why)
+			}
+		}
+	}
+	// R24 (guidelines §3.2; D024, D186): a conclusion of the rule family is
+	// about one case (checkOneCase).
+	out = append(out, checkOneCase(a, d, set)...)
 	// R11 (D075): an answer scheme's claim is at an exception, or is a
 	// fragment that backs a premise.
 	if own := primary(a); own != nil {
@@ -885,6 +967,98 @@ func checkDiscussionBatch(a Annotation, d *Dataset, set map[string]Annotation) [
 				out = append(out, fmt.Sprintf("R20 %s's premise %s cites %s, but only the discussion's instance of %s has it: a reconstruction is not a claim; cite the claim that states it, or mark it supplied", pyText(in["id"]), f, x, x))
 			}
 		}
+	}
+	return out
+}
+
+// caseTie is a conclusion that an instance binds for a case, each without
+// spaces: exception_to_rule's S for its current case C2, the bridge from an
+// exceptional case's C (the established rule's) for its case X, which its
+// case_of(C,X) states.
+type caseTie struct{ conclusion, of, id, variable string }
+
+// caseTies is the ties of a record's instances, in its order.
+func caseTies(x Annotation) []caseTie {
+	var out []caseTie
+	xs, _ := x["instances"].([]any)
+	for _, y := range xs {
+		in, _ := y.(map[string]any)
+		sc, _ := in["scheme"].(map[string]any)
+		v, of := "", ""
+		switch sc["walton_id"] {
+		case "exception_to_rule":
+			v, of = "S", "C2"
+		case "bridge_from_exceptional_case":
+			v, of = "C", "X"
+		default:
+			continue
+		}
+		bm, _ := in["bindings"].(map[string]any)
+		if pyIsText(bm[v]) && pyIsText(bm[of]) {
+			out = append(out, caseTie{compact(bm[v].(string)), compact(bm[of].(string)), pyText(in["id"]), v})
+		}
+	}
+	return out
+}
+
+// checkOneCase is R24 (guidelines §3.2; D024, D058; proposal D186 #3 and
+// X4; round 3 of change 6's D047 review), as validate.py checks it across
+// the file: a conclusion of the rule family is about one case. No formula of
+// exception_to_rule ties its S to its current case C2; the guidelines bind S
+// to an atom for C2's conclusion, never to one that another case shares, as
+// the established rule's C, since an exception that names C2 leaves a shared
+// S standing through another case's application. So a conclusion that an
+// instance of the record binds for one case is bound by no instance, of the
+// record or of the annotator's other records of the dataset's claims, for
+// another: each such instance is refused, naming the others. Records that
+// break the field contract are not read (malformed). What the bindings do
+// not show is not refused: an established rule names no case, and two cases
+// whose conclusions are crossed, with nothing else binding either, are a
+// permutation of atoms that no formula tells apart. A conflict with a record
+// annotated later is said when that record is checked, and both are in a
+// run's report.
+func checkOneCase(a Annotation, d *Dataset, set map[string]Annotation) []string {
+	mine := caseTies(a)
+	if len(mine) == 0 {
+		return nil
+	}
+	cid, _ := a["kialo_claim_id"].(string)
+	all := append([]caseTie(nil), mine...)
+	for claim, x := range set {
+		if claim == cid || d != nil && d.Item(claim) == nil {
+			continue
+		}
+		if ties := caseTies(x); len(ties) > 0 && !malformed(set, claim, d) {
+			all = append(all, ties...)
+		}
+	}
+	var out []string
+	for _, t := range mine {
+		var others []caseTie
+		for _, o := range all {
+			if o.conclusion == t.conclusion && o.of != t.of {
+				others = append(others, o)
+			}
+		}
+		if len(others) == 0 {
+			continue
+		}
+		sort.Slice(others, func(i, j int) bool {
+			x, y := others[i], others[j]
+			if x.id != y.id {
+				return x.id < y.id
+			}
+			if x.variable != y.variable {
+				return x.variable < y.variable
+			}
+			return x.of < y.of
+		})
+		named := make([]string, len(others))
+		for i, o := range others {
+			named[i] = fmt.Sprintf("%s binds %s to it for the case %s", o.id, o.variable, o.of)
+		}
+		out = append(out, fmt.Sprintf("R24 %s binds %s to %s, its conclusion about the case %s, but %s: bind each case's conclusion to an atom of its own, never to one that another case shares, and name each case with one atom (guidelines §3.2; D024, D186)",
+			t.id, t.variable, t.conclusion, t.of, strings.Join(named, ", and ")))
 	}
 	return out
 }

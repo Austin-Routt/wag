@@ -188,7 +188,7 @@ func validatePyErrors(out string) map[string][]string {
 func ported(msgs []string) []string {
 	var out []string
 	for _, m := range msgs {
-		for _, p := range []string{"atom ", "unknown game CQ ", "R2 ", "R10 ", "R4 ", "R9 ", "R11 ", "R16 the scheme of ", "none scheme with fit ", "cause_to_effect lacks ", "R20 ", "R22 "} {
+		for _, p := range []string{"atom ", "unknown game CQ ", "R2 ", "R10 ", "R4 ", "R9 ", "R11 ", "R16 the scheme of ", "none scheme with fit ", "cause_to_effect lacks ", "R20 ", "R22 ", "R24 ", "R25 "} {
 			if strings.HasPrefix(m, p) {
 				out = append(out, m)
 				break
@@ -547,6 +547,37 @@ func aimedDefects() []plantedDefect {
 	add("R22: an answer at a premise, against, concludes a premise of its own", concludes("13292.33", "other_protein_cheaper_than_meat"))
 	add("R22: a bare assertion concludes the premise it attacks", concludes("13292.135", harm))
 	add("R22: a bare denial of a premise, which both accept", concludes("13292.135", "¬"+harm))
+	// R24 and R25 (round 3 of change 6's D047 review; change6_test.go's cases
+	// PC and PO): a conclusion of the rule family is one case's, and popular
+	// opinion's reason has its parent in the record.
+	schemes := builtinSchemes()
+	plants := func(ps ...any) func(items map[string]map[string]any) bool {
+		return func(items map[string]map[string]any) bool {
+			for i := 0; i < len(ps); i += 2 {
+				ps[i+1].(planted).plant(schemes, items[ps[i].(string)])
+			}
+			return true
+		}
+	}
+	const we, they, tenants = "we_may_withhold_rent", "they_may_withhold_rent", "tenants_may_withhold_rent"
+	popular := func(a string) planted { return planted{scheme: "popular_opinion", bindings: map[string]string{"A": a}} }
+	bridge := planted{scheme: "bridge_from_popular_opinion", bindings: map[string]string{"A": "tap_water_safe"}}
+	step := planted{scheme: "other", premises: [][2]string{{"premise", "reason_in_favor(tap_water_safe)"}}, conclusion: "tap_water_safe"}
+	add("R24: each case its own conclusion", plants("13292.7", precedentOf(we, "council_case", "our_tenancy"),
+		"13292.12", precedentOf(they, "council_case", "their_tenancy")))
+	add("R24: one conclusion for two current cases", plants("13292.7", precedentOf(tenants, "council_case", "our_tenancy"),
+		"13292.12", precedentOf(tenants, "council_case", "their_tenancy"), "13292.11", precedentOf(tenants, "tribunal_case", "their_tenancy")))
+	add("R24: a conclusion crossed with another case's", plants("13292.7", precedentOf(they, "council_case", "our_tenancy"),
+		"13292.12", precedentOf(they, "council_case", "their_tenancy")))
+	add("R24: a conclusion the bridge's case_of ties to another case", plants("13292.7", precedentOf(they, "council_case", "our_tenancy"),
+		"13292.12", planted{scheme: "exceptional", bindings: map[string]string{"R": "heating_rule", "X": "their_tenancy"}},
+		"13292.12", planted{scheme: "bridge_from_exceptional_case", bindings: map[string]string{"R": "heating_rule", "X": "their_tenancy", "C": they}}))
+	add("R25: the bridge and its parent", plants("13292.7", popular("tap_water_safe"), "13292.7", bridge))
+	add("R25: a bridge with no parent", plants("13292.7", bridge))
+	add("R25: a parent for another claim", plants("13292.7", popular("warm_greeting_eases"), "13292.7", bridge))
+	add("R25: a parent in another record", plants("13292.12", popular("tap_water_safe"), "13292.7", bridge))
+	add("R25: an Other step from a supplied reason, with no parent", plants("13292.7", step))
+	add("R25: an Other step from a supplied reason, with its parent", plants("13292.7", popular("tap_water_safe"), "13292.7", step))
 	return out
 }
 
