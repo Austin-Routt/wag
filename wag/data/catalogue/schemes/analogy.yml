@@ -165,8 +165,8 @@ critical_questions:
     label: CQ3
   game:
     id: CQ:other_case
-    text: Is there another case, much like the source, in which the counterpart of
-      the claim did not hold?
+    text: Is there another case, as like the target as the source is, in which the
+      counterpart of the claim did not hold?
     locus: conclusion
   targets: [{formula: P2, locus: conclusion}]
   note: 'The book asks for another case like the source, C1, in which the claim failed,
@@ -174,14 +174,21 @@ critical_questions:
     more like a defeater (p. 63). In the two-case form the counter-analogy needs no
     formula of its own: it is an analogy from the further case for the opposite claim,
     which rebuts the conclusion and is weighed against it. walton.yml''s more_on_point(A,C),
-    an undercutter, was removed with D001.'
-  paraphrase: Is there another case, much like the source, in which the counterpart
-    of the claim did not hold?
+    an undercutter, was removed with D001. The book''s own uses put the likeness with
+    the target (the new shoes and the shoes from the same store, pp. 56, 63; Walton
+    2006, p. 98), as the counter-analogy''s premise does, so the paraphrase asks for
+    a case as like the target as the source is, where D001 approved "like the source":
+    the owner''s choice 1 after the D047 review of change 6 (a), round 1 (2026-12-25).'
+  paraphrase: Is there another case, as like the target as the source is, in which
+    the counterpart of the claim did not hold?
   answer: 'The critic, who answers it with a counter-analogy: an analogy from the
     further case for the opposite of P2, which rebuts the conclusion; Carneades weighs
-    the two. For: showing that the further case is less like the target than C1 is,
-    or that the claim failed there for a reason absent in C2.'
-  status: drafted by Claude Code, 2026-10-22
+    the two. The counter-analogy''s own premise is similar_to(C3,C2), C3 being the
+    further case and C2 the target: the further case must be like the target in the
+    respects the analogy cites (the book, pp. 56, 63; Walton 2006, p. 98). For: showing
+    that the further case is less like the target than C1 is, or that the claim failed
+    there for a reason absent in C2.'
+  status: drafted by Claude Code, 2026-12-25
 summary:
   text: Use it when a claim is made about one case because a corresponding claim held
     in another, similar case. It carries a claim that is not a verdict on an action
@@ -352,16 +359,15 @@ discrepancies:
     asks of the exception difference_against(C1,C2,P2), CQ:truth of the premise in_case(P1,C1),
     and CQ:other_case of the conclusion P2, which a counter-analogy answers; the correspondence
     premise has no question of its own, and is challenged like any premise. Analogy
-    is not thesis-independent: game/order.yml gives it explicit backup edges, to each
-    question the game asks at a premise, an assumption or an exception, and to CQ:other_case
+    is not thesis-independent: game/order.yml gives it explicit backup edges, to every
+    question the game asks at a premise or an exception but the bridges'' CQ:worth_finding_out_first,
+    which refuses Other and bounds analogy out (D095 (3), D099 (4)), and to CQ:other_case
     at the conclusion (D057). It has none to the rebuttal questions at a conclusion
-    (CQ:side_effect, CQ:opposite_consequences: the conclusion locus is the counter-analogy''s),
-    nor to CQ:worth_finding_out_first, which refuses Other and bounds analogy out
-    (D095 (3), D099 (4)). The edges to a question of another semantic type are marked
-    across: D057. The question texts are this entry''s paraphrases (D009), which name
-    the cases and the claim in words. Until then the game kept the old form, A and
-    C, with CQ:difference at relevant_differences(C), CQ:truth at in_case(A,C) and
-    CQ:other_case at more_on_point(A,C).'
+    (CQ:side_effect, CQ:opposite_consequences: the conclusion locus is the counter-analogy''s).
+    The edges to a question of another semantic type are marked across: D057. The
+    question texts are this entry''s paraphrases (D009), which name the cases and
+    the claim in words. Until then the game kept the old form, A and C, with CQ:difference
+    at relevant_differences(C), CQ:truth at in_case(A,C) and CQ:other_case at more_on_point(A,C).'
   decision: 'Decided 2026-11-22 (D057): Only questions at a premise, assumption, exception
     or conclusion locus, by explicit backup edges, and CQ:other_case by the counter-analogy;
     no blanket thesis independence. Argument-locus questions need an explicit target
@@ -474,3 +480,10 @@ history:
     CQ:other_case at the conclusion, answered by a counter-analogy; analogy''s explicit
     backup edges (game/order.yml); the game-questions, N12 and CQ3 discrepancies say
     so.'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 1 (GAME #1, #2): 7/CQ3''s paraphrase,
+    and so the game''s CQ:other_case, asks for a case as like the target as the source
+    is (the owner''s choice 1); its answer says that the counter-analogy''s premise
+    is similar_to(C3,C2); the game-questions discrepancy names the question analogy''s
+    edges leave out'

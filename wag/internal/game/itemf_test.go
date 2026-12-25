@@ -794,6 +794,14 @@ func TestItemFChange6a(t *testing.T) {
 		c1 := g.c1()
 		g.refuse("Con", answer("attack", "CQ:side_effect", "AS:analogy", c1, analogyCases()), "S5")
 	})
+	t.Run("A10.4b", func(t *testing.T) {
+		// Added after the D047 review of change 6 (a), round 1 (GAME #2): the
+		// other rebuttal question at a conclusion, CQ:opposite_consequences of
+		// Con's negative consequences argument, answered by Pro.
+		g := newFGame(t)
+		n1 := g.n1()
+		g.refuse("Pro", answer("attack", "CQ:opposite_consequences", "AS:analogy", n1, analogyCases()), "S5")
+	})
 	t.Run("A10.5", func(t *testing.T) {
 		// Recorded after the first run: a value given for the answer
 		// variable is not read on a move with a target; the game binds P2 to

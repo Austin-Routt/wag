@@ -189,7 +189,7 @@
   "CQ:other_case": {
     "name": "Other Case Question",
     "semantic_type": "property",
-    "question_template_en": "Is there another case, much like the source, in which the counterpart of the claim did not hold?",
+    "question_template_en": "Is there another case, as like the target as the source is, in which the counterpart of the claim did not hold?",
     "answer_en": {"against": "yes", "for": "no"},
     "caes_mapping": {
       "positive_answer_type": "support",

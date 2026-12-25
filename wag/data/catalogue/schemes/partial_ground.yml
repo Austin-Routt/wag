@@ -47,8 +47,11 @@ critical_questions:
 - id: walton/carries_over
   targets: [{formula: 'carries_over(A,K)', locus: exception}]
   note: Draft D-02's open point, the original arguer's answer (proposal D188). Its
-    two other questions, whether the grounds bear only on K and whether the conclusion
-    claims more than K, are challenges of the premises covers_only(A,K) and concludes_beyond(A,K).
+    two other questions, whether the grounds are about K alone and whether the conclusion
+    reaches beyond K, are challenges of the premises covers_only(A,K) and concludes_beyond(A,K).
+    Since the D047 review of change 6 (a), round 1 (C036-1), the exception's template
+    states the transfer by likeness that the question asks about, the rest of the
+    conclusion relevantly like K.
   paraphrase: 'Is there a reason why what the grounds of A show of K holds for the
     rest of its conclusion too: is the rest alike in what matters, or has nothing
     changed since?'
@@ -59,8 +62,8 @@ critical_questions:
     depend on.'
   status: drafted by Claude Code, 2026-12-24
 summary:
-  text: 'Use it when a reply says that an argument A''s grounds bear only on part
-    K of what A concludes (some of its cases, an earlier time, a condition), so that
+  text: 'Use it when a reply says that an argument A''s grounds are about part K alone
+    of what A concludes (some of its cases, an earlier time, a condition), so that
     A, as stated, does not support its conclusion (two avenues offered for the whole
     city). It concludes undercut(A): an undercutter at A''s inference, which leaves
     A''s conclusion to its other arguments; an argument for K alone is another argument.
@@ -103,17 +106,38 @@ examples:
     are wide and flat; the rest of the city is narrow and steep, and nothing the council
     cites is about it.
   coding: 'A = the council''s argument that its cycle lanes cut accidents across the
-    whole city; K = the two wide, flat avenues where the lanes were built first. Coded
+    whole city, an argument from correlation to cause (the lanes went in and accidents
+    fell); K = the two wide, flat avenues where the lanes were built first. Coded
     with partial_ground: an undercutter at the inference of the council''s argument,
     the instance named.'
-  status: drafted by Claude Code, 2026-12-24
+  status: drafted by Claude Code, 2026-12-25
 - text: The ferry line says its crossings are safe all year and cites three summers
     without an incident. Summer crossings run in calm water and daylight; the winter
     crossings, which its claim also covers, are not in its record.
-  coding: A = the ferry line's argument that its crossings are safe all year; K =
-    the crossings of the last three summers. Coded with partial_ground. A reply that
-    the line claims nothing of winter challenges concludes_beyond(A,K).
-  status: drafted by Claude Code, 2026-12-24
+  coding: A = the ferry line's argument that its crossings are safe all year, from
+    its safety record, coded with Other while walton.yml has no scheme for a record
+    (candidate C037); K = the crossings of the last three summers. Coded with partial_ground.
+    A reply that the line claims nothing of winter challenges concludes_beyond(A,K).
+  status: drafted by Claude Code, 2026-12-25
+- text: The heater's engineer says it is safe to leave on overnight, but every test
+    she cites was run with its vent open, and owners are told to close the vent at
+    night.
+  coding: 'A = the engineer''s argument, an expert opinion, that the heater is safe
+    to leave on overnight; K = the heater with its vent open. Coded with partial_ground,
+    a dropped condition: the grounds are about K alone, and the conclusion reaches
+    beyond it, to the heater with its vent closed. A reply that closing the vent changes
+    nothing the tests turned on argues carries_over(A,K). Invented (the D047 review
+    of change 6 (a), round 1, C036-3).'
+  status: drafted by Claude Code, 2026-12-25
+- text: The council says the river is clean enough to swim in this summer, citing
+    the water board's survey, which was made last summer.
+  coding: 'A = the council''s argument, from the water board''s survey (an expert
+    opinion), that the river is clean enough to swim in this summer; K = the river
+    last summer. Coded with partial_ground, an earlier time: the conclusion is about
+    another period than its grounds, so it reaches beyond K without containing it.
+    A reply that nothing upstream has changed since argues carries_over(A,K). Invented
+    (the D047 review of change 6 (a), round 1, C036-2).'
+  status: drafted by Claude Code, 2026-12-25
 - text: 'Not every crossing of the ferry line is safe: its ferry ran aground in last
     year''s March storm.'
   coding: 'Near miss: counterexample (A = the ferry line''s March crossing of last
@@ -161,3 +185,8 @@ history:
   by: Claude Code
   what: summary, questions, contrasts and examples drafted from proposal D188 (change
     6 (a))
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 1 (C036-1, C036-2, C036-3): the templates''
+    wording in walton/carries_over''s note and the summary; the examples name the
+    attacked argument''s scheme, and a dropped condition and an earlier time are added'

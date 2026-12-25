@@ -31,13 +31,21 @@ formulas:
   - satisfies_definition(O,D)
 book: []
 families:
+- family: F07
+  name: Verbal classification and definition
+  relation: related
+  note: 'unfolding a definition (candidate C028; decision D176; change 6 (a), proposal
+    D188, cross-listed here after the D047 review of change 6 (a), round 1): from
+    a thing''s being of a defined kind to its meeting the definition''s condition,
+    the converse of definition_to_verbal_classification; also F20'
+  status: generated
 - family: F20
   name: Rules, exceptions and excuses
   relation: related
   note: 'unfolding a definition (candidate C028; decision D176; change 6 (a), proposal
     D188): a strict child of established_rule (D177), the definition applied as the
-    rule, with no exception; it runs the other way from definition_to_verbal_classification
-    (F07)'
+    rule, with no exception; it runs the other way from definition_to_verbal_classification;
+    also F07'
   status: generated
 premise_map: []
 critical_questions:
@@ -64,6 +72,10 @@ summary:
     O under G because O meets D.'
   status: drafted by Claude Code, 2026-12-24
 contrasts:
+- scheme: verbal_classification
+  text: verbal_classification puts a thing in a class by a property it has; definition_unfolding
+    draws out what the definition of the thing's class requires of it.
+  status: drafted by Claude Code, 2026-12-24
 - scheme: rule_physical_world_1
   text: ""
   status: todo
@@ -114,10 +126,6 @@ contrasts:
   text: definition_to_verbal_classification goes from a thing's meeting a definition
     to its class; definition_unfolding from its class to the definition's condition.
     Choose by the direction of the step.
-  status: drafted by Claude Code, 2026-12-24
-- scheme: verbal_classification
-  text: verbal_classification puts a thing in a class by a property it has; definition_unfolding
-    draws out what the definition of the thing's class requires of it.
   status: drafted by Claude Code, 2026-12-24
 examples:
 - text: Twelve is even, and a number is even when two divides it, so two divides twelve.

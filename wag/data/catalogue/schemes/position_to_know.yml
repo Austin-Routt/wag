@@ -245,9 +245,6 @@ contrasts:
     on anyone''s access to the facts. Choose expert_opinion_ad_populum when the text
     appeals to what the experts in a field all accept.'
   status: drafted by Claude Code, 2026-10-22
-- scheme: track_record
-  text: ""
-  status: todo
 examples:
 - text: The caretaker, who unlocks the sports hall every morning, says the heating
     there has been off all week.

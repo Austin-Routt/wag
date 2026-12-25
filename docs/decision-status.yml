@@ -561,9 +561,9 @@ decisions:
     - 'wag/data/nascq/edges.json (AS:analogy''s 31 backup edges, 23 of them marked across: D057; CQ:other_case among them)'
     - wag/data/catalogue/game/order.yml (the explicit edges)
     - docs/c5-item-f.md (A10)
-    note: 'applied on this branch by change 6 (a), item A5 (9882ba4): analogy backs every question the game asks at a premise,
-      an assumption or an exception, and CQ:other_case at the conclusion; not the rebuttal questions at a conclusion, nor
-      CQ:worth_finding_out_first (D099 (4)); thesis_independent stays false'
+    note: 'applied on this branch by change 6 (a), item A5 (9882ba4): analogy backs every question the game asks at a premise
+      or an exception but the bridges'' CQ:worth_finding_out_first (D099 (4)), and CQ:other_case at the conclusion; not the
+      rebuttal questions at a conclusion; thesis_independent stays false'
   D061:
     status: applied
     verified: false

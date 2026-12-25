@@ -1754,12 +1754,14 @@ func TestProposalRenamedSchemeLinks(t *testing.T) {
 	if !found(p, "57/CQ1 is printed for 57, and the catalogue will carry it for exception_to_rule", false) {
 		t.Errorf("a renamed scheme's printed question is not asked of it: %v", CheckProposal(p, s))
 	}
-	// links.json maps 57/CQ1 to inapplicable_rule(R): another target is held to it.
+	// links.json maps 57/CQ1 to inapplicable_rule(R,C2) (since the D047
+	// review of change 6 (a), round 1, X4 (D186 #3): the exception names
+	// the current case): another target is held to it.
 	p.Questions = map[string][]PQuery{"exception_to_rule": {{ID: "57/CQ1", Asks: "q", Target: "similar_case(C)"}}}
-	if !found(p, "links.json maps 57/CQ1 of exception_to_rule to inapplicable_rule(R)", false) {
+	if !found(p, "links.json maps 57/CQ1 of exception_to_rule to inapplicable_rule(R,C2)", false) {
 		t.Errorf("a renamed scheme's question is not held to its link's formula: %v", CheckProposal(p, s))
 	}
-	p.Questions = map[string][]PQuery{"exception_to_rule": {{ID: "57/CQ1", Asks: "q", Target: "inapplicable_rule(R)"}}}
+	p.Questions = map[string][]PQuery{"exception_to_rule": {{ID: "57/CQ1", Asks: "q", Target: "inapplicable_rule(R,C2)"}}}
 	if found(p, "57/CQ1", true) || found(p, "links.json maps 57/CQ1", false) {
 		t.Errorf("a renamed scheme's question at its link's formula is refused: %v", CheckProposal(p, s))
 	}

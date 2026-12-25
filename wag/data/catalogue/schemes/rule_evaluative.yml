@@ -33,7 +33,7 @@ book:
   note: The entry's evaluative reading, an evaluation E justified in the situation
     A, as a scheme of its own (decision D026); rule_prescriptive is its conduct reading.
     Same references (Schellens and De Jong 2004, p. 311). rule, which bound both in
-    every formula, is retired.
+    its rule premise and its conclusion, is retired.
   status: generated
 families:
 - family: F20
@@ -41,7 +41,8 @@ families:
   relation: variant
   note: '55.2''s evaluative reading, an evaluation justified in a situation (decision
     D026, 2026-11-22; proposal D019-D020-D024-D026): rule bound an evaluation and
-    a conduct in every formula, the book''s slash, and is retired for its two forms'
+    a conduct in its rule premise and its conclusion, the book''s slash, and is retired
+    for its two forms'
   status: generated
 premise_map:
 - entry: "55.2"
@@ -227,7 +228,8 @@ discrepancies:
   detail: 'walton.yml formalizes compendium 55.2 only in part: The entry''s evaluative
     reading, an evaluation E justified in the situation A, as a scheme of its own
     (decision D026); rule_prescriptive is its conduct reading. Same references (Schellens
-    and De Jong 2004, p. 311). rule, which bound both in every formula, is retired.'
+    and De Jong 2004, p. 311). rule, which bound both in its rule premise and its
+    conclusion, is retired.'
   decision: ""
   status: generated
 - kind: book-walton

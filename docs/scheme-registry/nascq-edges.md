@@ -19,7 +19,7 @@ Do the two cases differ in a way that tells against the claim carried over to th
 
 ### AS:analogy — CQ:other_case (conclusion)
 
-Is there another case, much like the source, in which the counterpart of the claim did not hold?
+Is there another case, as like the target as the source is, in which the counterpart of the claim did not hold?
 
 | Answer | Backed by | Effect | Concludes | The answering argument | Check |
 |---|---|---|---|---|---|

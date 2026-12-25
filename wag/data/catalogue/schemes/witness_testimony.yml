@@ -66,8 +66,9 @@ premise_map:
   label: Statement Premise
   formulas: [{formula: 'testifies(W,T)', locus: premise}, {formula: 'account_contains(T,S)',
       locus: premise}]
-  note: 'the witness gives T as testimony, and T includes the statement S: the testimony
-    is a variable of its own since decision D035 (proposal D186); it was asserts(W,S)'
+  note: 'the witness gives T as testimony, and in T the witness states S as true:
+    the testimony is a variable of its own since decision D035 (proposal D186); it
+    was asserts(W,S)'
   status: generated
 - entry: "3"
   label: Conclusion
@@ -81,8 +82,8 @@ critical_questions:
     label: CQ1
   targets: [{formula: internally_consistent(T), locus: assumption}]
   note: Since decision D035 (proposal D186, change 6) the formula is about T, the
-    account W gave, which includes S, as the book's question is about everything the
-    witness said; it was internally_consistent(S).
+    account W gave, in which W states S as true, as the book's question is about everything
+    the witness said; it was internally_consistent(S).
   paraphrase: Does W's account hang together, without parts that contradict each other?
   answer: 'The proponent, once asked: the assumption holds until it is questioned.
     Against: points at which W''s account contradicts itself, such as two different
@@ -243,12 +244,15 @@ discrepancies:
     S.
   decision: 'Decided 2026-11-22 (D035) and applied 2026-12-24 (proposal D186, change
     6): the testimony is a variable of its own, T. testifies(W,T), that W gave the
-    account T, and account_contains(T,S), that T includes S, state the book''s statement
-    premise in place of asserts(W,S), and the three consistency formulas take T. The
-    witness''s premise is testifies(W,T), a predicate of its own, rather than asserts(W,T),
-    since asserts'' second place is a proposition in every other scheme: the form
-    is the proposal''s choice, for its review. Bind T to the account as given (to
-    the court, the inquiry), and S to the statement of it the claim rests on.'
+    account T, and account_contains(T,S), that in T the witness states S as true (its
+    template reworded after the D047 review of change 6 (a), round 1, from "includes
+    the statement", which an account that only quotes S or floats it as a guess would
+    meet), state the book''s statement premise in place of asserts(W,S), and the three
+    consistency formulas take T. The witness''s premise is testifies(W,T), a predicate
+    of its own, rather than asserts(W,T), since asserts'' second place is a proposition
+    in every other scheme: the form is the proposal''s choice, for its review. Bind
+    T to the account as given (to the court, the inquiry), and S to the statement
+    of it the claim rests on.'
   status: drafted by Claude Code, 2026-12-24
 - kind: other
   about: source
@@ -319,3 +323,8 @@ history:
     T, testifies(W,T) and account_contains(T,S), with 3/CQ1-CQ3 at T (their targets,
     answers and notes; CQ2''s and CQ3''s paraphrases about W''s account); the examples''
     codings, three discrepancies and specialises'' note'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 1 (D186 #2): account_contains/2 reads
+    that the witness states S as true in the account; 3/CQ1''s note and the D035 discrepancy
+    follow'

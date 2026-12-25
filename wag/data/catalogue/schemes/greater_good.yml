@@ -143,17 +143,26 @@ examples:
 - text: The jab hurts for a moment, but without it the child is not protected from
     measles, which matters far more.
   coding: 'A = having the child vaccinated; B = the child feeling the pain of the
-    jab; G = the child being protected from measles. Stated: brings_about(A,B), needed_for(B,G),
-    matters_more(G,B). Supplied: bad(B), brings_about(A,G), good(G). Conclusion: good_outweighs(A,B),
-    answering a negative consequences argument from the pain.'
-  status: drafted by Claude Code, 2026-12-24
+    jab; G = the child being protected from measles. Stated: brings_about(A,B), matters_more(G,B).
+    Supplied: bad(B), brings_about(A,G), good(G), and needed_for(B,G), with its reason:
+    the text states that the child is not protected without the jab, and the jab brings
+    the pain, so the protection cannot be had without the pain (C013''s reading, the
+    D047 review of change 6 (a), round 1). Conclusion: good_outweighs(A,B), answering
+    a negative consequences argument from the pain.'
+  status: drafted by Claude Code, 2026-12-25
 - text: The pre-season camp is gruelling, but a team cannot get match-fit without
     it, and being fit for the season matters more than three weeks of sore legs.
   coding: 'A = holding the pre-season camp; B = three weeks of sore and tired players;
-    G = the team being fit for the season. Stated: brings_about(A,B), bad(B), needed_for(B,G),
-    matters_more(G,B). Supplied: brings_about(A,G), good(G). Conclusion: good_outweighs(A,B).
-    A reply that two players were injured at last year''s camp challenges matters_more(G,B).'
-  status: drafted by Claude Code, 2026-12-24
+    G = the team being fit for the season. Stated: brings_about(A,B), bad(B), matters_more(G,B).
+    Supplied: brings_about(A,G), good(G), and needed_for(B,G), with its reason: the
+    text states that a team cannot get match-fit without the camp, which brings the
+    sore legs, so fitness cannot be had without them. Conclusion: good_outweighs(A,B).
+    A reply that two players were injured at last year''s camp names a further harm
+    of A: a negative consequences argument of its own against holding the camp (A
+    = holding the pre-season camp, G = players injured at the camp), which meets the
+    practical conclusion, not a challenge of matters_more(G,B), which weighs G against
+    the sore legs alone (the D047 review of change 6 (a), round 1).'
+  status: drafted by Claude Code, 2026-12-25
 - text: The jab hurts, but the trip to the zoo afterwards will more than make up for
     it.
   coding: 'Near miss: the good does not need the harm; good_outweighs_bad (A = the
@@ -201,3 +210,8 @@ history:
   by: Claude Code
   what: 'drafted from proposal D186 (change 6): the summary, the questions, the closest
     contrasts, the examples (our own, invented) and specialises'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 1 (D186 #16): the examples supply
+    needed_for(B,G) with its reason, where they had it stated, and the injury reply
+    is recoded as a further negative consequence'

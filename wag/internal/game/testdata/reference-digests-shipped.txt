@@ -1,4 +1,4 @@
-data b29eb8c00eac6df8 profile {"agent":"decider","actors":[{"id":"decider","text":"the one who decides whether to take the actions argued about"}],"situation":"the present one"}
+data ae9aa0ca2804805c profile {"agent":"decider","actors":[{"id":"decider","text":"the one who decides whether to take the actions argued about"}],"situation":"the present one"}
 classic turns=12 random/1-random/101 moves=24 rejected=1 alice=54.0000 bob=57.0000 winner=Bob verdict="" reason="max rounds" digest=3d9b6ddac676cb49ea4f212c5af41907c028a821191006e2a70e33e1f19a48ca
 classic turns=12 random/2-random/102 moves=21 rejected=3 alice=56.5000 bob=39.5000 winner=Alice verdict="" reason="max rounds" digest=386cd75cf872d9966eb713c751378b49822f1d3d1748b7b38370ce702069c108
 classic turns=12 random/3-random/103 moves=22 rejected=1 alice=53.0000 bob=32.0000 winner=Alice verdict="" reason="max rounds" digest=d4b8f5e78f67b5351692d350eef8acad3b5f6a62e5d2bd8ec288d535c5a480c0

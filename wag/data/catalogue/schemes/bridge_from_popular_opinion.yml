@@ -49,13 +49,15 @@ critical_questions:
     that the acceptance rests on what people can see or test for themselves.'
   status: drafted by Claude Code, 2026-12-24
 summary:
-  text: Use it for the step from popular_opinion's conclusion, that A's general acceptance
-    gives a reason for A, to A itself, where the claim backs A and not only the reason.
-    It is an explicit warrant with an exception of its own, that in this matter acceptance
-    is no evidence that A is true (D011, under D075's rule for bridges); it follows
-    the reason it bridges, so the acceptance counts once, never beside the argument
-    from it.
-  status: drafted by Claude Code, 2026-12-24
+  text: 'Use it for the step from popular_opinion''s conclusion, that A''s general
+    acceptance gives a reason for A, to A itself, where the claim backs A and not
+    only the reason. It is an explicit warrant with an exception of its own, that
+    in this matter acceptance is no evidence that A is true (D011, under D075''s rule
+    for bridges); it follows the reason it bridges, so the acceptance counts once,
+    never beside the argument from it. The reason it carries is acceptance-based:
+    reason_in_favor(A) is popular_opinion''s conclusion, and no other scheme of walton.yml
+    concludes it, so a reason for A of any other kind is not bridged with it.'
+  status: drafted by Claude Code, 2026-12-25
 contrasts:
 - scheme: popular_opinion
   text: popular_opinion concludes only that A's general acceptance gives a reason
@@ -115,6 +117,16 @@ discrepancies:
     its own, never counted as evidence beside the reason it bridges. Not in the compendium.'
   decision: ""
   status: generated
+- kind: other
+  about: reason_in_favor(A)
+  detail: 'The bridge''s premise is the generic reason_in_favor(A), "There is a reason
+    in favor of A": in annotation it is popular_opinion''s conclusion (the guidelines
+    code the bridge after that instance), but in an extended game any argument for
+    it, Other or an assertion among them, can be bridged, though the bridge is for
+    an acceptance-based reason (the D047 review of change 6 (a), round 1, D186 #6).'
+  decision: 'Kept (D011): the predicate is the book''s conclusion of 4 and D011''s;
+    the bridge is coded for popular_opinion''s conclusion only, as the summary says.'
+  status: drafted by Claude Code, 2026-12-25
 classification:
   source: ""
   reasoning: ""
@@ -140,3 +152,8 @@ history:
   by: Claude Code
   what: 'drafted from proposal D186 (change 6): the summary, the questions, the closest
     contrasts, the examples (our own, invented) and specialises'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 1 (D186 #6): the summary says that
+    the bridge carries an acceptance-based reason, popular_opinion''s conclusion;
+    a discrepancy records what an extended game lets it carry'
