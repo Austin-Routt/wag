@@ -4799,12 +4799,13 @@
    "book": "56/CQ1",
    "question_template_en": "Is {X} an exception of a kind already recognized under {R}?",
    "typed_as": "premise",
-   "typing": "walton.yml's premise, asked at the premise as every game scheme asks its premises' and assumptions' questions (CQ:expertise, CQ:possibility); the proponent answers",
+   "typing": "walton.yml's premise, at the premise, but not asked alone: a reply that only denies what it asks presses CQ:exceptional:56.CQ2, which the proponent answers, and an answer to this one is argued, with a reason (PRESSES)",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undermining",
     "target": "premise"
-   }
+   },
+   "bare": "CQ:exceptional:56.CQ2"
   },
   "CQ:exceptional:56.CQ2": {
    "name": "Argument For An Exceptional Case: 56 CQ2",

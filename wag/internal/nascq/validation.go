@@ -249,7 +249,9 @@ func instantiateTemplates(scheme *ASNode, bindings map[string]string) (premises 
 //	S6: Template instantiation — substitute variables into English templates
 //	S7: Target exists — the target argument, or the target statement, is in the graph
 //	Q1: Question locus — a question alone can be about a premise or the
-//	    inference only; an exception or a counterclaim must be argued
+//	    inference only; an exception or a counterclaim must be argued; and a
+//	    question whose bare negative presses another is not asked alone
+//	    (CQNode.Bare: 56 CQ1 presses 56 CQ2)
 //	S8: Locus statement — a premise locus names a premise of the target: the
 //	    one the locus pattern designates with the target's bindings (a
 //	    TargetPremiseID the mover names must be that one), or, for a locus
@@ -905,6 +907,21 @@ func (n *NASCQ) validateTarget(action ProposedAction, va *ValidatedAction, graph
 	if action.Type == "question" && locus.Kind != LocusPremise && locus.Kind != LocusArgument {
 		return nil, fmt.Errorf("Q1: CQ %q is about the %s of %q: raise it with an argument (attack), not a question alone",
 			action.AnswersCQID, locus.Kind, action.TargetArgID)
+	}
+	// Q1: nor is a question whose bare negative presses another (CQNode.Bare):
+	// asked alone it would tie its own premise, which a reply that gives no
+	// reason does not put in doubt; that reply asks the other question.
+	if cq := n.Questions[action.AnswersCQID]; action.Type == "question" && cq != nil && cq.Bare != "" {
+		at, pressed := "", ""
+		if locus.Pattern != "" {
+			at = graph.PremiseMatching(action.TargetArgID, locus.Pattern)
+		}
+		if l := n.LocusOf(cq.Bare, targetScheme); l.Pattern != "" {
+			pressed = graph.PremiseMatching(action.TargetArgID, l.Pattern)
+		}
+		return nil, fmt.Errorf("Q1: CQ %q is not asked alone: a bare negative of it presses CQ %q, at %s of %q: ask that one; "+
+			"or answer CQ %q with a reason, an argument (attack) against %s",
+			action.AnswersCQID, cq.Bare, pressed, action.TargetArgID, action.AnswersCQID, at)
 	}
 
 	// S5: Backup edge validity: an explicit backup edge, or a

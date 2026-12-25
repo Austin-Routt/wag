@@ -379,6 +379,26 @@ class Generate(unittest.TestCase):
         self.assertEqual(gen.target_text({'status': 'todo'}, {'paraphrase': own}, names), '')
         self.assertEqual(gen.target_text(q, q['targets'][0], names), '')
 
+    def test_a_bare_negative_of_56_cq1_presses_56_cq2(self):
+        # The D047 review of change 6 (a), round 3, RULES 3: a reply that only denies that X is of a recognized kind
+        # does not show that it is no exception; it presses 56 CQ2, at exception_backed(R,X), and X's qualification,
+        # case_exception(R,X), stands. So 56 CQ1, at case_exception(R,X), is not asked alone: its `bare` names CQ2,
+        # which is asked alone at the assumption (the game's Q1 reads it: TestExceptionalBareNegativeOnRecognition).
+        n = json.loads(gen.generate()[0])
+        cqs, edges = n['critical_questions'], {e['cq']: e for e in n['ask_edges']}
+        cq1, cq2 = 'CQ:exceptional:56.CQ1', 'CQ:exceptional:56.CQ2'
+        self.assertEqual(gen.PRESSES, {('exceptional', '56/CQ1'): '56/CQ2'})
+        self.assertEqual(cqs[cq1]['bare'], cq2)
+        self.assertEqual((edges[cq1]['locus'], edges[cq1]['pattern']), ('premise', 'case_exception({R},{X})'))
+        self.assertEqual((edges[cq2]['locus'], edges[cq2]['pattern'], cqs[cq2]['typed_as']),
+                         ('premise', 'exception_backed({R},{X})', 'assumption'))
+        self.assertIn('not asked alone', cqs[cq1]['typing'])
+        self.assertEqual(sorted(k for k, v in cqs.items() if 'bare' in v), [cq1])
+        self.assertNotIn('bare', cqs[cq2])
+        with mock.patch.dict(gen.PRESSES, {('exceptional', '56/CQ1'): '56/CQ9'}):
+            with self.assertRaises(SystemExit):
+                gen.generate()
+
     def test_reading_fills_templates_as_go_does(self):
         self.assertEqual(gen.go_sprintf('I will bring about %[2]s if you go ahead with %[1]s.', ['{A}', '{B}']),
                          'I will bring about {B} if you go ahead with {A}.')

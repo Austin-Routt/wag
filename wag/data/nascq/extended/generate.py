@@ -41,7 +41,9 @@ kind of question:
   - any other exception: walton.yml's own typing kept, an exception, provisionally (`provisional`): the game types
     no question of its kind, so the question is the critic's to raise with an argument, as walton.yml says;
   - a question that targets no formula (one about the inference as a whole): asked at the inference, provisionally
-    (the game asked CQ:other_event so until change 6 (a)); it is left out when no paraphrase gives it a text.
+    (the game asked CQ:other_event so until change 6 (a)); it is left out when no paraphrase gives it a text;
+  - a question whose bare negative presses another of the entry's questions (PRESSES below): at its target as above,
+    but not asked alone (`bare`, the question pressed, which the game's Q1 reads).
 
 A variable's type is what the game's schemes give the places it fills (their premises', assumptions', exceptions'
 and conclusions' arguments): the profile's types, agent and action, only where every such place gives it that type
@@ -133,6 +135,17 @@ KIND = {
 # that kind is asked at the inference, as that question is. None since change 6 (a): the game asked CQ:other_event of
 # AS:sign so until then, and its two kinds (another explanation, a common cause) are KIND's now, at its exception.
 INFERENCE_KIND = {}
+
+# Questions whose bare negative presses another question of the same entry, (scheme id, question id): the question
+# pressed. A reply that only denies what the first asks, with no reason, does not answer it at its target, but asks the
+# other: the game does not ask the first alone (its Q1 refuses it, naming the other; `bare` in nascq.json), and an answer
+# to it is argued, with a reason. 56 CQ1 asks whether X is an exception of a kind already recognized under R, at
+# case_exception(R,X); a reply that X is of no recognized kind does not show that it is no exception, since the book asks
+# 56 CQ2 of just such a case (p. 344): it presses CQ2, at exception_backed(R,X), whose evidence the claimant then owes,
+# and case_exception(R,X), X's qualification, stands (the catalogue's 56/CQ1 and 56/CQ2; the rule proposal's example 22;
+# the D047 review of change 6 (a), round 3, RULES 3). A reply that X is no exception at all, with a reason, answers CQ1 at
+# case_exception(R,X).
+PRESSES = {('exceptional', '56/CQ1'): '56/CQ2'}
 
 # The places whose fillers differ in kind across walton.yml's schemes, each a predicate and an argument position, left
 # out of a variable's type (the module's docstring): corresponds/2's two places and the difference exceptions' third
@@ -516,6 +529,7 @@ def generate():
         for r, fs in (('premise', prem), ('assumption', assum), ('exception', exc)):
             for f in fs:
                 role_of.setdefault(compact(f), r)
+        cids_of = {}  # each question's ids in the layer, by the catalogue's id (PRESSES)
         for q in entry.get('critical_questions') or []:
             qid = str(q.get('id') or '')
             if qid.startswith('derived/') or q.get('game'):
@@ -610,6 +624,18 @@ def generate():
                         edge.update(locus='exception', pattern=brace(f, names))
                 out_cqs[cid] = cq
                 out_edges.append(edge)
+                cids_of.setdefault(qid, []).append(cid)
+        for (pw, pq), pressed in sorted(PRESSES.items()):
+            if pw != wid:
+                continue
+            src, dst = cids_of.get(pq) or [], cids_of.get(pressed) or []
+            if len(src) != 1 or len(dst) != 1:
+                sys.exit('PRESSES: %s %s presses %s, but the layer asks them as %s and %s' % (wid, pq, pressed, src, dst))
+            q = out_cqs[src[0]]
+            q['typing'] = ('walton.yml\'s %s, at the premise, but not asked alone: a reply that only denies what it asks '
+                           'presses %s, which the proponent answers, and an answer to this one is argued, with a reason '
+                           '(PRESSES)' % (q['typed_as'], dst[0]))
+            q['bare'] = dst[0]
 
     # The connectives (D181) stay in the language whether or not a scheme uses them: a statement's value may be a
     # conditional, implies(p,q) (wag/internal/carneades/statement_value.go), which defeasible modus ponens's rule

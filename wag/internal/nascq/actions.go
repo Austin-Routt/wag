@@ -238,8 +238,8 @@ func (n *NASCQ) answerTemplates(argID string, cq *CQNode, locus Locus, stmtID st
 	}
 
 	// A question alone (no scheme) about a premise or the inference (Q1 of
-	// Validate).
-	if locus.Kind == LocusPremise || locus.Kind == LocusArgument {
+	// Validate), but not one whose bare negative presses another (Bare).
+	if (locus.Kind == LocusPremise || locus.Kind == LocusArgument) && cq.Bare == "" {
 		actions = append(actions, ActionTemplate{
 			Type:            "question",
 			AnswersCQID:     cq.ID,

@@ -335,7 +335,17 @@ a rule of the dialogue, not a change of who proves an exception:
   The same question about the same argument and premise is asked once (Q2).
   A scheme's question at a premise is about the premise it designates (its
   pattern, with the argument's bindings): a move that names another premise
-  for it is refused (S8).
+  for it is refused (S8). A question whose bare negative presses another of
+  its scheme's questions is not asked alone either (Q1, naming the other;
+  since the D047 review of change 6 (a), round 3, RULES 3): in the extended
+  game, 56 CQ1 of `exceptional`, whether X is an exception of a kind already
+  recognized under R, at `case_exception(R,X)`, presses 56 CQ2, the evidence
+  that `exception_backed(R,X)` presumes for a case of no recognized kind. A
+  reply that only denies the recognition asks CQ2, alone, and X's
+  qualification stands; one that X is no exception at all, with a reason,
+  answers CQ1 with an argument. Before, a bare "no" to CQ1 tied
+  `case_exception(R,X)`, so that the claimant owed its qualification and CQ2
+  stayed unasked.
 - **While it is pending.** The question is an argument for the negative
   answer, with no premise, owned by the asker, at the presumption's weight.
   On a premise it ties that premise's presumption, so the premise is out; on
@@ -830,6 +840,9 @@ what it played before.
   - any other exception: `walton.yml`'s own typing kept, an exception, **provisionally** (`provisional`, listed
     in the file's `provisional`): the game has no question of its kind, so it is the critic's to raise with an
     argument, as `walton.yml` says;
+  - a question whose bare negative presses another of the entry's questions (the generator's `PRESSES`, since the
+    D047 review of change 6 (a), round 3: 56 CQ1 presses 56 CQ2): at its target as above, but not asked alone
+    (`bare`, which the game's Q1 reads);
   - a question about the inference as a whole: asked alone at the inference, provisionally (as the game asked
     `CQ:other_event` until change 6 (a)).
   On 11 December (the review's finding 10): 136 questions, 43 at premises, 39 at assumptions, 47 exceptions (20 by
@@ -870,7 +883,7 @@ what it played before.
   action is typed (P1: no declared action, nor a statement of the board declared one) and an action where a claim
   is typed (P1), whichever is on the board first (`internal/game/analogy_pairs_test.go`).
 - **Identity.** A game's data fingerprint (`data_sha256`) is that of the data it reads: an extended game's covers
-  the two files (today <!--count:fingerprint_extended-->`dc076fff27d7f73f`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`851a66cac9d94c63`<!--/count-->), so every game, export and trace
+  the two files (today <!--count:fingerprint_extended-->`499291cc11b2fb0f`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`851a66cac9d94c63`<!--/count-->), so every game, export and trace
   recorded before loads as before. A server on data without them (a frozen folder has no `nascq/extended/`)
   refuses to load an extended game, saying so. A game with a record set takes no extended schemes: its pins do
   not cover them.
