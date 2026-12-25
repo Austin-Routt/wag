@@ -18,15 +18,15 @@ walton:
     definition''s condition: the converse of definition_to_verbal_classification,
     and a rule of proof writing (Velleman 2019, p. 105; Cummings 2020, p. 37). Among
     the arguments by rule, a strict child of established_rule (D177): no exception;
-    that the term is meant in the definition''s sense is an assumption. Not in the
-    compendium.'
+    that the term is meant in the definition''s sense where the thing is called by
+    it is an assumption (X6). Not in the compendium.'
 formulas:
   variables: [O, G, D]
   premises:
   - instance(O,G)
   - defined_by(G,D)
   assumptions:
-  - used_in_sense(G,D)
+  - used_in_sense(O,G,D)
   conclusions:
   - satisfies_definition(O,D)
 book: []
@@ -50,16 +50,17 @@ families:
 premise_map: []
 critical_questions:
 - id: walton/used_in_sense
-  targets: [{formula: 'used_in_sense(G,D)', locus: assumption}]
+  targets: [{formula: 'used_in_sense(O,G,D)', locus: assumption}]
   note: C028's second question (proposal D188), an assumption in D177's design, since
     in a proof the prover bears the burden. Its first, whether O is a G in the exact
     sense D gives, is a challenge of the premise instance(O,G); whether D is the definition
     in force, with all its clauses, of defined_by(G,D).
-  paraphrase: Is G meant here in the sense D gives it, or in another sense of the
-    word?
-  answer: 'The proponent, once it is asked: that the text uses G in the sense D defines.
-    Against: a looser or another sense of the word in this text, in which O need not
-    meet D.'
+  paraphrase: Where O is called a G, is G meant in the sense D gives it, or in another
+    sense of the word?
+  answer: 'The proponent, once it is asked: that in calling O a G the text uses G
+    in the sense D defines. Against: a looser or another sense of the word in calling
+    O a G, in which O need not meet D; another use of the word is another statement
+    (X6).'
   status: drafted by Claude Code, 2026-12-24
 summary:
   text: 'Use it when a step takes a thing O to be of a defined kind G and draws out
@@ -138,7 +139,7 @@ examples:
   coding: O = the cup; G = the round-robin tournaments; D = every team playing every
     other team once. Coded with definition_unfolding. That the organizers call the
     cup a round robin loosely, for a league in which teams play only those in their
-    own group, presses used_in_sense(G,D).
+    own group, presses used_in_sense(O,G,D).
   status: drafted by Claude Code, 2026-12-24
 - text: Two divides twelve, and a number that two divides is even, so twelve is even.
   coding: 'Near miss: definition_to_verbal_classification (O = the number twelve;
@@ -155,7 +156,8 @@ discrepancies:
     condition: the converse of definition_to_verbal_classification, and a rule of
     proof writing (Velleman 2019, p. 105; Cummings 2020, p. 37). Among the arguments
     by rule, a strict child of established_rule (D177): no exception; that the term
-    is meant in the definition''s sense is an assumption. Not in the compendium.'
+    is meant in the definition''s sense where the thing is called by it is an assumption
+    (X6). Not in the compendium.'
   decision: ""
   status: generated
 classification:
@@ -187,3 +189,11 @@ history:
   what: the contrast with rule rewritten for its forms, as the rule family's branch
     rewrote the others (D026; proposal D019-D020-D024-D026, version 6), merged on
     change 6 (a)'s integration branch
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'X6, settled by the developer after the D047 review of change 6 (a), round
+    1, under the owner''s rule of 2026-12-25, and checked in its round 2: the assumption
+    is used_in_sense(O,G,D), the use of G where O is called by it, so that a challenge
+    of one use leaves every other argument that uses G with D standing (a word''s
+    sense is fixed occurrence by occurrence: Walton 1996, Fallacies Arising from Ambiguity,
+    pp. 5-6)'

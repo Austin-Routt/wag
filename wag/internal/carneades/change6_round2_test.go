@@ -13,8 +13,11 @@ import (
 // verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md), in the engine, on
 // the committed walton.yml (c3's library), every argument at the same weight:
 // exception_to_rule's exception names the current case (X4, D186 #3) and
-// illustration's conclusion names its rule (X5, D186 #4), each with a planted
+// illustration's conclusion names its rule and not the case (X5, D186 #4), so
+// that two illustrations of one rule support one statement, each with a planted
 // control on the frozen format-1 walton.yml, whose formulas named neither;
+// definition_unfolding's assumption names the thing called by the term (X6,
+// settled with X5's form on 2026-12-25 under the owner's rule of that day);
 // an established rule's applicable(R) is one statement for every application
 // of R, so that a denial about one case goes at has_conclusion(R,C) (RULES #1:
 // a known property, pinned here; a formula of applicability that bears its
@@ -91,13 +94,15 @@ func TestChange6R2ExceptionToRuleNamesTheCase(t *testing.T) {
 }
 
 // X5 (D186 #4): one individual illustrating two rules concludes two statements,
-// one for each rule, so that a rebuttal of one leaves the other In.
+// one for each rule, so that a rebuttal of one leaves the other In; and two
+// individuals illustrating one rule conclude one statement, the rule's
+// validity, which both support (6.2's conclusion is about the rule).
 func TestChange6R2IllustrationNamesItsRule(t *testing.T) {
 	a := c3(t)
 	var ids, concl []string
 	for _, r := range [][2]string{{"walked_every_day", "calm"}, {"a_sheepdog", "good_with_sheep"}} {
 		c3assume(a, "usually_properties("+r[0]+","+r[1]+")", "same_properties(rex,"+r[0]+","+r[1]+")")
-		c := "valid_rule(rex," + r[0] + "," + r[1] + ")"
+		c := "valid_rule(" + r[0] + "," + r[1] + ")"
 		concl = append(concl, c)
 		ids = append(ids, c3arg(t, a, "pro", "illustration", map[string]string{"Y": "rex", "P1": r[0], "P2": r[1]}, c))
 	}
@@ -112,6 +117,19 @@ func TestChange6R2IllustrationNamesItsRule(t *testing.T) {
 	if c3lab(a, concl[1]) == caes.In || c3lab(a, concl[0]) != caes.In {
 		t.Fatalf("after a rebuttal of the sheepdog rule's illustration: it is %v (want not In), the other rule's %v (want In)",
 			c3lab(a, concl[1]), c3lab(a, concl[0]))
+	}
+
+	// Two individuals illustrating one rule conclude one statement.
+	b := c3(t)
+	c3assume(b, "usually_properties(walked_every_day,calm)")
+	var two []string
+	for _, y := range []string{"rex", "fido"} {
+		c3assume(b, "same_properties("+y+",walked_every_day,calm)")
+		two = append(two, c3arg(t, b, "pro", "illustration", map[string]string{"Y": y, "P1": "walked_every_day", "P2": "calm"},
+			"valid_rule(walked_every_day,calm)"))
+	}
+	if x, y := b.Graph.Arguments[two[0]].Conclusion, b.Graph.Arguments[two[1]].Conclusion; x == nil || x != y {
+		t.Fatalf("two illustrations of one rule conclude two statements: %v, %v", x, y)
 	}
 
 	// The planted control: on the frozen format-1 walton.yml both
@@ -255,5 +273,27 @@ func TestChange6R2StructuredConclusionThroughTheRuleFamily(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// X6 (C028; settled after round 1 under the owner's rule of 2026-12-25, and
+// checked in round 2): definition_unfolding's assumption names the thing,
+// used_in_sense(O,G,D), so that a tie on the sense in which the cup is called
+// a round robin leaves In the league's argument, which calls the league one
+// in the same sense. A word's sense is fixed use by use (Walton 1996,
+// Fallacies Arising from Ambiguity, pp. 5-6).
+func TestChange6R2DefinitionUnfoldingBindsItsUse(t *testing.T) {
+	a := c3(t)
+	const g, d = "round_robins", "every_team_plays_every_other_once"
+	c3assume(a, "defined_by("+g+","+d+")", "used_in_sense(the_league,"+g+","+d+")")
+	for _, o := range []string{"the_cup", "the_league"} {
+		c3assume(a, "instance("+o+","+g+")")
+		c3arg(t, a, "pro", "definition_unfolding", map[string]string{"O": o, "G": g, "D": d}, "satisfies_definition("+o+","+d+")")
+	}
+	f20tie(t, a, "used_in_sense(the_cup,"+g+","+d+")")
+	a.Evaluate()
+	if c3lab(a, "satisfies_definition(the_cup,"+d+")") == caes.In || c3lab(a, "satisfies_definition(the_league,"+d+")") != caes.In {
+		t.Fatalf("after a tie on the cup's sense: the cup's conclusion is %v (want not In), the league's %v (want In)",
+			c3lab(a, "satisfies_definition(the_cup,"+d+")"), c3lab(a, "satisfies_definition(the_league,"+d+")"))
 	}
 }

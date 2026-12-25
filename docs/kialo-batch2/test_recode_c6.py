@@ -357,10 +357,10 @@ class CopyMode(unittest.TestCase):
                          [('premise', 'generally_accepted(q_fact)', 'explicit'), ('premise', 'favor(q_fact)', 'supplied'),
                           ('exception', 'doubting_general(q_fact)', 'supplied')])
         # illustration: the rule over any individual, and X gone from the bindings; the conclusion names the rule
-        # (X5, D186 #4, the D047 review of change 6 (a), round 1), its English valid_rule/3's
+        # (X5, D186 #4, the D047 review of change 6 (a), round 1), its English valid_rule/2's
         self.assertEqual(x['d.6#1']['bindings'], {'Y': 'case_1', 'P1': 'p_fact', 'P2': 'q_fact'})
         self.assertEqual(x['d.6#1']['premises'][0]['formula'], 'usually_properties(p_fact,q_fact)')
-        self.assertEqual(x['d.6#1']['conclusion']['formula'], 'valid_rule(case_1,p_fact,q_fact)')
+        self.assertEqual(x['d.6#1']['conclusion']['formula'], 'valid_rule(p_fact,q_fact)')
         self.assertNotEqual(x['d.6#1']['conclusion']['en'], doc['items'][5]['instances'][0]['conclusion']['en'])
         # exception_to_rule: its current case is a new variable, so a reading, left as it is and reported
         self.assertEqual(x['d.7#1'], doc['items'][6]['instances'][0])
@@ -592,17 +592,19 @@ class TheGold(unittest.TestCase):
 
     def test_the_rounds(self):
         G = {it['kialo_claim_id']: it for it in self.gold['items']}
+        # The two the recode sent back to review were agreed again in change 6's D047 review (round 1, 25 December
+        # 2026): by the reviewer and the developer, at their recoded revision, with the change 6 exchange before it.
         for cid in rc6.BACK_TO_REVIEW:
             e = self.rounds[cid]
-            self.assertEqual((e['review'], e['agreed_rev'], e['agreed_by'], e['objections']),
-                             ('not reviewed', None, None, []), cid)
-            self.assertEqual(e['exchanges'][-1]['exchange'], 'change 6', cid)
+            self.assertEqual((e['review'], e['agreed_rev'], e['agreed_by'], e['agreed_date'], e['objections']),
+                             ('agreed', rc6.item_rev(G[cid]), 'the reviewer and the developer', '2026-12-25', []), cid)
+            self.assertEqual([x['exchange'] for x in e['exchanges'][-2:]], ['change 6', 'change 6 review'], cid)
             self.assertEqual(e['exchanges'][-1]['draft'], e['draft'], cid)
         e = self.rounds['13292.190']
         self.assertEqual((e['review'], e['agreed_rev'], e['agreed_date']), ('agreed', rc6.item_rev(G['13292.190']), '2026-12-24'))
         self.assertEqual(e['exchanges'][-1]['exchange'], 'change 6')
         agreed = collections.Counter(e['review'] for e in self.rounds.values())
-        self.assertEqual(agreed, collections.Counter({'agreed': 48, 'not reviewed': 2}))
+        self.assertEqual(agreed, collections.Counter({'agreed': 50}))
         for cid, e in self.rounds.items():
             if e['review'] == 'agreed':
                 self.assertEqual(e['agreed_rev'], rc6.item_rev(G[cid]), cid)

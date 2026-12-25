@@ -241,9 +241,9 @@ The objection that a consequence argument is offered for the truth of a claim: t
 
 **Kind:** scheme. **Decision:** –. **Stage:** drafting; missing: a sketch, examples (0 of 3), a near miss. **Found:** The Other analysis, from the coders' names for the steps they coded Other (draft D-02; wag-workspace verify/other-analysis-2026-12-16), 2026-12-16; Change 5's census of the released Other steps (wag-workspace verify/change5-2026-12-16/REGISTER-C5.md §3, §11), 2026-12-18. **Finder's confidence:** medium.
 
-A reply that an argument's grounds bear only on part of what it concludes (some of the cases, an earlier time, a condition), so the argument as stated does not support its conclusion.
+A reply that an argument's grounds are about only part of what it concludes (some of the cases, an earlier time, a condition), so the argument as stated does not support its conclusion.
 
-**Relation:** new (a pattern of its own: no scheme WAG has is its form; usually: add). An undercutter of any argument whose grounds bear only on part of what it concludes. Its sightings undercut arguments of three schemes, so it has no single base to be a question of; its form, applied by proposal D188 as partial_ground, shares only the conclusion undercut(A) with parallel_argument_refutation, 7 formulas from it.
+**Relation:** new (a pattern of its own: no scheme WAG has is its form; usually: add). An undercutter of any argument whose grounds are about only part of what it concludes. Its sightings undercut arguments of three schemes, so it has no single base to be a question of; its form, applied by proposal D188 as partial_ground, shares only the conclusion undercut(A) with parallel_argument_refutation, 7 formulas from it.
 
 **Closest, and why each falls short:**
 - from_example: Its questions (6.1's CQ2, CQ3 and CQ5: support, typicality, special circumstances) ask whether one example supports a generalization. This asks of any argument whether its grounds reach its whole conclusion; where the attacked argument is an argument from example, its own questions come first.
@@ -272,7 +272,7 @@ A reply that an argument's grounds bear only on part of what it concludes (some 
 | kialo 14258 | 14258.23 | clean | An undercutter at the inference of 14258.4#1 (negative_consequences): a ground about part of what an action covers, offered for the whole action; the claim's other instance is a counterexample. | the Other analysis, 2026-12-16 (a coder's name) | change 5's census, 2026-12-18: 3 of 3 counted voters; 2 of 2 without the named reviewer's model |
 
 **What implementing it needs:**
-- Applied by proposal D188 (change 6 (a), 2026-12-24) as partial_ground, to be decided under D047 in change 6 (a)'s round; the register records that decision (D188) when the round returns, and a rejection removes the scheme before the gate kit is built (wag-workspace verify/change6-2026-12-23/REGISTER-C6.md §2).
+- Applied by proposal D188 (change 6 (a), 2026-12-24) as partial_ground; the D047 review's round 1 (2026-12-25) decided to add it, and its round 2 checks the fixes; the register records the decision (D188) with change 6 (a)'s acceptance (wag-workspace verify/change6-2026-12-23/REGISTER-C6.md §2).
 
 **Open questions:**
 - The census showed its voters the draft's name and description, and one of the description's examples came from 34335.130: re-read the steps with questions that name no pattern, as D178 did for C028 and C029?
@@ -1842,7 +1842,7 @@ The steps of a proof that WAG's schemes do not capture: derivation rules (Aberde
 
 **Kind:** scheme. **Decision:** D176 (decided). **Stage:** decided. **Found:** Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22; The proof-family test (D178): a blind vote of four voters and Gemini on questions that name no move, 2026-12-22. **Finder's confidence:** high.
 
-**Outcome:** add, 2026-12-22, by owner ("As long as the data and its analysis supports it, unfolding a definition and reductio should both enter the catalogue (D176)"); recorded in docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.2). Applied by proposal D188 (change 6 (a), 2026-12-24) as definition_unfolding, in that design's strict form: the sketch's exception other_definition(G,D) is the assumption used_in_sense(G,D); the sketch and its examples left the registry then (the proposal keeps examples of its kind). The D047 round reviews its form and D176's condition; a finding against that condition goes to the owner.
+**Outcome:** add, 2026-12-22, by owner ("As long as the data and its analysis supports it, unfolding a definition and reductio should both enter the catalogue (D176)"); recorded in docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.2). Applied by proposal D188 (change 6 (a), 2026-12-24) as definition_unfolding, in that design's strict form: the sketch's exception other_definition(G,D) is the assumption used_in_sense(O,G,D) (X6, 2026-12-25; it was used_in_sense(G,D)); the sketch and its examples left the registry then (the proposal keeps examples of its kind). The D047 round reviews its form and D176's condition; a finding against that condition goes to the owner.
 
 A proof step that takes a thing to be of a defined kind and draws out what the definition of that kind says of it.
 
@@ -1894,7 +1894,7 @@ A proof step that takes a thing to be of a defined kind and draws out what the d
 | annotation luisto | luisto.U182 | strain | A step of the story read by the neutral test as applying a definition, the split decided by its tie-breaker. | The proof-family test (D178), 2026-12-22 | its blind vote: 2 of 4, with Gemini |
 
 **What implementing it needs:**
-- Applied by proposal D188 (change 6 (a)) as definition_unfolding. Left: the D047 round's review of its form, and change 6 (a)'s gate (the workspace's REGISTER-C6.md).
+- Applied by proposal D188 (change 6 (a)) as definition_unfolding. The D047 review's round 1 (2026-12-25) found the data support it; its assumption names O since (X6), which round 2 checks. Left: round 2, and change 6 (a)'s gate (the workspace's REGISTER-C6.md).
 
 **Open questions:**
 - One scheme for every definition, or a family by the kind of definition (a property, a condition with quantifiers, a construction)?
@@ -1936,7 +1936,7 @@ A proof step that supposes something, derives a contradiction from it, and concl
 | annotation luisto | luisto.U119 | clean | A step of the story read by the neutral test as refuting a supposition by an impossibility it leads to; its voters also read it as applying a theorem (4 of 4), as R2b's had. | The proof-family test (D178), 2026-12-22 | its blind vote: 3 of 4 |
 
 **What implementing it needs:**
-- Applied by proposal D188 (change 6 (a)) as reductio. Left: the D047 round's review of its form, and change 6 (a)'s gate (the workspace's REGISTER-C6.md). The engine's questions for later (D177 §7): a strict argument's weight, and scope for suppositions.
+- Applied by proposal D188 (change 6 (a)) as reductio. The D047 review's round 1 (2026-12-25) found the data support it, narrowly. Left: its round 2 on the fixes, and change 6 (a)'s gate (the workspace's REGISTER-C6.md). The engine's questions for later (D177 §7): a strict argument's weight, and scope for suppositions.
 
 **Open questions:**
 - Does a reductio of a universal claim, which ends in a counterexample, belong here or with counterexample?

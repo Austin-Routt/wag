@@ -551,12 +551,13 @@ def main(outdir):
       "X2 and so cannot receive it. `opposition-descriptive_1` is unchanged. |")
     w("| `illustration` | variables `[X,Y,P1,P2]` → `[Y,P1,P2]`; premise `usually_properties(X,P1,P2)` → "
       "`usually_properties(P1,P2)`, `usually_properties/3` left as an orphan; since 2026-12-25 the conclusion "
-      "`valid_rule(Y)` → `valid_rule(Y,P1,P2)` (new template; `valid_rule/1` left as an orphan) | 2026-12-24, "
+      "`valid_rule(Y)` → `valid_rule(P1,P2)` (new template; `valid_rule/1` left as an orphan) | 2026-12-24, "
       "2026-12-25 | X2, settled by the developer from the literature (D166's practice; the same proposal). The rule an "
       "illustration confirms is the generalization over any individual that `from_example` concludes since D014; X was "
       "in no other formula. The conclusion named no rule, so two illustrations of one individual by two rules concluded "
       "one statement: after the D047 review of change 6 (a), round 1 (X5, D186 #4, settled by the developer as X2 was), it "
-      "says that the rule holds for Y, a local reading of 6.2's conclusion, whose link is partial now. |")
+      "says that the rule is valid, as 6.2's conclusion is about the rule, not the case, so that two illustrations of one "
+      "rule support one statement; its link is partial now. |")
     w("| `precaution`, `greater_good` (new) | domain versions: `negative_consequences_modal` with `catastrophic(G)` and "
       "`irreversible(G)` added; `good_outweighs_bad` as candidate C013's sketch, `brings_about(A,B)`, `bad(B)`, "
       "`brings_about(A,G)`, `needed_for(B,G)`, `good(G)`, `matters_more(G,B)`, so `good_outweighs(A,B)` (the "
@@ -781,7 +782,7 @@ CONCERNS = [
     "position-to-know predicate `position_to_know/2`. Other predicates used with two arities: `data_set/1`–`/2`, "
     "`group_member/1`–`/2`, `cannot_present_sametime/2`–`/3`, `relevant_differences/1`–`/2` until the analogy decision of 2026-10-22 left `relevant_differences/1` unused, and "
     "`evaluation_justified/1`–`/2`, `rule_waived/1`–`/2` and `case_exception/1`–`/2` since 2026-12-24 (proposal D019-D020-D024-D026 "
-    "left the old forms unused, as orphans), and `inapplicable_rule/1`–`/2` and `valid_rule/1`–`/3` since 2026-12-25 (the "
+    "left the old forms unused, as orphans), and `inapplicable_rule/1`–`/2` and `valid_rule/1`–`/2` since 2026-12-25 (the "
     "D047 review of change 6 (a), round 1, left the old forms unused, as orphans). They are different statements and easy "
     "to confuse. (`excuse/0`–`/1` was one until "
     "2026-12-24, when D105 removed `excuse/0`.)",

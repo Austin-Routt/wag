@@ -1441,11 +1441,15 @@ _TC4 = ("template for proposal D019-D020-D024-D026's schemes, in our own words (
 # developer's recommendations): the actor form's warrant as the book's conditional (RULES #2), and the exceptional
 # case's major premise over any case (RULES #3).
 _TR2 = ("template for proposal D019-D020-D024-D026's schemes, in our own words, reworded after the D047 review of change "
-        "6 (a), round 1 (2026-12-25), as the owner's choice ")
-_TW = (_TR2 + "2 has it (RULES #2): the warrant is the book's conditional, 55.1's major premise (Walton, Reed and Macagno "
-       "2008, p. 343), where the schemes library's words asserted the duty the argument concludes (D025)")
-_TX = (_TR2 + "3 has it (RULES #3): any case, as 56's major premise is general over its case (Walton, Reed and Macagno "
-       "2008, p. 344), choice (C1)'s decided wording")
+        "6 (a), round 1 (2026-12-25), as choice ")
+_RULE25 = ("the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly)")
+_TW = (_TR2 + "2 has it (RULES #2), settled by the developer under " + _RULE25 + ": the warrant is the book's "
+       "conditional, 55.1's major premise, in its own words and CQ1's (Walton, Reed and Macagno 2008, p. 343: types of "
+       "actions that include A, which x must carry out unless the case is an exception), where the schemes library's "
+       "words asserted the duty the argument concludes (D025)")
+_TX = (_TR2 + "3 has it (RULES #3), settled by the developer under " + _RULE25 + ": any case, as 56's major premise "
+       "is general over its case (Walton, Reed and Macagno 2008, p. 344: if the case of x is an exception, the rule can "
+       "be waived in the case of x), choice (C1)'s decided wording")
 
 RULES_F20 = [
     # ---- the templates: eighteen added, in alphabetical order, three changed, one removed --------------------------
@@ -1459,7 +1463,7 @@ RULES_F20 = [
     sub(118, '"One must not do what is prohibited -obligatory-."',
         '"What is obligatory must be done, and what is prohibited must not be done."', OWN, _PB),
     insert(123, '  established_action_rule/4: "In case %s, rule %s is established for actor %s and requires action %s as an instance of its action types."', ADD, _TL),
-    insert(123, '  established_action_warrant/4: "In case %s, if rule %s is established for actor %s and its action types take in %s, the actor must do it unless a relevant exception applies."', ADD, _TW),
+    insert(123, '  established_action_warrant/4: "In case %s, if rule %s is established for actor %s and requires types of actions that include %s, then the actor must carry it out unless the case is an exception."', ADD, _TW),
     insert(124, '  evaluation_justified/1: "The evaluation %s is justified."', ADD, _T),
     insert(130, '  exception_backed/2: "Unless %[2]s is a recognized kind of exception to %[1]s, there is evidence that the rule does not reach that case."', ADD, _T),
     insert(131, '  excuse_or_overriding_duty/2: "%s has a good excuse, or a weightier duty, that sets aside the rule on %s."', ADD, _TC4),
@@ -1665,9 +1669,12 @@ _C13T = "template of candidate C013's sketch (docs/candidates.yml), our own word
 # Revised on 2026-12-25, after the D047 review of change 6 (a), round 1 (the workspace's
 # verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md; REGISTER-C6's seventh amendment), before the review's round 2:
 # two arity faults the developer settled from the literature, as X1 and X2 were, each to be checked in round 2
-# (X4, exception_to_rule's inapplicable_rule(R,C2), D186 #3; X5, illustration's valid_rule(Y,P1,P2), D186 #4), and two
+# (X4, exception_to_rule's inapplicable_rule(R,C2), D186 #3; X5, illustration's valid_rule(P1,P2), D186 #4), and two
 # templates reworded (account_contains/2, D186 #2; unconsidered_alternative/2, D186 #7). inapplicable_rule/1 and
-# valid_rule/1, the upstream templates whose only use goes, are kept as orphans.
+# valid_rule/1, the upstream templates whose only use goes, are kept as orphans. Settled again on 2026-12-25 under the
+# owner's rule of that day, before round 2's package: X5 concludes valid_rule(P1,P2), since 6.2's conclusion is about the
+# rule; X6 binds definition_unfolding's used_in_sense to the thing O; four templates reworded plainly, each argument
+# named once (carries_over/2, established_action_warrant/4, unconsidered_alternative/2, valid_rule/2).
 _R1 = "the D047 review of change 6 (a), round 1 (2026-12-25), "
 _D186R3 = (_D186 + _R1 + "X4 (D186 #3), settled by the developer from the literature as X1 and X2 were, and checked in the "
            "review's round 2: exception_to_rule's exception inapplicable_rule(R) named the rule alone, so that one "
@@ -1677,15 +1684,16 @@ _D186R3 = (_D186 + _R1 + "X4 (D186 #3), settled by the developer from the litera
            "Macagno 2008, p. 344; Walton 2005, p. 84). inapplicable_rule/1 is kept as an orphan")
 _D186R4 = (_D186 + _R1 + "X5 (D186 #4), settled by the developer from the literature as X2 was, and checked in the review's "
            "round 2: illustration concluded valid_rule(Y), which names no rule, so that two illustrations of one "
-           "individual by two rules concluded one statement; it concludes valid_rule(Y,P1,P2), that the rule "
-           "usually_properties(P1,P2) holds for Y, a local reading of 6.2's conclusion that the rule is valid (Walton, "
-           "Reed and Macagno 2008, p. 315), so that the link to 6.2 is partial, its conclusion restated (links.json). "
+           "individual by two rules concluded one statement; it concludes valid_rule(P1,P2), that the rule "
+           "usually_properties(P1,P2) is valid, as 6.2's conclusion is about the rule, not the case (Walton, Reed and "
+           "Macagno 2008, p. 315), so that two rules conclude two statements and two illustrations of one rule support "
+           "one; the link to 6.2 is partial, its conclusion restated (links.json). "
            "valid_rule/1 is kept as an orphan")
 _D186R2 = ("; reworded after " + _R1 + "D186 #2: the statement premise is that the witness states S as true, as the "
            "book's premise reads (Walton, Reed and Macagno 2008, p. 310), not that the account merely includes S, "
            "which an account that quotes S or floats it as a guess would do")
 _D186R7 = ("; reworded after " + _R1 + "D186 #7: the alternative not considered is a further answer to the same "
-           "question, which weakens the elimination, not any other possibility")
+           "question, which weakens the elimination, not any other possibility; worded more plainly under " + _RULE25)
 
 CHANGE6_D186 = [
     # the templates (in the language's order)
@@ -1708,16 +1716,16 @@ CHANGE6_D186 = [
     insert(221, '  more_than_coincidence/2: "The correlation between %s and %s is more than a coincidence."', OWN, _D186T + "; " + _D018, scheme="language"),
     insert(227, '  needed_for/2: "%s is needed for %s."', ADD, _C13T, scheme="language"),
     insert(367, '  testifies/2: "%s gave %s as testimony."', OWN, _D186T + "; " + _D035, scheme="language"),
-    insert(378, '  unconsidered_alternative/2: "Besides %s and %s there is a further answer to the same question, not considered, so ruling out the first does not settle on the second."', OWN, _D186T + "; " + _D015 + _D186R7, scheme="language"),
+    insert(378, '  unconsidered_alternative/2: "Besides %s and %s there is another answer to the same question that was not considered, so ruling out the first does not establish the second."', OWN, _D186T + "; " + _D015 + _D186R7, scheme="language"),
     insert(380, '  unreliable_in_domain/2: "%s is not a reliable source on %s, however sincere."', OWN, _D186T + "; " + _D010, scheme="language"),
-    insert(387, '  valid_rule/3: "The rule that whatever has %[2]s usually has %[3]s holds for %[1]s."', OWN, _D186T + "; " + _D186R4, scheme="language"),
+    insert(387, '  valid_rule/2: "The rule that whatever has property %s usually has property %s is valid."', OWN, _D186T + "; " + _D186R4, scheme="language"),
     # popular_opinion (D012, D013; D011 keeps its conclusion)
     sub(416, "- generally_true(A)", "- generally_accepted(A)", OWN, _D012, scheme="popular_opinion"),
     delete(418, "    assumptions:", OWN, _D012, scheme="popular_opinion"),
     delete(419, "      - generally_accepted(A)", OWN, _D012, scheme="popular_opinion"),
     # illustration (X2; X5, D186 #4, the review's round 1)
     sub(606, "[X,Y,P1,P2]", "[Y,P1,P2]", OWN, _X2, scheme="illustration"),
-    sub(608, "- valid_rule(Y)", "- valid_rule(Y,P1,P2)", OWN, _D186R4, scheme="illustration"),
+    sub(608, "- valid_rule(Y)", "- valid_rule(P1,P2)", OWN, _D186R4, scheme="illustration"),
     sub(610, "- usually_properties(X,P1,P2)", "- usually_properties(P1,P2)", OWN, _X2, scheme="illustration"),
     # opposition-normative (X1, X1b)
     sub(755, "- cannot_present_sametime(A,X,X2)", "- cannot_opposite_evaluation(A,X,X2)", OWN, _X1, scheme="opposition-normative"),
@@ -1772,10 +1780,16 @@ _D188 = ("change 6 (a), proposal D188 (the census of 18 December 2026; the proof
          "a scheme the coders needed, so that a step is coded with it and not with Other")
 _D188T = "template for proposal D188's schemes, in our own words"
 _D188R = _D188T + ", reworded after the D047 review of change 6 (a), round 1 (2026-12-25), "
+_D188X6 = (_D188T + ", bound to the thing after the D047 review of change 6 (a), round 1 (2026-12-25): X6, settled by "
+           "the developer under " + _RULE25 + ", and checked in the review's round 2: used_in_sense(G,D) named "
+           "neither the thing nor the argument, so a challenge of one use of the term counted against every argument "
+           "that used it in that sense; a word's sense is fixed occurrence by occurrence (an equivocation is a word "
+           "meant one way in one occurrence and another way in another: Walton 1996, Fallacies Arising from "
+           "Ambiguity, pp. 5-6), so used_in_sense(O,G,D) speaks of calling O a G")
 
 CHANGE6_D188 = [
-    insert(69, '  carries_over/2: "The rest of what argument %[1]s concludes is relevantly like %[2]s, so what its grounds show of %[2]s holds there too."', ADD,
-           _D188R + "C036-1: the exception is the transfer by likeness that its question asks about, where the template stated the result"),
+    insert(69, '  carries_over/2: "What argument %s concludes beyond %s is relevantly like what its grounds are about, so they support it too."', ADD,
+           _D188R + "C036-1: the exception is the transfer by likeness that its question asks about, where the template stated the result; each argument named once, as Carneades's validator requires, and worded more plainly under " + _RULE25),
     insert(96, '  concludes_beyond/2: "The conclusion of argument %s reaches beyond %s."', ADD,
            _D188R + "C036-2: the conclusion reaches beyond K, where 'claims more than K' presupposed that it contains K, which a ground about an earlier time does not"),
     insert(98, '  contradictory/1: "%s cannot be so: it contradicts itself or what is granted."', ADD, _D188T),
@@ -1785,10 +1799,10 @@ CHANGE6_D188 = [
     insert(141, '  follows_under/2: "On the supposition that %s, it follows that %s."', ADD, _D188T),
     insert(251, '  only_supposition/2: "Getting from %s to %s rests on no other open supposition, only on what is granted."', ADD, _D188T),
     insert(365, '  supposed/1: "Suppose, for the argument, that %s."', ADD, _D188T),
-    insert(381, '  used_in_sense/2: "Here %s is meant in the sense given by the definition %s."', ADD, _D188T),
+    insert(381, '  used_in_sense/3: "When %s is called %s, the term is meant in the sense given by the definition %s."', ADD, _D188X6),
 ]
-CHANGE6_D188 += [insert(2068, text, ADD, _D188, scheme='partial_ground') for text in ['', '  - id: partial_ground', '    meta:', '      title: Argument from a Ground That Covers Only Part of the Conclusion', '      source: >', "        WAG's scheme from draft D-02 (the Other analysis, 16 December 2026; the census of 18 December 2026: four", "        sightings in four discussions; proposal D188, to be decided under D047 in change 6 (a)'s round). An", '        undercutter: the grounds of an argument bear only on part of what it concludes (some of the cases, an earlier', '        time, a condition), so the argument as stated does not support its conclusion; that what the grounds show of', "        that part holds for the rest too is its exception, the original arguer's to show. The traditional secundum", '        quid, and the converse accident of argument from example (Woods and Walton 1982, pp. 64-66; Walton 1992, pp.', '        73-75). Not in the compendium.', '    variables: [A,K]', '    conclusions:', '      - undercut(A)', '    premises:', '      - covers_only(A,K)', '      - concludes_beyond(A,K)', '    exceptions:', '      - carries_over(A,K)']]
-CHANGE6_D188 += [insert(2068, text, ADD, _D188, scheme='definition_unfolding') for text in ['', '  - id: definition_unfolding', '    meta:', '      title: Unfolding a Definition', '      source: >', "        WAG's scheme from candidate C028 (decision D176, 2026-12-22; proposal D188, change 6 (a)). From a thing's", "        being of a defined kind to its meeting the definition's condition: the converse of", '        definition_to_verbal_classification, and a rule of proof writing (Velleman 2019, p. 105; Cummings 2020, p.', '        37). Among the arguments by rule, a strict child of established_rule (D177): no exception; that the term is', "        meant in the definition's sense is an assumption. Not in the compendium.", '    variables: [O,G,D]', '    conclusions:', '      - satisfies_definition(O,D)', '    premises:', '      - instance(O,G)', '      - defined_by(G,D)', '    assumptions:', '      - used_in_sense(G,D)']]
+CHANGE6_D188 += [insert(2068, text, ADD, _D188, scheme='partial_ground') for text in ['', '  - id: partial_ground', '    meta:', '      title: Argument from a Ground That Covers Only Part of the Conclusion', '      source: >', "        WAG's scheme from draft D-02 (the Other analysis, 16 December 2026; the census of 18 December 2026: four", "        sightings in four discussions; proposal D188, decided under D047 in change 6 (a)'s review, 2026-12-25). An", '        undercutter: the grounds of an argument are about only part of what it concludes (some of the cases, an earlier', '        time, a condition), so the argument as stated does not support its conclusion; that what the grounds show of', "        that part holds for the rest too is its exception, the original arguer's to show. The traditional secundum", '        quid, and the converse accident of argument from example (Woods and Walton 1982, pp. 64-66; Walton 1992, pp.', '        73-75). Not in the compendium.', '    variables: [A,K]', '    conclusions:', '      - undercut(A)', '    premises:', '      - covers_only(A,K)', '      - concludes_beyond(A,K)', '    exceptions:', '      - carries_over(A,K)']]
+CHANGE6_D188 += [insert(2068, text, ADD, _D188, scheme='definition_unfolding') for text in ['', '  - id: definition_unfolding', '    meta:', '      title: Unfolding a Definition', '      source: >', "        WAG's scheme from candidate C028 (decision D176, 2026-12-22; proposal D188, change 6 (a)). From a thing's", "        being of a defined kind to its meeting the definition's condition: the converse of", '        definition_to_verbal_classification, and a rule of proof writing (Velleman 2019, p. 105; Cummings 2020, p.', '        37). Among the arguments by rule, a strict child of established_rule (D177): no exception; that the term is', "        meant in the definition's sense where the thing is called by it is an assumption (X6). Not in the compendium.", '    variables: [O,G,D]', '    conclusions:', '      - satisfies_definition(O,D)', '    premises:', '      - instance(O,G)', '      - defined_by(G,D)', '    assumptions:', '      - used_in_sense(O,G,D)']]
 CHANGE6_D188 += [insert(2068, text, ADD, _D188, scheme='reductio') for text in ['', '  - id: reductio', '    meta:', '      title: Reductio ad Absurdum', '      source: >', "        WAG's scheme from candidate C029 (decision D176, 2026-12-22; proposal D188, change 6 (a)). A supposition is", '        refuted by an impossibility derived from it with what is granted; listed under deductive reasoning by Walton,', '        Reed and Macagno (2008, p. 349) and Walton (2013, p. 110). Strict (D177): no exception; that the derivation', '        used no other open supposition is an assumption. Not in the compendium.', '    variables: [S,C]', '    conclusions:', '      - ¬S', '    premises:', '      - supposed(S)', '      - follows_under(S,C)', '      - contradictory(C)', '    assumptions:', '      - only_supposition(S,C)']]
 
 OPS += CHANGE6_D188

@@ -1294,10 +1294,10 @@
       }
      ],
      "conclusion_map": {
-      "note": "restated: the book concludes that the rule is valid; walton.yml concludes that the rule, usually_properties(P1,P2), holds for Y, valid_rule(Y,P1,P2), which names the rule (X5, D186 #4; it was valid_rule(Y), \"The rule is valid for Y.\")",
+      "note": "restated: the book concludes that the rule is valid; walton.yml concludes that the rule, usually_properties(P1,P2), is valid, valid_rule(P1,P2), which names the rule (X5, D186 #4; it was valid_rule(Y), \"The rule is valid for Y.\")",
       "walton": [
        {
-        "formula": "valid_rule(Y,P1,P2)",
+        "formula": "valid_rule(P1,P2)",
         "locus": "conclusion"
        }
       ]
@@ -1499,7 +1499,7 @@
       },
       {
        "cq": "CQ3",
-       "note": "a case like the source in which the claim failed is a counter-analogy: an analogy from that case for the opposite claim, which rebuts the conclusion",
+       "note": "a case like the source in which the claim failed is a counter-analogy: an analogy from that case for the opposite claim, which rebuts the conclusion; the game asks for a case similar to the target, as that analogy's premise similar_to(C3,C2) requires (the shoes from the same store, p. 63)",
        "walton": [
         {
          "formula": "P2",

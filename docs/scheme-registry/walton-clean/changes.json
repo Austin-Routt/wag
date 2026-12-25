@@ -513,8 +513,8 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  carries_over/2: \"The rest of what argument %[1]s concludes is relevantly like %[2]s, so what its grounds show of %[2]s holds there too.\"",
-  "reason": "template for proposal D188's schemes, in our own words, reworded after the D047 review of change 6 (a), round 1 (2026-12-25), C036-1: the exception is the transfer by likeness that its question asks about, where the template stated the result"
+  "after": "  carries_over/2: \"What argument %s concludes beyond %s is relevantly like what its grounds are about, so they support it too.\"",
+  "reason": "template for proposal D188's schemes, in our own words, reworded after the D047 review of change 6 (a), round 1 (2026-12-25), C036-1: the exception is the transfer by likeness that its question asks about, where the template stated the result; each argument named once, as Carneades's validator requires, and worded more plainly under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly)"
  },
  {
   "line": 76,
@@ -997,8 +997,8 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  established_action_warrant/4: \"In case %s, if rule %s is established for actor %s and its action types take in %s, the actor must do it unless a relevant exception applies.\"",
-  "reason": "template for proposal D019-D020-D024-D026's schemes, in our own words, reworded after the D047 review of change 6 (a), round 1 (2026-12-25), as the owner's choice 2 has it (RULES #2): the warrant is the book's conditional, 55.1's major premise (Walton, Reed and Macagno 2008, p. 343), where the schemes library's words asserted the duty the argument concludes (D025)"
+  "after": "  established_action_warrant/4: \"In case %s, if rule %s is established for actor %s and requires types of actions that include %s, then the actor must carry it out unless the case is an exception.\"",
+  "reason": "template for proposal D019-D020-D024-D026's schemes, in our own words, reworded after the D047 review of change 6 (a), round 1 (2026-12-25), as choice 2 has it (RULES #2), settled by the developer under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly): the warrant is the book's conditional, 55.1's major premise, in its own words and CQ1's (Walton, Reed and Macagno 2008, p. 343: types of actions that include A, which x must carry out unless the case is an exception), where the schemes library's words asserted the duty the argument concludes (D025)"
  },
  {
   "line": 124,
@@ -2812,8 +2812,8 @@
   "category": "repair — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  unconsidered_alternative/2: \"Besides %s and %s there is a further answer to the same question, not considered, so ruling out the first does not settle on the second.\"",
-  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13); reworded after the D047 review of change 6 (a), round 1 (2026-12-25), D186 #7: the alternative not considered is a further answer to the same question, which weakens the elimination, not any other possibility"
+  "after": "  unconsidered_alternative/2: \"Besides %s and %s there is another answer to the same question that was not considered, so ruling out the first does not establish the second.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13); reworded after the D047 review of change 6 (a), round 1 (2026-12-25), D186 #7: the alternative not considered is a further answer to the same question, which weakens the elimination, not any other possibility; worded more plainly under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly)"
  },
  {
   "line": 380,
@@ -2845,8 +2845,8 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  used_in_sense/2: \"Here %s is meant in the sense given by the definition %s.\"",
-  "reason": "template for proposal D188's schemes, in our own words"
+  "after": "  used_in_sense/3: \"When %s is called %s, the term is meant in the sense given by the definition %s.\"",
+  "reason": "template for proposal D188's schemes, in our own words, bound to the thing after the D047 review of change 6 (a), round 1 (2026-12-25): X6, settled by the developer under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly), and checked in the review's round 2: used_in_sense(G,D) named neither the thing nor the argument, so a challenge of one use of the term counted against every argument that used it in that sense; a word's sense is fixed occurrence by occurrence (an equivocation is a word meant one way in one occurrence and another way in another: Walton 1996, Fallacies Arising from Ambiguity, pp. 5-6), so used_in_sense(O,G,D) speaks of calling O a G"
  },
  {
   "line": 385,
@@ -2867,8 +2867,8 @@
   "category": "repair — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  valid_rule/3: \"The rule that whatever has %[2]s usually has %[3]s holds for %[1]s.\"",
-  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: the D047 review of change 6 (a), round 1 (2026-12-25), X5 (D186 #4), settled by the developer from the literature as X2 was, and checked in the review's round 2: illustration concluded valid_rule(Y), which names no rule, so that two illustrations of one individual by two rules concluded one statement; it concludes valid_rule(Y,P1,P2), that the rule usually_properties(P1,P2) holds for Y, a local reading of 6.2's conclusion that the rule is valid (Walton, Reed and Macagno 2008, p. 315), so that the link to 6.2 is partial, its conclusion restated (links.json). valid_rule/1 is kept as an orphan"
+  "after": "  valid_rule/2: \"The rule that whatever has property %s usually has property %s is valid.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: the D047 review of change 6 (a), round 1 (2026-12-25), X5 (D186 #4), settled by the developer from the literature as X2 was, and checked in the review's round 2: illustration concluded valid_rule(Y), which names no rule, so that two illustrations of one individual by two rules concluded one statement; it concludes valid_rule(P1,P2), that the rule usually_properties(P1,P2) is valid, as 6.2's conclusion is about the rule, not the case (Walton, Reed and Macagno 2008, p. 315), so that two rules conclude two statements and two illustrations of one rule support one; the link to 6.2 is partial, its conclusion restated (links.json). valid_rule/1 is kept as an orphan"
  },
  {
   "line": 388,
@@ -2879,7 +2879,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "  waivable_for_exceptions/1: \"%s can be waived for any case that is an exception to it.\"",
-  "reason": "template for proposal D019-D020-D024-D026's schemes, in our own words, reworded after the D047 review of change 6 (a), round 1 (2026-12-25), as the owner's choice 3 has it (RULES #3): any case, as 56's major premise is general over its case (Walton, Reed and Macagno 2008, p. 344), choice (C1)'s decided wording"
+  "reason": "template for proposal D019-D020-D024-D026's schemes, in our own words, reworded after the D047 review of change 6 (a), round 1 (2026-12-25), as choice 3 has it (RULES #3), settled by the developer under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly): any case, as 56's major premise is general over its case (Walton, Reed and Macagno 2008, p. 344: if the case of x is an exception, the rule can be waived in the case of x), choice (C1)'s decided wording"
  },
  {
   "line": 388,
@@ -3197,8 +3197,8 @@
   "category": "repair — owner decision",
   "needs_owner_approval": false,
   "before": "      - valid_rule(Y)",
-  "after": "      - valid_rule(Y,P1,P2)",
-  "reason": "change 6, proposal D186: the D047 review of change 6 (a), round 1 (2026-12-25), X5 (D186 #4), settled by the developer from the literature as X2 was, and checked in the review's round 2: illustration concluded valid_rule(Y), which names no rule, so that two illustrations of one individual by two rules concluded one statement; it concludes valid_rule(Y,P1,P2), that the rule usually_properties(P1,P2) holds for Y, a local reading of 6.2's conclusion that the rule is valid (Walton, Reed and Macagno 2008, p. 315), so that the link to 6.2 is partial, its conclusion restated (links.json). valid_rule/1 is kept as an orphan"
+  "after": "      - valid_rule(P1,P2)",
+  "reason": "change 6, proposal D186: the D047 review of change 6 (a), round 1 (2026-12-25), X5 (D186 #4), settled by the developer from the literature as X2 was, and checked in the review's round 2: illustration concluded valid_rule(Y), which names no rule, so that two illustrations of one individual by two rules concluded one statement; it concludes valid_rule(P1,P2), that the rule usually_properties(P1,P2) is valid, as 6.2's conclusion is about the rule, not the case (Walton, Reed and Macagno 2008, p. 315), so that two rules conclude two statements and two illustrations of one rule support one; the link to 6.2 is partial, its conclusion restated (links.json). valid_rule/1 is kept as an orphan"
  },
  {
   "line": 610,
@@ -14516,7 +14516,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        sightings in four discussions; proposal D188, to be decided under D047 in change 6 (a)'s round). An",
+  "after": "        sightings in four discussions; proposal D188, decided under D047 in change 6 (a)'s review, 2026-12-25). An",
   "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -14527,7 +14527,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        undercutter: the grounds of an argument bear only on part of what it concludes (some of the cases, an earlier",
+  "after": "        undercutter: the grounds of an argument are about only part of what it concludes (some of the cases, an earlier",
   "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -14769,7 +14769,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "        meant in the definition's sense is an assumption. Not in the compendium.",
+  "after": "        meant in the definition's sense where the thing is called by it is an assumption (X6). Not in the compendium.",
   "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
  },
  {
@@ -14857,7 +14857,7 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "      - used_in_sense(G,D)",
+  "after": "      - used_in_sense(O,G,D)",
   "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
  },
  {

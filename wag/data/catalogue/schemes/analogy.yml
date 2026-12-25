@@ -165,8 +165,8 @@ critical_questions:
     label: CQ3
   game:
     id: CQ:other_case
-    text: Is there another case, as like the target as the source is, in which the
-      counterpart of the claim did not hold?
+    text: Is there another case, similar to the target, in which the claim did not
+      hold?
     locus: conclusion
   targets: [{formula: P2, locus: conclusion}]
   note: 'The book asks for another case like the source, C1, in which the claim failed,
@@ -177,10 +177,12 @@ critical_questions:
     an undercutter, was removed with D001. The book''s own uses put the likeness with
     the target (the new shoes and the shoes from the same store, pp. 56, 63; Walton
     2006, p. 98), as the counter-analogy''s premise does, so the paraphrase asks for
-    a case as like the target as the source is, where D001 approved "like the source":
-    the owner''s choice 1 after the D047 review of change 6 (a), round 1 (2026-12-25).'
-  paraphrase: Is there another case, as like the target as the source is, in which
-    the counterpart of the claim did not hold?
+    a case similar to the target, where D001 approved "like the source", in the words
+    of CQ1 and CQ2 (the target, the claim): choice 1 after the D047 review of change
+    6 (a), round 1, settled by the developer under the owner''s rule of 2026-12-25,
+    as the owner found "as like the target as the source is" hard to understand.'
+  paraphrase: Is there another case, similar to the target, in which the claim did
+    not hold?
   answer: 'The critic, who answers it with a counter-analogy: an analogy from the
     further case for the opposite of P2, which rebuts the conclusion; Carneades weighs
     the two. The counter-analogy''s own premise is similar_to(C3,C2), C3 being the
@@ -483,7 +485,7 @@ history:
 - date: "2026-12-25"
   by: Claude Code
   what: 'The D047 review of change 6 (a), round 1 (GAME #1, #2): 7/CQ3''s paraphrase,
-    and so the game''s CQ:other_case, asks for a case as like the target as the source
-    is (the owner''s choice 1); its answer says that the counter-analogy''s premise
-    is similar_to(C3,C2); the game-questions discrepancy names the question analogy''s
-    edges leave out'
+    and so the game''s CQ:other_case, asks for a case similar to the target (choice
+    1, worded plainly under the owner''s rule of 2026-12-25); its answer says that
+    the counter-analogy''s premise is similar_to(C3,C2); the game-questions discrepancy
+    names the question analogy''s edges leave out'

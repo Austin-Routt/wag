@@ -76,10 +76,12 @@ summary: '**What changes.** Change 6''s catalogue part (a) applies to walton.yml
   the book prints its conclusion (p. 317).
 
   - illustration (X2): the rule usually_properties(P1,P2), over any individual, as from_example concludes it since D014 (pp. 314-315;
-  Walton 1995, pp. 134-135); X, in no other formula, goes. Its conclusion names the rule it illustrates (X5): valid_rule(Y,P1,P2), "The
-  rule that whatever has %[2]s usually has %[3]s holds for %[1]s.", where valid_rule(Y) named the individual alone, so that two illustrations
-  of one individual by two rules concluded one statement. The book concludes "The rule is valid." (p. 315); WAG concludes that the rule
-  holds for Y, so the link to 6.2 is partial, not exact.
+  Walton 1995, pp. 134-135); X, in no other formula, goes. Its conclusion names the rule it illustrates (X5): valid_rule(P1,P2), "The
+  rule that whatever has property %s usually has property %s is valid.", where valid_rule(Y) named the individual alone, so that two illustrations
+  of one individual by two rules concluded one statement. The book concludes "The rule is valid." (p. 315), of the rule, not the case,
+  and so does WAG, so that two illustrations of one rule support one statement; it names the rule, so the link to
+  6.2 is partial, not exact (settled so on 2026-12-25 under the owner''s rule of that day, where round 2''s first
+  draft read the conclusion of Y).
 
   - precaution (new, D083, C008): negative_consequences_modal with catastrophic(G) and irreversible(G), each a premise; its exceptions
   and conclusion kept, so it reaches the practical conclusion only by bridge_from_possible_harm.
@@ -151,7 +153,7 @@ summary: '**What changes.** Change 6''s catalogue part (a) applies to walton.yml
 effects:
 - walton.yml, through walton-clean/tools/edits.py (CHANGE6_D186), with its CHANGELOG rows and the changelog's notes (the owner's table,
   the 0-ary atoms, the concerns on witness_testimony, exception_to_rule and opposition-normative), and since the review's first round
-  X4's and X5's formulas and templates (inapplicable_rule/2 and valid_rule/3, their one-place forms left as orphans); check/run.sh regenerates
+  X4's and X5's formulas and templates (inapplicable_rule/2 and valid_rule/2, their one-place forms left as orphans); check/run.sh regenerates
   the derived files; the annotation engine's copy, wag/data/annotation/walton.yml, is copied.
 - 'links.json, as the links below: 1''s CQ2, 3''s premise maps and CQ1-CQ3, 4''s acceptance premise and CQ1, 6.2''s first premise and,
   since X5, its conclusion, the link partial, 11.2''s premises and conclusion (in the cleaned spelling), 13.2''s major premise and conclusion,
@@ -196,7 +198,7 @@ effects:
 - 'The released records (the seven releases, the gold''s copies, the reference''s copy and release v2) are recoded by change 6''s own
   script (REGISTER-C6 §4): a mapping where one suffices (alternative_normative''s two formulas, in_domain(S,D), sign''s more_reliable(A,B)
   from the instance''s bindings, correlation''s more_than_coincidence, opposition-normative''s two premises, illustration''s rule and,
-  since X5, its conclusion valid_rule(Y,P1,P2), the new exceptions supplied); a reading where a new variable must be bound (witness_testimony''s
+  since X5, its conclusion valid_rule(P1,P2), the new exceptions supplied); a reading where a new variable must be bound (witness_testimony''s
   T, exception_to_rule''s C2, which inapplicable_rule(R,C2) binds too since X4) goes to review. opposition-normative''s minor premise moves
   from receives_evaluation(A,X2) to receives_evaluation(A,X): for an instance coded with the old minor premise, which the book misprints,
   that changes the evaluation it asserts, so the rename is flagged for review where an instance has it (none of the seven releases or
@@ -388,7 +390,7 @@ schemes:
   assumptions: []
   exceptions: []
   conclusions:
-  - valid_rule(Y,P1,P2)
+  - valid_rule(P1,P2)
 - id: bridge_from_popular_opinion
   meta:
     title: From General Acceptance to the Claim (bridge)
@@ -516,10 +518,10 @@ language:
   more_than_coincidence/2: The correlation between %s and %s is more than a coincidence.
   needed_for/2: '%s is needed for %s.'
   testifies/2: '%s gave %s as testimony.'
-  unconsidered_alternative/2: Besides %s and %s there is a further answer to the same question, not considered, so ruling out the
-    first does not settle on the second.
+  unconsidered_alternative/2: Besides %s and %s there is another answer to the same question that was not considered, so ruling
+    out the first does not establish the second.
   unreliable_in_domain/2: '%s is not a reliable source on %s, however sincere.'
-  valid_rule/3: The rule that whatever has %[2]s usually has %[3]s holds for %[1]s.
+  valid_rule/2: The rule that whatever has property %s usually has property %s is valid.
 questions:
   sign:
   - id: 30/CQ1
@@ -763,10 +765,10 @@ links:
     - formula: same_properties(Y,P1,P2)
       locus: premise
   conclusion_map:
-    note: 'restated: the book concludes that the rule is valid; walton.yml concludes that the rule, usually_properties(P1,P2), holds for
-      Y, valid_rule(Y,P1,P2), which names the rule (X5, D186 #4; it was valid_rule(Y), "The rule is valid for Y.")'
+    note: 'restated: the book concludes that the rule is valid; walton.yml concludes that the rule, usually_properties(P1,P2), is
+      valid, valid_rule(P1,P2), which names the rule (X5, D186 #4; it was valid_rule(Y), "The rule is valid for Y.")'
     walton:
-    - formula: valid_rule(Y,P1,P2)
+    - formula: valid_rule(P1,P2)
       locus: conclusion
   cq_map: []
 - entry: '11.2'
@@ -1451,8 +1453,8 @@ examples:
     P1: being a metal
     P2: expanding when heated
   note: 'The rule is usually_properties(P1,P2), over any individual, as from_example concludes it (X2, D014). The conclusion names
-    it too (X5): valid_rule(Y,P1,P2), that the rule from being a metal to expanding when heated holds for the rail, so the rail''s illustrating
-    another rule, that iron rusts in the rain, say, concludes another statement.'
+    it too (X5): valid_rule(P1,P2), that the rule from being a metal to expanding when heated is valid, as the rail illustrates it, so the rail''s illustrating
+    another rule, that iron rusts in the rain, say, concludes another statement, and a second metal rail illustrating the same rule supports the same one.'
 - scheme: illustration
   title: The walked dog
   invented: true

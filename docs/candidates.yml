@@ -2752,7 +2752,7 @@ candidates:
       date: "2026-12-22"
       by: "owner (\"As long as the data and its analysis supports it, unfolding a definition and reductio should both enter the catalogue (D176)\")"
       result: add
-      recorded: "docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.2). Applied by proposal D188 (change 6 (a), 2026-12-24) as definition_unfolding, in that design's strict form: the sketch's exception other_definition(G,D) is the assumption used_in_sense(G,D); the sketch and its examples left the registry then (the proposal keeps examples of its kind). The D047 round reviews its form and D176's condition; a finding against that condition goes to the owner"
+      recorded: "docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.2). Applied by proposal D188 (change 6 (a), 2026-12-24) as definition_unfolding, in that design's strict form: the sketch's exception other_definition(G,D) is the assumption used_in_sense(O,G,D) (X6, 2026-12-25; it was used_in_sense(G,D)); the sketch and its examples left the registry then (the proposal keeps examples of its kind). The D047 round reviews its form and D176's condition; a finding against that condition goes to the owner"
     found:
       - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
       - "The proof-family test (D178): a blind vote of four voters and Gemini on questions that name no move, 2026-12-22"
@@ -2981,7 +2981,7 @@ candidates:
         found: "The proof-family test (D178), 2026-12-22"
         verified: "its blind vote: 2 of 4, with Gemini"
     needs:
-      - "Applied by proposal D188 (change 6 (a)) as definition_unfolding. Left: the D047 round's review of its form, and change 6 (a)'s gate (the workspace's REGISTER-C6.md)."
+      - "Applied by proposal D188 (change 6 (a)) as definition_unfolding. The D047 review's round 1 (2026-12-25) found the data support it; its assumption names O since (X6), which round 2 checks. Left: round 2, and change 6 (a)'s gate (the workspace's REGISTER-C6.md)."
     open:
       - "One scheme for every definition, or a family by the kind of definition (a property, a condition with quantifiers, a construction)?"
 
@@ -3090,7 +3090,7 @@ candidates:
         found: "The proof-family test (D178), 2026-12-22"
         verified: "its blind vote: 3 of 4"
     needs:
-      - "Applied by proposal D188 (change 6 (a)) as reductio. Left: the D047 round's review of its form, and change 6 (a)'s gate (the workspace's REGISTER-C6.md). The engine's questions for later (D177 §7): a strict argument's weight, and scope for suppositions."
+      - "Applied by proposal D188 (change 6 (a)) as reductio. The D047 review's round 1 (2026-12-25) found the data support it, narrowly. Left: its round 2 on the fixes, and change 6 (a)'s gate (the workspace's REGISTER-C6.md). The engine's questions for later (D177 §7): a strict argument's weight, and scope for suppositions."
     open:
       - "Does a reductio of a universal claim, which ends in a counterexample, belong here or with counterexample?"
 
@@ -3364,13 +3364,13 @@ candidates:
     kind: scheme
     relation:
       kind: new
-      why: "An undercutter of any argument whose grounds bear only on part of what it concludes. Its sightings undercut arguments of three schemes, so it has no single base to be a question of; its form, applied by proposal D188 as partial_ground, shares only the conclusion undercut(A) with parallel_argument_refutation, 7 formulas from it."
+      why: "An undercutter of any argument whose grounds are about only part of what it concludes. Its sightings undercut arguments of three schemes, so it has no single base to be a question of; its form, applied by proposal D188 as partial_ground, shares only the conclusion undercut(A) with parallel_argument_refutation, 7 formulas from it."
     group: inference-attacks
     found:
       - "The Other analysis, from the coders' names for the steps they coded Other (draft D-02; wag-workspace verify/other-analysis-2026-12-16), 2026-12-16"
       - "Change 5's census of the released Other steps (wag-workspace verify/change5-2026-12-16/REGISTER-C5.md §3, §11), 2026-12-18"
     confidence: medium
-    what: "A reply that an argument's grounds bear only on part of what it concludes (some of the cases, an earlier time, a condition), so the argument as stated does not support its conclusion."
+    what: "A reply that an argument's grounds are about only part of what it concludes (some of the cases, an earlier time, a condition), so the argument as stated does not support its conclusion."
     compares: "what an argument's grounds cover, and what it concludes"
     concludes: "that the argument is undercut, as stated (an argument for the narrower conclusion is another one)"
     closest:
@@ -3419,7 +3419,7 @@ candidates:
         found: "the Other analysis, 2026-12-16 (a coder's name)"
         verified: "change 5's census, 2026-12-18: 3 of 3 counted voters; 2 of 2 without the named reviewer's model"
     needs:
-      - "Applied by proposal D188 (change 6 (a), 2026-12-24) as partial_ground, to be decided under D047 in change 6 (a)'s round; the register records that decision (D188) when the round returns, and a rejection removes the scheme before the gate kit is built (wag-workspace verify/change6-2026-12-23/REGISTER-C6.md §2)."
+      - "Applied by proposal D188 (change 6 (a), 2026-12-24) as partial_ground; the D047 review's round 1 (2026-12-25) decided to add it, and its round 2 checks the fixes; the register records the decision (D188) with change 6 (a)'s acceptance (wag-workspace verify/change6-2026-12-23/REGISTER-C6.md §2)."
     open:
       - "The census showed its voters the draft's name and description, and one of the description's examples came from 34335.130: re-read the steps with questions that name no pattern, as D178 did for C028 and C029?"
       - "Where the reply means the narrower conclusion, is the step a correction of the argument (another argument) rather than an undercutter?"

@@ -6,16 +6,14 @@ stderr during import: ""
 schemes: 156, language keys: 537
 
 == 2. Carneades validator ==
-before instantiation: 4 problem(s)
+before instantiation: 3 problem(s)
   [argument scheme] ad_hominem: variable declared but not used: S
   [argument scheme] ad_hominem: variable not used in premises or deletions: S
   [argument scheme] ad_hominem: variable not used in premises or deletions: S
-  [language] carries_over/2: format string has incorrect number of placeholders (verbs): 2
-after instantiating every scheme: 4 problem(s)
+after instantiating every scheme: 3 problem(s)
   [argument scheme] ad_hominem: variable declared but not used: S
   [argument scheme] ad_hominem: variable not used in premises or deletions: S
   [argument scheme] ad_hominem: variable not used in premises or deletions: S
-  [language] carries_over/2: format string has incorrect number of placeholders (verbs): 2
 
 == 3. InstantiateScheme ==
   1 popular_opinion                            PASS  args=1/1 premises+assumptions=2 exceptions=1
@@ -184,7 +182,7 @@ declared variables used in no formula (informational): 0
 == per scheme (checks 2-4) ==
 schemes passing every check: 155 of 156
   FAIL ad_hominem (2 problem(s))
-problems not tied to one scheme (language keys etc.): 1
+problems not tied to one scheme (language keys etc.): 0
 
 == GATE ==
 1_import       PASS

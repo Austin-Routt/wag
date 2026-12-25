@@ -64,15 +64,20 @@ func TestPromptsRefusesAnUnknownDataset(t *testing.T) {
 }
 
 // The annotators' instrument is frozen for its gate: `wag-llm prompts
-// --dataset kialo-13292-batch2` writes, byte for byte, change 6 (a)'s prompt as
-// the catalogue's branch of the D047 review's round 2 makes it (2026-12-25),
-// 363,784 characters, sha256 d91c4a70…: walton.yml with exception_to_rule's
-// inapplicable_rule(R,C2) and illustration's valid_rule(Y,P1,P2), seven
-// templates reworded and track_record gone with its five; questions.json (57
-// CQ1 at the new formula, 6.2 partial); families.json (track_record out of F01
-// and F14, definition_unfolding in F07, D026's note); and the game's
-// CQ:other_case asking for another case as like the target as the source is.
-// The integration of round 2's three branches pins its own. Before it, as
+// --dataset kialo-13292-batch2` writes, byte for byte, change 6 (a)'s prompt
+// for round 2 of its D047 review (2026-12-25), 382,217 characters, sha256
+// e9353b26…: round 2's three branches merged, and the forms and wordings the
+// developer settled under the owner's rule of 2026-12-25 (docs/process.md).
+// The guidelines after the review's first round (REVIEW-GUIDELINES #1 to #15,
+// the check's B1 to B4, REVIEW-RULES #1 and #12); walton.yml with
+// exception_to_rule's inapplicable_rule(R,C2), illustration's valid_rule(P1,P2)
+// and definition_unfolding's used_in_sense(O,G,D) (X4 to X6), templates added
+// or reworded plainly, each argument once, and track_record gone with its five;
+// questions.json (57 CQ1 at the new formula, 6.2 partial); families.json
+// (track_record out of F01 and F14, definition_unfolding in F07, D026's note);
+// and the game's CQ:other_case asking for another case similar to the target.
+// Round 2's branches measured 363,784 characters (sha256 d91c4a70…, the
+// catalogue's) and 383,585 (faccd2b4…, the guidelines'). Before them, as
 // change 6 (a)'s integration branch merged it (wt/change6a), 365,228
 // characters, sha256 e9043386…. Its guidelines are those of the prompt below (364,078 characters,
 // sha256 ef2388ec…) with three corrections of the system review of 24 December
@@ -114,10 +119,10 @@ func TestTheAnnotatorsInstrumentIsFrozen(t *testing.T) {
 	if err := json.Unmarshal(b, &pf); err != nil {
 		t.Fatal(err)
 	}
-	const system = "d91c4a7064393f18b703361bea99ae899ad825e54cf36174be2f0643bc882dea"
-	const file = "3d071cfcf391d22249db1acdd111aac5745c0bb23bef9c730e82dd6b216612a0"
-	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 363784 {
-		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 363784", pf.SystemSHA256, len([]rune(pf.System)), system)
+	const system = "e9353b262b20581bc1b4b638a48e56a9129379d5b7e433ae26113bceeb6d3d65"
+	const file = "aeb44586157117f2755b1dc7ddb32cce60b396d9b8e992ad7a95b50bcf9f3485"
+	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 382217 {
+		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 382217", pf.SystemSHA256, len([]rune(pf.System)), system)
 	}
 	if h := sha256.Sum256(b); hex.EncodeToString(h[:]) != file {
 		t.Errorf("the prompts file changed: sha256 %s, frozen %s", hex.EncodeToString(h[:]), file)

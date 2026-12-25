@@ -250,7 +250,7 @@ D186 = {
             'rename': [('premise', 'usually_properties(X,P1,P2)', 'usually_properties(P1,P2)')],
             'variables': ['Y', 'P1', 'P2'],  # X, in no other formula, goes
             # the conclusion names the rule (X5, D186 #4): P1 and P2 are bound in the premises, so still a mapping
-            'conclusion': ('valid_rule(Y)', 'valid_rule(Y,P1,P2)'),
+            'conclusion': ('valid_rule(Y)', 'valid_rule(P1,P2)'),
         },
         'witness_testimony': {
             'decisions': 'D034, D035',

@@ -21,7 +21,7 @@ formulas:
   - usually_properties(P1,P2)
   - same_properties(Y,P1,P2)
   conclusions:
-  - valid_rule(Y,P1,P2)
+  - valid_rule(P1,P2)
 book:
 - entry: "6.2"
   title: Argument from Illustration
@@ -51,10 +51,10 @@ premise_map:
   status: generated
 - entry: "6.2"
   label: Conclusion
-  formulas: [{formula: 'valid_rule(Y,P1,P2)', locus: conclusion}]
+  formulas: [{formula: 'valid_rule(P1,P2)', locus: conclusion}]
   note: 'restated: the book concludes that the rule is valid; walton.yml concludes
-    that the rule, usually_properties(P1,P2), holds for Y, valid_rule(Y,P1,P2), which
-    names the rule (X5, D186 #4; it was valid_rule(Y), "The rule is valid for Y.")'
+    that the rule, usually_properties(P1,P2), is valid, valid_rule(P1,P2), which names
+    the rule (X5, D186 #4; it was valid_rule(Y), "The rule is valid for Y.")'
   status: generated
 critical_questions: []
 summary:
@@ -100,14 +100,15 @@ discrepancies:
     X5, D186 #4). same_properties(Y,P1,P2) says of the case what from_example''s has_properties(A,P1,P2)
     says under another name.'
   decision: 'Settled 2026-12-25 by the developer from the literature, as X2 was, and
-    checked in the review''s round 2: the conclusion is valid_rule(Y,P1,P2), "The
-    rule that whatever has P1 usually has P2 holds for Y.", which names the rule,
-    so that two rules illustrated by one Y conclude two statements (an engine test,
-    TestChange6R2IllustrationNamesItsRule). It reads the book''s conclusion locally,
-    of Y, where the book concludes that the rule is valid, so the link to 6.2 is partial,
-    its conclusion restated (links.json); valid_rule/1 is kept as an orphan. same_properties(Y,P1,P2)
-    is as it was (X2''s note leaves it): noted for the slice that plays the example
-    family.'
+    checked in the review''s round 2: the conclusion is valid_rule(P1,P2), "The rule
+    that whatever has property P1 usually has property P2 is valid.", which names
+    the rule, so that two rules illustrated by one Y conclude two statements and two
+    illustrations of one rule support one (an engine test, TestChange6R2IllustrationNamesItsRule).
+    It is the book''s conclusion, which is about the rule, not the case (p. 315; settled
+    so under the owner''s rule of 2026-12-25, where round 2''s first draft read it
+    of Y); the link to 6.2 is partial, its conclusion restated (links.json); valid_rule/1
+    is kept as an orphan. same_properties(Y,P1,P2) is as it was (X2''s note leaves
+    it): noted for the slice that plays the example family.'
   status: drafted by Claude Code, 2026-12-25
 classification:
   source: ""
@@ -135,6 +136,6 @@ history:
     and what X2 leaves as it is'
 - date: "2026-12-25"
   by: Claude Code
-  what: 'The D047 review of change 6 (a), round 1 (X5, D186 #4): the conclusion valid_rule(Y,P1,P2)
-    names the rule, and the link to 6.2 is partial; the discrepancy on the conclusion
-    records it'
+  what: 'The D047 review of change 6 (a), round 1 (X5, D186 #4): the conclusion valid_rule(P1,P2)
+    names the rule (6.2''s conclusion is about the rule, not Y), and the link to 6.2
+    is partial; the discrepancy on the conclusion records it'

@@ -131,12 +131,11 @@ summary:
 contrasts:
 - scheme: illustration
   text: 'Choose illustration when the rule is already among the premises and the case
-    is cited as confirming it, so that it concludes that the rule holds for the case,
-    valid_rule(Y,P1,P2) (since the D047 review of change 6 (a), round 1, X5, D186
-    #4); choose from_example when the case is the evidence offered for a rule not
-    yet granted, which it concludes, usually_properties(P1,P2). Since X2 (proposal
-    D186) the two share the rule''s formula, so an example''s conclusion can back
-    an illustration''s premise.'
+    is cited as confirming it, so that it concludes that the rule is valid, valid_rule(P1,P2)
+    (since the D047 review of change 6 (a), round 1, X5, D186 #4); choose from_example
+    when the case is the evidence offered for a rule not yet granted, which it concludes,
+    usually_properties(P1,P2). Since X2 (proposal D186) the two share the rule''s
+    formula, so an example''s conclusion can back an illustration''s premise.'
   status: drafted by Claude Code, 2026-12-25
 - scheme: from_model
   text: Choose from_model when an admired individual's conduct is held up for others

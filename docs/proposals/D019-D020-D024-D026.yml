@@ -66,8 +66,7 @@
 # if change 6's gate keeps it. The application takes the recommended text of
 # every choice, (C1)-(C7). (C2), (C3), (C5) and (C7) are the owner's standing
 # rule's once change 6's D047 review agrees; (C1), (C4) and (C6) reword D104,
-# D105 and D109 and are put to the owner, and the application stands on their
-# recommended texts until the owner answers. The point (g) below, under D104,
+# D105 and D109 and are put to the owner, who took their recommended texts. The point (g) below, under D104,
 # is change 6's X3 (the workspace's verify/change6-2026-12-23/decisions/
 # X3-exceptional-duplicate.md). Counted at the application, where the effects
 # give counts simulated at 249d396: the extended game asks 153 questions, 34 of
@@ -201,10 +200,11 @@ summary: |-
     the generic form, as the schemes library has it, with its templates: in
     case C, rule R is established for the agent P and requires the action A as
     an instance of its action types; and, the warrant, if R is established for
-    P and its action types take in A, P must do A unless a relevant exception
-    applies (the book's conditional, p. 343, into which the D047 review's first
-    round reworded the library's warrant, its choice 2, taken as recommended
-    until the owner answers); unless another rule conflicts or overrides, or the
+    P and requires types of actions that include A, P must carry it out unless
+    the case is an exception (the book's conditional in its own words and CQ1's,
+    p. 343, into which the D047 review's first round reworded the library's
+    warrant, its choice 2, settled by the developer under the owner's rule of
+    2026-12-25); unless another rule conflicts or overrides, or the
     case gives P an exception or excuse (55.1 CQ2, CQ3); so P must do A. It
     concludes
     must_do(P,A), the regulative rule's predicate, so the two meet on one
@@ -769,7 +769,7 @@ language:
   rule_exception_or_excuse/2: "An exceptional case or an adequate excuse defeats rule %s in its application to conclusion %s."
   applicable/1: "Rule %s applies to the case at hand."
   established_action_rule/4: "In case %s, rule %s is established for actor %s and requires action %s as an instance of its action types."
-  established_action_warrant/4: "In case %s, if rule %s is established for actor %s and its action types take in %s, the actor must do it unless a relevant exception applies."
+  established_action_warrant/4: "In case %s, if rule %s is established for actor %s and requires types of actions that include %s, then the actor must carry it out unless the case is an exception."
   conflicting_action_rule/4: "In case %s, an established rule conflicts with or overrides rule %s for actor %s and action %s."
   action_rule_excuse/4: "Case %s supplies an exception, extenuating circumstance or excuse under rule %s for actor %s's noncompliance with action %s."
   rule_evaluation/2: "When %s is the case, the evaluation %s is justified."

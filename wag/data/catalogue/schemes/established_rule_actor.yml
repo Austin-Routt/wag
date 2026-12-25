@@ -103,8 +103,9 @@ critical_questions:
   answer: 'The critic, who raises it with an argument for the exception (D003): an
     exception, an extenuating circumstance or an excuse in case C under R for P and
     A. No scheme concludes action_rule_excuse(C,R,P,A) (the bridge reaches the generic
-    form''s exception only): the guidelines'' R5.4 codes such a claim, and an answer
-    route to this question is a candidate.'
+    form''s exception only): the guidelines'' R5.4 codes such a claim, except one
+    about the actor''s eligibility alone that neither says nor implies that the rule
+    is waived, which takes other (OC19-e); an answer route to this question is a candidate.'
   status: drafted by Claude Code, 2026-12-24
 summary:
   text: Use it when an agent P is said to have to do an action A because a rule R,

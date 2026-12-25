@@ -51,14 +51,22 @@ decisions:
   docs: ["docs/review-2026-10-13-part5.md §7", "docs/review-2026-10-15-part6.md §4", "docs/catalogue-alignment.md §3 C5", "docs/proposals/D001-D028-D029.md"]
   decided:
     date: "2026-10-22"
-    by: owner
+    by: "owner; amended by the developer under the owner's rule of 2026-12-25 (questions of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic: docs/process.md), after the D047 review of change 6 (a), round 1 (wag-workspace verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md)"
     decision: >-
       Option C, in the form of proposal D001-D028-D029, version 3: a claim in
       each case (P1, P2) joined by corresponds(P1,P2); similar_to(C1,C2); the
       exception difference_against(C1,C2,P2); the book's CQ3 answered by a
       counter-analogy against the conclusion. Approved after two independent
       reviews and a short independent check. The game takes it at workstream
-      E (D057).
+      E (D057). Amended on 2026-12-25 (choice 1, on REVIEW-GAME's fault 1): the
+      counter-analogy's question, CQ:other_case, asks "Is there another case,
+      similar to the target, in which the claim did not hold?", since the
+      counter-analogy's case must be like the target, as its premise
+      similar_to(C3,C2) has it and as the book reads the question (the shoes
+      from the same store, Walton, Reed and Macagno 2008, p. 63); the words are
+      those of analogy's other two questions, where a first rewording, "as
+      like the target as the source is", was too hard to understand (the
+      owner, 2026-12-25).
     recorded: "docs/scheme-registry/walton-clean/tools/edits.py (ANALOGY) and CHANGELOG.md; docs/scheme-registry/links.json; the catalogue entries; docs/kialo-batch2 (gold, guidelines); docs/proposals/D001-D028-D029.md; the game's core analogy in the two-case form since change 6 (a), item A5, 2026-12-24, with D057's backup edges (on its branch, merged after its D047 review and its gate)"
 
 - id: D002
@@ -756,10 +764,15 @@ decisions:
     - {entry: established_rule, kind: book-walton, about: "encoding"}
   decided:
     date: "2026-11-22"
-    by: owner (standing rule of 2026-11-22)
+    by: "owner (standing rule of 2026-11-22); amended by the developer under the owner's rule of 2026-12-25 (questions of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic: docs/process.md), after the D047 review of change 6 (a), round 1 (wag-workspace verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md)"
     decision: >-
       Yes: a variant naming the agent and the action type, beside the generic
-      form, as the schemes library's established_rule_actor.
+      form, as the schemes library's established_rule_actor. Amended on
+      2026-12-25 (choice 2, on REVIEW-RULES's fault 2): its warrant's template
+      reads as the book's conditional, in the words of 55.1's major premise and
+      its first question (p. 343): "In case %s, if rule %s is established for
+      actor %s and requires types of actions that include %s, then the actor
+      must carry it out unless the case is an exception."
     recorded: "docs/decisions.yml; applied by change 6 (a), 2026-12-24: walton.yml through edits.py (RULES_F20), proposal D019-D020-D024-D026, version 6 (on its branch, merged after its D047 review and its gate)"
 
 - id: D026
@@ -3041,9 +3054,18 @@ decisions:
   docs: ["wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1, §4 item 6", "wag-workspace verify/rule-family/DESIGN.md"]
   decided:
     date: "2026-11-28"
-    by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6); amended by the owner, 2026-12-24 (\"Yes, as proposed\", to the developer's question whether to take the recommended wording of choice (C1) of proposal D019-D020-D024-D026, version 6)"
+    by: "owner (standing rule of 2026-11-22), on ChatGPT's review of argument by rule (2026-11-27, wag-workspace reviews/2026-11-27), checked and agreed by the developer (wag-workspace verify/chatgpt-rule-2026-11-27/REVIEW.md §1 and §4 item 6); amended by the owner, 2026-12-24 (\"Yes, as proposed\", to the developer's question whether to take the recommended wording of choice (C1) of proposal D019-D020-D024-D026, version 6); amended by the developer under the owner's rule of 2026-12-25 (questions of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic: docs/process.md), after the D047 review of change 6 (a), round 1 (wag-workspace verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md)"
     decision: >-
-      Yes: exceptional binds the rule R and the case X in every formula: the case is an exception to that rule, which can be waived in that case. Amended by the owner on 2026-12-24 (the proposal's choice (C1)): every formula names R, and every one but the general major premise names X. The major premise, waivable_for_exceptions(R), is about R and any case: bound to X, it would nearly restate the conclusion, rule_waived(R,X), and a counter to it defeats the argument for every case at once.
+      Yes: exceptional binds the rule R and the case X in every formula: the case is an exception to that rule, which can be waived in that case. Amended by the owner on 2026-12-24 (the proposal's choice (C1)): every formula names R, and every one but the general major premise names X. The major premise, waivable_for_exceptions(R), is about R and any case: bound to X, it would nearly restate the conclusion, rule_waived(R,X), and a counter to it defeats the argument for every case at once. Amended on 2026-12-25 (choice 3, on REVIEW-RULES's fault 3):
+      the major premise's template reads "%s can be waived for any case that
+      is an exception to it." ("a case" became "any case", as 56's major
+      premise is general over its case, p. 344); the major premise so binds R
+      alone, and "in every formula" above means every formula that speaks of
+      the case. Registered here too, as REVIEW-RULES's fault 16 asks, the
+      proposal's point (g), change 6's X3: the assumption exception_backed(R,X),
+      the target of 56 CQ2, replaces the premise case_exception(A) that the
+      scheme listed twice; a questioned premise and a questioned assumption
+      bear the same burden, so the double added none, and CQ2 had no target.
     recorded: "proposal D019-D020-D024-D026, version 6, applied by change 6 (a), 2026-12-24: walton.yml through edits.py (RULES_F20), in the words the owner amended on 2026-12-24 (choice (C1)) (on its branch, merged after its D047 review and its gate)"
 
 - id: D105
@@ -5628,7 +5650,13 @@ decisions:
       argumentative standing: WAG checks no mathematics. Amended by the owner
       the same day (D179): WAG does no mathematics itself, but mathematical
       verification enters as evidence and can carry more weight than an
-      unchecked argument.
+      unchecked argument. Amended on 2026-12-25 (X6, after the D047 review of change 6 (a),
+      round 1, by the developer under the owner's rule of that day):
+      definition_unfolding's assumption is used_in_sense(O,G,D), the use of
+      the term where O is called by it, since a word's sense is fixed use by
+      use (Walton 1996, Fallacies Arising from Ambiguity, pp. 5-6); the
+      design's used_in_sense(G,D) let a challenge of one use count against
+      every argument that used the term in that sense.
     recorded: "docs/decisions.yml; the design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md) and its neutral test (D178); C028 and C029 applied by change 6 (a), 2026-12-24, proposal D188 (D176; on its branch, merged after its D047 review and its gate); to apply: the candidates process (D047) for each other member the test supports"
 - id: D178
   title: The proof-family test is built, and a fresh ChatGPT session votes in it
@@ -5962,7 +5990,7 @@ decisions:
     D037, D038 and D083's C008 and C013) to walton.yml, with two forms the developer settled from the literature (X1,
     X2) and five by the notes (F4, F7, F10, F13, F14). Is the proposal sound as applied, and do its settlements stand?
     The named model's D047 review answers it, read under the owner's standing rule (docs/process.md), and change 6's
-    gate keeps or refuses it.
+    gate keeps or refuses it. The review's first round (25 December 2026) found no blocking fault in it; round 2 adds two forms the developer settled from the literature, X4 (exception_to_rule's exception inapplicable_rule(R,C2)) and X5 (illustration's conclusion valid_rule(P1,P2), about the rule as the book's 6.2 concludes, its link partial), which round 2's review checks.
   category: scheme
   blocks:
   - game
@@ -5998,7 +6026,7 @@ decisions:
     track_record), C028 (definition_unfolding) and C029 (reductio), applied on change 6 (a)'s branch as proposal D188
     proposes them. Is each added, merged, given a domain version, or rejected? Under D047 as amended the named model
     decides candidates in the owner's place and the developer checks; an answer but add on C028 or C029 goes to the
-    owner.
+    owner. The review's first round (25 December 2026) decided to add C036 and found that the data support C028 and C029, which the owner's D176 enters; it rejected C037 on its evidence, so track_record left change 6 and returned to the candidates (C037) for fresh testing. Round 2 checks the fixes, and X6, definition_unfolding's assumption used_in_sense(O,G,D), which the developer settled from the literature.
   category: scheme
   blocks:
   - game
