@@ -1651,7 +1651,7 @@ examples:
   attacks:
   - question: 33/CQ1
     text: 'Not to an extinction: the birds on the island are a small population of a species common on the mainland, so the release
-      could cost the island its birds, but not the world the species.'
+      could cost the island its birds, but could not make the species extinct.'
   - question: 33/CQ2
     text: The only evidence is one model of a much smaller island.
   - question: walton/too_slight

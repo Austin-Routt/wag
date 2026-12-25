@@ -435,16 +435,16 @@ examples:
     the board's rules. So they do not disagree with her.
   bindings:
     S: the other engineers disagree with the chief engineer's figure for the floods the dam can bear
-    C: the other engineers signed a figure they disputed, though the board's rules forbid it and none of them breaks those rules
+    C: the other engineers signed a figure that they disputed when they signed it
   attacks:
   - question: CQ:premise_acceptable
     target: follows_under(S,C)
     text: 'Their doubts came up at Friday''s survey, two days after they signed: that they disagree now does not mean that they disputed
       the figure when they signed it.'
   note: 'The game binds the negated supposition to the answer: the exception, that the claim is inconsistent with what other
-    experts say, does not hold. The text grants that none of the engineers breaks the board''s rules, which C contradicts; without
-    that grant, since a rule can be broken, contradictory(C) would be open to challenge. The challenge shown is about time: a disagreement
-    that arose after the signing does not give C.'
+    experts say, does not hold. The text grants that the board''s rules forbid signing a figure one disputes and that none of the engineers
+    breaks them, which C contradicts; without that grant, since a rule can be broken, contradictory(C) would be open to challenge. The
+    challenge shown is about time: a disagreement that arose after the signing does not give C.'
 - scheme: counterexample
   title: An even prime
   invented: true
