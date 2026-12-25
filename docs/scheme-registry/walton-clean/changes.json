@@ -62,8 +62,8 @@
   "category": "repair — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  account_contains/2: \"The account %s includes the statement that %s.\"",
-  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+  "after": "  account_contains/2: \"In the account %s, the witness states that %s is true.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged; reworded after the D047 review of change 6 (a), round 1 (2026-12-25), D186 #2: the statement premise is that the witness states S as true, as the book's premise reads (Walton, Reed and Macagno 2008, p. 310), not that the account merely includes S, which an account that quotes S or floats it as a guess would do"
  },
  {
   "line": 17,
@@ -513,8 +513,8 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  carries_over/2: \"What the grounds of argument %s show of %s holds for the rest of its conclusion too.\"",
-  "reason": "template for proposal D188's schemes, in our own words"
+  "after": "  carries_over/2: \"The rest of what argument %[1]s concludes is relevantly like %[2]s, so what its grounds show of %[2]s holds there too.\"",
+  "reason": "template for proposal D188's schemes, in our own words, reworded after the D047 review of change 6 (a), round 1 (2026-12-25), C036-1: the exception is the transfer by likeness that its question asks about, where the template stated the result"
  },
  {
   "line": 76,
@@ -570,17 +570,6 @@
   "before": "  certainity_no_need/2: \"In argument %s property %s doesn't need to be certain for the sake of the argument.\" ",
   "after": "  certainty_no_need/2: \"In argument %s property %s doesn't need to be certain for the sake of the argument.\" ",
   "reason": "misspelled predicate"
- },
- {
-  "line": 80,
-  "change": "insert after",
-  "scheme": "language",
-  "scheme_after": "language",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "  changed_since/2: \"%[1]s, or the conditions of %[2]s, have changed since the record was made.\"",
-  "reason": "template for proposal D188's schemes, in our own words"
  },
  {
   "line": 85,
@@ -700,8 +689,8 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  concludes_beyond/2: \"The conclusion of argument %s claims more than %s.\"",
-  "reason": "template for proposal D188's schemes, in our own words"
+  "after": "  concludes_beyond/2: \"The conclusion of argument %s reaches beyond %s.\"",
+  "reason": "template for proposal D188's schemes, in our own words, reworded after the D047 review of change 6 (a), round 1 (2026-12-25), C036-2: the conclusion reaches beyond K, where 'claims more than K' presupposed that it contains K, which a ground about an earlier time does not"
  },
  {
   "line": 97,
@@ -810,8 +799,8 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  covers_only/2: \"The grounds of argument %s bear only on %s.\"",
-  "reason": "template for proposal D188's schemes, in our own words"
+  "after": "  covers_only/2: \"The grounds of argument %s are about %s alone.\"",
+  "reason": "template for proposal D188's schemes, in our own words, reworded after the D047 review of change 6 (a), round 1 (2026-12-25), C036-1: 'are about K alone', where 'bear only on K' could be read as having no bearing beyond K, which would deny the exception"
  },
  {
   "line": 110,
@@ -1008,8 +997,8 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  established_action_warrant/4: \"In case %s, established rule %s obliges actor %s to perform included action %s unless a relevant exception applies.\"",
-  "reason": "template for proposal D019-D020-D024-D026's schemes, the schemes library's (D024, D025, D105)"
+  "after": "  established_action_warrant/4: \"In case %s, if rule %s is established for actor %s and its action types take in %s, the actor must do it unless a relevant exception applies.\"",
+  "reason": "template for proposal D019-D020-D024-D026's schemes, in our own words, reworded after the D047 review of change 6 (a), round 1 (2026-12-25), as the owner's choice 2 has it (RULES #2): the warrant is the book's conditional, 55.1's major premise (Walton, Reed and Macagno 2008, p. 343), where the schemes library's words asserted the duty the argument concludes (D025)"
  },
  {
   "line": 124,
@@ -1166,17 +1155,6 @@
   "reason": "template for proposal D188's schemes, in our own words"
  },
  {
-  "line": 141,
-  "change": "insert after",
-  "scheme": "language",
-  "scheme_after": "language",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "  further_case/2: \"%[1]s is a further case of %[2]s, like those the record is made of.\"",
-  "reason": "template for proposal D188's schemes, in our own words"
- },
- {
   "line": 142,
   "change": "insert after",
   "scheme": "language",
@@ -1318,6 +1296,17 @@
   "before": "  has_property/2: \"Therefore, %s has property %s.\"",
   "after": "  has_property/2: \"%s has property %s.\"",
   "reason": "D042: has_property(A,P) is division's premise now as well as composition's conclusion, so its template drops the conclusion's 'Therefore,' (a premise whose template opens 'Therefore' reads as a conclusion; see the semantic concerns); the statement is unchanged (proposal D042-D154)"
+ },
+ {
+  "line": 184,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  inapplicable_rule/2: \"Rule %s does not apply to the case %s.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: the D047 review of change 6 (a), round 1 (2026-12-25), X4 (D186 #3), settled by the developer from the literature as X1 and X2 were, and checked in the review's round 2: exception_to_rule's exception inapplicable_rule(R) named the rule alone, so that one argument for it defeated that rule's application to every case; it names the current case, inapplicable_rule(R,C2), so that it blocks this application of this rule and no other, as D024 scopes the rule family's exceptions (57/CQ1 asks whether the rule really applies to this case: Walton, Reed and Macagno 2008, p. 344; Walton 2005, p. 84). inapplicable_rule/1 is kept as an orphan"
  },
  {
   "line": 185,
@@ -1505,17 +1494,6 @@
   "before": "",
   "after": "  likely_to_do/2: \"%s is likely to undertake %s.\"",
   "reason": "template for proposal D173's schemes, in our own words"
- },
- {
-  "line": 205,
-  "change": "insert after",
-  "scheme": "language",
-  "scheme_after": "language",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "  likely_shows/3: \"%[1]s is likely to show %[3]s in %[2]s too.\"",
-  "reason": "template for proposal D188's schemes, in our own words"
  },
  {
   "line": 206,
@@ -2310,17 +2288,6 @@
   "reason": "misspelled predicate"
  },
  {
-  "line": 312,
-  "change": "insert after",
-  "scheme": "language",
-  "scheme_after": "language",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "  record_at/3: \"%[1]s has a record of %[3]s at %[2]s.\"",
-  "reason": "template for proposal D188's schemes, in our own words"
- },
- {
   "line": 313,
   "change": "edit",
   "scheme": "language",
@@ -2341,17 +2308,6 @@
   "before": "",
   "after": "  relevant_disanalogy/2: \"%s and %s differ in a respect that bears on whether their premises support their conclusions.\"",
   "reason": "template for proposal D173's schemes, in our own words"
- },
- {
-  "line": 319,
-  "change": "insert after",
-  "scheme": "language",
-  "scheme_after": "language",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "  representative_record/2: \"The record of %s at %s is long, recent and complete enough to show how it does at that task.\"",
-  "reason": "template for proposal D188's schemes, in our own words"
  },
  {
   "line": 321,
@@ -2769,7 +2725,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "  testifies/2: \"%s gave %s as testimony.\"",
-  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
  },
  {
   "line": 368,
@@ -2856,8 +2812,8 @@
   "category": "repair — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  unconsidered_alternative/2: \"Something other than %s and %s, which was not considered, could be the case.\"",
-  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13)"
+  "after": "  unconsidered_alternative/2: \"Besides %s and %s there is a further answer to the same question, not considered, so ruling out the first does not settle on the second.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13); reworded after the D047 review of change 6 (a), round 1 (2026-12-25), D186 #7: the alternative not considered is a further answer to the same question, which weakens the elimination, not any other possibility"
  },
  {
   "line": 380,
@@ -2904,6 +2860,17 @@
   "reason": "misspelled predicate"
  },
  {
+  "line": 387,
+  "change": "insert after",
+  "scheme": "language",
+  "scheme_after": "language",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "",
+  "after": "  valid_rule/3: \"The rule that whatever has %[2]s usually has %[3]s holds for %[1]s.\"",
+  "reason": "template for proposal D186 (change 6), in our own words; change 6, proposal D186: the D047 review of change 6 (a), round 1 (2026-12-25), X5 (D186 #4), settled by the developer from the literature as X2 was, and checked in the review's round 2: illustration concluded valid_rule(Y), which names no rule, so that two illustrations of one individual by two rules concluded one statement; it concludes valid_rule(Y,P1,P2), that the rule usually_properties(P1,P2) holds for Y, a local reading of 6.2's conclusion that the rule is valid (Walton, Reed and Macagno 2008, p. 315), so that the link to 6.2 is partial, its conclusion restated (links.json). valid_rule/1 is kept as an orphan"
+ },
+ {
   "line": 388,
   "change": "insert after",
   "scheme": "language",
@@ -2911,8 +2878,8 @@
   "category": "addition — owner decision",
   "needs_owner_approval": false,
   "before": "",
-  "after": "  waivable_for_exceptions/1: \"%s can be waived for a case that is an exception to it.\"",
-  "reason": "template for proposal D019-D020-D024-D026's schemes, in our own words"
+  "after": "  waivable_for_exceptions/1: \"%s can be waived for any case that is an exception to it.\"",
+  "reason": "template for proposal D019-D020-D024-D026's schemes, in our own words, reworded after the D047 review of change 6 (a), round 1 (2026-12-25), as the owner's choice 3 has it (RULES #3): any case, as 56's major premise is general over its case (Walton, Reed and Macagno 2008, p. 344), choice (C1)'s decided wording"
  },
  {
   "line": 388,
@@ -3221,6 +3188,17 @@
   "before": "    variables: [X,Y,P1,P2]",
   "after": "    variables: [Y,P1,P2]",
   "reason": "change 6, proposal D186: X2, settled by the developer from the literature (D166's practice, 2026-12-24): illustration's rule is usually_properties(P1,P2), the generalization over any individual that 6.2's first premise states and from_example concludes since D014 (Walton, Reed and Macagno 2008, pp. 314-315; Walton 1995, pp. 134-135); X, in no other formula, goes. usually_properties/3 is kept as an orphan"
+ },
+ {
+  "line": 608,
+  "change": "edit",
+  "scheme": "illustration",
+  "scheme_after": "illustration",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - valid_rule(Y)",
+  "after": "      - valid_rule(Y,P1,P2)",
+  "reason": "change 6, proposal D186: the D047 review of change 6 (a), round 1 (2026-12-25), X5 (D186 #4), settled by the developer from the literature as X2 was, and checked in the review's round 2: illustration concluded valid_rule(Y), which names no rule, so that two illustrations of one individual by two rules concluded one statement; it concludes valid_rule(Y,P1,P2), that the rule usually_properties(P1,P2) holds for Y, a local reading of 6.2's conclusion that the rule is valid (Walton, Reed and Macagno 2008, p. 315), so that the link to 6.2 is partial, its conclusion restated (links.json). valid_rule/1 is kept as an orphan"
  },
  {
   "line": 610,
@@ -6476,7 +6454,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "  - id: rule_evaluative",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6487,7 +6465,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "    meta:",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6498,7 +6476,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "      title: Argument From Rules - Evaluative Form",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6509,7 +6487,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "      source: >",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6520,7 +6498,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6531,7 +6509,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "        Press, ch. 9, entry 55.2 (its evaluative reading), p. 343. Peter Jan Schellens and Menno De Jong,",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6542,7 +6520,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "        \"Argumentation Schemes in Persuasive Brochures.\" Argumentation 18, 2004, p. 311. Decision D026.",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6553,7 +6531,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "    variables: [A,E]",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6564,7 +6542,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "    conclusions:",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6575,7 +6553,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "      - evaluation_justified(E)",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6586,7 +6564,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "    premises:",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6597,7 +6575,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "      - rule_evaluation(A,E)",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6608,7 +6586,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "      - case(A)",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6619,7 +6597,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6630,7 +6608,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "  - id: rule_prescriptive",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6641,7 +6619,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "    meta:",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6652,7 +6630,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "      title: Argument From Rules - Prescriptive Form",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6663,7 +6641,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "      source: >",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6674,7 +6652,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6685,7 +6663,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "        Press, ch. 9, entry 55.2 (its prescriptive reading), p. 343. Peter Jan Schellens and Menno De Jong,",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6696,7 +6674,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "        \"Argumentation Schemes in Persuasive Brochures.\" Argumentation 18, 2004, p. 311. Decision D026.",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6707,7 +6685,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "    variables: [A,C]",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6718,7 +6696,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "    conclusions:",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6729,7 +6707,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "      - is_required(C)",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6740,7 +6718,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "    premises:",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6751,7 +6729,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "      - rule_conduct(A,C)",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1617,
@@ -6762,7 +6740,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "      - case(A)",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1618,
@@ -6773,7 +6751,7 @@
   "needs_owner_approval": false,
   "before": "  - id: rule",
   "after": "",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1619,
@@ -6784,7 +6762,7 @@
   "needs_owner_approval": false,
   "before": "    meta:",
   "after": "",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1620,
@@ -6795,7 +6773,7 @@
   "needs_owner_approval": false,
   "before": "      title: Argument From Rules - From Rules",
   "after": "",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1621,
@@ -6806,7 +6784,7 @@
   "needs_owner_approval": false,
   "before": "      source: >",
   "after": "",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1622,
@@ -6817,7 +6795,7 @@
   "needs_owner_approval": false,
   "before": "             Peter Jan Schellens and Menno De Jong, \"Argumentation Schemes in Persuasive  Brochures.",
   "after": "",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1623,
@@ -6828,7 +6806,7 @@
   "needs_owner_approval": false,
   "before": "             \"Argumentation 18, 2004, p. 311.",
   "after": "",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1624,
@@ -6839,7 +6817,7 @@
   "needs_owner_approval": false,
   "before": "    variables: [E,A,C] ",
   "after": "",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1625,
@@ -6850,7 +6828,7 @@
   "needs_owner_approval": false,
   "before": "    conclusions:",
   "after": "",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1626,
@@ -6861,7 +6839,7 @@
   "needs_owner_approval": false,
   "before": "      - evaluation_justified(E,C)",
   "after": "",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1627,
@@ -6872,7 +6850,7 @@
   "needs_owner_approval": false,
   "before": "    premises:",
   "after": "",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1628,
@@ -6883,7 +6861,7 @@
   "needs_owner_approval": false,
   "before": "      - evaluation(A,E,C)",
   "after": "",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1629,
@@ -6894,7 +6872,7 @@
   "needs_owner_approval": false,
   "before": "      - case(A)",
   "after": "",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in every formula, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))"
  },
  {
   "line": 1641,
@@ -10098,6 +10076,17 @@
   "reason": "change 6, proposal D186: D058: the exception compares the precedent case C with the current one, C2, naming both, as D001's two-case analogy does, with analogy's directional formula difference_against(C,C2,S), where relevant_differences(R,C) put the rule R where a case belongs; the similarity premise names both cases, similar_to(C,C2), analogy's predicate, so that C2 is bound in a premise (the developer's note F14, after Walton 1995, p. 148, and 2005, pp. 84, 144). similar_case/1 and relevant_differences/2 are kept as orphans"
  },
  {
+  "line": 1991,
+  "change": "edit",
+  "scheme": "exception_to_rule",
+  "scheme_after": "exception_to_rule",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "      - inapplicable_rule(R)",
+  "after": "      - inapplicable_rule(R,C2)",
+  "reason": "change 6, proposal D186: the D047 review of change 6 (a), round 1 (2026-12-25), X4 (D186 #3), settled by the developer from the literature as X1 and X2 were, and checked in the review's round 2: exception_to_rule's exception inapplicable_rule(R) named the rule alone, so that one argument for it defeated that rule's application to every case; it names the current case, inapplicable_rule(R,C2), so that it blocks this application of this rule and no other, as D024 scopes the rule family's exceptions (57/CQ1 asks whether the rule really applies to this case: Walton, Reed and Macagno 2008, p. 344; Walton 2005, p. 84). inapplicable_rule/1 is kept as an orphan"
+ },
+ {
   "line": 1995,
   "change": "edit",
   "scheme": "slippery_slope_base_case",
@@ -10348,7 +10337,7 @@
   "needs_owner_approval": false,
   "before": "    variables: [W,D,S]",
   "after": "    variables: [W,D,S,T]",
-  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
  },
  {
   "line": 2058,
@@ -10370,7 +10359,7 @@
   "needs_owner_approval": false,
   "before": "      - asserts(W,S)",
   "after": "      - testifies(W,T)",
-  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
  },
  {
   "line": 2060,
@@ -10381,7 +10370,7 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "      - account_contains(T,S)",
-  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
  },
  {
   "line": 2062,
@@ -10392,7 +10381,7 @@
   "needs_owner_approval": false,
   "before": "      - internally_consistent(S)",
   "after": "      - internally_consistent(T)",
-  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
  },
  {
   "line": 2064,
@@ -10403,7 +10392,7 @@
   "needs_owner_approval": false,
   "before": "      - inconsistent_with_known_facts(S)",
   "after": "      - inconsistent_with_known_facts(T)",
-  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
  },
  {
   "line": 2065,
@@ -10414,7 +10403,7 @@
   "needs_owner_approval": false,
   "before": "      - inconsistent_with_other_witnesses(S)",
   "after": "      - inconsistent_with_other_witnesses(T)",
-  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and T includes the statement S (account_contains(T,S)), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
+  "reason": "change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged"
  },
  {
   "line": 2068,
@@ -14671,248 +14660,6 @@
   "needs_owner_approval": false,
   "before": "",
   "after": "      - carries_over(A,K)",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "  - id: track_record",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "    meta:",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "      title: Argument from a Track Record",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "      source: >",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "        WAG's scheme from draft D-03 (the Other analysis, 16 December 2026; the census of 18 December 2026: three",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "        sightings in three discussions; proposal D188, to be decided under D047 in change 6 (a)'s round). From an",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "        agent's, a source's or a method's record at a kind of task to how it will likely do in a further case of that",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "        kind: the chain from acts to a disposition and from the disposition to an act (Walton 2006, Character",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "        Evidence, pp. 182-183), with a narrow disposition at one kind of task in place of a trait of character (p.",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "        11). The record's quality Q may be good or bad; that the record is representative is an assumption, and a",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "        change since it was made an exception. Not in the compendium.",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "    variables: [A,T,Q,N]",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "    conclusions:",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "      - likely_shows(A,N,Q)",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "    premises:",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "      - record_at(A,T,Q)",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "      - further_case(N,T)",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "    assumptions:",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "      - representative_record(A,T)",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "    exceptions:",
-  "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
- },
- {
-  "line": 2068,
-  "change": "insert after",
-  "scheme": "track_record",
-  "scheme_after": "track_record",
-  "category": "addition — owner decision",
-  "needs_owner_approval": false,
-  "before": "",
-  "after": "      - changed_since(A,T)",
   "reason": "change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other"
  },
  {

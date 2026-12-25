@@ -485,7 +485,7 @@ def main(outdir):
       "change 6 (a)'s branch with the recommended texts of its choices (C1)-(C7), pending the owner's answers to (C1), "
       "(C4) and (C6). An exception names what it blocks: the defeasible rule from A to B, the established rule R in its "
       "application to C, the regulative rule's agent and act. The book's 55.2 prints an evaluation and a conduct with "
-      "a slash, so `rule` bound both in every formula; each reading is now a scheme of its own. The exceptional case "
+      "a slash, so `rule` bound both in its rule premise and its conclusion; each reading is now a scheme of its own. The exceptional case "
       "binds its rule and its case, as the book's 56 (p. 344) and its source (Walton 1995, p. 147) tie them, and its "
       "assumption is 56's second question as a statement, where the premise was listed again (point (g)). The bridge "
       "carries a qualifying case whose waiver takes effect to the established rule's third exception (D108). "
@@ -533,10 +533,15 @@ def main(outdir):
       "premise only through a bridge that keeps the steps' modality. Not in the compendium. |")
     w("| `exception_to_rule` | variable C2, the current case; premise `similar_case(C)` → `similar_to(C,C2)`; exception "
       "`relevant_differences(R,C)` → `difference_against(C,C2,S)`, analogy's formula and template; `similar_case/1` and "
-      "`relevant_differences/2` left as orphans | 2026-12-24 | Decision D058 (the same proposal; the form from the "
-      "developer's note from the literature). The exception put the rule R where a case belongs; it compares the "
-      "precedent case with the current one, naming both, as D001's two-case analogy does, and tells against the "
-      "conclusion, as a distinguishing difference does; the similarity premise binds the current case. |")
+      "`relevant_differences/2` left as orphans; since 2026-12-25 the exception `inapplicable_rule(R)` → "
+      "`inapplicable_rule(R,C2)` (new template; `inapplicable_rule/1` left as an orphan) | 2026-12-24, 2026-12-25 | "
+      "Decision D058 (the same proposal; the form from the developer's note from the literature). The exception put the "
+      "rule R where a case belongs; it compares the precedent case with the current one, naming both, as D001's two-case "
+      "analogy does, and tells against the conclusion, as a distinguishing difference does; the similarity premise binds "
+      "the current case. The other exception named the rule alone, so one argument that the rule does not apply defeated "
+      "its application to every case: after the D047 review of change 6 (a), round 1 (X4, D186 #3, settled by the developer "
+      "as X1 and X2 were), it names the current case too, and blocks this application of this rule and no other, as D024 "
+      "scopes the rule family's exceptions. |")
     w("| `opposition-normative` | premises `cannot_present_sametime(A,X,X2)` → `cannot_opposite_evaluation(A,X,X2)` "
       "(the upstream's unused template, reworded) and `receives_evaluation(A,X2)` → `receives_evaluation(A,X)`; the "
       "cleaning's template `cannot_present_sametime/3` removed | 2026-12-24 | X1 and X1b, settled by the developer from "
@@ -545,9 +550,13 @@ def main(outdir):
       "conditional's antecedent, correcting the book's misprint, so that the scheme no longer argues that A receives "
       "X2 and so cannot receive it. `opposition-descriptive_1` is unchanged. |")
     w("| `illustration` | variables `[X,Y,P1,P2]` → `[Y,P1,P2]`; premise `usually_properties(X,P1,P2)` → "
-      "`usually_properties(P1,P2)`, `usually_properties/3` left as an orphan | 2026-12-24 | X2, settled by the developer "
-      "from the literature (D166's practice; the same proposal). The rule an illustration confirms is the generalization "
-      "over any individual that `from_example` concludes since D014; X was in no other formula. |")
+      "`usually_properties(P1,P2)`, `usually_properties/3` left as an orphan; since 2026-12-25 the conclusion "
+      "`valid_rule(Y)` → `valid_rule(Y,P1,P2)` (new template; `valid_rule/1` left as an orphan) | 2026-12-24, "
+      "2026-12-25 | X2, settled by the developer from the literature (D166's practice; the same proposal). The rule an "
+      "illustration confirms is the generalization over any individual that `from_example` concludes since D014; X was "
+      "in no other formula. The conclusion named no rule, so two illustrations of one individual by two rules concluded "
+      "one statement: after the D047 review of change 6 (a), round 1 (X5, D186 #4, settled by the developer as X2 was), it "
+      "says that the rule holds for Y, a local reading of 6.2's conclusion, whose link is partial now. |")
     w("| `precaution`, `greater_good` (new) | domain versions: `negative_consequences_modal` with `catastrophic(G)` and "
       "`irreversible(G)` added; `good_outweighs_bad` as candidate C013's sketch, `brings_about(A,B)`, `bad(B)`, "
       "`brings_about(A,G)`, `needed_for(B,G)`, `good(G)`, `matters_more(G,B)`, so `good_outweighs(A,B)` (the "
@@ -772,14 +781,17 @@ CONCERNS = [
     "position-to-know predicate `position_to_know/2`. Other predicates used with two arities: `data_set/1`–`/2`, "
     "`group_member/1`–`/2`, `cannot_present_sametime/2`–`/3`, `relevant_differences/1`–`/2` until the analogy decision of 2026-10-22 left `relevant_differences/1` unused, and "
     "`evaluation_justified/1`–`/2`, `rule_waived/1`–`/2` and `case_exception/1`–`/2` since 2026-12-24 (proposal D019-D020-D024-D026 "
-    "left the old forms unused, as orphans). They are different statements and easy to confuse. (`excuse/0`–`/1` was one until "
+    "left the old forms unused, as orphans), and `inapplicable_rule/1`–`/2` and `valid_rule/1`–`/3` since 2026-12-25 (the "
+    "D047 review of change 6 (a), round 1, left the old forms unused, as orphans). They are different statements and easy "
+    "to confuse. (`excuse/0`–`/1` was one until "
     "2026-12-24, when D105 removed `excuse/0`.)",
     "`abductive_backward`: `data_set(D,A)` has 2 arguments, but `abductive_forward` has `data_set(D)`. I added a `data_set/2` "
     "template (\"%s is a set of data or supposed facts in case %s.\"); the role of A there is a guess.",
     "`exception_to_rule` (was `exeption_to_rule`): the content is upstream Carneades `precedent` with a new id and title. "
     "The README says Walton renamed the scheme, but the formulas were not changed. Check against the book (AS57). Its "
     "exception `relevant_differences(R,C)` put the rule where a case belongs: D058 repaired it in change 6 (proposal "
-    "D186), the exception `difference_against(C,C2,S)` naming the precedent and the current case.",
+    "D186), the exception `difference_against(C,C2,S)` naming the precedent and the current case; its other exception "
+    "names the current case too since 2026-12-25, `inapplicable_rule(R,C2)` (X4: the D047 review of change 6 (a), D186 #3).",
     "Templates I fitted to the formula as used, where the original template suggests the formula may have lost an argument: "
     "`strongly_occur(X)` (template had the consequences C too; since D055, on 2026-10-23, the formula is "
     "`strongly_occur(X,C)`), `cited_bad_consequences(X)` (the consequences; C occurs in "

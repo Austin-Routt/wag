@@ -45,11 +45,6 @@
      "relation": "related",
      "compendium": "4.3",
      "note": "a group of experts; also in F02"
-    },
-    {
-     "scheme": "track_record",
-     "relation": "related",
-     "note": "a source's record of accuracy as the ground of its reliability, beside credible_source, which rests a source's credibility on its reputation or record (draft D-03; proposal D188); also F14"
     }
    ]
   },
@@ -357,6 +352,11 @@
      "relation": "related",
      "compendium": "59.2",
      "note": "concludes a classification from appearance"
+    },
+    {
+     "scheme": "definition_unfolding",
+     "relation": "related",
+     "note": "unfolding a definition (candidate C028; decision D176; change 6 (a), proposal D188, cross-listed here after the D047 review of change 6 (a), round 1): from a thing's being of a defined kind to its meeting the definition's condition, the converse of definition_to_verbal_classification; also F20"
     },
     {
      "scheme": "rule_physical_world_1",
@@ -748,11 +748,6 @@
      "scheme": "counterexample",
      "relation": "related",
      "note": "a counterexample to a general claim (draft D-01; change 5, proposal D173, decided under D047 in change 5's round): one case with the first property that lacks the second; evidence_hypothesis_falsification refutes a hypothesis by a failed prediction"
-    },
-    {
-     "scheme": "track_record",
-     "relation": "related",
-     "note": "from an agent's, a source's or a method's record at a kind of task to how it will likely do in a further case (draft D-03; change 6 (a), proposal D188, decided under D047 in change 6 (a)'s round): the chain of 31.3 and 31.4, with a disposition at one kind of task in place of a trait of character; also F01"
     }
    ]
   },
@@ -1127,7 +1122,7 @@
      "scheme": "rule_evaluative",
      "relation": "variant",
      "compendium": "55.2",
-     "note": "55.2's evaluative reading, an evaluation justified in a situation (decision D026, 2026-11-22; proposal D019-D020-D024-D026): rule bound an evaluation and a conduct in every formula, the book's slash, and is retired for its two forms"
+     "note": "55.2's evaluative reading, an evaluation justified in a situation (decision D026, 2026-11-22; proposal D019-D020-D024-D026): rule bound an evaluation and a conduct in its rule premise and its conclusion, the book's slash, and is retired for its two forms"
     },
     {
      "scheme": "rule_prescriptive",
@@ -1177,7 +1172,7 @@
     {
      "scheme": "definition_unfolding",
      "relation": "related",
-     "note": "unfolding a definition (candidate C028; decision D176; change 6 (a), proposal D188): a strict child of established_rule (D177), the definition applied as the rule, with no exception; it runs the other way from definition_to_verbal_classification (F07)"
+     "note": "unfolding a definition (candidate C028; decision D176; change 6 (a), proposal D188): a strict child of established_rule (D177), the definition applied as the rule, with no exception; it runs the other way from definition_to_verbal_classification; also F07"
     }
    ]
   },
