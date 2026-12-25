@@ -244,6 +244,19 @@ annotated yet, or any earlier one in an independent first pass) names its primar
 `<claim>#1`, by the rule that an annotator's record numbers its primary instance `#1`; another
 instance of it is `{"unresolved": why}`.
 
+**Primary first, and ids that stay** (the D047 review of change 6, round 1, its fault 13 on the
+guidelines, 25 December 2026). The two rules meet only where an edit makes another instance of a
+record primary: its ids stay, so its primary is no longer `#1`. Primary-first numbering is the rule
+of an annotator's new record (R12); a gold's ids follow its history, and R12 exempts it (nine of
+the batch-2 gold's items have a primary other than `#1`). No flow of change 6 makes such an edit:
+`recode_c6.py` renames and adds formulas in place and gives its readings by instance id, and the
+annotation pipeline never edits a record (one call per claim). Nor does anything find an instance
+by its number alone: `validate.py` and `to_wag.py` match exact ids within one file, `converge.py`
+reads `<claim>#1` as the primary only where the pass's own record is not known, else that record's
+`primary` flag, and then requires the instance to hold the target's part and formula (§14), and
+the scores compare targets by their structure (the primary, or a secondary instance's scheme and
+conclusion).
+
 ## 6. Targets
 
 ```json
