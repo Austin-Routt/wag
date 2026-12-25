@@ -338,7 +338,7 @@ language:
   undercut/1: "%s does not support its conclusion."
   undesirable/1: "%s is bad or undesirable, from your point of view."
   uninvestigated/1: "The truth of %s has not been sufficiently investigated."
-  used_in_sense/3: "When %s is called %s, the term is meant in the sense given by the definition %s."
+  used_in_sense/3: "Where %s is said to be an instance of class %s, the class is meant as the definition %s defines it."
   usually_properties/2: "Usually, whatever has property %s also has property %s."
   vague_defined_property/2: "If an argument %s, occurs in a context of dialogue that requires a certain level of precision but some property %s that occurs in argument is defined in a way that is too vague to meet the requirement of that level of precision,then argument ought to be rejected as deficient."
   vague_property/3: "Property %s is vague, and so generally, if %s, has it then you can't deny that the next closely neighboring individual %s, has it."
@@ -1823,8 +1823,8 @@ argument_schemes:
     - "matters_more(G,B)"
   - id: partial_ground
     meta:
-      title: "Argument from a Ground That Covers Only Part of the Conclusion"
-      source: "WAG's scheme from draft D-02 (the Other analysis, 16 December 2026; the census of 18 December 2026: four sightings in four discussions; proposal D188, decided under D047 in change 6 (a)'s review, 2026-12-25). An undercutter: the grounds of an argument are about only part of what it concludes (some of the cases, an earlier time, a condition), so the argument as stated does not support its conclusion; that what the grounds show of that part holds for the rest too is its exception, the original arguer's to show. The traditional secundum quid, and the converse accident of argument from example (Woods and Walton 1982, pp. 64-66; Walton 1992, pp. 73-75). Not in the compendium."
+      title: "Argument from a Ground That Falls Short of Its Conclusion"
+      source: "WAG's scheme from draft D-02 (the Other analysis, 16 December 2026; the census of 18 December 2026: four sightings in four discussions; proposal D188, decided under D047 in change 6 (a)'s review, 2026-12-25). An undercutter: the grounds of an argument are about K alone (some of the cases, an earlier time, a condition), and its conclusion reaches beyond K, so the argument as stated does not support its conclusion; that what it concludes beyond K is relevantly like K, so that its grounds support that too, is its exception, the original arguer's to show. The traditional secundum quid, and the converse accident of argument from example (Woods and Walton 1982, pp. 64-66; Walton 1992, pp. 73-75). Not in the compendium."
     variables: [A, K]
     conclusions:
     - "undercut(A)"
