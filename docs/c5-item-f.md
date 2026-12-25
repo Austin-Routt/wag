@@ -313,7 +313,8 @@ the exception's negation. Section K holds the check's E1 and W1.
 
 The game's analogy takes walton.yml's two-case form (D001): it binds P1, C1 and C2, and the game binds
 P2, its answer variable, to the answer. It backs, by explicit backup edges, every question the game asks
-at a premise or an exception but the bridges' CQ:worth_finding_out_first, which refuses Other (A4.8), and
+at a premise (it asks none at an assumption locus: CQ:correlation, at sign's assumption strong_correlation(A,B), is asked at
+the premise locus, and analogy backs it) or an exception but the bridges' CQ:worth_finding_out_first, which refuses Other (A4.8), and
 CQ:other_case at the conclusion, which a counter-analogy answers (D057). It backs no rebuttal question at a
 conclusion (A10.4, A10.4b). Each answer below gives P1 `the_sugar_tax_cut_sugar_use`, C1 `the_sugar_tax` and
 C2 `the_meat_tax` but where it says otherwise.
@@ -347,6 +348,12 @@ analogy at CQ:opposite_consequences, the other rebuttal question at a conclusion
 as written (on the shipped data `ae9aa0ca2804805c`, whose CQ:other_case asks for another case as like the
 target as the source is, choice 1's first rewording), and again on `851a66cac9d94c63`, whose question asks for
 another case similar to the target (choice 1 as settled under the owner's rule of 2026-12-25).
+
+A known limitation, found by the D047 review's round 2 (GAME #1) and confirmed by the developer's check: the engine
+does not hold a counter-analogy's C2 to the target of the analogy it answers. The validation accepts a counter-analogy
+whose C2 names another case, so long as its conclusion is the opposite statement. A10.3 and the shipped reference game
+bind C2 to the target, as the guidelines require (§3); a refusal case, A10.3b, and the binding from the target come with
+change 7.
 
 ### A11. Sign's CQ:other_event at its exception (D002; change 6 (a), written before the tests)
 

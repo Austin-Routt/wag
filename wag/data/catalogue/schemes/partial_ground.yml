@@ -8,20 +8,21 @@
 # change it only as a decision says. Every other item has a status,
 # game.status too; set it when you draft, verify or dispute.
 id: partial_ground
-name: Argument from a Ground That Covers Only Part of the Conclusion
+name: Argument from a Ground That Falls Short of Its Conclusion
 tier: 2
 walton:
   id: partial_ground
-  title: Argument from a Ground That Covers Only Part of the Conclusion
+  title: Argument from a Ground That Falls Short of Its Conclusion
   source: 'WAG''s scheme from draft D-02 (the Other analysis, 16 December 2026; the
     census of 18 December 2026: four sightings in four discussions; proposal D188,
     decided under D047 in change 6 (a)''s review, 2026-12-25). An undercutter: the
-    grounds of an argument are about only part of what it concludes (some of the cases,
-    an earlier time, a condition), so the argument as stated does not support its
-    conclusion; that what the grounds show of that part holds for the rest too is
-    its exception, the original arguer''s to show. The traditional secundum quid,
-    and the converse accident of argument from example (Woods and Walton 1982, pp.
-    64-66; Walton 1992, pp. 73-75). Not in the compendium.'
+    grounds of an argument are about K alone (some of the cases, an earlier time,
+    a condition), and its conclusion reaches beyond K, so the argument as stated does
+    not support its conclusion; that what it concludes beyond K is relevantly like
+    K, so that its grounds support that too, is its exception, the original arguer''s
+    to show. The traditional secundum quid, and the converse accident of argument
+    from example (Woods and Walton 1982, pp. 64-66; Walton 1992, pp. 73-75). Not in
+    the compendium.'
 formulas:
   variables: [A, K]
   premises:
@@ -153,12 +154,12 @@ discrepancies:
     WAG''s scheme from draft D-02 (the Other analysis, 16 December 2026; the census
     of 18 December 2026: four sightings in four discussions; proposal D188, decided
     under D047 in change 6 (a)''s review, 2026-12-25). An undercutter: the grounds
-    of an argument are about only part of what it concludes (some of the cases, an
-    earlier time, a condition), so the argument as stated does not support its conclusion;
-    that what the grounds show of that part holds for the rest too is its exception,
-    the original arguer''s to show. The traditional secundum quid, and the converse
-    accident of argument from example (Woods and Walton 1982, pp. 64-66; Walton 1992,
-    pp. 73-75). Not in the compendium.'
+    of an argument are about K alone (some of the cases, an earlier time, a condition),
+    and its conclusion reaches beyond K, so the argument as stated does not support
+    its conclusion; that what it concludes beyond K is relevantly like K, so that
+    its grounds support that too, is its exception, the original arguer''s to show.
+    The traditional secundum quid, and the converse accident of argument from example
+    (Woods and Walton 1982, pp. 64-66; Walton 1992, pp. 73-75). Not in the compendium.'
   decision: ""
   status: generated
 classification:

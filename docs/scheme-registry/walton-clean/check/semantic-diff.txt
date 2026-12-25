@@ -274,7 +274,7 @@ language: 392 -> 537 keys; keys only in clean: 181, only in original: 35, same k
   +  unconsidered_alternative/2 'Besides %s and %s there is another answer to the same question that was not considered, so ruling out the first does not establish the second.'
   +  undercut/1 '%s does not support its conclusion.'
   +  unreliable_in_domain/2 '%s is not a reliable source on %s, however sincere.'
-  +  used_in_sense/3 'When %s is called %s, the term is meant in the sense given by the definition %s.'
+  +  used_in_sense/3 'Where %s is said to be an instance of class %s, the class is meant as the definition %s defines it.'
   +  usually_properties/2 'Usually, whatever has property %s also has property %s.'
   +  valid_rule/2 'The rule that whatever has property %s usually has property %s is valid.'
   +  waivable_for_exceptions/1 '%s can be waived for any case that is an exception to it.'

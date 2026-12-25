@@ -68,7 +68,9 @@ summary: '**What changes.** Change 6''s catalogue part (a) applies to walton.yml
   analogy''s formula and template: a difference between the precedent and the current case that tells against the conclusion (after
   Walton 1995, p. 148; 2005, pp. 84, 144). Its other exception names the case too (X4): inapplicable_rule(R,C2), "Rule %s does not
   apply to the case %s.", where inapplicable_rule(R) named the rule alone, so that an argument that R does not reach one current case
-  defeated R''s application to every other; 57/CQ1, which asks whether the rule applies to this case, targets it.
+  defeated R''s application to every other; 57/CQ1, which asks whether the rule applies to this case, targets it. S is the rule''s
+  conclusion for C2, bound to an atom for that case''s conclusion and never to one that another case shares, as the established rule''s C
+  is (D024): an exception that names C2 leaves a shared S standing through another case''s application.
 
   - opposition-normative (X1, X1b): the major premise cannot_opposite_evaluation(A,X,X2), the conditional of 11.2 (p. 318), where it
   borrowed the descriptive conclusion''s two-place predicate with three places; the minor premise receives_evaluation(A,X), its antecedent,
@@ -197,12 +199,14 @@ effects:
   of the proposals whose examples use a changed scheme are made again.
 - 'The released records (the seven releases, the gold''s copies, the reference''s copy and release v2) are recoded by change 6''s own
   script (REGISTER-C6 §4): a mapping where one suffices (alternative_normative''s two formulas, in_domain(S,D), sign''s more_reliable(A,B)
-  from the instance''s bindings, correlation''s more_than_coincidence, opposition-normative''s two premises, illustration''s rule and,
-  since X5, its conclusion valid_rule(P1,P2), the new exceptions supplied); a reading where a new variable must be bound (witness_testimony''s
+  from the instance''s bindings, correlation''s more_than_coincidence, opposition-normative''s two premises, illustration''s rule, the new exceptions
+  supplied); a reading where a new variable must be bound (witness_testimony''s
   T, exception_to_rule''s C2, which inapplicable_rule(R,C2) binds too since X4) goes to review. opposition-normative''s minor premise moves
   from receives_evaluation(A,X2) to receives_evaluation(A,X): for an instance coded with the old minor premise, which the book misprints,
   that changes the evaluation it asserts, so the rename is flagged for review where an instance has it (none of the seven releases or
-  the gold has one).'
+  the gold has one). illustration''s conclusion moves from valid_rule(Y), that the rule holds for Y, to valid_rule(P1,P2), that the
+  rule is valid (X5): for an instance coded with the old conclusion that changes what it asserts and what a reply to it attacks, so the
+  mapping is flagged for review where an instance has one (none of the seven releases or the gold has one).'
 schemes:
 - id: sign
   meta:
@@ -551,7 +555,7 @@ questions:
     target: doubting_general(A)
   alternative_cognitive:
   - id: walton/unconsidered_alternative
-    asks: Could something other than A and B be the case, a possibility that the argument has not considered?
+    asks: Is there another answer to the same question, besides A and B, that the argument has not considered?
     target: unconsidered_alternative(A,B)
   correlation_to_cause:
   - id: 29/CQ1
@@ -752,7 +756,7 @@ links:
   id: illustration
   match: partial
   reason: 'Same title and Perelman reference. Partial since the D047 review of change 6 (a), round 1 (X5, D186 #4): the conclusion is restated,
-    that the rule holds for Y.'
+    naming the rule it concludes valid, valid_rule(P1,P2).'
   premise_map:
   - compendium_label: Premise 1
     walton:
@@ -1156,7 +1160,7 @@ examples:
   attacks:
   - question: CQ:premise_acceptable
     target: exclusive_requirement_alternatives(A,B)
-    text: 'The grant''s rules let it be split between the two: both can be required.'
+    text: 'The grant''s rules let it be split between the two, and the inspector may order both paid from it: both can be required.'
   note: 'It concludes that B is not required, ¬is_required(B), which meets only is_required(B): not that the playground should not be
     built (D016).'
 - scheme: alternative_normative
@@ -1211,10 +1215,13 @@ examples:
   - question: 29/CQ1
     text: The nurses' sleep diaries show the night nurses sleeping as long and as well as the day nurses.
   - question: 29/CQ3
-    text: 'The rota gives the night shifts to the most senior nurses, who are the oldest, and age itself worsens sleep: age, through the
-      rota and on its own, would produce both.'
-  note: 'That the difference goes when the nurses are matched by age is the common cause''s question, 29/CQ3, with both its links (age
-    to the night shifts, through the rota, and to poor sleep); a denial that the two go together at all is 29/CQ1''s.'
+    text: 'The rota gives the night shifts to the oldest nurses, and age itself worsens sleep: age, through the rota and on its own,
+      would produce both.'
+  note: 'Age is the common cause, 29/CQ3''s, with both its links: to the night shifts, through a rota that gives them by age, and to
+    poor sleep; that the difference goes when the nurses are matched by age is evidence for it. A denial that the two go together at all
+    is 29/CQ1''s. A reply that the link runs the other way, that nurses who already sleep badly ask for the night shifts, grants the
+    correlation and that it is more than chance, and names no third factor: it undercuts the inference to causes(E1,E2) (the instance
+    named, formula null), answering neither 29/CQ2 nor 29/CQ3 (Walton 1995, p. 142, asks it as a question of its own).'
 - scheme: cause_to_effect
   title: The new lanes
   invented: true
@@ -1423,7 +1430,7 @@ examples:
   invented: true
   use: argument
   text: The panel rated the proposal excellent, and a proposal rated excellent cannot, by the same panel, on the same grounds and at
-    the same time, be rated poor; so it cannot be rated poor in this round.
+    the same time, be rated poor; so that panel cannot, on those grounds and at that time, rate it poor.
   bindings:
     A: the proposal
     X: being rated excellent
@@ -1431,7 +1438,8 @@ examples:
   attacks:
   - question: CQ:premise_acceptable
     target: cannot_opposite_evaluation(A,X,X2)
-    text: 'Excellent and poor are not opposites on the panel''s scale: it rates each criterion apart.'
+    text: '''Excellent'' and ''poor'' are not opposite evaluations on this panel''s form: ''excellent'' grades the idea and ''poor'' the
+      budget, so one proposal can be given both.'
 - scheme: opposition-descriptive_1
   title: The boiling water
   invented: true
@@ -1447,7 +1455,7 @@ examples:
   title: The iron rail
   invented: true
   use: argument
-  text: 'Metals usually expand when they are heated, and this iron rail, a metal, expanded in the midday sun: the rule holds of it.'
+  text: Metals usually expand when they are heated, and this iron rail, a metal, expanded in the midday sun, which bears the rule out.
   bindings:
     Y: the iron rail
     P1: being a metal
@@ -1540,7 +1548,10 @@ examples:
   - question: CQ:premise_acceptable
     target: will_occur(E)
     text: The gates were opened only a crack, and the river is low.
-  note: will_occur(E) is a cause_to_effect step's conclusion; may_occur(E) is the next, modal step's premise (D037).
+  note: 'will_occur(E) is a cause_to_effect step''s conclusion; may_occur(E) is the next, modal step''s premise (D037). Read the
+    conclusion forward, that the river may rise tonight: may_occur/1''s shared wording, "has happened, or could happen", claims no more,
+    since its first part cannot hold of tonight''s rise, and nothing here concludes has_occurred(E). The wording is made plainer with
+    change 7''s display texts.'
 - scheme: predicted_to_possible
   title: The heatwave
   invented: true
@@ -1549,6 +1560,7 @@ examples:
     level.
   bindings:
     E: the reservoir's feeder streams drying
+  note: 'As in example 41: the conclusion is that the streams may dry, not that they have (D037).'
 - scheme: cause_to_effect
   title: The risen river
   invented: true
@@ -1665,15 +1677,14 @@ examples:
       could cost the island its birds, but could not make the species extinct.'
   - question: 33/CQ2
     text: The only evidence is one model of a much smaller island.
-  - question: walton/too_slight
-    text: 'The mosquitoes would be let go on the north shore alone, where a handful of the birds nest: what the release could bring
-      about of their loss is too slight to count in deciding on it.'
   - question: walton/harm_discounted_by_bearer
     text: 'A defence, should a critic press it: the birds that would bear the loss have no part in the disease the release is to end,
       so on whom it falls does not make it count for less.'
   note: 'A local loss is not the bound extinction: the first reply disputes that A could bring about G (33/CQ1), as a reply that
-    the harm would be no catastrophe would challenge catastrophic(G). walton/too_slight asks how much of G the action could bring
-    about, at the exception too_slight(A,G), which choice 7 keeps beside catastrophic(G). No critic has a case for the bearer exception here, so its line is the proponent''s
+    the harm would be no catastrophe would challenge catastrophic(G). walton/too_slight, at the exception too_slight(A,G), which choice 7
+    keeps beside catastrophic(G), would grant that A could bring about G and argue that G is too slight to count: against an extinction,
+    which catastrophic(G) calls grave, it can hardly be made out, so it is not pressed here, and a reply that the release would reach
+    only a few nests is 33/CQ1''s, like the first. No critic has a case for the bearer exception here, so its line is the proponent''s
     defence, which answers the question; it is pressed only to show its place.'
 - scheme: negative_consequences
   title: The dam
@@ -1698,8 +1709,11 @@ examples:
   - question: CQ:premise_acceptable
     target: needed_for(B,G)
     text: 'A numbing patch on the arm first takes the pain out of the jab: the protection does not need the pain.'
-  note: 'needed_for(B,G) is supplied, not stated: it follows from the jab''s being needed (without it the child is not protected) and
-    from brings_about(A,B), the jab''s pain, so that G cannot be had without B, the scheme''s reading (C013).'
+  note: 'needed_for(B,G) is supplied, not stated. The claim says that without the jab the child is not protected, and takes the pain
+    to come with the jab however it is given: the two give that the protection cannot be had without the pain, the scheme''s reading
+    (C013). The jab''s being needed and its bringing about the pain would not give it alone, since a jab might be given without the pain:
+    a harm the action could be done without is a side effect, weighed by good_outweighs_bad (OC4), and the challenge argues just that.
+    brings_about(A,G), that the jab protects, is supplied too: the jab''s being needed does not give it (D083).'
 - scheme: greater_good
   title: The training camp
   invented: true
@@ -1715,8 +1729,10 @@ examples:
     target: matters_more(G,B)
     text: 'Being fit from the first match matters little in a league whose first month is friendlies: three weeks of sore and tired
       players matters more.'
-  note: 'needed_for(B,G) is supplied, not stated: the camp is needed for fitness ("cannot get match-fit without it"), and it brings
-    about the soreness, brings_about(A,B), so the fitness cannot be had without the soreness. A reply that two players were injured
+  note: 'needed_for(B,G) is supplied, not stated: the camp is needed for fitness ("cannot get match-fit without it"), and the claim
+    takes the soreness to come with a gruelling camp however it is run, so fitness cannot be had without the soreness. A camp that could
+    get the team fit without it would defeat needed_for(B,G); one that is needed but would not get them fit would defeat
+    brings_about(A,G), which is supplied apart (D083). A reply that two players were injured
     at last year''s camp names a further harm, not this B: it is a negative consequence argument of its own against the camp (OC2),
     not a challenge of matters_more(G,B).'
 - scheme: greater_good
@@ -1736,7 +1752,8 @@ examples:
     A: holding the pre-season camp
     B: three weeks of sore and tired players
     G: the team being fit for the season
-  note: needed_for(B,G) is supplied, as in example 54, from the camp's being needed for fitness and its bringing about the soreness.
+  note: needed_for(B,G) is supplied as in example 54, from the camp's being needed for fitness and the soreness's coming with the camp
+    however it is run; brings_about(A,G) is supplied apart (D083).
 - scheme: good_outweighs_bad
   title: The zoo
   invented: true

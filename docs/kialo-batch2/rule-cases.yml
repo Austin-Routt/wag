@@ -28,6 +28,30 @@
 retired:
   # Wording that stated an earlier version of a rule. When a rule changes,
   # its old wording goes here, so that no copy of it survives.
+  - phrase: 'only where the claim says that the rule governs no case of this kind'
+    now: 'OC19: a claim that leaves out a whole kind of case goes at has_conclusion(R,C); applicable(R) only where the rule does not govern the matter at all'
+    why: the D047 review of change 6 (a), round 2 (VERIFY-REVIEW2.md), 2026-12-25
+  - phrase: 'about only a part K of what it concludes'
+    now: 'partial_ground: the grounds are about K alone, and the conclusion reaches beyond K, which K may lie outside'
+    why: the D047 review of change 6 (a), round 2 (VERIFY-REVIEW2.md), 2026-12-25
+  - phrase: 'what the grounds show of K holds for the rest of the conclusion too'
+    now: 'carries_over(A,K): what A concludes beyond K is relevantly like K, so that its grounds support that too'
+    why: the D047 review of change 6 (a), round 2 (VERIFY-REVIEW2.md), 2026-12-25
+  - phrase: 'or cannot check them, argues'
+    now: 'position to know: W, though placed to know, cannot check them reliably; no access at all is CQ:position'
+    why: the D047 review of change 6 (a), round 2 (VERIFY-REVIEW2.md), 2026-12-25
+  - phrase: '(another use of the word is another statement)'
+    now: 'used_in_sense: the statement names the thing called G, so a use of the word for another thing is another statement'
+    why: the D047 review of change 6 (a), round 2 (VERIFY-REVIEW2.md), 2026-12-25
+  - phrase: 'that and A''s bringing B about give it'
+    now: 'greater_good: needed_for(B,G) is supplied only where B comes with A however A is done; A''s being needed and its bringing B about do not give it alone'
+    why: the D047 review of change 6 (a), round 2 (VERIFY-REVIEW2.md), 2026-12-25
+  - phrase: 'attaching the evaluation to a kind of thing'
+    now: 'OC1: a principle that attaches the evaluation to a kind of situation, of which this case is one, is rule_evaluative'
+    why: the D047 review of change 6 (a), round 2 (VERIFY-REVIEW2.md), 2026-12-25
+  - phrase: 'since you number every primary instance'
+    now: 'a new record numbers its primary instance #1'
+    why: the D047 review of change 6 (a), round 2 (VERIFY-REVIEW2.md), 2026-12-25
   - phrase: which interferes with event
     now: the two-place exception's template, another causal factor keeps, or would keep, E1 from bringing about E2
     why: proposal D040-D071-D097 (D071, D097), 2026-11-27

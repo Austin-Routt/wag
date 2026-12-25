@@ -12,7 +12,7 @@ applied: 2026-12-24, through walton-clean/tools/edits.py (CHANGE6_D188), on chan
   gate kit is built; revised on 25 December 2026 after the D047 review's first round (the workspace's verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md)
 summary: |-
   **What changes.** Change 6 (a) adds three schemes, each of which takes a step out of Other:
-  - `partial_ground` (draft D-02, registered as C036): an undercutter. The grounds of an argument are about something narrower than what it concludes, K alone (some of the cases, an earlier time, a condition), and the conclusion reaches beyond K, so the argument as stated does not support its conclusion. It concludes `undercut(A)`, which the game plays at the inference of the argument it names (D184).
+  - `partial_ground` (draft D-02, registered as C036): an undercutter. The grounds of an argument are about K alone (some of the cases, an earlier time, a condition), and its conclusion reaches beyond K, so the argument as stated does not support its conclusion. It concludes `undercut(A)`, which the game plays at the inference of the argument it names (D184).
   - `definition_unfolding` (C028): from a thing's being of a defined kind to its meeting the definition's condition, the converse of definition_to_verbal_classification.
   - `reductio` (C029): a supposition refuted by an impossibility derived from it with what is granted.
 
@@ -25,14 +25,15 @@ summary: |-
   - *A scheme, not the draft's question.* Its sightings undercut arguments released with three schemes, `negative_consequences`, `expert_opinion` and Other, so it has no single base to be a question of. Its examples name the scheme of the argument whose inference they attack: correlation to cause, expert opinion and a consequence argument.
   - *Precedence.* Where the attacked argument's scheme has a question for the gap, the reply takes that question instead (example 5):
     - argument from example, `typical_example(A)` and `impair_general(A)`;
-    - a source scheme, its premise `in_domain(S,D)`.
+    - a source scheme, its premise `in_domain(S,D)`;
+    - argument from expert opinion, where the expert asserts more than the expert's evidence covers, its assumption `based_on_evidence(asserts(W,S))` (CQ:backup_evidence).
   - *Sightings,* four in four discussions, settled by the census as the draft's pattern:
     - 34335.130 (#1), an undercutter at 34335.28#1, `expert_opinion`;
     - 58092.429 (#1), at 58092.425#1, Other; the pilot census also read it as this pattern;
     - 50879.162 (#1), at 50879.35#1, Other;
     - 14258.23 (#1), at 14258.4#1, `negative_consequences`; the claim's #2 settled as `counterexample`.
   - *Votes.* With the named reviewer's model, which was one of the census's three counted voters, left out, 34335.130, 50879.162 and 14258.23 stand, each 2 of 2 (3 in 3 discussions). 58092.429 then stands by the pilot census, whose two other counted voters read it so.
-  - *Led in part.* The census showed its voters the draft's name and description. One of the description's examples came from the coders' sighting 34335.130.
+  - *Led in part.* The census showed its voters the draft's name and description. One of the description's examples came from the coders' sighting 34335.130. One more source read the same sightings with the options removed (the researcher's Round 7, 2026-12-25; one source under D171, development evidence only): it gave D-02's four steps four different question routes and read none of D-03's three as a track record; the review's round 2 weighed it, kept C036 and found no reason in it to restore C037.
   - *Literature.*
     - Woods and Walton 1982, pp. 64-66: secundum quid, what holds in a certain respect taken to hold without qualification, and a sample representative of its population.
     - Walton 1992, pp. 73-75: the converse accident, a rule drawn from atypical cases that fits them alone.
@@ -42,7 +43,7 @@ summary: |-
   - *Distances.* The nearest is `parallel_argument_refutation`, at distance 7: it shares the conclusion `undercut/1`. As its domain version, the check would warn (7 > 4). It shares no formula with `from_example` (8) or `counterexample` (7).
 
   **`definition_unfolding` (C028).**
-  - *Form* (D177's design §4.2): premises `instance(O,G)` and `defined_by(G,D)`, the assumption `used_in_sense(O,G,D)`, and the conclusion `satisfies_definition(O,D)`. The assumption names O (X6, settled by the developer after the review's round 1 under the owner's rule of 2026-12-25): a word's sense is fixed occurrence by occurrence (Walton 1996, Fallacies Arising from Ambiguity, pp. 5-6), so a challenge of this use leaves every other use of G with D standing. Strict: no exception. The registry's sketch had the exception `other_definition(G,D)`, which D177 made an assumption, since in a proof the prover bears the burden (Gordon and Walton 2006, PDF p. 7).
+  - *Form* (D177's design §4.2): premises `instance(O,G)` and `defined_by(G,D)`, the assumption `used_in_sense(O,G,D)`, and the conclusion `satisfies_definition(O,D)`. The assumption names O (X6, settled by the developer after the review's round 1 under the owner's rule of 2026-12-25): G is meant in D's sense where this argument classes O as a G (an equivocation reads a word one way in one occurrence in an argument and another way in another: Walton 1996, Fallacies Arising from Ambiguity, pp. 5-6). So a challenge of it leaves standing every unfolding of another thing with G and D. Two unfoldings of one O with the same G and D are one argument, which the game holds once, whoever makes it (G1, game-rules.md §2), and instance(O,G) is one statement for every speaker; a speaker who means G in another sense states another proposition, coded with that sense's own class or definition. Strict: no exception. The registry's sketch had the exception `other_definition(G,D)`, which D177 made an assumption, since in a proof the prover bears the burden (Gordon and Walton 2006, PDF p. 7).
   - *Sightings,* the proof-family test (D178; questions that name no move): 28 agreed steps.
     - story: U006, U009, U022, U037, U045, U046, U051, U054, U057, U075, U117, U122, U127, U133, U146 (a control), U164, U165, U182;
     - books: B02, B09, B10, B18, B19, B20, B22, B23, B24;
@@ -126,7 +127,7 @@ effects:
 schemes:
 - id: partial_ground
   meta:
-    title: Argument from a Ground That Covers Only Part of the Conclusion
+    title: Argument from a Ground That Falls Short of Its Conclusion
     source: 'WAG''s scheme from draft D-02 (the Other analysis, 16 December 2026; the census of 18 December 2026: four sightings
       in four discussions; proposal D188, to be decided under D047 in change 6 (a)''s round). An undercutter: the grounds
       of an argument bear only on part of what it concludes (some of the cases, an earlier time, a condition), so the argument
@@ -192,12 +193,12 @@ language:
   follows_under/2: On the supposition that %s, it follows that %s.
   only_supposition/2: Getting from %s to %s rests on no other open supposition, only on what is granted.
   supposed/1: Suppose, for the argument, that %s.
-  used_in_sense/3: When %s is called %s, the term is meant in the sense given by the definition %s.
+  used_in_sense/3: Where %s is said to be an instance of class %s, the class is meant as the definition %s defines it.
 questions:
   partial_ground:
   - id: walton/carries_over
-    asks: 'Is there a reason why what the grounds of A show of K holds for the rest of its conclusion too: is the rest alike
-      in what matters, or has nothing changed since?'
+    asks: Is what A concludes beyond K like K in what matters, or unchanged since in what matters, so that A's grounds support
+      it too?
     target: carries_over(A,K)
   definition_unfolding:
   - id: walton/used_in_sense
@@ -224,28 +225,32 @@ examples:
       two apart, which they do on any street.
   note: 'Played as an undercutter at the inference of the council''s argument, the instance named, which argues from correlation
     to cause (correlation_to_cause: accidents fell where the lanes went in, so the lanes cut accidents). None of that scheme''s questions
-    asks how far the cases behind the correlation reach, so the reply is partial_ground. The undercut takes the argument as stated:
+    asks how far the cases behind the correlation reach, so the reply is partial_ground. A reply that lanes and fewer accidents do
+    not go together on the other streets would deny more, the premise correlated(E1,E2) read for the city, a premise attack; this
+    one says only that the council''s cases are the two avenues. The undercut takes the argument as stated:
     an argument that the lanes cut accidents on the two avenues is another argument, which this does not touch. Had the council argued
     from the avenues as examples of the city''s streets, from_example''s own question would take the reply (example 5).'
 - scheme: partial_ground
   title: The winter crossings
   invented: true
   use: argument
-  text: The ferry line's safety officer says its crossings will be safe this winter, and cites the winters of 2019 and 2020, in
-    which no crossing had an incident. Those are the only winters the officer cites; nothing the officer cites is about the winters
-    since, or about this one.
+  text: The ferry line says its crossings will be safe this winter, since its safety officer's report found its winter crossings
+    safe. The report is of the winters of 2019 and 2020; nothing in it is about the winters since, or about this one.
   bindings:
-    A: the safety officer's argument that the ferry line's crossings will be safe this winter
+    A: the ferry line's argument, from its safety officer's report, that its crossings will be safe this winter
     K: the ferry line's crossings in the winters of 2019 and 2020
   attacks:
   - question: walton/carries_over
     text: The line sails the same ships on the same route, with the same crews and the same checks, as in those two winters, and
       its harbour has not changed since; nothing that bears on the crossings' safety is different now.
-  note: 'The attacked argument is the officer''s, from expert opinion (expert_opinion). Its premise in_domain(S,D) is not in question,
-    since the crossings'' safety is the officer''s field; what its grounds cover in time is, so the reply is partial_ground, at that
-    argument''s inference. K, the two earlier winters, lies outside the winter the conclusion is about: the conclusion reaches beyond
-    K without containing it. carries_over asks the officer for evidence that nothing that matters has changed since, which the reply
-    pressed under it gives.'
+  note: 'The attacked argument is the line''s, from its officer''s expert opinion (expert_opinion): the officer is expert in the
+    crossings'' safety, so in_domain(S,D) is not in question, and the report asserts that the winter crossings are safe, on the records
+    of 2019 and 2020 alone. What that assertion covers in time is in question, so the reply is partial_ground, at that argument''s
+    inference, as at the sighting 34335.130. K, the two earlier winters, lies outside the winter the conclusion is about: the conclusion reaches beyond
+    K without containing it. carries_over asks the line for evidence that nothing that matters has changed since, which the reply
+    pressed under it gives. Had the officer asserted this winter''s safety and cited only the two winters, the gap would lie in the
+    officer''s evidence: a reply would press the appeal''s backup-evidence question, based_on_evidence(asserts(W,S)), or undercut the
+    officer''s own projection from the two winters, another argument.'
 - scheme: partial_ground
   title: The reading programme
   invented: true
@@ -264,7 +269,9 @@ examples:
   note: 'A dropped condition. The attacked argument is a consequence argument (positive_consequences: the programme, given to every
     class, brings about better reading there, so it should be given), and its grounds hold under a condition, the small groups and
     their assistants, that its conclusion leaves out. The consequence argument''s questions ask how likely the consequence is and
-    what shows it, not how far the grounds reach, so the reply is partial_ground, at that argument''s inference.'
+    what shows it, not how far the grounds reach, so the reply is partial_ground, at that argument''s inference. A reply that the programme would not
+    raise reading in the other classes would deny the premise brings_about(A,G); this one says only that the school''s evidence is about
+    the assisted class.'
 - scheme: counterexample
   title: The March crossing
   invented: true
@@ -278,18 +285,18 @@ examples:
   note: A case refutes a universal claim directly. It says nothing of how far an argument's grounds reach, so it is counterexample,
     which WAG has.
 - scheme: from_example
-  title: Three calm summers
+  title: A calm summer crossing
   invented: true
   use: near-miss
   near_miss_of: partial_ground
-  text: The ferry line says its crossings are usually safe, since its crossings of the last three summers were all safe. Summer
+  text: The ferry line says its crossings are usually safe, and points to its crossing of 1 July last year, which was safe. Summer
     crossings run in calm water and daylight; the winter ones do not.
   bindings:
-    A: the ferry line's crossings of the last three summers
+    A: the ferry line's crossing of 1 July last year
     P1: being a crossing of the ferry line
     P2: being safe
-  note: 'The line argues from examples, its summer crossings, to its crossings in general: from_example. The reply in the second sentence
-    looks like a partial ground, but it asks whether the examples are typical, from_example''s own question, typical_example(A),
+  note: 'The line argues from an example, a summer crossing, to its crossings in general: from_example. The reply in the second sentence
+    looks like a partial ground, but it asks whether the example is typical, from_example''s own question, typical_example(A),
     which takes it in place of partial_ground (the precedence in the summary).'
 - scheme: definition_unfolding
   title: An even number
@@ -380,7 +387,11 @@ examples:
       fails.
   - question: CQ:premise_acceptable
     target: contradictory(C)
-    text: The village is a minute's walk from the study; being seen in both at nine is no impossibility.
+    text: The village is a minute's walk from the study, and nobody timed the sightings to the minute; being in the study and in the
+      village at about nine is no impossibility.
+  note: '"At nine" is the sightings'' time, about nine, and C follows only so read; with the places a minute apart, C so read can
+    be so, as the second challenge says. Read as one instant, C could not be so, but nothing granted would give it, and the challenge
+    would go to follows_under(S,C).'
 - scheme: reductio
   title: The signed report
   invented: true

@@ -29,8 +29,8 @@ book:
   parent: "6"
   match: partial
   note: 'Same title and Perelman reference. Partial since the D047 review of change
-    6 (a), round 1 (X5, D186 #4): the conclusion is restated, that the rule holds
-    for Y.'
+    6 (a), round 1 (X5, D186 #4): the conclusion is restated, naming the rule it concludes
+    valid, valid_rule(P1,P2).'
   status: generated
 families:
 - family: F03
@@ -79,7 +79,7 @@ discrepancies:
   about: "6.2"
   detail: 'walton.yml formalizes compendium 6.2 only in part: Same title and Perelman
     reference. Partial since the D047 review of change 6 (a), round 1 (X5, D186 #4):
-    the conclusion is restated, that the rule holds for Y.'
+    the conclusion is restated, naming the rule it concludes valid, valid_rule(P1,P2).'
   decision: ""
   status: generated
 - kind: book-walton

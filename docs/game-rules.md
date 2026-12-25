@@ -201,6 +201,8 @@ questions are CQ:difference at the exception, CQ:truth at
 counter-analogy answers: an analogy from another case for the opposite of
 `P2`, a rebuttal that Carneades weighs. Its reach as an answer is decision
 D057: explicit backup edges, to every question the game asks at a premise
+(it asks none at an assumption locus: CQ:correlation, at sign's assumption
+strong_correlation(A,B), is asked at the premise locus, and analogy backs it)
 or an exception but the bridges' CQ:worth_finding_out_first, which refuses
 Other and bounds analogy out with it (D099 (4)), and to CQ:other_case at the
 conclusion. It backs neither rebuttal question at a conclusion

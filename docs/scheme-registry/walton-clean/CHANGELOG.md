@@ -932,7 +932,7 @@ Format: **line** · category · reason, then the line before and after. An inser
   - after: `  usually_properties/2: "Usually, whatever has property %s also has property %s."`
 - **381** [insert after] · addition — owner decision · template for proposal D188's schemes, in our own words, bound to the thing after the D047 review of change 6 (a), round 1 (2026-12-25): X6, settled by the developer under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly), and checked in the review's round 2: used_in_sense(G,D) named neither the thing nor the argument, so a challenge of one use of the term counted against every argument that used it in that sense; a word's sense is fixed occurrence by occurrence (an equivocation is a word meant one way in one occurrence and another way in another: Walton 1996, Fallacies Arising from Ambiguity, pp. 5-6), so used_in_sense(O,G,D) speaks of calling O a G (used by: definition_unfolding)
   - before: _(none)_
-  - after: `  used_in_sense/3: "When %s is called %s, the term is meant in the sense given by the definition %s."`
+  - after: `  used_in_sense/3: "Where %s is said to be an instance of class %s, the class is meant as the definition %s defines it."`
 - **385** · typo · misspelled predicate (used by: verbal_classification_vagueness)
   - before: `  vaguness_recejted/1: " Therefore, %s ought to be rejected as deficient."`
   - after: `  vagueness_rejected/1: " Therefore, %s ought to be rejected as deficient."`
@@ -4622,7 +4622,7 @@ Format: **line** · category · reason, then the line before and after. An inser
   - after: `    meta:`
 - **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
   - before: _(none)_
-  - after: `      title: Argument from a Ground That Covers Only Part of the Conclusion`
+  - after: `      title: Argument from a Ground That Falls Short of Its Conclusion`
 - **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
   - before: _(none)_
   - after: `      source: >`
@@ -4634,19 +4634,19 @@ Format: **line** · category · reason, then the line before and after. An inser
   - after: `        sightings in four discussions; proposal D188, decided under D047 in change 6 (a)'s review, 2026-12-25). An`
 - **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
   - before: _(none)_
-  - after: `        undercutter: the grounds of an argument are about only part of what it concludes (some of the cases, an earlier`
+  - after: `        undercutter: the grounds of an argument are about K alone (some of the cases, an earlier time, a condition),`
 - **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
   - before: _(none)_
-  - after: `        time, a condition), so the argument as stated does not support its conclusion; that what the grounds show of`
+  - after: `        and its conclusion reaches beyond K, so the argument as stated does not support its conclusion; that what it`
 - **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
   - before: _(none)_
-  - after: `        that part holds for the rest too is its exception, the original arguer's to show. The traditional secundum`
+  - after: `        concludes beyond K is relevantly like K, so that its grounds support that too, is its exception, the original`
 - **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
   - before: _(none)_
-  - after: `        quid, and the converse accident of argument from example (Woods and Walton 1982, pp. 64-66; Walton 1992, pp.`
+  - after: `        arguer's to show. The traditional secundum quid, and the converse accident of argument from example (Woods and`
 - **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
   - before: _(none)_
-  - after: `        73-75). Not in the compendium.`
+  - after: `        Walton 1982, pp. 64-66; Walton 1992, pp. 73-75). Not in the compendium.`
 - **2068** [insert after] · addition — owner decision · change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): a scheme the coders needed, so that a step is coded with it and not with Other
   - before: _(none)_
   - after: `    variables: [A,K]`

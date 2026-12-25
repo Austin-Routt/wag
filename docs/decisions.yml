@@ -5986,11 +5986,11 @@ decisions:
 
 - id: D186
   title: 'Change 6''s catalogue fixes: proposal D186 as applied'
-  question: Proposal D186 applies sixteen fixes the owner decided earlier (among them D001, D002, D010, D011, D020, D034,
-    D037, D038 and D083's C008 and C013) to walton.yml, with two forms the developer settled from the literature (X1,
+  question: Proposal D186 applies sixteen fixes the owner decided earlier (D002, D010 to D013, D015 to D018, D032, D034
+    to D038 and D058) and D083's two domain versions (C008, C013) to walton.yml, with two forms the developer settled from the literature (X1,
     X2) and five by the notes (F4, F7, F10, F13, F14). Is the proposal sound as applied, and do its settlements stand?
     The named model's D047 review answers it, read under the owner's standing rule (docs/process.md), and change 6's
-    gate keeps or refuses it. The review's first round (25 December 2026) found no blocking fault in it; round 2 adds two forms the developer settled from the literature, X4 (exception_to_rule's exception inapplicable_rule(R,C2)) and X5 (illustration's conclusion valid_rule(P1,P2), about the rule as the book's 6.2 concludes, its link partial), which round 2's review checks.
+    gate keeps or refuses it. The review's first round (25 December 2026) marked five of its sixteen faults blocking, which the developer's check found minor or partly valid (wag-workspace verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md); round 2 adds two forms the developer settled from the literature, X4 (exception_to_rule's exception inapplicable_rule(R,C2)) and X5 (illustration's conclusion valid_rule(P1,P2), about the rule as the book's 6.2 concludes, its link partial), which round 2's review checks.
   category: scheme
   blocks:
   - game

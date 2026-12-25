@@ -251,6 +251,9 @@ D186 = {
             'variables': ['Y', 'P1', 'P2'],  # X, in no other formula, goes
             # the conclusion names the rule (X5, D186 #4): P1 and P2 are bound in the premises, so still a mapping
             'conclusion': ('valid_rule(Y)', 'valid_rule(P1,P2)'),
+            # but what the conclusion asserts changes, so the report flags the instance (the D047 review's round 2, D186 NF2)
+            'check': ("the conclusion valid_rule(Y), that the rule held for Y, became valid_rule(P1,P2), that the rule is "
+                      "valid (X5): check that the record meant the rule's validity, and what its replies attack"),
         },
         'witness_testimony': {
             'decisions': 'D034, D035',
