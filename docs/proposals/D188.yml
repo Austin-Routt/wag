@@ -21,12 +21,14 @@ summary: |-
   **The formula check** (process.md §8, the registry's measure: role:predicate items, the conclusion included; an added formula counts 1, a changed one 2; only a scheme that shares an item is near). All three are new patterns. None is within 2 formulas of a scheme of walton.yml, so the check neither errs nor warns. As a domain version, a variant or a composition of the schemes nearest to them, each would be more than 4 from its base, or share nothing with it, and the check would warn.
 
   **`partial_ground` (D-02).**
-  - *Form.* Premises `covers_only(A,K)` (the grounds of A are about K alone) and `concludes_beyond(A,K)` (the conclusion of A reaches beyond K). K may be a part of what A concludes, or lie outside it, as an earlier period lies outside a later one (example 2). The exception `carries_over(A,K)` is the original arguer's to show: what A concludes beyond K is relevantly like K, which its grounds are about, so they support it too. It concludes `undercut(A)`. The undercut takes A as stated: an argument that concludes only K is another argument, which it leaves standing.
-  - *A scheme, not the draft's question.* Its sightings undercut arguments released with three schemes, `negative_consequences`, `expert_opinion` and Other, so it has no single base to be a question of. Its examples name the scheme of the argument whose inference they attack: correlation to cause, expert opinion and a consequence argument.
-  - *Precedence.* Where the attacked argument's scheme has a question for the gap, the reply takes that question instead (example 5):
+  - *Form.* Premises `covers_only(A,K)` (the grounds of A are about K alone) and `concludes_beyond(A,K)` (the conclusion of A reaches beyond K). K may be a part of what A concludes, or lie outside it, as an earlier period lies outside a later one (example 2). The exception `carries_over(A,K)` is the original arguer's to show: what A concludes beyond K is relevantly like K, which its grounds are about, so they support it too. It concludes `undercut(A)`. The undercut takes A as stated: an argument that concludes only K is another argument, which it leaves standing. A's own grounds, as coded, are about K. A premise that shares terms with its argument's conclusion has the conclusion's reach, since an atom has one meaning (guidelines.md §5 item 9), as an expert's `asserts(W,S)`, a correlation's `correlated(E1,E2)` and a consequence argument's `brings_about(A,G)` do. So such a scheme, coding a speaker's grounds about K at their own reach, concludes about K alone, and A is the speaker's step from there beyond K, an instance of its own: generic support where no scheme concludes it from premises the speaker gives (guidelines.md §8 item 2, R6.1). Where a record binds such a premise beyond K, a reply that its evidence is about K alone questions that premise instead (the precedence below): a premise holds until it is questioned or argued against (game-rules.md §1), so undercutting what backs it would leave it standing.
+  - *A scheme, not the draft's question.* Its sightings undercut arguments released with three schemes, `negative_consequences`, `expert_opinion` and Other, so it has no single base to be a question of. They were read against the released records' instances; under the rule above, a reply of this kind goes to the speaker's step beyond K where the record codes one, and otherwise questions the premise that the record binds beyond K. In the examples the step undercut is generic support, after a correlation (example 1) and after an expert's finding (examples 2 and 3).
+  - *Precedence.* Where the attacked argument's scheme has a question for the gap, or states the likeness that would carry its grounds beyond K, the reply goes there instead (example 5):
     - argument from example, `typical_example(A)` and `impair_general(A)`;
-    - a source scheme, its premise `in_domain(S,D)`;
-    - argument from expert opinion, where the expert asserts more than the expert's evidence covers, its assumption `based_on_evidence(asserts(W,S))` (CQ:backup_evidence).
+    - a source scheme, its premise `in_domain(S,D)`, where the source's field covers only part of the claim;
+    - argument from expert opinion: its assumption `based_on_evidence(asserts(W,S))` (CQ:backup_evidence), where the expert asserts more than the expert's evidence covers, and its premise `asserts(W,S)` (CQ:opinion), where a speaker takes the expert's words to say more than they do (example 6);
+    - analogy, which states the likeness as its premise `similar_to(C1,C2)`: its exception `difference_against(C1,C2,P2)` (CQ:difference), where the reply names a difference between the cases that tells against (example 3's note), else a challenge of `similar_to(C1,C2)`;
+    - a premise bound beyond K that shares terms with its conclusion, its question for its evidence: a consequence argument's `brings_about(A,G)` (CQ:evidence), a correlation's `correlated(E1,E2)` (29/CQ1).
   - *Sightings,* four in four discussions, settled by the census as the draft's pattern:
     - 34335.130 (#1), an undercutter at 34335.28#1, `expert_opinion`;
     - 58092.429 (#1), at 58092.425#1, Other; the pilot census also read it as this pattern;
@@ -217,61 +219,79 @@ examples:
     the lanes were built first. Those avenues are wide and flat; the rest of the city is narrow and steep, and nothing the
     council cites is about it.
   bindings:
-    A: the council's argument that its cycle lanes cut accidents across the whole city
+    A: the council's step from the lanes' cutting accidents on the two avenues to their cutting accidents across the whole city
     K: the two wide, flat avenues where the lanes were built first
   attacks:
   - question: walton/carries_over
     text: The narrow streets carry the same mix of cyclists and cars at the same speeds, and the lanes work by keeping the
       two apart, which they do on any street.
-  note: 'Played as an undercutter at the inference of the council''s argument, the instance named, which argues from correlation
-    to cause (correlation_to_cause: accidents fell where the lanes went in, so the lanes cut accidents). None of that scheme''s questions
-    asks how far the cases behind the correlation reach, so the reply is partial_ground. A reply that lanes and fewer accidents do
-    not go together on the other streets would deny more, the premise correlated(E1,E2) read for the city, a premise attack; this
-    one says only that the council''s cases are the two avenues. The undercut takes the argument as stated:
-    an argument that the lanes cut accidents on the two avenues is another argument, which this does not touch. Had the council argued
-    from the avenues as examples of the city''s streets, from_example''s own question would take the reply (example 5).'
+  note: 'The council''s argument is two steps. Its ground, accidents falling on the two avenues where the lanes went in, is a
+    correlation, coded with correlation_to_cause at the ground''s own reach; that scheme''s premise and conclusion share their
+    terms, correlated(E1,E2) and causes(E1,E2), so it concludes only that the lanes cut accidents on the two avenues: another
+    argument, which this reply leaves standing. The step from there to the whole city is the council''s own, an instance of its
+    own, and generic support, since no scheme concludes the lanes'' effect on the whole city from their effect on the avenues with
+    premises the council gives (from_example concludes a rule, analogy a claim about another case). Generic support asks no
+    question of how far its ground reaches, so the reply is partial_ground, at that step''s inference. The difference it names,
+    wide and flat against narrow and steep, is its reason to doubt that the rest of the city is like the avenues, which
+    carries_over asks the council to show; a reply that the lanes do not cut accidents on the other streets would argue against the
+    step''s conclusion instead, a rebuttal. Had the council stated the correlation for the whole city, its premise correlated(E1,E2)
+    would be bound beyond K, and a reply that the council''s cases are the two avenues would question that premise (29/CQ1); had
+    it offered the avenues as examples of a rule for the city''s streets, from_example''s own questions would take the reply
+    (example 5).'
 - scheme: partial_ground
   title: The winter crossings
   invented: true
   use: argument
-  text: The ferry line says its crossings will be safe this winter, since its safety officer's report found its winter crossings
-    safe. The report is of the winters of 2019 and 2020; nothing in it is about the winters since, or about this one.
+  text: The ferry line says its crossings will be safe this winter, since its safety officer's report found them safe in the
+    winters of 2019 and 2020. Nothing in the report is about the winters since, or about this one.
   bindings:
-    A: the ferry line's argument, from its safety officer's report, that its crossings will be safe this winter
+    A: the ferry line's step from its safety officer's finding on the winters of 2019 and 2020 to its crossings' being safe this
+      winter
     K: the ferry line's crossings in the winters of 2019 and 2020
   attacks:
   - question: walton/carries_over
     text: The line sails the same ships on the same route, with the same crews and the same checks, as in those two winters, and
       its harbour has not changed since; nothing that bears on the crossings' safety is different now.
-  note: 'The attacked argument is the line''s, from its officer''s expert opinion (expert_opinion): the officer is expert in the
-    crossings'' safety, so in_domain(S,D) is not in question, and the report asserts that the winter crossings are safe, on the records
-    of 2019 and 2020 alone. What that assertion covers in time is in question, so the reply is partial_ground, at that argument''s
-    inference, as at the sighting 34335.130. K, the two earlier winters, lies outside the winter the conclusion is about: the conclusion reaches beyond
-    K without containing it. carries_over asks the line for evidence that nothing that matters has changed since, which the reply
-    pressed under it gives. Had the officer asserted this winter''s safety and cited only the two winters, the gap would lie in the
-    officer''s evidence: a reply would press the appeal''s backup-evidence question, based_on_evidence(asserts(W,S)), or undercut the
-    officer''s own projection from the two winters, another argument.'
+  note: 'The line''s argument is two steps. Its appeal to the report is expert opinion (expert_opinion), whose S is the same in
+    asserts(W,S) and in its conclusion: the officer asserted that the crossings were safe in those two winters, so that is what
+    the appeal concludes, and it stands. The step from that finding to this winter is the line''s own, an instance of its own, and
+    generic support, since no scheme concludes this winter''s safety from that finding with premises the line gives: an analogy
+    would need the premise that this winter is like those, similar_to(C1,C2), which the line neither states nor implies, and
+    that likeness is what carries_over asks the line to show. The reply undercuts the step: K, the two earlier winters, lies
+    outside the winter its conclusion is about, which reaches beyond K without containing it, and carries_over asks the line
+    for evidence that nothing that matters has changed since, which the reply pressed under it gives. Had the line said that
+    the report found its winter crossings safe, without the years, it would take the report to assert this winter''s safety,
+    and the reply would dispute what the officer asserted, the appeal''s opinion question (CQ:opinion, example 6). Had the
+    officer asserted this winter''s safety on the records of those two winters alone, the gap would lie in the officer''s
+    evidence, the appeal''s backup-evidence question at based_on_evidence(asserts(W,S)) (CQ:backup_evidence).'
 - scheme: partial_ground
   title: The reading programme
   invented: true
   use: argument
-  text: The school says its new reading programme should be given to every class, because it raised the reading of the first-year
-    class. But that class used it in groups of four, each with a teaching assistant, and the other classes would have none; nothing
-    the school cites is about the programme without them.
+  text: The school says its new reading programme raises reading, since the education board's trial found that it raised reading
+    in classes taught in groups of four, each with a teaching assistant. Every group in the trial had an assistant; nothing in it
+    is about the programme without one.
   bindings:
-    A: the school's argument that its reading programme should be given to every class
-    K: the programme as the first-year class used it, in groups of four with a teaching assistant each
+    A: the school's step from the board's trial to its reading programme's raising reading
+    K: the programme as the trial ran it, in groups of four with a teaching assistant each
   attacks:
   - question: CQ:premise_acceptable
     target: covers_only(A,K)
-    text: The same report tested the third-year class, which used the programme in whole classes with no assistant, and gained as
-      much.
-  note: 'A dropped condition. The attacked argument is a consequence argument (positive_consequences: the programme, given to every
-    class, brings about better reading there, so it should be given), and its grounds hold under a condition, the small groups and
-    their assistants, that its conclusion leaves out. The consequence argument''s questions ask how likely the consequence is and
-    what shows it, not how far the grounds reach, so the reply is partial_ground, at that argument''s inference. A reply that the programme would not
-    raise reading in the other classes would deny the premise brings_about(A,G); this one says only that the school''s evidence is about
-    the assisted class.'
+    text: The trial also taught some classes whole, with no assistant, and they gained as much.
+  note: 'A dropped condition. The school''s argument is two steps: its appeal to the board''s trial, expert opinion, concludes
+    what the board found, that the programme raised reading in classes taught so, and stands; the step from that finding to the
+    programme as such is the school''s own, and generic support, whose ground holds under a condition that its conclusion leaves
+    out (no scheme concludes the programme''s effect as such from its effect under one condition with premises the school gives:
+    from_example generalizes from one individual case, and the programme as such is no other case for an analogy). Generic
+    support asks no question of how far its ground reaches, so the reply is partial_ground, at that step''s
+    inference. Had the board itself said that the programme raises reading however it is taught, on this trial alone, the reply
+    would press the appeal''s backup-evidence question (CQ:backup_evidence). Had the school argued that the programme should be
+    given to every class because it raised the reading of its first-year class, which had the assistants, the guidelines would
+    code that recommendation as an analogy from that class to the others and a consequence argument (guidelines.md §3), and a
+    reply that the other classes would have no assistants names a difference between the cases that tells against the analogy,
+    its exception difference_against(C1,C2,P2) (CQ:difference); where a record binds the consequence argument''s premise
+    brings_about(A,G) for every class, a reply that its evidence is about the assisted class alone asks the consequence
+    argument''s evidence question there (CQ:evidence).'
 - scheme: counterexample
   title: The March crossing
   invented: true
@@ -298,6 +318,25 @@ examples:
   note: 'The line argues from an example, a summer crossing, to its crossings in general: from_example. The reply in the second sentence
     looks like a partial ground, but it asks whether the example is typical, from_example''s own question, typical_example(A),
     which takes it in place of partial_ground (the precedence in the summary).'
+- scheme: expert_opinion
+  title: What the report found
+  invented: true
+  use: near-miss
+  near_miss_of: partial_ground
+  text: The ferry line says its crossings will be safe this winter, since its safety officer's report found its winter crossings
+    safe. The report is of the winters of 2019 and 2020; nothing in it is about the winters since, or about this one.
+  bindings:
+    W: the ferry line's safety officer
+    D: safety of the ferry line's crossings
+    S: the ferry line's crossings will be safe this winter
+  note: 'The line takes the report to assert that its winter crossings are safe, this winter''s among them, so its appeal is
+    expert opinion whose S, the same in asserts(W,S) and in its conclusion, is the crossings'' safety this winter. Its grounds,
+    were they true, would be about this winter, not about the two earlier winters alone. The reply, that the report is of 2019
+    and 2020, disputes what the officer asserted: the appeal''s opinion question at asserts(W,S) (CQ:opinion), which takes it in
+    place of partial_ground (the precedence in the summary). Had the officer asserted this winter''s safety on the records of
+    those two winters alone, the reply would press the backup-evidence question at based_on_evidence(asserts(W,S))
+    (CQ:backup_evidence); had the line cited the report''s years itself, its own step from them would be the argument undercut
+    (example 2).'
 - scheme: definition_unfolding
   title: An even number
   invented: true

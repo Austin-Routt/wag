@@ -276,6 +276,7 @@ A reply that an argument's grounds are about only part of what it concludes (som
 
 **Open questions:**
 - The census showed its voters the draft's name and description, and one of the description's examples came from 34335.130: re-read the steps with questions that name no pattern, as D178 did for C028 and C029?
+- Under the D047 review's round-3 rule (change 6 (a), 2026-12-25: partial_ground's A is the speaker's own step beyond K, and a premise bound beyond K is questioned with its own question), the sightings 34335.130 and 14258.23, read against single instances coded expert_opinion and negative_consequences, count only if each parent's record holds such a step; otherwise they go to CQ:opinion or CQ:evidence. Re-read them with the others, by questions that name no pattern, before C036's evidence is cited as four sightings.
 - One source has (the researcher's Round 7, 2026-12-25; one source under D171, development evidence only): with the options removed, it gave the four steps (census items C169, C184, C190 and C239) four different question routes, which the D047 review's round 2 weighed as weakening confidence in uniform coding, keeping C036 for the scope gap it states across warrants. A reading by D171's panel stays open.
 - Where the reply means the narrower conclusion, is the step a correction of the argument (another argument) rather than an undercutter?
 

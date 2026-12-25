@@ -68,11 +68,20 @@ summary:
     so that A, as stated, does not support its conclusion (two avenues offered for
     the whole city). It concludes undercut(A): an undercutter at A''s inference, which
     leaves A''s conclusion to its other arguments; an argument for K alone is another
-    argument. Where the attacked argument is an argument from example, its own questions
-    (typicality, special circumstances) come first, and where a source''s field covers
-    only part of the claim, the premise in_domain(S,D) is challenged. Unlike a counterexample
-    it denies no universal claim, and unlike a parallel argument it offers no argument
-    of the same form.'
+    argument. A''s own grounds are about K: a premise that shares terms with its conclusion
+    has the conclusion''s reach, so A is the speaker''s step from grounds about K
+    beyond them (from a correlation on two avenues to the city, from an expert''s
+    survey of last summer to this one), and a premise bound beyond K is questioned
+    instead, by its own question for its evidence where it has one (a consequence
+    argument''s CQ:evidence). The attacked argument''s own questions come first: an
+    argument from example''s (typicality, special circumstances); a source''s field,
+    in_domain(S,D), where it covers only part of the claim; an expert''s backing,
+    CQ:backup_evidence, where the expert asserts more than the expert''s evidence
+    covers; what the expert asserted, CQ:opinion, where a later speaker takes the
+    expert''s words to say more than they do; and an analogy''s difference between
+    the cases, CQ:difference, or its premise of likeness, similar_to(C1,C2). Unlike
+    a counterexample it denies no universal claim, and unlike a parallel argument
+    it offers no argument of the same form.'
   status: drafted by Claude Code, 2026-12-25
 contrasts:
 - scheme: from_example
@@ -106,11 +115,13 @@ examples:
     accidents fell on the two avenues where the lanes were built first. Those avenues
     are wide and flat; the rest of the city is narrow and steep, and nothing the council
     cites is about it.
-  coding: 'A = the council''s argument that its cycle lanes cut accidents across the
-    whole city, an argument from correlation to cause (the lanes went in and accidents
-    fell); K = the two wide, flat avenues where the lanes were built first. Coded
-    with partial_ground: an undercutter at the inference of the council''s argument,
-    the instance named.'
+  coding: 'A = the council''s step from the lanes'' cutting accidents on the two avenues
+    to their cutting accidents across the whole city; K = the two wide, flat avenues
+    where the lanes were built first. The council''s correlation (correlation_to_cause),
+    at the reach of its cases, concludes only that the lanes cut accidents on the
+    avenues, since its premise and conclusion share their terms; its step from there
+    to the whole city is generic support. Coded with partial_ground: an undercutter
+    at the inference of that step, the instance named.'
   status: drafted by Claude Code, 2026-12-25
 - text: The ferry line says its crossings are usually safe, and points to its crossing
     of 1 July last year, which was safe. Summer crossings run in calm water and daylight;
@@ -128,21 +139,28 @@ examples:
 - text: The heater's engineer says it is safe to leave on overnight, but every test
     she cites was run with its vent open, and owners are told to close the vent at
     night.
-  coding: 'A = the engineer''s argument, an expert opinion, that the heater is safe
-    to leave on overnight; K = the heater with its vent open. Coded with partial_ground,
-    a dropped condition: the grounds are about K alone, and the conclusion reaches
-    beyond it, to the heater with its vent closed. A reply that closing the vent changes
-    nothing the tests turned on argues carries_over(A,K). Invented (the D047 review
-    of change 6 (a), round 1, C036-3).'
+  coding: 'Near miss: expert_opinion (W = the heater''s engineer; D = the safety of
+    heaters; S = the heater is safe to leave on overnight). The engineer asserts more
+    than her evidence covers, since every test she cites was run with the vent open,
+    so the reply presses the appeal''s backup-evidence question at based_on_evidence(asserts(W,S))
+    (CQ:backup_evidence), which takes it in place of partial_ground (the precedence
+    in the summary). Invented (the D047 review of change 6 (a), round 1, C036-3; recoded
+    in round 3, N1 and the catalogue''s new fault).'
+  near_miss: true
   status: drafted by Claude Code, 2026-12-25
 - text: The council says the river is clean enough to swim in this summer, citing
     the water board's survey, which was made last summer.
-  coding: 'A = the council''s argument, from the water board''s survey (an expert
-    opinion), that the river is clean enough to swim in this summer; K = the river
-    last summer. Coded with partial_ground, an earlier time: the conclusion is about
-    another period than its grounds, so it reaches beyond K without containing it.
-    A reply that nothing upstream has changed since argues carries_over(A,K). Invented
-    (the D047 review of change 6 (a), round 1, C036-2).'
+  coding: 'A = the council''s step from the water board''s survey, made last summer,
+    to the river''s being clean enough to swim in this summer; K = the river last
+    summer. The appeal to the survey (expert_opinion) concludes what the board found,
+    since its S is the same in asserts(W,S) and its conclusion; the council''s step
+    from that finding to this summer is generic support. Coded with partial_ground,
+    an earlier time: K lies outside the summer the conclusion is about, which reaches
+    beyond K without containing it. A reply that nothing upstream has changed since
+    argues carries_over(A,K). Had the council said that the survey finds the river
+    clean this summer, a reply that the survey was made last summer would dispute
+    what the board asserted (CQ:opinion). Invented (the D047 review of change 6 (a),
+    round 1, C036-2; A recoded in round 3, N1).'
   status: drafted by Claude Code, 2026-12-25
 - text: 'Not every crossing of the ferry line is safe: its ferry ran aground in last
     year''s March storm.'
@@ -206,3 +224,11 @@ history:
     argument coded with Other, recoded as proposal D188''s example 5 codes the shape:
     a near miss coded with from_example, whose typical_example(A) takes the reply
     (the precedence in the summary), its example one crossing (NF3)'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 3 (N1, N2 and the catalogue''s new
+    fault): the summary says that A''s own grounds are about K, so that A is a speaker''s
+    step beyond them, and gives the attacked argument''s own questions in full, the
+    expert''s backing and what the expert asserted among them; the cycle lanes and
+    the river code A as that step; the heater, whose engineer asserts more than her
+    tests cover, is recoded as a near miss with expert opinion''s CQ:backup_evidence'
