@@ -1,23 +1,26 @@
 # Proposal for decision D186 (docs/decisions.md): change 6's catalogue, part (a): the register's decided
-# fixes, D083's domain versions and the arity faults X1 and X2 (the workspace's verify/change6-2026-12-23:
+# fixes, D083's domain versions and the arity faults X1, X2, X4 and X5 (the workspace's verify/change6-2026-12-23:
 # PLAN.md, REGISTER-C6.md and PROPOSAL-DRAFT.md, items F1 to F16 of its section 1 and X1 and X2 of its section
-# 2; the open forms settled in its decisions/ notes). Its schemes are walton.yml's as CHANGE6_D186 makes them,
+# 2; the open forms settled in its decisions/ notes; X4 and X5 from the D047 review's first round, d047/read/
+# VERIFY-REVIEW.md, REVIEW-D186 #3 and #4). Its schemes are walton.yml's as CHANGE6_D186 makes them,
 # its links links.json's; its texts and examples are our own. `wag-cli --proposal` checks it and writes
 # D186.md. How proposals work: process.md §5.
 decisions:
 - D186
 title: 'Change 6''s catalogue: the register''s decided fixes (D002, D010 to D013, D015 to D018, D032, D034 to D038, D058), D083''s domain
-  versions, and the arity faults X1 and X2'
+  versions, and the arity faults X1, X2, X4 and X5'
 applied: 2026-12-24, through walton-clean/tools/edits.py (CHANGE6_D186), on change 6 (a)'s catalogue branch, merged only if change 6
   (a)'s gate keeps it (the workspace's REGISTER-C6.md); the D047 review of change 6 holds it, and a fault it finds is fixed before the
-  merge
+  merge; revised on 25 December 2026 after the review's first round (the workspace's verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md)
 summary: '**What changes.** Change 6''s catalogue part (a) applies to walton.yml the decided fixes that the register''s audit of 21
   December 2026 found recorded and not applied (finding 3; the owner, 23 December 2026: "Join change 6 (a)"): D002, D010 to D013, D015
   to D018, D032, D034 to D038 and D058, decided under the owner''s standing rule of 2026-11-22; D083''s two domain versions (candidates
   C008 and C013, decided by package under D047); and two arity faults, X1 and X2, settled by the developer from the literature (D166''s
   practice, 24 December 2026). Where a decision left the form open (F4, F7, F10, F13, F14 of the workspace''s PROPOSAL-DRAFT), the developer
   settled it from the literature too, in notes kept in the workspace (verify/change6-2026-12-23/decisions), which this proposal follows.
-  Each item has its formulas, templates, questions and examples here.
+  The review''s first round found two more arity faults, X4 and X5 (exception_to_rule''s and illustration''s, below), which the developer
+  settled on 25 December 2026 as X1 and X2 were settled; they are checked in its second round, as X1 and X2 were in its first. (X3 is
+  exceptional''s duplicate premise, which the rule family carries.) Each item has its formulas, templates, questions and examples here.
 
   - sign (D002): the exception more_reliable(A,B) names the finding and the proposition it would indicate, where the 0-ary more_reliable
   was one statement for every sign argument.
@@ -53,11 +56,19 @@ summary: '**What changes.** Change 6''s catalogue part (a) applies to walton.yml
 
   - bridge_from_causal_chain and bridge_from_causal_chain_modal (new, D038): brings_about(A,E) or may_bring_about(A,E), and causes(E,G),
   with cause to effect''s exception interference(E,G), back brings_about(A,G) or may_bring_about(A,G), one link at a time (after 28,
-  2008, p. 328; Walton 1995, pp. 140-142).
+  2008, p. 328; Walton 1995, pp. 140-142). A mixed chain, whose first link is stated outright and a later one only as possible, has
+  neither bridge: the categorical one would conclude more than the possible link gives, and the modal one needs may_bring_about(A,E),
+  which nothing derives from brings_about(A,E) (D037''s rule); it stays separate secondary steps (D038, "otherwise it stays a secondary
+  instance"; example 57). Beside walton/interference, the bridges have four derived questions, which the catalogue carries and the game
+  does not ask (D023; a proposal cannot hold a derived question, so the tables below show walton/interference alone): the link''s strength
+  and its evidence at causes(E,G) (28/CQ1 and CQ2; the strength question, worded for the bridge''s conclusion, is where a weak link is
+  argued, D036), and the first link''s likelihood and evidence at brings_about(A,E) or may_bring_about(A,E) (33/CQ1 and CQ2).
 
   - exception_to_rule (D058): the current case C2; the similarity premise similar_to(C,C2) and the exception difference_against(C,C2,S),
   analogy''s formula and template: a difference between the precedent and the current case that tells against the conclusion (after
-  Walton 1995, p. 148; 2005, pp. 84, 144).
+  Walton 1995, p. 148; 2005, pp. 84, 144). Its other exception names the case too (X4): inapplicable_rule(R,C2), "Rule %s does not
+  apply to the case %s.", where inapplicable_rule(R) named the rule alone, so that an argument that R does not reach one current case
+  defeated R''s application to every other; 57/CQ1, which asks whether the rule applies to this case, targets it.
 
   - opposition-normative (X1, X1b): the major premise cannot_opposite_evaluation(A,X,X2), the conditional of 11.2 (p. 318), where it
   borrowed the descriptive conclusion''s two-place predicate with three places; the minor premise receives_evaluation(A,X), its antecedent,
@@ -65,7 +76,10 @@ summary: '**What changes.** Change 6''s catalogue part (a) applies to walton.yml
   the book prints its conclusion (p. 317).
 
   - illustration (X2): the rule usually_properties(P1,P2), over any individual, as from_example concludes it since D014 (pp. 314-315;
-  Walton 1995, pp. 134-135); X, in no other formula, goes.
+  Walton 1995, pp. 134-135); X, in no other formula, goes. Its conclusion names the rule it illustrates (X5): valid_rule(Y,P1,P2), "The
+  rule that whatever has %[2]s usually has %[3]s holds for %[1]s.", where valid_rule(Y) named the individual alone, so that two illustrations
+  of one individual by two rules concluded one statement. The book concludes "The rule is valid." (p. 315); WAG concludes that the rule
+  holds for Y, so the link to 6.2 is partial, not exact.
 
   - precaution (new, D083, C008): negative_consequences_modal with catastrophic(G) and irreversible(G), each a premise; its exceptions
   and conclusion kept, so it reaches the practical conclusion only by bridge_from_possible_harm.
@@ -83,7 +97,9 @@ summary: '**What changes.** Change 6''s catalogue part (a) applies to walton.yml
 
   2. D058, from the note: the current case is C2 and the precedent keeps C, so that an instance''s C still names the precedent; the
   exception is the directional difference_against(C,C2,S), not the undirected relevant_differences(C,C2), which would let a difference
-  that favours S defeat the argument. That inapplicable_rule(R) names only the rule is outside D058 and unchanged.
+  that favours S defeat the argument. That inapplicable_rule(R) named only the rule was outside D058, and the text that the review''s
+  first round read left it unchanged; that round found that an objection to one application then defeated every application of the
+  rule, and X4 names the case, inapplicable_rule(R,C2), C2 being the scheme''s variable already since D058.
 
   3. D011, from the note: the bridge has its entry premise and its own exception, never counted beside the reason it bridges; the nondisputativeness
   condition (Walton 1999, p. 241) is not its exception, since it always holds in a debate.
@@ -103,7 +119,8 @@ summary: '**What changes.** Change 6''s catalogue part (a) applies to walton.yml
   has none of its own.
 
   8. Templates whose only use goes are kept and listed among the orphans, as the cleaning does: generally_true/1, can_be_required/2,
-  not_required/1, explanatory_theory/2, similar_case/1, relevant_differences/2 and usually_properties/3. cannot_present_sametime/3,
+  not_required/1, explanatory_theory/2, similar_case/1, relevant_differences/2, usually_properties/3, and, since the review''s first
+  round, inapplicable_rule/1 (X4) and valid_rule/1 (X5). cannot_present_sametime/3,
   which the cleaning itself added for the formula X1 renames, goes; more_reliable/0 becomes more_reliable/2, as interference/1 became
   interference/2 (D097).
 
@@ -111,34 +128,45 @@ summary: '**What changes.** Change 6''s catalogue part (a) applies to walton.yml
   **How the records play them.** The game''s core position_to_know has unreliable_in_domain(W,D) as an exception, with no question of
   its own yet (the game''s decision, as change 5 left its consequence exceptions), and the negation''s sentence; the game''s sign is
   unchanged. In the game''s extended layer witness_testimony enters, since D034 is applied, and the six new schemes with their questions;
-  exception_to_rule''s new exception is typed as analogy''s. greater_good is an answer scheme: R11 holds it, in validate.py and the
+  exception_to_rule''s new exception is typed as analogy''s, and its 57/CQ1 is asked at inapplicable_rule(R,C2) (X4). greater_good is
+  an answer scheme: R11 holds it, in validate.py and the
   Go check. The released records follow by change 6''s recode script (REGISTER-C6 §4), not by this proposal: a mapping where one suffices,
   a reading where a new variable must be bound (witness_testimony''s T, exception_to_rule''s C2).
 
 
   **Why.** The register''s audit of 21 December 2026 found these decisions taken and marked "to apply" for a month; change 6 (a) is
-  the gated change of the instrument they wait for. X1 and X2 are the two arity faults the draft found beside them (opposition-descriptive_1
-  and opposition-normative could not chain; from_example and illustration could not meet).
+  the gated change of the instrument they wait for. X1 and X2 are the two arity faults the draft found beside them. In X1 one predicate
+  name, cannot_present_sametime, carried two statements, the descriptive conclusion (two places) and the normative conditional (three):
+  X1 gives the conditional its own predicate, so the two schemes state two relations, as the book prints them, and neither concludes
+  the other''s premise. In X2 from_example and illustration could not meet. X4 and X5 are the two the review''s first round found: an
+  exception and a conclusion that named too little to tell two applications apart (its REVIEW-D186 #3 and #4).
 
 
   **Not changed.** The rule family (D019, D020, D024 to D026, D104 to D109), with exceptional''s duplicate premise (X3, which goes with
-  D104''s form), the candidates D-02, D-03, C028 and C029, the game''s analogy and sign, D103''s mark and the guidelines are other parts
-  of change 6. No claim of the batch-2 gold changes its scheme.
+  D104''s form), the candidates D-02, C028 and C029 (proposal D188; D-03 was rejected in the review''s first round), the game''s analogy
+  and sign, D103''s mark and the guidelines are other parts of change 6. No claim of the batch-2 gold changes its scheme.
 
 
   **The review.** Change 6''s D047 review (REGISTER-C6 §2) holds this proposal; its examples are our own.'
 effects:
 - walton.yml, through walton-clean/tools/edits.py (CHANGE6_D186), with its CHANGELOG rows and the changelog's notes (the owner's table,
-  the 0-ary atoms, the concerns on witness_testimony, exception_to_rule and opposition-normative); check/run.sh regenerates the derived
-  files; the annotation engine's copy, wag/data/annotation/walton.yml, is copied.
-- 'links.json, as the links below: 1''s CQ2, 3''s premise maps and CQ1-CQ3, 4''s acceptance premise and CQ1, 6.2''s first premise, 11.2''s
-  premises and conclusion (in the cleaned spelling), 13.2''s major premise and conclusion, 14''s CQ2, 29''s CQ2 (the migration recorded),
-  30''s CQ2 and 57''s minor premise; 33.2 links precaution partly. questions.json is made again (wag-cli --questions): 1 CQ2, 3 CQ1-CQ3,
-  4 CQ1, 14 CQ2, 29 CQ2, 30 CQ2 and precaution''s 33.2 questions change; X1, X2 and D058 leave it as it was.'
+  the 0-ary atoms, the concerns on witness_testimony, exception_to_rule and opposition-normative), and since the review's first round
+  X4's and X5's formulas and templates (inapplicable_rule/2 and valid_rule/3, their one-place forms left as orphans); check/run.sh regenerates
+  the derived files; the annotation engine's copy, wag/data/annotation/walton.yml, is copied.
+- 'links.json, as the links below: 1''s CQ2, 3''s premise maps and CQ1-CQ3, 4''s acceptance premise and CQ1, 6.2''s first premise and,
+  since X5, its conclusion, the link partial, 11.2''s premises and conclusion (in the cleaned spelling), 13.2''s major premise and conclusion,
+  14''s CQ2, 29''s CQ2 (the migration recorded), 30''s CQ2, and 57''s minor premise and, since X4, its CQ1, at inapplicable_rule(R,C2);
+  33.2 links precaution partly. questions.json is made again (wag-cli --questions): 1 CQ2, 3 CQ1-CQ3, 4 CQ1, 14 CQ2, 29 CQ2, 30 CQ2
+  and precaution''s 33.2 questions change, and so do 57 CQ1''s target (X4) and illustration''s 6.2, now partial (X5); X1, X2 and D058
+  leave it as it was.'
 - 'families.json: F02 gains bridge_from_popular_opinion; F13 predicted_to_possible and the two causal bridges; F15 precaution and greater_good
   (specializations) and the causal bridges; F01''s note on witness_testimony and F04''s on exception_to_rule. positions.json is unchanged:
-  the new predicates have no agent or action place, and the actions of the bridges, precaution and greater_good fill places it types
-  already (brings_about, may_bring_about, may_be_unwise_to_perform).'
+  it types the places of agents who act and of actions, and the new predicates have none (the W of testifies(W,T) and of unreliable_in_domain(W,D)
+  is a source, as position_to_know''s is), while the actions of the bridges, precaution and greater_good fill places it types already
+  (brings_about, may_bring_about, may_be_unwise_to_perform).'
+- 'The engine''s tests (wag/internal/carneades) pin X4 and X5: one rule applied to two current cases, where an argument for inapplicable_rule(R,C2)
+  about one case undercuts that application and leaves the other standing; and one individual that illustrates two rules, whose two
+  conclusions are two statements.'
 - validate.py's ANSWER_SCHEMES and the Go check (validator_rules.go, R11 and R22) gain greater_good, with the test that every scheme
   concluding an exception is in the list.
 - 'The catalogue: six new entries, drafted (their summaries, questions, closest contrasts, examples of our own and specialises: precaution
@@ -147,7 +175,8 @@ effects:
   as applied; 28/CQ1''s paraphrase in cause_to_effect and cause_to_effect_modal (D036: "How strongly do events like E1 tend to bring
   about events like E2, and is the tendency strong enough to show that E2 will occur here?", and "... to make E2 a real possibility
   here?"), and 49/CQ3''s answer in slippery_slope_inductive_step; analogy''s precedent near miss names C2; X1''s and X2''s discrepancies
-  in opposition-normative and illustration, and from_example''s contrast with illustration; the bases'' contrasts with the domain versions.'
+  in opposition-normative and illustration, and from_example''s contrast with illustration; since the review''s first round, X4''s 57/CQ1
+  in exception_to_rule and X5''s conclusion and partial link in illustration; the bases'' contrasts with the domain versions.'
 - 'docs/candidates.yml: C008 and C013 applied (precaution, greater_good), their sketches and examples leaving the registry, as change
   5''s applied candidates did.'
 - 'The scheme key (docs/kialo-routes/scheme-key.yml): the six new schemes in their families'' leaves, with no new question.'
@@ -166,8 +195,12 @@ effects:
   of the proposals whose examples use a changed scheme are made again.
 - 'The released records (the seven releases, the gold''s copies, the reference''s copy and release v2) are recoded by change 6''s own
   script (REGISTER-C6 §4): a mapping where one suffices (alternative_normative''s two formulas, in_domain(S,D), sign''s more_reliable(A,B)
-  from the instance''s bindings, correlation''s more_than_coincidence, opposition-normative''s two premises, illustration''s rule, the
-  new exceptions supplied); a reading where a new variable must be bound (witness_testimony''s T, exception_to_rule''s C2) goes to review.'
+  from the instance''s bindings, correlation''s more_than_coincidence, opposition-normative''s two premises, illustration''s rule and,
+  since X5, its conclusion valid_rule(Y,P1,P2), the new exceptions supplied); a reading where a new variable must be bound (witness_testimony''s
+  T, exception_to_rule''s C2, which inapplicable_rule(R,C2) binds too since X4) goes to review. opposition-normative''s minor premise moves
+  from receives_evaluation(A,X2) to receives_evaluation(A,X): for an instance coded with the old minor premise, which the book misprints,
+  that changes the evaluation it asserts, so the rename is flagged for review where an instance has it (none of the seven releases or
+  the gold has one).'
 schemes:
 - id: sign
   meta:
@@ -943,9 +976,11 @@ examples:
   - question: 30/CQ1
     text: Tracks in frost last for days in a cold spell; they do not show when the car came.
   - question: 30/CQ2
-    text: 'The milk van turns in the drive every morning: it accounts for the tracks better than a visitor.'
-  note: 'The exception names the finding and the proposition (D002): the milk van, shown against this argument, leaves standing another
-    sign argument from the same frost, say to a fox''s crossing the lawn.'
+    text: 'The tracks have the deep chevron tread of the farmer''s tractor, which turns in the drive every morning: the tractor accounts
+      for them better than a car does.'
+  note: 'The exception names the finding and the proposition (D002): the tractor, shown against this argument, leaves standing another
+    sign argument from the same frost, say to a fox''s crossing the lawn. The reply holds B fixed, a car, and its tread is what tells
+    the tractor from a car.'
 - scheme: sign
   title: Smoke over the ridge
   invented: true
@@ -956,8 +991,10 @@ examples:
     B: the forest beyond the ridge is on fire
   attacks:
   - question: 30/CQ2
-    text: The farmers burn stubble in the valley behind the ridge at this time of year.
-  note: 'The critic''s argument names the other event, the stubble burning: the answer''s witness (D002).'
+    text: The farmers in the valley behind the ridge told the fire station this morning that they would burn their stubble today, and
+      the smoke rises just where their fields are.
+  note: 'The critic''s argument names the other event, the stubble burning: the answer''s witness (D002). A burn announced for this
+    place and day accounts for this smoke, where a season of burning would only make it possible.'
 - scheme: cause_to_effect
   title: The fire and the smoke
   invented: true
@@ -997,11 +1034,11 @@ examples:
   - question: 1/CQ3
     text: She said the market is quiet on bank holidays, not that it is closed.
 - scheme: position_to_know
-  title: The neighbour and the van
+  title: The neighbour and the tractor
   invented: true
   use: answer
   answers: '30/CQ2 of the sign argument from the tracks in the frost: it argues more_reliable(A,B), naming the alternative event, the
-    milk van.'
+    farmer''s tractor.'
   answer_to:
     scheme: sign
     question: 30/CQ2
@@ -1009,13 +1046,16 @@ examples:
     bindings:
       A: fresh tyre tracks in the frost on the drive
       B: a car came up the drive this morning
-  text: The farmer next door, who sees the drive from her kitchen, says the milk van turns in it every morning.
+  text: 'The farmer next door, who sees the drive from her kitchen, says the tracks are her tractor''s, not a car''s: it turns in the
+    drive every morning, and the tread in the frost is its own.'
   bindings:
     W: the farmer next door
     D: what comes and goes on the drive
-    S: the tracks in the frost are better accounted for by the milk van than by a car coming up the drive
+    S: the tracks in the frost are better accounted for by the farmer's tractor than by a car coming up the drive
   note: 'S stands for the exception''s statement: in a record it is bound to more_reliable(A,B), with the sign argument''s atoms, which
-    the answer argues.'
+    the answer argues. She makes the comparison herself ("her tractor''s, not a car''s"), so her assertion is S. Had she said only that
+    her tractor turns in the drive each morning, S would be what she saw, and a further step would argue the comparison, as one does
+    from the witness''s observation in example 25.'
 - scheme: expert_opinion
   title: The flood engineer
   invented: true
@@ -1097,8 +1137,8 @@ examples:
   title: The grant
   invented: true
   use: argument
-  text: The grant can pay for the library repairs or for the new playground, not both, and the inspector has ordered the repairs, so
-    the playground is not required of the grant.
+  text: The grant's terms let it pay for one project only, the library repairs or the new playground, and the inspector has ordered
+    the repairs paid from it, so the playground is not required of the grant.
   bindings:
     A: the grant paying for the library repairs
     B: the grant paying for the new playground
@@ -1143,9 +1183,11 @@ examples:
   - question: 29/CQ2
     text: Only four streets got lanes; a fall on four streets could be chance.
   - question: 29/CQ3
-    text: Traffic fell across the whole city over the same years, which would cut injuries on every street.
+    text: 'The safety programme that put the lanes in also cut the speed limit on those streets to twenty, which alone would cut injuries:
+      the programme brought about both.'
   note: 'The assumption is more_than_coincidence(E1,E2), a reason against coincidence (D018): a known mechanism, separating bikes from
-    cars, is one; the four streets show how few cases there are to tell it from chance.'
+    cars, is one; the four streets show how few cases there are to tell it from chance. The 29/CQ3 reply names one event that brings
+    about both, the lanes and, through the lower limit, the fall in injuries.'
 - scheme: correlation_to_cause
   title: Night shifts
   invented: true
@@ -1156,7 +1198,12 @@ examples:
     E2: sleeping poorly
   attacks:
   - question: 29/CQ1
-    text: The difference disappears when the nurses are matched by age.
+    text: The nurses' sleep diaries show the night nurses sleeping as long and as well as the day nurses.
+  - question: 29/CQ3
+    text: 'The rota gives the night shifts to the most senior nurses, who are the oldest, and age itself worsens sleep: age, through the
+      rota and on its own, would produce both.'
+  note: 'That the difference goes when the nurses are matched by age is the common cause''s question, 29/CQ3, with both its links (age
+    to the night shifts, through the rota, and to poor sleep); a denial that the two go together at all is 29/CQ1''s.'
 - scheme: cause_to_effect
   title: The new lanes
   invented: true
@@ -1186,11 +1233,12 @@ examples:
   title: The heron
   invented: true
   use: argument
-  text: The bird by the lake is a wading bird, and every wading bird on the reserve is a protected species there.
+  text: The bird by the lake on the reserve is a wading bird, and every wading bird on the reserve is of a protected species; so the bird
+    is of a protected species.
   bindings:
-    O: the bird by the lake
-    F: the wading birds of the reserve
-    G: the reserve's protected species
+    O: the bird by the lake on the reserve
+    F: the wading birds on the reserve
+    G: the birds of protected species on the reserve
   attacks:
   - question: 14/CQ1
     text: From this distance it could be a gull standing in the shallows.
@@ -1199,8 +1247,8 @@ examples:
   invented: true
   use: near-miss
   near_miss_of: verbal_classification
-  text: The bylaw defines a cycle path as a lane for bicycles kept apart from traffic; the Mill Road lane is kept apart, so it is a
-    cycle path.
+  text: The bylaw defines a cycle path as a lane for bicycles kept apart from traffic; the Mill Road lane is a lane for bicycles, and
+    it is kept apart from traffic, so it is a cycle path.
   bindings:
     O: the Mill Road lane
     G: cycle paths
@@ -1222,7 +1270,8 @@ examples:
   - question: 3/CQ2
     text: The camera at the crossing recorded no offence at the light that week.
   - question: 3/CQ3
-    text: The lollipop man on the other side, who did not speak to her, saw one car, not three.
+    text: The lollipop man on the other side, who did not speak to her and watched the light the whole morning, saw exactly one car run
+      it, not three.
   note: The three consistency questions are about her account T, not the one statement S (D035).
 - scheme: witness_testimony
   title: The level crossing
@@ -1243,21 +1292,27 @@ examples:
   title: The new lights
   invented: true
   use: answer
-  answers: '33/CQ1 of a positive consequence argument for the new lights: it defends brings_about(A,G).'
+  answers: 'the challenge of the premise of a generic step (defeasible_modus_ponens) that carries what she saw to brings_about(A,G)
+    of a positive consequence argument for the new lights, which 33/CQ1 questions: it defends what she saw.'
   answer_to:
-    scheme: positive_consequences
-    question: 33/CQ1
+    scheme: defeasible_modus_ponens
+    question: CQ:premise_acceptable
+    target: A
     polarity: defence
     bindings:
-      A: installing the new lights
-      G: less speeding at the junction
-  text: A woman who lives at the junction told the inquiry that since the new lights went in she has seen no car speed through.
+      A: no car has sped through the junction since the new lights went in
+      B: installing the new lights brings about less speeding at the junction
+  text: A woman whose window looks onto the junction told the inquiry that no car has sped through it since the new lights went in.
   bindings:
-    W: the woman who lives at the junction
+    W: the woman whose window looks onto the junction
     D: traffic at the junction
-    S: installing the new lights brings about less speeding at the junction
+    S: no car has sped through the junction since the new lights went in
     T: the woman's account to the inquiry
-  note: 'S stands for the premise defended: in a record it is bound to brings_about(A,G) with the consequence argument''s atoms.'
+  note: 'S is what she saw, which her account states as true, not the causal claim, which it does not contain (D035). A further step
+    carries it to brings_about(A,G), the premise that 33/CQ1 questions: a generic step from S, its conditional (that if no car has sped
+    through since the lights went in, they presumably bring about less speeding) supplied (R5.2), the claim''s primary instance, with
+    this testimony its secondary one (R6.1). The step''s exception, rule_excepted, is where a speed camera put up the same week would
+    be argued, apart from her testimony.'
 - scheme: expert_opinion
   title: The pathologist
   invented: true
@@ -1285,19 +1340,20 @@ examples:
     text: The Riverside tenants had reported the fault in writing; ours never told the landlord.
   - question: 57/CQ1
     text: That rule was made for council tenancies, and ours rent privately.
-  note: The exception compares the precedent C with the current case C2, naming both, and tells against S (D058); it read the rule as
-    a case.
+  note: 'The exception compares the precedent C with the current case C2, naming both, and tells against S (D058); it read the rule as
+    a case. The 57/CQ1 reply argues inapplicable_rule(R,C2) (X4): that the rule does not reach our tenants'' case, so an application
+    of the same rule to a council tenancy keeps standing.'
 - scheme: exception_to_rule
   title: The hidden sign
   invented: true
   use: argument
-  text: Last March the tribunal cancelled a fine because the parking sign was hidden by a hedge; the sign at this bay is hidden in the
-    same way, so this fine should be cancelled.
+  text: Last March the tribunal held that a parking fine should be cancelled where the sign was hidden, and cancelled one whose sign
+    a hedge hid; the sign at this bay is hidden in the same way, so this fine should be cancelled.
   bindings:
     S: the fine for parking in this bay should be cancelled
     C: the appeal decided last March
     C2: this driver's appeal
-    R: a parking fine is cancelled when the sign was hidden
+    R: a parking fine should be cancelled where the sign was hidden
   attacks:
   - question: walton/difference_against
     text: Last March's driver was a visitor; this one parks in the bay every day and knows the rule.
@@ -1305,22 +1361,23 @@ examples:
   title: The repairs first
   invented: true
   use: answer
-  answers: 'a challenge of is_required(A) in an argument from alternatives: it defends that the repair is required.'
+  answers: 'a challenge of is_required(A) in an argument from alternatives: it defends that the repair before rent is due is required.'
   answer_to:
     scheme: alternative_normative
     question: CQ:premise_acceptable
     target: is_required(A)
     polarity: defence
     bindings:
-      A: the landlord repairing the heating
+      A: the landlord repairing the heating before rent is due
   text: The tribunal held in the Riverside case that a landlord must repair broken heating before rent is due; ours has the same tenancy
-    terms, so our landlord must repair the heating first.
+    terms, so our landlord must repair the heating before the rent is due.
   bindings:
-    S: the landlord is required to repair the heating
+    S: the landlord is required to repair the heating before rent is due
     C: the Riverside case
     C2: our tenants' case
     R: a landlord must repair broken heating before rent is due
-  note: S stands for the premise defended, is_required(A), with the alternative argument's atom.
+  note: S stands for the premise defended, is_required(A), with the alternative argument's atom; it keeps the rule's "before rent is
+    due".
 - scheme: analogy
   title: Cold all winter
   invented: true
@@ -1338,8 +1395,8 @@ examples:
   title: Found innocent
   invented: true
   use: argument
-  text: The court has found her innocent of the theft, and one found innocent of an act cannot, in the same respect, be found guilty
-    of it; so she cannot be found guilty of the theft.
+  text: The court has found her innocent of the theft, and one found innocent of an act cannot, in the same respect and at the same time,
+    be found guilty of it; so she cannot, as matters stand, be found guilty of the theft.
   bindings:
     A: the defendant
     X: being innocent of the theft
@@ -1354,8 +1411,8 @@ examples:
   title: Rated excellent
   invented: true
   use: argument
-  text: The panel rated the proposal excellent, and a proposal rated excellent cannot, by the same panel and on the same grounds, be
-    rated poor; so it cannot be rated poor.
+  text: The panel rated the proposal excellent, and a proposal rated excellent cannot, by the same panel, on the same grounds and at
+    the same time, be rated poor; so it cannot be rated poor in this round.
   bindings:
     A: the proposal
     X: being rated excellent
@@ -1384,29 +1441,33 @@ examples:
     Y: the iron rail
     P1: being a metal
     P2: expanding when heated
-  note: The rule is usually_properties(P1,P2), over any individual, as from_example concludes it (X2, D014).
+  note: 'The rule is usually_properties(P1,P2), over any individual, as from_example concludes it (X2, D014). The conclusion names
+    it too (X5): valid_rule(Y,P1,P2), that the rule from being a metal to expanding when heated holds for the rail, so the rail''s illustrating
+    another rule, that iron rusts in the rain, say, concludes another statement.'
 - scheme: illustration
   title: The walked dog
   invented: true
   use: argument
-  text: Dogs that are walked every day are usually calm; Rex is walked every day and is calm, which bears the rule out.
+  text: Dogs that are walked every day are usually calm; Rex is a dog walked every day, and he is calm, which bears the rule out.
   bindings:
     Y: Rex
-    P1: being walked every day
+    P1: being a dog walked every day
     P2: being calm
   attacks:
   - question: CQ:premise_acceptable
     target: same_properties(Y,P1,P2)
-    text: Rex is calm because he is old, not because he is walked.
+    text: Rex is walked only at weekends; on weekdays he is shut in the yard.
+  note: 'The challenge denies one of the two properties the premise gives Rex, his daily walks. A reply that he is calm because he
+    is old grants both, and speaks to why he is calm, not to whether the rule holds for him.'
 - scheme: from_example
   title: Rex
   invented: true
   use: near-miss
   near_miss_of: illustration
-  text: Rex is walked every day and is calm, so dogs walked every day are usually calm.
+  text: Rex is a dog walked every day, and he is calm, so dogs walked every day are usually calm.
   bindings:
     A: Rex
-    P1: being walked every day
+    P1: being a dog walked every day
     P2: being calm
   note: 'The case is the evidence for the rule, not its illustration: from_example, which concludes the rule illustration now has among
     its premises.'
@@ -1441,17 +1502,18 @@ examples:
     bindings:
       A: running the hand-washing campaign
       G: fewer colds at the school
-  text: Everyone at the school agrees that washing hands cuts colds, which is a reason to think so; so the hand-washing campaign will
-    cut colds.
+  text: Everyone at the school agrees that the hand-washing campaign will cut colds there, which is a reason to think so; so the campaign
+    will cut colds at the school.
   bindings:
     A: running the hand-washing campaign brings about fewer colds at the school
-  note: 'A stands for the premise defended: in a record it is bound to brings_about(A,G).'
+  note: 'A stands for the premise defended: in a record it is bound to brings_about(A,G). What everyone accepts is that claim itself,
+    the campaign''s effect, so the acceptance, its reason and the bridge are about one A.'
 - scheme: position_to_know_ad_populum
   title: The plumbers
   invented: true
   use: near-miss
   near_miss_of: bridge_from_popular_opinion
-  text: Most of the plumbers who work on the high street say the old lead pipes are still under it.
+  text: All the plumbers who work on the high street say the old lead pipes are still under it.
   bindings:
     A: the old lead pipes are still under the high street
     G: the plumbers who work on the high street
@@ -1524,13 +1586,15 @@ examples:
   title: The spray
   invented: true
   use: argument
-  text: The new spray may drift onto the hedgerows, and drift kills the insects the farmland birds feed on, so the spray may leave the
-    birds without food.
+  text: The new spray may drift onto the hedgerows, and drift kills the insects that live in them, so the spray may kill the hedgerow
+    insects that the farmland birds feed on.
   bindings:
     A: using the new spray
     E: spray drifting onto the hedgerows
-    G: the farmland birds left without food
-  note: may_bring_about(A,G) is the premise of the modal argument from negative consequences (D008, D038).
+    G: the hedgerow insects that the farmland birds feed on being killed
+  note: 'may_bring_about(A,G) is the premise of the modal argument from negative consequences (D008, D038). That the birds are then
+    left without food is a further link, and a further bridge, one link at a time: its first premise is this bridge''s conclusion, and
+    its causes premise, from the insects'' loss to the birds'' hunger, is a link of its own, which a critic can question apart.'
 - scheme: bridge_from_causal_chain_modal
   title: The archive
   invented: true
@@ -1566,10 +1630,16 @@ examples:
     G: the monsoon shifting away from the basin's farmland
   attacks:
   - question: 33/CQ1
+    text: 'A monsoon is driven by an ocean''s heat across half a continent; seeding the clouds over one basin is far too small a push
+      to shift it: the chance is no more than conceivable.'
+  - question: 33/CQ2
     text: The models that predict the shift have never been tested at that scale.
   - question: 33/CQ3
-    text: The seeding would end a drought that is ruining the same farmland now.
-  note: It concludes only may_be_unwise_to_perform(A,G); bridge_from_possible_harm takes it to the decision if the chance matters (D083).
+    text: The seeding would end the drought that is ruining the same farmland now, and a harvest saved this year for the millions it
+      feeds matters more than a shift that the models only make possible.
+  note: 'It concludes only may_be_unwise_to_perform(A,G); bridge_from_possible_harm takes it to the decision if the chance matters (D083).
+    The chance and the evidence for it are asked apart (33/CQ1, 33/CQ2), and the 33/CQ3 reply weighs the drought''s end against G,
+    as good_outweighs_bad would argue it.'
 - scheme: precaution
   title: The engineered mosquitoes
   invented: true
@@ -1579,14 +1649,21 @@ examples:
     A: releasing the engineered mosquitoes
     G: the extinction of the birds that feed on them
   attacks:
+  - question: 33/CQ1
+    text: 'Not to an extinction: the birds on the island are a small population of a species common on the mainland, so the release
+      could cost the island its birds, but could not make the species extinct.'
   - question: 33/CQ2
     text: The only evidence is one model of a much smaller island.
   - question: walton/too_slight
-    text: The birds in question are a small local population of a species common elsewhere.
+    text: 'The mosquitoes would be let go on the north shore alone, where a handful of the birds nest: what the release could bring
+      about of their loss is too slight to count in deciding on it.'
   - question: walton/harm_discounted_by_bearer
-    text: 'It is no answer that the birds would bear it: nobody argues that.'
-  note: The bearer exception is pressed only to show its place; a reply that the harm is not catastrophic challenges catastrophic(G)
-    instead of too_slight(A,G).
+    text: 'A defence, should a critic press it: the birds that would bear the loss have no part in the disease the release is to end,
+      so on whom it falls does not make it count for less.'
+  note: 'A local loss is not the bound extinction: the first reply disputes that A could bring about G (33/CQ1), as a reply that
+    the harm would be no catastrophe would challenge catastrophic(G). walton/too_slight asks how much of G the action could bring
+    about, at the exception too_slight(A,G), which choice 7 keeps beside catastrophic(G). No critic has a case for the bearer exception here, so its line is the proponent''s
+    defence, which answers the question; it is pressed only to show its place.'
 - scheme: negative_consequences
   title: The dam
   invented: true
@@ -1609,7 +1686,9 @@ examples:
   attacks:
   - question: CQ:premise_acceptable
     target: needed_for(B,G)
-    text: The measles vaccine can be given by nasal spray, without a jab.
+    text: 'A numbing patch on the arm first takes the pain out of the jab: the protection does not need the pain.'
+  note: 'needed_for(B,G) is supplied, not stated: it follows from the jab''s being needed (without it the child is not protected) and
+    from brings_about(A,B), the jab''s pain, so that G cannot be had without B, the scheme''s reading (C013).'
 - scheme: greater_good
   title: The training camp
   invented: true
@@ -1623,7 +1702,12 @@ examples:
   attacks:
   - question: CQ:premise_acceptable
     target: matters_more(G,B)
-    text: Two players were injured at last year's camp and missed half the season.
+    text: 'Being fit from the first match matters little in a league whose first month is friendlies: three weeks of sore and tired
+      players matters more.'
+  note: 'needed_for(B,G) is supplied, not stated: the camp is needed for fitness ("cannot get match-fit without it"), and it brings
+    about the soreness, brings_about(A,B), so the fitness cannot be had without the soreness. A reply that two players were injured
+    at last year''s camp names a further harm, not this B: it is a negative consequence argument of its own against the camp (OC2),
+    not a challenge of matters_more(G,B).'
 - scheme: greater_good
   title: The camp, as an answer
   invented: true
@@ -1641,6 +1725,7 @@ examples:
     A: holding the pre-season camp
     B: three weeks of sore and tired players
     G: the team being fit for the season
+  note: needed_for(B,G) is supplied, as in example 54, from the camp's being needed for fitness and its bringing about the soreness.
 - scheme: good_outweighs_bad
   title: The zoo
   invented: true
@@ -1652,3 +1737,19 @@ examples:
     H: the trip to the zoo
     G: the pain of the jab
   note: 'The good does not need the harm: the weighing without needed_for.'
+- scheme: positive_consequences_modal
+  title: The bypass and the shoppers (a mixed chain)
+  invented: true
+  use: near-miss
+  near_miss_of: bridge_from_causal_chain
+  text: Building the bypass will take the lorries off the high street, and a high street without lorries may bring its shoppers back;
+    so the bypass may bring the shoppers back, which the shops need.
+  bindings:
+    A: building the bypass
+    G: the shoppers coming back to the high street
+  note: 'A mixed chain, with the bridges'' examples 44 to 49: its first link is stated outright, brings_about(A,E) for the lorries
+    taken off the high street, and its second only as possible. Neither bridge takes it. bridge_from_causal_chain would conclude brings_about(A,G),
+    more than a possible link gives, and bridge_from_causal_chain_modal needs may_bring_about(A,E), which nothing derives from brings_about(A,E)
+    (D037''s rule). So the chain stays separate secondary steps, coded as the guidelines code a chain (D038: "otherwise it stays a secondary
+    instance"), and the claim''s own argument is the consequence argument, modal by its own link: may_bring_about(A,G) as the claim
+    states it, and good(G).'

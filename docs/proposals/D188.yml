@@ -1,139 +1,110 @@
-# Proposal for decision D188 (docs/decisions.md, once recorded): change 6's candidate schemes. Four schemes the coders
-# needed, so that a step is coded with them and not with Other: partial_ground (draft D-02) and track_record (draft
-# D-03), from change 5's census of the released Other steps (18 December 2026), and definition_unfolding (C028) and
-# reductio (C029), which the owner let enter in D177's design (D176, 22 December 2026). Written from the workspace's
+# Proposal for decision D188 (docs/decisions.md, once recorded): change 6's candidate schemes. Three schemes the coders
+# needed, so that a step is coded with them and not with Other: partial_ground (draft D-02), from change 5's census of
+# the released Other steps (18 December 2026), and definition_unfolding (C028) and reductio (C029), which the owner let
+# enter in D177's design (D176, 22 December 2026). Written from the workspace's
 # verify/change6-2026-12-23/candidates/DESIGN.md; `wag-cli --proposal` checks it and writes D188.md. How proposals
 # work: process.md §5. Kialo claims are cited by id; the literature by author, year and page.
 decisions:
 - D188
-title: 'Change 6''s candidate schemes: a partial ground, a track record, unfolding a definition and reductio'
+title: 'Change 6''s candidate schemes: a partial ground, unfolding a definition and reductio'
 applied: 2026-12-24, through walton-clean/tools/edits.py (CHANGE6_D188), on change 6 (a)'s candidates branch, merged only
   if change 6 (a)'s gate keeps it (the workspace's REGISTER-C6.md); a candidate the D047 round rejects is removed before the
-  gate kit is built
-summary: "**What changes.** Change 6 (a) adds four schemes, each of which takes a step out of Other:\n- `partial_ground` (draft\
-  \ D-02, registered as C036): an undercutter. The grounds of an argument bear only on part of what it concludes, so the argument\
-  \ as stated does not support its conclusion. It concludes `undercut(A)`, which the game plays at the inference of the argument\
-  \ it names (D184).\n- `track_record` (draft D-03, registered as C037): from an agent's, a source's or a method's record\
-  \ at a kind of task to how it will likely do in a further case of that kind.\n- `definition_unfolding` (C028): from a thing's\
-  \ being of a defined kind to its meeting the definition's condition, the converse of definition_to_verbal_classification.\n\
-  - `reductio` (C029): a supposition refuted by an impossibility derived from it with what is granted.\n\nD-02 and D-03 are\
-  \ decided under D047 in change 6 (a)'s round, by the named model in the owner's place; one it rejects is removed before\
-  \ the gate kit is built (the workspace's REGISTER-C6.md §2). C028 and C029 enter by the owner's decision D176, \"as long\
-  \ as the data and its analysis supports it\", in the form of D177's design. For them the round is the independent review\
-  \ that a decided change to formulas still needs (process.md §5), and a check of D176's condition. A finding against that\
-  \ condition goes to the owner.\n\n**The formula check** (process.md §8, the registry's measure: role:predicate items, the\
-  \ conclusion included; an added formula counts 1, a changed one 2; only a scheme that shares an item is near). All four\
-  \ are new patterns. None is within 2 formulas of a scheme of walton.yml, so the check neither errs nor warns. As a domain\
-  \ version, a variant or a composition of the schemes nearest to them, each would be more than 4 from its base, or share\
-  \ nothing with it, and the check would warn.\n\n**`partial_ground` (D-02).**\n- *Form.* Premises `covers_only(A,K)` (A's\
-  \ grounds bear only on K) and `concludes_beyond(A,K)` (A's conclusion claims more than K). The exception `carries_over(A,K)`\
-  \ is the original arguer's to show: what A's grounds show of K holds for the rest of its conclusion too. It concludes `undercut(A)`.\
-  \ The undercut takes A as stated: an argument that concludes only K is another argument, which it leaves standing.\n- *A\
-  \ scheme, not the draft's question.* Its sightings undercut arguments released with three schemes, `negative_consequences`,\
-  \ `expert_opinion` and Other, so it has no single base to be a question of.\n- *Precedence.* Where the attacked argument's\
-  \ scheme has a question for the gap, the reply takes that question instead:\n  - argument from example, `typical_example(A)`\
-  \ and `impair_general(A)`;\n  - a source scheme, its premise `in_domain(S,D)`.\n- *Sightings,* four in four discussions,\
-  \ settled by the census as the draft's pattern:\n  - 34335.130 (#1), an undercutter at 34335.28#1, `expert_opinion`;\n \
-  \ - 58092.429 (#1), at 58092.425#1, Other; the pilot census also read it as this pattern;\n  - 50879.162 (#1), at 50879.35#1,\
-  \ Other;\n  - 14258.23 (#1), at 14258.4#1, `negative_consequences`; the claim's #2 settled as `counterexample`.\n- *Votes.*\
-  \ With the named reviewer's model, which was one of the census's three counted voters, left out, 34335.130, 50879.162 and\
-  \ 14258.23 stand, each 2 of 2 (3 in 3 discussions). 58092.429 then stands by the pilot census, whose two other counted voters\
-  \ read it so.\n- *Led in part.* The census showed its voters the draft's name and description. One of the description's\
-  \ examples came from the coders' sighting 34335.130.\n- *Literature.*\n  - Woods and Walton 1982, pp. 64-66: secundum quid,\
-  \ what holds in a certain respect taken to hold without qualification, and a sample representative of its population.\n\
-  \  - Walton 1992, pp. 73-75: the converse accident, a rule drawn from atypical cases that fits them alone.\n  - Walton 2004,\
-  \ p. 104: secundum quid as qualifications attached to a generalization.\n  - Walton and Gordon 2015, p. 522: an undercutter\
-  \ attacks the link between a reason and its claim.\n  - Walton, Reed and Macagno 2008, p. 314: argument from example's questions\
-  \ on support, typicality and special circumstances, which this asks of any argument.\n- *Distances.* The nearest is `parallel_argument_refutation`,\
-  \ at distance 7: it shares the conclusion `undercut/1`. As its domain version, the check would warn (7 > 4). It shares no\
-  \ formula with `from_example` (8) or `counterexample` (7).\n\n**`track_record` (D-03).**\n- *Form.* Premises `record_at(A,T,Q)`\
-  \ (A has a record of Q at T) and `further_case(N,T)` (N is a further case of T, like those of the record). The assumption\
-  \ `representative_record(A,T)` is the proponent's: the record is long, recent and complete enough. The exception `changed_since(A,T)`\
-  \ is the critic's: A, or the conditions of T, have changed since. It concludes `likely_shows(A,N,Q)`. The split follows\
-  \ argument from example's typicality (an assumption) and special circumstances (an exception). Q may be good or bad, so\
-  \ one scheme covers a good and a poor record, as `from_example` carries its property in a variable.\n- *Sightings,* three\
-  \ in three discussions, each settled by the census with all three counted voters giving it:\n  - 58092.84 (#1), an undercutter\
-  \ at 58092.23#2; the record's #2 is `analogy`;\n  - 50879.418 (#1), a premise attack on 50879.592#1; its #2 is `from_example`;\n\
-  \  - 14258.1556 (#1), a premise backing of 14258.1258#3, a poor record.\n- *Votes.* With the named reviewer's model left\
-  \ out, each stands at 2 of 2.\n- *Led.* The census showed its voters a description made from these same three steps: its\
-  \ three examples came from the coders' sightings of them. No reading of them yet comes from questions that name no pattern.\n\
-  - *Rival readings.* The pilot census read 58092.84 as `analogy` (5 of 6 voters).\n- *Literature.*\n  - Walton 2006 (Character\
-  \ Evidence), pp. 182-183: inferences from action to character and from character to action, chained, and the same chain\
-  \ formed by inferences that are not about character.\n  - The same book, p. 11: a habit or an organization's routine practice,\
-  \ a narrow propensity, as evidence of conduct in conformity with it.\n  - The same book, p. 44: character as an ethical\
-  \ disposition, so competence and accuracy are not character.\n  - Walton 1989 (Informal Logic: A Handbook for Critical Argumentation),\
-  \ p. 183: an expert's track record among the matters cross-examination questions. The second edition (Informal Logic: A\
-  \ Pragmatic Approach, 2008) has the same text at p. 232. The draft cited \"Walton 2008, ... A Handbook ..., PDF p. 199\"\
-  , which is the 1989 edition's p. 183.\n  - Walton 2006 (Fundamentals of Critical Argumentation), p. 34: a poor record on\
-  \ its own statements as a reason to doubt a source.\n  - Walton, Reed and Macagno 2008, p. 330: 31.3 and 31.4, whose questions\
-  \ ask what the quality is and how it is defined, which walton.yml's forms take no variable for.\n- *Distances.* No scheme\
-  \ of walton.yml shares a formula with it. As a composition of `abductive_action_to_character` and `abductive_character_to_action`,\
-  \ or a domain version of `analogy`, `from_example` or `credible_source`, the check would warn: it shares nothing with any\
-  \ of them (9, 9, 10, 9 and 12).\n\n**`definition_unfolding` (C028).**\n- *Form* (D177's design §4.2): premises `instance(O,G)`\
-  \ and `defined_by(G,D)`, the assumption `used_in_sense(G,D)`, and the conclusion `satisfies_definition(O,D)`. Strict: no\
-  \ exception. The registry's sketch had the exception `other_definition(G,D)`, which D177 made an assumption, since in a\
-  \ proof the prover bears the burden (Gordon and Walton 2006, PDF p. 7).\n- *Sightings,* the proof-family test (D178; questions\
-  \ that name no move): 28 agreed steps.\n  - story: U006, U009, U022, U037, U045, U046, U051, U054, U057, U075, U117, U122,\
-  \ U127, U133, U146 (a control), U164, U165, U182;\n  - books: B02, B09, B10, B18, B19, B20, B22, B23, B24;\n  - Kialo: 50879.780.\n\
-  \  - No Kialo control (0 of 38). With the named reviewer's model, a counted voter there by D178, left out, the other three\
-  \ voters agree on 26 at 2 of 3 (story 16, books 9, Kialo 1), still none on a Kialo control.\n- *Literature.*\n  - Velleman\
-  \ 2019, p. 105: writing out a definition as a rule of proof writing.\n  - Cummings 2020, p. 37: unfold, compute, fold back.\n\
-  \  - Danvy 2022, p. 7: unfold and fold as two directions of one step.\n  - Melis c. 1995, PDF p. 3: unfolding definitions\
-  \ as a normalizing method.\n  - Aberdein 2020, pp. 9 and 13: deductive rules as schemes, and applying rules to cases in\
-  \ mathematics.\n  - Walton, Reed and Macagno 2008, pp. 319 and 350: the converse, and the heading of applying rules to cases.\n\
-  - *Distances.* The nearest is `verbal_classification`, at distance 5 (6 once D032's exception is applied); it shares the\
-  \ premise `instance/2`. Its converse, `definition_to_verbal_classification`, shares no item by role (8), and `established_rule`\
-  \ none (8; 10 after the rule family). So D176's \"strict child of established_rule's generic form\" is a relation of meaning\
-  \ (D177, P6), not of formulas.\n- *Families.* F20, related, its note naming established_rule. **A question for the reviewer,\
-  \ not applied:** should it also be listed in F07 (verbal classification and definition), beside its converse, so that the\
-  \ catalogue contrasts the two?\n\n**`reductio` (C029).**\n- *Form* (D177's design §4.1): premises `supposed(S)`, `follows_under(S,C)`\
-  \ and `contradictory(C)`, the assumption `only_supposition(S,C)`, and the conclusion `¬S`. Strict: no exception. The registry's\
-  \ sketch had the exception `other_supposition_used(S,C)`, which D177 made an assumption. The template of `follows_under`\
-  \ says a derivation under a supposition, not a conditional claim, which `implies(A,B)` will state once D020 frees it. That\
-  \ of `contradictory` takes in a clash with what is granted.\n- *Sightings,* the proof-family test: 8 agreed steps.\n  -\
-  \ story: U119, U131, U132, U150;\n  - books: B01, B02, B03;\n  - Kialo: 50879.780, decided by the tie-breaker, its contradiction\
-  \ asserted rather than derived.\n  - No control. With the named reviewer's model left out, the other three agree on 9 at\
-  \ 2 of 3 (story 6, books 3), without the Kialo step.\n- *Literature.*\n  - Walton, Reed and Macagno 2008, p. 349, and Walton\
-  \ 2013, p. 110: among the deductive forms of reasoning.\n  - Walton and Krabbe 1995, p. 132: a rule of inference of their\
-  \ dialogue logic.\n  - Velleman 2019, p. 453: the strategy for a negative goal. The same book, p. 104: why the supposition\
-  \ is the culprit once the other givens are granted.\n  - Roberts 2015, p. 83: indirect proof.\n  - Hine 2019, p. 26: students'\
-  \ difficulty in negating claims.\n  - Akhtman 2026, a preprint, pp. 2 and 7: which premise of an inconsistent set to give\
-  \ up as a further choice.\n- *Distances.* The nearest is `evidence_hypothesis_falsification`, at distance 7; it shares only\
-  \ the conclusion, a negated statement. `ethotic2` ties, later in file order. It shares no formula with `counterexample`\
-  \ (8). As a domain version of evidence_hypothesis_falsification, the check would warn (7 > 4).\n- *Classical.* The engine's\
-  \ statement identity cancels a double negation, so a reductio of ¬G concludes G: WAG is classical here.\n- *Families.* A\
-  \ new family F22, \"Deductive reasoning\" (the book's p. 349), with reductio a subtype.\n\n**Questions for the reviewer,\
-  \ beside each item's verdict.**\n- `partial_ground`: whether its four steps show one pattern; whether the exception is the\
-  \ original arguer's to prove.\n- `track_record`: whether the census's verification suffices despite its description; one\
-  \ scheme with Q a variable, or a declared polarity pair (D053).\n- `definition_unfolding`: F07 as a second family; strictness\
-  \ in ordinary debate.\n- `reductio`: its boundary with `counterexample` and with `parallel_argument_refutation`.\n\n**Not\
-  \ changed.**\n- No scheme of walton.yml changes, and no existing template.\n- positions.json: no new place holds an agent\
-  \ or an action that R14 must type. partial_ground's A is an argument, and track_record's A may be a source or a method.\n\
-  - questions.json: the four have no book or game questions.\n- The game's base data (core.yml, the NASCQ files) and its fingerprint\
-  \ stay the same.\n- validate.py's answer schemes: none of the four concludes another scheme's exception."
+  gate kit is built; revised on 25 December 2026 after the D047 review's first round (the workspace's verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md)
+summary: |-
+  **What changes.** Change 6 (a) adds three schemes, each of which takes a step out of Other:
+  - `partial_ground` (draft D-02, registered as C036): an undercutter. The grounds of an argument are about something narrower than what it concludes, K alone (some of the cases, an earlier time, a condition), and the conclusion reaches beyond K, so the argument as stated does not support its conclusion. It concludes `undercut(A)`, which the game plays at the inference of the argument it names (D184).
+  - `definition_unfolding` (C028): from a thing's being of a defined kind to its meeting the definition's condition, the converse of definition_to_verbal_classification.
+  - `reductio` (C029): a supposition refuted by an impossibility derived from it with what is granted.
+
+  D-02 is decided under D047 in change 6 (a)'s review, by the named model in the owner's place (the workspace's REGISTER-C6.md §2); its first round added it. C028 and C029 enter by the owner's decision D176, "as long as the data and its analysis supports it", in the form of D177's design. For them the review is the independent review that a decided change to formulas still needs (process.md §5), and a check of D176's condition, which its first round found supported for both. A finding against that condition goes to the owner. A fourth candidate, track_record (draft D-03, C037), was rejected in the review's first round and returned to the candidates (docs/candidates.yml), for fresh testing with its two formula faults recorded.
+
+  **The formula check** (process.md §8, the registry's measure: role:predicate items, the conclusion included; an added formula counts 1, a changed one 2; only a scheme that shares an item is near). All three are new patterns. None is within 2 formulas of a scheme of walton.yml, so the check neither errs nor warns. As a domain version, a variant or a composition of the schemes nearest to them, each would be more than 4 from its base, or share nothing with it, and the check would warn.
+
+  **`partial_ground` (D-02).**
+  - *Form.* Premises `covers_only(A,K)` (the grounds of A are about K alone) and `concludes_beyond(A,K)` (the conclusion of A reaches beyond K). K may be a part of what A concludes, or lie outside it, as an earlier period lies outside a later one (example 2). The exception `carries_over(A,K)` is the original arguer's to show: the rest of what A concludes is relevantly like K, so what its grounds show of K holds there too. It concludes `undercut(A)`. The undercut takes A as stated: an argument that concludes only K is another argument, which it leaves standing.
+  - *A scheme, not the draft's question.* Its sightings undercut arguments released with three schemes, `negative_consequences`, `expert_opinion` and Other, so it has no single base to be a question of. Its examples name the scheme of the argument whose inference they attack: correlation to cause, expert opinion and a consequence argument.
+  - *Precedence.* Where the attacked argument's scheme has a question for the gap, the reply takes that question instead (example 5):
+    - argument from example, `typical_example(A)` and `impair_general(A)`;
+    - a source scheme, its premise `in_domain(S,D)`.
+  - *Sightings,* four in four discussions, settled by the census as the draft's pattern:
+    - 34335.130 (#1), an undercutter at 34335.28#1, `expert_opinion`;
+    - 58092.429 (#1), at 58092.425#1, Other; the pilot census also read it as this pattern;
+    - 50879.162 (#1), at 50879.35#1, Other;
+    - 14258.23 (#1), at 14258.4#1, `negative_consequences`; the claim's #2 settled as `counterexample`.
+  - *Votes.* With the named reviewer's model, which was one of the census's three counted voters, left out, 34335.130, 50879.162 and 14258.23 stand, each 2 of 2 (3 in 3 discussions). 58092.429 then stands by the pilot census, whose two other counted voters read it so.
+  - *Led in part.* The census showed its voters the draft's name and description. One of the description's examples came from the coders' sighting 34335.130.
+  - *Literature.*
+    - Woods and Walton 1982, pp. 64-66: secundum quid, what holds in a certain respect taken to hold without qualification, and a sample representative of its population.
+    - Walton 1992, pp. 73-75: the converse accident, a rule drawn from atypical cases that fits them alone.
+    - Walton 2004, p. 104: secundum quid as qualifications attached to a generalization.
+    - Walton and Gordon 2015, p. 522: an undercutter attacks the link between a reason and its claim.
+    - Walton, Reed and Macagno 2008, p. 314: argument from example's questions on support, typicality and special circumstances, which this asks of any argument.
+  - *Distances.* The nearest is `parallel_argument_refutation`, at distance 7: it shares the conclusion `undercut/1`. As its domain version, the check would warn (7 > 4). It shares no formula with `from_example` (8) or `counterexample` (7).
+
+  **`definition_unfolding` (C028).**
+  - *Form* (D177's design §4.2): premises `instance(O,G)` and `defined_by(G,D)`, the assumption `used_in_sense(G,D)`, and the conclusion `satisfies_definition(O,D)`. Strict: no exception. The registry's sketch had the exception `other_definition(G,D)`, which D177 made an assumption, since in a proof the prover bears the burden (Gordon and Walton 2006, PDF p. 7).
+  - *Sightings,* the proof-family test (D178; questions that name no move): 28 agreed steps.
+    - story: U006, U009, U022, U037, U045, U046, U051, U054, U057, U075, U117, U122, U127, U133, U146 (a control), U164, U165, U182;
+    - books: B02, B09, B10, B18, B19, B20, B22, B23, B24;
+    - Kialo: 50879.780.
+    - No Kialo control (0 of 38). With the named reviewer's model, a counted voter there by D178, left out, the other three voters agree on 26 at 2 of 3 (story 16, books 9, Kialo 1), still none on a Kialo control.
+  - *Literature.*
+    - Velleman 2019, p. 105: writing out a definition as a rule of proof writing.
+    - Cummings 2020, p. 37: unfold, compute, fold back.
+    - Danvy 2022, p. 7: unfold and fold as two directions of one step.
+    - Melis c. 1995, PDF p. 3: unfolding definitions as a normalizing method.
+    - Aberdein 2020, pp. 9 and 13: deductive rules as schemes, and applying rules to cases in mathematics.
+    - Walton, Reed and Macagno 2008, pp. 319 and 350: the converse, and the heading of applying rules to cases.
+  - *Distances.* The nearest is `verbal_classification`, at distance 5 (6 once D032's exception is applied); it shares the premise `instance/2`. Its converse, `definition_to_verbal_classification`, shares no item by role (8), and `established_rule` none (8; 10 after the rule family). So D176's "strict child of established_rule's generic form" is a relation of meaning (D177, P6), not of formulas.
+  - *Families.* F20, related, its note naming established_rule; and F07 (verbal classification and definition), related, beside its converse, definition_to_verbal_classification, so that the catalogue contrasts the two directions: the question this proposal put to the review, which its first round answered so.
+
+  **`reductio` (C029).**
+  - *Form* (D177's design §4.1): premises `supposed(S)`, `follows_under(S,C)` and `contradictory(C)`, the assumption `only_supposition(S,C)`, and the conclusion `¬S`. Strict: no exception. The registry's sketch had the exception `other_supposition_used(S,C)`, which D177 made an assumption. The template of `follows_under` says a derivation under a supposition, not a conditional claim, which `implies(A,B)` will state once D020 frees it. That of `contradictory` takes in a clash with what is granted.
+  - *Sightings,* the proof-family test: 8 agreed steps.
+    - story: U119, U131, U132, U150;
+    - books: B01, B02, B03;
+    - Kialo: 50879.780, decided by the tie-breaker, its contradiction asserted rather than derived.
+    - No control. With the named reviewer's model left out, the other three agree on 9 at 2 of 3 (story 6, books 3), without the Kialo step.
+  - *Literature.*
+    - Walton, Reed and Macagno 2008, p. 349, and Walton 2013, p. 110: among the deductive forms of reasoning.
+    - Walton and Krabbe 1995, p. 132: a rule of inference of their dialogue logic.
+    - Velleman 2019, p. 453: the strategy for a negative goal. The same book, p. 104: why the supposition is the culprit once the other givens are granted.
+    - Roberts 2015, p. 83: indirect proof.
+    - Hine 2019, p. 26: students' difficulty in negating claims.
+    - Akhtman 2026, a preprint, pp. 2 and 7: which premise of an inconsistent set to give up as a further choice.
+  - *Distances.* The nearest is `evidence_hypothesis_falsification`, at distance 7; it shares only the conclusion, a negated statement. `ethotic2` ties, later in file order. It shares no formula with `counterexample` (8). As a domain version of evidence_hypothesis_falsification, the check would warn (7 > 4).
+  - *Classical.* The engine's statement identity cancels a double negation, so a reductio of ¬G concludes G: WAG is classical here.
+  - *Families.* A new family F22, "Deductive reasoning" (the book's p. 349), with reductio a subtype.
+
+  **Questions for the reviewer, beside each item's verdict** (the first round's).
+  - `partial_ground`: whether its four steps show one pattern; whether the exception is the original arguer's to prove.
+  - `definition_unfolding`: strictness in ordinary debate. Its second family, F07, is applied, as the first round answered.
+  - `reductio`: its boundary with `counterexample` and with `parallel_argument_refutation`.
+
+  **Not changed.**
+  - No scheme of walton.yml changes, and no existing template.
+  - positions.json: no new place holds an agent or an action that R14 must type. partial_ground's A is an argument.
+  - questions.json: the three have no book or game questions.
+  - The game's base data (core.yml, the NASCQ files) and its fingerprint stay the same.
+  - validate.py's answer schemes: none of the three concludes another scheme's exception.
 effects:
-- 'walton.yml, through walton-clean/tools/edits.py (CHANGE6_D188), with its CHANGELOG rows: the four schemes and 14 templates
+- 'walton.yml, through walton-clean/tools/edits.py (CHANGE6_D188), with its CHANGELOG rows: the three schemes and 9 templates
   of our own; check/run.sh regenerates the derived files, and the annotation engine''s copy, wag/data/annotation/walton.yml,
   is copied.'
 - 'families.json:
 
   - F03 gains partial_ground (related);
 
-  - F14 and F01 gain track_record (related);
+  - F20 gains definition_unfolding (related, its note naming established_rule), and F07 gains it too (related), beside its converse,
+  as the D047 review''s first round answered this proposal''s question;
 
-  - F20 gains definition_unfolding (related, its note naming established_rule);
-
-  - a new family F22, Deductive reasoning, holds reductio (subtype).
-
-  F07 for definition_unfolding is a question for the reviewer, not applied.'
-- 'positions.json is unchanged: no new place holds an agent or an action that R14 must type (partial_ground''s A is an argument;
-  track_record''s A may be a source or a method, as change 5 left counterexample''s A untyped).'
-- 'The catalogue: four new entries (--catalogue-gen, then drafted), with their summaries, contrasts, critical questions and
+  - a new family F22, Deductive reasoning, holds reductio (subtype).'
+- 'positions.json is unchanged: no new place holds an agent or an action that R14 must type (partial_ground''s A is an argument).'
+- 'The catalogue: three new entries (--catalogue-gen, then drafted), with their summaries, contrasts, critical questions and
   invented examples; the families'' other members gain the generated contrasts.'
 - 'docs/candidates.yml:
 
-  - C036 (draft D-02) and C037 (draft D-03) are registered with their sightings and their literature, their outcomes left
-  to the D047 round;
+  - C036 (draft D-02) is registered with its sightings and its literature, its outcome the D047 round''s;
 
   - C028 and C029 are marked applied, their sketches and examples leaving the registry;
 
@@ -142,12 +113,10 @@ effects:
 
   - partial_ground beside from_example (k58, no);
 
-  - track_record beside the schemes from action to character and incentive_prediction (k3);
-
   - definition_unfolding beside definition_to_verbal_classification (k44);
 
   - reductio beside the schemes from evidence to a hypothesis (k56).'
-- The game's extended layer (wag/data/nascq/extended/generate.py) is generated again and gains the four, each with its questions;
+- The game's extended layer (wag/data/nascq/extended/generate.py) is generated again and gains the three, each with its questions;
   reductio's places that take a statement (supposed, follows_under, contradictory, only_supposition) join its reviewed list,
   so that S and C are propositions. The game's base data does not change.
 - The annotator's system prompt changes with walton.yml and families.json, and its pin moves with this change's gate (wag-llm's
@@ -288,35 +257,49 @@ examples:
   - question: walton/carries_over
     text: The narrow streets carry the same mix of cyclists and cars at the same speeds, and the lanes work by keeping the
       two apart, which they do on any street.
-  note: 'Played as an undercutter at the inference of the council''s argument, the instance named. The undercut takes the
-    argument as stated: an argument that the lanes cut accidents on the two avenues is another argument, which this does not
-    touch.'
+  note: 'Played as an undercutter at the inference of the council''s argument, the instance named, which argues from correlation
+    to cause (correlation_to_cause: accidents fell where the lanes went in, so the lanes cut accidents). None of that scheme''s questions
+    asks how far the cases behind the correlation reach, so the reply is partial_ground. The undercut takes the argument as stated:
+    an argument that the lanes cut accidents on the two avenues is another argument, which this does not touch. Had the council argued
+    from the avenues as examples of the city''s streets, from_example''s own question would take the reply (example 5).'
 - scheme: partial_ground
-  title: Three calm summers
+  title: The winter crossings
   invented: true
   use: argument
-  text: The ferry line says its crossings are safe all year and cites three summers without an incident. Summer crossings
-    run in calm water and daylight; the winter crossings, which its claim also covers, are not in its record.
+  text: The ferry line's safety officer says its crossings will be safe this winter, and cites the winters of 2019 and 2020, in
+    which no crossing had an incident. Those are the only winters the officer cites; nothing the officer cites is about the winters
+    since, or about this one.
   bindings:
-    A: the ferry line's argument that its crossings are safe all year
-    K: the crossings of the last three summers
+    A: the safety officer's argument that the ferry line's crossings will be safe this winter
+    K: the ferry line's crossings in the winters of 2019 and 2020
   attacks:
-  - question: CQ:premise_acceptable
-    target: concludes_beyond(A,K)
-    text: The line's notice is about its summer timetable only; it says nothing of winter.
+  - question: walton/carries_over
+    text: The line sails the same ships on the same route, with the same crews and the same checks, as in those two winters, and
+      its harbour has not changed since; nothing that bears on the crossings' safety is different now.
+  note: 'The attacked argument is the officer''s, from expert opinion (expert_opinion). Its premise in_domain(S,D) is not in question,
+    since the crossings'' safety is the officer''s field; what its grounds cover in time is, so the reply is partial_ground, at that
+    argument''s inference. K, the two earlier winters, lies outside the winter the conclusion is about: the conclusion reaches beyond
+    K without containing it. carries_over asks the officer for evidence that nothing that matters has changed since, which the reply
+    pressed under it gives.'
 - scheme: partial_ground
-  title: The first-year class
+  title: The reading programme
   invented: true
   use: argument
-  text: The school says its reading programme works for all its pupils, citing the gains of its first-year class. Only the
-    first-year class used it; nothing is cited about the older pupils.
+  text: The school says its new reading programme should be given to every class, because it raised the reading of the first-year
+    class. But that class used it in groups of four, each with a teaching assistant, and the other classes would have none; nothing
+    the school cites is about the programme without them.
   bindings:
-    A: the school's argument that its reading programme works for all its pupils
-    K: the first-year class
+    A: the school's argument that its reading programme should be given to every class
+    K: the programme as the first-year class used it, in groups of four with a teaching assistant each
   attacks:
   - question: CQ:premise_acceptable
     target: covers_only(A,K)
-    text: The same report tested the third-year class, which used the programme for a term and gained as much.
+    text: The same report tested the third-year class, which used the programme in whole classes with no assistant, and gained as
+      much.
+  note: 'A dropped condition. The attacked argument is a consequence argument (positive_consequences: the programme, given to every
+    class, brings about better reading there, so it should be given), and its grounds hold under a condition, the small groups and
+    their assistants, that its conclusion leaves out. The consequence argument''s questions ask how likely the consequence is and
+    what shows it, not how far the grounds reach, so the reply is partial_ground, at that argument''s inference.'
 - scheme: counterexample
   title: The March crossing
   invented: true
@@ -329,77 +312,38 @@ examples:
     P2: being safe
   note: A case refutes a universal claim directly. It says nothing of how far an argument's grounds reach, so it is counterexample,
     which WAG has.
-- scheme: track_record
-  title: The north ridge guide
-  invented: true
-  use: argument
-  text: She has led forty winter ascents of the north ridge without an accident, so she is likely to lead this winter's ascent
-    safely too.
-  bindings:
-    A: the guide
-    T: leading winter ascents of the north ridge
-    Q: safe leadership
-    N: this winter's ascent of the north ridge
-  attacks:
-  - question: walton/changed_since
-    text: She broke her ankle in the spring and has not climbed since.
-- scheme: track_record
-  title: The frost app
-  invented: true
-  use: argument
-  text: The new forecasting app has been right about frost every night this month, so its warning of frost tonight is likely
-    right.
-  bindings:
-    A: the new forecasting app
-    T: forecasting frost in the valley
-    Q: accuracy
-    N: tonight's frost warning
-  attacks:
-  - question: walton/representative_record
-    text: A month of clear, settled weather is too short a record to show how it does when the weather turns.
-- scheme: track_record
-  title: The inspection firm
-  invented: true
-  use: argument
-  text: The last five bridges this firm passed all needed emergency repairs within a year, so its clean report on the river
-    bridge is likely to have missed faults as well.
-  bindings:
-    A: the inspection firm
-    T: inspecting bridges
-    Q: missed faults
-    N: its inspection of the river bridge
-  attacks:
-  - question: CQ:premise_acceptable
-    target: further_case(N,T)
-    text: The five were old steel bridges, which the firm has no equipment to test; the river bridge is a short concrete span,
-      the kind it inspects well.
-  note: 'A poor record: the conclusion is that the firm will likely do as badly again. Q carries the record''s quality, good
-    or bad, as P2 does in from_example.'
-- scheme: abductive_character_to_action
-  title: The honest treasurer
+- scheme: from_example
+  title: Three calm summers
   invented: true
   use: near-miss
-  near_miss_of: track_record
-  text: The treasurer is an honest person, so when she next reports the club's accounts, her report is likely to be honest.
+  near_miss_of: partial_ground
+  text: The ferry line says its crossings are usually safe, since its crossings of the last three summers were all safe. Summer
+    crossings run in calm water and daylight; the winter ones do not.
   bindings:
-    A: the treasurer
-  note: 'A character trait, not a record at a kind of task: honesty is a quality of character, and the step cites no past
-    cases of the task.'
+    A: the ferry line's crossings of the last three summers
+    P1: being a crossing of the ferry line
+    P2: being safe
+  note: 'The line argues from examples, its summer crossings, to its crossings in general: from_example. The reply in the second sentence
+    looks like a partial ground, but it asks whether the examples are typical, from_example''s own question, typical_example(A),
+    which takes it in place of partial_ground (the precedence in the summary).'
 - scheme: definition_unfolding
   title: An even number
   invented: true
   use: argument
-  text: Twelve is even, and a number is even when two divides it, so two divides twelve.
+  text: Twelve is even, and an integer is even exactly when two divides it, so two divides twelve.
   bindings:
     O: the number twelve
-    G: the even numbers
+    G: the even integers
     D: being divisible by two
+  note: '"Exactly when": an integer is even if and only if it is divisible by two, which is what a definition''s "if" or "when" means
+    in mathematics (Cummings 2020, p. 186), so the condition follows from the class.'
 - scheme: definition_unfolding
   title: Continuity at a point
   invented: true
   use: argument
-  text: The function is continuous at zero, and that means its values stay as close to its value at zero as we like once the
-    input is close enough; so for this tolerance there is such a closeness.
+  text: The function is continuous at zero, and being continuous at a point means that, for any tolerance, the values stay within
+    it of the value at the point once the input is near enough; so the function's values stay within any tolerance of its value at
+    zero once the input is near enough to zero.
   bindings:
     O: the function at zero
     G: the functions continuous at a point
@@ -408,6 +352,8 @@ examples:
   - question: CQ:premise_acceptable
     target: defined_by(G,D)
     text: In this course continuity is defined by sequences; the condition used is a theorem here, not the definition.
+  note: It ends at the whole condition, satisfies_definition(O,D). Taking one tolerance and finding how near is near enough for it
+    is a further step, an instance of what this concludes.
 - scheme: definition_unfolding
   title: A round robin
   invented: true
@@ -426,11 +372,11 @@ examples:
   invented: true
   use: near-miss
   near_miss_of: definition_unfolding
-  text: Two divides twelve, and a number that two divides is even, so twelve is even.
+  text: Two divides twelve, and an integer that two divides is even, so twelve is even.
   bindings:
     O: the number twelve
     D: being divisible by two
-    G: the even numbers
+    G: the even integers
   note: It runs from the definition's condition to the class, the converse of the candidate, and WAG has it.
 - scheme: reductio
   title: No largest prime
@@ -484,13 +430,21 @@ examples:
       W: the dam's chief engineer
       D: dam engineering
       S: the dam can bear the spring floods
-  text: Suppose the other engineers disagreed with her figure for the floods the dam can bear. Then they signed a report they
-    dispute, which the board's rules forbid; yet all of them signed it. So they do not disagree with her.
+  text: Suppose the other engineers disagree with her figure for the floods the dam can bear. Then, when they signed this week's
+    report, which states that figure, they signed a figure they disputed; but the board's rules forbid that, and none of them breaks
+    the board's rules. So they do not disagree with her.
   bindings:
     S: the other engineers disagree with the chief engineer's figure for the floods the dam can bear
-    C: the other engineers signed a report they dispute
+    C: the other engineers signed a figure that they disputed when they signed it
+  attacks:
+  - question: CQ:premise_acceptable
+    target: follows_under(S,C)
+    text: 'Their doubts came up at Friday''s survey, two days after they signed: that they disagree now does not mean that they disputed
+      the figure when they signed it.'
   note: 'The game binds the negated supposition to the answer: the exception, that the claim is inconsistent with what other
-    experts say, does not hold.'
+    experts say, does not hold. The text grants that the board''s rules forbid signing a figure one disputes and that none of the engineers
+    breaks them, which C contradicts; without that grant, since a rule can be broken, contradictory(C) would be open to challenge. The
+    challenge shown is about time: a disagreement that arose after the signing does not give C.'
 - scheme: counterexample
   title: An even prime
   invented: true
