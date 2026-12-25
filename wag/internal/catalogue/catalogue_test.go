@@ -246,6 +246,92 @@ func TestCheckFindsFaults(t *testing.T) {
 	}
 }
 
+// A target's own paraphrase (the D047 review of change 6 (a), round 3, RULES
+// 1): a drafted question with several targets, which the game does not ask,
+// may give one target its own words, which the extended schemes ask there
+// (generate.py), and regeneration keeps them; anywhere else the check
+// refuses one.
+func TestTargetParaphrase(t *testing.T) {
+	s := sources(t)
+	const drafted = "drafted by a model, 2026-12-25"
+	cq1 := func(e *Entry) *CQ {
+		t.Helper()
+		c := findCQ(e.CQs, "55.1/CQ1")
+		if c == nil || len(c.Targets) != 2 || c.Targets[1].Formula != "applicable(R)" {
+			t.Fatalf("55.1/CQ1 of established_rule: %+v", c)
+		}
+		return c
+	}
+	well := func(e *Entry) {
+		c := cq1(e)
+		c.Status, c.Paraphrase = drafted, "Does R require of this agent the act C demands here?"
+		c.Targets[1].Paraphrase = "Does R govern the matter it is applied to at all?"
+	}
+	dir := generate(t, s)
+	e := readEntry(t, dir, "established_rule")
+	well(e)
+	writeEntry(t, dir, e)
+	g := &Generator{Src: s, Today: "2026-12-25", By: "test"}
+	if _, err := g.Write(dir); err != nil { // the index counts the drafted question
+		t.Fatal(err)
+	}
+	if got := cq1(readEntry(t, dir, "established_rule")).Targets; got[1].Paraphrase != "Does R govern the matter it is applied to at all?" || got[0].Paraphrase != "" {
+		t.Fatalf("regeneration lost the target's paraphrase, or gave the other target one: %+v", got)
+	}
+	r, err := Check(dir, s, DefaultOptions())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if errs := errorsOf(r); len(errs) > 0 {
+		t.Fatalf("a target's paraphrase on a drafted question with two targets is refused:\n%s", strings.Join(errs, "\n"))
+	}
+	if res, err := g.Write(dir); err != nil || res.Created+res.Updated != 0 {
+		t.Fatalf("a second regeneration changed the entry: %+v %v", res, err)
+	}
+	cases := []struct {
+		name, scheme, want string
+		edit               func(e *Entry)
+	}{
+		{"on a premise map's formula", "established_rule", "a premise map asks no question", func(e *Entry) {
+			well(e)
+			e.PremiseMap[0].Formulas[0].Paraphrase = "Is it so?"
+		}},
+		{"on a question with one target", "established_rule", "the question has one target", func(e *Entry) {
+			well(e)
+			c := findCQ(e.CQs, "55.1/CQ2")
+			c.Status, c.Paraphrase = drafted, "Does another rule outrank R here?"
+			c.Targets[0].Paraphrase = "Does another rule outrank R here?"
+		}},
+		{"on a question not drafted", "established_rule", "draft the question first", func(e *Entry) {
+			well(e)
+			cq1(e).Status = Generated
+		}},
+		{"with braces", "established_rule", "it has braces", func(e *Entry) {
+			well(e)
+			cq1(e).Targets[1].Paraphrase = "Does {R} govern the matter at all?"
+		}},
+		{"on a question the game asks", "expert_opinion", "the game asks it as CQ:expertise", func(e *Entry) {
+			e.CQs[0].Status = drafted
+			e.CQs[0].Targets = append(e.CQs[0].Targets, Target{Formula: "in_domain(S,D)", Locus: "premise", Paraphrase: "Is S in D?"})
+		}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := generate(t, s)
+			e := readEntry(t, dir, tc.scheme)
+			tc.edit(e)
+			writeEntry(t, dir, e)
+			r, err := Check(dir, s, DefaultOptions())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if errs := strings.Join(errorsOf(r), "\n"); !strings.Contains(errs, tc.want) {
+				t.Errorf("want an error containing %q; got:\n%s", tc.want, errs)
+			}
+		})
+	}
+}
+
 // derivedCQ is a derived question (D007, D023) of expert opinion, well
 // made but for what a test changes.
 func derivedCQ(id string) CQ {

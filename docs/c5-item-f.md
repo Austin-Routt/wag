@@ -349,11 +349,53 @@ as written (on the shipped data `ae9aa0ca2804805c`, whose CQ:other_case asks for
 target as the source is, choice 1's first rewording), and again on `851a66cac9d94c63`, whose question asks for
 another case similar to the target (choice 1 as settled under the owner's rule of 2026-12-25).
 
-A known limitation, found by the D047 review's round 2 (GAME #1) and confirmed by the developer's check: the engine
-does not hold a counter-analogy's C2 to the target of the analogy it answers. The validation accepts a counter-analogy
-whose C2 names another case, so long as its conclusion is the opposite statement. A10.3 and the shipped reference game
-bind C2 to the target, as the guidelines require (§3); a refusal case, A10.3b, and the binding from the target come with
-change 7.
+The D047 review's round 2 (GAME #1) found, and the developer's check confirmed, that the engine did not hold a
+counter-analogy's C2 to the target of the analogy it answers: the validation accepted a counter-analogy whose C2 named
+another case, so long as its conclusion was the opposite statement (A10.3 and the shipped reference game bound C2 to
+the target, as the guidelines require, §3). Round 3 marked it blocking, and since then the engine binds it: S9 of NASCQ's
+validation (`keepCase`) gives an analogy made at an analogy's conclusion the target's C2 (the data has no field for
+the binding, and a backup edge binds nothing, so the engine names analogy's target case, `targetCases`), and the offers
+bind it (`answerFixed`). The cases are below.
+
+Added 2026-12-25 after the D047 review of change 6 (a), round 3 (GAME #1, blocking), before their tests: the game binds
+the counter-analogy's C2 to the target. An analogy made at the conclusion of an analogy, as the answer to CQ:other_case
+of either polarity or as a direct rebuttal or defence of that conclusion, concludes the target's claim or its opposite,
+a claim about the target's case (D001: P2 says of C2 what P1 says of C1), so its C2 is the target's C2, which the game
+binds as it binds P2 to the answer (S9): the mover need not give it, and a C2 that names another case is refused. The
+counter-analogy argues from its further case, C3, to the target (the guidelines' §3 and §8 item 10: C1 the further
+case, C2 the target, P2 the opposite of the claim attacked): its premises are similar_to(C3,C2), in_case(Q,C3) and
+corresponds(Q,¬P2), and its exception difference_against(C3,C2,¬P2), Q and C3 being its P1 and C1. A move about a
+statement names no analogy, so it binds nothing. The cases below give P1 `the_soda_tax_left_soda_use_unchanged` and C1
+`the_soda_tax`, as A10.3, but where they say otherwise.
+
+| Case | Board, then the move | Expected |
+|---|---|---|
+| A10.3b | an; A10.3's answer with C2 `the_tobacco_tax` | refused, S9, the refusal naming C2, an's C2 `the_meat_tax` and the value given, and saying that the analogy argues to an's target |
+| A10.3c | an; A10.3's answer with no C2 | accepted, as A10.3: C2 bound to `the_meat_tax`; the counter-analogy's premises are `similar_to(the_soda_tax,the_meat_tax)`, `in_case(the_soda_tax_left_soda_use_unchanged,the_soda_tax)` and `corresponds(the_soda_tax_left_soda_use_unchanged,not(the_meat_tax_cuts_meat_use))`, its exception `difference_against(the_soda_tax,the_meat_tax,not(the_meat_tax_cuts_meat_use))`, and the move's record binds C2 to `the_meat_tax` |
+| A10.3d | an; Con rebuts an directly with AS:analogy (an attack of type rebuttal, answering no question): with C2 `the_tobacco_tax`, and with no C2 | refused, S9, as A10.3b; accepted, concluding `¬the_meat_tax_cuts_meat_use`, its C2 `the_meat_tax` |
+| A10.3e | an; the moves the game offers at CQ:other_case of an with AS:analogy (`GameState.EnumerateActions`) | an attack and a defence, each with C2 bound to `the_meat_tax`, not for the player to fill |
+| A10.3f | an; Con argues against `the_meat_tax_cuts_meat_use` with AS:analogy, a move about the statement, with C2 `the_tobacco_tax` | accepted: a move about a statement names no analogy whose case it could keep; its correspondence premise, which pairs the two claims, is challenged like any premise |
+| A10.6b | an; A10.6's defence with C2 `the_soda_tax` | refused, S9: an analogy for an's claim from another case is about an's target too |
+
+Added 2026-12-25 with the planted defects below, after the cases above had run and before its own test: the binding is
+the conclusion's alone.
+
+| Case | Board, then the move | Expected |
+|---|---|---|
+| A10.3g | an; Con answers CQ:truth of an with AS:analogy, against (a premise), P1 `the_levy_left_sugar_use_unchanged`, C1 `the_old_sugar_levy`, C2 `the_sugar_tax` | accepted: an analogy at a premise of an analogy keeps no case; it concludes `¬in_case(the_sugar_tax_cut_sugar_use,the_sugar_tax)`, its C2 `the_sugar_tax` |
+
+A10.3b to A10.3g and A10.6b ran as written (2026-12-25, on the shipped data `851a66cac9d94c63`), and A10.3, A10.6 and
+the shipped reference route of A10.3 as before. The refusal of A10.3b reads: "S9: Argument from Analogy at the
+conclusion of a1, an argument of the same scheme, argues to a1's target case: a1's C2 is the_meat_tax, not
+"the_tobacco_tax"; it argues from a case of its own, its C1, to that target, as the counter-analogy of CQ:other_case
+does for the opposite claim (D001, D057). Leave C2 out: the game binds it". Thirteen of the 33 golden games on the
+shipped data changed (1, 4, 9, 10, 11, 12, 14, 19, 25, 26, 27, 29 and 31 of
+`testdata/reference-digests-shipped.txt`): each offers CQ:other_case's analogy answers, whose C2 a computer player no
+longer draws, so its random draws move on by one: in eight of them two random players made a counter-analogy, and in
+the other five a greedy player, which fills every offer it tries, takes part (in one of them, game 29, a counter-analogy
+was made too). None of their moves is refused by the binding (a scan of their moves on a scratch copy), and
+the scripted routes (`reference-routes-shipped.txt`) and the 33 games on the frozen data are unchanged.
+`nascq-edges.md` shows the counter-analogy about the target case.
 
 ### A11. Sign's CQ:other_event at its exception (D002; change 6 (a), written before the tests)
 
@@ -822,3 +864,16 @@ offers' check skipped before any bridge" turns the form bound off inside `Refusi
 of S5's layers as well as the offers, and was run against A9.11 only; a defect in the offers alone
 (the check's R3) fails A9.11 too, so what was recorded holds.
 
+Planted for A10.3b to A10.3g and A10.6b (2026-12-25, after the D047 review of change 6 (a), round 3, GAME #1; written
+before they were planted), each on a copy of the tree:
+
+| Defect | Caught by |
+|---|---|
+| the target's case not kept (S9's `keepCase` skipped) | A10.3b, A10.3c, A10.3d, A10.6b |
+| the case kept, but the mover's C2 not compared with it | A10.3b, A10.3d, A10.6b |
+| the case kept only for an answer to a question, not for a direct rebuttal | A10.3d |
+| the case kept only for an attack, not for a defence | A10.6b |
+| the offers not binding C2 | A10.3e |
+| the case kept at every locus of an analogy, not only at its conclusion | A10.3g |
+
+Each was planted on a copy of the tree with the fix (2026-12-25), and each failed exactly the cases named.

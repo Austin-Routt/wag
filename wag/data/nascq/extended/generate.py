@@ -10,7 +10,8 @@ It reads, in the repository:
   - wag/data/annotation/walton.yml: each scheme's formulas (premises, assumptions, exceptions, conclusion), its title
     and the English templates of its predicates, as the annotators are given them;
   - wag/data/catalogue/schemes/<id>.yml: each scheme's critical questions, the formulas they target, and their
-    paraphrases where one is drafted or verified (our own words; the book's text is not in the repository);
+    paraphrases where one is drafted or verified (our own words; the book's text is not in the repository): the
+    question's, and a target's own, which the question asked of that target takes in place of the question's;
   - the game's own data (wag/data/nascq/*.json, wag/data/schemes/core.yml): which walton.yml schemes the game already
     plays (left out here), the predicates it already types, and how its schemes type their critical questions.
 
@@ -40,17 +41,23 @@ kind of question:
   - any other exception: walton.yml's own typing kept, an exception, provisionally (`provisional`): the game types
     no question of its kind, so the question is the critic's to raise with an argument, as walton.yml says;
   - a question that targets no formula (one about the inference as a whole): asked at the inference, provisionally
-    (the game asked CQ:other_event so until change 6 (a)); it is left out when no paraphrase gives it a text.
+    (the game asked CQ:other_event so until change 6 (a)); it is left out when no paraphrase gives it a text;
+  - a question whose bare negative presses another of the entry's questions (PRESSES below): at its target as above,
+    but not asked alone (`bare`, the question pressed, which the game's Q1 reads).
 
 A variable's type is what the game's schemes give the places it fills (their premises', assumptions', exceptions'
 and conclusions' arguments): the profile's types, agent and action, only where every such place gives it that type
 alone (else entity); else the type every such place allows (the types they have in common); where several are left,
 or none is common, the first in alphabetical order of those left (of all the places' types, when none is common): a
 fixed rule, so the output does not depend on the order of the game's data; a variable the game types nowhere is an
-entity, and an answer variable (a variable conclusion) a proposition. The places of SHARED_PLACES are left out of
-this: walton.yml's schemes fill them with things of different kinds, a claim in analogy and an action in the
-practical analogies (D001: P2 says of C2 what P1 says of C1, and X2 is to A2 what X1 was to A1), so the game's
-analogy, which types them, says nothing of the practical analogies' variables.
+entity, and an answer variable (a variable conclusion) a proposition. The places of SHARED_PLACES, each a predicate
+and an argument position, are left out of this: walton.yml's schemes fill them with things of different kinds, a claim
+in analogy and an action in the practical analogies (D001: P2 says of C2 what P1 says of C1, and X2 is to A2 what X1
+was to A1), so the game's analogy, which types them, says nothing of the practical analogies' variables there; the
+difference exceptions' other places, the two cases, are cases in every scheme, and type their variables. So the
+practical analogies' X1, the action taken in the source situation, is an entity (a name: the game's type action is an
+action of the profile, which P1 and P3 hold to the agent's, and the source action need not be one), and X2, the action
+recommended, an action; and the typing is the same in whichever order the schemes come (test_generate.py).
 
 A variable is a proposition too, whatever its places, where it stands for a statement (D181): where it is a whole
 premise, assumption or exception (or its negation), an argument of a connective (implies), or fills one of the
@@ -129,10 +136,24 @@ KIND = {
 # AS:sign so until then, and its two kinds (another explanation, a common cause) are KIND's now, at its exception.
 INFERENCE_KIND = {}
 
-# The places whose fillers differ in kind across walton.yml's schemes, left out of a variable's type (the module's
-# docstring): corresponds/2's and the difference exceptions' take a claim in analogy (and a fortiori) and an action in
-# the practical analogies (D001), so the game's analogy, which types them since change 6 (a), types neither kind.
-SHARED_PLACES = {'corresponds/2', 'difference_against/3', 'difference_for/3'}
+# Questions whose bare negative presses another question of the same entry, (scheme id, question id): the question
+# pressed. A reply that only denies what the first asks, with no reason, does not answer it at its target, but asks the
+# other: the game does not ask the first alone (its Q1 refuses it, naming the other; `bare` in nascq.json), and an answer
+# to it is argued, with a reason. 56 CQ1 asks whether X is an exception of a kind already recognized under R, at
+# case_exception(R,X); a reply that X is of no recognized kind does not show that it is no exception, since the book asks
+# 56 CQ2 of just such a case (p. 344): it presses CQ2, at exception_backed(R,X), whose evidence the claimant then owes,
+# and case_exception(R,X), X's qualification, stands (the catalogue's 56/CQ1 and 56/CQ2; the rule proposal's example 22;
+# the D047 review of change 6 (a), round 3, RULES 3). A reply that X is no exception at all, with a reason, answers CQ1 at
+# case_exception(R,X).
+PRESSES = {('exceptional', '56/CQ1'): '56/CQ2'}
+
+# The places whose fillers differ in kind across walton.yml's schemes, each a predicate and an argument position, left
+# out of a variable's type (the module's docstring): corresponds/2's two places and the difference exceptions' third
+# take a claim in analogy (and a fortiori) and an action in the practical analogies (D001), so the game's analogy, which
+# types them since change 6 (a), types neither kind there. The difference exceptions' first two places are the two cases
+# (or situations) in every scheme, as analogy types them: left out with the predicates until the D047 review of change
+# 6 (a), round 3 (GAME #5), which left a fortiori's C2 and relevant_difference's C1 and C2 entities.
+SHARED_PLACES = {('corresponds/2', 0), ('corresponds/2', 1), ('difference_against/3', 2), ('difference_for/3', 2)}
 
 # Decided changes to a scheme's formulas that walton.yml does not have yet: the scheme is left out while it keeps the
 # formula the decision corrects (formula, reason). None since change 6 (proposal D186, 2026-12-24) applied D034:
@@ -398,10 +419,8 @@ def var_type(v, formulas, places, conclusion_var):
         body = t[1] if t[0] == 'neg' else t
         if body[0] != 'cmp':
             continue
-        if key(body) in SHARED_PLACES:
-            continue
         for i, a in enumerate(body[2]):
-            if a == ('var', v):
+            if a == ('var', v) and (key(body), i) not in SHARED_PLACES:
                 seen.append(places.get((key(body), i)))
     known = [s for s in seen if s]
     if not known:
@@ -419,6 +438,19 @@ def var_type(v, formulas, places, conclusion_var):
 def drafted(item):
     st = str((item or {}).get('status') or '')
     return st.startswith('drafted') or st.startswith('verified')
+
+
+def target_text(q, t, names):
+    """The text of the question asked of one target of a catalogue question: the target's own paraphrase, its
+    variables braced, where the entry gives it one and the question is drafted or verified (the catalogue's check
+    holds a target's paraphrase to a drafted or verified question with several targets that the game does not ask);
+    else '', and the question's paraphrase is used. A question with several targets is asked once per target, and
+    a target's paraphrase fits its formula where the question's does not: 55.1 CQ1's applicable(R) names the rule
+    alone, which every application of it shares, so its question asks whether the rule governs the matter at all,
+    not whether it reaches this case (the D047 review of change 6 (a), round 3, RULES 1)."""
+    if t is None or not drafted(q) or not t.get('paraphrase'):
+        return ''
+    return brace(' '.join(str(t['paraphrase']).split()), names)
 
 
 def generate():
@@ -497,6 +529,7 @@ def generate():
         for r, fs in (('premise', prem), ('assumption', assum), ('exception', exc)):
             for f in fs:
                 role_of.setdefault(compact(f), r)
+        cids_of = {}  # each question's ids in the layer, by the catalogue's id (PRESSES)
         for q in entry.get('critical_questions') or []:
             qid = str(q.get('id') or '')
             if qid.startswith('derived/') or q.get('game'):
@@ -511,10 +544,14 @@ def generate():
                     excluded['%s %s' % (wid, qid)] = 'a question about the inference with no paraphrase: it has no text'
                     continue
                 targets = [None]
+            question_text = text
             for n, t in enumerate(targets):
                 cid = 'CQ:%s:%s%s' % (wid, re.sub(r'[/\s]+', '.', qid), '' if len(targets) == 1 else '.' + 'abcdefgh'[n])
                 cq = {'name': '%s: %s' % (title, qid.replace('/', ' ')), 'semantic_type': sem, 'book': qid}
                 edge = {'cq': cid, 'scheme': gid}
+                # A target's own paraphrase, where the entry gives one, is its question's text in place of the
+                # question's (target_text): the D047 review of change 6 (a), round 3, RULES 1.
+                text = target_text(q, t, names) or question_text
                 if t is None:
                     cq.update(question_template_en=text, typed_as='assumption',
                               typing='a question about the inference as a whole, asked alone at the inference, as the '
@@ -587,6 +624,18 @@ def generate():
                         edge.update(locus='exception', pattern=brace(f, names))
                 out_cqs[cid] = cq
                 out_edges.append(edge)
+                cids_of.setdefault(qid, []).append(cid)
+        for (pw, pq), pressed in sorted(PRESSES.items()):
+            if pw != wid:
+                continue
+            src, dst = cids_of.get(pq) or [], cids_of.get(pressed) or []
+            if len(src) != 1 or len(dst) != 1:
+                sys.exit('PRESSES: %s %s presses %s, but the layer asks them as %s and %s' % (wid, pq, pressed, src, dst))
+            q = out_cqs[src[0]]
+            q['typing'] = ('walton.yml\'s %s, at the premise, but not asked alone: a reply that only denies what it asks '
+                           'presses %s, which the proponent answers, and an answer to this one is argued, with a reason '
+                           '(PRESSES)' % (q['typed_as'], dst[0]))
+            q['bare'] = dst[0]
 
     # The connectives (D181) stay in the language whether or not a scheme uses them: a statement's value may be a
     # conditional, implies(p,q) (wag/internal/carneades/statement_value.go), which defeasible modus ponens's rule

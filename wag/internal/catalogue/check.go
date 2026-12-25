@@ -400,6 +400,11 @@ func (c *checker) entry(e, want *Entry) {
 			c.err("premise map %s %q: %s is not one of the entry's compendium entries", p.Entry, p.Label, p.Entry)
 		}
 		c.targets(w, hasW, fmt.Sprintf("premise map %s %q", p.Entry, p.Label), p.Formulas)
+		for _, f := range p.Formulas {
+			if f.Paraphrase != "" {
+				c.err("premise map %s %q: %s has a paraphrase, but a premise map asks no question: a paraphrase of one target is a question's", p.Entry, p.Label, f.Formula)
+			}
+		}
 		if owned(p.Status) {
 			stale := true
 			for _, x := range want.PremiseMap {
@@ -464,6 +469,7 @@ func (c *checker) entry(e, want *Entry) {
 			}
 		}
 		c.targets(w, hasW, where, q.Targets)
+		c.targetParaphrases(where, q)
 		if q.Undercuts && len(q.Targets) > 0 {
 			c.err("%s: a question that undercuts the inference targets no formula", where)
 		}
@@ -601,6 +607,34 @@ func (c *checker) targets(w Scheme, hasW bool, where string, ts []Target) {
 	}
 }
 
+// targetParaphrases checks the paraphrases a question gives its targets (a
+// Target's Paraphrase): only a drafted or verified question with several
+// targets, which the game does not ask, gives one, and each is a text like
+// the question's own paraphrase, its variables unbraced. The extended
+// schemes ask such a question once per target (generate.py), each target's
+// question in its own words where it has them; the game asks its questions
+// with the question's paraphrase (D009), once.
+func (c *checker) targetParaphrases(where string, q CQ) {
+	for _, t := range q.Targets {
+		if t.Paraphrase == "" {
+			continue
+		}
+		what := fmt.Sprintf("%s: the paraphrase of its target %s", where, t.Formula)
+		switch {
+		case q.Game != nil:
+			c.err("%s: the game asks it as %s, with the question's paraphrase (D009); a target's paraphrase is for a question the extended schemes ask once per target", what, q.Game.ID)
+		case len(q.Targets) < 2:
+			c.err("%s: the question has one target, so its own paraphrase is that target's question", what)
+		case !hasText(q.Status):
+			c.err("%s: a text of ours, but the question is %s: draft the question first", what, q.Status)
+		default:
+			if f := paraphraseFault(t.Paraphrase); f != "" {
+				c.err("%s: %s", what, strings.Replace(f, "its paraphrase", "it", 1))
+			}
+		}
+	}
+}
+
 // statuses checks every status string.
 func (c *checker) statuses(e *Entry) {
 	check := func(where, s string) {
@@ -650,6 +684,9 @@ func (c *checker) copies(e *Entry, opt Options) {
 		}
 		texts = append(texts, struct{ where, text string }{"question " + q.ID + " paraphrase", q.Paraphrase},
 			struct{ where, text string }{"question " + q.ID + " answer", q.Answer})
+		for _, t := range q.Targets {
+			texts = append(texts, struct{ where, text string }{"question " + q.ID + " paraphrase of " + t.Formula, t.Paraphrase})
+		}
 	}
 	for _, x := range e.Contrasts {
 		texts = append(texts, struct{ where, text string }{"contrast with " + x.Scheme, x.Text})

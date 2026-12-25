@@ -667,6 +667,12 @@ func (b *graphBridge) AnswerFits(schemeID, answerVar, stmtID string, given map[s
 	return b.gs.Adapter.AnswerFits(schemeID, answerVar, stmtID, given)
 }
 
+// Keeps returns the values an argument gave its scheme's variables, for a
+// move that keeps them (see carneades.Adapter.Keeps).
+func (b *graphBridge) Keeps(argID string, vars []string, given map[string]string) (map[string]string, error) {
+	return b.gs.Adapter.Keeps(argID, vars, given)
+}
+
 // StatementValue reads a statement variable's value (see
 // carneades.Adapter.StatementValue, D181).
 func (b *graphBridge) StatementValue(value string) (string, error) {

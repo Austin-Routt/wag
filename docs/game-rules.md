@@ -199,7 +199,13 @@ in each case, `similar_to(C1,C2)`, `in_case(P1,C1)` and
 questions are CQ:difference at the exception, CQ:truth at
 `in_case(P1,C1)`, and CQ:other_case at the conclusion, which a
 counter-analogy answers: an analogy from another case for the opposite of
-`P2`, a rebuttal that Carneades weighs. Its reach as an answer is decision
+`P2`, a rebuttal that Carneades weighs. The counter-analogy argues from its
+own case to the target: the game binds its `C2` to the target's `C2`, as it
+binds `P2` to the answer, and refuses a `C2` that names another case (S9),
+and so for every analogy made at an analogy's conclusion, a defence at
+CQ:other_case or a direct rebuttal or defence (since the D047 review of
+change 6 (a), round 3; item F, A10.3b). A move about a statement names no
+analogy, and binds nothing. Its reach as an answer is decision
 D057: explicit backup edges, to every question the game asks at a premise
 (it asks none at an assumption locus: CQ:correlation, at sign's assumption
 strong_correlation(A,B), is asked at the premise locus, and analogy backs it)
@@ -329,7 +335,17 @@ a rule of the dialogue, not a change of who proves an exception:
   The same question about the same argument and premise is asked once (Q2).
   A scheme's question at a premise is about the premise it designates (its
   pattern, with the argument's bindings): a move that names another premise
-  for it is refused (S8).
+  for it is refused (S8). A question whose bare negative presses another of
+  its scheme's questions is not asked alone either (Q1, naming the other;
+  since the D047 review of change 6 (a), round 3, RULES 3): in the extended
+  game, 56 CQ1 of `exceptional`, whether X is an exception of a kind already
+  recognized under R, at `case_exception(R,X)`, presses 56 CQ2, the evidence
+  that `exception_backed(R,X)` presumes for a case of no recognized kind. A
+  reply that only denies the recognition asks CQ2, alone, and X's
+  qualification stands; one that X is no exception at all, with a reason,
+  answers CQ1 with an argument. Before, a bare "no" to CQ1 tied
+  `case_exception(R,X)`, so that the claimant owed its qualification and CQ2
+  stayed unasked.
 - **While it is pending.** The question is an argument for the negative
   answer, with no premise, owned by the asker, at the presumption's weight.
   On a premise it ties that premise's presumption, so the premise is out; on
@@ -438,7 +454,16 @@ as the action). Its rules come before and after NASCQ's (S0 to S3 and S5 to S9):
   nothing new but the aliases it adds. The board and the terminal ask whose
   a new action is, the agent's unless the player chooses another actor. The
   values a move's target fixes are checked too; the scheme and values a
-  question carries are not its own (S0 sets them aside).
+  question carries are not its own (S0 sets them aside). An action is no
+  statement, and a statement no action (since the D047 review of change 6
+  (a), round 3, GAME #5): a variable that stands for a statement (D181),
+  whose value the mover gives, takes no declared action (analogy's
+  `P2 = subsidy_plants`, expert opinion's `S = tax_meat`; a claim about the
+  action, `should_be_performed(subsidy_plants)`, is one), and a move does not
+  declare an action whose name is a statement of the board, as the board
+  keys a value in words, so that a claim argued there does not become an
+  action that a recommendation names. So analogy's correspondence pairs two
+  claims and the practical analogies' two actions.
 - **P2.** A variable of type agent (practical reasoning's P, `better_means`'
   P) is the agent: the game binds it, the board shows it as fixed, and a
   move that binds it to anyone else is refused.
@@ -785,6 +810,10 @@ what it played before.
 - **Their critical questions.** One question per question of the scheme's catalogue entry (the book's, and the
   `walton/<predicate>` ones `walton.yml`'s assumptions and exceptions imply) and per formula it targets, with
   the entry's paraphrase where one is drafted or verified, else a question made from the formula's reading. A
+  question with several targets is asked once at each, and a target may have its own paraphrase, which its question
+  takes (since the D047 review of change 6 (a), round 3: 55.1 CQ1 at `applicable(R)`, which names the rule alone
+  and which every application of it shares, asks whether the rule governs the matter at all, not whether it
+  reaches this case, so that a "no" there denies what the shared statement says). A
   question that targets no formula and has no paraphrase has no text, and is left out (`excluded`). Each has a
   Carneades premise type (`typed_as`) and why (`typing`): when the respondent, who asks the critical question,
   bears the burden of production, the question is an exception (Gordon, Prakken and Walton 2007, ms. p. 19), and an
@@ -811,6 +840,9 @@ what it played before.
   - any other exception: `walton.yml`'s own typing kept, an exception, **provisionally** (`provisional`, listed
     in the file's `provisional`): the game has no question of its kind, so it is the critic's to raise with an
     argument, as `walton.yml` says;
+  - a question whose bare negative presses another of the entry's questions (the generator's `PRESSES`, since the
+    D047 review of change 6 (a), round 3: 56 CQ1 presses 56 CQ2): at its target as above, but not asked alone
+    (`bare`, which the game's Q1 reads);
   - a question about the inference as a whole: asked alone at the inference, provisionally (as the game asked
     `CQ:other_event` until change 6 (a)).
   On 11 December (the review's finding 10): 136 questions, 43 at premises, 39 at assumptions, 47 exceptions (20 by
@@ -819,6 +851,17 @@ what it played before.
   assumption at the inference).
 - **No backup edges.** A question of an extended scheme is answered by the thesis-independent schemes or Other;
   and any statement can be argued for or against with any scheme that concludes it (S9).
+- **A causal link's strength (D036).** `causes(E,G)` is a tendency, strong or weak, and whether it is strong enough
+  depends on the conclusion drawn from it. The causal bridges' strength question is a derived question, which the
+  game does not ask (D007). A player who grants the link but disputes that it is strong enough for the outright
+  conclusion, alleging no interference, undercuts the outright bridge's inference (`partial_ground`, its grounds
+  about some cases alone, or Other), which defeats that argument alone: a `bridge_from_causal_chain_modal` on the
+  same link, which shares `causes(E,G)` and `interference(E,G)`, keeps its force. Undermining `causes(E,G)`, or
+  arguing `interference(E,G)`, defeats both (since the D047 review of change 6 (a), round 3, D186 1;
+  `internal/game/causal_strength_test.go`, D186's example 45). Cause to effect's own strength question, 28 CQ1,
+  which the extended game asks at the link, as `links.json` maps it, is asked of a premise that a modal
+  cause-to-effect argument on the same link shares, and while it is pending it puts both out of force; the test
+  records it.
 - **Weights and types.** Each weighs 0.5, as Other does, until a person verifies it (provisional). A variable's
   type is what the game's schemes give the places it fills: the profile's types only where every such place gives
   it that type alone (`should_be_performed`'s argument is an action, P1, P3; `goal_of_agent`'s first an agent, P2;
@@ -826,12 +869,21 @@ what it played before.
   none being common, the first of all their types, a fixed rule so that the output does not depend on the order of
   the game's data (so practical inference's `G`, a goal at four places and a goal or an event at one, is a goal);
   entity where the game types none of its places; a scheme whose conclusion is a variable (`established_rule`'s
-  `C`) has it as its answer variable. The places of `corresponds/2`, `difference_against/3` and `difference_for/3`
-  are left out of this (the generator's `SHARED_PLACES`, since change 6 (a)): they take a claim in analogy and a
+  `C`) has it as its answer variable. The places of `corresponds/2`, and the third of `difference_against/3` and
+  of `difference_for/3`, are left out of this (the generator's `SHARED_PLACES`, since change 6 (a); by place since
+  the D047 review of change 6 (a), round 3, which made a fortiori's `C2` and relevant difference's `C1` and `C2`
+  cases, as the difference exceptions' first two places are in every scheme): they take a claim in analogy and a
   fortiori and an action in the practical analogies (D001), so the game's analogy, which types them, leaves the
-  practical analogies' `X1` an entity and `X2` an action.
+  practical analogies' `X1`, the action taken in the source situation, an entity, and `X2`, the action the
+  conclusion recommends, an action. The type action is the profile's (P1, P3): an action of the agent the
+  recommendation addresses, which the source action need not be (it is often another actor's, in another
+  situation), so `X1` is a name, given in words, an action of the profile or not. The typing is the same in
+  whichever order the schemes come (`test_generate.py`), and on it the game takes the intended pairs, claims in
+  analogy's and a fortiori's correspondence and actions in the practical analogies', and refuses a claim where an
+  action is typed (P1: no declared action, nor a statement of the board declared one) and an action where a claim
+  is typed (P1), whichever is on the board first (`internal/game/analogy_pairs_test.go`).
 - **Identity.** A game's data fingerprint (`data_sha256`) is that of the data it reads: an extended game's covers
-  the two files (today <!--count:fingerprint_extended-->`ffcc382f02fa15ff`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`851a66cac9d94c63`<!--/count-->), so every game, export and trace
+  the two files (today <!--count:fingerprint_extended-->`499291cc11b2fb0f`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`851a66cac9d94c63`<!--/count-->), so every game, export and trace
   recorded before loads as before. A server on data without them (a frozen folder has no `nascq/extended/`)
   refuses to load an extended game, saying so. A game with a record set takes no extended schemes: its pins do
   not cover them.

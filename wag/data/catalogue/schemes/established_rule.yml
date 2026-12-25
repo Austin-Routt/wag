@@ -70,7 +70,7 @@ critical_questions:
     entry: "55.1"
     label: CQ1
   targets: [{formula: 'has_conclusion(R,C)', locus: premise}, {formula: applicable(R),
-      locus: premise}]
+      locus: premise, paraphrase: 'Does R govern the matter it is applied to at all?'}]
   note: 'Since D106 (2026-11-28, applied 2026-12-24) links.json maps CQ1 to has_conclusion(R,C)
     and applicable(R), as this entry had it: the book asks whether the action the
     rule requires includes this act, which in walton.yml''s encoding is whether R

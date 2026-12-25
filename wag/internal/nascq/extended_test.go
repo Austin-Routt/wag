@@ -202,7 +202,8 @@ func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
 // Extend refuses what would change the base data: another format, a scheme,
 // a question or a Carneades identity the base data has, a backup edge, a
 // scheme that backs every question (thesis-independent), and an ask edge
-// of a base scheme.
+// of a base scheme; and a question whose bare negative presses one its scheme
+// does not ask alone at a premise.
 func TestExtendRefusesWhatWouldChangeTheBaseData(t *testing.T) {
 	scheme := func(cid string) string {
 		return `{"carneades_id": "` + cid + `", "name": "X", "semantic_type": "truth", "base_weight": 0.5, "variables": {}}`
@@ -218,6 +219,16 @@ func TestExtendRefusesWhatWouldChangeTheBaseData(t *testing.T) {
 		"independent": `{"format": "wag-nascq-extended/1", "schemes": {"AS:x": {"carneades_id": "x", "name": "X", "thesis_independent": true, "base_weight": 0.5}}}`,
 		"base edge": `{"format": "wag-nascq-extended/1", "schemes": {"AS:x": ` + scheme("x") + `},
 			"critical_questions": {"CQ:x": {"name": "Q"}}, "ask_edges": [{"cq": "CQ:x", "scheme": "AS:sign", "locus": "argument"}]}`,
+		// A bare negative presses a question the scheme asks alone at a
+		// premise (CQNode.Bare): not one it does not ask, nor one at an
+		// exception (the D047 review of change 6 (a), round 3, RULES 3).
+		"bare unasked": `{"format": "wag-nascq-extended/1", "schemes": {"AS:x": ` + scheme("x") + `},
+			"critical_questions": {"CQ:x": {"name": "Q", "bare": "CQ:y"}, "CQ:y": {"name": "Y"}},
+			"ask_edges": [{"cq": "CQ:x", "scheme": "AS:x", "locus": "premise", "pattern": "p({A})"}]}`,
+		"bare exception": `{"format": "wag-nascq-extended/1", "schemes": {"AS:x": ` + scheme("x") + `},
+			"critical_questions": {"CQ:x": {"name": "Q", "bare": "CQ:y"}, "CQ:y": {"name": "Y"}},
+			"ask_edges": [{"cq": "CQ:x", "scheme": "AS:x", "locus": "premise", "pattern": "p({A})"},
+				{"cq": "CQ:y", "scheme": "AS:x", "locus": "exception", "pattern": "e({A})"}]}`,
 	}
 	for name, file := range cases {
 		n := shippedNASCQ(t)

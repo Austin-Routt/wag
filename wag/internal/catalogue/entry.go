@@ -130,6 +130,18 @@ type PremiseLink struct {
 type Target struct {
 	Formula string `yaml:"formula"`
 	Locus   string `yaml:"locus"`
+	// Paraphrase, on a target of a drafted or verified question that has
+	// several targets, is the question in our own words about that formula
+	// alone, with the scheme's variables, unbraced as the question's own
+	// paraphrase is: the extended schemes ask such a question once per
+	// target (wag/data/nascq/extended/generate.py), and this target's
+	// question takes this text in place of the question's paraphrase. It is
+	// for a target whose formula the question's paraphrase does not fit, such
+	// as a formula of the rule alone that every application shares (55.1
+	// CQ1's applicable(R); the D047 review of change 6 (a), round 3, RULES
+	// 1). A question the game asks, a question with one target and a premise
+	// map's formula have none: the check refuses it there.
+	Paraphrase string `yaml:"paraphrase,omitempty"`
 }
 
 // CQ is a critical question of the scheme: the book's (by entry and printed

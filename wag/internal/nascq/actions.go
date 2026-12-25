@@ -192,20 +192,36 @@ func (n *NASCQ) canAnswer(t ActionTemplate, graph GraphQuerier) bool {
 // scheme concludes the answer's form, the answer fixes them. An answer
 // variable is the game's to bind when the move is made (Bound; S9's
 // bindAnswer unifies it where the answer has the form of a conclusion that
-// has it under a function symbol).
+// has it under a function symbol). An answer at the conclusion of an
+// argument of its own scheme keeps that argument's target case where the
+// scheme names one (S9's keepCase: the counter-analogy's C2).
 func (n *NASCQ) answerFixed(t ActionTemplate, graph GraphQuerier) map[string]string {
 	s := n.Schemes[t.SchemeID]
-	if t.Type == "question" || s == nil || s.Free || s.AnswerVariable != "" {
+	if t.Type == "question" || s == nil || s.Free {
 		return nil
 	}
-	va := &ValidatedAction{ProposedAction: ProposedAction{Type: t.Type, TargetArgID: t.TargetArgID, AnswersCQID: t.AnswersCQID},
-		Locus: t.Locus, LocusStmtID: t.LocusStmtID}
-	stmt, _ := n.concluded(va, graph)
-	if stmt == "" {
-		return nil
+	var fixed map[string]string
+	if s.AnswerVariable == "" {
+		va := &ValidatedAction{ProposedAction: ProposedAction{Type: t.Type, TargetArgID: t.TargetArgID, AnswersCQID: t.AnswersCQID},
+			Locus: t.Locus, LocusStmtID: t.LocusStmtID}
+		stmt, _ := n.concluded(va, graph)
+		if stmt == "" {
+			return nil
+		}
+		f, err := graph.Fits(s.CarneadesID, stmt, nil)
+		if err != nil {
+			return nil
+		}
+		fixed = f
 	}
-	fixed, err := graph.Fits(s.CarneadesID, stmt, nil)
-	if err != nil || len(fixed) == 0 {
+	kept, _ := n.caseKept(s, t.TargetArgID, t.Locus, nil, graph)
+	for v, x := range kept {
+		if fixed == nil {
+			fixed = make(map[string]string, len(kept))
+		}
+		fixed[v] = x
+	}
+	if len(fixed) == 0 {
 		return nil
 	}
 	return fixed
@@ -222,8 +238,8 @@ func (n *NASCQ) answerTemplates(argID string, cq *CQNode, locus Locus, stmtID st
 	}
 
 	// A question alone (no scheme) about a premise or the inference (Q1 of
-	// Validate).
-	if locus.Kind == LocusPremise || locus.Kind == LocusArgument {
+	// Validate), but not one whose bare negative presses another (Bare).
+	if (locus.Kind == LocusPremise || locus.Kind == LocusArgument) && cq.Bare == "" {
 		actions = append(actions, ActionTemplate{
 			Type:            "question",
 			AnswersCQID:     cq.ID,

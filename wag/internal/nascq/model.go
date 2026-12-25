@@ -252,6 +252,17 @@ type CQNode struct {
 	TypedAs     string `json:"typed_as,omitempty"`
 	Typing      string `json:"typing,omitempty"`
 	Provisional string `json:"provisional,omitempty"`
+
+	// Bare names the question of the same scheme that a bare negative of
+	// this one presses (generate.py's PRESSES): a reply that only denies
+	// what this question asks, with no reason, does not answer it at its
+	// locus but asks the other, so the game does not ask this one alone
+	// (Q1, naming the other), and an answer to it is argued, with a reason.
+	// 56 CQ1, whether X is an exception of a recognized kind, at
+	// case_exception(R,X), presses 56 CQ2, the evidence that
+	// exception_backed(R,X) presumes, and X's qualification stands (the D047
+	// review of change 6 (a), round 3, RULES 3).
+	Bare string `json:"bare,omitempty"`
 }
 
 // AnswerWords are a critical question's literal answers.

@@ -7,7 +7,7 @@
   "wag/data/nascq/schemes.json": "d5b41a9fdd1921d34f8ccee0d7e53cae3e232dfed80990c352ecb95bf720128d",
   "wag/data/nascq/critical_questions.json": "abc5643e29f15fbf7b056cd14d6eddd4b398f4cba7906edb0850a4294212072e",
   "wag/data/nascq/edges.json": "3de3e2376f20835d9da06bd1d57724cd4dfaef690b65ed1226830c23edfd8931",
-  "wag/data/catalogue/schemes/<the extended schemes' entries>": "1cd195ce0878cd793c750e4916bd694cdd1942af4f75b17ef2010db470d45993"
+  "wag/data/catalogue/schemes/<the extended schemes' entries>": "291b49370cd915cc1448a63d035ba3eb99e0535b7cb3bd7bd786b788f7042c50"
  },
  "excluded": {
   "abduction 31.2/CQ1": "a question about the inference with no paraphrase: it has no text",
@@ -2796,7 +2796,7 @@
      "description": "C1 in in_case(P1,C1); stronger_case(C2,C1,P2); difference_against(C1,C2,P2)"
     },
     "C2": {
-     "type": "entity",
+     "type": "case",
      "description": "C2 in stronger_case(C2,C1,P2); difference_against(C1,C2,P2)"
     }
    },
@@ -2958,11 +2958,11 @@
    "base_weight": 0.5,
    "variables": {
     "C1": {
-     "type": "entity",
+     "type": "case",
      "description": "C1 in differs(C1,C2,D); difference_against(C1,C2,P2)"
     },
     "C2": {
-     "type": "entity",
+     "type": "case",
      "description": "C2 in differs(C1,C2,D); difference_against(C1,C2,P2)"
     },
     "P2": {
@@ -4799,12 +4799,13 @@
    "book": "56/CQ1",
    "question_template_en": "Is {X} an exception of a kind already recognized under {R}?",
    "typed_as": "premise",
-   "typing": "walton.yml's premise, asked at the premise as every game scheme asks its premises' and assumptions' questions (CQ:expertise, CQ:possibility); the proponent answers",
+   "typing": "walton.yml's premise, at the premise, but not asked alone: a reply that only denies what it asks presses CQ:exceptional:56.CQ2, which the proponent answers, and an answer to this one is argued, with a reason (PRESSES)",
    "caes_mapping": {
     "positive_answer_type": "support",
     "negative_answer_type": "undermining",
     "target": "premise"
-   }
+   },
+   "bare": "CQ:exceptional:56.CQ2"
   },
   "CQ:exceptional:56.CQ2": {
    "name": "Argument For An Exceptional Case: 56 CQ2",
@@ -5065,7 +5066,7 @@
    "name": "Argument from an Established Rule: 55.1 CQ1",
    "semantic_type": "truth",
    "book": "55.1/CQ1",
-   "question_template_en": "Does {R} require, of agents placed as this one is, acts of a kind that takes in the act {C} demands here?",
+   "question_template_en": "Does {R} govern the matter it is applied to at all?",
    "typed_as": "premise",
    "typing": "walton.yml's premise, asked at the premise as every game scheme asks its premises' and assumptions' questions (CQ:expertise, CQ:possibility); the proponent answers",
    "caes_mapping": {
