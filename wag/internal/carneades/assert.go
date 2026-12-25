@@ -90,7 +90,10 @@ func (a *Adapter) assertedStatement(text string) (*caes.Statement, error) {
 // undercutter's opposing position, weighed as nothing: an inference holds
 // unless it is questioned or undercut, and a bare assertion answers no
 // question, Prakken 2008, ms. p. 7, so an assertion for an inference changes
-// no label). It returns what it put on the board.
+// no label). An assertion for an inference weighs nothing however it names
+// it: against the undercutter as a target statement, or for the undercutter's
+// opposite, it concludes what the assertion for the argument does. It returns
+// what it put on the board.
 func (a *Adapter) Assert(owner, text, targetStmt, targetArg string, against bool, weight float64) (Asserted, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -141,9 +144,15 @@ func (a *Adapter) Assert(owner, text, targetStmt, targetArg string, against bool
 			concl = u
 		} else if concl, err = a.opposingPosition(u, caes.PE); err != nil {
 			return out, err
-		} else {
-			argWeight = 0 // for an inference: a commitment, which outweighs nothing
 		}
+	}
+	// For an inference, by any of the three routes (the review of 24 December
+	// 2026, its E2: against the undercutter, or for its opposite, the argument
+	// weighed as a presumption, tied a question at the inference or a why's
+	// question, and put the argument, or the statement asked why of, back in
+	// force with the question open): a commitment, which outweighs nothing.
+	if concl != nil && a.opposesUndercutter(concl) {
+		argWeight = 0
 	}
 	if err := a.joinOpposites(s); err != nil {
 		return out, err
@@ -164,6 +173,15 @@ func (a *Adapter) Assert(owner, text, targetStmt, targetArg string, against bool
 		out.Arg = id
 	}
 	return out, nil
+}
+
+// opposesUndercutter reports whether the statement is the opposing position of
+// an undercutter, which an argument for an inference concludes.
+//
+// IMPORTANT: Caller must hold a.mu.
+func (a *Adapter) opposesUndercutter(s *caes.Statement) bool {
+	o := a.Graph.Statements[oppositeOf(s)]
+	return o != nil && o.IsUndercutter
 }
 
 // QuestionAssertion asks why of an asserted statement (a challenge: doubt,
