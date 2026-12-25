@@ -175,29 +175,6 @@ schemes:
   - carries_over(A,K)
   conclusions:
   - undercut(A)
-- id: track_record
-  meta:
-    title: Argument from a Track Record
-    source: 'WAG''s scheme from draft D-03 (the Other analysis, 16 December 2026; the census of 18 December 2026: three sightings
-      in three discussions; proposal D188, to be decided under D047 in change 6 (a)''s round). From an agent''s, a source''s
-      or a method''s record at a kind of task to how it will likely do in a further case of that kind: the chain from acts
-      to a disposition and from the disposition to an act (Walton 2006, Character Evidence, pp. 182-183), with a narrow disposition
-      at one kind of task in place of a trait of character (p. 11). The record''s quality Q may be good or bad; that the record
-      is representative is an assumption, and a change since it was made an exception. Not in the compendium.'
-  variables:
-  - A
-  - T
-  - Q
-  - N
-  premises:
-  - record_at(A,T,Q)
-  - further_case(N,T)
-  assumptions:
-  - representative_record(A,T)
-  exceptions:
-  - changed_since(A,T)
-  conclusions:
-  - likely_shows(A,N,Q)
 - id: definition_unfolding
   meta:
     title: Unfolding a Definition
@@ -238,18 +215,13 @@ schemes:
   conclusions:
   - ¬S
 language:
-  carries_over/2: What the grounds of argument %s show of %s holds for the rest of its conclusion too.
-  changed_since/2: '%[1]s, or the conditions of %[2]s, have changed since the record was made.'
-  concludes_beyond/2: The conclusion of argument %s claims more than %s.
+  carries_over/2: The rest of what argument %[1]s concludes is relevantly like %[2]s, so what its grounds show of %[2]s holds there too.
+  concludes_beyond/2: The conclusion of argument %s reaches beyond %s.
   contradictory/1: '%s cannot be so: it contradicts itself or what is granted.'
-  covers_only/2: The grounds of argument %s bear only on %s.
+  covers_only/2: The grounds of argument %s are about %s alone.
   defined_by/2: '%s is defined by the condition %s.'
   follows_under/2: On the supposition that %s, it follows that %s.
-  further_case/2: '%[1]s is a further case of %[2]s, like those the record is made of.'
-  likely_shows/3: '%[1]s is likely to show %[3]s in %[2]s too.'
   only_supposition/2: Getting from %s to %s rests on no other open supposition, only on what is granted.
-  record_at/3: '%[1]s has a record of %[3]s at %[2]s.'
-  representative_record/2: The record of %s at %s is long, recent and complete enough to show how it does at that task.
   supposed/1: Suppose, for the argument, that %s.
   used_in_sense/2: Here %s is meant in the sense given by the definition %s.
 questions:
@@ -258,13 +230,6 @@ questions:
     asks: 'Is there a reason why what the grounds of A show of K holds for the rest of its conclusion too: is the rest alike
       in what matters, or has nothing changed since?'
     target: carries_over(A,K)
-  track_record:
-  - id: walton/representative_record
-    asks: Is A's record at T long, recent and complete enough to show how A does at T?
-    target: representative_record(A,T)
-  - id: walton/changed_since
-    asks: Has A, or have the conditions of T, changed since the record was made?
-    target: changed_since(A,T)
   definition_unfolding:
   - id: walton/used_in_sense
     asks: Is G meant here in the sense D gives it, or in another sense of the word?

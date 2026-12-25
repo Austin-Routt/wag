@@ -322,7 +322,7 @@ schemes:
   assumptions: []
   exceptions:
   - difference_against(C,C2,S)
-  - inapplicable_rule(R)
+  - inapplicable_rule(R,C2)
   conclusions:
   - S
 - id: opposition-normative
@@ -355,7 +355,7 @@ schemes:
   assumptions: []
   exceptions: []
   conclusions:
-  - valid_rule(Y)
+  - valid_rule(Y,P1,P2)
 - id: bridge_from_popular_opinion
   meta:
     title: From General Acceptance to the Claim (bridge)
@@ -470,20 +470,23 @@ schemes:
 language:
   acceptance_not_evidence/1: 'In this matter, the general acceptance of %s is no evidence that it is true: those who accept it are not
     placed to know, or the question calls for proof of another kind.'
-  account_contains/2: The account %s includes the statement that %s.
+  account_contains/2: In the account %s, the witness states that %s is true.
   cannot_opposite_evaluation/3: If %s is given the evaluation %s, it cannot, in the same respect and at the same time, be given the
     opposite evaluation %s.
   catastrophic/1: '%s would be catastrophic.'
   doubtful_classification/2: Classing %s as a kind of %s rests on a definition that is open to doubt here.
   exclusive_requirement_alternatives/2: '%s and %s are alternatives that cannot both be required.'
   generally_accepted/1: '%s is generally accepted as true.'
+  inapplicable_rule/2: Rule %s does not apply to the case %s.
   irreversible/1: '%s could not be undone.'
   more_reliable/2: The finding %s is more reliably accounted for by something other than %s.
   more_than_coincidence/2: The correlation between %s and %s is more than a coincidence.
   needed_for/2: '%s is needed for %s.'
   testifies/2: '%s gave %s as testimony.'
-  unconsidered_alternative/2: Something other than %s and %s, which was not considered, could be the case.
+  unconsidered_alternative/2: Besides %s and %s there is a further answer to the same question, not considered, so ruling out the
+    first does not settle on the second.
   unreliable_in_domain/2: '%s is not a reliable source on %s, however sincere.'
+  valid_rule/3: The rule that whatever has %[2]s usually has %[3]s holds for %[1]s.
 questions:
   sign:
   - id: 30/CQ1
@@ -494,10 +497,12 @@ questions:
     target: more_reliable(A,B)
   position_to_know:
   - id: 1/CQ1
-    asks: Does W have the kind of access to D that would let W know whether S holds?
+    asks: 'Does W have the kind of access to D that would let W know whether S holds? (Its second target is in_domain(S,D):
+      this table shows one target a question, and questions.json both.)'
     target: position_to_know(W,D)
   - id: 1/CQ2
-    asks: Is W a truthful source, and a reliable one on D however sincere, or is there reason to doubt W's word?
+    asks: 'Is W a truthful source, and a reliable one on D however sincere, or is there reason to doubt W''s word? (Its second
+      target is dishonest(W): this table shows one target a question, and questions.json both.)'
     target: unreliable_in_domain(W,D)
   - id: 1/CQ3
     asks: Did W in fact put S forward as true, in words that amount to S or imply it?
@@ -528,7 +533,8 @@ questions:
     asks: How clearly does O fall in class F, or is O a doubtful case whose membership in F could be disputed?
     target: instance(O,F)
   - id: 14/CQ2
-    asks: Is counting F as G just one way of using the word for G, resting on a definition that others could fairly reject?
+    asks: 'Is counting F as G just one way of using the word for G, resting on a definition that others could fairly reject?
+      (Its second target is the premise subclass(F,G): this table shows one target a question, and questions.json both.)'
     target: doubtful_classification(F,G)
   witness_testimony:
   - id: 3/CQ1
@@ -548,8 +554,8 @@ questions:
     target: implausible(S)
   exception_to_rule:
   - id: 57/CQ1
-    asks: Does the rule R fail to apply to the case at hand?
-    target: inapplicable_rule(R)
+    asks: Does the rule R fail to apply to the current case, C2?
+    target: inapplicable_rule(R,C2)
   - id: walton/difference_against
     asks: Do the precedent C and the current case C2 differ in a way that tells against S here?
     target: difference_against(C,C2,S)
@@ -646,8 +652,8 @@ links:
       locus: premise
     - formula: account_contains(T,S)
       locus: premise
-    note: 'the witness gives T as testimony, and T includes the statement S: the testimony is a variable of its own since decision D035
-      (proposal D186); it was asserts(W,S)'
+    note: 'the witness gives T as testimony, and in T the witness states S as true: the testimony is a variable of its own since decision
+      D035 (proposal D186); it was asserts(W,S)'
   conclusion_map:
     note: bare variable S; the book says "may be plausibly taken to be true"
     walton:
@@ -709,8 +715,9 @@ links:
       locus: exception
 - entry: '6.2'
   id: illustration
-  match: exact
-  reason: Same title and Perelman reference.
+  match: partial
+  reason: 'Same title and Perelman reference. Partial since the D047 review of change 6 (a), round 1 (X5, D186 #4): the conclusion is restated,
+    that the rule holds for Y.'
   premise_map:
   - compendium_label: Premise 1
     walton:
@@ -723,9 +730,10 @@ links:
     - formula: same_properties(Y,P1,P2)
       locus: premise
   conclusion_map:
-    note: the book says "The rule is valid."; walton.yml says "The rule is valid for Y."
+    note: 'restated: the book concludes that the rule is valid; walton.yml concludes that the rule, usually_properties(P1,P2), holds for
+      Y, valid_rule(Y,P1,P2), which names the rule (X5, D186 #4; it was valid_rule(Y), "The rule is valid for Y.")'
     walton:
-    - formula: valid_rule(Y)
+    - formula: valid_rule(Y,P1,P2)
       locus: conclusion
   cq_map: []
 - entry: '11.2'
@@ -882,9 +890,10 @@ links:
       locus: conclusion
   cq_map:
   - cq: CQ1
-    note: approximate
+    note: 'approximate; since the D047 review of change 6 (a), round 1 (X4, D186 #3), the exception names the current case C2, so that it
+      blocks this application of the rule and no other'
     walton:
-    - formula: inapplicable_rule(R)
+    - formula: inapplicable_rule(R,C2)
       locus: exception
   - cq: CQ2
     walton: []
