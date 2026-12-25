@@ -23,7 +23,7 @@ formulas:
   - has_conclusion(R,S)
   exceptions:
   - difference_against(C,C2,S)
-  - inapplicable_rule(R)
+  - inapplicable_rule(R,C2)
   conclusions:
   - S
 book:
@@ -74,8 +74,10 @@ critical_questions:
   book:
     entry: "57"
     label: CQ1
-  targets: [{formula: inapplicable_rule(R), locus: exception}]
-  note: approximate
+  targets: [{formula: 'inapplicable_rule(R,C2)', locus: exception}]
+  note: 'approximate; since the D047 review of change 6 (a), round 1 (X4, D186 #3),
+    the exception names the current case C2, so that it blocks this application of
+    the rule and no other'
   paraphrase: ""
   answer: ""
   status: generated
@@ -186,9 +188,25 @@ discrepancies:
     6): the exception compares the precedent case C with the current case C2, naming
     both, as D001''s two-case analogy does, with analogy''s directional formula difference_against(C,C2,S);
     the similarity premise names both cases too, similar_to(C,C2), so that C2 is bound
-    in a premise. inapplicable_rule(R) still covers a rule that does not apply here;
-    that it names only the rule is outside D058 and unchanged.'
-  status: drafted by Claude Code, 2026-12-24
+    in a premise. inapplicable_rule(R) still covered a rule that does not apply here;
+    that it named only the rule was outside D058 (see the next discrepancy).'
+  status: drafted by Claude Code, 2026-12-25
+- kind: other
+  about: inapplicable_rule(R)
+  detail: 'walton.yml''s exception inapplicable_rule(R), 57/CQ1''s target, named the
+    rule alone: two applications of one rule to two current cases shared the statement,
+    so one argument that the rule does not apply to one case defeated its application
+    to the other too (the D047 review of change 6 (a), round 1, X4, D186 #3; a statement
+    is keyed by its formula, game-rules.md §9).'
+  decision: 'Settled 2026-12-25 by the developer from the literature, as X1 and X2
+    were, and checked in the review''s round 2: the exception names the current case,
+    inapplicable_rule(R,C2) ("Rule R does not apply to the case C2."), so that it
+    blocks this application of this rule and no other, as D024 scopes the rule family''s
+    exceptions (57/CQ1 asks whether the rule really applies to this case: Walton,
+    Reed and Macagno 2008, p. 344; Walton 2005, p. 84). links.json maps 57/CQ1 there;
+    inapplicable_rule/1 is kept as an orphan. An engine test, one rule and two current
+    cases, shows an argument for it undercutting that application alone (TestChange6R2ExceptionToRuleNamesTheCase).'
+  status: drafted by Claude Code, 2026-12-25
 classification:
   source: ""
   reasoning: ""
@@ -213,3 +231,7 @@ history:
   by: Claude Code
   what: 'D058 applied (proposal D186, change 6): the question walton/difference_against
     at difference_against(C,C2,S), and a discrepancy recording the repair'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 1 (X4, D186 #3): the exception inapplicable_rule(R,C2),
+    57/CQ1''s target, names the current case; a discrepancy records the fix'

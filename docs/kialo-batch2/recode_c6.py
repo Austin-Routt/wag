@@ -27,7 +27,9 @@ becomes the new one, and the report lists each such change.
 
 A recode the table cannot make as a mapping is not made: the instance is left as it is and the report lists it as
 needing a reading (`needs_a_reading`), with whether the record stays refused until it is read. The script does not
-guess. A reading is given, by a person, in a readings file (--readings READINGS.json, format
+guess. A mapping that may change what a record coded under the old form meant (opposition-normative's minor premise,
+renamed from receives_evaluation(A,X2) to receives_evaluation(A,X): D186 #13, the D047 review of change 6 (a), round 1)
+is made, and its entry in the report's `mapped` says what to check (`check`; `counts.to_check`). A reading is given, by a person, in a readings file (--readings READINGS.json, format
 wag-recode-c6-readings/1: by instance id, the form read, the instance's bindings, which must be the record's, and
 who read it and why), or, for the batch-2 gold, by the proposal itself (its section's gold readings; --readings gold
 applies them to a copy of that gold).
@@ -234,13 +236,21 @@ D186 = {
                        'conclusions': ['cannot_receive_evaluation(A,X2)']},
             'rename': [('premise', 'cannot_present_sametime(A,X,X2)', 'cannot_opposite_evaluation(A,X,X2)'),
                        ('premise', 'receives_evaluation(A,X2)', 'receives_evaluation(A,X)')],
+            # D186 #13 (the D047 review of change 6 (a), round 1): the minor premise's rename is mechanical, and a record
+            # coded under the old form, which argued that A receives X2 and so cannot receive it, said something else
+            # there; the mapping stays, and the report flags the instance
+            'check': ("the minor premise receives_evaluation(A,X2) became receives_evaluation(A,X) by a mechanical "
+                      "rename (X1b): check which evaluation the record means A to receive, since under the old form it "
+                      "argued that A receives X2"),
         },
         'illustration': {
-            'decisions': 'X2',
+            'decisions': 'X2; X5 (D186 #4, the D047 review of change 6 (a), round 1)',
             'before': {'variables': ['X', 'Y', 'P1', 'P2'], 'premises': ['usually_properties(X,P1,P2)', 'same_properties(Y,P1,P2)'],
                        'conclusions': ['valid_rule(Y)']},
             'rename': [('premise', 'usually_properties(X,P1,P2)', 'usually_properties(P1,P2)')],
             'variables': ['Y', 'P1', 'P2'],  # X, in no other formula, goes
+            # the conclusion names the rule (X5, D186 #4): P1 and P2 are bound in the premises, so still a mapping
+            'conclusion': ('valid_rule(Y)', 'valid_rule(Y,P1,P2)'),
         },
         'witness_testimony': {
             'decisions': 'D034, D035',
@@ -250,7 +260,8 @@ D186 = {
         'exception_to_rule': {
             'decisions': 'D058',
             'reading': ("its current case C2 is a variable no formula bound (D058: similar_to(C,C2) and "
-                        "difference_against(C,C2,S)), so which case the claim is about, beside the precedent, is a "
+                        "difference_against(C,C2,S); since the D047 review of change 6 (a), round 1, X4 (D186 #3), also "
+                        "inapplicable_rule(R,C2)), so which case the claim is about, beside the precedent, is a "
                         "reading of the claim"),
         },
     },
@@ -664,8 +675,10 @@ class Recode:
             if note != ins['note']:
                 self.set(doc, path + ['note'], note)
                 what.append('note: its formulas as they now are')
-        self.mapped.append({'claim': claim, 'instance': iid, 'walton_id': wid,
-                            'now': form or wid, 'section': key, 'what': what})
+        entry = {'claim': claim, 'instance': iid, 'walton_id': wid, 'now': form or wid, 'section': key, 'what': what}
+        if spec.get('check'):
+            entry['check'] = spec['check']  # a mapping made, whose result the record's reader should check
+        self.mapped.append(entry)
         return fmap
 
     def matches(self, ins, formulas, b, fragment):
@@ -864,6 +877,7 @@ def report_of(rc, extra):
                    'carried': len(rc.carried),
                    'needs_a_reading': len(rc.needs),
                    'needs_a_reading_for_validity': sum(1 for x in rc.needs if x['needed_for_validity']),
+                   'to_check': sum(1 for x in rc.mapped if x.get('check')),
                    'changes': len(rc.edits)},
         'mapped': rc.mapped, 'carried': rc.carried, 'needs_a_reading': rc.needs, 'questions_named': rc.asked,
         'english_not_from_a_template': sorted(set(rc.fallback)),

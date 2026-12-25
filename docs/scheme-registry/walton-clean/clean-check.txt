@@ -3,17 +3,19 @@ walton-check walton.yml
 == 1. import ==
 strict YAML decode (unknown or duplicate keys): 0 error(s)
 stderr during import: ""
-schemes: 157, language keys: 540
+schemes: 156, language keys: 537
 
 == 2. Carneades validator ==
-before instantiation: 3 problem(s)
+before instantiation: 4 problem(s)
   [argument scheme] ad_hominem: variable declared but not used: S
   [argument scheme] ad_hominem: variable not used in premises or deletions: S
   [argument scheme] ad_hominem: variable not used in premises or deletions: S
-after instantiating every scheme: 3 problem(s)
+  [language] carries_over/2: format string has incorrect number of placeholders (verbs): 2
+after instantiating every scheme: 4 problem(s)
   [argument scheme] ad_hominem: variable declared but not used: S
   [argument scheme] ad_hominem: variable not used in premises or deletions: S
   [argument scheme] ad_hominem: variable not used in premises or deletions: S
+  [language] carries_over/2: format string has incorrect number of placeholders (verbs): 2
 
 == 3. InstantiateScheme ==
   1 popular_opinion                            PASS  args=1/1 premises+assumptions=2 exceptions=1
@@ -170,10 +172,9 @@ after instantiating every scheme: 3 problem(s)
 152 precaution                                 PASS  args=1/1 premises+assumptions=4 exceptions=3
 153 greater_good                               PASS  args=1/1 premises+assumptions=6 exceptions=0
 154 partial_ground                             PASS  args=1/1 premises+assumptions=2 exceptions=1
-155 track_record                               PASS  args=1/1 premises+assumptions=3 exceptions=1
-156 definition_unfolding                       PASS  args=1/1 premises+assumptions=3 exceptions=0
-157 reductio                                   PASS  args=1/1 premises+assumptions=4 exceptions=0
-schemes failing instantiation: 0 of 157
+155 definition_unfolding                       PASS  args=1/1 premises+assumptions=3 exceptions=0
+156 reductio                                   PASS  args=1/1 premises+assumptions=4 exceptions=0
+schemes failing instantiation: 0 of 156
 
 == 4. language ==
 0 problem(s)
@@ -181,9 +182,9 @@ schemes failing instantiation: 0 of 157
 declared variables used in no formula (informational): 0
 
 == per scheme (checks 2-4) ==
-schemes passing every check: 156 of 157
+schemes passing every check: 155 of 156
   FAIL ad_hominem (2 problem(s))
-problems not tied to one scheme (language keys etc.): 0
+problems not tied to one scheme (language keys etc.): 1
 
 == GATE ==
 1_import       PASS

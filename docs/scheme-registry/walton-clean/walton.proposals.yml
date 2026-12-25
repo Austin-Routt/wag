@@ -15,7 +15,7 @@ language:
   accept_all_steps/2: "Opinion runs so that whoever comes to accept one case in the series from %s to %s will be carried on to accept the next."
   acceptable_premises/1: "The premises of %s are plainly acceptable."
   acceptance_not_evidence/1: "In this matter, the general acceptance of %s is no evidence that it is true: those who accept it are not placed to know, or the question calls for proof of another kind."
-  account_contains/2: "The account %s includes the statement that %s."
+  account_contains/2: "In the account %s, the witness states that %s is true."
   act_on_presumption/1: "Therefore, I act on the presumption that %s is not true or true."
   act_value/2: "Done act %s is attributed the value %s."
   action_character/1: "Agent %s did something that can be classified as fitting a particular character quality."
@@ -89,7 +89,7 @@ language:
   cannot_opposite_evaluation/3: "If %s is given the evaluation %s, it cannot, in the same respect and at the same time, be given the opposite evaluation %s."
   cannot_present_sametime/2: "%s cannot present %s at the same time and in the same respect."
   cannot_receive_evaluation/2: "%s cannot receive the evaluation %s at the same time and in the same respect."
-  carries_over/2: "What the grounds of argument %s show of %s holds for the rest of its conclusion too."
+  carries_over/2: "The rest of what argument %[1]s concludes is relevantly like %[2]s, so what its grounds show of %[2]s holds there too."
   carry_out/2: "Therefore, %s ought to carry out %s."
   carry_out_act/2: "%s carries out action %s."
   carry_out_action/1: "Therefore, you should carry out action %s."
@@ -104,7 +104,6 @@ language:
   causes/2: "Event %s causes event %s."
   causes_both/2: "Some other event causes both %s and %s."
   certainty_no_need/2: "In argument %s property %s doesn't need to be certain for the sake of the argument." 
-  changed_since/2: "%[1]s, or the conditions of %[2]s, have changed since the record was made."
   character/1: "Agent %s has a character quality of a kind that has been defined."
   character_action/1: "Therefore, if %s carries out some action in the future, this action is likely to be classifiable as fitting under that character quality."
   character_defined/1: "Agent %s 's character defined well."
@@ -124,7 +123,7 @@ language:
   commitment_support_evidence/2: "There is a evidence that supports the claim that %s is committed to %s."
   committed/2: "In this case it was shown that %s is committed to proposition %s, according to the evidence of what he said or did."
   committed_to/2: "In this case, %s is committed to %s."
-  concludes_beyond/2: "The conclusion of argument %s claims more than %s."
+  concludes_beyond/2: "The conclusion of argument %s reaches beyond %s."
   conflict_goals/3: "%s has some other goals %s that conflict with %s." 
   conflicting_action_rule/4: "In case %s, an established rule conflicts with or overrides rule %s for actor %s and action %s."
   conflicting_or_overriding_rule/2: "Another established rule conflicts with or overrides rule %s in its application to conclusion %s."
@@ -139,7 +138,7 @@ language:
   corresponds/2: "In the other case, the counterpart of %s is %s."
   costs_less/2: "%s costs less, or is easier, than %s."
   counts_as/2: "%s counts as %s." 
-  covers_only/2: "The grounds of argument %s bear only on %s."
+  covers_only/2: "The grounds of argument %s are about %s alone."
   credibility_questioned/1: "%s's credibility as a sincere person who believes in his own argument has been put into question by the two premises above."
   credible_source/2: "Witness %s is a credible source for the domain %s."
   current_circumstances/1: "%s is the case in the current circumstances."
@@ -171,7 +170,7 @@ language:
   end_too_slight/2: "In judging %s, the benefit of serving the end %s is too slight to justify a favourable verdict."
   ends_important/1: "%s should be regarded as highly important."
   established_action_rule/4: "In case %s, rule %s is established for actor %s and requires action %s as an instance of its action types."
-  established_action_warrant/4: "In case %s, established rule %s obliges actor %s to perform included action %s unless a relevant exception applies."
+  established_action_warrant/4: "In case %s, if rule %s is established for actor %s and its action types take in %s, the actor must do it unless a relevant exception applies."
   evaluation/3: "If %s is the case, then an evaluation %s is justified/conduct %s is required."
   evaluation_justified/1: "The evaluation %s is justified."
   evaluation_justified/2: "Therefore, evaluation %s is justified/conduct %s is required."
@@ -197,7 +196,6 @@ language:
   finding_true/1: "Finding %s is true in this situation."
   forced_choice/3: "%s must take one of the courses %s and %s, and can take either."
   follows_under/2: "On the supposition that %s, it follows that %s."
-  further_case/2: "%[1]s is a further case of %[2]s, like those the record is made of."
   future_losses_outweigh/1: "Future losses of completing the action %s outweigh its value."
   gain_discounted_by_bearer/2: "In deciding on action %s, the gain %s counts for less because of whom it would go to."
   generally_accepted/1: "%s is generally accepted as true."
@@ -248,6 +246,7 @@ language:
   in_domain/2: "%s is in the domain of %s."
   inadequate_definition/2: "%s is an inadequate definition of %s."
   inapplicable_rule/1: "Rule %s is inapplicable in this case."
+  inapplicable_rule/2: "Rule %s does not apply to the case %s."
   incompatible_consequences/2: "Bringing about %s has incompatible consequences with %s."
   incompatible_consequences/3: "For %s, %s would have consequences that work against %s."
   incompatible_goal/1: "Another goal is incompatible with %s."
@@ -281,7 +280,6 @@ language:
   less_bad_as_means/2: "Being a means to the good end %[2]s would make %[1]s less bad."
   less_bad/2: "%s is less bad than %s."
   likely_to_do/2: "%s is likely to undertake %s."
-  likely_shows/3: "%[1]s is likely to show %[3]s in %[2]s too."
   looks_like/2: "%s looks like a %s."
   matters_more/2: "%s matters more than %s."
   matters_to_decision/2: "The chance that action %s brings about %s is large enough, given what that consequence would be, to bear on whether the action should be performed."
@@ -421,7 +419,6 @@ language:
   reassessment_against_continuing/2: "Leaving aside past losses that cannot be recovered, a reassessment of the costs and benefits from now on goes against %s continuing to try to realize %s."
   recalls/2: "Person %s recalls %s."
   receives_evaluation/2: "%s receives the evaluation %s." 
-  record_at/3: "%[1]s has a record of %[3]s at %[2]s."
   reference_class/0: "Reference class of other agents who also might have brought about this event and also have same character is sufficient."
   reference_group_accepted/2: "Everybody in particular group %s accepts %s"
   relation_converse_relation/4: "If %s is in relation %s with %s they can be in the converse relation %s."
@@ -430,7 +427,6 @@ language:
   relevant_differences/2: "There are relevant differences between case %s and case %s."
   relevant_disanalogy/2: "%s and %s differ in a respect that bears on whether their premises support their conclusions."
   relieve/2: "If %s brings about %s, it will relieve or help to relieve this distress."
-  representative_record/2: "The record of %s at %s is long, recent and complete enough to show how it does at that task."
   respondent_member/1: "You, the respondent are a member of this audience, group %s."
   right_to_do/2: "In %s, %s was the right course."
   rule_can_waived/1: "If the case of %s is an exception, then the established rule can be waived in the case."
@@ -510,7 +506,7 @@ language:
   typical_example/1: "Example %s is a typical example of the kinds of cases the generalization covers."
   unacceptable_conclusion/1: "The conclusion of %s is plainly unacceptable."
   undercut/1: "%s does not support its conclusion."
-  unconsidered_alternative/2: "Something other than %s and %s, which was not considered, could be the case."
+  unconsidered_alternative/2: "Besides %s and %s there is a further answer to the same question, not considered, so ruling out the first does not settle on the second."
   undesirable/1: "%s is bad or undesirable, from your point of view."
   uninvestigated/1: "The truth of %s has not been sufficiently investigated."
   unreliable_in_domain/2: "%s is not a reliable source on %s, however sincere."
@@ -523,8 +519,9 @@ language:
   vagueness_rejected/1: " Therefore, %s ought to be rejected as deficient."
   valid/1: "Rule %s is valid."
   valid_rule/1: "The rule is valid for %s."
+  valid_rule/3: "The rule that whatever has %[2]s usually has %[3]s holds for %[1]s."
   valued_to_be_member/1: "Being a member of this group %s is highly valued for you."
-  waivable_for_exceptions/1: "%s can be waived for a case that is an exception to it."
+  waivable_for_exceptions/1: "%s can be waived for any case that is an exception to it."
   waiver_takes_effect/2: "The waiver of %s for %s takes effect, since the rule's own terms except the case or the waiver has been granted."
   want_to_be_different/2: "%s want to be different from %s."
   wants/2: "%s wants %s."
@@ -751,7 +748,7 @@ argument_schemes:
               Notre Dame, Ind.: University of Notre Dame Press, 1969, pp. 357-368.
     variables: [Y,P1,P2]
     conclusions:
-      - valid_rule(Y)
+      - valid_rule(Y,P1,P2)
     premises:
       - usually_properties(P1,P2)
       - same_properties(Y,P1,P2)
@@ -2536,7 +2533,7 @@ argument_schemes:
       - has_conclusion(R,S)
     exceptions:
       - difference_against(C,C2,S)
-      - inapplicable_rule(R)
+      - inapplicable_rule(R,C2)
 
   - id: slippery_slope_base_case
     meta:
@@ -3019,28 +3016,6 @@ argument_schemes:
       - concludes_beyond(A,K)
     exceptions:
       - carries_over(A,K)
-
-  - id: track_record
-    meta:
-      title: Argument from a Track Record
-      source: >
-        WAG's scheme from draft D-03 (the Other analysis, 16 December 2026; the census of 18 December 2026: three
-        sightings in three discussions; proposal D188, to be decided under D047 in change 6 (a)'s round). From an
-        agent's, a source's or a method's record at a kind of task to how it will likely do in a further case of that
-        kind: the chain from acts to a disposition and from the disposition to an act (Walton 2006, Character
-        Evidence, pp. 182-183), with a narrow disposition at one kind of task in place of a trait of character (p.
-        11). The record's quality Q may be good or bad; that the record is representative is an assumption, and a
-        change since it was made an exception. Not in the compendium.
-    variables: [A,T,Q,N]
-    conclusions:
-      - likely_shows(A,N,Q)
-    premises:
-      - record_at(A,T,Q)
-      - further_case(N,T)
-    assumptions:
-      - representative_record(A,T)
-    exceptions:
-      - changed_since(A,T)
 
   - id: definition_unfolding
     meta:

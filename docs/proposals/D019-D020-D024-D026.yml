@@ -769,7 +769,7 @@ language:
   rule_exception_or_excuse/2: "An exceptional case or an adequate excuse defeats rule %s in its application to conclusion %s."
   applicable/1: "Rule %s applies to the case at hand."
   established_action_rule/4: "In case %s, rule %s is established for actor %s and requires action %s as an instance of its action types."
-  established_action_warrant/4: "In case %s, established rule %s obliges actor %s to perform included action %s unless a relevant exception applies."
+  established_action_warrant/4: "In case %s, if rule %s is established for actor %s and its action types take in %s, the actor must do it unless a relevant exception applies."
   conflicting_action_rule/4: "In case %s, an established rule conflicts with or overrides rule %s for actor %s and action %s."
   action_rule_excuse/4: "Case %s supplies an exception, extenuating circumstance or excuse under rule %s for actor %s's noncompliance with action %s."
   rule_evaluation/2: "When %s is the case, the evaluation %s is justified."
@@ -779,7 +779,7 @@ language:
   do_obligator/0: "What is obligatory must be done, and what is prohibited must not be done."
   addressee_of/2: "%s is subject to the rule concerning %s."
   excuse_or_overriding_duty/2: "%s has a good excuse, or a weightier duty, that sets aside the rule on %s."
-  waivable_for_exceptions/1: "%s can be waived for a case that is an exception to it."
+  waivable_for_exceptions/1: "%s can be waived for any case that is an exception to it."
   case_exception/2: "%[2]s is an exception to %[1]s."
   exception_backed/2: "Unless %[2]s is a recognized kind of exception to %[1]s, there is evidence that the rule does not reach that case."
   rule_waived/2: "%s can be waived for %s."
@@ -846,7 +846,7 @@ links:
   - entry: "55.2"
     id: rule_evaluative
     match: partial
-    reason: "The entry's evaluative reading, an evaluation E justified in the situation A, as a scheme of its own (decision D026); rule_prescriptive is its conduct reading. Same references (Schellens and De Jong 2004, p. 311). rule, which bound both in every formula, is retired."
+    reason: "The entry's evaluative reading, an evaluation E justified in the situation A, as a scheme of its own (decision D026); rule_prescriptive is its conduct reading. Same references (Schellens and De Jong 2004, p. 311). rule, which bound both in its rule premise and its conclusion, is retired."
     premise_map:
       - compendium_label: Major Premise
         note: "the reading 'an evaluation E is justified'"
@@ -859,7 +859,7 @@ links:
   - entry: "55.2"
     id: rule_prescriptive
     match: partial
-    reason: "The entry's prescriptive reading, a conduct C required in the situation A, as a scheme of its own (decision D026); rule_evaluative is its evaluation reading. Same references (Schellens and De Jong 2004, p. 311). rule, which bound both in every formula, is retired."
+    reason: "The entry's prescriptive reading, a conduct C required in the situation A, as a scheme of its own (decision D026); rule_evaluative is its evaluation reading. Same references (Schellens and De Jong 2004, p. 311). rule, which bound both in its rule premise and its conclusion, is retired."
     premise_map:
       - compendium_label: Major Premise
         note: "the reading 'conduct C is required'"

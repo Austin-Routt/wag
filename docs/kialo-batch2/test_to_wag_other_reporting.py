@@ -517,6 +517,10 @@ class OtherReporting(unittest.TestCase):
                 self.assertNotEqual(actions[-1]['variable_bindings']['C'], conclusion)
                 self.assertIsNone(result['conclusion_preserved'])
                 self.assertNotIn('conclusion_change', result)
+                # uncompared, the row still names both (D109, choice (C6); the D047 review of change 6 (a), round 1,
+                # RULES #6): the instance's formula, and the statement the move concluded, the one the game made of C
+                self.assertEqual(result['intended']['conclusion'], conclusion)
+                self.assertEqual(result['executed']['conclusion'], 'A synthetic claim of its own.')
 
     def test_t21_go_whitespace_in_a_conclusion_is_no_change(self):
         # As T9: the formulas are compared without Go's whitespace (a tab, U+00A0, U+3000), as

@@ -73,7 +73,7 @@ nodes:
     if_no: k9
   k3:
     ask: Does it reason between a person's actions and their character or values, from what they did to what they are like, or the reverse?
-    if_yes: {schemes: [interaction_act_person_1, interaction_act_person_2, abductive_action_to_character, abductive_character_to_action, retroductive, incentive_prediction, track_record]}
+    if_yes: {schemes: [interaction_act_person_1, interaction_act_person_2, abductive_action_to_character, abductive_character_to_action, retroductive, incentive_prediction]}
     if_no: k4
   k4:
     ask: Does it take a source's good or bad moral character as a reason to accept or reject what the source asserts?

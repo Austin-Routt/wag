@@ -65,9 +65,13 @@ critical_questions:
   note: 'a recognized kind of exception: the premise itself'
   paraphrase: Is X an exception of a kind already recognized under R?
   answer: 'The proponent, once asked: the premise case_exception(R,X) is the claim''s
-    to back. Against: that X is of no kind of exception recognized under R, a cq_answer
-    naming 56 CQ1 (the guidelines'' OC19).'
-  status: drafted by Claude Code, 2026-12-24
+    to back. Against: a reason why X is no exception to R at all, beyond its being
+    of no recognized kind, a cq_answer at case_exception(R,X) naming 56 CQ1 (the guidelines''
+    OC19). A reply that only says that X is of no recognized kind presses 56/CQ2 instead,
+    asking for the evidence that exception_backed(R,X) presumes: the book asks, for
+    a case that is not recognized, whether evidence that the rule does not apply to
+    it can be given (p. 344; the D047 review of change 6 (a), round 1).'
+  status: drafted by Claude Code, 2026-12-25
 - id: 56/CQ2
   book:
     entry: "56"
@@ -79,8 +83,10 @@ critical_questions:
     reach it?
   answer: 'The proponent, once asked: the assumption exception_backed(R,X) is presumed
     until it is asked, then the proponent must show, for a case of no recognized kind,
-    that the rule does not reach it.'
-  status: drafted by Claude Code, 2026-12-24
+    that the rule does not reach it. A reply that only denies that X is of a recognized
+    kind asks this question; it does not argue against case_exception(R,X) (56/CQ1''s
+    answer).'
+  status: drafted by Claude Code, 2026-12-25
 - id: 56/CQ3
   book:
     entry: "56"
@@ -204,3 +210,9 @@ history:
   by: Claude Code
   what: its questions' texts and the examples of proposal D019-D020-D024-D026, version
     6 (change 6 (a)); a contrast with plea_for_excuse and one with the bridge
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 1 (the rule family''s #3): 56/CQ1''s
+    and CQ2''s answers say that a reply that only denies recognition presses 56/CQ2''s
+    evidence; the major premise''s template reads "any case" (the owner''s choice
+    3)'

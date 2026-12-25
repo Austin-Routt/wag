@@ -21,14 +21,16 @@ formulas:
   - usually_properties(P1,P2)
   - same_properties(Y,P1,P2)
   conclusions:
-  - valid_rule(Y)
+  - valid_rule(Y,P1,P2)
 book:
 - entry: "6.2"
   title: Argument from Illustration
   pages: "315"
   parent: "6"
-  match: exact
-  note: Same title and Perelman reference.
+  match: partial
+  note: 'Same title and Perelman reference. Partial since the D047 review of change
+    6 (a), round 1 (X5, D186 #4): the conclusion is restated, that the rule holds
+    for Y.'
   status: generated
 families:
 - family: F03
@@ -49,9 +51,10 @@ premise_map:
   status: generated
 - entry: "6.2"
   label: Conclusion
-  formulas: [{formula: valid_rule(Y), locus: conclusion}]
-  note: the book says "The rule is valid."; walton.yml says "The rule is valid for
-    Y."
+  formulas: [{formula: 'valid_rule(Y,P1,P2)', locus: conclusion}]
+  note: 'restated: the book concludes that the rule is valid; walton.yml concludes
+    that the rule, usually_properties(P1,P2), holds for Y, valid_rule(Y,P1,P2), which
+    names the rule (X5, D186 #4; it was valid_rule(Y), "The rule is valid for Y.")'
   status: generated
 critical_questions: []
 summary:
@@ -72,6 +75,13 @@ contrasts:
   status: todo
 examples: []
 discrepancies:
+- kind: partial-link
+  about: "6.2"
+  detail: 'walton.yml formalizes compendium 6.2 only in part: Same title and Perelman
+    reference. Partial since the D047 review of change 6 (a), round 1 (X5, D186 #4):
+    the conclusion is restated, that the rule holds for Y.'
+  decision: ""
+  status: generated
 - kind: book-walton
   about: Premise 1
   detail: walton.yml's rule was usually_properties(X,P1,P2), with a variable X in
@@ -83,12 +93,22 @@ discrepancies:
   status: drafted by Claude Code, 2026-12-24
 - kind: book-walton
   about: conclusion
-  detail: walton.yml concludes valid_rule(Y), that the rule is valid for Y, where
-    the book's conclusion names no individual; and same_properties(Y,P1,P2) says of
-    the case what from_example's has_properties(A,P1,P2) says under another name.
-  decision: 'No change in change 6 (X2''s note leaves both, which the literature at
-    hand does not settle): noted for the slice that plays the example family.'
-  status: drafted by Claude Code, 2026-12-24
+  detail: 'walton.yml concluded valid_rule(Y), that the rule is valid for Y, where
+    the book''s conclusion names no individual (p. 315); and valid_rule(Y) named no
+    rule, so two illustrations of one individual by two rules concluded one statement,
+    and a rebuttal of one met the other (the D047 review of change 6 (a), round 1,
+    X5, D186 #4). same_properties(Y,P1,P2) says of the case what from_example''s has_properties(A,P1,P2)
+    says under another name.'
+  decision: 'Settled 2026-12-25 by the developer from the literature, as X2 was, and
+    checked in the review''s round 2: the conclusion is valid_rule(Y,P1,P2), "The
+    rule that whatever has P1 usually has P2 holds for Y.", which names the rule,
+    so that two rules illustrated by one Y conclude two statements (an engine test,
+    TestChange6R2IllustrationNamesItsRule). It reads the book''s conclusion locally,
+    of Y, where the book concludes that the rule is valid, so the link to 6.2 is partial,
+    its conclusion restated (links.json); valid_rule/1 is kept as an orphan. same_properties(Y,P1,P2)
+    is as it was (X2''s note leaves it): noted for the slice that plays the example
+    family.'
+  status: drafted by Claude Code, 2026-12-25
 classification:
   source: ""
   reasoning: ""
@@ -113,3 +133,8 @@ history:
   by: Claude Code
   what: 'X2 (proposal D186, change 6): two discrepancies record the rule''s two places
     and what X2 leaves as it is'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 1 (X5, D186 #4): the conclusion valid_rule(Y,P1,P2)
+    names the rule, and the link to 6.2 is partial; the discrepancy on the conclusion
+    records it'

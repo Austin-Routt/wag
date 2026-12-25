@@ -356,9 +356,12 @@ class CopyMode(unittest.TestCase):
         self.assertEqual([(p['role'], p['formula'], p['status']) for p in x['d.5#1']['premises']],
                          [('premise', 'generally_accepted(q_fact)', 'explicit'), ('premise', 'favor(q_fact)', 'supplied'),
                           ('exception', 'doubting_general(q_fact)', 'supplied')])
-        # illustration: the rule over any individual, and X gone from the bindings
+        # illustration: the rule over any individual, and X gone from the bindings; the conclusion names the rule
+        # (X5, D186 #4, the D047 review of change 6 (a), round 1), its English valid_rule/3's
         self.assertEqual(x['d.6#1']['bindings'], {'Y': 'case_1', 'P1': 'p_fact', 'P2': 'q_fact'})
         self.assertEqual(x['d.6#1']['premises'][0]['formula'], 'usually_properties(p_fact,q_fact)')
+        self.assertEqual(x['d.6#1']['conclusion']['formula'], 'valid_rule(case_1,p_fact,q_fact)')
+        self.assertNotEqual(x['d.6#1']['conclusion']['en'], doc['items'][5]['instances'][0]['conclusion']['en'])
         # exception_to_rule: its current case is a new variable, so a reading, left as it is and reported
         self.assertEqual(x['d.7#1'], doc['items'][6]['instances'][0])
         self.assertEqual({(n['instance'], n['walton_id']): n['needed_for_validity'] for n in rep['needs_a_reading']},
@@ -372,6 +375,29 @@ class CopyMode(unittest.TestCase):
         self.assertEqual(again.load(again.rep)['counts']['changes'], 0)
         out2, rc = rc6.recode(doc, WALTON, LEX, {}, {})
         self.assertEqual(rc6.undo(out2, rc.edits), doc, 'a removal is undone too')
+
+    def test_the_minor_premise_rename_is_flagged_for_a_check(self):
+        # D186 #13 (the D047 review of change 6 (a), round 1): opposition-normative's minor premise is renamed
+        # mechanically, receives_evaluation(A,X2) -> receives_evaluation(A,X), which changes what a record coded under
+        # the old form asserted: the mapping is made as before, and its report entry says what to check.
+        doc = {'format': 'wag-annotation/2', 'items': [
+            item('o.1', [ins('o.1#1', 'opposition-normative', {'A': 'case_a', 'X': 'p_fact', 'X2': 'q_fact'},
+                             [('premise', 'cannot_present_sametime(case_a,p_fact,q_fact)', 'supplied'),
+                              ('premise', 'receives_evaluation(case_a,q_fact)', 'explicit')],
+                             'cannot_receive_evaluation(case_a,q_fact)')]),
+            item('o.2', [ins('o.2#1', 'popular_opinion', {'A': 'q_fact'},
+                             [('premise', 'generally_true(q_fact)', 'explicit'), ('premise', 'favor(q_fact)', 'supplied'),
+                              ('assumption', 'generally_accepted(q_fact)', 'supplied'),
+                              ('exception', 'doubting_general(q_fact)', 'supplied')], 'reason_in_favor(q_fact)')])]}
+        r = self.Run(doc)
+        self.assertEqual(r.p.returncode, 0, r.p.stdout + r.p.stderr)
+        out, rep = r.load(r.out), r.load(r.rep)
+        self.assertEqual([p['formula'] for p in by_id(out)['o.1#1']['premises']],
+                         ['cannot_opposite_evaluation(case_a,p_fact,q_fact)', 'receives_evaluation(case_a,p_fact)'])
+        checks = {m['instance']: m.get('check') for m in rep['mapped']}
+        self.assertIn('check which evaluation the record means A to receive', checks['o.1#1'])
+        self.assertIsNone(checks['o.2#1'], 'only the rename that may change a record\'s meaning is flagged')
+        self.assertEqual(rep['counts']['to_check'], 1)
 
     def test_d167s_reading_of_a_classifications_conclusion(self):
         # D167: a classification's conclusion instance(x,G) written G(x) is change 5's form all the same; the recode

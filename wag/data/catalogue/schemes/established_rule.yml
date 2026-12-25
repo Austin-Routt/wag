@@ -74,15 +74,22 @@ critical_questions:
   note: 'Since D106 (2026-11-28, applied 2026-12-24) links.json maps CQ1 to has_conclusion(R,C)
     and applicable(R), as this entry had it: the book asks whether the action the
     rule requires includes this act, which in walton.yml''s encoding is whether R
-    has the conclusion C here; whether R''s conditions hold for this agent is applicable(R).'
+    has the conclusion C here. applicable(R) and valid(R) name R alone, so every application
+    of R on a board shares them (the D047 review of change 6 (a), round 1): a claim
+    that R does not reach this case, or this agent, goes at has_conclusion(R,C), whose
+    C names the case; applicable(R) is for a claim that R governs no case of this
+    kind; where two applications of one rule must differ in applicability, R names
+    the rule as it holds for each case. A formula of applicability that bears its
+    case is the owner''s choice, for change 7.'
   paraphrase: Does R require, of agents placed as this one is, acts of a kind that
     takes in the act C demands here?
   answer: 'The proponent, once asked. Against: showing that R requires some other
     type of action, of which the act in C is not an instance, or that R''s conditions
-    do not hold for this agent, which undermines has_conclusion(R,C) or applicable(R).
-    For: the wording of R, or how it is applied, showing that it demands acts of this
-    type of agents in this position.'
-  status: drafted by Claude Code, 2026-12-24
+    do not hold for this agent or this case, which undermines has_conclusion(R,C);
+    showing that R governs no case of this kind at all undermines applicable(R), and
+    with it every application of R on the board. For: the wording of R, or how it
+    is applied, showing that it demands acts of this type of agents in this position.'
+  status: drafted by Claude Code, 2026-12-25
 - id: 55.1/CQ2
   book:
     entry: "55.1"
@@ -125,7 +132,9 @@ critical_questions:
 - id: walton/valid
   targets: [{formula: valid(R), locus: assumption}]
   note: No book question asks it; the book's premises take the rule to be established,
-    and walton.yml's assumption valid(R) carries that.
+    and walton.yml's assumption valid(R) carries that. It names R alone, so an argument
+    that R is not in force takes out every application of R on the board, as applicable(R)
+    does (55.1/CQ1's note).
   paraphrase: Is R a binding rule, properly made and still in force for those it governs?
   answer: 'The proponent, once asked: the assumption holds until it is questioned.
     Against: showing that R was never adopted by anyone with the standing to make
@@ -247,11 +256,12 @@ examples:
     gym and the pool; Dana is taking her sister only to the café, which the rule leaves
     out." Pressed with 55.1/CQ3: "Dana''s sister uses a wheelchair, the front desk
     is up a flight of stairs, and the club lets members sign such guests in at the
-    side door." CQ1 puts in doubt what the rule requires and whether it governs this
-    visit (has_conclusion(R,C) and applicable(R), D106); CQ3 is the exception, the
-    critic''s to make out (D024). Invented (proposal D019-D020-D024-D026, version
-    6).'
-  status: drafted by Claude Code, 2026-12-24
+    side door." CQ1 puts in doubt whether the rule reaches this visit: the reply is
+    about this case, so it goes at has_conclusion(R,C), whose C names the visit, not
+    at applicable(R), which every application of the guest rule shares (D106; the
+    D047 review of change 6 (a), round 1); CQ3 is the exception, the critic''s to
+    make out (D024). Invented (proposal D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
 - text: Under the exam board's rules, a candidate who misses a paper is given a zero
     for it. Ana missed Tuesday's statistics paper, so the board must record a zero
     for her paper.
@@ -359,3 +369,9 @@ history:
     the summary and specialises naming argument from rules' two forms, the two discrepancies
     closed (D024, D025), the contrasts with rule rewritten for its forms, and the
     examples of proposal D019-D020-D024-D026, version 6 (change 6 (a))
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 1: 55.1/CQ1''s note and answer, and
+    walton/valid''s note, say that applicable(R) and valid(R) are shared by every
+    application of R, so that a claim that R does not reach this case goes at has_conclusion(R,C);
+    the café example''s coding follows'

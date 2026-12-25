@@ -114,6 +114,9 @@ contrasts:
     perception; choose verbal_classification when the classification goes through
     a property O is said to have and a link between categories.
   status: drafted by Claude Code, 2026-10-22
+- scheme: definition_unfolding
+  text: ""
+  status: todo
 - scheme: rule_physical_world_1
   text: 'Not a close relative for coding: it argues that a word W has the same meaning
     as D, from expressions that pick out the same things; verbal_classification applies

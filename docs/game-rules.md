@@ -200,13 +200,13 @@ questions are CQ:difference at the exception, CQ:truth at
 `in_case(P1,C1)`, and CQ:other_case at the conclusion, which a
 counter-analogy answers: an analogy from another case for the opposite of
 `P2`, a rebuttal that Carneades weighs. Its reach as an answer is decision
-D057: explicit backup edges, to every question the game asks at a premise,
-an assumption or an exception, and to CQ:other_case at the conclusion. It
-backs neither rebuttal question at a conclusion (CQ:side_effect,
-CQ:opposite_consequences: the conclusion locus is the counter-analogy's),
-nor the bridges' question, which refuses Other and bounds analogy out with
-it (D099 (4)); its edges to a question of another semantic type are marked
-across: D057. Before, the game kept its old form, `A` and `C`, with no
+D057: explicit backup edges, to every question the game asks at a premise
+or an exception but the bridges' CQ:worth_finding_out_first, which refuses
+Other and bounds analogy out with it (D099 (4)), and to CQ:other_case at the
+conclusion. It backs neither rebuttal question at a conclusion
+(CQ:side_effect, CQ:opposite_consequences: the conclusion locus is the
+counter-analogy's); its edges to a question of another semantic type are
+marked across: D057. Before, the game kept its old form, `A` and `C`, with no
 backup edge. Declared contraries, such as `right_to_do` and `wrong_to_do`,
 are not enforced: both can be accepted at once (decision D053).
 
@@ -758,9 +758,9 @@ is not opened read-only.
 ## 9. The extended schemes
 
 The game's own schemes are the <!--count:core_schemes-->17<!--/count--> of its NASCQ (`data/nascq/*.json`, `data/schemes/core.yml`), generated from
-the catalogue. The annotation's collection, `walton.yml`, has <!--count:schemes-->157<!--/count-->. A game made with `"extended": true` (the
+the catalogue. The annotation's collection, `walton.yml`, has <!--count:schemes-->156<!--/count-->. A game made with `"extended": true` (the
 new-game form's *Also the extended schemes*; `to_wag.py` asks for it whenever `/api/meta` says the server has
-them) also plays <!--count:extended_schemes-->125<!--/count--> others, with <!--count:extended_questions-->173<!--/count--> questions: each `walton.yml` scheme the game lacks, but `credible_source` (a scheme of
+them) also plays <!--count:extended_schemes-->124<!--/count--> others, with <!--count:extended_questions-->171<!--/count--> questions: each `walton.yml` scheme the game lacks, but `credible_source` (a scheme of
 `core.yml` already, Wyner's form, kept for old games), `pop_scheme` (two conclusions: a move makes one
 argument) and the <!--count:left_out_ground-->13<!--/count--> schemes with a ground formula, each in `excluded` with its reason. A
 ground formula, a premise, assumption, exception or conclusion with no variable, would be one statement of the
@@ -829,7 +829,7 @@ what it played before.
   fortiori and an action in the practical analogies (D001), so the game's analogy, which types them, leaves the
   practical analogies' `X1` an entity and `X2` an action.
 - **Identity.** A game's data fingerprint (`data_sha256`) is that of the data it reads: an extended game's covers
-  the two files (today <!--count:fingerprint_extended-->`d524793b43753e9a`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`b29eb8c00eac6df8`<!--/count-->), so every game, export and trace
+  the two files (today <!--count:fingerprint_extended-->`6be085a6604e4dd2`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`ae9aa0ca2804805c`<!--/count-->), so every game, export and trace
   recorded before loads as before. A server on data without them (a frozen folder has no `nascq/extended/`)
   refuses to load an extended game, saying so. A game with a record set takes no extended schemes: its pins do
   not cover them.

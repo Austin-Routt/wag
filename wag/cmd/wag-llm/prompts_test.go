@@ -65,8 +65,16 @@ func TestPromptsRefusesAnUnknownDataset(t *testing.T) {
 
 // The annotators' instrument is frozen for its gate: `wag-llm prompts
 // --dataset kialo-13292-batch2` writes, byte for byte, change 6 (a)'s prompt as
-// its integration branch merges it (wt/change6a), 365,228 characters, sha256
-// e9043386…. Its guidelines are those of the prompt below (364,078 characters,
+// the catalogue's branch of the D047 review's round 2 makes it (2026-12-25),
+// 363,784 characters, sha256 d91c4a70…: walton.yml with exception_to_rule's
+// inapplicable_rule(R,C2) and illustration's valid_rule(Y,P1,P2), seven
+// templates reworded and track_record gone with its five; questions.json (57
+// CQ1 at the new formula, 6.2 partial); families.json (track_record out of F01
+// and F14, definition_unfolding in F07, D026's note); and the game's
+// CQ:other_case asking for another case as like the target as the source is.
+// The integration of round 2's three branches pins its own. Before it, as
+// change 6 (a)'s integration branch merged it (wt/change6a), 365,228
+// characters, sha256 e9043386…. Its guidelines are those of the prompt below (364,078 characters,
 // sha256 ef2388ec…) with three corrections of the system review of 24 December
 // 2026 (DOC-4, DOC-11): §4's worked record made valid (its fourth exception,
 // net_benefit, and the templates R21 requires), the title's version, and §5's
@@ -106,10 +114,10 @@ func TestTheAnnotatorsInstrumentIsFrozen(t *testing.T) {
 	if err := json.Unmarshal(b, &pf); err != nil {
 		t.Fatal(err)
 	}
-	const system = "e90433861c3eaf4c6da8be83f091b6861d7a6cb773d002a3a38863f4818ae5bc"
-	const file = "e34dfef258d0ff81c8e6081dae4f775a13e33bc6eebb0440aee7c07f729c4aa5"
-	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 365228 {
-		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 365228", pf.SystemSHA256, len([]rune(pf.System)), system)
+	const system = "d91c4a7064393f18b703361bea99ae899ad825e54cf36174be2f0643bc882dea"
+	const file = "3d071cfcf391d22249db1acdd111aac5745c0bb23bef9c730e82dd6b216612a0"
+	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 363784 {
+		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 363784", pf.SystemSHA256, len([]rune(pf.System)), system)
 	}
 	if h := sha256.Sum256(b); hex.EncodeToString(h[:]) != file {
 		t.Errorf("the prompts file changed: sha256 %s, frozen %s", hex.EncodeToString(h[:]), file)

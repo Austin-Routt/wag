@@ -1785,7 +1785,7 @@ A prediction that an agent will (or will not) do something because the agent exp
 
 An agent, a source or a method that has done well, or badly, at a kind of task is likely to do so again in a further case of that kind.
 
-**Relation:** new (a pattern of its own: no scheme WAG has is its form; usually: add). From an agent's, a source's or a method's record at a kind of task to how it will likely do in a further case: the chain of 31.3 and 31.4 with a disposition at one kind of task in place of a trait of character. walton.yml's forms of 31.3 and 31.4 take no variable for the quality or the task; its form, applied by proposal D188 as track_record, shares no formula with any scheme of walton.yml.
+**Relation:** new (a pattern of its own: no scheme WAG has is its form; usually: add). From an agent's, a source's or a method's record at a kind of task to how it will likely do in a further case: the chain of 31.3 and 31.4 with a disposition at one kind of task in place of a trait of character. walton.yml's forms of 31.3 and 31.4 take no variable for the quality or the task; its form as proposal D188 applied it, track_record, shared no formula with any scheme of walton.yml, and went when change 6 (a)'s D047 review rejected it (needs).
 
 **Closest, and why each falls short:**
 - abductive_action_to_character and abductive_character_to_action (31.3, 31.4): A track record chains them, but they concern character, an ethical disposition, and walton.yml's forms name neither the quality nor the task.
@@ -1813,11 +1813,14 @@ An agent, a source or a method that has done well, or badly, at a kind of task i
 | kialo 14258 | 14258.1556 | clean | A premise backing of 14258.1258#3: a method's failed predictions offered for its unreliability, a poor record. | the Other analysis, 2026-12-16 (a coder's name) | change 5's census, 2026-12-18: 3 of 3 counted voters; 2 of 2 without the named reviewer's model |
 
 **What implementing it needs:**
-- Applied by proposal D188 (change 6 (a), 2026-12-24) as track_record, to be decided under D047 in change 6 (a)'s round; the register records that decision (D188) when the round returns, and a rejection removes the scheme before the gate kit is built (wag-workspace verify/change6-2026-12-23/REGISTER-C6.md §2).
+- Its first round: applied by proposal D188 (change 6 (a), 2026-12-24) as track_record, it was rejected on its evidence in change 6 (a)'s D047 review, round 1 (25 December 2026), and the developer agreed (wag-workspace verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md): the census showed its voters a description made from these three steps, whose examples came from them; the pilot census (P36) read 58092.84 as an analogy (5 of 6 voters, the named reviewer's model among them; 4 of 5 without it); and two of the three steps (50879.418, 14258.1556) conclude a general disposition, not a prediction for a further case. Change 6 (a) removed the scheme and its five templates before its gate kit was built (REGISTER-C6 §2, the seventh amendment), and it is a candidate again, for fresh testing.
+- Steps collected with neutral questions: its sightings re-read, with controls, by questions that name no pattern, as D178 did for C028 and C029, each recording the agent, source or method A, the task T, the quality Q, the further case N and the outcome predicted (the review's C037-3).
+- On its return, two faults of the applied form fixed, each of D002's kind, a statement shared where it should be scoped. The further case: further_case(N,T) bound neither the performer nor the record, so two agents' arguments about one further case shared it, and no premise said that A takes part in N: further_case(N,A,T), or a premise that A takes on N (C037-1). The quality: the assumption representative_record(A,T) and the exception changed_since(A,T) omitted Q, so two arguments about one record and different qualities shared them: representative_record(A,T,Q) and changed_since(A,T,Q), the change one that bears on Q, with record_at(A,T,Q) read as a tendency, Q shown in most of the record's cases, not as occasional incidents (C037-2).
+- Then a sketch on the fixed form, three examples of its use and a near miss, for the candidates process (D047); of proposal D188's examples, the review found two weak, a record of urgent repairs read as missed faults and a forecaster right on every night set against a positive warning (C037-4).
 
 **Open questions:**
-- The census showed its voters a description made from these three steps: its three examples came from the coders' sightings of them. Re-read them, with controls, by questions that name no pattern, as D178 did for C028 and C029?
 - One scheme with the record's quality a variable, good or bad, or a declared polarity pair (D053)?
+- Whether a general disposition, which two of the sightings conclude, is the scheme's conclusion or a step before it: Walton runs the chain from a past act to a disposition and from the disposition to an act (Character Evidence, 2006, p. 183).
 
 ## Steps of mathematical proof
 

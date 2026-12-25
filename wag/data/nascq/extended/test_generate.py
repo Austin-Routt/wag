@@ -233,8 +233,9 @@ class Generate(unittest.TestCase):
         # (bridge_from_popular_opinion), and witness_testimony's 3/CQ2 and 3/CQ5, in the layer since D034 was applied.
         # exception_to_rule's new exception, difference_against(C,C2,S), is typed as the game types analogy's. Its
         # proposal D188 added two more (partial_ground's carries_over and track_record's changed_since): 41 as change
-        # 6 (a)'s integration branch merges the three.
-        self.assertEqual(len(n['provisional']), 41)
+        # 6 (a)'s integration branch merged the three. Its D047 review's round 1 rejected track_record, which went
+        # with its changed_since (2026-12-25): 40.
+        self.assertEqual(len(n['provisional']), 40)
 
     def test_reading_fills_templates_as_go_does(self):
         self.assertEqual(gen.go_sprintf('I will bring about %[2]s if you go ahead with %[1]s.', ['{A}', '{B}']),

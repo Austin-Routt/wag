@@ -313,9 +313,9 @@ the exception's negation. Section K holds the check's E1 and W1.
 
 The game's analogy takes walton.yml's two-case form (D001): it binds P1, C1 and C2, and the game binds
 P2, its answer variable, to the answer. It backs, by explicit backup edges, every question the game asks
-at a premise, an assumption or an exception, and CQ:other_case at the conclusion, which a counter-analogy
-answers (D057). It backs no rebuttal question at a conclusion, and not the bridges' question, which
-refuses Other (A4.8). Each answer below gives P1 `the_sugar_tax_cut_sugar_use`, C1 `the_sugar_tax` and
+at a premise or an exception but the bridges' CQ:worth_finding_out_first, which refuses Other (A4.8), and
+CQ:other_case at the conclusion, which a counter-analogy answers (D057). It backs no rebuttal question at a
+conclusion (A10.4, A10.4b). Each answer below gives P1 `the_sugar_tax_cut_sugar_use`, C1 `the_sugar_tax` and
 C2 `the_meat_tax` but where it says otherwise.
 
 | Case | Board, then the move | Expected |
@@ -324,6 +324,7 @@ C2 `the_meat_tax` but where it says otherwise.
 | A10.2 | c1; Con answers CQ:bad_outweighs of c1 with AS:analogy, against (an exception) | accepted; it concludes `bad_outweighs(tax_meat,emissions_fall)`, which is In; c1 out of force |
 | A10.3 | an; Con answers CQ:other_case of an with AS:analogy, P1 `the_soda_tax_left_soda_use_unchanged`, C1 `the_soda_tax`: the counter-analogy | accepted, a rebuttal: it concludes `¬the_meat_tax_cuts_meat_use`; an stays in force; the two weigh alike, so `the_meat_tax_cuts_meat_use` is not In; recorded as an answer to CQ:other_case of an, attack type rebuttal |
 | A10.4 | c1; Con answers CQ:side_effect of c1 with AS:analogy | refused, S5 (no edge: the conclusion locus is the counter-analogy's) |
+| A10.4b | n1; Pro answers CQ:opposite_consequences of n1, Con's negative consequences argument, with AS:analogy | refused, S5 (no edge: the conclusion locus is the counter-analogy's) |
 | A10.5 | c1; A10.1's answer with P2 `demand_falls` | refused, S9: the target fixes P2, and `demand_falls` names another statement |
 | A10.6 | an; Pro defends an at CQ:other_case with AS:analogy | accepted: it concludes `the_meat_tax_cuts_meat_use`, an's conclusion |
 | A10.7 | c1; Con answers CQ:other_case of c1 with AS:analogy | refused, S3: positive consequences is not asked CQ:other_case |
@@ -340,6 +341,11 @@ of the board. The answer bound to the wrong target is A10.5b, added after the ru
 | A10.5b | c1; A10.1's answer, naming c1's other premise `good(emissions_fall)` as the premise it answers | refused, S8: CQ:likelihood is about `brings_about(tax_meat,emissions_fall)` |
 
 Every other case of A10 and A11 ran as written (2026-12-24, on the shipped data `7fe4c92215962f8d`).
+
+A10.4b was added on 2026-12-25, after the D047 review of change 6 (a), round 1 (GAME #2: no case refused
+analogy at CQ:opposite_consequences, the other rebuttal question at a conclusion), before its test; it ran
+as written (on the shipped data `ae9aa0ca2804805c`, whose CQ:other_case asks for another case as like the
+target as the source is, the owner's choice 1).
 
 ### A11. Sign's CQ:other_event at its exception (D002; change 6 (a), written before the tests)
 

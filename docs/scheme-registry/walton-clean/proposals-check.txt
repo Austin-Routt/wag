@@ -3,11 +3,13 @@ walton-check walton.proposals.yml
 == 1. import ==
 strict YAML decode (unknown or duplicate keys): 0 error(s)
 stderr during import: ""
-schemes: 157, language keys: 541
+schemes: 156, language keys: 538
 
 == 2. Carneades validator ==
-before instantiation: 0 problem(s)
-after instantiating every scheme: 0 problem(s)
+before instantiation: 1 problem(s)
+  [language] carries_over/2: format string has incorrect number of placeholders (verbs): 2
+after instantiating every scheme: 1 problem(s)
+  [language] carries_over/2: format string has incorrect number of placeholders (verbs): 2
 
 == 3. InstantiateScheme ==
   1 popular_opinion                            PASS  args=1/1 premises+assumptions=2 exceptions=1
@@ -164,10 +166,9 @@ after instantiating every scheme: 0 problem(s)
 152 precaution                                 PASS  args=1/1 premises+assumptions=4 exceptions=3
 153 greater_good                               PASS  args=1/1 premises+assumptions=6 exceptions=0
 154 partial_ground                             PASS  args=1/1 premises+assumptions=2 exceptions=1
-155 track_record                               PASS  args=1/1 premises+assumptions=3 exceptions=1
-156 definition_unfolding                       PASS  args=1/1 premises+assumptions=3 exceptions=0
-157 reductio                                   PASS  args=1/1 premises+assumptions=4 exceptions=0
-schemes failing instantiation: 0 of 157
+155 definition_unfolding                       PASS  args=1/1 premises+assumptions=3 exceptions=0
+156 reductio                                   PASS  args=1/1 premises+assumptions=4 exceptions=0
+schemes failing instantiation: 0 of 156
 
 == 4. language ==
 0 problem(s)
@@ -175,12 +176,12 @@ schemes failing instantiation: 0 of 157
 declared variables used in no formula (informational): 0
 
 == per scheme (checks 2-4) ==
-schemes passing every check: 157 of 157
-problems not tied to one scheme (language keys etc.): 0
+schemes passing every check: 156 of 156
+problems not tied to one scheme (language keys etc.): 1
 
 == GATE ==
 1_import       PASS
-2_validator    PASS
+2_validator    FAIL
 3_instantiate  PASS
 4_language     PASS
-GATE: PASS
+GATE: FAIL

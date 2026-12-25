@@ -33,7 +33,7 @@ book:
   note: The entry's prescriptive reading, a conduct C required in the situation A,
     as a scheme of its own (decision D026); rule_evaluative is its evaluation reading.
     Same references (Schellens and De Jong 2004, p. 311). rule, which bound both in
-    every formula, is retired.
+    its rule premise and its conclusion, is retired.
   status: generated
 families:
 - family: F20
@@ -234,7 +234,8 @@ discrepancies:
   detail: 'walton.yml formalizes compendium 55.2 only in part: The entry''s prescriptive
     reading, a conduct C required in the situation A, as a scheme of its own (decision
     D026); rule_evaluative is its evaluation reading. Same references (Schellens and
-    De Jong 2004, p. 311). rule, which bound both in every formula, is retired.'
+    De Jong 2004, p. 311). rule, which bound both in its rule premise and its conclusion,
+    is retired.'
   decision: ""
   status: generated
 - kind: book-walton
