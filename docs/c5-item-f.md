@@ -345,7 +345,8 @@ Every other case of A10 and A11 ran as written (2026-12-24, on the shipped data 
 A10.4b was added on 2026-12-25, after the D047 review of change 6 (a), round 1 (GAME #2: no case refused
 analogy at CQ:opposite_consequences, the other rebuttal question at a conclusion), before its test; it ran
 as written (on the shipped data `ae9aa0ca2804805c`, whose CQ:other_case asks for another case as like the
-target as the source is, the owner's choice 1).
+target as the source is, choice 1's first rewording), and again on `851a66cac9d94c63`, whose question asks for
+another case similar to the target (choice 1 as settled under the owner's rule of 2026-12-25).
 
 ### A11. Sign's CQ:other_event at its exception (D002; change 6 (a), written before the tests)
 
