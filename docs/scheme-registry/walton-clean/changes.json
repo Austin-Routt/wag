@@ -205,8 +205,8 @@
   "category": "repair — owner decision",
   "needs_owner_approval": false,
   "before": "  applicable/1: \"Argument %s is applicable.\"\n  applied_to/2: \"The criterion %s is applied to %s.\"",
-  "after": "  applicable/1: \"Rule %s applies to the case at hand.\"\n  applied_to/2: \"The criterion %s is applied to %s.\"",
-  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); point (b): a template corrected, our own words or the schemes library's (applicable/1 of a rule, not of an argument; the book's slash printed as 'prohibited -obligatory-' in the obligation form)"
+  "after": "  applicable/1: \"Rule %s governs the matter it is applied to.\"\n  applied_to/2: \"The criterion %s is applied to %s.\"",
+  "reason": "the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); point (b): a template corrected, our own words or the schemes library's (applicable/1 of a rule, not of an argument; the book's slash printed as 'prohibited -obligatory-' in the obligation form); reworded after the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md) (RULES #1), settled by the developer under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly): applicable(R) names the rule alone, and every application of R on a board shares it, so it says that R governs the matter it is applied to; that R reaches the case at hand is has_conclusion(R,C)'s (OC19)"
  },
  {
   "line": 38,
@@ -449,6 +449,17 @@
   "before": "",
   "after": "  brings_about_as_fully/3: \"The action %s would bring about %s at least as fully as the action %s.\"",
   "reason": "template for proposal D173's schemes, in our own words"
+ },
+ {
+  "line": 64,
+  "change": "edit",
+  "scheme": "alternative_cognitive",
+  "scheme_after": "alternative_cognitive",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "  can_be_case/2: \"Either %s or %s can be the case.\"",
+  "after": "  can_be_case/2: \"Either %s or %s can be the case, and the argument takes these two as the live answers.\"",
+  "reason": "template reworded after the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md), settled by the developer under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly): D186 #7: the book's premise (13.1) in its words, with the argument's taking A and B as the live answers, which tells an elimination from a mere list"
  },
  {
   "line": 66,
@@ -1329,6 +1340,28 @@
   "before": "",
   "after": "  incompatible_goal/2: \"Another goal of %s is incompatible with %s.\"",
   "reason": "template for practical reasoning's agent-scoped formulas and the answer schemes (D004, D005, D030, D064, D075, D088-D091), in our own words"
+ },
+ {
+  "line": 188,
+  "change": "edit",
+  "scheme": "witness_testimony",
+  "scheme_after": "witness_testimony",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "  inconsistent_with_known_facts/1: \"%s is inconsistent with the known facts.\"",
+  "after": "  inconsistent_with_known_facts/1: \"%s is inconsistent with what is known in the case from sources other than the witness.\"",
+  "reason": "template reworded after the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md), settled by the developer under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly): D186 #12: the limit its question gives the exception, a source other than the witness (Walton, Reed and Macagno 2008, p. 310)"
+ },
+ {
+  "line": 190,
+  "change": "edit",
+  "scheme": "witness_testimony",
+  "scheme_after": "witness_testimony",
+  "category": "repair — owner decision",
+  "needs_owner_approval": false,
+  "before": "  inconsistent_with_other_witnesses/1: \"%s is inconsistent with what other witnesses assert.\"",
+  "after": "  inconsistent_with_other_witnesses/1: \"%s is inconsistent with what witnesses who did not confer with the witness assert.\"",
+  "reason": "template reworded after the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md), settled by the developer under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly): D186 #12: the limit its question gives the exception, witnesses who did not confer with the witness (Walton, Reed and Macagno 2008, p. 310)"
  },
  {
   "line": 194,

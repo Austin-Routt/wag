@@ -237,7 +237,7 @@ examples:
   status: drafted by Claude Code, 2026-12-25
 - text: Club rules say members must sign their guests in at the front desk, so you
     will have to sign your sister in.
-  coding: 'Near miss: it is established_rule_actor (C = your sister''s visit tonight;
+  coding: 'Near miss: it is established_rule_actor (C = your sister''s visit;
     R = the club''s rule on guests; P = you; A = signing your sister in at the front
     desk), since it applies the rule to a member and an act it requires of members
     (the guidelines'' §2).'

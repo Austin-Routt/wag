@@ -8347,7 +8347,7 @@
      "cq_map": [
       {
        "cq": "CQ1",
-       "note": "a recognized kind of exception: the premise itself",
+       "note": "whether X is of a kind already recognized: a yes backs the premise; a bare no does not deny it, which CQ2's evidence, exception_backed(R,X), may still make out",
        "walton": [
         {
          "formula": "case_exception(R,X)",

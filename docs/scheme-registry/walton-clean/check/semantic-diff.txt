@@ -105,7 +105,7 @@ witness_testimony                        exceptions   ['inconsistent_with_known_
 104 scheme-level difference(s) after renames
 added by the owner's decision (not compared): whole_into_parts, end_and_means_bad, end_and_means_less_bad, bridge_from_agent, bridge_from_continuing, full_slippery_slope, precedent_slippery_slope, rule_evaluative, rule_prescriptive, bridge_from_exceptional_case, cause_to_effect_modal, established_rule_actor, negative_consequences_reasoning, bad_outweighs_good, good_outweighs_bad, positive_consequences_modal, negative_consequences_modal, bridge_from_possible_good, bridge_from_possible_harm, harm_reduction, finding_out_first, better_means, sunk_costs_precommitment, a_fortiori, parallel_argument_refutation, incentive_prediction, lesser_evil, factor_interference, slight_consequence, relevant_difference, better_course, treat_alike, counterexample, pragmatic_evaluation_good, pragmatic_evaluation_bad, pragmatic_evaluation_good_modal, pragmatic_evaluation_bad_modal, bridge_from_popular_opinion, predicted_to_possible, bridge_from_causal_chain, bridge_from_causal_chain_modal, precaution, greater_good, partial_ground, definition_unfolding, reductio
 removed by the owner's decision (not compared): rule
-language: 392 -> 537 keys; keys only in clean: 181, only in original: 35, same key with a changed template: 39
+language: 392 -> 537 keys; keys only in clean: 181, only in original: 35, same key with a changed template: 42
   +  accept_all_steps/2 'Opinion runs so that whoever comes to accept one case in the series from %s to %s will be carried on to accept the next.'
   +  accept_saying/0 'Therefore, you should accept what I say.'
   +  acceptable_action/2 'For %s, %s is an acceptable thing to do.'
@@ -324,10 +324,11 @@ language: 392 -> 537 keys; keys only in clean: 181, only in original: 35, same k
   -  waste_bad_thing "If all %s 's previous attempts to realize %s are wasted, that would be a bad thing."
   ~  also_committed/2 'Generally, when an arguer is committed to %s, it can be inferred that he is also commined to %s.' -> 'Generally, when an arguer is committed to %s, it can be inferred that he is also committed to %s.'
   ~  also_committed_questioned/3 'If arguer %s has commiued herself to proposition %s at some point in a dialogue, then it may be inferred that she is also committed to proposition %s, should the question of whether it is true become an issue later in the dialogue.' -> 'If arguer %s has committed herself to proposition %s at some point in a dialogue, then it may be inferred that she is also committed to proposition %s, should the question of whether it is true become an issue later in the dialogue.'
-  ~  applicable/1 'Argument %s is applicable.' -> 'Rule %s applies to the case at hand.'
+  ~  applicable/1 'Argument %s is applicable.' -> 'Rule %s governs the matter it is applied to.'
   ~  assert_bad/2 'I hereby assert that in fact I wil l see to it that %s occurs if you bring about %s.' -> 'I will bring about %[2]s if you go ahead with %[1]s.'
   ~  based_on_evidence/1 'The assertion %v is based on evidence.' -> 'The assertion %s is based on evidence.'
   ~  bring_about_more_effectively/2 'There exists an action that would bring about % more effectively than %s.' -> 'There exists an action that would bring about %s more effectively than %s.'
+  ~  can_be_case/2 'Either %s or %s can be the case.' -> 'Either %s or %s can be the case, and the argument takes these two as the live answers.'
   ~  cannot_opposite_evaluation/3 'If %s receives the evaluation %s. It cannot receive the opposite evaluation %s at the same time and in the same respect.' -> 'If %s is given the evaluation %s, it cannot, in the same respect and at the same time, be given the opposite evaluation %s.'
   ~  certainty_no_need/2 "In arguement %s property %s doesn't need to be certain for the sake of the argument." -> "In argument %s property %s doesn't need to be certain for the sake of the argument."
   ~  character_issue/1 "Character is an issue in dialogue, and more specifically, %s 's argument depent on his/her credibility." -> "Character is an issue in dialogue, and more specifically, %s 's argument depends on his/her credibility."
@@ -337,6 +338,8 @@ language: 392 -> 537 keys; keys only in clean: 181, only in original: 35, same k
   ~  generally_accepted/1 '%s generally accepted as true.' -> '%s is generally accepted as true.'
   ~  good_group/2 'Everybody who is good, or who represen ts a group %s with good qualities, accepts policy %s.' -> 'Everybody who is good, or who represents a group %s with good qualities, accepts policy %s.'
   ~  has_property/2 'Therefore, %s has property %s.' -> '%s has property %s.'
+  ~  inconsistent_with_known_facts/1 '%s is inconsistent with the known facts.' -> '%s is inconsistent with what is known in the case from sources other than the witness.'
+  ~  inconsistent_with_other_witnesses/1 '%s is inconsistent with what other witnesses assert.' -> '%s is inconsistent with what witnesses who did not confer with the witness assert.'
   ~  initial_commitment/2 '%s has claimed or indicated that he is committed to proposition %s. Generally, or by vinue of what he has said in the past.' -> '%s has claimed or indicated that he is committed to proposition %s. Generally, or by virtue of what he has said in the past.'
   ~  is_a/2 '% is %s.' -> '%s is %s.'
   ~  misleading/1 'Appearence of the objects looking like it could be classified under %s is misleading for some reasons.' -> 'Appearance of the objects looking like it could be classified under %s is misleading for some reasons.'

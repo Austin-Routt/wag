@@ -1438,8 +1438,11 @@ examples:
   attacks:
   - question: CQ:premise_acceptable
     target: cannot_opposite_evaluation(A,X,X2)
-    text: '''Excellent'' and ''poor'' are not opposite evaluations on this panel''s form: ''excellent'' grades the idea and ''poor'' the
-      budget, so one proposal can be given both.'
+    text: 'On this panel''s form ''excellent'' and ''poor'' are not exclusive: each member grades every criterion, and the
+      panel reports every grade, so one proposal, on the same grounds and at the same sitting, is rated both excellent and poor.'
+  note: 'The reply denies the premise for this panel''s form: the two grades are not exclusive there. A reply that ''excellent''
+    grades the idea and ''poor'' the budget would not, since the premise holds them to the same grounds: it would say that the
+    argument''s grounds differ, not that the premise is false.'
 - scheme: opposition-descriptive_1
   title: The boiling water
   invented: true

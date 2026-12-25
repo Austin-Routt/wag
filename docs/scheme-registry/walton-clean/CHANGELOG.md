@@ -34,11 +34,11 @@ WAG's own lint (`wag-cli --lint --data DIR`, with the cleaned file as `schemes/c
 | variable | 24 | 22 |
 | template | 46 | 44 |
 | repair — needs approval | 0 | 0 |
-| repair — owner decision | 256 | 218 |
+| repair — owner decision | 259 | 221 |
 | addition — owner decision | 912 | 87 |
-| **total** | **1369** | **419** distinct lines (a line can carry edits of several categories) |
+| **total** | **1372** | **422** distinct lines (a line can carry edits of several categories) |
 
-Unified diff against the original (`walton.diff`): 317 lines removed, 1301 added. That is 296 lines changed in place, 21 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), the conclusion that was listed as a premise, `rule`'s twelve lines (D026) and `excuse/0` (D105)), 7 inserted (the templates `cannot_present_sametime/3` and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); 1168 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
+Unified diff against the original (`walton.diff`): 320 lines removed, 1304 added. That is 299 lines changed in place, 21 deleted (the duplicate keys `biased/1` and `good/1`, `posible/1`, `both_properties/3` with its only use (D014), the conclusion that was listed as a premise, `rule`'s twelve lines (D026) and `excuse/0` (D105)), 7 inserted (the templates `cannot_present_sametime/3` and `data_set/2`, and the five lines of `abduction`'s `meta` block, D154); 1171 of the recorded edits are authorized decisions (including the D081 conclusion move, below).
 
 Typo edits by kind: predicate names (incl. 1 key deleted) 48, template words 26, sources 22, titles 16, scheme ids 4, other 1. The `popular_practise` rename also renames the scheme id (counted under predicate names). The titles count includes the 5 lines inserted for `abduction`'s `meta` block (D154): its key, its title, and its source's key and two lines.
 
@@ -205,10 +205,10 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **34** [insert after] · addition — owner decision · template for proposal D173's schemes, in our own words (used by: treat_alike)
   - before: _(none)_
   - after: `  applied_to/2: "The criterion %s is applied to %s."`
-- **34** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); point (b): a template corrected, our own words or the schemes library's (applicable/1 of a rule, not of an argument; the book's slash printed as 'prohibited -obligatory-' in the obligation form) (used by: established_rule)
+- **34** · repair — owner decision · the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28); point (b): a template corrected, our own words or the schemes library's (applicable/1 of a rule, not of an argument; the book's slash printed as 'prohibited -obligatory-' in the obligation form); reworded after the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md) (RULES #1), settled by the developer under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly): applicable(R) names the rule alone, and every application of R on a board shares it, so it says that R governs the matter it is applied to; that R reaches the case at hand is has_conclusion(R,C)'s (OC19) (used by: established_rule)
   - before: `  applicable/1: "Argument %s is applicable."
   applied_to/2: "The criterion %s is applied to %s."`
-  - after: `  applicable/1: "Rule %s applies to the case at hand."
+  - after: `  applicable/1: "Rule %s governs the matter it is applied to."
   applied_to/2: "The criterion %s is applied to %s."`
 - **38** · typo · misspelled predicate (used by: pragmatic_inconsistency)
   - before: `  arguement_not_accepted/2: "Therefore, %s's argument %s should not be accepted."`
@@ -980,6 +980,51 @@ Format: **line** · category · reason, then the line before and after. An inser
   - before: _(none)_
   - after: `  wrongly_spared/2: "%s should not have been spared the criterion %s."`
 
+### alternative_cognitive
+
+- **64** · repair — owner decision · template reworded after the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md), settled by the developer under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly): D186 #7: the book's premise (13.1) in its words, with the argument's taking A and B as the live answers, which tells an elimination from a mere list
+  - before: `  can_be_case/2: "Either %s or %s can be the case."`
+  - after: `  can_be_case/2: "Either %s or %s can be the case, and the argument takes these two as the live answers."`
+- **788** · typo · source: 'rmd' (OCR for 'und')
+  - before: `              Manfred Kienpointner, Alltagslogik, Struktur rmd Funktion von Argumentationmustern. `
+  - after: `              Manfred Kienpointner, Alltagslogik, Struktur und Funktion von Argumentationmustern. `
+- **796** [insert after] · repair — owner decision · change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13)
+  - before: _(none)_
+  - after: `    exceptions:`
+- **796** [insert after] · repair — owner decision · change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13)
+  - before: _(none)_
+  - after: `      - unconsidered_alternative(A,B)`
+
+### witness_testimony
+
+- **188** · repair — owner decision · template reworded after the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md), settled by the developer under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly): D186 #12: the limit its question gives the exception, a source other than the witness (Walton, Reed and Macagno 2008, p. 310)
+  - before: `  inconsistent_with_known_facts/1: "%s is inconsistent with the known facts."`
+  - after: `  inconsistent_with_known_facts/1: "%s is inconsistent with what is known in the case from sources other than the witness."`
+- **190** · repair — owner decision · template reworded after the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md), settled by the developer under the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly): D186 #12: the limit its question gives the exception, witnesses who did not confer with the witness (Walton, Reed and Macagno 2008, p. 310)
+  - before: `  inconsistent_with_other_witnesses/1: "%s is inconsistent with what other witnesses assert."`
+  - after: `  inconsistent_with_other_witnesses/1: "%s is inconsistent with what witnesses who did not confer with the witness assert."`
+- **2054** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
+  - before: `    variables: [W,D,S]`
+  - after: `    variables: [W,D,S,T]`
+- **2058** · repair — owner decision · change 6, proposal D186: D034: in_domain(S,D) in witness_testimony too, the order position_to_know and every other scheme use, so that one game question asks about both
+  - before: `      - in_domain(D,S)`
+  - after: `      - in_domain(S,D)`
+- **2060** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
+  - before: `      - asserts(W,S)`
+  - after: `      - testifies(W,T)`
+- **2060** [insert after] · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
+  - before: _(none)_
+  - after: `      - account_contains(T,S)`
+- **2062** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
+  - before: `      - internally_consistent(S)`
+  - after: `      - internally_consistent(T)`
+- **2064** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
+  - before: `      - inconsistent_with_known_facts(S)`
+  - after: `      - inconsistent_with_known_facts(T)`
+- **2065** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
+  - before: `      - inconsistent_with_other_witnesses(S)`
+  - after: `      - inconsistent_with_other_witnesses(T)`
+
 ### popular_opinion
 
 - **410** · typo · source: 'lnformal' (OCR l for I)
@@ -1295,18 +1340,6 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **781** · variable · primed variable R' does not parse (' starts a quoted atom); renamed R2 within the scheme
   - before: `      - relation_converse_relation(A,R,B,R')`
   - after: `      - relation_converse_relation(A,R,B,R2)`
-
-### alternative_cognitive
-
-- **788** · typo · source: 'rmd' (OCR for 'und')
-  - before: `              Manfred Kienpointner, Alltagslogik, Struktur rmd Funktion von Argumentationmustern. `
-  - after: `              Manfred Kienpointner, Alltagslogik, Struktur und Funktion von Argumentationmustern. `
-- **796** [insert after] · repair — owner decision · change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13)
-  - before: _(none)_
-  - after: `    exceptions:`
-- **796** [insert after] · repair — owner decision · change 6, proposal D186: D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to show (the book prints no questions for 13)
-  - before: _(none)_
-  - after: `      - unconsidered_alternative(A,B)`
 
 ### alternative_normative
 
@@ -3423,30 +3456,6 @@ Format: **line** · category · reason, then the line before and after. An inser
 - **2042** [insert after] · repair — owner decision · change 6, proposal D186: D032: verbal_classification gets an exception for a doubtful classification, doubtful_classification(F,G), which the book's 14/CQ2 asks about (a classification resting on a definition open to doubt)
   - before: _(none)_
   - after: `      - doubtful_classification(F,G)`
-
-### witness_testimony
-
-- **2054** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
-  - before: `    variables: [W,D,S]`
-  - after: `    variables: [W,D,S,T]`
-- **2058** · repair — owner decision · change 6, proposal D186: D034: in_domain(S,D) in witness_testimony too, the order position_to_know and every other scheme use, so that one game question asks about both
-  - before: `      - in_domain(D,S)`
-  - after: `      - in_domain(S,D)`
-- **2060** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
-  - before: `      - asserts(W,S)`
-  - after: `      - testifies(W,T)`
-- **2060** [insert after] · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
-  - before: _(none)_
-  - after: `      - account_contains(T,S)`
-- **2062** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
-  - before: `      - internally_consistent(S)`
-  - after: `      - internally_consistent(T)`
-- **2064** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
-  - before: `      - inconsistent_with_known_facts(S)`
-  - after: `      - inconsistent_with_known_facts(T)`
-- **2065** · repair — owner decision · change 6, proposal D186: D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of change 6 (a), round 1, D186 #2), which together state the book's statement premise, so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton 2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged
-  - before: `      - inconsistent_with_other_witnesses(S)`
-  - after: `      - inconsistent_with_other_witnesses(T)`
 
 ### a_fortiori
 
