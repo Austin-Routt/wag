@@ -196,10 +196,10 @@ examples:
     recommend; the Bridge Café failed two this year; so it is not one to recommend.
   coding: 'rule_evaluative: A = the Bridge Café failed two hygiene inspections this
     year; E = the Bridge Café is not a restaurant to recommend. Pressed with a challenge
-    of case(A): "The first failed inspection was of the previous owner''s kitchen,
-    before the café changed hands." Invented (proposal D019-D020-D024-D026, version
+    of case(A): "The council''s records show one failed inspection this year, not
+    two: the second visit was a pass." Invented (proposal D019-D020-D024-D026, version
     6).'
-  status: drafted by Claude Code, 2026-12-24
+  status: drafted by Claude Code, 2026-12-25
 - text: A tax that takes a bigger share of poor households' food budgets than of rich
     ones' is unfair, and a flat tax on meat would do that; so a flat tax on meat is
     unfair.
@@ -294,3 +294,7 @@ history:
     specialises and the dialogue types, moved from rule.yml (retired by D026) and
     fitted to the form; 55.1's three questions as derived questions (D024); the invented
     examples of proposal D019-D020-D024-D026, version 6 (change 6 (a))
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (X1, the check''s finding): the
+    hygiene example''s challenge of case(A) as round 2 revised proposal D019-D020-D024-D026'

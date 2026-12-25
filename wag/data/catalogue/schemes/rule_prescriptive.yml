@@ -195,21 +195,23 @@ contrasts:
     codes the argument from rules, rule_prescriptive since change 6.
   status: drafted by Claude Code, 2026-12-24
 examples:
-- text: Each kind of meat should be taxed by its environmental impact, and beef's
-    impact is many times that of other meats; so beef should be taxed more heavily
-    than wild game.
+- text: Each kind of meat should be taxed by its environmental impact, the higher
+    the impact the higher the rate, and beef's impact is many times that of wild game;
+    so beef should be taxed more heavily than wild game.
   coding: 'rule_prescriptive: A = beef''s environmental impact is far greater than
-    that of other meats; C = taxing beef more heavily than wild game such as venison.
+    that of wild game; C = taxing beef more heavily than wild game such as venison.
     Pressed with a challenge of rule_conduct(A,C): "Grading the tax by impact means
     measuring impact farm by farm, which would cost more than the tax brings in."
     Pressed with a challenge of case(A): "The figures compare beef with the average
     of farmed meats; nobody has measured the impact of wild game." Adapted from 13292.46,
     which links the tax to environmental impact and concludes that beef should be
-    taxed above wild game. Its gold coding becomes this (D026): the conduct is what
-    it concludes, and its evaluation part, that a higher rate on beef is justified,
-    is the rule''s content read as that conduct. 13292.29 is recoded the same way
-    (the effects). Invented (proposal D019-D020-D024-D026, version 6).'
-  status: drafted by Claude Code, 2026-12-24
+    taxed above wild game; here the comparison is with wild game itself, and the principle,
+    the higher the impact the higher the rate, is stated. Its gold coding becomes
+    this (D026): the claim states the conduct the rule requires, a higher tax on beef
+    than on wild game, which the form concludes, and the old form''s evaluation E
+    is dropped. 13292.29 is recoded the same way (the effects). Invented (proposal
+    D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
 - text: Where a footpath crosses a school entrance, cyclists are required to dismount,
     and the canal path crosses the entrance of Hill Street School; so cyclists must
     dismount there.
@@ -220,14 +222,19 @@ examples:
     version 6).'
   status: drafted by Claude Code, 2026-12-24
 - text: The council's bylaw requires cyclists to dismount at school entrances, and
-    it applies to the canal path; so Sam must dismount where the path meets the school.
-  coding: 'Near miss of rule_prescriptive: it is established_rule (C = Sam must dismount
-    where the canal path meets the school entrance; R = the council''s dismount bylaw).
-    A rule in force, a bylaw, applied to an agent it governs: the established rule.
-    The prescriptive form needs no rule in force, only a principle that attaches a
-    conduct to a situation. Invented (proposal D019-D020-D024-D026, version 6).'
+    it applies to the canal path; Sam cycles to work along the canal path each morning,
+    past the entrance of Hill Street School, so Sam must dismount where the path meets
+    the school.
+  coding: 'Near miss of rule_prescriptive: it is established_rule_actor (C = Sam''s
+    morning ride along the canal path past Hill Street School; R = the council''s
+    dismount bylaw; P = Sam; A = dismounting where the canal path meets the school
+    entrance). A rule in force, a bylaw, applied to a cyclist it governs and to an
+    act of a kind it requires of cyclists: the established rule''s actor and action
+    form (the guidelines'' §2), concluding must_do(P,A). The prescriptive form needs
+    no rule in force and no agent, only a principle that attaches a conduct to a situation.
+    Invented (proposal D019-D020-D024-D026, version 6).'
   near_miss: true
-  status: drafted by Claude Code, 2026-12-24
+  status: drafted by Claude Code, 2026-12-25
 discrepancies:
 - kind: partial-link
   about: "55.2"
@@ -301,3 +308,11 @@ history:
     specialises and the dialogue types, moved from rule.yml (retired by D026) and
     fitted to the form; 55.1's three questions as derived questions (D024); the invented
     examples of proposal D019-D020-D024-D026, version 6 (change 6 (a))
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (NF3; X1, the check''s finding):
+    the examples brought into line with proposal D019-D020-D024-D026 as round 2 revised
+    it (the meat tax''s text, case and note, and the bylaw''s text), and the near
+    miss of the council''s bylaw coded with the actor form, established_rule_actor,
+    since it applies the rule to a cyclist and an act it requires of cyclists (the
+    guidelines'' §2)'

@@ -152,28 +152,33 @@ contrasts:
   status: todo
 examples:
 - text: Ana missed Tuesday's statistics paper because she was in hospital for an operation.
-    The board's zero rule for missed papers can be waived for a case that is an exception
-    to it, and hers is one; so the rule can be waived for her paper.
+    The board's zero rule for missed papers can be waived for any case that is an
+    exception to it, and hers is one; so the rule can be waived for her paper.
   coding: 'exceptional: R = the exam board''s zero rule for missed papers; X = Ana''s
-    paper, missed for an operation. Pressed with 56/CQ1: "The board''s recognized
-    exceptions are sudden illness and bereavement; an operation booked months ahead
-    is neither." Pressed with 56/CQ2: "As her case is no recognized exception, something
-    must show that the zero rule does not reach an absence like hers, and nothing
-    has been offered." The case of the premises is the case of the conclusion, and
-    the rule is the one waived (D104). The example of precedent_slippery_slope''s
-    entry argues the negation of the second premise, for the same rule and case. Invented
-    (proposal D019-D020-D024-D026, version 6).'
-  status: drafted by Claude Code, 2026-12-24
-- text: The clubhouse's no-dogs rule can be waived for a case that is an exception
+    paper, missed for an operation. Pressed with 56/CQ1: "Her case is no exception
+    at all: the board lets a candidate move a paper that clashes with a planned absence,
+    and Ana, whose operation was booked months ahead, never asked to." Pressed with
+    56/CQ2: "As her case is no recognized exception, something must show that the
+    zero rule does not reach an absence like hers, and nothing has been offered."
+    The case of the premises is the case of the conclusion, and the rule is the one
+    waived (D104). The 56/CQ1 reply argues that her case is no exception, with a reason
+    beyond its being of no recognized kind; a reply that only says it is of no recognized
+    kind presses 56/CQ2, as the second does, and the claimant then owes its evidence,
+    exception_backed(R,X). The example of precedent_slippery_slope''s entry argues
+    the negation of the second premise, for the same rule and case. Invented (proposal
+    D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
+- text: The clubhouse's no-dogs rule can be waived for any case that is an exception
     to it, and Mr Price's guide dog is one; so the rule can be waived for his visit
     with it.
   coding: 'exceptional: R = the clubhouse''s no-dogs rule; X = Mr Price''s visit with
     his guide dog. Pressed with 56/CQ3: "His dog is still in training, not yet a qualified
     guide dog: a borderline case, and the club has never let in a dog in training."
     Pressed with a challenge of waivable_for_exceptions(R): "The no-dogs rule comes
-    from the food-hygiene licence of the clubhouse kitchen, which admits no exceptions."
-    Invented (proposal D019-D020-D024-D026, version 6).'
-  status: drafted by Claude Code, 2026-12-24
+    from the food-hygiene licence of the clubhouse kitchen, which the club has no
+    power to waive, even for a case it would count an exception." Invented (proposal
+    D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
 - text: The board's rules say that a candidate in hospital on the day of a paper sits
     it later, and Ana was in hospital on Tuesday; so the board must let her sit the
     statistics paper later.
@@ -216,3 +221,11 @@ history:
     and CQ2''s answers say that a reply that only denies recognition presses 56/CQ2''s
     evidence; the major premise''s template reads "any case" (the owner''s choice
     3)'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (NF4; X1, the check''s finding):
+    the examples brought into line with proposal D019-D020-D024-D026 as round 2 revised
+    it ("any case" in the waivable premise, Ana''s 56/CQ1 reply and its note on 56/CQ2),
+    and the guide dog''s challenge of waivable_for_exceptions(R) worded so that it
+    denies the general major premise, that the club has no power to waive the rule
+    even for a case it would count an exception'

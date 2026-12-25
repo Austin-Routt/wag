@@ -55,13 +55,13 @@ critical_questions:
     in a proof the prover bears the burden. Its first, whether O is a G in the exact
     sense D gives, is a challenge of the premise instance(O,G); whether D is the definition
     in force, with all its clauses, of defined_by(G,D).
-  paraphrase: Where O is called a G, is G meant in the sense D gives it, or in another
+  paraphrase: Where O is said to be a G, is G meant as D defines it, or in another
     sense of the word?
   answer: 'The proponent, once it is asked: that in calling O a G the text uses G
     in the sense D defines. Against: a looser or another sense of the word in calling
     O a G, in which O need not meet D; another use of the word is another statement
     (X6).'
-  status: drafted by Claude Code, 2026-12-24
+  status: drafted by Claude Code, 2026-12-25
 summary:
   text: 'Use it when a step takes a thing O to be of a defined kind G and draws out
     what G''s definition D requires of it (twelve is even, so two divides it). It
@@ -129,10 +129,11 @@ contrasts:
     Choose by the direction of the step.
   status: drafted by Claude Code, 2026-12-24
 examples:
-- text: Twelve is even, and a number is even when two divides it, so two divides twelve.
-  coding: O = the number twelve; G = the even numbers; D = being divisible by two.
+- text: Twelve is even, and an integer is even exactly when two divides it, so two
+    divides twelve.
+  coding: O = the number twelve; G = the even integers; D = being divisible by two.
     Coded with definition_unfolding.
-  status: drafted by Claude Code, 2026-12-24
+  status: drafted by Claude Code, 2026-12-25
 - text: The cup is a round robin, and a round robin is a tournament in which every
     team plays every other team once, so every team in the cup plays every other team
     once.
@@ -141,12 +142,13 @@ examples:
     cup a round robin loosely, for a league in which teams play only those in their
     own group, presses used_in_sense(O,G,D).
   status: drafted by Claude Code, 2026-12-24
-- text: Two divides twelve, and a number that two divides is even, so twelve is even.
+- text: Two divides twelve, and an integer that two divides is even, so twelve is
+    even.
   coding: 'Near miss: definition_to_verbal_classification (O = the number twelve;
-    D = being divisible by two; G = the even numbers). It runs from the definition''s
+    D = being divisible by two; G = the even integers). It runs from the definition''s
     condition to the class, the converse.'
   near_miss: true
-  status: drafted by Claude Code, 2026-12-24
+  status: drafted by Claude Code, 2026-12-25
 discrepancies:
 - kind: not-in-book
   about: definition_unfolding
@@ -197,3 +199,10 @@ history:
     of one use leaves every other argument that uses G with D standing (a word''s
     sense is fixed occurrence by occurrence: Walton 1996, Fallacies Arising from Ambiguity,
     pp. 5-6)'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (E2, the check''s finding, and NF4):
+    the even-number example''s definition "exactly when" (round 1''s C028-2 fix, which
+    reached proposal D188 alone), with the integers, as D188 has it and its near miss;
+    walton/used_in_sense''s question worded as round 2 rewords the template used_in_sense/3
+    (NF4): "where O is said to be a G"'

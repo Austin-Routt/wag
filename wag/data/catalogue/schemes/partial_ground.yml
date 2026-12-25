@@ -46,33 +46,33 @@ premise_map: []
 critical_questions:
 - id: walton/carries_over
   targets: [{formula: 'carries_over(A,K)', locus: exception}]
-  note: Draft D-02's open point, the original arguer's answer (proposal D188). Its
-    two other questions, whether the grounds are about K alone and whether the conclusion
-    reaches beyond K, are challenges of the premises covers_only(A,K) and concludes_beyond(A,K).
-    Since the D047 review of change 6 (a), round 1 (C036-1), the exception's template
-    states the transfer by likeness that the question asks about, the rest of the
-    conclusion relevantly like K.
-  paraphrase: 'Is there a reason why what the grounds of A show of K holds for the
-    rest of its conclusion too: is the rest alike in what matters, or has nothing
-    changed since?'
-  answer: 'A''s proponent, who raises it with an argument. For A: a reason why K stands
-    for the rest, as a sample stands for its population (the rest has the same mix,
-    the same conditions, nothing changed since), which defeats the undercutter through
-    carries_over(A,K). Against: showing that the rest differs from K in what the grounds
-    depend on.'
-  status: drafted by Claude Code, 2026-12-24
+  note: 'Draft D-02''s open point, the original arguer''s answer (proposal D188).
+    Its two other questions, whether the grounds are about K alone and whether the
+    conclusion reaches beyond K, are challenges of the premises covers_only(A,K) and
+    concludes_beyond(A,K). Since the D047 review of change 6 (a), round 1 (C036-1),
+    the exception''s template states the transfer by likeness that the question asks
+    about: what A concludes beyond K, relevantly like K.'
+  paraphrase: Is what A concludes beyond K like K in what matters, or unchanged since
+    in what matters, so that A's grounds support it too?
+  answer: 'A''s proponent, who raises it with an argument. For A: a reason why what
+    A concludes beyond K is like K in what the grounds depend on (the same mix, the
+    same conditions, nothing changed since), which defeats the undercutter through
+    carries_over(A,K). Against: showing that what A concludes beyond K differs from
+    K in what the grounds depend on. Evidence that A''s conclusion holds beyond K
+    on other grounds is another argument for it, not this exception.'
+  status: drafted by Claude Code, 2026-12-25
 summary:
-  text: 'Use it when a reply says that an argument A''s grounds are about part K alone
-    of what A concludes (some of its cases, an earlier time, a condition), so that
-    A, as stated, does not support its conclusion (two avenues offered for the whole
-    city). It concludes undercut(A): an undercutter at A''s inference, which leaves
-    A''s conclusion to its other arguments; an argument for K alone is another argument.
-    Where the attacked argument is an argument from example, its own questions (typicality,
-    special circumstances) come first, and where a source''s field covers only part
-    of the claim, the premise in_domain(S,D) is challenged. Unlike a counterexample
+  text: 'Use it when a reply says that an argument A''s grounds are about K alone
+    (some of its cases, an earlier time, a condition) while A concludes beyond K,
+    so that A, as stated, does not support its conclusion (two avenues offered for
+    the whole city). It concludes undercut(A): an undercutter at A''s inference, which
+    leaves A''s conclusion to its other arguments; an argument for K alone is another
+    argument. Where the attacked argument is an argument from example, its own questions
+    (typicality, special circumstances) come first, and where a source''s field covers
+    only part of the claim, the premise in_domain(S,D) is challenged. Unlike a counterexample
     it denies no universal claim, and unlike a parallel argument it offers no argument
     of the same form.'
-  status: drafted by Claude Code, 2026-12-24
+  status: drafted by Claude Code, 2026-12-25
 contrasts:
 - scheme: from_example
   text: from_example supports a generalization from a typical case; partial_ground
@@ -111,13 +111,18 @@ examples:
     with partial_ground: an undercutter at the inference of the council''s argument,
     the instance named.'
   status: drafted by Claude Code, 2026-12-25
-- text: The ferry line says its crossings are safe all year and cites three summers
-    without an incident. Summer crossings run in calm water and daylight; the winter
-    crossings, which its claim also covers, are not in its record.
-  coding: A = the ferry line's argument that its crossings are safe all year, from
-    its safety record, coded with Other while walton.yml has no scheme for a record
-    (candidate C037); K = the crossings of the last three summers. Coded with partial_ground.
-    A reply that the line claims nothing of winter challenges concludes_beyond(A,K).
+- text: The ferry line says its crossings are usually safe, and points to its crossing
+    of 1 July last year, which was safe. Summer crossings run in calm water and daylight;
+    the winter ones do not.
+  coding: 'Near miss: from_example (A = the ferry line''s crossing of 1 July last
+    year; P1 = being a crossing of the ferry line; P2 = being safe). The line argues
+    from an example, a summer crossing, to its crossings in general: from_example.
+    The reply in the second sentence looks like a partial ground, but it asks whether
+    the example is typical, from_example''s own question, typical_example(A), which
+    takes it in place of partial_ground (the precedence in the summary). Invented
+    (proposal D188''s example 5, as the D047 review of change 6 (a), round 2, revises
+    it: C036-3, NF3).'
+  near_miss: true
   status: drafted by Claude Code, 2026-12-25
 - text: The heater's engineer says it is safe to leave on overnight, but every test
     she cites was run with its vent open, and owners are told to close the vent at
@@ -190,3 +195,13 @@ history:
   what: 'The D047 review of change 6 (a), round 1 (C036-1, C036-2, C036-3): the templates''
     wording in walton/carries_over''s note and the summary; the examples name the
     attacked argument''s scheme, and a dropped condition and an earlier time are added'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (C036-1, C036-2, C036-3): the summary,
+    walton/carries_over''s question, note and answer read the scheme consistently
+    as grounds about K alone and a conclusion beyond K, the answer saying that evidence
+    for the conclusion beyond K on other grounds is another argument, not the exception;
+    the ferry line''s safe summers, coded before as partial_ground against a record
+    argument coded with Other, recoded as proposal D188''s example 5 codes the shape:
+    a near miss coded with from_example, whose typical_example(A) takes the reply
+    (the precedence in the summary), its example one crossing (NF3)'

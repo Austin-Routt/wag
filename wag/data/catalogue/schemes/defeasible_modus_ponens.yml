@@ -169,13 +169,13 @@ examples:
     Okafor will be through passport control by ten. Pressed with walton/rule_excepted:
     "Two other long-haul flights came in at nine as well, and the hall is twice as
     full as usual: this time an hour will not be enough." Pressed with a challenge
-    of A: "Her flight was held on the runway and reached its gate only at half past
+    of A: "The arrivals board shows that her flight landed at twenty to ten, not at
     nine." A regularity of timing, not a causal link: the landing does not bring about
     the passage through control. Version 5''s example here, three days of rain and
     a flooded path, was a causal link, which the guidelines code with the causal schemes
     since change 5 (§2 item 2, R5.1), as this entry''s near miss of salt on the steps
     is coded. Invented (proposal D019-D020-D024-D026, version 6).'
-  status: drafted by Claude Code, 2026-12-24
+  status: drafted by Claude Code, 2026-12-25
 - text: The river burst its banks an hour ago, and sandbags laid once a river is over
     its banks come, as a rule, too late to keep the water out of a ground floor; so
     laying them at the shop's door now would not keep the shop from flooding.
@@ -189,12 +189,15 @@ examples:
     the road, on the high side of the street: the water reaches it last, and sandbags
     laid now would be in time." Since change 5 a claim that argues an exception is
     coded with the answer scheme that concludes it, and where none does, the step
-    from its reason to the exception is a defeasible modus ponens, its conditional
-    supplied (the guidelines'' R5.4): no answer scheme concludes 33.4''s fails_to_avert(X,C)
-    (OC13). Version 5''s example here answered 28/CQ3''s interference(E1,E2), which
-    factor_interference concludes since change 5: this entry''s near miss of the processors
-    and the tax is that text. Invented (proposal D019-D020-D024-D026, version 6).'
-  status: drafted by Claude Code, 2026-12-24
+    from its reason to the exception is a defeasible modus ponens (the guidelines''
+    R5.4): no answer scheme concludes 33.4''s fails_to_avert(X,C) (OC13). Its conditional
+    is explicit here, since the claim states the regularity (sandbags laid once a
+    river is over its banks come, as a rule, too late); it is supplied only where
+    a claim leaves it unsaid (R5.2). Version 5''s example here answered 28/CQ3''s
+    interference(E1,E2), which factor_interference concludes since change 5: this
+    entry''s near miss of the processors and the tax is that text. Invented (proposal
+    D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
 - text: The caretaker salted the steps at six this morning, and salt keeps ice from
     forming, so the steps will stay clear of ice today.
   coding: 'Near miss of defeasible_modus_ponens: it is cause_to_effect (E1 = the caretaker
@@ -305,3 +308,9 @@ history:
     two decided discrepancies closed, the codings of 13292.33, .204 and .46 (rule_prescriptive
     since D026), the contrasts with rule rewritten for its forms, and the examples
     of proposal D019-D020-D024-D026, version 6 (change 6 (a))
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (X1, the check''s finding): the
+    examples brought into line with proposal D019-D020-D024-D026 as round 2 revised
+    it: the challenge of A in Mrs Okafor''s flight, and the sandbags'' note (the conditional
+    explicit where the claim states it, R5.2)'
