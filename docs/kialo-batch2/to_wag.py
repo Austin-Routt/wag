@@ -154,7 +154,10 @@ Each claim's entry in the report keeps what the annotation intended
     its move's conclusion is compared and is not the instance's, the row names
     both (`conclusion_change`), as a conclusion_changed row does, and is no
     success (D109, as choice (C6) of proposal D019-D020-D024-D026 reads it;
-    case T38);
+    case T38). Where it is not compared (its formula is no statement of the
+    board), the row names both all the same: the instance's formula in
+    `intended.conclusion`, the statement the move concluded in
+    `executed.conclusion`, and `conclusion_preserved` null (case T39);
   - a fragment (fit "fragment": the claim states a premise of its target's
     argument, and its scheme is the target's, not its own) is played as its
     own support of that premise, with Other: a partial instance of its
