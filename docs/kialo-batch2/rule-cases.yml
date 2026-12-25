@@ -52,6 +52,18 @@ retired:
   - phrase: 'since you number every primary instance'
     now: 'a new record numbers its primary instance #1'
     why: the D047 review of change 6 (a), round 2 (VERIFY-REVIEW2.md), 2026-12-25
+  - phrase: 'is had apart, `explicit` or `supplied`'
+    now: 'greater_good, §8.7: brings_about(A,G) is explicit, inferred with its cite where the context states it, or supplied with a note'
+    why: the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md, GUIDELINES NEW1), 2026-12-25
+  - phrase: 'One that the link is too weak attacks'
+    now: 'a reply that the link is too weak for the bridge''s conclusion undercuts that bridge at its inference; one that denies the link attacks causes(E,G)'
+    why: the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md, D186 #1), 2026-12-25
+  - phrase: 'too weak for the conclusion, which undermines causes(E,G)'
+    now: 'derived/link_strength: a link too weak for this conclusion undercuts this bridge at its inference'
+    why: the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md, D186 #1), 2026-12-25
+  - phrase: 'a recognized kind of exception: the premise itself'
+    now: '56/CQ1: a bare no presses 56/CQ2; a reasoned denial answers 56/CQ1 at case_exception(R,X)'
+    why: the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md, RULES #3), 2026-12-25
   - phrase: which interferes with event
     now: the two-place exception's template, another causal factor keeps, or would keep, E1 from bringing about E2
     why: proposal D040-D071-D097 (D071, D097), 2026-11-27

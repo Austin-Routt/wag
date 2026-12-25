@@ -60,9 +60,10 @@ summary: '**What changes.** Change 6''s catalogue part (a) applies to walton.yml
   neither bridge: the categorical one would conclude more than the possible link gives, and the modal one needs may_bring_about(A,E),
   which nothing derives from brings_about(A,E) (D037''s rule); it stays separate secondary steps (D038, "otherwise it stays a secondary
   instance"; example 57). Beside walton/interference, the bridges have four derived questions, which the catalogue carries and the game
-  does not ask (D023; a proposal cannot hold a derived question, so the tables below show walton/interference alone): the link''s strength
-  and its evidence at causes(E,G) (28/CQ1 and CQ2; the strength question, worded for the bridge''s conclusion, is where a weak link is
-  argued, D036), and the first link''s likelihood and evidence at brings_about(A,E) or may_bring_about(A,E) (33/CQ1 and CQ2).
+  does not ask (D023; a proposal cannot hold a derived question, so the tables below show walton/interference alone): the link''s evidence
+  at causes(E,G) (28/CQ2), its strength at the bridge''s inference (28/CQ1, worded for the bridge''s conclusion: a link''s strength is
+  relative to the conclusion it backs, D036, so a reply that the link is too weak for this conclusion undercuts this bridge alone, and
+  a modal bridge on the same link keeps its force), and the first link''s likelihood and evidence at brings_about(A,E) or may_bring_about(A,E) (33/CQ1 and CQ2).
 
   - exception_to_rule (D058): the current case C2; the similarity premise similar_to(C,C2) and the exception difference_against(C,C2,S),
   analogy''s formula and template: a difference between the precedent and the current case that tells against the conclusion (after
@@ -1756,7 +1757,8 @@ examples:
     B: three weeks of sore and tired players
     G: the team being fit for the season
   note: needed_for(B,G) is supplied as in example 54, from the camp's being needed for fitness and the soreness's coming with the camp
-    however it is run; brings_about(A,G) is supplied apart (D083).
+    however it is run; brings_about(A,G) is supplied apart (D083), since neither the answer nor the argument it answers states it;
+      had that argument granted that the camp gets the team fit, it would be inferred, cited to that claim.
 - scheme: good_outweighs_bad
   title: The zoo
   invented: true

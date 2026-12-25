@@ -7,7 +7,7 @@
   "wag/data/nascq/schemes.json": "d5b41a9fdd1921d34f8ccee0d7e53cae3e232dfed80990c352ecb95bf720128d",
   "wag/data/nascq/critical_questions.json": "abc5643e29f15fbf7b056cd14d6eddd4b398f4cba7906edb0850a4294212072e",
   "wag/data/nascq/edges.json": "3de3e2376f20835d9da06bd1d57724cd4dfaef690b65ed1226830c23edfd8931",
-  "wag/data/catalogue/schemes/<the extended schemes' entries>": "291b49370cd915cc1448a63d035ba3eb99e0535b7cb3bd7bd786b788f7042c50"
+  "wag/data/catalogue/schemes/<the extended schemes' entries>": "9c92a89ebb74c31a5be736bdaf304b16a5e348e54d645037fd884fe928b28468"
  },
  "excluded": {
   "abduction 31.2/CQ1": "a question about the inference with no paraphrase: it has no text",
@@ -3220,7 +3220,7 @@
     "Event {E} causes event {G}."
    ],
    "conclusion_template_en": "Doing {A} brings about {G}.",
-   "description_en": "Use it where a consequence argument's premise, that the action A brings about G, is backed by a causal chain: A brings about an event E, and events like E bring about events like G. It concludes brings_about(A,G), one causal link at a time, so that a chain backs the consequence argument only through it (D038), with cause to effect's exception interference(E,G); a challenge to causes(E,G) asks whether the link is strong enough for that conclusion (D036). For an action that only may bring about E, bridge_from_causal_chain_modal keeps the steps' modality. A chain whose later link is only possible while its first is stated outright has no bridge: it stays secondary steps (D038)."
+   "description_en": "Use it where a consequence argument's premise, that the action A brings about G, is backed by a causal chain: A brings about an event E, and events like E bring about events like G. It concludes brings_about(A,G), one causal link at a time, so that a chain backs the consequence argument only through it (D038), with cause to effect's exception interference(E,G); a reply that the link is too weak for that conclusion undercuts the bridge at its inference, so that a modal bridge on the same link keeps its force, and one that denies the link attacks causes(E,G) (D036). For an action that only may bring about E, bridge_from_causal_chain_modal keeps the steps' modality. A chain whose later link is only possible while its first is stated outright has no bridge: it stays secondary steps (D038)."
   },
   "AS:bridge_from_causal_chain_modal": {
    "carneades_id": "bridge_from_causal_chain_modal",

@@ -883,7 +883,7 @@ what it played before.
   action is typed (P1: no declared action, nor a statement of the board declared one) and an action where a claim
   is typed (P1), whichever is on the board first (`internal/game/analogy_pairs_test.go`).
 - **Identity.** A game's data fingerprint (`data_sha256`) is that of the data it reads: an extended game's covers
-  the two files (today <!--count:fingerprint_extended-->`499291cc11b2fb0f`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`851a66cac9d94c63`<!--/count-->), so every game, export and trace
+  the two files (today <!--count:fingerprint_extended-->`55b1e98ca771d9e7`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`851a66cac9d94c63`<!--/count-->), so every game, export and trace
   recorded before loads as before. A server on data without them (a frozen folder has no `nascq/extended/`)
   refuses to load an extended game, saying so. A game with a record set takes no extended schemes: its pins do
   not cover them.

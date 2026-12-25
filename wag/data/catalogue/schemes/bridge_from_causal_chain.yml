@@ -64,15 +64,20 @@ critical_questions:
     chapter: "9"
     page: "328"
     name: Argument From Cause To Effect, CQ1
-  targets: [{formula: 'causes(E,G)', locus: premise}]
-  note: 28/CQ1 asked at the bridge's link, read as D036 has it (the developer's note
-    F13).
+  targets: []
+  undercuts: true
+  note: '28/CQ1 asked at the bridge''s inference, read as D036 has it: a link''s strength
+    is relative to the conclusion it backs, so that a link too weak for this bridge''s
+    conclusion leaves a modal bridge on the same link in force (the developer''s note
+    F13; at the inference since the D047 review of change 6 (a), round 3, D186 #1)'
   paraphrase: How strongly do events like E tend to bring about events like G, and
     is the tendency strong enough for the conclusion that A brings about G?
   answer: 'The proponent, once asked. Against: evidence that events like E bring about
     G rarely, or only under conditions this case lacks, so that the link is too weak
-    for the conclusion, which undermines causes(E,G). For: evidence that E brings
-    about G in cases like this one.'
+    for the conclusion that A brings about G, which undercuts this bridge alone: a
+    modal bridge on the same link keeps its force, and a reply that denies the link
+    altogether attacks causes(E,G). For: evidence that E brings about G in cases like
+    this one.'
   status: drafted by Claude Code, 2026-12-24
 - id: derived/link_evidence
   derived:
@@ -120,11 +125,12 @@ summary:
     about G, is backed by a causal chain: A brings about an event E, and events like
     E bring about events like G. It concludes brings_about(A,G), one causal link at
     a time, so that a chain backs the consequence argument only through it (D038),
-    with cause to effect''s exception interference(E,G); a challenge to causes(E,G)
-    asks whether the link is strong enough for that conclusion (D036). For an action
-    that only may bring about E, bridge_from_causal_chain_modal keeps the steps''
-    modality. A chain whose later link is only possible while its first is stated
-    outright has no bridge: it stays secondary steps (D038).'
+    with cause to effect''s exception interference(E,G); a reply that the link is
+    too weak for that conclusion undercuts the bridge at its inference, so that a
+    modal bridge on the same link keeps its force, and one that denies the link attacks
+    causes(E,G) (D036). For an action that only may bring about E, bridge_from_causal_chain_modal
+    keeps the steps'' modality. A chain whose later link is only possible while its
+    first is stated outright has no bridge: it stays secondary steps (D038).'
   status: drafted by Claude Code, 2026-12-25
 contrasts:
 - scheme: cause_to_effect
@@ -322,3 +328,9 @@ history:
     its first link outright and a later one only possible, as a near miss, and the
     summary''s sentence that such a chain has no bridge and stays secondary steps
     (D038)'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 3 (D186 #1): derived/link_strength
+    is asked at the bridge''s inference, and its answer and the summary say that a
+    link too weak for this conclusion undercuts this bridge alone, a modal bridge
+    on the same link keeping its force (D036)'

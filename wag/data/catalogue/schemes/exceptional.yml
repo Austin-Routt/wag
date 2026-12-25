@@ -62,7 +62,10 @@ critical_questions:
     entry: "56"
     label: CQ1
   targets: [{formula: 'case_exception(R,X)', locus: premise}]
-  note: 'a recognized kind of exception: the premise itself'
+  note: 'whether X is of a kind already recognized: a yes backs the premise; a bare
+    no does not deny it and presses CQ2, whose evidence, exception_backed(R,X), may
+    still make it out; a reasoned denial that X is an exception at all answers CQ1
+    at case_exception(R,X) (the D047 review of change 6 (a), round 3, RULES #3)'
   paraphrase: Is X an exception of a kind already recognized under R?
   answer: 'The proponent, once asked: the premise case_exception(R,X) is the claim''s
     to back. Against: a reason why X is no exception to R at all, beyond its being
@@ -229,3 +232,8 @@ history:
     and the guide dog''s challenge of waivable_for_exceptions(R) worded so that it
     denies the general major premise, that the club has no power to waive the rule
     even for a case it would count an exception'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 3 (RULES #3): 56/CQ1''s note as links.json
+    has it: a bare no presses 56/CQ2, which the extended layer asks in its place,
+    and a reasoned denial answers 56/CQ1 at case_exception(R,X)'

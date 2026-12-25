@@ -898,7 +898,7 @@ links:
     conclusion_map:
       walton: [{formula: "rule_waived(R,X)", locus: conclusion}]
     cq_map:
-      - {cq: CQ1, note: "whether X is of a kind already recognized: a yes backs the premise; a bare no does not deny it, which CQ2's evidence, exception_backed(R,X), may still make out", walton: [{formula: "case_exception(R,X)", locus: premise}]}
+      - {cq: CQ1, note: "whether X is of a kind already recognized: a yes backs the premise; a bare no does not deny it and presses CQ2, whose evidence, exception_backed(R,X), may still make it out; a reasoned denial that X is an exception at all answers CQ1 at case_exception(R,X)", walton: [{formula: "case_exception(R,X)", locus: premise}]}
       - {cq: CQ2, note: "for a case of no recognized kind, evidence that R does not reach it: presumed until asked (the design's mapping, DESIGN.md §5; D104 binds its formulas)", walton: [{formula: "exception_backed(R,X)", locus: assumption}]}
       - {cq: CQ3, note: "a borderline case: comparable cases support the premise", walton: [{formula: "case_exception(R,X)", locus: premise}]}
   - entry: "50"

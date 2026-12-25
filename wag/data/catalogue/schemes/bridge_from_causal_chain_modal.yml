@@ -63,15 +63,19 @@ critical_questions:
     chapter: "9"
     page: "328"
     name: Argument From Cause To Effect, CQ1
-  targets: [{formula: 'causes(E,G)', locus: premise}]
-  note: 28/CQ1 asked at the bridge's link, read as D036 has it (the developer's note
-    F13).
+  targets: []
+  undercuts: true
+  note: '28/CQ1 asked at the bridge''s inference, read as D036 has it: a link''s strength
+    is relative to the conclusion it backs, so that the question is this bridge''s
+    alone (the developer''s note F13; at the inference since the D047 review of change
+    6 (a), round 3, D186 #1)'
   paraphrase: How strongly do events like E tend to bring about events like G, and
     is the tendency strong enough for the conclusion that A may bring about G?
   answer: 'The proponent, once asked. Against: evidence that events like E bring about
-    G rarely, or only under conditions this case lacks, so that the link is too weak
-    for the conclusion, which undermines causes(E,G). For: evidence that E brings
-    about G in cases like this one.'
+    G so rarely, or only under conditions this case lacks, that the link is too weak
+    even for the conclusion that A may bring about G, which undercuts this bridge;
+    a reply that denies the link altogether attacks causes(E,G). For: evidence that
+    E brings about G in cases like this one.'
   status: drafted by Claude Code, 2026-12-24
 - id: derived/link_evidence
   derived:
@@ -316,3 +320,8 @@ history:
     its first link outright and a later one only possible, as a near miss, and the
     summary''s sentence that such a chain has no bridge and stays secondary steps
     (D038)'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 3 (D186 #1): derived/link_strength
+    is asked at the bridge''s inference, and its answer says that a link too weak
+    even for what may follow undercuts this bridge (D036)'
