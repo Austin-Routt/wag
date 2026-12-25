@@ -2796,7 +2796,7 @@
      "description": "C1 in in_case(P1,C1); stronger_case(C2,C1,P2); difference_against(C1,C2,P2)"
     },
     "C2": {
-     "type": "entity",
+     "type": "case",
      "description": "C2 in stronger_case(C2,C1,P2); difference_against(C1,C2,P2)"
     }
    },
@@ -2958,11 +2958,11 @@
    "base_weight": 0.5,
    "variables": {
     "C1": {
-     "type": "entity",
+     "type": "case",
      "description": "C1 in differs(C1,C2,D); difference_against(C1,C2,P2)"
     },
     "C2": {
-     "type": "entity",
+     "type": "case",
      "description": "C2 in differs(C1,C2,D); difference_against(C1,C2,P2)"
     },
     "P2": {

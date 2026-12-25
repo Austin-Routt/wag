@@ -440,6 +440,9 @@ func (gs *GameState) beforeValidation(a nascq.ProposedAction) (nascq.ProposedAct
 	if err != nil {
 		return a, nil, err
 	}
+	if err := gs.noStatementDeclared(a.Declare); err != nil {
+		return a, nil, err
+	}
 	b := make(map[string]string, len(a.VariableBindings)+1)
 	for k, v := range a.VariableBindings {
 		b[k] = v
@@ -466,8 +469,61 @@ func (gs *GameState) beforeValidation(a nascq.ProposedAction) (nascq.ProposedAct
 			}
 		}
 	}
+	if err := p.noActionStated(s, a); err != nil {
+		return a, nil, err
+	}
 	a.VariableBindings = b
 	return a, p, nil
+}
+
+// noStatementDeclared refuses a move that declares an action whose id or
+// alias names a statement of the board, as the board keys a value in words
+// (P1): a statement is no action, so a claim argued on the board does not
+// become, by a declaration, an action that a recommendation names
+// (should_be_performed of a claim). It is noActionStated's converse, for the
+// order in which the claim is on the board first: an action place given a
+// statement is refused as no declared action, and P1 refuses to declare it
+// one. (A name that is no statement of the board is any new action's.)
+func (gs *GameState) noStatementDeclared(decls []nascq.ActionDecl) error {
+	for _, d := range decls {
+		for _, n := range append([]string{d.ID}, d.Aliases...) {
+			if language.NamesNothing(n) {
+				continue // the declaration's own check refuses it
+			}
+			if k := carneades.TextToAtom(n); gs.Adapter.Graph.Statements[k] != nil {
+				return fmt.Errorf("P1: the move declares %s an action, but %s is a statement of the board: a claim is no action (an action place takes one of the profile's actions)", n, k)
+			}
+		}
+	}
+	return nil
+}
+
+// noActionStated refuses a move that gives a variable standing for a
+// statement (D181: a variable of type proposition, or the answer variable of
+// a move with no target, whose value the mover gives) one of the profile's
+// actions, by its id or an alias, as P1 compares them (P1). An action is a
+// term of the statements about it (should_be_performed(A), brings_about(A,G)),
+// not a statement: the converse of an action place given a statement, which
+// P1 refuses as no declared action. So an argument from analogy, whose P1
+// and P2 are claims, cannot carry an action from one case to another, as a
+// practical analogy does with its actions (X2 an action of the profile): the
+// D047 review of change 6 (a), round 3, GAME #5.
+func (p *Profile) noActionStated(s *nascq.ASNode, a nascq.ProposedAction) error {
+	bound := a.TargetArgID != "" || a.TargetStmtID != "" // the game binds the answer variable to the answer
+	for _, v := range nascq.SortedStringKeys(s.StatementVariables()) {
+		if v == s.AnswerVariable && bound {
+			continue
+		}
+		x := strings.TrimSpace(a.VariableBindings[v])
+		if x == "" || language.NamesNothing(x) {
+			continue // S2's to refuse
+		}
+		if act, ok := p.Action(x); ok {
+			return fmt.Errorf("P1: %s = %s names the action %s, which is no statement: %s stands for a claim (D181), such as one about the action (should_be_performed(%s)); an action carried over from a like case is a practical analogy's (its X2, an action)",
+				v, x, act.ID, v, act.ID)
+		}
+	}
+	return nil
 }
 
 // boardKeys names the statements a move names as the board keys them: one

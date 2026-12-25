@@ -444,7 +444,16 @@ as the action). Its rules come before and after NASCQ's (S0 to S3 and S5 to S9):
   nothing new but the aliases it adds. The board and the terminal ask whose
   a new action is, the agent's unless the player chooses another actor. The
   values a move's target fixes are checked too; the scheme and values a
-  question carries are not its own (S0 sets them aside).
+  question carries are not its own (S0 sets them aside). An action is no
+  statement, and a statement no action (since the D047 review of change 6
+  (a), round 3, GAME #5): a variable that stands for a statement (D181),
+  whose value the mover gives, takes no declared action (analogy's
+  `P2 = subsidy_plants`, expert opinion's `S = tax_meat`; a claim about the
+  action, `should_be_performed(subsidy_plants)`, is one), and a move does not
+  declare an action whose name is a statement of the board, as the board
+  keys a value in words, so that a claim argued there does not become an
+  action that a recommendation names. So analogy's correspondence pairs two
+  claims and the practical analogies' two actions.
 - **P2.** A variable of type agent (practical reasoning's P, `better_means`'
   P) is the agent: the game binds it, the board shows it as fixed, and a
   move that binds it to anyone else is refused.
@@ -836,12 +845,21 @@ what it played before.
   none being common, the first of all their types, a fixed rule so that the output does not depend on the order of
   the game's data (so practical inference's `G`, a goal at four places and a goal or an event at one, is a goal);
   entity where the game types none of its places; a scheme whose conclusion is a variable (`established_rule`'s
-  `C`) has it as its answer variable. The places of `corresponds/2`, `difference_against/3` and `difference_for/3`
-  are left out of this (the generator's `SHARED_PLACES`, since change 6 (a)): they take a claim in analogy and a
+  `C`) has it as its answer variable. The places of `corresponds/2`, and the third of `difference_against/3` and
+  of `difference_for/3`, are left out of this (the generator's `SHARED_PLACES`, since change 6 (a); by place since
+  the D047 review of change 6 (a), round 3, which made a fortiori's `C2` and relevant difference's `C1` and `C2`
+  cases, as the difference exceptions' first two places are in every scheme): they take a claim in analogy and a
   fortiori and an action in the practical analogies (D001), so the game's analogy, which types them, leaves the
-  practical analogies' `X1` an entity and `X2` an action.
+  practical analogies' `X1`, the action taken in the source situation, an entity, and `X2`, the action the
+  conclusion recommends, an action. The type action is the profile's (P1, P3): an action of the agent the
+  recommendation addresses, which the source action need not be (it is often another actor's, in another
+  situation), so `X1` is a name, given in words, an action of the profile or not. The typing is the same in
+  whichever order the schemes come (`test_generate.py`), and on it the game takes the intended pairs, claims in
+  analogy's and a fortiori's correspondence and actions in the practical analogies', and refuses a claim where an
+  action is typed (P1: no declared action, nor a statement of the board declared one) and an action where a claim
+  is typed (P1), whichever is on the board first (`internal/game/analogy_pairs_test.go`).
 - **Identity.** A game's data fingerprint (`data_sha256`) is that of the data it reads: an extended game's covers
-  the two files (today <!--count:fingerprint_extended-->`efdeb95cf0cac0b5`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`851a66cac9d94c63`<!--/count-->), so every game, export and trace
+  the two files (today <!--count:fingerprint_extended-->`dc076fff27d7f73f`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`851a66cac9d94c63`<!--/count-->), so every game, export and trace
   recorded before loads as before. A server on data without them (a frozen folder has no `nascq/extended/`)
   refuses to load an extended game, saying so. A game with a record set takes no extended schemes: its pins do
   not cover them.

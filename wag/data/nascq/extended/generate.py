@@ -48,10 +48,14 @@ and conclusions' arguments): the profile's types, agent and action, only where e
 alone (else entity); else the type every such place allows (the types they have in common); where several are left,
 or none is common, the first in alphabetical order of those left (of all the places' types, when none is common): a
 fixed rule, so the output does not depend on the order of the game's data; a variable the game types nowhere is an
-entity, and an answer variable (a variable conclusion) a proposition. The places of SHARED_PLACES are left out of
-this: walton.yml's schemes fill them with things of different kinds, a claim in analogy and an action in the
-practical analogies (D001: P2 says of C2 what P1 says of C1, and X2 is to A2 what X1 was to A1), so the game's
-analogy, which types them, says nothing of the practical analogies' variables.
+entity, and an answer variable (a variable conclusion) a proposition. The places of SHARED_PLACES, each a predicate
+and an argument position, are left out of this: walton.yml's schemes fill them with things of different kinds, a claim
+in analogy and an action in the practical analogies (D001: P2 says of C2 what P1 says of C1, and X2 is to A2 what X1
+was to A1), so the game's analogy, which types them, says nothing of the practical analogies' variables there; the
+difference exceptions' other places, the two cases, are cases in every scheme, and type their variables. So the
+practical analogies' X1, the action taken in the source situation, is an entity (a name: the game's type action is an
+action of the profile, which P1 and P3 hold to the agent's, and the source action need not be one), and X2, the action
+recommended, an action; and the typing is the same in whichever order the schemes come (test_generate.py).
 
 A variable is a proposition too, whatever its places, where it stands for a statement (D181): where it is a whole
 premise, assumption or exception (or its negation), an argument of a connective (implies), or fills one of the
@@ -130,10 +134,13 @@ KIND = {
 # AS:sign so until then, and its two kinds (another explanation, a common cause) are KIND's now, at its exception.
 INFERENCE_KIND = {}
 
-# The places whose fillers differ in kind across walton.yml's schemes, left out of a variable's type (the module's
-# docstring): corresponds/2's and the difference exceptions' take a claim in analogy (and a fortiori) and an action in
-# the practical analogies (D001), so the game's analogy, which types them since change 6 (a), types neither kind.
-SHARED_PLACES = {'corresponds/2', 'difference_against/3', 'difference_for/3'}
+# The places whose fillers differ in kind across walton.yml's schemes, each a predicate and an argument position, left
+# out of a variable's type (the module's docstring): corresponds/2's two places and the difference exceptions' third
+# take a claim in analogy (and a fortiori) and an action in the practical analogies (D001), so the game's analogy, which
+# types them since change 6 (a), types neither kind there. The difference exceptions' first two places are the two cases
+# (or situations) in every scheme, as analogy types them: left out with the predicates until the D047 review of change
+# 6 (a), round 3 (GAME #5), which left a fortiori's C2 and relevant_difference's C1 and C2 entities.
+SHARED_PLACES = {('corresponds/2', 0), ('corresponds/2', 1), ('difference_against/3', 2), ('difference_for/3', 2)}
 
 # Decided changes to a scheme's formulas that walton.yml does not have yet: the scheme is left out while it keeps the
 # formula the decision corrects (formula, reason). None since change 6 (proposal D186, 2026-12-24) applied D034:
@@ -399,10 +406,8 @@ def var_type(v, formulas, places, conclusion_var):
         body = t[1] if t[0] == 'neg' else t
         if body[0] != 'cmp':
             continue
-        if key(body) in SHARED_PLACES:
-            continue
         for i, a in enumerate(body[2]):
-            if a == ('var', v):
+            if a == ('var', v) and (key(body), i) not in SHARED_PLACES:
                 seen.append(places.get((key(body), i)))
     known = [s for s in seen if s]
     if not known:

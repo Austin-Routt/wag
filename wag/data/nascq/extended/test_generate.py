@@ -122,17 +122,97 @@ class Generate(unittest.TestCase):
 
     def test_the_shared_places_type_no_variable(self):
         # Change 6 (a): the game's analogy types corresponds/2's places as claims (P1, P2) and difference_against/3's
-        # as cases and a claim; the practical analogies fill them with actions (D001), so those places say nothing of
-        # their variables (SHARED_PLACES): X1 stays an entity and X2, the action recommended, an action, as before.
+        # as cases and a claim; the practical analogies fill the claim places with actions (D001), so those places say
+        # nothing of their variables (SHARED_PLACES): X1 stays an entity and X2, the action recommended, an action, as
+        # before. Since the D047 review of change 6 (a), round 3 (GAME #5), the places are left out by position: the
+        # difference exceptions' two cases type their variables, so a fortiori's C2 and relevant_difference's C1 and C2
+        # are cases, as analogy's are (they were entities while the whole predicates were left out).
         n = json.loads(gen.generate()[0])
         for gid in ('AS:practical_analogy_positive', 'AS:practical_analogy_negative'):
             v = n['schemes'][gid]['variables']
             self.assertEqual((v['X1']['type'], v['X2']['type']), ('entity', 'action'), gid)
-        self.assertEqual(n['schemes']['AS:a_fortiori']['variables']['P1']['type'], 'proposition')
-        p = {('c/2', 1): {'proposition'}, ('corresponds/2', 1): {'proposition'}, ('s/1', 0): {'action'}}
+            self.assertEqual((v['A1']['type'], v['A2']['type']), ('case', 'case'), gid)
+        v = n['schemes']['AS:a_fortiori']['variables']
+        self.assertEqual((v['P1']['type'], v['C1']['type'], v['C2']['type']), ('proposition', 'case', 'case'))
+        v = n['schemes']['AS:relevant_difference']['variables']
+        self.assertEqual((v['C1']['type'], v['C2']['type']), ('case', 'case'))
+        self.assertEqual(gen.SHARED_PLACES, {('corresponds/2', 0), ('corresponds/2', 1), ('difference_against/3', 2),
+                                             ('difference_for/3', 2)})
+        p = {('c/2', 1): {'proposition'}, ('corresponds/2', 1): {'proposition'}, ('s/1', 0): {'action'},
+             ('difference_against/3', 0): {'case'}, ('difference_against/3', 2): {'proposition'}}
         f = lambda *fs: [gen.parse(x) for x in fs]
         self.assertEqual(gen.var_type('X', f('corresponds(Y,X)', 's(X)'), p, ''), 'action')
         self.assertEqual(gen.var_type('X', f('c(Y,X)', 's(X)'), p, ''), 'entity')
+        self.assertEqual(gen.var_type('A', f('difference_against(A,B,X)'), p, ''), 'case')
+        self.assertEqual(gen.var_type('X', f('difference_against(A,B,X)', 's(X)'), p, ''), 'action')
+
+    def test_the_correspondence_is_typed_alike_in_either_order(self):
+        # The D047 review of change 6 (a), rounds 2 and 3 (GAME #5): corresponds/2 pairs two claims in argument from
+        # analogy and a fortiori, and two actions in the practical analogies (D001), and the difference exceptions'
+        # third place takes them likewise. (1) The layer is the same whatever the order in which the generator meets
+        # the schemes, walton.yml's and the game's: their types, questions and edges (the order of the output and the
+        # digests of the sources aside). (2) Whichever schemes type the shared places, and in whichever order they
+        # do, the analogies' variables are typed alike: the shared places type nothing, where without SHARED_PLACES a
+        # practical analogy's X1 would take the type of whichever scheme typed corresponds/2. The game plays these
+        # types in wag/internal/game/analogy_pairs_test.go: the intended pairs accepted, a claim where an action is
+        # typed and an action where a claim is typed refused.
+        import yaml
+        read = gen.read
+
+        def reversed_order(rel):
+            b = read(rel)
+            if rel in (gen.WALTON, gen.CORE):
+                d = yaml.safe_load(b)
+                d['argument_schemes'].reverse()
+                return yaml.safe_dump(d, allow_unicode=True, sort_keys=False, width=1000).encode('utf-8')
+            if rel == gen.BASE[0]:
+                return json.dumps(dict(reversed(list(json.loads(b).items()))), ensure_ascii=False).encode('utf-8')
+            return b
+
+        def layer(text):
+            n = json.loads(text)
+            del n['sources']
+            n['ask_edges'] = sorted(n['ask_edges'], key=lambda e: e['cq'])
+            return n
+
+        shipped = gen.generate()
+        with mock.patch.object(gen, 'read', reversed_order):
+            other = gen.generate()
+        self.assertEqual(layer(other[0]), layer(shipped[0]))
+        self.assertEqual(list(json.loads(other[0])['schemes']), list(reversed(list(json.loads(shipped[0])['schemes']))))
+        by_id = lambda t: {s['id']: s for s in yaml.safe_load(t)['argument_schemes']}
+        self.assertEqual(by_id(other[1]), by_id(shipped[1]))
+        self.assertEqual(yaml.safe_load(other[1])['language'], yaml.safe_load(shipped[1])['language'])
+        # (2) The places as the game's schemes would type them: corresponds/2 as claims (the game's analogy), as
+        # actions (were a practical analogy a game scheme), both, in either order, or neither.
+        f = lambda *fs: [gen.parse(x) for x in fs]
+        positive = f('right_to_do(A1,X1)', 'similar_to(A1,A2)', 'corresponds(X1,X2)', 'difference_against(A1,A2,X2)',
+                     'should_be_performed(X2)')
+        fortiori = f('in_case(P1,C1)', 'stronger_case(C2,C1,P2)', 'corresponds(P1,P2)', 'difference_against(C1,C2,P2)',
+                     'P2')
+        base = {('should_be_performed/1', 0): {'action'}, ('in_case/2', 0): {'proposition'}, ('in_case/2', 1): {'case'},
+                ('similar_to/2', 0): {'case'}, ('similar_to/2', 1): {'case'}, ('difference_against/3', 0): {'case'},
+                ('difference_against/3', 1): {'case'}}
+        claims = {('corresponds/2', 0): {'proposition'}, ('corresponds/2', 1): {'proposition'},
+                  ('difference_against/3', 2): {'proposition'}}
+        actions = {('corresponds/2', 0): {'action'}, ('corresponds/2', 1): {'action'}, ('difference_against/3', 2): {'action'}}
+
+        def registered(*typings):
+            out = {k: set(v) for k, v in base.items()}
+            for t in typings:
+                for k, v in t.items():
+                    out.setdefault(k, set()).update(v)
+            return out
+
+        for order in ((), (claims,), (actions,), (claims, actions), (actions, claims)):
+            places = registered(*order)
+            types = {v: gen.var_type(v, positive, places, '') for v in ('A1', 'A2', 'X1', 'X2')}
+            types.update({'P1': gen.var_type('P1', fortiori, places, 'P2'), 'C2': gen.var_type('C2', fortiori, places, 'P2')})
+            self.assertEqual(types, {'A1': 'case', 'A2': 'case', 'X1': 'entity', 'X2': 'action', 'P1': 'proposition',
+                                     'C2': 'case'}, len(order))
+        with mock.patch.object(gen, 'SHARED_PLACES', set()):
+            self.assertEqual(gen.var_type('X1', positive, registered(claims), ''), 'proposition')
+            self.assertEqual(gen.var_type('X1', positive, registered(actions), ''), 'action')
 
     def test_a_variable_that_stands_for_a_statement_is_a_proposition(self):
         # D181: a whole formula (or its negation), an argument of implies (negated or not), or the filler of a
