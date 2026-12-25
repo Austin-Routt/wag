@@ -497,12 +497,13 @@ func variableOrder(tmpl nascq.ActionTemplate) []string {
 // them (a question argument has none), in the words players typed.
 // QuestionAbout is QuestionText for a question about one statement of the
 // target (a premise or an exception): the generic premise question, which
-// has no words of its own for the premise, names it.
+// has no words of its own for the premise, names it. It names the premise in
+// full, as the why does: the question is read apart from the card that writes
+// the target's conclusion as "C" (the open questions, the move history, a
+// prompt's lines), so a card's shorthand would make two conditionals that
+// differ only in their consequent read alike (the researcher's Round 7).
 func (gs *GameState) QuestionAbout(cqID, targetArgID, stmtID string) string {
-	if cqID == nascq.CQPremiseAcceptable && stmtID != "" {
-		return "Why should we accept that “" + strings.TrimSuffix(gs.SayIn(targetArgID, stmtID), ".") + "”?"
-	}
-	if cqID == CQWhy && stmtID != "" {
+	if (cqID == nascq.CQPremiseAcceptable || cqID == CQWhy) && stmtID != "" {
 		return "Why should we accept that “" + strings.TrimSuffix(gs.Say(stmtID), ".") + "”?"
 	}
 	return gs.QuestionText(cqID, targetArgID)
