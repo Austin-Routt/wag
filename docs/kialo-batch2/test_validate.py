@@ -1,7 +1,9 @@
 """Planted-defect tests of validate.py's rules: R8 to R11 (decisions D075 and
 D089; proposal D004-D075), the identity contract's R12 to R17 with the
 format-2 forms of R4, R9 and R10 (decision D092, D039;
-docs/annotation-records.md), R20 (D096) and R21 (a gold's English).
+docs/annotation-records.md), R20 (D096) and R21 (a gold's English), and since
+round 3 of change 6's D047 review R24 (a rule family conclusion is one case's)
+and R25 (popular opinion's reason has its parent).
 
     python3 -I test_validate.py
 
@@ -3683,6 +3685,280 @@ class OrdinaryAttacks(unittest.TestCase):
                 self.assertEqual((code, errors), (0, []) if ok else (1, [
                     f'lv.3: R22 an attack at the conclusion good(public_libraries) concludes {f}, not ¬good(public_libraries) '
                     'or bad(public_libraries) or harmful(public_libraries) (D138)']), out)
+
+
+with open(os.path.join(REPO, 'docs', 'scheme-registry', 'walton-clean', 'walton.yml'), encoding='utf-8') as fh:
+    SCHEMES = {s['id']: s for s in yaml.safe_load(fh)['argument_schemes']}
+# Atoms of our own for the planted instances of R24 and R25, the engine's examples (wag/internal/carneades:
+# change6_round2_test.go's precedent, change6_test.go's popular opinion), each proposed with its English by the record
+# that names it (D142).
+GLOSS = {'heating_rule': 'the rule that a tenant may withhold rent while the heating is left broken',
+         'council_case': 'the council tenancy case', 'tribunal_case': "last year's tribunal case",
+         'our_tenancy': 'our tenancy', 'their_tenancy': 'their tenancy',
+         'we_may_withhold_rent': 'we may withhold our rent', 'they_may_withhold_rent': 'they may withhold their rent',
+         'tenants_may_withhold_rent': 'tenants may withhold rent',
+         'tap_water_safe': 'the tap water is safe to drink', 'warm_greeting_eases': 'a warm greeting eases a meeting'}
+
+
+def plant_instance(g, cid, scheme, bindings=None, primary=False, status=None, premises=None, conclusion=None):
+    """Plant in cid's record an instance of a scheme of walton.yml, secondary unless primary is asked: its formulas the
+    scheme's with the bindings put in, each supplied but where status gives a formula another, its fit reconstructed.
+    An other instance has the premises given, as (role, formula) pairs, and the conclusion given. Every atom of GLOSS
+    that it names is proposed by the record, with its English (D142). Returns the instance."""
+    it = item(g, cid)
+    bindings = dict(bindings or {})
+    sub = lambda f: re.sub(r'\b[A-Z][A-Za-z0-9_]*\b', lambda m: bindings.get(m.group(0), m.group(0)), f)
+    if scheme == 'other':
+        pairs, concl = premises, conclusion
+    else:
+        sch = SCHEMES[scheme]
+        pairs = [(role, sub(f)) for role, key in (('premise', 'premises'), ('assumption', 'assumptions'),
+                                                    ('exception', 'exceptions')) for f in sch.get(key) or []]
+        concl = sub(sch['conclusions'][0])
+    ins = {'id': next_id(it), 'primary': primary,
+           'scheme': {'walton_id': scheme, 'compendium': None, 'wag_id': None, 'fit': 'reconstructed', 'confidence': 0.5,
+                      'alternatives': []},
+           'bindings': bindings,
+           'premises': [{'role': role, 'formula': f, 'en': f, 'status': (status or {}).get(f, 'supplied')}
+                        for role, f in pairs],
+           'conclusion': {'formula': concl, 'en': concl}}
+    it['instances'].append(ins)
+    for x in sorted(set(re.findall(r'[a-z][a-z0-9_]*', json.dumps([pairs, concl]))) & set(GLOSS)):
+        it.setdefault('proposed_atoms', {})[x] = GLOSS[x]
+    return ins
+
+
+class RuleFamilyConclusions(unittest.TestCase):
+    """R24 (guidelines §3.2; D024, D058; proposal D186 #3 and X4; the D047 review of change 6, round 3): a conclusion of
+    the rule family is about one case. exception_to_rule's S is its conclusion for its current case C2; the established
+    rule's C is the conclusion about its case at hand, which the bridge from an exceptional case ties to that case X by
+    case_of(C,X) (OC19). Across the file, none is bound for two cases. No formula of exception_to_rule ties S to C2, so
+    a precedent's similarity to c2 combines with has_conclusion(R,s3) where s3 is c3's: refused wherever a binding of
+    the file ties s3 to c3, crossed or reused alike, and not where none does (cases PC1-PC6). The instances are planted
+    in the gold, secondary, their atoms proposed; examples of our own (the engine's, change6_round2_test.go)."""
+
+    TAIL = (": bind each case's conclusion to an atom of its own, never to one that another case shares, and name each "
+            'case with one atom (guidelines §3.2; D024, D186)')
+
+    def precedent(self, g, cid, s, c2, c='council_case'):
+        return plant_instance(g, cid, 'exception_to_rule', {'S': s, 'C': c, 'C2': c2, 'R': 'heating_rule'})['id']
+
+    def bridge(self, g, cid, c, x):
+        """OC19's two instances: the exceptional case X, and the bridge from it, whose case_of(C,X) ties C to X."""
+        plant_instance(g, cid, 'exceptional', {'R': 'heating_rule', 'X': x})
+        return plant_instance(g, cid, 'bridge_from_exceptional_case', {'R': 'heating_rule', 'X': x, 'C': c})['id']
+
+    def refused(self, cid, iid, var, s, case, *others):
+        """R24's message at iid, whose var binds s for case, naming the others ((instance, variable, case))."""
+        return (f'{cid}: R24 {iid} binds {var} to {s}, its conclusion about the case {case}, but '
+                + ', and '.join(f'{o} binds {v} to it for the case {c}' for o, v, c in others) + self.TAIL)
+
+    def check(self, g, want):
+        code, errors, out = run(g)
+        self.assertNotIn('Traceback', out)
+        self.assertEqual((code, sorted(errors)), (1 if want else 0, sorted(want)), out)
+
+    def test_pc1_each_case_its_own_conclusion(self):
+        # Two current cases of one precedent, each its own conclusion, in two records or in one; two precedents for
+        # one case, which share its conclusion; a precedent and an exceptional case for one case, its conclusion the
+        # bridge's C: one case, one conclusion. All pass.
+        for name, plant in (
+                ('two records', lambda g: (self.precedent(g, '13292.7', 'we_may_withhold_rent', 'our_tenancy'),
+                                           self.precedent(g, '13292.12', 'they_may_withhold_rent', 'their_tenancy'))),
+                ('one record', lambda g: (self.precedent(g, '13292.7', 'we_may_withhold_rent', 'our_tenancy'),
+                                          self.precedent(g, '13292.7', 'they_may_withhold_rent', 'their_tenancy'))),
+                ('two precedents', lambda g: (
+                    self.precedent(g, '13292.7', 'we_may_withhold_rent', 'our_tenancy'),
+                    self.precedent(g, '13292.12', 'we_may_withhold_rent', 'our_tenancy', c='tribunal_case'))),
+                ('a precedent and the bridge', lambda g: (
+                    self.precedent(g, '13292.7', 'we_may_withhold_rent', 'our_tenancy'),
+                    self.bridge(g, '13292.12', 'we_may_withhold_rent', 'our_tenancy')))):
+            with self.subTest(case=name):
+                g = copy.deepcopy(GOLD)
+                plant(g)
+                self.check(g, [])
+
+    def test_pc2_a_conclusion_reused_for_another_case(self):
+        # One S for two current cases (D186: an exception that names one leaves it standing through the other's
+        # application): refused at each, naming the other; a third instance names only those of another case.
+        g = copy.deepcopy(GOLD)
+        a = self.precedent(g, '13292.7', 'tenants_may_withhold_rent', 'our_tenancy')
+        b = self.precedent(g, '13292.12', 'tenants_may_withhold_rent', 'their_tenancy')
+        self.check(g, [self.refused('13292.7', a, 'S', 'tenants_may_withhold_rent', 'our_tenancy', (b, 'S', 'their_tenancy')),
+                       self.refused('13292.12', b, 'S', 'tenants_may_withhold_rent', 'their_tenancy', (a, 'S', 'our_tenancy'))])
+        self.assertEqual(self.refused('13292.7', a, 'S', 'tenants_may_withhold_rent', 'our_tenancy', (b, 'S', 'their_tenancy')),
+                         f'13292.7: R24 {a} binds S to tenants_may_withhold_rent, its conclusion about the case our_tenancy, '
+                         f'but {b} binds S to it for the case their_tenancy: bind each case\'s conclusion to an atom of its '
+                         'own, never to one that another case shares, and name each case with one atom (guidelines §3.2; '
+                         'D024, D186)')
+        c = self.precedent(g, '13292.11', 'tenants_may_withhold_rent', 'their_tenancy', c='tribunal_case')
+        self.check(g, [self.refused('13292.7', a, 'S', 'tenants_may_withhold_rent', 'our_tenancy',
+                                    (c, 'S', 'their_tenancy'), (b, 'S', 'their_tenancy')),
+                       self.refused('13292.12', b, 'S', 'tenants_may_withhold_rent', 'their_tenancy', (a, 'S', 'our_tenancy')),
+                       self.refused('13292.11', c, 'S', 'tenants_may_withhold_rent', 'their_tenancy', (a, 'S', 'our_tenancy'))])
+        # In one record, so too.
+        g = copy.deepcopy(GOLD)
+        a = self.precedent(g, '13292.7', 'tenants_may_withhold_rent', 'our_tenancy')
+        b = self.precedent(g, '13292.7', 'tenants_may_withhold_rent', 'their_tenancy')
+        self.check(g, [self.refused('13292.7', a, 'S', 'tenants_may_withhold_rent', 'our_tenancy', (b, 'S', 'their_tenancy')),
+                       self.refused('13292.7', b, 'S', 'tenants_may_withhold_rent', 'their_tenancy', (a, 'S', 'our_tenancy'))])
+
+    def test_pc3_crossed_distinct_atoms(self):
+        # The review's case: a similarity for our_tenancy combined with has_conclusion(R,they_may_withhold_rent), the
+        # conclusion that their_tenancy's own precedent binds, or that their exceptional case's bridge ties to their
+        # tenancy by case_of: refused at both, since which of the two is crossed no binding says.
+        g = copy.deepcopy(GOLD)
+        a = self.precedent(g, '13292.7', 'they_may_withhold_rent', 'our_tenancy')
+        b = self.precedent(g, '13292.12', 'they_may_withhold_rent', 'their_tenancy')
+        self.check(g, [self.refused('13292.7', a, 'S', 'they_may_withhold_rent', 'our_tenancy', (b, 'S', 'their_tenancy')),
+                       self.refused('13292.12', b, 'S', 'they_may_withhold_rent', 'their_tenancy', (a, 'S', 'our_tenancy'))])
+        g = copy.deepcopy(GOLD)
+        a = self.precedent(g, '13292.7', 'they_may_withhold_rent', 'our_tenancy')
+        b = self.bridge(g, '13292.12', 'they_may_withhold_rent', 'their_tenancy')
+        self.check(g, [self.refused('13292.7', a, 'S', 'they_may_withhold_rent', 'our_tenancy', (b, 'C', 'their_tenancy')),
+                       self.refused('13292.12', b, 'C', 'they_may_withhold_rent', 'their_tenancy', (a, 'S', 'our_tenancy'))])
+
+    def test_pc4_a_crossing_no_binding_shows(self):
+        # What no record check can see: our tenancy's precedent concluding their conclusion, and theirs ours, with no
+        # other binding of either. Each S is bound for one case, and nothing in the formulas or the bindings says which
+        # case an atom is about; only a formula of exception_to_rule that names C2 with S would make the crossing a
+        # premise of the record, which a reply can attack and this rule read. It passes: pinned, not endorsed.
+        g = copy.deepcopy(GOLD)
+        self.precedent(g, '13292.7', 'they_may_withhold_rent', 'our_tenancy')
+        self.precedent(g, '13292.12', 'we_may_withhold_rent', 'their_tenancy')
+        self.check(g, [])
+
+    def test_pc5_the_established_rules_conclusion_through_the_bridge(self):
+        # The established rule's C, as the bridge's case_of(C,X) ties it to the case at hand, is one case's too (D024,
+        # OC19): two exceptional cases whose bridges share one C are refused at each.
+        g = copy.deepcopy(GOLD)
+        a = self.bridge(g, '13292.7', 'tenants_may_withhold_rent', 'our_tenancy')
+        b = self.bridge(g, '13292.12', 'tenants_may_withhold_rent', 'their_tenancy')
+        self.check(g, [self.refused('13292.7', a, 'C', 'tenants_may_withhold_rent', 'our_tenancy', (b, 'C', 'their_tenancy')),
+                       self.refused('13292.12', b, 'C', 'tenants_may_withhold_rent', 'their_tenancy', (a, 'C', 'our_tenancy'))])
+
+    def test_pc6_an_established_rule_names_no_case(self):
+        # An established rule that concludes a precedent's S, in the same record or another, is not refused: it names no
+        # case (its C is about the case at hand, which only the bridge's case_of names), and it may be the rule applied to
+        # the current case itself, beside its precedent, which §3.2 allows.
+        for at in ('13292.7', '13292.12'):
+            with self.subTest(established_rule_in=at):
+                g = copy.deepcopy(GOLD)
+                self.precedent(g, '13292.7', 'we_may_withhold_rent', 'our_tenancy')
+                plant_instance(g, at, 'established_rule', {'C': 'we_may_withhold_rent', 'R': 'heating_rule'})
+                self.check(g, [])
+
+
+class PopularOpinionReason(unittest.TestCase):
+    """R25 (D011; proposal D186; guidelines §8 item 6; the D047 review of change 6, round 3, D186 6): popular opinion's
+    reason has its parent in the record. The premise reason_in_favor(A) of bridge_from_popular_opinion, whatever its
+    status, and a supplied premise reason_in_favor(A) of any other instance, is the conclusion of a secondary
+    popular_opinion instance of the same record, for the same A: refused when there is none, when the record's
+    popular_opinion is for another A, or is in another record, or is primary; accepted with its parent, a premise the
+    claim states or cites not read (cases PO1-PO6). The instances are planted in 13292.7's record, examples of our own
+    (the engine's, change6_test.go)."""
+
+    REASON = 'reason_in_favor(tap_water_safe)'
+
+    def bridged(self, why=''):
+        return (f"R25 {{}} is popular opinion's bridge, but no secondary popular_opinion instance of 13292.7 concludes its "
+                f"premise {self.REASON}{why}: the bridge carries the reason that the claim's own popular_opinion instance "
+                'concludes, and is never counted beside it (D011; guidelines §8 item 6)')
+
+    def supplied(self, why=''):
+        return (f"R25 {{}}'s premise {self.REASON} is supplied, but no secondary popular_opinion instance of 13292.7 "
+                f'concludes it{why}: popular_opinion is the one scheme that concludes reason_in_favor(A), so a supplied '
+                "reason for A is the conclusion of the claim's own popular_opinion instance (D011; guidelines §8 item 6)")
+
+    def popular(self, g, a='tap_water_safe', cid='13292.7', primary=False):
+        return plant_instance(g, cid, 'popular_opinion', {'A': a}, primary=primary)['id']
+
+    def bridge(self, g, a='tap_water_safe', status=None):
+        return plant_instance(g, '13292.7', 'bridge_from_popular_opinion', {'A': a}, status=status)['id']
+
+    def step(self, g, status='supplied', cite=None):
+        """An Other step from the reason to A, as a released record codes one: its premise reason_in_favor(A)."""
+        ins = plant_instance(g, '13292.7', 'other', premises=[('premise', self.REASON)], conclusion='tap_water_safe',
+                             status={self.REASON: status})
+        if cite:
+            ins['premises'][0]['cite'] = cite
+        return ins['id']
+
+    def check(self, g, want):
+        code, errors, out = run(g)
+        self.assertNotIn('Traceback', out)
+        self.assertEqual((code, errors), (1 if want else 0, want), out)
+
+    def test_po1_the_reason_with_its_parent(self):
+        # The bridge and its secondary popular_opinion for the same A pass, the premise written with spaces too; so
+        # does an Other step from a supplied reason, with its parent.
+        g = copy.deepcopy(GOLD)
+        self.popular(g)
+        self.bridge(g)
+        self.check(g, [])
+        inst(g, '13292.7#3')['premises'][0]['formula'] = 'reason_in_favor( tap_water_safe )'
+        self.check(g, [])
+        g = copy.deepcopy(GOLD)
+        self.popular(g)
+        self.step(g)
+        self.check(g, [])
+
+    def test_po2_no_parent(self):
+        g = copy.deepcopy(GOLD)
+        b = self.bridge(g)
+        self.check(g, ['13292.7: ' + self.bridged().format(b)])
+        g = copy.deepcopy(GOLD)
+        o = self.step(g)
+        self.check(g, ['13292.7: ' + self.supplied().format(o)])
+
+    def test_po3_a_parent_for_another_a_or_in_another_record(self):
+        # The record's popular_opinion argues for another A: refused, naming it and what it concludes.
+        g = copy.deepcopy(GOLD)
+        p = self.popular(g, a='warm_greeting_eases')
+        b = self.bridge(g)
+        self.check(g, ['13292.7: ' + self.bridged(f' ({p} concludes reason_in_favor(warm_greeting_eases))').format(b)])
+        g = copy.deepcopy(GOLD)
+        p = self.popular(g, a='warm_greeting_eases')
+        o = self.step(g)
+        self.check(g, ['13292.7: ' + self.supplied(f' ({p} concludes reason_in_favor(warm_greeting_eases))').format(o)])
+        # Another claim's popular_opinion is not the claim's own: the bridge counts its own claim's argument once.
+        g = copy.deepcopy(GOLD)
+        self.popular(g, cid='13292.12')
+        b = self.bridge(g)
+        self.check(g, ['13292.7: ' + self.bridged().format(b)])
+
+    def test_po4_the_parent_is_secondary(self):
+        # A popular_opinion that is the claim's primary instance, the bridge beside it: refused, whatever else its
+        # primary conclusion makes of the claim's role.
+        g = copy.deepcopy(GOLD)
+        for x in item(g, '13292.7')['instances']:
+            x['primary'] = False
+        p = self.popular(g, primary=True)
+        b = self.bridge(g)
+        code, errors, out = run(g)
+        self.assertEqual(code, 1, out)
+        self.assertIn('13292.7: ' + self.bridged(f' ({p}, which concludes it, is primary)').format(b), errors)
+        self.assertTrue(all(e.startswith('13292.7: ') for e in errors), errors)
+
+    def test_po5_a_reason_the_claim_states_or_cites(self):
+        # Only a supplied reason is read in another scheme: one the claim states, or cites from another claim (R19), has
+        # no parent to find. A bridge's premise needs its parent whatever its status.
+        for status, cite in (('explicit', None), ('inferred', '13292.12')):
+            with self.subTest(status=status):
+                g = copy.deepcopy(GOLD)
+                self.step(g, status, cite)
+                self.check(g, [])
+        g = copy.deepcopy(GOLD)
+        b = self.bridge(g, status={self.REASON: 'explicit'})
+        self.check(g, ['13292.7: ' + self.bridged().format(b)])
+
+    def test_po6_popular_opinion_alone_concludes_the_reason(self):
+        # R25 names popular_opinion as the parent, since it is walton.yml's one scheme that concludes reason_in_favor(A),
+        # and the bridge its one scheme with that premise: a scheme added to either is R25's to read.
+        concludes = sorted(k for k, s in SCHEMES.items() if any(re.match(r'reason_in_favor\(', f) for f in s['conclusions']))
+        takes = sorted(k for k, s in SCHEMES.items()
+                       if any(re.match(r'reason_in_favor\(', f) for f in (s.get('premises') or []) + (s.get('assumptions') or [])))
+        self.assertEqual((concludes, takes), (['popular_opinion'], ['bridge_from_popular_opinion']))
 
 
 if __name__ == '__main__':
