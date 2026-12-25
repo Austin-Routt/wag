@@ -221,6 +221,90 @@ retired:
   - phrase: only where the game asks none at its formula
     now: a challenge's wag_cq is null only where the core game asks none at its formula (guidelines §5 item 3; §8 item 1)
     why: change 6 (decision D187), fault 16 of the third review of proposal D173, 2026-12-24
+  - phrase: Sections 1 to 4 are version 2
+    now: sections 1 to 4 began as version 2 and later versions amended them in place (§3.2 is version 6's); a later version's rule decides over an earlier version's, wherever each stands (the guidelines' first line)
+    why: change 6 (decision D187), the first round of its D047 review, finding B1 of the check of its reply, 2026-12-25
+  - phrase: Where an earlier section says otherwise
+    now: where a rule of an earlier version says otherwise, this section decides (guidelines §7, §8); the rules of one version are reconciled in their text (OC19, R5.4, R6.1), not by the order of their sections
+    why: change 6 (decision D187), the first round of its D047 review, finding B1 of the check of its reply, 2026-12-25
+  - phrase: scheme content unchanged
+    now: the scheme content as recorded decisions have changed it, walton-clean/CHANGELOG.md listing every edit (guidelines §1)
+    why: change 6 (decision D187), the first round of its D047 review, fault 12 on the guidelines, 2026-12-25
+  - phrase: A record made before this change stays valid. Where
+    now: a record made before change 6 keeps its codings, valid under the catalogue it was made with; validate.py checks it against this catalogue once recode_c6.py has recoded it (guidelines §8)
+    why: change 6 (decision D187), the first round of its D047 review, fault 12 on the guidelines, 2026-12-25
+  - phrase: (a `rule` instance, whose form is a reading)
+    now: the four readings, named (a rule instance's form, D026; an exceptional instance's rule and case, D104; a witness_testimony instance's testimony, D035; an exception_to_rule instance's current case, D058; guidelines §8 item 5)
+    why: change 6 (decision D187), the first round of its D047 review, fault 12 on the guidelines, 2026-12-25
+  - phrase: where the action is only proposed or the link only possible
+    now: the bridge takes the link's mood, the modal bridge only where the link is only possible; an action only proposed or vowed makes the chain's causal steps modal, not its bridge (guidelines §8 item 6)
+    why: change 6 (decision D187), the first round of its D047 review, fault 1 on the guidelines, 2026-12-25
+  - phrase: "Each is coded as D008's bridges are (OC15): the claim's own argument a secondary instance"
+    now: popular opinion is coded as OC15 codes a possible consequence; a chain's first bridge takes its first link as the claim gives it, each later bridge the conclusion of the one before, the last primary where it concludes its target's formula (guidelines §8 item 6)
+    why: change 6 (decision D187), the first round of its D047 review, fault 2 on the guidelines, 2026-12-25
+  - phrase: stays separate secondary steps
+    now: a chain behind the claim's own consequence argument leaves that argument primary, its steps secondary, as the gold codes them; a chain that backs no consequence premise stays separate steps, the instance whose conclusion reaches the target primary (guidelines §8 item 6)
+    why: change 6 (decision D187), the first round of its D047 review, fault 2 on the guidelines and finding B3 of the check of its reply, 2026-12-25
+  - phrase: In every form the claim's role
+    now: against either form, a claim of an exception or an excuse names 55.1 CQ3, and a claim about the rule's scope 55.1 CQ1; a reply to a claim coded by another route targets that route's own instance (OC19)
+    why: change 6 (decision D187), the first round of its D047 review, fault 3 on the guidelines, 2026-12-25
+  - phrase: A claim that says neither that the waiver was granted
+    now: a claim that argues that the case qualifies, but neither says nor implies that the waiver was granted or that the rule's terms except the case, is coded with other at the exception, against either form; one that states the exception and gives no reason is none (OC19)
+    why: change 6 (decision D187), the first round of its D047 review, fault 4 on the guidelines, 2026-12-25
+  - phrase: 55.1 CQ1, at `has_conclusion(R,C)` or `applicable(R)`
+    now: a claim that the rule does not reach this case at has_conclusion(R,C), and at applicable(R) only a claim that the rule governs no case of this kind, since applicable(R) and valid(R) are shared by every application of R (OC19)
+    why: change 6 (decision D187), the first round of its D047 review, fault 1 on the rule family (proposal D019-D020-D024-D026), 2026-12-25
+  - phrase: with generic support only where none does
+    now: the scheme that concludes what the claim must conclude at its target and whose premises its argument gives; where none does, generic support, unless a rule keeps other there (guidelines §8, R6.1; R5.4)
+    why: change 6 (decision D187), the first round of its D047 review, faults 4 and 5 on the guidelines, 2026-12-25
+  - phrase: coded with the scheme that concludes the target's formula
+    now: coded with the scheme that concludes what the claim must conclude at its target and whose premises its argument gives (guidelines §6 item 3; §8, R6.1)
+    why: change 6 (decision D187), the first round of its D047 review, fault 5 on the guidelines, 2026-12-25
+  - phrase: or a `cq_answer` for a premise or an assumption of its target
+    now: a cq_answer that argues for a premise or an assumption of its target, polarity for (guidelines §8, R6.1)
+    why: change 6 (decision D187), the first round of its D047 review, fault 5 on the guidelines, 2026-12-25
+  - phrase: its conditional `implies(should_be_performed(A)
+    now: its conditional defeasibly_implies(should_be_performed(A),¬should_be_performed(B)) and its exception rule_excepted(should_be_performed(A),¬should_be_performed(B)), both supplied (OC6; R5.2)
+    why: change 6 (decision D187), the first round of its D047 review, fault 6 on the guidelines and fault 12 on the rule family, 2026-12-25
+  - phrase: "`exception_to_rule`, 57; `plea_for_excuse`, 58"
+    now: the replies that set a rule aside are exceptional (56) and plea_for_excuse (58); exception_to_rule (57) applies a precedent's rule to a like current case, as walton.yml writes it, a partial match of the book's 57 (guidelines §3.2)
+    why: change 6 (decision D187), the first round of its D047 review, fault 8 on the guidelines, 2026-12-25
+  - phrase: name its rule and its conclusion, so each blocks
+    now: name its rule and its conclusion, a conclusion about the case at hand, never one another case shares, so each blocks this application of this rule and no other (guidelines §3.2)
+    why: change 6 (decision D187), the first round of its D047 review, fault 8 on the guidelines, 2026-12-25
+  - phrase: less affordable for poor households
+    now: the worked record's literal states its atom's proposition, and the proposed-atom example is an atom the lexicon does not hold (guidelines §4, §6 item 4)
+    why: change 6 (decision D187), the first round of its D047 review, fault 10 on the guidelines, 2026-12-25
+  - phrase: (`CQ:side_effect`, `CQ:opposite_consequences`) are that rebuttal route
+    now: the game's questions at a conclusion include analogy's CQ:other_case, which a counter-analogy answers (guidelines §5 item 3; §8 item 10)
+    why: change 6 (decision D187), the first round of its D047 review, fault 11 on the guidelines, 2026-12-25
+  - phrase: no question targets the bridge's
+    now: no question of the book or of the core game targets the bridge's exception, so a reply there is an undercutter; at a causal step's interference it is a cq_answer naming 28 CQ3, the role following the instance's scheme (guidelines §8 item 6)
+    why: change 6 (decision D187), the first round of its D047 review, faults 11 and 15 on the guidelines, 2026-12-25
+  - phrase: answer 4/CQ2 at `doubting_general(A)` or rebut A
+    now: a reply that argues that A is false rebuts the bridge's conclusion A; one that gives reasons for doubting A without concluding that it is false answers 4/CQ2 at doubting_general(A) (guidelines §8 item 6)
+    why: change 6 (decision D187), the first round of its D047 review, fault 15 on the guidelines, 2026-12-25
+  - phrase: "A proposal is bare when the claim states no reason of its own, and its words imply none: its code is"
+    now: a proposal made in reply is bare when the claim states no reason of its own and its words imply none, its code none, its role action_amendment, its move alternative_means where it puts another course forward (guidelines §8, R6.2)
+    why: change 6 (decision D187), the first round of its D047 review, fault 14 on the guidelines, 2026-12-25
+  - phrase: A bare proposal is `none` with role
+    now: a bare proposal made in reply is none with role action_amendment; the thesis replies to nothing, and its role is none (guidelines §5 item 4)
+    why: change 6 (decision D187), the first round of its D047 review, fault 14 on the guidelines, 2026-12-25
+  - phrase: A case like the source in which the claim failed
+    now: a case as like the target as the source is, in which the claim's counterpart did not hold, is a counter-analogy, which answers the game's CQ:other_case (guidelines §3; §8 item 10)
+    why: change 6 (decision D187), the first round of its D047 review, the owner's choice 1 (CQ:other_case's question) and finding B2 of the check of its reply, 2026-12-25
+  - phrase: "as the primary instance: `defeasible_modus_ponens`, its conditional supplied (R5.2)"
+    now: its conditional supplied unless the claim states it (R5.2) (guidelines §7, R5.4)
+    why: change 6 (decision D187), the first round of its D047 review, fault 12 on the rule family (proposal D019-D020-D024-D026), 2026-12-25
+  - phrase: its conditional supplied (§7, R5.2; `other` until change 5)
+    now: its conditional supplied unless the claim states it (guidelines §6 item 3)
+    why: change 6 (decision D187), the first round of its D047 review, fault 12 on the rule family (proposal D019-D020-D024-D026), 2026-12-25
+  - phrase: the waiver's effect (since change 6)
+    now: OC19's claim of an exceptional case that does not show the waiver's effect keeps other against either form (guidelines §7, R5.4)
+    why: change 6 (decision D187), the first round of its D047 review, fault 4 on the guidelines, 2026-12-25
+  - phrase: "`bridge_from_exceptional_case` (`rule_exception_or_excuse(R,C)`, OC19)"
+    now: bridge_from_exceptional_case, from an exceptional case whose waiver takes effect; an excuse goes by R5.4's second route (guidelines §7, R5.4)
+    why: change 6 (decision D187), the first round of its D047 review, fault 5 on the guidelines, 2026-12-25
 cases:
   - id: OC1-a
     rules: [OC1]
@@ -637,6 +721,40 @@ cases:
       would promote, so they count as consequences (OC5): C003's
       good_outweighs_bad (OC4). Its Kialo parent cites the outweighed
       consequence, so it is not re-parented.
+
+  - id: OC4-c
+    rules: [OC4]
+    claim: (constructed) Against "the city should not close the old bridge for repairs, since closing it lengthens everyone's journey to work" - a safe bridge cannot be had without closing it for the repairs, and a safe bridge matters far more than some months of longer journeys.
+    target: that negative consequences argument against closing the bridge; its exception good_outweighs
+    coding:
+      instances:
+      - primary: true
+        scheme: {walton_id: greater_good, fit: reconstructed}
+        bindings: {A: close_bridge_for_repairs, B: longer_journeys_to_work, G: bridge_made_safe}
+        premises:
+        - {role: premise, formula: 'brings_about(close_bridge_for_repairs,longer_journeys_to_work)'}
+        - {role: premise, formula: 'bad(longer_journeys_to_work)'}
+        - {role: premise, formula: 'brings_about(close_bridge_for_repairs,bridge_made_safe)'}
+        - {role: premise, formula: 'needed_for(longer_journeys_to_work,bridge_made_safe)'}
+        - {role: premise, formula: 'good(bridge_made_safe)'}
+        - {role: premise, formula: 'matters_more(bridge_made_safe,longer_journeys_to_work)'}
+        conclusion: {formula: 'good_outweighs(close_bridge_for_repairs,longer_journeys_to_work)'}
+      role: {kind: cq_answer, cq: 'CQ:good_outweighs', polarity: against}
+    why: >-
+      A weighing against an argument against closing the bridge (OC4), which
+      grants its harm, the longer journeys, and says that the good it ranks
+      higher, a safe bridge, cannot be had without the closing that brings that
+      harm: greater_good, good_outweighs_bad's domain version (D083, C013;
+      guidelines §8 item 7). Its B is the harm, the answered argument's G, and
+      its G the good. The claim says that the closing is needed for the safe
+      bridge, not in so many words that the longer journeys are: that and the
+      closing's bringing them about give needed_for(B,G), supplied with a note
+      that says so, and the fit is reconstructed. It concludes the answered
+      argument's exception, good_outweighs(A,B), with its A; the game asks it
+      as CQ:good_outweighs, the question the role names (R2). A reply that the
+      bridge could be made safe while one lane stays open attacks
+      needed_for(B,G), a premise_attack. Had the claim said only that a safe
+      bridge matters more, with no word of need, it would be good_outweighs_bad.
 
   - id: OC5-a
     rules: [OC5]
@@ -1471,6 +1589,49 @@ cases:
       would leave the categorical argument standing and favour the side that
       claims the link more firmly.
 
+  - id: OC15-j
+    rules: [OC15]
+    claim: (constructed) Against "the region should drain the marsh for farmland, since the farms would feed thousands" - draining it might wipe out the marsh crane, whose last breeding ground it is, and a species once lost is lost for good, so the marsh should not be drained.
+    target: that argument for draining the marsh; its conclusion
+    coding:
+      instances:
+      - primary: false
+        scheme: {walton_id: precaution, fit: reconstructed}
+        bindings: {A: drain_marsh, G: marsh_crane_extinct}
+        premises:
+        - {role: premise, formula: 'may_bring_about(drain_marsh,marsh_crane_extinct)'}
+        - {role: premise, formula: 'bad(marsh_crane_extinct)'}
+        - {role: premise, formula: 'catastrophic(marsh_crane_extinct)'}
+        - {role: premise, formula: 'irreversible(marsh_crane_extinct)'}
+        - {role: exception, formula: 'good_outweighs(drain_marsh,marsh_crane_extinct)'}
+        - {role: exception, formula: 'too_slight(drain_marsh,marsh_crane_extinct)'}
+        - {role: exception, formula: 'harm_discounted_by_bearer(drain_marsh,marsh_crane_extinct)'}
+        conclusion: {formula: 'may_be_unwise_to_perform(drain_marsh,marsh_crane_extinct)'}
+      - primary: true
+        scheme: {walton_id: bridge_from_possible_harm, fit: reconstructed}
+        bindings: {A: drain_marsh, G: marsh_crane_extinct}
+        premises:
+        - {role: premise, formula: 'may_be_unwise_to_perform(drain_marsh,marsh_crane_extinct)'}
+        - {role: premise, formula: 'matters_to_decision(drain_marsh,marsh_crane_extinct)'}
+        - {role: exception, formula: 'worth_finding_out_first(drain_marsh,marsh_crane_extinct)'}
+        conclusion: {formula: '¬should_be_performed(drain_marsh)'}
+      role: {kind: rebuttal, cq: null, polarity: against}
+    why: >-
+      A possible harm ("might", §3, the mood of the link) that the claim says
+      could not be undone and implies would be catastrophic, the loss of a
+      species: precaution, negative_consequences_modal's domain version (D083,
+      C008; guidelines §8 item 7), not the modal variant itself. It is the
+      secondary instance, and bridge_from_possible_harm, which carries it to
+      the decision, the primary one, as OC15 codes the modal variant; the
+      bridge's matters_to_decision is supplied, since a chance of losing a
+      species for good bears on the decision. The claim's role and target are
+      those its conclusion would have in the categorical scheme: a rebuttal at
+      the conclusion of the argument for draining (OC2). The core game does not
+      play precaution, so a reply that the crane could not die out answers the
+      book's 33.2 CQ1 at may_bring_about(A,G), not CQ:modal_likelihood, and one
+      that the crane could be bred back from stock kept elsewhere attacks
+      irreversible(G), a premise_attack.
+
   - id: OC16-a
     rules: [OC16]
     claim: (constructed) Against "a meat tax would raise costs for the large meat producers, so it should not be introduced" - those costs fall on the producers whose farms cause the harm the tax is for, so they count for little.
@@ -1734,3 +1895,40 @@ cases:
       the established rule's exception a defeasible modus ponens, the primary
       one, by R5.4, since the bridge reaches the exceptional case only. An
       answer route from a plea for excuse is a candidate (the registry).
+
+  - id: OC19-e
+    rules: [OC19]
+    claim: (constructed) Under the argument that the night porter must lock the fire doors at ten, by the house rules for night staff - tonight the fire alarm is being tested, the kind of night the house rules can be waived for.
+    target: an argument from an established rule in its actor and action form (established_rule_actor), that the night porter must lock the fire doors; its exception action_rule_excuse
+    coding:
+      instances:
+      - primary: false
+        scheme: {walton_id: exceptional, fit: explicit}
+        bindings: {R: house_rules_night_staff, X: tonight_shift}
+        premises:
+        - {role: premise, formula: 'waivable_for_exceptions(house_rules_night_staff)'}
+        - {role: premise, formula: 'case_exception(house_rules_night_staff,tonight_shift)'}
+        - {role: assumption, formula: 'exception_backed(house_rules_night_staff,tonight_shift)'}
+        conclusion: {formula: 'rule_waived(house_rules_night_staff,tonight_shift)'}
+      - primary: true
+        scheme: {walton_id: other, fit: reconstructed}
+        bindings: {}
+        premises:
+        - {role: premise, formula: 'rule_waived(house_rules_night_staff,tonight_shift)'}
+        conclusion: {formula: 'action_rule_excuse(tonight_shift,house_rules_night_staff,night_porter,lock_fire_doors)'}
+      role: {kind: cq_answer, cq: '55.1 CQ3', polarity: against}
+    why: >-
+      Against the actor and action form, as OC19-c's claim against the generic
+      form: the claim shows that tonight qualifies, the kind of case the house
+      rules can be waived for, but neither says nor implies that the waiver was
+      granted, nor that the rules' own terms except the night. It argues the
+      exception without making it out, as the critic must (D003), so the step to
+      action_rule_excuse(C,R,P,A) is other, from what it states, its notes
+      saying that the waiver's effect is not shown, and the exceptional case is
+      a secondary instance, its X the actor form's case C. A defeasible modus
+      ponens from rule_waived to that exception, which the actor form's R5.4
+      route would otherwise give, would carry any case that qualifies to the
+      exception, whatever the one who grants waivers did: the step OC19 refuses
+      against the generic form, and refuses here for the same reason. A claim
+      that the manager waived the rule for tonight would show the effect, and
+      would go by R5.4, as OC19-b's excuse does.
