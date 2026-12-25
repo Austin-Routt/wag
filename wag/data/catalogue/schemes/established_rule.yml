@@ -77,16 +77,17 @@ critical_questions:
     has the conclusion C here. applicable(R) and valid(R) name R alone, so every application
     of R on a board shares them (the D047 review of change 6 (a), round 1): a claim
     that R does not reach this case, or this agent, goes at has_conclusion(R,C), whose
-    C names the case; applicable(R) is for a claim that R governs no case of this
-    kind; where two applications of one rule must differ in applicability, R names
-    the rule as it holds for each case. A formula of applicability that bears its
-    case is the owner''s choice, for change 7.'
+    C names the case; applicable(R) is for a claim that R does not govern the matter
+    at all, which holds for every application of R alike; where two applications of
+    one rule must differ in applicability, R names the rule as it holds for each case.
+    A formula of applicability that bears its case, applicable(R,C), is settled for
+    change 7 (choice 4, by the developer under the owner''s rule of 2026-12-25).'
   paraphrase: Does R require, of agents placed as this one is, acts of a kind that
     takes in the act C demands here?
   answer: 'The proponent, once asked. Against: showing that R requires some other
     type of action, of which the act in C is not an instance, or that R''s conditions
     do not hold for this agent or this case, which undermines has_conclusion(R,C);
-    showing that R governs no case of this kind at all undermines applicable(R), and
+    showing that R does not govern the matter at all undermines applicable(R), and
     with it every application of R on the board. For: the wording of R, or how it
     is applied, showing that it demands acts of this type of agents in this position.'
   status: drafted by Claude Code, 2026-12-25
@@ -226,20 +227,22 @@ contrasts:
     it. A common practice is not yet a rule.
   status: drafted by Claude Code, 2026-10-22
 examples:
-- text: The school's food policy requires a meat-free option at every lunch, so the
-    caterer has to offer one on barbecue day too.
-  coding: 'R = the school''s food-policy rule on lunches, as it applies to the caterer;
-    C = the caterer must offer a meat-free option on barbecue day. Stated: has_conclusion(R,C)
-    (the rule requires a meat-free option at every lunch), applicable(R) (barbecue
-    day is a school lunch). Supplied: valid(R). Conclusion: C. 55.1/CQ3 is where a
-    claim that barbecue day is special would go.'
-  status: drafted by Claude Code, 2026-10-22
+- text: The school's food policy requires a meat-free option at every lunch, so one
+    has to be offered on barbecue day too.
+  coding: 'R = the school''s food-policy rule on lunches; C = a meat-free option must
+    be offered at the barbecue-day lunch. Stated: has_conclusion(R,C) (the rule requires
+    a meat-free option at every lunch, and barbecue day''s is one). Supplied: applicable(R),
+    valid(R). Conclusion: C. 55.1/CQ3 is where a claim that barbecue day is special
+    would go.'
+  status: drafted by Claude Code, 2026-12-25
 - text: Club rules say members must sign their guests in at the front desk, so you
     will have to sign your sister in.
-  coding: 'R = the club''s rule on guests; C = you must sign your sister in at the
-    front desk. Stated: has_conclusion(R,C), applicable(R) (you are a member, your
-    sister your guest). Supplied: valid(R). Conclusion: C.'
-  status: drafted by Claude Code, 2026-10-22
+  coding: 'Near miss: it is established_rule_actor (C = your sister''s visit tonight;
+    R = the club''s rule on guests; P = you; A = signing your sister in at the front
+    desk), since it applies the rule to a member and an act it requires of members
+    (the guidelines'' §2).'
+  near_miss: true
+  status: drafted by Claude Code, 2026-12-25
 - text: Elsewhere, governments have put taxes on ecologically damaging businesses,
     e.g., carbon tax, oil tax etc.
   kialo: "13292.30"
@@ -248,19 +251,22 @@ examples:
     gold rejects established_rule because no rule is stated, only practice).'
   near_miss: true
   status: drafted by Claude Code, 2026-10-22
-- text: The club's rules require members to sign their guests in at the front desk.
-    Dana is a member, and her sister is her guest tonight, so Dana must sign her sister
-    in at the front desk.
-  coding: 'established_rule: C = Dana must sign her sister in at the front desk tonight;
-    R = the club''s guest rule. Pressed with 55.1/CQ1: "The guest rule covers the
-    gym and the pool; Dana is taking her sister only to the café, which the rule leaves
-    out." Pressed with 55.1/CQ3: "Dana''s sister uses a wheelchair, the front desk
-    is up a flight of stairs, and the club lets members sign such guests in at the
-    side door." CQ1 puts in doubt whether the rule reaches this visit: the reply is
-    about this case, so it goes at has_conclusion(R,C), whose C names the visit, not
-    at applicable(R), which every application of the guest rule shares (D106; the
-    D047 review of change 6 (a), round 1); CQ3 is the exception, the critic''s to
-    make out (D024). Invented (proposal D019-D020-D024-D026, version 6).'
+- text: The club's rules require every guest to be signed in at the front desk. Dana's
+    sister is a guest at the club tonight, so she must be signed in at the front desk.
+  coding: 'established_rule: C = Dana''s sister must be signed in at the front desk
+    tonight; R = the club''s guest rule. Pressed with 55.1/CQ1: "The guest rule covers
+    the gym and the pool; Dana''s sister is going only to the café, which the rule
+    leaves out." Pressed with 55.1/CQ3: "Dana''s sister uses a wheelchair, the front
+    desk is up a flight of stairs, and the club lets such guests be signed in at the
+    side door." CQ1 puts in doubt whether the rule reaches this visit: the reply leaves
+    out a kind of visit that takes this one in, so it goes at has_conclusion(R,C),
+    whose C names the visit, not at applicable(R), which every application of the
+    guest rule shares (D106; the D047 review of change 6 (a), rounds 1 and 2); CQ3
+    is the exception, the critic''s to make out (D024). The claim applies the rule
+    to no agent and act of a kind it requires: one that did (a member and the signing-in
+    the rule requires of her) would be the actor form (the guidelines'' §2; the two
+    arguments of established_rule_actor''s entry, and rule_prescriptive''s near miss
+    of the council''s bylaw). Invented (proposal D019-D020-D024-D026, version 6).'
   status: drafted by Claude Code, 2026-12-25
 - text: Under the exam board's rules, a candidate who misses a paper is given a zero
     for it. Ana missed Tuesday's statistics paper, so the board must record a zero
@@ -275,17 +281,21 @@ examples:
     case. Invented (proposal D019-D020-D024-D026, version 6).'
   status: drafted by Claude Code, 2026-12-24
 - text: The hospital's dispensing code requires a second check of every prescription
-    for a controlled drug, and the code covers the night pharmacy as well as the day
-    one; so checking each such prescription twice is obligatory at night too.
-  coding: 'established_rule, as an answer to the challenge of the premise obligatory(X)
-    of the regulative-rule argument that the night pharmacist must check each controlled-drug
-    prescription twice (regulative_rule''s entry); the game binds the conclusion C
-    to that premise''s statement. Bindings: C = checking each controlled-drug prescription
-    twice is obligatory; R = the hospital''s dispensing code. Pressed with walton/valid:
-    "The trust replaced the dispensing code in June with its new medicines policy,
-    which leaves the second check to the ward." Invented (proposal D019-D020-D024-D026,
-    version 6).'
-  status: drafted by Claude Code, 2026-12-24
+    for a controlled drug, in the night pharmacy as in the day one and at any hour,
+    and makes no exception for an emergency on a ward; so checking twice each such
+    prescription that comes in during tonight's emergency is obligatory.
+  coding: 'established_rule, as an answer, once change 7 makes the regulative rule
+    playable (the game leaves it out for its ground warrant do_obligator), to the
+    challenge of the premise obligatory(X) of the regulative-rule argument that the
+    night pharmacist must check twice each controlled-drug prescription that comes
+    in during tonight''s emergency (regulative_rule''s entry), where the game will
+    bind the conclusion C to that premise''s statement; until then a catalogue illustration,
+    which no board can play. Bindings: C = checking twice each controlled-drug prescription
+    that comes in during tonight''s emergency is obligatory; R = the hospital''s dispensing
+    code. Pressed with walton/valid: "The trust replaced the dispensing code in June
+    with its new medicines policy, which leaves the second check to the ward." Invented
+    (proposal D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
 - text: When a guest comes into the clubhouse, signing them in at the front desk is
     required; Dana's sister is coming in tonight; so signing her in is required.
   coding: 'Near miss of established_rule: it is rule_prescriptive (A = Dana''s sister
@@ -375,3 +385,12 @@ history:
     walton/valid''s note, say that applicable(R) and valid(R) are shared by every
     application of R, so that a claim that R does not reach this case goes at has_conclusion(R,C);
     the café example''s coding follows'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (P1, NF3; X1, the check''s finding):
+    55.1/CQ1''s note and answer put at applicable(R) only a claim that R does not
+    govern the matter at all, and the note says that the formula that bears the case,
+    applicable(R,C), is settled for change 7 (choice 4); the café example reworded
+    without an agent, its note contrasting the actor form; the food-policy example
+    without its agent, the case at has_conclusion(R,C), and the club example a near
+    miss, the actor form; the dispensing code''s answer as round 2 revised the proposal'

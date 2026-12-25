@@ -123,19 +123,25 @@ contrasts:
   text: ""
   status: todo
 examples:
-- text: Checking each prescription for a controlled drug twice is obligatory, the
-    rule on it addresses the night pharmacist as much as anyone, and what is obligatory
-    must be done; so the night pharmacist must check each such prescription twice.
-  coding: 'regulative_rule: A = the night pharmacist; X = checking each controlled-drug
-    prescription twice. Pressed with 55.3/Rebuttal Factor 1: "Tonight a cardiac arrest
-    on the ward needs every pharmacist there: a weightier duty, for as long as it
-    lasts." Pressed with a challenge of addressee_of(A,X): "The double-check rule
-    is addressed to the dispensing technicians; the pharmacist signs once, after them."
-    The excuse names the night pharmacist and the act (D105), so it leaves the day
-    pharmacist''s obligation standing; the 0-ary excuse undercut every regulative-rule
-    argument at once. The answer example of established_rule''s entry backs the premise
-    obligatory(X). Invented (proposal D019-D020-D024-D026, version 6).'
-  status: drafted by Claude Code, 2026-12-24
+- text: Checking twice each prescription for a controlled drug is obligatory, during
+    tonight's emergency on the ward as at any other time; the rule on it addresses
+    the night pharmacist as much as anyone, and what is obligatory must be done; so
+    the night pharmacist must check twice each controlled-drug prescription that comes
+    in during the emergency.
+  coding: 'regulative_rule: A = the night pharmacist; X = checking twice each controlled-drug
+    prescription that comes in during tonight''s emergency. Pressed with 55.3/Rebuttal
+    Factor 1: "The emergency is a cardiac arrest on the ward, which needs every pharmacist
+    there while it lasts: a weightier duty." Pressed with a challenge of addressee_of(A,X):
+    "The double-check rule is addressed to the dispensing technicians; the pharmacist
+    signs once, after them." The excuse names the night pharmacist and the act (D105),
+    so it leaves the day pharmacist''s obligation standing; the 0-ary excuse undercut
+    every regulative-rule argument at once. It names no occasion ("What a formula
+    identifies"), so X is bound to the checks during the emergency: the excuse sets
+    those aside, and the duty to check twice the prescriptions that come in after
+    it, another act, stands. The answer example of established_rule''s entry backs
+    the premise obligatory(X) for the same X. Invented (proposal D019-D020-D024-D026,
+    version 6).'
+  status: drafted by Claude Code, 2026-12-25
 - text: Wearing a helmet on the building site is obligatory, the rule on it covers
     visitors, and what is obligatory must be done; so the visiting inspector must
     wear a helmet.
@@ -181,3 +187,9 @@ history:
   by: Claude Code
   what: its questions' texts and the examples of proposal D019-D020-D024-D026, version
     6 (change 6 (a))
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (X1, the check''s finding): the
+    night pharmacist''s example as round 2 revised proposal D019-D020-D024-D026: X
+    bound to the checks during tonight''s emergency, which the excuse names, and its
+    rebuttal and note'

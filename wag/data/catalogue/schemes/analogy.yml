@@ -362,7 +362,9 @@ discrepancies:
     and CQ:other_case of the conclusion P2, which a counter-analogy answers; the correspondence
     premise has no question of its own, and is challenged like any premise. Analogy
     is not thesis-independent: game/order.yml gives it explicit backup edges, to every
-    question the game asks at a premise or an exception but the bridges'' CQ:worth_finding_out_first,
+    question the game asks at a premise (it asks none at an assumption locus: CQ:correlation,
+    at sign''s assumption strong_correlation(A,B), is asked at the premise locus,
+    and analogy backs it) or an exception but the bridges'' CQ:worth_finding_out_first,
     which refuses Other and bounds analogy out (D095 (3), D099 (4)), and to CQ:other_case
     at the conclusion (D057). It has none to the rebuttal questions at a conclusion
     (CQ:side_effect, CQ:opposite_consequences: the conclusion locus is the counter-analogy''s).
@@ -378,7 +380,7 @@ discrepancies:
     open: at workstream E, AS:analogy takes P1, P2, C1, C2 and answer variable P2;
     CQ:difference and CQ:truth are repatterned and CQ:other_case answered by a counter-analogy
     at the conclusion; how far analogy reaches as an answer is D057.'
-  status: drafted by Claude Code, 2026-12-24
+  status: drafted by Claude Code, 2026-12-25
 - kind: book-walton
   about: correspondence premise
   detail: The book uses one letter for the claim in both cases; walton.yml has a claim
@@ -489,3 +491,8 @@ history:
     1, worded plainly under the owner''s rule of 2026-12-25); its answer says that
     the counter-analogy''s premise is similar_to(C3,C2); the game-questions discrepancy
     names the question analogy''s edges leave out'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (GAME NF1): the game-questions discrepancy
+    says that the game asks no question at an assumption locus, CQ:correlation, at
+    sign''s assumption, being asked at the premise locus, which analogy backs'

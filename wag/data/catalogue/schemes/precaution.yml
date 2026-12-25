@@ -115,13 +115,15 @@ critical_questions:
   note: negative_consequences_modal's exception, which the domain version keeps (D083).
   paraphrase: Granted that doing A could bring about G, is G too slight a harm to
     count in deciding on A?
-  answer: 'The critic, who raises it with an argument. Against: showing that what
-    A could bring about of G is small and, under the criteria for deciding on A, does
-    not count, which undercuts the argument through too_slight(A,G); slight_consequence
-    concludes it. A reply that G would not be catastrophic, or could be undone, challenges
-    catastrophic(G) or irreversible(G) instead. For: showing that G is large enough
+  answer: 'The critic, who raises it with an argument. Against: showing that G, granted
+    that A could bring it about, is too small to weigh in the decision on A, which
+    undercuts the argument through too_slight(A,G); slight_consequence concludes it.
+    Against a G that catastrophic(G) calls grave it can hardly be made out: a reply
+    that G would not be catastrophic, or could be undone, challenges catastrophic(G)
+    or irreversible(G) instead, and one that A could bring about only a lesser harm
+    than G answers 33/CQ1 at may_bring_about(A,G). For: showing that G is large enough
     to count.'
-  status: drafted by Claude Code, 2026-12-24
+  status: drafted by Claude Code, 2026-12-25
 - id: walton/harm_discounted_by_bearer
   targets: [{formula: 'harm_discounted_by_bearer(A,G)', locus: exception}]
   note: negative_consequences_modal's exception, which the domain version keeps (D083).
@@ -290,3 +292,9 @@ history:
   by: Claude Code
   what: 'drafted from proposal D186 (change 6): the summary, the questions, the closest
     contrasts, the examples (our own, invented) and specialises'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (D186 P15): walton/too_slight''s
+    answer grants that A could bring about G and argues that G is too small to weigh,
+    which against a G that catastrophic(G) calls grave can hardly be made out; a reply
+    that A could bring about only a lesser harm is 33/CQ1''s, at may_bring_about(A,G)'

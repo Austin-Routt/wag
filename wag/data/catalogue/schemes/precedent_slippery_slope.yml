@@ -119,26 +119,30 @@ examples:
     be moved: waiving the rule for Ana commits the board to nothing for Ben." Pressed
     with 50/CQ2: "From Ben''s appointment to every booked appointment the chain is
     only asserted; nothing shows the board would have to go on." Pressed with 50/CQ3:
-    "Letting booked appointments be sat later would be a nuisance, not intolerable:
-    every paper would still be sat." It concludes ¬case_exception(R,C0), the negation
-    of the exceptional case''s premise for the same rule and the same paper (exceptional''s
-    entry), so the two meet in the engine; with the one-place formula of today the
-    slope named no rule (point (a)). Invented (proposal D019-D020-D024-D026, version
-    6).'
-  status: drafted by Claude Code, 2026-12-24
-- text: The Greens say their garden room is an exception to the building-line rule.
+    "Letting candidates with booked appointments sit their papers later would be a
+    nuisance, not intolerable: every paper would still be sat." It concludes ¬case_exception(R,C0),
+    the negation of the exceptional case''s premise for the same rule and the same
+    paper (exceptional''s entry), so the two meet in the engine; with the one-place
+    formula of today the slope named no rule (point (a)). Invented (proposal D019-D020-D024-D026,
+    version 6).'
+  status: drafted by Claude Code, 2026-12-25
+- text: 'The Greens say their garden room is an exception to the building-line rule.
     If the council lets it stand, it must let their neighbours build out too, and
-    soon every house on the street will reach the pavement, which would be intolerable.
-    So their case cannot be an exception.
+    so in the end grant every house on the street a room out to the pavement, which
+    would be intolerable: the building line would then hold for no house on the street.
+    So their case cannot be an exception.'
   coding: 'precedent_slippery_slope: C0 = the Greens'' garden room over the building
-    line; C1 = a neighbour''s garden room over the building line; Cn = every house
-    on the street built out to the pavement; R = the council''s building-line rule.
-    Pressed with a challenge of claimed_exception(C0,R): "The Greens never asked for
-    an exception: they say the room is behind the line, and they have the survey to
-    show it." Pressed with 50/CQ1: "Their room is on a corner plot, the only one on
-    the street, so letting it stand binds the council to nothing for the others."
-    Invented (proposal D019-D020-D024-D026, version 6).'
-  status: drafted by Claude Code, 2026-12-24
+    line; C1 = a neighbour''s garden room over the building line; Cn = a room out
+    to the pavement for every house on the street; R = the council''s building-line
+    rule. Pressed with a challenge of claimed_exception(C0,R): "The Greens never asked
+    for an exception: they say the room is behind the line, and they have the survey
+    to show it." Pressed with 50/CQ1: "Their room is on a corner plot, the only one
+    on the street, so letting it stand binds the council to nothing for the others."
+    The end case is a request the council would be bound to grant, through the chain
+    of like cases, and the intolerable thing is that permission; that every owner
+    would then build is a prediction of its own, which the slope does not argue. Invented
+    (proposal D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
 - text: Making an exception for Ana would mean booking the exam hall a second time,
     at a cost the board cannot spare; so the board should not make one.
   coding: 'Near miss of precedent_slippery_slope: it is negative_consequences (A =
@@ -184,3 +188,11 @@ history:
   by: Claude Code
   what: its questions' texts and the examples of proposal D019-D020-D024-D026, version
     6 (change 6 (a))
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (P14; X1, the check''s finding):
+    the examples brought into line with proposal D019-D020-D024-D026 as round 2 revised
+    it (Ana''s 50/CQ3 reply; the garden room''s end case a request the council would
+    be bound to grant, with its note), and the garden room''s intolerable outcome
+    the permission itself, that the building line would then hold for no house on
+    the street, not a result of building'

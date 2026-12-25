@@ -180,20 +180,20 @@ examples:
     a case record, Lee must be an actor of the case and the hand-over an action of
     Lee''s. Invented (proposal D019-D020-D024-D026, version 6).'
   status: drafted by Claude Code, 2026-12-24
-- text: The building's fire code requires the tenant on duty to test the alarms every
-    Monday. Femi is the tenant on duty this week, so Femi must test the alarms on
-    Monday.
+- text: The building's fire code requires the tenant on duty to test the fire alarms
+    every Monday. Femi is the tenant on duty this week, so Femi must test the fire
+    alarms on Monday.
   coding: 'established_rule_actor: C = this week in the building; R = the building''s
-    fire code; P = Femi; A = testing the alarms on Monday. Pressed with 55.1/CQ3:
+    fire code; P = Femi; A = testing the fire alarms on Monday. Pressed with 55.1/CQ3:
     "Monday is a public holiday, and the code moves the test to Tuesday in a holiday
-    week." Pressed with a challenge of established_action_warrant(C,R,P,A): "The fire
-    code is the insurer''s recommendation, not a rule that obliges anyone in the building."
-    It concludes must_do(P,A), the regulative rule''s predicate: an argument of either
-    scheme that Femi must test the alarms concludes the same statement, and a rebuttal
-    that he is not obliged to, ¬must_do(P,A), meets both. (That he must not test them
-    is a prohibition, which neither scheme concludes.) Invented (proposal D019-D020-D024-D026,
-    version 6).'
-  status: drafted by Claude Code, 2026-12-24
+    week." Pressed with 55.1/CQ1: "The fire code is the insurer''s recommendation,
+    not a rule established for anyone in the building: it requires nothing of the
+    tenant on duty." It concludes must_do(P,A), the regulative rule''s predicate:
+    an argument of either scheme that Femi must test the alarms concludes the same
+    statement, and a rebuttal that he is not obliged to, ¬must_do(P,A), meets both.
+    (That he must not test them is a prohibition, which neither scheme concludes.)
+    Invented (proposal D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
 - text: Testing the fire alarms on Monday is obligatory, the rule on it addresses
     Femi as the tenant on duty, and what is obligatory must be done; so Femi must
     test them.
@@ -201,9 +201,10 @@ examples:
     = testing the fire alarms on Monday). It argues from the act''s being obligatory
     and the rule''s addressing Femi, not from a rule established for a class of agents
     whose action types take in the act: the regulative rule. The two conclude the
-    same formula. Invented (proposal D019-D020-D024-D026, version 6).'
+    same formula, must_do(Femi, testing the fire alarms on Monday), since both bind
+    the act in the same words. Invented (proposal D019-D020-D024-D026, version 6).'
   near_miss: true
-  status: drafted by Claude Code, 2026-12-24
+  status: drafted by Claude Code, 2026-12-25
 discrepancies: []
 classification:
   source: ""
@@ -229,3 +230,10 @@ history:
   by: Claude Code
   what: summary, its three questions' texts, two contrasts and the examples of proposal
     D019-D020-D024-D026, version 6 (change 6 (a))
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (NF2; X1, the check''s finding):
+    the examples brought into line with proposal D019-D020-D024-D026 as round 2 revised
+    it (the fire alarms, and the regulative near miss''s note), and the fire alarms''
+    objection that the code is the insurer''s recommendation pressed as 55.1/CQ1,
+    at the minor premise, not as a challenge of the warrant'
