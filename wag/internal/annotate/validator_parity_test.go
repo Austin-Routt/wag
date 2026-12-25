@@ -27,13 +27,19 @@ import (
 // and say the same of each: a record that breaks the field contract with the
 // same breaches, and the rules validator_rules.go ports with the same
 // messages. (Other rules of a well-formed record are worded otherwise by each
-// and are compared by what they refuse.)
+// and are compared by what they refuse.) R26 is compared both ways: a file
+// planted with R26 asked for (d138) is checked by validate.py --d138-steps
+// and by the Go check with Collection.D138Steps, which refuse the same claims
+// with the same messages; on every other file validate.py reports, and does
+// not refuse, what the Go check asked for would refuse, word for word.
 func TestCheckInAgreesWithValidatePy(t *testing.T) {
 	py, err := exec.LookPath("python3")
 	if err != nil {
 		t.Skip("no python3")
 	}
 	d, c := builtin(t)
+	asked := *c
+	asked.D138Steps = true
 	dir, err := filepath.Abs("../../../docs/kialo-batch2")
 	if err != nil {
 		t.Fatal(err)
@@ -55,14 +61,14 @@ func TestCheckInAgreesWithValidatePy(t *testing.T) {
 			delete(tg, "accepted")
 		}
 	}
-	defects := []plantedDefect{{"none (the gold as an annotator's file)", func(map[string]map[string]any) bool { return true }}}
+	defects := []plantedDefect{{name: "none (the gold as an annotator's file)", plant: func(map[string]map[string]any) bool { return true }}}
 	defects = append(defects, aimedDefects()...)
 	rng := rand.New(rand.NewSource(parityEnv("WAG_PARITY_SEED", 20261203)))
 	ids := d.IDs()
 	for i, n := 0, int(parityEnv("WAG_PARITY_N", 160)); i < n; i++ {
 		claim := ids[rng.Intn(len(ids))]
 		pick, op := rng.Int63(), rng.Intn(len(genericOps))
-		defects = append(defects, plantedDefect{fmt.Sprintf("seeded %d", i), func(items map[string]map[string]any) bool {
+		defects = append(defects, plantedDefect{name: fmt.Sprintf("seeded %d", i), plant: func(items map[string]map[string]any) bool {
 			return plantGeneric(items[claim], pick, op)
 		}})
 	}
@@ -70,10 +76,12 @@ func TestCheckInAgreesWithValidatePy(t *testing.T) {
 	// Each defect's file, and validate.py's errors on it, run in parallel.
 	tmp := t.TempDir()
 	type outcome struct {
-		file   string
-		raw    []byte
-		errors map[string][]string
-		out    string
+		file     string
+		raw      []byte
+		d138     bool
+		errors   map[string][]string
+		reported map[string][]string
+		out      string
 	}
 	outcomes := make([]*outcome, len(defects))
 	for i, df := range defects {
@@ -96,7 +104,7 @@ func TestCheckInAgreesWithValidatePy(t *testing.T) {
 		if err := os.WriteFile(f, b, 0o644); err != nil {
 			t.Fatal(err)
 		}
-		outcomes[i] = &outcome{file: f, raw: b}
+		outcomes[i] = &outcome{file: f, raw: b, d138: df.d138}
 	}
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, runtime.NumCPU())
@@ -109,11 +117,15 @@ func TestCheckInAgreesWithValidatePy(t *testing.T) {
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			cmd := exec.Command(py, "-I", "-B", "validate.py", o.file)
+			args := []string{"-I", "-B", "validate.py", o.file}
+			if o.d138 {
+				args = append(args, "--d138-steps")
+			}
+			cmd := exec.Command(py, args...)
 			cmd.Dir = dir
 			b, _ := cmd.Output() // it exits 1 when it finds errors
 			o.out = string(b)
-			o.errors = validatePyErrors(o.out)
+			o.errors, o.reported = validatePyErrors(o.out), validatePyReported(o.out)
 		}(o)
 	}
 	wg.Wait()
@@ -132,8 +144,12 @@ func TestCheckInAgreesWithValidatePy(t *testing.T) {
 			t.Errorf("%s: %v", defects[i].name, err)
 			continue
 		}
+		check := c
+		if o.d138 {
+			check = &asked
+		}
 		for _, id := range ids {
-			got := c.CheckIn(anns[id], d, anns, format)
+			got := check.CheckIn(anns[id], d, anns, format)
 			want := o.errors[id]
 			switch {
 			case len(got) > 0 != (len(want) > 0):
@@ -144,6 +160,20 @@ func TestCheckInAgreesWithValidatePy(t *testing.T) {
 				}
 			case !sameMessages(ported(got), ported(want)):
 				t.Errorf("%s: %s: the Go check's ported rules say %q, validate.py's %q", defects[i].name, id, ported(got), ported(want))
+			}
+			// R26: on a file checked without it, what validate.py reports is
+			// what the check asked for refuses; with it, validate.py reports
+			// nothing (read where either finds a step).
+			if len(o.reported[id]) > 0 || genericStep(anns[id]) != "" {
+				var refused []string
+				for _, m := range asked.CheckIn(anns[id], d, anns, format) {
+					if strings.HasPrefix(m, "R26 ") {
+						refused = append(refused, m)
+					}
+				}
+				if o.d138 && len(o.reported[id]) > 0 || !o.d138 && !sameMessages(refused, o.reported[id]) {
+					t.Errorf("%s: %s: validate.py reports %q, and the Go check asked for refuses %q", defects[i].name, id, o.reported[id], refused)
+				}
 			}
 			compared++
 		}
@@ -165,7 +195,7 @@ func validatePyErrors(out string) map[string][]string {
 		switch {
 		case strings.HasPrefix(line, "ERRORS"):
 			in, result = true, true
-		case strings.HasPrefix(line, "UNRESOLVED") || strings.HasPrefix(line, "items "):
+		case strings.HasPrefix(line, "UNRESOLVED") || strings.HasPrefix(line, "REPORTED") || strings.HasPrefix(line, "items "):
 			in, result = false, true
 		case strings.HasPrefix(line, "OK"):
 			result = true
@@ -183,12 +213,31 @@ func validatePyErrors(out string) map[string][]string {
 	return errs
 }
 
+// validatePyReported is what validate.py reports and does not refuse (R26,
+// not asked for), by claim: its REPORTED block's lines, each indented.
+func validatePyReported(out string) map[string][]string {
+	rep := map[string][]string{}
+	in := false
+	for _, line := range strings.Split(out, "\n") {
+		switch {
+		case strings.HasPrefix(line, "REPORTED"):
+			in = true
+		case in && strings.HasPrefix(line, "  "):
+			claim, msg, _ := strings.Cut(strings.TrimPrefix(line, "  "), ": ")
+			rep[claim] = append(rep[claim], msg)
+		default:
+			in = false
+		}
+	}
+	return rep
+}
+
 // ported is the messages of the rules validator_rules.go ports with
 // validate.py's wording.
 func ported(msgs []string) []string {
 	var out []string
 	for _, m := range msgs {
-		for _, p := range []string{"atom ", "unknown game CQ ", "R2 ", "R10 ", "R4 ", "R9 ", "R11 ", "R16 the scheme of ", "none scheme with fit ", "cause_to_effect lacks ", "R20 ", "R22 ", "R24 ", "R25 "} {
+		for _, p := range []string{"atom ", "unknown game CQ ", "R2 ", "R10 ", "R4 ", "R9 ", "R11 ", "R16 the scheme of ", "none scheme with fit ", "cause_to_effect lacks ", "R20 ", "R22 ", "R24 ", "R25 ", "R26 "} {
 			if strings.HasPrefix(m, p) {
 				out = append(out, m)
 				break
@@ -275,10 +324,13 @@ func plantGeneric(it map[string]any, pick int64, op int) bool {
 }
 
 // plantedDefect is one change to the records of a file, by claim; plant
-// returns false when the change does not apply.
+// returns false when the change does not apply. d138 checks the file with
+// R26 asked for, as an error: validate.py --d138-steps, and the Go check with
+// Collection.D138Steps.
 type plantedDefect struct {
 	name  string
 	plant func(items map[string]map[string]any) bool
+	d138  bool
 }
 
 // aimedDefects are changes aimed at the rules ported on 2026-12-03, on the
@@ -294,7 +346,7 @@ func aimedDefects() []plantedDefect {
 	}
 	var out []plantedDefect
 	add := func(name string, f func(items map[string]map[string]any) bool) {
-		out = append(out, plantedDefect{name, f})
+		out = append(out, plantedDefect{name: name, plant: f})
 	}
 	// 13292.104#1, draft 4's better means (13292.123's until draft 4), planted back: draft 5 recoded 13292.104 as a
 	// proposal of another course, which left the gold no better_means answer (betterMeansDraft4).
@@ -578,6 +630,34 @@ func aimedDefects() []plantedDefect {
 	add("R25: a parent in another record", plants("13292.12", popular("tap_water_safe"), "13292.7", bridge))
 	add("R25: an Other step from a supplied reason, with no parent", plants("13292.7", step))
 	add("R25: an Other step from a supplied reason, with its parent", plants("13292.7", popular("tap_water_safe"), "13292.7", step))
+	// R26 (D138; guidelines §6 item 3, §8 R6.1; change6_test.go's cases
+	// GS): a backing or an amendment takes no generic step over its own
+	// argument, and an attack takes its step. Each planting is checked twice:
+	// as it is, where validate.py reports what the Go check does not read,
+	// and with R26 asked for of both, which refuse it; an attack's step is
+	// neither reported nor refused.
+	lift := func(claim, concl string) func(items map[string]map[string]any) bool {
+		return func(items map[string]map[string]any) bool {
+			for _, x := range items[claim]["instances"].([]any) {
+				x.(map[string]any)["primary"] = false
+			}
+			planted{scheme: "rule_prescriptive", bindings: map[string]string{"A": "beef_impact_greater", "C": "tax_beef_higher"}}.plant(schemes, items[claim])
+			planted{scheme: "defeasible_modus_ponens", bindings: map[string]string{"A": "is_required(tax_beef_higher)", "B": concl}, primary: true}.plant(schemes, items[claim])
+			return true
+		}
+	}
+	for _, l := range []struct{ name, claim, concl string }{
+		{"R26: a backing's generic step over its own argument", "13292.3", "good(reduced_unhealthy_meat_consumption)"},
+		{"R26: an answer's for a premise of its target", "13292.141", "causes(meat_production,significant_ghg_emissions)"},
+		{"R26: an amendment's, for its target", "13292.46", "should_be_performed(tax_meat)"},
+		{"R26: an amendment's, against its target", "13292.190", "¬should_be_performed(tax_meat)"},
+		{"R26: a rebuttal's, which it takes", "13292.5", "¬should_be_performed(tax_meat)"},
+		{"R26: a premise attack's, which it takes", "13292.204", "¬brings_about(tax_meat,starvation_from_reduced_meat_access)"},
+	} {
+		add(l.name, lift(l.claim, l.concl))
+		out = append(out, plantedDefect{name: l.name + ", asked for", plant: lift(l.claim, l.concl), d138: true})
+	}
+	out = append(out, plantedDefect{name: "R26 asked for: the gold as an annotator's file", plant: func(map[string]map[string]any) bool { return true }, d138: true})
 	return out
 }
 

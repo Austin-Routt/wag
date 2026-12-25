@@ -552,6 +552,12 @@ func Disagrees(anns []Annotation, sets ...map[string]Annotation) []string {
 // (walton.yml).
 type Collection struct {
 	schemes map[string]waltonScheme
+	// D138Steps asks for R26 as validate.py's --d138-steps does: a backing or
+	// an amendment whose primary instance is a generic step over its own
+	// argument is refused (genericStep, validator_rules.go). Without it R26
+	// is not checked: validate.py then reports it, but a finding of this
+	// check is always a problem.
+	D138Steps bool
 }
 
 type waltonScheme struct {

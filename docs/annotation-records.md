@@ -336,7 +336,7 @@ not stored.
 
 ## 10. The rules
 
-`validate.py` checks a format-2 file with these rules, R12 to R22, R24 and R25 (and R23 when asked), besides R2, R4 and R7–R11 (R1 is format 1's; R3,
+`validate.py` checks a format-2 file with these rules, R12 to R22, R24 and R25 (and R23 when asked; R26 it reports, and refuses when asked), besides R2, R4 and R7–R11 (R1 is format 1's; R3,
 R5 and R6 of the adjudication are coding conventions, not checks, and R13 replaces R5's
 primary-only targets). The field contract (R16) is checked first: a malformed item is reported once,
 never as a traceback, and no other item's rule reads it as a target. The Go check
@@ -355,7 +355,9 @@ valid answers that `validate.py` refuses (the review of 3 December 2026, §5: an
 lacks, a question R2 refuses, a note without its candidate pattern). `TestCheckInAgreesWithValidatePy`
 plants defects in the gold, read as an annotator's file, and runs both on each: they refuse the same
 claims, with the same messages for the field contract and the rules ported that day, R22's word for word since
-revision 3.1, and R24's and R25's since round 3 of change 6's D047 review (`validator_parity_test.go`). What is
+revision 3.1, R24's and R25's since round 3 of change 6's D047 review, and R26's since change 6 (a) after that round,
+when both are asked for it; on a file checked without asking for it, what `validate.py` reports is what the Go check
+asked for would refuse, word for word (`validator_parity_test.go`). What is
 `validate.py`'s alone: a gold's own rules (its pins, adjudications and accepted readings' targets,
 R17 and R21); an old `walton.yml` id read as its new one (`id-migrations.json`; the Go check says it
 is not a scheme of `walton.yml`); and R20's rules that read the whole file, which the Go check reads
@@ -383,6 +385,7 @@ as `1`, and an object's keys in sorted order, not in the file's (finding 6).
 | R23 | An item with an `other` instance names its pattern in `notes.candidate_pattern`, a candidate's id where one fits, else a short name: material for finding new schemes (the guidelines' version 5, §7, R5.5; change 5, D172). It is asked for (`validate.py --named-other`), not checked by default: records made before version 5, the gold among them, were not held to it | no |
 | R24 | A conclusion of the rule family is about one case (guidelines §3.2; D024, D058; proposal D186 #3 and X4; since round 3 of change 6's D047 review). `exception_to_rule`'s S is its conclusion for its current case C2, and the established rule's C, which the bridge from an exceptional case ties to its case X by `case_of(C,X)` (OC19), the conclusion about X: across the file, no conclusion is bound for two cases, so an S used again for another current case, or crossed with the one another case's instance binds, is refused at each instance that binds it. No formula of `exception_to_rule` names C2 with S, so what the bindings do not show is not refused: an established rule, which names no case, that concludes a precedent's S, and two cases whose conclusions are crossed with nothing else binding either | yes, with `validate.py`'s messages; a record annotated later is refused when it is checked |
 | R25 | Popular opinion's reason has its parent in the record (D011; proposal D186; the guidelines §8 item 6; since the same round). The premise `reason_in_favor(A)` of `bridge_from_popular_opinion`, whatever its status, and a premise or assumption `reason_in_favor(A)` of any other instance that is `supplied`, is the conclusion of a secondary `popular_opinion` instance of the same record, for the same A: `popular_opinion` is the one scheme of `walton.yml` that concludes it, and the bridge is never counted beside the reason it bridges. Which instance the premise's note names is free text, which no rule reads | yes, with `validate.py`'s messages |
+| R26 | A backing or an amendment takes no generic step over its own argument (D138; the guidelines §6 item 3 and §8, R6.1; since change 6 (a) after round 3 of its D047 review). A record whose role is `premise_backing` or `action_amendment`, of either polarity, or a `cq_answer` for a premise or an assumption of its target (part `premise`, polarity `for`), has no primary instance that is a generic step, `defeasible_modus_ponens` or `other`, taking as a premise (role `premise`: `defeasible_modus_ponens`'s ground, never its conditional) the conclusion of another instance of the record with a scheme of its own (not `defeasible_modus_ponens`, `other` or `none`): its own argument is its primary instance. Each such record is named once, with both instances. An attack takes its step (D138), and so does a defence at an exception (R8). Records made before the check, the releases among them, were not held to it, so `validate.py` reports it (`REPORTED`) and passes the file; with `--d138-steps` it refuses it | when asked for (`Collection.D138Steps`), with `validate.py`'s message: every finding of the Go check is a problem, so it has none to report |
 
 Rules that change in format 2:
 - **R4** (D039): a step whose cause is only proposed or possible is `cause_to_effect_modal`. Format 2
