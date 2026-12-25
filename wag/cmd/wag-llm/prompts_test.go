@@ -65,11 +65,11 @@ func TestPromptsRefusesAnUnknownDataset(t *testing.T) {
 
 // The annotators' instrument is frozen for its gate: `wag-llm prompts
 // --dataset kialo-13292-batch2` writes, byte for byte, the prompt of round 2 of
-// change 6's D047 review on its guidelines' branch (wt/c6r2-guide), 383,463
-// characters, sha256 1888dd8b…: change 6 (a)'s prompt (below) with the
+// change 6's D047 review on its guidelines' branch (wt/c6r2-guide), 383,585
+// characters, sha256 faccd2b4…: change 6 (a)'s prompt (below) with the
 // guidelines' fixes of 25 December 2026, after the review's first round
 // (REVIEW-GUIDELINES #1 to #15, the check's B1 to B4, REVIEW-RULES #1 and #12;
-// guidelines 123,172 characters, sha256 ea2e3c4e…). The merge of round 2's
+// guidelines 123,294 characters, sha256 88de9ce0…). The merge of round 2's
 // branches measures it again. Change 6 (a)'s prompt as its integration branch
 // merged it (wt/change6a) was 365,228 characters, sha256
 // e9043386…. Its guidelines are those of the prompt below (364,078 characters,
@@ -112,10 +112,10 @@ func TestTheAnnotatorsInstrumentIsFrozen(t *testing.T) {
 	if err := json.Unmarshal(b, &pf); err != nil {
 		t.Fatal(err)
 	}
-	const system = "1888dd8bdfee763791a871da44e3b8109d10eaf53a72da90515078a3eddb8e5d"
-	const file = "d89baeb144bd82299fd97a53733fb44dbfd3f838ba29fee62e3db395d28a209e"
-	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 383463 {
-		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 383463", pf.SystemSHA256, len([]rune(pf.System)), system)
+	const system = "faccd2b4b9f6bf50054ee4cdf2e58b3b05577d10306c5073278a59399dd91319"
+	const file = "a6ec306bf8591e0cdf559fe32d431e7ea362c110d25c2709004d2382b7c13e9d"
+	if pf.SystemSHA256 != system || len([]rune(pf.System)) != 383585 {
+		t.Errorf("the system prompt changed: sha256 %s, %d characters; frozen: %s, 383585", pf.SystemSHA256, len([]rune(pf.System)), system)
 	}
 	if h := sha256.Sum256(b); hex.EncodeToString(h[:]) != file {
 		t.Errorf("the prompts file changed: sha256 %s, frozen %s", hex.EncodeToString(h[:]), file)
