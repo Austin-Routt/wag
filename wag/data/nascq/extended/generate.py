@@ -10,7 +10,8 @@ It reads, in the repository:
   - wag/data/annotation/walton.yml: each scheme's formulas (premises, assumptions, exceptions, conclusion), its title
     and the English templates of its predicates, as the annotators are given them;
   - wag/data/catalogue/schemes/<id>.yml: each scheme's critical questions, the formulas they target, and their
-    paraphrases where one is drafted or verified (our own words; the book's text is not in the repository);
+    paraphrases where one is drafted or verified (our own words; the book's text is not in the repository): the
+    question's, and a target's own, which the question asked of that target takes in place of the question's;
   - the game's own data (wag/data/nascq/*.json, wag/data/schemes/core.yml): which walton.yml schemes the game already
     plays (left out here), the predicates it already types, and how its schemes type their critical questions.
 
@@ -421,6 +422,19 @@ def drafted(item):
     return st.startswith('drafted') or st.startswith('verified')
 
 
+def target_text(q, t, names):
+    """The text of the question asked of one target of a catalogue question: the target's own paraphrase, its
+    variables braced, where the entry gives it one and the question is drafted or verified (the catalogue's check
+    holds a target's paraphrase to a drafted or verified question with several targets that the game does not ask);
+    else '', and the question's paraphrase is used. A question with several targets is asked once per target, and
+    a target's paraphrase fits its formula where the question's does not: 55.1 CQ1's applicable(R) names the rule
+    alone, which every application of it shares, so its question asks whether the rule governs the matter at all,
+    not whether it reaches this case (the D047 review of change 6 (a), round 3, RULES 1)."""
+    if t is None or not drafted(q) or not t.get('paraphrase'):
+        return ''
+    return brace(' '.join(str(t['paraphrase']).split()), names)
+
+
 def generate():
     walton_b, core_b = read(WALTON), read(CORE)
     base_b = [read(p) for p in BASE]
@@ -511,10 +525,14 @@ def generate():
                     excluded['%s %s' % (wid, qid)] = 'a question about the inference with no paraphrase: it has no text'
                     continue
                 targets = [None]
+            question_text = text
             for n, t in enumerate(targets):
                 cid = 'CQ:%s:%s%s' % (wid, re.sub(r'[/\s]+', '.', qid), '' if len(targets) == 1 else '.' + 'abcdefgh'[n])
                 cq = {'name': '%s: %s' % (title, qid.replace('/', ' ')), 'semantic_type': sem, 'book': qid}
                 edge = {'cq': cid, 'scheme': gid}
+                # A target's own paraphrase, where the entry gives one, is its question's text in place of the
+                # question's (target_text): the D047 review of change 6 (a), round 3, RULES 1.
+                text = target_text(q, t, names) or question_text
                 if t is None:
                     cq.update(question_template_en=text, typed_as='assumption',
                               typing='a question about the inference as a whole, asked alone at the inference, as the '

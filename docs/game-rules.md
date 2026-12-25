@@ -785,6 +785,10 @@ what it played before.
 - **Their critical questions.** One question per question of the scheme's catalogue entry (the book's, and the
   `walton/<predicate>` ones `walton.yml`'s assumptions and exceptions imply) and per formula it targets, with
   the entry's paraphrase where one is drafted or verified, else a question made from the formula's reading. A
+  question with several targets is asked once at each, and a target may have its own paraphrase, which its question
+  takes (since the D047 review of change 6 (a), round 3: 55.1 CQ1 at `applicable(R)`, which names the rule alone
+  and which every application of it shares, asks whether the rule governs the matter at all, not whether it
+  reaches this case, so that a "no" there denies what the shared statement says). A
   question that targets no formula and has no paraphrase has no text, and is left out (`excluded`). Each has a
   Carneades premise type (`typed_as`) and why (`typing`): when the respondent, who asks the critical question,
   bears the burden of production, the question is an exception (Gordon, Prakken and Walton 2007, ms. p. 19), and an
@@ -831,7 +835,7 @@ what it played before.
   fortiori and an action in the practical analogies (D001), so the game's analogy, which types them, leaves the
   practical analogies' `X1` an entity and `X2` an action.
 - **Identity.** A game's data fingerprint (`data_sha256`) is that of the data it reads: an extended game's covers
-  the two files (today <!--count:fingerprint_extended-->`ffcc382f02fa15ff`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`851a66cac9d94c63`<!--/count-->), so every game, export and trace
+  the two files (today <!--count:fingerprint_extended-->`efdeb95cf0cac0b5`<!--/count-->), a game without them keeps the base data's (today <!--count:fingerprint_base-->`851a66cac9d94c63`<!--/count-->), so every game, export and trace
   recorded before loads as before. A server on data without them (a frozen folder has no `nascq/extended/`)
   refuses to load an extended game, saying so. A game with a record set takes no extended schemes: its pins do
   not cover them.

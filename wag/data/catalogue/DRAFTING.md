@@ -53,6 +53,8 @@ The checker warns about every book question that has neither targets nor `underc
 
 **`paraphrase`.** The question in our own words, with `walton.yml`'s variables: one sentence, ending in a question mark. It must ask what the book's question asks, no more. If the book's question is vague, say so in `note`, not by sharpening the paraphrase.
 
+**A target's own `paraphrase`.** The extended schemes ask a question with several targets once at each target, in the question's paraphrase. Where that paraphrase does not fit one of the formulas, give that target its own, in the same form: `{formula: applicable(R), locus: premise, paraphrase: '...'}`. Use it for a formula that the question's words read wrongly, such as one that names the rule alone, which every application of it shares, under a question about this case (55.1 CQ1). The checker accepts it only on a drafted or verified question with several targets that the game does not ask.
+
 **`answer`.** What counts as an answer, and what each answer does. Write it in this shape:
 
 > `<who carries the burden>. Against: <what shows the negative>, which <undermines | undercuts | rebuts> the argument. For: <what shows the positive>.`

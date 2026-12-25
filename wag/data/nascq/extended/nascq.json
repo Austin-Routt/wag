@@ -7,7 +7,7 @@
   "wag/data/nascq/schemes.json": "d5b41a9fdd1921d34f8ccee0d7e53cae3e232dfed80990c352ecb95bf720128d",
   "wag/data/nascq/critical_questions.json": "abc5643e29f15fbf7b056cd14d6eddd4b398f4cba7906edb0850a4294212072e",
   "wag/data/nascq/edges.json": "3de3e2376f20835d9da06bd1d57724cd4dfaef690b65ed1226830c23edfd8931",
-  "wag/data/catalogue/schemes/<the extended schemes' entries>": "5e4a55d4265e5e752f5012becb1384465c89d35433e544151ac23e6e20c693db"
+  "wag/data/catalogue/schemes/<the extended schemes' entries>": "818c53f45d91622a68879dd8ee0d64483a40874e109a03628d742ba5342f36ff"
  },
  "excluded": {
   "abduction 31.2/CQ1": "a question about the inference with no paraphrase: it has no text",
@@ -5065,7 +5065,7 @@
    "name": "Argument from an Established Rule: 55.1 CQ1",
    "semantic_type": "truth",
    "book": "55.1/CQ1",
-   "question_template_en": "Does {R} require, of agents placed as this one is, acts of a kind that takes in the act {C} demands here?",
+   "question_template_en": "Does {R} govern the matter it is applied to at all?",
    "typed_as": "premise",
    "typing": "walton.yml's premise, asked at the premise as every game scheme asks its premises' and assumptions' questions (CQ:expertise, CQ:possibility); the proponent answers",
    "caes_mapping": {

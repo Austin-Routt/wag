@@ -237,6 +237,68 @@ class Generate(unittest.TestCase):
         # with its changed_since (2026-12-25): 40.
         self.assertEqual(len(n['provisional']), 40)
 
+    def test_a_target_s_own_paraphrase_is_its_question_s_text(self):
+        # The D047 review of change 6 (a), round 3, RULES 1: 55.1 CQ1 is asked once per target, at has_conclusion(R,C)
+        # (.a) and at applicable(R) (.b). applicable(R) names the rule alone, so every application of R shares it, and
+        # a "no" to the question's own words, which are about this case, would undermine them all: its target gives
+        # the question asked there its own, rule-wide words, and .a keeps the question's.
+        import yaml
+        path = os.path.join(gen.CATALOGUE, 'established_rule.yml')
+        entry = yaml.safe_load(gen.read(path))
+        q = next(x for x in entry['critical_questions'] if x['id'] == '55.1/CQ1')
+        names = ['R', 'C']
+        self.assertEqual([(t['formula'], t['locus']) for t in q['targets']],
+                         [('has_conclusion(R,C)', 'premise'), ('applicable(R)', 'premise')])
+        self.assertNotIn('paraphrase', q['targets'][0])
+        own = q['targets'][1]['paraphrase']
+        n = json.loads(gen.generate()[0])
+        cqs, edges = n['critical_questions'], {e['cq']: e for e in n['ask_edges']}
+        a, b = 'CQ:established_rule:55.1.CQ1.a', 'CQ:established_rule:55.1.CQ1.b'
+        self.assertEqual((edges[a]['pattern'], edges[b]['pattern']), ('has_conclusion({R},{C})', 'applicable({R})'))
+        self.assertEqual(cqs[a]['question_template_en'], gen.brace(' '.join(q['paraphrase'].split()), names))
+        self.assertEqual(cqs[b]['question_template_en'], gen.brace(own, names))
+        self.assertEqual(cqs[b]['question_template_en'], 'Does {R} govern the matter it is applied to at all?')
+        self.assertNotIn('{C}', cqs[b]['question_template_en'])
+        # Without the target's paraphrase both targets' questions take the question's; with the question no longer
+        # drafted, neither paraphrase is used, and each question reads its formula.
+        read = gen.read
+
+        def edited(change):
+            def fake(rel):
+                if rel != path:
+                    return read(rel)
+                e = yaml.safe_load(read(rel))
+                change(next(x for x in e['critical_questions'] if x['id'] == '55.1/CQ1'))
+                return yaml.safe_dump(e, allow_unicode=True).encode('utf-8')
+            return fake
+
+        def without(x):
+            del x['targets'][1]['paraphrase']
+
+        def undrafted(x):
+            x['status'] = 'todo'
+
+        with mock.patch.object(gen, 'read', edited(without)):
+            m = json.loads(gen.generate()[0])['critical_questions']
+        self.assertEqual(m[b]['question_template_en'], cqs[a]['question_template_en'])
+        self.assertEqual(m[a], cqs[a])
+        with mock.patch.object(gen, 'read', edited(undrafted)):
+            m = json.loads(gen.generate()[0])['critical_questions']
+        for cid in (a, b):
+            self.assertTrue(m[cid]['question_template_en'].startswith('Does it hold that '), m[cid])
+            self.assertEqual(m[cid]['answer_en'], {'against': 'no', 'for': 'yes'})
+        # In the extended schemes' entries, only this target has words of its own.
+        own_targets = []
+        for node in n['schemes'].values():
+            wid = node['carneades_id']
+            e = yaml.safe_load(gen.read(os.path.join(gen.CATALOGUE, wid + '.yml')))
+            own_targets += [(wid, x['id'], t['formula']) for x in e.get('critical_questions') or []
+                            for t in x.get('targets') or [] if 'paraphrase' in t]
+        self.assertEqual(own_targets, [('established_rule', '55.1/CQ1', 'applicable(R)')])
+        self.assertEqual(gen.target_text(q, None, names), '')
+        self.assertEqual(gen.target_text({'status': 'todo'}, {'paraphrase': own}, names), '')
+        self.assertEqual(gen.target_text(q, q['targets'][0], names), '')
+
     def test_reading_fills_templates_as_go_does(self):
         self.assertEqual(gen.go_sprintf('I will bring about %[2]s if you go ahead with %[1]s.', ['{A}', '{B}']),
                          'I will bring about {B} if you go ahead with {A}.')
