@@ -355,6 +355,26 @@ whose C2 names another case, so long as its conclusion is the opposite statement
 bind C2 to the target, as the guidelines require (§3); a refusal case, A10.3b, and the binding from the target come with
 change 7.
 
+Added 2026-12-25 after the D047 review of change 6 (a), round 3 (GAME #1, blocking), before their tests: the game binds
+the counter-analogy's C2 to the target. An analogy made at the conclusion of an analogy, as the answer to CQ:other_case
+of either polarity or as a direct rebuttal or defence of that conclusion, concludes the target's claim or its opposite,
+a claim about the target's case (D001: P2 says of C2 what P1 says of C1), so its C2 is the target's C2, which the game
+binds as it binds P2 to the answer (S9): the mover need not give it, and a C2 that names another case is refused. The
+counter-analogy argues from its further case, C3, to the target (the guidelines' §3 and §8 item 10: C1 the further
+case, C2 the target, P2 the opposite of the claim attacked): its premises are similar_to(C3,C2), in_case(Q,C3) and
+corresponds(Q,¬P2), and its exception difference_against(C3,C2,¬P2), Q and C3 being its P1 and C1. A move about a
+statement names no analogy, so it binds nothing. The cases below give P1 `the_soda_tax_left_soda_use_unchanged` and C1
+`the_soda_tax`, as A10.3, but where they say otherwise.
+
+| Case | Board, then the move | Expected |
+|---|---|---|
+| A10.3b | an; A10.3's answer with C2 `the_tobacco_tax` | refused, S9, the refusal naming C2, an's C2 `the_meat_tax` and the value given, and saying that the analogy argues to an's target |
+| A10.3c | an; A10.3's answer with no C2 | accepted, as A10.3: C2 bound to `the_meat_tax`; the counter-analogy's premises are `similar_to(the_soda_tax,the_meat_tax)`, `in_case(the_soda_tax_left_soda_use_unchanged,the_soda_tax)` and `corresponds(the_soda_tax_left_soda_use_unchanged,not(the_meat_tax_cuts_meat_use))`, its exception `difference_against(the_soda_tax,the_meat_tax,not(the_meat_tax_cuts_meat_use))`, and the move's record binds C2 to `the_meat_tax` |
+| A10.3d | an; Con rebuts an directly with AS:analogy (an attack of type rebuttal, answering no question): with C2 `the_tobacco_tax`, and with no C2 | refused, S9, as A10.3b; accepted, concluding `¬the_meat_tax_cuts_meat_use`, its C2 `the_meat_tax` |
+| A10.3e | an; the moves the game offers at CQ:other_case of an with AS:analogy (`GameState.EnumerateActions`) | an attack and a defence, each with C2 bound to `the_meat_tax`, not for the player to fill |
+| A10.3f | an; Con argues against `the_meat_tax_cuts_meat_use` with AS:analogy, a move about the statement, with C2 `the_tobacco_tax` | accepted: a move about a statement names no analogy whose case it could keep; its correspondence premise, which pairs the two claims, is challenged like any premise |
+| A10.6b | an; A10.6's defence with C2 `the_soda_tax` | refused, S9: an analogy for an's claim from another case is about an's target too |
+
 ### A11. Sign's CQ:other_event at its exception (D002; change 6 (a), written before the tests)
 
 The game's sign has the exception `more_reliable(A,B)`, which names the finding and the condition it
