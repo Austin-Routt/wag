@@ -838,6 +838,17 @@ what it played before.
   assumption at the inference).
 - **No backup edges.** A question of an extended scheme is answered by the thesis-independent schemes or Other;
   and any statement can be argued for or against with any scheme that concludes it (S9).
+- **A causal link's strength (D036).** `causes(E,G)` is a tendency, strong or weak, and whether it is strong enough
+  depends on the conclusion drawn from it. The causal bridges' strength question is a derived question, which the
+  game does not ask (D007). A player who grants the link but disputes that it is strong enough for the outright
+  conclusion, alleging no interference, undercuts the outright bridge's inference (`partial_ground`, its grounds
+  about some cases alone, or Other), which defeats that argument alone: a `bridge_from_causal_chain_modal` on the
+  same link, which shares `causes(E,G)` and `interference(E,G)`, keeps its force. Undermining `causes(E,G)`, or
+  arguing `interference(E,G)`, defeats both (since the D047 review of change 6 (a), round 3, D186 1;
+  `internal/game/causal_strength_test.go`, D186's example 45). Cause to effect's own strength question, 28 CQ1,
+  which the extended game asks at the link, as `links.json` maps it, is asked of a premise that a modal
+  cause-to-effect argument on the same link shares, and while it is pending it puts both out of force; the test
+  records it.
 - **Weights and types.** Each weighs 0.5, as Other does, until a person verifies it (provisional). A variable's
   type is what the game's schemes give the places it fills: the profile's types only where every such place gives
   it that type alone (`should_be_performed`'s argument is an action, P1, P3; `goal_of_agent`'s first an agent, P2;
