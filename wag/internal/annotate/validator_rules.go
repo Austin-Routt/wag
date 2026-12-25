@@ -41,6 +41,13 @@ import (
 //     popular opinion, or a supplied premise reason_in_favor(A), has its
 //     parent: a secondary popular_opinion instance of the record that
 //     concludes it;
+//   - R26 (D138; guidelines §6 item 3, §8 R6.1), when it is asked for
+//     (Collection.D138Steps, validate.py's --d138-steps): a backing or an
+//     amendment takes no generic step over its own argument, so its primary
+//     instance is no defeasible_modus_ponens or other step from the
+//     conclusion of another of its instances that has a scheme of its own.
+//     validate.py reports it when it is not asked for; this check, whose
+//     every finding is a problem, does not check it then;
 //   - every atom of its formulas and bindings is an atom of the lexicon, or
 //     one the record proposes with its English (D142, as amended; change 3),
 //     and no atom it proposes is the lexicon's;
@@ -660,6 +667,14 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 			}
 		}
 	}
+	// R26 (D138; guidelines §6 item 3, §8 R6.1), when it is asked for: a
+	// backing or an amendment takes no generic step over its own argument
+	// (genericStep).
+	if c.D138Steps {
+		if m := genericStep(a); m != "" {
+			out = append(out, m)
+		}
+	}
 	out = append(out, checkDiscussionBatch(a, d, set)...)
 
 	// The atoms of its formulas and bindings (validate.py's step 4), with a
@@ -1061,6 +1076,88 @@ func checkOneCase(a Annotation, d *Dataset, set map[string]Annotation) []string 
 			t.id, t.variable, t.conclusion, t.of, strings.Join(named, ", and ")))
 	}
 	return out
+}
+
+// genericStep is R26 (D138; guidelines §6 item 3, §8 R6.1), as validate.py
+// checks it: its message for a record whose primary instance is a generic
+// step over its own argument, "" for none. Where a claim's own argument stops
+// a step short of its target, the step is its primary instance and its own
+// argument a secondary one (M8): an attack's, which concludes against its
+// target exactly (D138, R22), and a claim's at an exception, which concludes
+// the exception or, in a defence there, its negation (R8). A backing
+// (premise_backing, or a cq_answer for a premise or an assumption of its
+// target, polarity for: a target's part premise names both) reaches in
+// content what it backs, and an amendment (action_amendment) is coded for its
+// amended action with its own scheme (OC6): for them no step is added to
+// restate the target's formula (R6.1). So, whatever its polarity, such a
+// record's primary instance (primary) is no defeasible_modus_ponens or other
+// step that takes as a premise (role premise: defeasible_modus_ponens's
+// ground, never its conditional defeasibly_implies(A,B)) the conclusion, read
+// without spaces, of another instance of the record that has a scheme of its
+// own (neither defeasible_modus_ponens, other nor none). It is said once, of
+// the first such instance in the record's order.
+func genericStep(a Annotation) string {
+	r, _ := a["role"].(map[string]any)
+	kind, _ := r["kind"].(string)
+	tg, _ := a["target"].(map[string]any)
+	act, _ := tg["actual"].(map[string]any)
+	if kind != "premise_backing" && kind != "action_amendment" && !(kind == "cq_answer" && r["polarity"] == "for" && act["part"] == "premise") {
+		return ""
+	}
+	// The primary instance, as primary reads it: the first one marked so,
+	// else the first.
+	insts, _ := a["instances"].([]any)
+	at := -1
+	for k, x := range insts {
+		in, _ := x.(map[string]any)
+		if in == nil {
+			continue
+		}
+		if at < 0 {
+			at = k
+		}
+		if p, _ := in["primary"].(bool); p {
+			at = k
+			break
+		}
+	}
+	if at < 0 {
+		return ""
+	}
+	step := insts[at].(map[string]any)
+	ssc, _ := step["scheme"].(map[string]any)
+	w, _ := ssc["walton_id"].(string)
+	if w != "defeasible_modus_ponens" && w != "other" {
+		return ""
+	}
+	grounds := map[string]bool{}
+	ps, _ := step["premises"].([]any)
+	for _, y := range ps {
+		pm, _ := y.(map[string]any)
+		s, _ := pm["formula"].(string)
+		f := compact(s)
+		neg, p, _ := parseFormula(f)
+		conditional := w == "defeasible_modus_ponens" && !neg && p == "defeasibly_implies"
+		if pm["role"] == "premise" && f != "" && !conditional {
+			grounds[f] = true
+		}
+	}
+	// The claim's own argument: the first other instance with a scheme of
+	// its own whose conclusion the step takes as a premise.
+	for k, x := range insts {
+		in, _ := x.(map[string]any)
+		sc, _ := in["scheme"].(map[string]any)
+		if k == at || in == nil || sc["walton_id"] == "defeasible_modus_ponens" || sc["walton_id"] == "other" || sc["walton_id"] == "none" {
+			continue
+		}
+		cm, _ := in["conclusion"].(map[string]any)
+		g, _ := cm["formula"].(string)
+		if g = compact(g); grounds[g] {
+			return fmt.Sprintf("R26 %s is a generic step (%s) over its own instance %s (%s), whose conclusion %s it takes as a premise: a backing or an amendment takes no step; its own argument is the primary instance (D138; guidelines §6 item 3, §8 R6.1)",
+				pyText(step["id"]), w, pyText(in["id"]), pyText(sc["walton_id"]), g)
+		}
+	}
+	return ""
 }
 
 // goals is an instance's goal premises, as goal_of_agent(P,G), sorted

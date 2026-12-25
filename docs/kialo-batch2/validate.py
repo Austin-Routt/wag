@@ -1,10 +1,14 @@
 """Validate gold.json and lexicon.json (or another annotation file).
 
     python3 -I validate.py [ANNOTATIONS.json] [--case CASE.json] [--items ITEMS.json] [--lexicon LEXICON.json]
-                           [--named-other]
+                           [--named-other] [--d138-steps]
 
 --named-other adds R23, a rule of the records made under the guidelines' version 5 (§7, R5.5): an item with an
 `other` instance names its pattern in notes.candidate_pattern.
+
+--d138-steps makes R26 an error (D138; the guidelines' §6 item 3 and §8, R6.1): a backing or an amendment takes no
+generic step over its own argument. Without it, R26's findings are REPORTED, not errors, and the file passes all the
+same: records made before the check, the releases among them, were not held to it.
 
 Everything it reads is in the repository: walton.yml
 (docs/scheme-registry/walton-clean/), the compendium links
@@ -25,7 +29,8 @@ except for the adjudication records and the pinned inputs.
 
 A file is format 2 when it says so ("format": "wag-annotation/2";
 docs/annotation-records.md, decision D092), else format 1: format 1 is
-checked by the rules it was made under (R1-R11), format 2 by R2-R22, R24 and R25."""
+checked by the rules it was made under (R1-R11), format 2 by R2-R22, R24 and R25, and R26, which it
+reports, or with --d138-steps refuses."""
 import hashlib, json, os, re, sys
 import yaml
 # The batch's JSON reader, gojson.py beside this file, loaded by its path (case GJ1): not through
@@ -56,6 +61,12 @@ ARGS = sys.argv[1:]
 NAMED_OTHER = '--named-other' in ARGS
 if NAMED_OTHER:
     ARGS.remove('--named-other')
+# R26 (D138; guidelines §6 item 3, §8 R6.1): a backing or an amendment takes no generic step over its own argument.
+# Records made before the check, the releases among them, were not held to it, so by default its findings are
+# reported (REPORTED, below), not errors; it is asked for as an error (--d138-steps), as R23 is asked for.
+D138_STEPS = '--d138-steps' in ARGS
+if D138_STEPS:
+    ARGS.remove('--d138-steps')
 REPIN = '--repin' in ARGS
 if REPIN:
     ARGS.remove('--repin')
@@ -177,6 +188,8 @@ ANSWER_SCHEMES = ('bad_outweighs_good', 'good_outweighs_bad', 'better_means', 'f
                   'factor_interference', 'slight_consequence', 'relevant_difference', 'better_course',
                   'bridge_from_exceptional_case', 'greater_good')
 errors, unresolved_values = [], []
+# R26's findings, when it is not asked for as an error (D138_STEPS): reported before the errors, and no error.
+reported = []
 def err(m): errors.append(m)
 
 def split_args(s):
@@ -1164,6 +1177,40 @@ for it in gold['items']:
             if got not in want:
                 err(f'{cid}: R22 an attack at the {a["part"]} {tf} concludes {got or "nothing"}, not {" or ".join(want)} '
                     '(D138)')
+    # R26 (format 2; D138; guidelines §6 item 3, §8 R6.1): a backing or an amendment takes no generic step over its own
+    # argument. Where a claim's own argument stops a step short of its target, the step is its primary instance and its
+    # own argument a secondary one (M8): an attack's, which concludes against its target exactly (D138, R22), and a
+    # claim's at an exception, which concludes the exception or, in a defence there, its negation (R8; §7, R5.4). A
+    # backing (premise_backing, or a cq_answer for a premise or an assumption of its target, polarity for: a target's
+    # part premise names both) reaches in content what it backs, and an amendment (action_amendment) is coded for its
+    # amended action with its own scheme (OC6): for them no step is added to restate the target's formula (R6.1). So,
+    # whatever its polarity, such a record's primary instance is no generic step, defeasible_modus_ponens or other, that
+    # takes as a premise (role premise: defeasible_modus_ponens's ground, never its conditional defeasibly_implies(A,B))
+    # the conclusion, read without spaces, of another instance of the record that has a scheme of its own (neither
+    # defeasible_modus_ponens, other nor none): its own argument is the primary instance. Said once, of the first such
+    # instance in the record's order. Records made before the check, the releases among them, were not held to it: it
+    # is reported (REPORTED, below), not refused, unless it is asked for (--d138-steps).
+    if F2 and own is not None and (r.get('kind') in ('premise_backing', 'action_amendment') or (
+            r.get('kind') == 'cq_answer' and r.get('polarity') == 'for' and a and a.get('part') == 'premise')):
+        w, grounds = own['scheme'].get('walton_id'), set()
+        for pm in own['premises'] if w in ('defeasible_modus_ponens', 'other') else []:
+            f = nows(pm['formula'])
+            neg, p, _ = parse(f)
+            conditional = w == 'defeasible_modus_ponens' and not neg and p == 'defeasibly_implies'
+            if pm['role'] == 'premise' and f and not conditional:
+                grounds.add(f)
+        argument = next((x for x in it['instances'] if x is not own
+                         and x['scheme'].get('walton_id') not in ('defeasible_modus_ponens', 'other', 'none')
+                         and nows((x.get('conclusion') or {}).get('formula')) in grounds), None)
+        if argument is not None:
+            m = (f'{cid}: R26 {own.get("id")} is a generic step ({w}) over its own instance {argument.get("id")} '
+                 f'({argument["scheme"].get("walton_id")}), whose conclusion {nows(argument["conclusion"]["formula"])} it '
+                 'takes as a premise: a backing or an amendment takes no step; its own argument is the primary instance '
+                 '(D138; guidelines §6 item 3, §8 R6.1)')
+            if D138_STEPS:
+                err(m)
+            else:
+                reported.append(m)
     # R15 (format 2): the claim's own argument is in its target instance's
     # context, so that an answer for another situation does not answer it.
     if F2 and own is not None and tp is not None and context_of(own) != context_of(tp):
@@ -1539,6 +1586,12 @@ print('items', len(gold['items']), '| instances', counts['instances'], '| walton
 if unresolved_values:
     print('UNRESOLVED (%d), kept as development material, not scored (docs/annotation-records.md §6):' % len(unresolved_values))
     print('\n'.join('  ' + u for u in unresolved_values))
+# R26's findings, none of them an error unless --d138-steps asks for it: indented, and before the errors, as the
+# unresolved values are, so that a reader of the errors (converge.py reads every line after ERRORS) takes none of them.
+if reported:
+    print('REPORTED (%d), not refused: R26, which records made before it were not held to (--d138-steps refuses them; '
+          'docs/annotation-records.md §10):' % len(reported))
+    print('\n'.join('  ' + u for u in reported))
 if REPIN and F2 and IS_GOLD and errors and all(e.startswith('inputs: R16 ') for e in errors):
     # Only the pins are stale: everything else holds on the current inputs,
     # so pin them (written as the gold is: indent 1, no newline at the end).
@@ -1549,12 +1602,15 @@ if REPIN and F2 and IS_GOLD and errors and all(e.startswith('inputs: R16 ') for 
     errors = []
 if errors:
     print('ERRORS (%d):' % len(errors)); print('\n'.join(errors)); sys.exit(1)
+# R26 is named among the checks passed only when it is asked for as an error (--d138-steps); else what it finds is
+# REPORTED, above.
+R26_OK = 'R26 no generic step over a backing\'s or an amendment\'s own argument, ' if D138_STEPS else ''
 if F2 and IS_GOLD:
     print('OK: order, schemes and bindings, premises/conclusions = walton.yml instantiations, R2, R4, R7, R8, R9, R10, R11, '
           'R12 ids, R13 exact targets, R14 actors and actions and the thesis by its kind, R15 contexts, R16 the field contract '
           'and the pinned inputs, R17 verifications, R18 explicit fit, R19 cited inferences, R20 the discussion\'s instances, '
           'R21 the gold\'s English, R22 attacks against their targets, R24 one case for each rule family conclusion, '
-          'R25 popular opinion\'s reason from its instance, atoms in lexicon or proposed')
+          'R25 popular opinion\'s reason from its instance, ' + R26_OK + 'atoms in lexicon or proposed')
 elif F2:
     # A file that is not the adjudicated gold is not checked for R21, its adjudication records or the pinned inputs
     # (this file's first lines): the line named them as checked all the same (the review of 13 December 2026, P2).
@@ -1562,7 +1618,7 @@ elif F2:
           'R12 ids, R13 exact targets, R14 actors and actions and the thesis by its kind, R15 contexts, R16 the field contract, '
           'R17 verifications, R18 explicit fit, R19 cited inferences, R20 the discussion\'s instances, R22 attacks against '
           'their targets, R24 one case for each rule family conclusion, R25 popular opinion\'s reason from its instance, '
-          'atoms in lexicon or proposed (not the adjudicated gold: R21 its English, the adjudication records and the '
-          'pinned inputs are not checked)')
+          + R26_OK + 'atoms in lexicon or proposed (not the adjudicated gold: R21 its English, the adjudication records and '
+          'the pinned inputs are not checked)')
 else:
     print('OK: order, schemes and bindings, premises/conclusions = walton.yml instantiations, R1, R2, R4, R7, R8, R9, R10, R11, target formulas in primary instances, atoms in lexicon')

@@ -13,15 +13,18 @@ import (
 // Round 3 of change 6 (a)'s D047 review (2026-12-25), in the Go check as
 // validate.py words it: R24, a conclusion of the rule family is about one
 // case (guidelines §3.2; D024, D186 #3 and X4), and R25, popular opinion's
-// reason has its parent in the record (D011; guidelines §8 item 6; D186 6).
-// test_validate.py has the same cases (RuleFamilyConclusions, PC1-PC6, and
-// PopularOpinionReason, PO1-PO6), planted in the gold, here read as an
-// annotator's file; TestCheckInAgreesWithValidatePy runs both checks on some
-// of them (its aimed defects).
+// reason has its parent in the record (D011; guidelines §8 item 6; D186 6);
+// and since, R26, asked for: a backing or an amendment takes no generic step
+// over its own argument (D138; guidelines §6 item 3, §8 R6.1).
+// test_validate.py has the same cases (RuleFamilyConclusions, PC1-PC6,
+// PopularOpinionReason, PO1-PO6, and GenericSteps, GS1-GS7), planted in the
+// gold, here read as an annotator's file; TestCheckInAgreesWithValidatePy
+// runs both checks on some of them (its aimed defects).
 
 // c6Gloss is test_validate.py's GLOSS: the planted instances' atoms, the
 // engine's examples (wag/internal/carneades: change6_round2_test.go's
-// precedent, change6_test.go's popular opinion), each proposed with its
+// precedent, change6_test.go's popular opinion, rules_f20_test.go's
+// rule_prescriptive and defeasible modus ponens), each proposed with its
 // English by the record that names it (D142).
 var c6Gloss = map[string]string{
 	"heating_rule":              "the rule that a tenant may withhold rent while the heating is left broken",
@@ -34,29 +37,35 @@ var c6Gloss = map[string]string{
 	"tenants_may_withhold_rent": "tenants may withhold rent",
 	"tap_water_safe":            "the tap water is safe to drink",
 	"warm_greeting_eases":       "a warm greeting eases a meeting",
+	"beef_impact_greater":       "beef does more harm to the climate than other meat",
+	"tax_beef_higher":           "beef is taxed more highly than other meat",
+	"card_paid":                 "the bill is paid by card",
+	"payment_recorded":          "the payment is recorded",
+	"payment_rule":              "the shop's rule that a card payment is recorded",
 }
 
 // planted is an instance to plant in a record: a scheme of walton.yml with
-// its bindings, or other with its premises and its conclusion.
+// its bindings, other with its premises and its conclusion, or none with its
+// conclusion alone.
 type planted struct {
 	scheme     string
 	bindings   map[string]string
 	primary    bool
 	status     map[string]string // a formula's status, where it is not supplied
 	premises   [][2]string       // other's: role and formula
-	conclusion string            // other's
+	conclusion string            // other's and none's
 }
 
 var instanceNumber = regexp.MustCompile(`#([0-9]+)$`)
 
 // plant is test_validate.py's plant_instance: the instance in a record, its
 // formulas its scheme's with the bindings put in, each supplied but where
-// status gives another, its fit reconstructed, its id the record's next
-// (after its instances' and its retired ids); every atom of c6Gloss that it
-// names is proposed by the record. It returns the instance.
+// status gives another, its fit reconstructed (none's none), its id the
+// record's next (after its instances' and its retired ids); every atom of
+// c6Gloss that it names is proposed by the record. It returns the instance.
 func (p planted) plant(schemes map[string]waltonScheme, it map[string]any) map[string]any {
 	pairs, concl := p.premises, p.conclusion
-	if p.scheme != "other" {
+	if p.scheme != "other" && p.scheme != "none" {
 		sc, ok := schemes[p.scheme]
 		if !ok {
 			panic("walton.yml has no " + p.scheme)
@@ -85,7 +94,7 @@ func (p planted) plant(schemes map[string]waltonScheme, it map[string]any) map[s
 			}
 		}
 	}
-	var ps []any
+	ps := []any{}
 	for _, pr := range pairs {
 		st := "supplied"
 		if s, ok := p.status[pr[1]]; ok {
@@ -97,8 +106,12 @@ func (p planted) plant(schemes map[string]waltonScheme, it map[string]any) map[s
 	for k, v := range p.bindings {
 		bm[k] = v
 	}
+	fit := "reconstructed"
+	if p.scheme == "none" {
+		fit = "none"
+	}
 	in := map[string]any{"id": fmt.Sprintf("%s#%d", it["kialo_claim_id"], n+1), "primary": p.primary,
-		"scheme":   map[string]any{"walton_id": p.scheme, "compendium": nil, "wag_id": nil, "fit": "reconstructed", "confidence": 0.5, "alternatives": []any{}},
+		"scheme":   map[string]any{"walton_id": p.scheme, "compendium": nil, "wag_id": nil, "fit": fit, "confidence": 0.5, "alternatives": []any{}},
 		"bindings": bm, "premises": ps, "conclusion": map[string]any{"formula": concl, "en": concl}}
 	it["instances"] = append(insts, in)
 	named := atomArg.FindAllString(concl, -1)
@@ -364,4 +377,126 @@ func TestPopularOpinionReasonHasItsParent(t *testing.T) {
 	if !reflect.DeepEqual(concludes, []string{"popular_opinion"}) || !reflect.DeepEqual(takes, []string{"bridge_from_popular_opinion"}) {
 		t.Errorf("PO6: reason_in_favor(A) is concluded by %v and taken by %v", concludes, takes)
 	}
+}
+
+// Cases GS1-GS7 (test_validate.py's GenericSteps): R26, which the Go check
+// reads only when it is asked for (Collection.D138Steps, validate.py's
+// --d138-steps), since its every finding is a problem: a backing or an
+// amendment takes no generic step over its own argument (D138; guidelines §6
+// item 3, §8 R6.1). Where validate.py reports a record, the check asked for
+// refuses it with validate.py's message, and the check not asked for says
+// nothing.
+func TestBackingsAndAmendmentsTakeNoGenericStep(t *testing.T) {
+	d, c := builtin(t)
+	asked := *c
+	asked.D138Steps = true
+	const ground = "is_required(tax_beef_higher)"
+	own := planted{scheme: "rule_prescriptive", bindings: map[string]string{"A": "beef_impact_greater", "C": "tax_beef_higher"}}
+	// lift is test_validate.py's: in a claim's record, its instances made
+	// secondary, the claim's own argument (a rule_prescriptive instance, or
+	// one of the scheme named that concludes the ground) and, as the primary
+	// instance, a generic step from from to concl. It returns the step's id
+	// and the own instance's.
+	lift := func(set map[string]Annotation, claim, concl, step, scheme, from string) (string, string) {
+		a := set[claim]
+		for _, x := range a["instances"].([]any) {
+			x.(map[string]any)["primary"] = false
+		}
+		o := own
+		switch scheme {
+		case "defeasible_modus_ponens":
+			o = planted{scheme: scheme, bindings: map[string]string{"A": "card_paid", "B": ground}}
+		case "other":
+			o = planted{scheme: scheme, premises: [][2]string{{"premise", "card_paid"}}, conclusion: ground}
+		case "none":
+			o = planted{scheme: scheme, conclusion: ground}
+		}
+		oi := o.plant(c.schemes, a)
+		s := planted{scheme: step, bindings: map[string]string{"A": from, "B": concl}, primary: true}
+		if step == "other" {
+			s = planted{scheme: step, premises: [][2]string{{"premise", from}}, conclusion: concl, primary: true}
+		}
+		return pyText(s.plant(c.schemes, a)["id"]), pyText(oi["id"])
+	}
+	message := func(step, oid, w string) string {
+		return "R26 " + step + " is a generic step (" + w + ") over its own instance " + oid + " (rule_prescriptive), whose conclusion " + ground +
+			" it takes as a premise: a backing or an amendment takes no step; its own argument is the primary instance (D138; guidelines §6 item 3, §8 R6.1)"
+	}
+	check := func(name string, set map[string]Annotation, want map[string][]string) {
+		t.Helper()
+		if got := findings(c, d, set); len(got) > 0 {
+			t.Errorf("%s, not asked for: %q", name, got)
+		}
+		if got := findings(&asked, d, set); !reflect.DeepEqual(got, sortedWant(want)) {
+			t.Errorf("%s, asked for: %q, want %q", name, got, want)
+		}
+	}
+	const backed = "good(reduced_unhealthy_meat_consumption)"
+	// GS1: a premise_backing's step, defeasible_modus_ponens or other, the
+	// step's premise written with spaces too.
+	for _, w := range []string{"defeasible_modus_ponens", "other"} {
+		set := annotatorGold(t, d)
+		s, o := lift(set, "13292.3", backed, w, "rule_prescriptive", ground)
+		check("GS1, "+w, set, map[string][]string{"13292.3": {message(s, o, w)}})
+	}
+	if got, want := message("13292.3#3", "13292.3#2", "defeasible_modus_ponens"), "R26 13292.3#3 is a generic step (defeasible_modus_ponens) over its own instance 13292.3#2 (rule_prescriptive), whose conclusion is_required(tax_beef_higher) it takes as a premise: a backing or an amendment takes no step; its own argument is the primary instance (D138; guidelines §6 item 3, §8 R6.1)"; got != want {
+		t.Errorf("GS1, the message: %q, want %q", got, want)
+	}
+	set := annotatorGold(t, d)
+	s, o := lift(set, "13292.3", backed, "defeasible_modus_ponens", "rule_prescriptive", ground)
+	for _, x := range set["13292.3"]["instances"].([]any) {
+		if in := x.(map[string]any); in["id"] == s {
+			for _, y := range in["premises"].([]any) {
+				if pm := y.(map[string]any); pm["formula"] == ground {
+					pm["formula"] = "is_required( tax_beef_higher )"
+				}
+			}
+		}
+	}
+	check("GS1, with spaces", set, map[string][]string{"13292.3": {message(s, o, "defeasible_modus_ponens")}})
+	// GS2: a cq_answer for a premise of its target is a backing.
+	set = annotatorGold(t, d)
+	s, o = lift(set, "13292.141", "causes(meat_production,significant_ghg_emissions)", "defeasible_modus_ponens", "rule_prescriptive", ground)
+	check("GS2", set, map[string][]string{"13292.141": {message(s, o, "defeasible_modus_ponens")}})
+	// GS3: an amendment, for its target (13292.46) or against it (13292.190).
+	for claim, concl := range map[string]string{"13292.46": "should_be_performed(tax_meat)", "13292.190": "¬should_be_performed(tax_meat)"} {
+		set = annotatorGold(t, d)
+		s, o = lift(set, claim, concl, "defeasible_modus_ponens", "rule_prescriptive", ground)
+		check("GS3, "+claim, set, map[string][]string{claim: {message(s, o, "defeasible_modus_ponens")}})
+	}
+	// GS4: an attack's step (a rebuttal's, a premise attack's), as the gold's
+	// 13292.29 and 13292.233 have theirs, and a defence's at an exception.
+	for claim, concl := range map[string]string{"13292.5": "¬should_be_performed(tax_meat)", "13292.204": "¬brings_about(tax_meat,starvation_from_reduced_meat_access)"} {
+		set = annotatorGold(t, d)
+		lift(set, claim, concl, "defeasible_modus_ponens", "rule_prescriptive", ground)
+		check("GS4, "+claim, set, nil)
+	}
+	set = annotatorGold(t, d)
+	set["13292.182"]["role"].(map[string]any)["polarity"] = "for"
+	lift(set, "13292.182", "¬interference(reduced_meat_consumption,more_anemia_cases)", "defeasible_modus_ponens", "rule_prescriptive", ground)
+	check("GS4, a defence at an exception", set, nil)
+	// GS5: a step from a ground that no instance concludes; and the step's
+	// conditional, which an established rule of the record concludes.
+	set = annotatorGold(t, d)
+	lift(set, "13292.3", backed, "defeasible_modus_ponens", "rule_prescriptive", "card_paid")
+	check("GS5, a ground no instance concludes", set, nil)
+	set = annotatorGold(t, d)
+	for _, x := range set["13292.3"]["instances"].([]any) {
+		x.(map[string]any)["primary"] = false
+	}
+	planted{scheme: "established_rule", bindings: map[string]string{"R": "payment_rule", "C": "defeasibly_implies(card_paid,payment_recorded)"}}.plant(c.schemes, set["13292.3"])
+	planted{scheme: "defeasible_modus_ponens", bindings: map[string]string{"A": "card_paid", "B": "payment_recorded"}, primary: true}.plant(c.schemes, set["13292.3"])
+	check("GS5, the conditional", set, nil)
+	// GS6: a step over a none, other or generic instance.
+	for _, scheme := range []string{"none", "other", "defeasible_modus_ponens"} {
+		set = annotatorGold(t, d)
+		lift(set, "13292.3", backed, "defeasible_modus_ponens", scheme, ground)
+		check("GS6, "+scheme, set, nil)
+	}
+	// GS7: the gold, its two steps attacks', and two records at once.
+	check("GS7, the gold", annotatorGold(t, d), nil)
+	set = annotatorGold(t, d)
+	s, o = lift(set, "13292.3", backed, "defeasible_modus_ponens", "rule_prescriptive", ground)
+	s2, o2 := lift(set, "13292.46", "should_be_performed(tax_meat)", "defeasible_modus_ponens", "rule_prescriptive", ground)
+	check("GS7, two records", set, map[string][]string{"13292.3": {message(s, o, "defeasible_modus_ponens")}, "13292.46": {message(s2, o2, "defeasible_modus_ponens")}})
 }

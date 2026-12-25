@@ -1,9 +1,11 @@
 """Planted-defect tests of validate.py's rules: R8 to R11 (decisions D075 and
 D089; proposal D004-D075), the identity contract's R12 to R17 with the
 format-2 forms of R4, R9 and R10 (decision D092, D039;
-docs/annotation-records.md), R20 (D096) and R21 (a gold's English), and since
+docs/annotation-records.md), R20 (D096) and R21 (a gold's English), since
 round 3 of change 6's D047 review R24 (a rule family conclusion is one case's)
-and R25 (popular opinion's reason has its parent).
+and R25 (popular opinion's reason has its parent), and since change 6 (a)
+after that round R26 (a backing or an amendment takes no generic step over its
+own argument, D138), reported, or refused with --d138-steps.
 
     python3 -I test_validate.py
 
@@ -102,17 +104,18 @@ def render_english(g):
     return g
 
 
-def run(gold, case=None, pin=True, items=None, english=True, python=sys.executable):
+def run(gold, case=None, pin=True, items=None, english=True, python=sys.executable, args=()):
     """validate.py's exit status, its error lines and its whole output. With
     a case, it is written beside the gold and named with --case, and the
     gold's pin follows it unless pin is false; so with items (--items). Its
     formulas get walton.yml's English first (render_english) unless english
-    is false. python is the interpreter it runs under (case SC21)."""
+    is false. python is the interpreter it runs under (case SC21); args are
+    more of validate.py's arguments (--d138-steps)."""
     if english:
         gold = render_english(gold)
     with tempfile.TemporaryDirectory() as d:
         path = os.path.join(d, 'gold.json')
-        cmd = [python, '-I', '-B', os.path.join(DOC, 'validate.py'), path]
+        cmd = [python, '-I', '-B', os.path.join(DOC, 'validate.py'), path, *args]
         for name, value, flag in (('case.json', case, '--case'), ('items.json', items, '--items')):
             if value is None:
                 continue
@@ -3689,35 +3692,39 @@ class OrdinaryAttacks(unittest.TestCase):
 
 with open(os.path.join(REPO, 'docs', 'scheme-registry', 'walton-clean', 'walton.yml'), encoding='utf-8') as fh:
     SCHEMES = {s['id']: s for s in yaml.safe_load(fh)['argument_schemes']}
-# Atoms of our own for the planted instances of R24 and R25, the engine's examples (wag/internal/carneades:
-# change6_round2_test.go's precedent, change6_test.go's popular opinion), each proposed with its English by the record
-# that names it (D142).
+# Atoms of our own for the planted instances of R24, R25 and R26, the engine's examples (wag/internal/carneades:
+# change6_round2_test.go's precedent, change6_test.go's popular opinion, rules_f20_test.go's rule_prescriptive and
+# defeasible modus ponens), each proposed with its English by the record that names it (D142).
 GLOSS = {'heating_rule': 'the rule that a tenant may withhold rent while the heating is left broken',
          'council_case': 'the council tenancy case', 'tribunal_case': "last year's tribunal case",
          'our_tenancy': 'our tenancy', 'their_tenancy': 'their tenancy',
          'we_may_withhold_rent': 'we may withhold our rent', 'they_may_withhold_rent': 'they may withhold their rent',
          'tenants_may_withhold_rent': 'tenants may withhold rent',
-         'tap_water_safe': 'the tap water is safe to drink', 'warm_greeting_eases': 'a warm greeting eases a meeting'}
+         'tap_water_safe': 'the tap water is safe to drink', 'warm_greeting_eases': 'a warm greeting eases a meeting',
+         'beef_impact_greater': 'beef does more harm to the climate than other meat',
+         'tax_beef_higher': 'beef is taxed more highly than other meat', 'card_paid': 'the bill is paid by card',
+         'payment_recorded': 'the payment is recorded', 'payment_rule': "the shop's rule that a card payment is recorded"}
 
 
 def plant_instance(g, cid, scheme, bindings=None, primary=False, status=None, premises=None, conclusion=None):
     """Plant in cid's record an instance of a scheme of walton.yml, secondary unless primary is asked: its formulas the
     scheme's with the bindings put in, each supplied but where status gives a formula another, its fit reconstructed.
-    An other instance has the premises given, as (role, formula) pairs, and the conclusion given. Every atom of GLOSS
-    that it names is proposed by the record, with its English (D142). Returns the instance."""
+    An other instance has the premises given, as (role, formula) pairs, and the conclusion given; a none instance, a
+    bare assertion, the conclusion alone, its fit none. Every atom of GLOSS that it names is proposed by the record,
+    with its English (D142). Returns the instance."""
     it = item(g, cid)
     bindings = dict(bindings or {})
     sub = lambda f: re.sub(r'\b[A-Z][A-Za-z0-9_]*\b', lambda m: bindings.get(m.group(0), m.group(0)), f)
-    if scheme == 'other':
-        pairs, concl = premises, conclusion
+    if scheme in ('other', 'none'):
+        pairs, concl = premises or [], conclusion
     else:
         sch = SCHEMES[scheme]
         pairs = [(role, sub(f)) for role, key in (('premise', 'premises'), ('assumption', 'assumptions'),
                                                     ('exception', 'exceptions')) for f in sch.get(key) or []]
         concl = sub(sch['conclusions'][0])
     ins = {'id': next_id(it), 'primary': primary,
-           'scheme': {'walton_id': scheme, 'compendium': None, 'wag_id': None, 'fit': 'reconstructed', 'confidence': 0.5,
-                      'alternatives': []},
+           'scheme': {'walton_id': scheme, 'compendium': None, 'wag_id': None,
+                      'fit': 'none' if scheme == 'none' else 'reconstructed', 'confidence': 0.5, 'alternatives': []},
            'bindings': bindings,
            'premises': [{'role': role, 'formula': f, 'en': f, 'status': (status or {}).get(f, 'supplied')}
                         for role, f in pairs],
@@ -3959,6 +3966,162 @@ class PopularOpinionReason(unittest.TestCase):
         takes = sorted(k for k, s in SCHEMES.items()
                        if any(re.match(r'reason_in_favor\(', f) for f in (s.get('premises') or []) + (s.get('assumptions') or [])))
         self.assertEqual((concludes, takes), (['popular_opinion'], ['bridge_from_popular_opinion']))
+
+
+def reported_lines(out):
+    """validate.py's REPORTED lines, R26's findings where it is not asked for as an error, without their indent: as
+    many as its heading counts. [] when it reports nothing."""
+    lines = out.splitlines()
+    at = [k for k, line in enumerate(lines) if line.startswith('REPORTED (')]
+    if not at:
+        return []
+    block = []
+    for line in lines[at[0] + 1:]:
+        if not line.startswith('  '):
+            break
+        block.append(line[2:])
+    assert len(at) == 1 and re.match(r'REPORTED \((\d+)\)', lines[at[0]]).group(1) == str(len(block)), out
+    return block
+
+
+class GenericSteps(unittest.TestCase):
+    """R26 (D138; guidelines §6 item 3, §8 R6.1): a backing or an amendment takes no generic step over its own argument.
+    A record whose role is premise_backing or action_amendment, of either polarity, or a cq_answer for a premise of its
+    target (polarity for), whose primary instance is a defeasible_modus_ponens or other step that takes as a premise the
+    conclusion of another of its instances, one with a scheme of its own, is REPORTED once, naming both, and passes; with
+    --d138-steps it is refused (cases GS1-GS3). An attack's step is D138's, and a defence's at an exception R8's: not read
+    (GS4); nor is a step from what no such instance concludes, defeasible_modus_ponens's conditional not read (GS5), nor
+    one over a none, other or generic instance (GS6). Every case is checked with and without the flag, and the gold
+    passes both ways, reporting nothing (GS7). The instances are planted in the gold, the record's own made secondary;
+    examples of our own (the engine's, rules_f20_test.go)."""
+
+    OWN = {'A': 'beef_impact_greater', 'C': 'tax_beef_higher'}  # rule_prescriptive's bindings, concluding GROUND
+    GROUND = 'is_required(tax_beef_higher)'
+
+    def lift(self, g, cid, concl, step='defeasible_modus_ponens', own='rule_prescriptive', ground=None):
+        """In cid's record, its instances made secondary: the claim's own argument (a rule_prescriptive instance, or one
+        of own's scheme that concludes GROUND) and, as the primary instance, a generic step of step's scheme from ground
+        (GROUND unless it is given) to concl. Returns the step's id and the own instance's."""
+        ground = ground or self.GROUND
+        for x in item(g, cid)['instances']:
+            x['primary'] = False
+        if own == 'rule_prescriptive':
+            o = plant_instance(g, cid, own, self.OWN)
+        elif own == 'defeasible_modus_ponens':
+            o = plant_instance(g, cid, own, {'A': 'card_paid', 'B': self.GROUND})
+        else:
+            o = plant_instance(g, cid, own, premises=[('premise', 'card_paid')] if own == 'other' else [],
+                               conclusion=self.GROUND)
+        if step == 'defeasible_modus_ponens':
+            s = plant_instance(g, cid, step, {'A': ground, 'B': concl}, primary=True)
+        else:
+            s = plant_instance(g, cid, 'other', premises=[('premise', ground)], conclusion=concl, primary=True)
+        return s['id'], o['id']
+
+    def message(self, cid, step, own, w='defeasible_modus_ponens'):
+        return (f'{cid}: R26 {step} is a generic step ({w}) over its own instance {own} (rule_prescriptive), whose '
+                f'conclusion {self.GROUND} it takes as a premise: a backing or an amendment takes no step; its own argument '
+                'is the primary instance (D138; guidelines §6 item 3, §8 R6.1)')
+
+    def check(self, g, want):
+        """validate.py passes g with R26's findings want REPORTED, and no error; with --d138-steps it refuses them, the
+        same lines its errors, and reports nothing."""
+        code, errors, out = run(g)
+        self.assertNotIn('Traceback', out)
+        self.assertEqual((code, errors, reported_lines(out)), (0, [], want), out)
+        code, errors, out = run(g, args=['--d138-steps'])
+        self.assertNotIn('Traceback', out)
+        self.assertEqual((code, errors, reported_lines(out)), (1 if want else 0, want, []), out)
+
+    def test_gs1_a_backings_step(self):
+        # A premise_backing whose primary instance is a generic step from its own argument's conclusion to the premise
+        # it backs, defeasible_modus_ponens or other, the step's premise written with spaces too.
+        for w in ('defeasible_modus_ponens', 'other'):
+            with self.subTest(step=w):
+                g = copy.deepcopy(GOLD)
+                s, o = self.lift(g, '13292.3', 'good(reduced_unhealthy_meat_consumption)', step=w)
+                self.check(g, [self.message('13292.3', s, o, w)])
+        self.assertEqual(self.message('13292.3', '13292.3#3', '13292.3#2'),
+                         '13292.3: R26 13292.3#3 is a generic step (defeasible_modus_ponens) over its own instance '
+                         '13292.3#2 (rule_prescriptive), whose conclusion is_required(tax_beef_higher) it takes as a premise: '
+                         'a backing or an amendment takes no step; its own argument is the primary instance (D138; '
+                         'guidelines §6 item 3, §8 R6.1)')
+        g = copy.deepcopy(GOLD)
+        s, o = self.lift(g, '13292.3', 'good(reduced_unhealthy_meat_consumption)')
+        for pm in inst(g, s)['premises']:
+            if pm['formula'] == self.GROUND:
+                pm['formula'] = 'is_required( tax_beef_higher )'
+        self.check(g, [self.message('13292.3', s, o)])
+
+    def test_gs2_an_answer_for_a_premise(self):
+        # A cq_answer for a premise of its target (polarity for) is a backing (§8, R6.1).
+        g = copy.deepcopy(GOLD)
+        s, o = self.lift(g, '13292.141', 'causes(meat_production,significant_ghg_emissions)')
+        self.check(g, [self.message('13292.141', s, o)])
+
+    def test_gs3_an_amendments_step(self):
+        # An amendment is coded for its amended action with its own scheme (OC6), whether it is for its target
+        # (13292.46) or against it (13292.190).
+        for cid, concl in (('13292.46', 'should_be_performed(tax_meat)'), ('13292.190', '¬should_be_performed(tax_meat)')):
+            with self.subTest(claim=cid):
+                g = copy.deepcopy(GOLD)
+                s, o = self.lift(g, cid, concl)
+                self.check(g, [self.message(cid, s, o)])
+
+    def test_gs4_an_attack_and_a_defence_at_an_exception_take_their_step(self):
+        # D138 wants an attack's step: a rebuttal's, to the opposite of its target's conclusion, and a premise attack's,
+        # to its premise's negation (R22), as the gold's 13292.29 and 13292.233 have theirs. A defence at an exception
+        # (a cq_answer for it) steps to the exception's negation (R8; §7, R5.4). None is read.
+        for cid, concl in (('13292.5', '¬should_be_performed(tax_meat)'),
+                           ('13292.204', '¬brings_about(tax_meat,starvation_from_reduced_meat_access)')):
+            with self.subTest(claim=cid):
+                g = copy.deepcopy(GOLD)
+                self.lift(g, cid, concl)
+                self.check(g, [])
+        g = copy.deepcopy(GOLD)
+        item(g, '13292.182')['role']['polarity'] = 'for'
+        self.lift(g, '13292.182', '¬interference(reduced_meat_consumption,more_anemia_cases)')
+        self.check(g, [])
+
+    def test_gs5_a_step_from_what_no_instance_concludes(self):
+        # A backing's defeasible_modus_ponens from a ground that no instance of the record concludes, its own argument
+        # concluding another formula, is not read; nor is the step's conditional, which an instance of the record
+        # concludes here (an established rule that a card payment is recorded): the ground is its premise read.
+        g = copy.deepcopy(GOLD)
+        self.lift(g, '13292.3', 'good(reduced_unhealthy_meat_consumption)', ground='card_paid')
+        self.check(g, [])
+        g = copy.deepcopy(GOLD)
+        for x in item(g, '13292.3')['instances']:
+            x['primary'] = False
+        plant_instance(g, '13292.3', 'established_rule', {'R': 'payment_rule', 'C': 'defeasibly_implies(card_paid,payment_recorded)'})
+        plant_instance(g, '13292.3', 'defeasible_modus_ponens', {'A': 'card_paid', 'B': 'payment_recorded'}, primary=True)
+        self.check(g, [])
+
+    def test_gs6_a_step_over_a_none_other_or_generic_instance(self):
+        # The instance whose conclusion the step takes is the claim's own argument only when it has a scheme of its own:
+        # a bare assertion (none), an other step or a defeasible_modus_ponens step is none.
+        for own in ('none', 'other', 'defeasible_modus_ponens'):
+            with self.subTest(own=own):
+                g = copy.deepcopy(GOLD)
+                self.lift(g, '13292.3', 'good(reduced_unhealthy_meat_consumption)', own=own)
+                self.check(g, [])
+
+    def test_gs7_the_gold_and_the_flag(self):
+        # The gold reports nothing and passes with the flag too: its two generic steps over a claim's own argument are
+        # attacks' (13292.29, a rebuttal, and 13292.233, an answer against a premise). The OK line names R26 only when it
+        # is asked for. Two records' findings are reported in the file's order, counted in the heading.
+        for args in ([], ['--d138-steps']):
+            with self.subTest(args=args):
+                code, errors, out = run(GOLD, args=args)
+                self.assertEqual((code, errors, reported_lines(out)), (0, [], []), out)
+                self.assertEqual(('R26 ' in out.splitlines()[-1], out.splitlines()[-1].startswith('OK: ')), (bool(args), True), out)
+        g = copy.deepcopy(GOLD)
+        a = self.lift(g, '13292.3', 'good(reduced_unhealthy_meat_consumption)')
+        b = self.lift(g, '13292.46', 'should_be_performed(tax_meat)')
+        self.check(g, [self.message('13292.46', *b), self.message('13292.3', *a)])
+        code, errors, out = run(g)
+        self.assertIn('\nREPORTED (2), not refused: R26, which records made before it were not held to (--d138-steps '
+                      'refuses them; docs/annotation-records.md §10):\n  13292.46: R26 ', out)
 
 
 if __name__ == '__main__':
