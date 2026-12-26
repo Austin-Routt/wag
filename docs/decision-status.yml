@@ -7,11 +7,12 @@
 # A pending or partial decision names its blocker, and the register says what is left ("to apply:").
 # Updated on 2026-12-24 on change 6 (a)'s branch (the system review of that day, DOC-5 and DOC-9): each decision
 # the branch applies was checked in its code and data, and its status, evidence, note and blocker made to say so.
-# "Applied on this branch" holds only here until the merge, which waits for the change's outside review (the
-# D047 package) and its API gate (D121); a fault the review finds is fixed before.
+# Change 6 (a) was merged into the live branch on 2026-12-26 (28d3da1), after its D047 review and its API gate
+# (D121) kept it, with the owner's acceptance: since then "applied on this branch" in a note means on the live
+# branch, and D186, D187 and D188 are decided.
 format: wag-decision-status/1
 audited: '2026-12-21'
-updated: '2026-12-24'
+updated: '2026-12-26'
 decisions:
   D001:
     status: applied
@@ -1739,14 +1740,41 @@ decisions:
     - docs/scheme-registry/walton-clean/check/main.go (the checker compares through the normalizer)
     note: change 6 (b), B2; the replays' statements renamed to this key, no row or label changed (REGISTER-C6.md §6)
   D186:
-    status: open
-    verified: false
-    note: applied on change 6 (a)'s branch; decided by the D047 review and kept by change 6's gate before the merge
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+      annotation: applied
+    evidence:
+    - docs/proposals/D186.yml
+    - docs/scheme-registry/walton-clean/CHANGELOG.md
+    - docs/kialo-batch2/recode_c6.py
+    note: 'change 6 (a), merged on 2026-12-26 (28d3da1); each of its sixteen fixes has its own entry; the catalogue''s
+      and the game''s data are generated from walton.yml (catalogue-gen, in the gate); the releases follow as copies made
+      by recode_c6.py, the originals kept'
   D187:
-    status: open
-    verified: false
-    note: applied on change 6 (a)'s branch; decided by the D047 review and kept by change 6's gate before the merge
+    status: applied
+    verified: true
+    components:
+      annotation: applied
+    evidence:
+    - docs/kialo-batch2/guidelines.md (§8, version 6)
+    - wag/data/annotation/kialo-13292-batch2/guidelines.md
+    - docs/kialo-batch2/validate.py (R24 to R26)
+    - wag/cmd/wag-llm/prompts_test.go (the annotators' prompt pinned, 23f93f87...)
+    note: change 6 (a), merged on 2026-12-26 (28d3da1); the two copies of the guidelines are identical, and the gate's
+      third run used this prompt byte for byte
   D188:
-    status: open
-    verified: false
-    note: applied on change 6 (a)'s branch; decided by the D047 review and kept by change 6's gate before the merge
+    status: applied
+    verified: true
+    components:
+      catalogue: applied
+      game: applied
+      annotation: applied
+    evidence:
+    - docs/proposals/D188.yml
+    - docs/scheme-registry/walton-clean/walton.yml (partial_ground, definition_unfolding and reductio; no track_record)
+    - wag/data/catalogue/schemes/partial_ground.yml
+    - docs/candidates.yml (C028, C029 and C036 added; C037 a candidate again)
+    note: change 6 (a), merged on 2026-12-26 (28d3da1); C028 and C029 are D176's too

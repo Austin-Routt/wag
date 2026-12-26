@@ -5997,12 +5997,38 @@ decisions:
   - release
   decider: owner
   priority: 2
-  status: open
+  status: decided
   docs:
   - docs/proposals/D186.yml
   - wag-workspace verify/change6-2026-12-23/REGISTER-C6.md (§2, the third and sixth amendments)
   - wag-workspace verify/change6-2026-12-23/decisions/INDEX.md (X1 to X3, F4 to F14)
 
+  decided:
+    date: '2026-12-26'
+    by: 'owner ("Merge change 6"), after the D047 review, read under the owner''s standing rule of 2026-11-22, and change 6''s gate (D121), which kept change 6 (a) on its third run; the settled forms the developer''s, under the owner''s rule of 2026-12-25'
+    decision: >-
+      Proposal D186 as applied: the sixteen fixes the owner decided earlier
+      (D002, D010 to D013, D015 to D018, D032, D034 to D038 and D058) and
+      D083's two domain versions (C008, C013), in walton.yml. Its
+      settlements stand, questions of form that are the developer's under
+      the owner's rule of 2026-12-25 (not D166, which covers dataset claims
+      only), checked by the D047 review: the forms X1 and X2, and round 2's
+      X4 and X5, settled from the literature, and F4, F7, F10, F13 and F14,
+      settled by the notes (wag-workspace
+      verify/change6-2026-12-23/decisions/INDEX.md); X3 is the rule
+      family's (proposal D019-D020-D024-D026). The D047 review's three
+      rounds (2026-12-25) found faults in each; the developer checked each
+      against the decisions it cites and fixed every one that held, round
+      3's open points among them: a link too weak for a causal bridge's
+      conclusion is an undercutter at that bridge's inference; R24 refuses
+      a conclusion bound for two cases; R25 requires of a bridged or
+      supplied reason_in_favor(A) its popular_opinion parent. Kept with
+      D187 by change 6's gate on its third run (D187 gives the three runs)
+      and accepted by the owner on 2026-12-26 ("Merge change 6"), with
+      round 3's settlements. The releases follow as copies made by
+      recode_c6.py, the originals kept (REGISTER-C6.md §4). Adopted; merged
+      from fff51f9.
+    recorded: 'docs/proposals/D186.yml; docs/scheme-registry/walton-clean/walton.yml and CHANGELOG.md, and the catalogue and game data generated from them; docs/kialo-batch2/validate.py and wag/internal/annotate (R24, R25); docs/kialo-batch2/recode_c6.py; docs/decision-status.yml D186; wag-workspace verify/change6-2026-12-23/REGISTER-C6.md, decisions/INDEX.md and d047/read/ (VERIFY-REVIEW.md, VERIFY-REVIEW2.md, VERIFY-REVIEW3.md)'
 - id: D187
   title: The coding guidelines' version 6
   question: Version 6 of the annotators' guidelines (docs/kialo-batch2/guidelines.md, §8) adds the coding rules change 6
@@ -6015,11 +6041,47 @@ decisions:
   - release
   decider: owner
   priority: 2
-  status: open
+  status: decided
   docs:
   - docs/kialo-batch2/guidelines.md
   - wag-workspace verify/change6-2026-12-23/REGISTER-C6.md (§2, the sixth amendment)
 
+  decided:
+    date: '2026-12-26'
+    by: 'owner ("Merge change 6"), after the D047 review, read under the owner''s standing rule of 2026-11-22, and change 6''s gate (D121), which kept change 6 (a) on its third run'
+    decision: >-
+      The guidelines' version 6 (§8), with the dated erratum of 2026-12-24
+      to §4's worked record, and every fault of the D047 review's three
+      rounds (2026-12-25) that held, fixed (among them, in §8.7,
+      brings_about(A,G) and needed_for(B,G) take explicit, inferred with
+      its cite, or supplied). Two additions, each registered before it was
+      built (REGISTER-C6.md, the tenth and eleventh amendments): the
+      guidelines say D138 where they speak of the step to a target (a
+      backing and an amendment take no generic step to it; their own
+      argument is primary), and the record check R26 reports such a step
+      (validate.py and the Go check; an error with --d138-steps); and two
+      clarifications of 2026-12-26: a mechanism whose chain ends at the
+      effect its link names stays an answer, and the claims filed below a
+      claim do not decide its role (D135, §6 item 3); a claim filed for a
+      fragment that argues for the fragment's own statement backs that
+      fragment, at the fragment's instance (D096). Change 6's API gate
+      (D121; REGISTER-C6.md §3) ran three times, each from a kit the
+      register amended before it was built. On 2026-12-25, from 885d651,
+      it refused in target by a fault of the instrument: the reference's
+      copy lacked change 5's exceptions, so change 5's two roots on
+      net_benefit counted as change 6's; T1 failed, 1 of 5, on lift steps
+      against D138. On 2026-12-26, from 61f4c1d, it refused in target on
+      three of change 6's own roots (13292.12, read as a ground of its
+      own; its reply 13292.194; and 13292.2, which named the discussion's
+      argument instead of the fragment it backs); T1 held, 4 of 5. On
+      2026-12-26, from fff51f9, it kept change 6 (a): change 6's own
+      losses 0 in every field, the counted losses all recurring from
+      change 5's run (scheme 3, fit 1, role 1), T1 4 of 5, no lift step,
+      R26 none. The three runs cost $25.21 by the kits' price table. The
+      owner accepted change 6 (a) on 2026-12-26 ("Merge change 6").
+      Adopted; merged from fff51f9, whose annotators' system prompt
+      (23f93f87..., 390,222 characters) is the third run's byte for byte.
+    recorded: 'docs/kialo-batch2/guidelines.md §8 and its copy wag/data/annotation/kialo-13292-batch2/guidelines.md; docs/kialo-batch2/validate.py and wag/internal/annotate (R26); wag/cmd/wag-llm/prompts_test.go (the pin); docs/decision-status.yml D187; wag-workspace verify/change6-2026-12-23/REGISTER-C6.md, and verify/ethix-2026-11-27/pilot/ (results-change6-2026-12-25, results-change6-2026-12-26, results-change6r2-2026-12-26)'
 - id: D188
   title: 'Four candidate schemes: partial_ground, track_record, definition_unfolding and reductio'
   question: The census of Other steps and D176 brought four candidates, C036 (D-02, partial_ground), C037 (D-03,
@@ -6033,8 +6095,29 @@ decisions:
   - play
   decider: owner
   priority: 2
-  status: open
+  status: decided
   docs:
   - docs/proposals/D188.yml
   - docs/candidates.yml (C028, C029, C036, C037)
   - wag-workspace verify/change6-2026-12-23/REGISTER-C6.md (§2, the third amendment, item 4)
+  decided:
+    date: '2026-12-26'
+    by: 'the model named under D047, in the owner''s place by package, in the D047 review''s first round (2026-12-25), the developer checking; C028 and C029 by the owner''s D176, the review having found that the data support them; change 6 (a) accepted by the owner on 2026-12-26 ("Merge change 6")'
+    decision: >-
+      C036 added, as partial_ground: an undercutter of an argument whose
+      grounds cover only part of what it concludes (round 3 settled that
+      its A is the speaker's own step beyond K, and that a premise bound
+      beyond K is questioned by its own question). C028 and C029 enter as
+      definition_unfolding and reductio, in D177's strict design, since the
+      review found that the data support them, as D176 asks. C037,
+      track_record, rejected on its evidence: the census showed its voters
+      a description made from its own three steps, and two of the three
+      conclude a general disposition, not a prediction for a further case;
+      change 6 (a) removed the scheme and its five templates before its
+      gate kit was built, and C037 is a candidate again, for fresh testing.
+      Rounds 2 and 3 checked the fixes, among them X6, definition_unfolding's
+      assumption used_in_sense(O,G,D), settled by the developer from the
+      literature. Kept with D187 by change 6's gate on its third run (D187
+      gives the three runs) and accepted by the owner on 2026-12-26.
+      Adopted; merged from fff51f9.
+    recorded: 'docs/proposals/D188.yml; docs/candidates.yml (C028, C029 and C036, their outcomes; C037, a candidate again); docs/scheme-registry/walton-clean/walton.yml (partial_ground, definition_unfolding, reductio), and the catalogue and game data generated from it; docs/decision-status.yml D188; wag-workspace verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md'

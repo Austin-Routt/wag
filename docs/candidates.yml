@@ -2752,7 +2752,7 @@ candidates:
       date: "2026-12-22"
       by: "owner (\"As long as the data and its analysis supports it, unfolding a definition and reductio should both enter the catalogue (D176)\")"
       result: add
-      recorded: "docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.2). Applied by proposal D188 (change 6 (a), 2026-12-24) as definition_unfolding, in that design's strict form: the sketch's exception other_definition(G,D) is the assumption used_in_sense(O,G,D) (X6, 2026-12-25; it was used_in_sense(G,D)); the sketch and its examples left the registry then (the proposal keeps examples of its kind). The D047 round reviews its form and D176's condition; a finding against that condition goes to the owner"
+      recorded: "docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.2). Applied by proposal D188 (change 6 (a), 2026-12-24) as definition_unfolding, in that design's strict form: the sketch's exception other_definition(G,D) is the assumption used_in_sense(O,G,D) (X6, 2026-12-25; it was used_in_sense(G,D)); the sketch and its examples left the registry then (the proposal keeps examples of its kind). The D047 round reviews its form and D176's condition; a finding against that condition goes to the owner. Its round 1 (2026-12-25) found that the data support it, and it was merged with change 6 (a) on 2026-12-26 (D188)"
     found:
       - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
       - "The proof-family test (D178): a blind vote of four voters and Gemini on questions that name no move, 2026-12-22"
@@ -2981,7 +2981,7 @@ candidates:
         found: "The proof-family test (D178), 2026-12-22"
         verified: "its blind vote: 2 of 4, with Gemini"
     needs:
-      - "Applied by proposal D188 (change 6 (a)) as definition_unfolding. The D047 review's round 1 (2026-12-25) found the data support it; its assumption names O since (X6), which round 2 checks. Left: round 2, and change 6 (a)'s gate (the workspace's REGISTER-C6.md)."
+      - "Applied by proposal D188 (change 6 (a)) as definition_unfolding. The D047 review's round 1 (2026-12-25) found the data support it; its assumption names O since (X6), which round 2 checked. Change 6's gate kept it on its third run, and it was merged with change 6 (a) on 2026-12-26 (the workspace's REGISTER-C6.md; the register's D188)."
     open:
       - "One scheme for every definition, or a family by the kind of definition (a property, a condition with quantifiers, a construction)?"
 
@@ -2997,7 +2997,7 @@ candidates:
       date: "2026-12-22"
       by: "owner (\"As long as the data and its analysis supports it, unfolding a definition and reductio should both enter the catalogue (D176)\")"
       result: add
-      recorded: "docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.1). Applied by proposal D188 (change 6 (a), 2026-12-24) as reductio, in that design's strict form: the sketch's exception other_supposition_used(S,C) is the assumption only_supposition(S,C); the sketch and its examples left the registry then (the proposal keeps examples of its kind). The D047 round reviews its form and D176's condition; a finding against that condition goes to the owner"
+      recorded: "docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.1). Applied by proposal D188 (change 6 (a), 2026-12-24) as reductio, in that design's strict form: the sketch's exception other_supposition_used(S,C) is the assumption only_supposition(S,C); the sketch and its examples left the registry then (the proposal keeps examples of its kind). The D047 round reviews its form and D176's condition; a finding against that condition goes to the owner. Its round 1 (2026-12-25) found that the data support it, and it was merged with change 6 (a) on 2026-12-26 (D188)"
     found:
       - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
       - "The proof-family test (D178): a blind vote of four voters and Gemini on questions that name no move, 2026-12-22"
@@ -3090,7 +3090,7 @@ candidates:
         found: "The proof-family test (D178), 2026-12-22"
         verified: "its blind vote: 3 of 4"
     needs:
-      - "Applied by proposal D188 (change 6 (a)) as reductio. The D047 review's round 1 (2026-12-25) found the data support it, narrowly. Left: its round 2 on the fixes, and change 6 (a)'s gate (the workspace's REGISTER-C6.md). The engine's questions for later (D177 §7): a strict argument's weight, and scope for suppositions."
+      - "Applied by proposal D188 (change 6 (a)) as reductio. The D047 review's round 1 (2026-12-25) found the data support it, narrowly; its round 2 checked the fixes. Change 6's gate kept it on its third run, and it was merged with change 6 (a) on 2026-12-26 (the workspace's REGISTER-C6.md; the register's D188). The engine's questions for later (D177 §7): a strict argument's weight, and scope for suppositions."
     open:
       - "Does a reductio of a universal claim, which ends in a counterexample, belong here or with counterexample?"
 
@@ -3366,6 +3366,12 @@ candidates:
       kind: new
       why: "An undercutter of any argument whose grounds are about only part of what it concludes. Its sightings undercut arguments of three schemes, so it has no single base to be a question of; its form, applied by proposal D188 as partial_ground, shares only the conclusion undercut(A) with parallel_argument_refutation, 7 formulas from it."
     group: inference-attacks
+    decision: D188
+    outcome:
+      date: "2026-12-25"
+      by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12)"
+      result: add
+      recorded: "docs/decisions.yml D188. Applied by proposal D188 (change 6 (a), 2026-12-24) as partial_ground, through change 6's gate, which kept it on its third run (2026-12-26); merged with change 6 (a), which the owner accepted on 2026-12-26"
     found:
       - "The Other analysis, from the coders' names for the steps they coded Other (draft D-02; wag-workspace verify/other-analysis-2026-12-16), 2026-12-16"
       - "Change 5's census of the released Other steps (wag-workspace verify/change5-2026-12-16/REGISTER-C5.md §3, §11), 2026-12-18"
@@ -3419,7 +3425,7 @@ candidates:
         found: "the Other analysis, 2026-12-16 (a coder's name)"
         verified: "change 5's census, 2026-12-18: 3 of 3 counted voters; 2 of 2 without the named reviewer's model"
     needs:
-      - "Applied by proposal D188 (change 6 (a), 2026-12-24) as partial_ground; the D047 review's round 1 (2026-12-25) decided to add it, and its round 2 checks the fixes; the register records the decision (D188) with change 6 (a)'s acceptance (wag-workspace verify/change6-2026-12-23/REGISTER-C6.md §2)."
+      - "Applied by proposal D188 (change 6 (a), 2026-12-24) as partial_ground; the D047 review's round 1 (2026-12-25) decided to add it, and its rounds 2 and 3 checked the fixes; change 6's gate kept it on its third run, and the register records the decision (D188) with change 6 (a)'s acceptance, 2026-12-26 (wag-workspace verify/change6-2026-12-23/REGISTER-C6.md §2)."
     open:
       - "The census showed its voters the draft's name and description, and one of the description's examples came from 34335.130: re-read the steps with questions that name no pattern, as D178 did for C028 and C029?"
       - "Under the D047 review's round-3 rule (change 6 (a), 2026-12-25: partial_ground's A is the speaker's own step beyond K, and a premise bound beyond K is questioned with its own question), the sightings 34335.130 and 14258.23, read against single instances coded expert_opinion and negative_consequences, count only if each parent's record holds such a step; otherwise they go to CQ:opinion or CQ:evidence. Re-read them with the others, by questions that name no pattern, before C036's evidence is cited as four sightings."
