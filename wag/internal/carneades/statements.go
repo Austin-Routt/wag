@@ -91,6 +91,32 @@ func (a *Adapter) answerFits(schemeID, answerVar, stmtID string, given map[strin
 	return nil, err
 }
 
+// Keeps returns the values (terms) that the argument argID gave its scheme's
+// variables vars (its recorded parameters), for a move whose argument keeps
+// them: an analogy at the conclusion of an analogy keeps its target case,
+// C2 (nascq's S9, keepCase). It fails if a value the mover gave (given)
+// differs from one of them, as it is, as an atom (SanitizeBinding) or as the
+// formula it reads as, as Fits fails for a value a statement fixes. A
+// variable the argument records no value for is left out: an argument not
+// made by instantiating a scheme records none.
+func (a *Adapter) Keeps(argID string, vars []string, given map[string]string) (map[string]string, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	b := argumentBindings(a.Graph.Arguments[argID])
+	out := map[string]string{}
+	for _, v := range vars {
+		f, ok := b[v]
+		if !ok {
+			continue
+		}
+		if g := strings.TrimSpace(given[v]); g != "" && !sameStatement(g, f) {
+			return nil, fmt.Errorf("%s's %s is %s, not %q", argID, v, f, g)
+		}
+		out[v] = f
+	}
+	return out, nil
+}
+
 // conclusionOf returns the scheme schemeID and its one conclusion, as a term.
 //
 // IMPORTANT: Caller must hold a.mu.

@@ -159,8 +159,8 @@
      "premises": [
       {
        "role": "premise",
-       "formula": "can_be_required(regulate_animal_farming_industry,tax_meat)",
-       "en": "Either 'governments regulate the animal farming industry' or 'governments put a tax on meat' can be required.",
+       "formula": "exclusive_requirement_alternatives(regulate_animal_farming_industry,tax_meat)",
+       "en": "'governments regulate the animal farming industry' and 'governments put a tax on meat' are alternatives that cannot both be required.",
        "status": "explicit",
        "note": "\"rather than\""
       },
@@ -173,10 +173,10 @@
       }
      ],
      "conclusion": {
-      "formula": "not_required(tax_meat)",
+      "formula": "¬is_required(tax_meat)",
       "en": "'governments put a tax on meat' is not required."
      },
-     "note": "The 'rather than' contrast: of the two measures, regulation is the one required, so the tax is not required; not_required(tax_meat) links the alternative to the thesis."
+     "note": "The 'rather than' contrast: of the two measures, regulation is the one required, so the tax is not required; ¬is_required(tax_meat) links the alternative to the thesis."
     }
    ],
    "role": {

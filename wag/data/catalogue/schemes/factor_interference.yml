@@ -52,6 +52,9 @@ contrasts:
 - scheme: cause_to_effect_modal
   text: ""
   status: todo
+- scheme: predicted_to_possible
+  text: ""
+  status: todo
 - scheme: correlation_to_cause
   text: ""
   status: todo
@@ -59,6 +62,12 @@ contrasts:
   text: ""
   status: todo
 - scheme: slippery_slope_inductive_step
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain_modal
   text: ""
   status: todo
 examples:

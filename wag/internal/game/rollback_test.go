@@ -4,6 +4,7 @@ package game
 // as cyclic must leave the graph exactly as it was.
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/yourorg/wag/internal/carneades"
@@ -37,7 +38,7 @@ func TestRejectedCyclicMoveLeavesNoTrace(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r2.Accepted || r2.Error != "move creates a cycle in the argument graph" {
+	if r2.Accepted || !strings.HasPrefix(r2.Error, "move creates a cycle in the argument graph: ") {
 		t.Fatalf("cyclic move not rejected: %+v", r2)
 	}
 	if after := gs.Adapter.Fingerprint(); after != before {

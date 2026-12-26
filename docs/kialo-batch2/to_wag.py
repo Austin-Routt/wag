@@ -150,7 +150,14 @@ Each claim's entry in the report keeps what the annotation intended
     one (Q2), its reason is an argument against the premise it doubts,
     question_changed too;
   - coverage_gap: its scheme is not one the game has, so it was played with
-    Other: the game lacks the scheme, the annotation is not at fault;
+    Other: the game lacks the scheme, the annotation is not at fault. Where
+    its move's conclusion is compared and is not the instance's, the row names
+    both (`conclusion_change`), as a conclusion_changed row does, and is no
+    success (D109, as choice (C6) of proposal D019-D020-D024-D026 reads it;
+    case T38). Where it is not compared (its formula is no statement of the
+    board), the row names both all the same: the instance's formula in
+    `intended.conclusion`, the statement the move concluded in
+    `executed.conclusion`, and `conclusion_preserved` null (case T39);
   - a fragment (fit "fragment": the claim states a premise of its target's
     argument, and its scheme is the target's, not its own) is played as its
     own support of that premise, with Other: a partial instance of its
@@ -213,8 +220,12 @@ with not(...) as ¬ (T9, T21). Not compared: a challenge, which makes no
 argument; a move at an inference, an undercutter or an answer through a
 question whose locus is the argument, which concludes undercut(<its target>)
 (T19); and a new Other argument, which concludes the statement the game makes
-from the claim's English (null, T20). A free-text statement a move with Other
-made of a record's formula is compared as that formula (T32).
+from the claim's English (null, T20), unless the claim is coded with a scheme
+the game lacks and its instance's formula is a statement on the board when it
+is played: the move then binds C to that formula, which the game takes as that
+statement, and its conclusion is compared (D109, choice (C6); cases T37-T39). A
+free-text statement a move with Other made of a record's formula is compared as
+that formula (T32).
 
 Each played primary argument also has an `annotation_preservation` receipt:
 the source claim, annotated bindings and premise provenance beside the actual
@@ -249,7 +260,9 @@ its inputs' items.json and case.json are the items file's and the case
 record's; the annotation file is the converged.json or released.json its run
 wrote (its inputs' annotations), or a migration of one that a migration report
 beside the status records (migration-report.json, whose sha256 the report pins
-as `migration_sha256`); and it has a status for every record (R3.1; the
+as `migration_sha256`), or a recode of change 6 of either that a recode report
+beside the file records (<stem>.report.json, pinned as `recode_sha256`); and it
+has a status for every record (R3.1; the
 reviews of revision 3: A W5; cases S1-S8). Until 23 December 2026 the digests
 were looked for under any name, and the file replayed was compared with the
 file beside the status, so a released.json changed in place was joined to the
@@ -375,7 +388,20 @@ def digests(value):
 
 
 # A migration of a converge.py run's released.json whose report the status join reads (migrate_c5_exceptions.py's).
-MIGRATIONS = ("wag-migration-c5-exceptions/1",)
+MIGRATIONS = ("wag-migration-c5-exceptions/1", "wag-migration-d167/1")
+# A recode of change 6 (recode_c6.py's copy mode) of a run's file, or of a migration of one: its report lies beside
+# the file replayed (<stem>.report.json) and records its input and its output (REGISTER-C6, merge item 2; the system
+# review of 24 December 2026, PLAY-2: change 6's release list paired 5 of the 7 recoded copies with statuses the join
+# then refused).
+RECODES = ("wag-recode-c6/1",)
+
+
+def _report(path):
+    """A migration's or recode's report, or None when there is none or it is not JSON."""
+    try:
+        return go_load(path) if os.path.isfile(path) else None
+    except (OSError, ValueError):
+        return None
 
 
 def read_status(path, annotations, items, case_path, records):
@@ -387,7 +413,8 @@ def read_status(path, annotations, items, case_path, records):
       - the file replayed is the converged.json or the released.json its run wrote (its inputs' annotations), or a
         migration of one: a migration report beside the status (migration-report.json, as migrate_c5_exceptions.py
         writes it) whose input is the run's file and whose output is the file replayed (a pass of the run, or a file
-        changed since, is not: its records are not those);
+        changed since, is not: its records are not those); or a recode of change 6 of either, which a recode report
+        beside the file replayed (<stem>.report.json, as recode_c6.py's copy mode writes it) records by both ends;
       - it has a status for every record replayed.
     Before (until 23 December 2026; the third party's review of the test design, F10), the items' and case's digests
     were looked for among all the inputs, under any name, and the file replayed was compared with the file now beside
@@ -414,18 +441,31 @@ def read_status(path, annotations, items, case_path, records):
              if isinstance(written.get(n), str) and SHA256.match(written.get(n))}
     mine, migration = sha256_file(annotations), None
     if mine not in wrote:
-        report = os.path.join(os.path.dirname(os.path.abspath(path)), "migration-report.json")
-        try:
-            rep = go_load(report) if os.path.isfile(report) else None
-        except (OSError, ValueError):
-            rep = None
-        if not (isinstance(rep, dict) and rep.get("format") in MIGRATIONS
-                and isinstance(rep.get("released_sha256"), str) and rep["released_sha256"] in wrote
-                and rep.get("out_sha256") == mine):
-            sys.exit(f"{path}: {annotations} is neither the converged.json nor the released.json its run wrote (their "
-                     "sha256 are its inputs' annotations), nor a migration of one that a migration report beside it "
-                     "records, so its statuses describe other records")
-        migration = report
+        # A migration's report beside the status, or beside the file replayed (D167's migration wrote its output and
+        # report in a folder of their own: the system review of 24 December 2026, DATA-9).
+        folders = [os.path.dirname(os.path.abspath(path)), os.path.dirname(os.path.abspath(annotations))]
+        migrations = {}
+        for folder in dict.fromkeys(folders):
+            report = os.path.join(folder, "migration-report.json")
+            rep = _report(report)
+            if (isinstance(rep, dict) and rep.get("format") in MIGRATIONS
+                    and isinstance(rep.get("released_sha256"), str) and rep["released_sha256"] in wrote
+                    and isinstance(rep.get("out_sha256"), str) and SHA256.match(rep["out_sha256"])):
+                migrations.setdefault(rep["out_sha256"], report)
+        if mine in migrations:
+            migration = [migrations[mine]]
+        else:
+            # A recode of change 6, of the run's file or of a migration's output (whose report links it to the run's
+            # file): its own report, beside the file replayed, names both ends.
+            recode = os.path.splitext(os.path.abspath(annotations))[0] + ".report.json"
+            rec = _report(recode)
+            if not (isinstance(rec, dict) and rec.get("format") in RECODES and rec.get("mode") == "copy"
+                    and rec.get("out_sha256") == mine and rec.get("in_sha256") in set(wrote) | set(migrations)):
+                sys.exit(f"{path}: {annotations} is neither the converged.json nor the released.json its run wrote "
+                         "(their sha256 are its inputs' annotations), nor a migration of one that a migration report "
+                         "beside it records, nor a recode of either that a recode report beside the file records, so "
+                         "its statuses describe other records")
+            migration = ([migrations[rec["in_sha256"]]] if rec["in_sha256"] not in wrote else []) + [recode]
     lacking = sorted(c for c in records if not isinstance(claims.get(c), dict) or not claims[c])
     if lacking:
         sys.exit(f"{path}: it has no status for {', '.join(lacking)}, which {annotations} holds")
@@ -562,9 +602,9 @@ def free_keys(inst, act, argument):
 
 
 def head(formula):
-    """A formula's predicate and arity, its negation's own (¬p is p's), ("p", 0) for an atom; None for a variable
-    alone (a template such as generic support's A) or what reads as no formula."""
-    f = compact(formula).lstrip("¬")
+    """A formula's predicate and arity, its negation's own (¬p is p's, in either spelling: not(p) is ¬p, norm), ("p",
+    0) for an atom; None for a variable alone (a template such as generic support's A) or what reads as no formula."""
+    f = norm(formula).lstrip("¬")
     m = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)(?:\((.*)\))?", f, re.S)
     if not m or m.group(1)[:1].isupper():
         return None
@@ -614,28 +654,48 @@ def move_keys(inst, act, argument):
     return free_keys(inst, act, argument) or template_keys(inst, act, argument)
 
 
+# The tokens norm reads a formula by: a negation written as a term, not(X), and a bracket that only groups a term
+# ((X): one after no name), neither after a letter, a digit or _ (cannot(p) and knot(p) are predicates of their own);
+# any other bracket, a term's or a list's; and a comma, which makes not(a,b) a predicate of two arguments and no
+# negation.
+NORM_TOKEN = re.compile(r"(?P<neg>(?<!\w)not\()|(?P<group>(?<!\w)\()|(?P<open>[(\[])|(?P<close>[)\]])|(?P<comma>,)")
+
+
 def norm(formula):
-    """A formula as the replay compares it: without the whitespace Go's strings.Fields removes
-    (GO_SPACE; case T21: a tab, U+00A0 or U+3000 is no difference, as validate.py and agreement.py
-    compare formulas), and not(...) written as ¬."""
+    """A formula as the replay compares it: as the engine keys it (docs/game-rules.md §1, "One proposition, one
+    statement"; terms.NormalizeNegation), in the replay's own writing. Without the whitespace Go's strings.Fields
+    removes (GO_SPACE; case T21: a tab, U+00A0 or U+3000 is no difference, as validate.py and agreement.py compare
+    formulas); not(...) written as ¬, also inside a formula (an answer can place it in a premise:
+    implies(a,not(p(x)))); a bracket that only groups a term left out (¬(p) is ¬p); and double negations cancelled, in
+    either spelling and mixed: ¬¬p, not(not(p)), ¬not(p) and not(¬p) are p, and s(not(¬x)) is s(x). Two formulas the
+    engine keys alike are alike under norm, and two it keys apart differ (test_to_wag_norm.py, on a table of the
+    engine's own keys). norm writes a negation inside a formula ¬, where the board writes not(...): a move names the
+    board's literal id (template_keys, board_id), and the replay compares the two through norm.
+
+    A formula's negation is negated first, then normalized: norm("¬" + f), or negation(norm(f)); not "¬" + norm(f),
+    which is ¬¬p for the negation of ¬p, which the board keys p. Before (the code review of 24 December 2026,
+    CODE-3), norm cancelled no double negation, and the replay read ¬¬p and not(not(p)) as other formulas than p,
+    which the board keys p."""
     f = compact(formula)
-    if "not(" not in f:
+    if "(" not in f and "¬¬" not in f:
         return f
-    # Answers can place not(...) inside a premise, e.g. implies(a,not(p(x))).
-    # Compare the two spellings even there, but send the board's literal id (template_keys).
-    # Match unary not only, leaving predicate names such as cannot(...) alone.
     stack, chars = [], list(f)
-    for token in re.finditer(r"(?<![A-Za-z0-9_])not\(|[(),]", f):
-        if token[0].endswith("("):
-            stack.append(token.start() if token[0] == "not(" else None)
-        elif stack and token[0] == ",":
-            stack[-1] = None
+    for token in NORM_TOKEN.finditer(f):
+        kind, at = token.lastgroup, token.start()
+        if kind in ("neg", "group", "open"):
+            stack.append((kind if kind != "open" else None, at))
+        elif kind == "comma":
+            if stack:
+                stack[-1] = (None, stack[-1][1])
         elif stack:
-            start = stack.pop()
-            if start is not None and token.start() > start + 4:
-                chars[start:start+4] = ["¬", "", "", ""]
-                chars[token.start()] = ""
-    return "".join(chars)
+            opened, start = stack.pop()
+            if opened == "neg" and at > start + 4:          # not(X): ¬X
+                chars[start:start + 4] = ["¬", "", "", ""]
+                chars[at] = ""
+            elif opened == "group" and at > start + 1:      # (X): X
+                chars[start] = chars[at] = ""
+    # Each run of negations is one negation or none: ¬ is a prefix of a term, so ¬¬X is the negation of ¬X.
+    return re.sub("¬+", lambda m: "¬" if len(m[0]) % 2 else "", "".join(chars))
 
 
 def negation(x):
@@ -1172,8 +1232,10 @@ def main():
                            else (None, None))
     if statuses is not None:
         pins["status_sha256"] = sha256_file(args.status)
-    if migration:
-        pins["migration_sha256"] = sha256_file(migration)  # the file replayed is this migration's output
+    for step in migration or ():
+        # The file replayed is this migration's or recode's output, or the input of the recode that follows it.
+        key = "recode_sha256" if step.endswith(".report.json") else "migration_sha256"
+        pins[key] = sha256_file(step)
     title = game_title(disc)
     # A claim with no record is listed as missing and counted, not dropped from the order unseen (E8).
     missing = [it["kialo_claim_id"] for it in items["items"]
@@ -1872,8 +1934,8 @@ def main():
         # An instance whose conclusion is neither the target nor its opposite
         # (an amended action, an alternative) is an argument of its own.
         # The statement is compared as norm reads it: the board writes a negation inside it not(...) (change 6 (b),
-        # B2), the record ¬.
-        if stmt and conc and not contrary_reply and conc not in (norm(stmt), "¬" + norm(stmt)) and norm(stmt) != "¬" + conc and (a.get("role") or {}).get("kind") in (
+        # B2), the record ¬; its negation is negated, then normalized (norm).
+        if stmt and conc and not contrary_reply and conc not in (norm(stmt), norm("¬" + stmt)) and (a.get("role") or {}).get("kind") in (
                 "action_amendment", "alternative_means", "independent_pro", "independent_con", "none", "clarification"):
             stmt = None
         # The record's formulas as the board has them, where it has them otherwise (contrary_as_negation): the statement
@@ -1998,11 +2060,25 @@ def main():
         if tpart != "inference" and stmt:
             actions.append(("other", {"type": kind, "target_stmt_id": sid, "scheme_id": "AS:other",
                                       "variable_bindings": dict(own), "text": literal}))
+        # D109, as choice (C6) reads it (proposal D019-D020-D024-D026, change 6): a claim coded with a scheme the
+        # game lacks (one the extended game leaves out), played as a new Other argument, concludes the instance's own
+        # formula where that formula is a statement on the board when the claim is played (the game takes a text that
+        # is a statement's id as that statement, carneades/free.go), and its conclusion is then compared; else it
+        # concludes the claim's English, as before, uncompared (T20). The statement is looked up as norm reads it: a
+        # negation inside it the board keys not(...) (change 6 (b), B2), the record ¬; the move names the board's key.
+        new_other_formula = None
         if tpart != "inference" and not stmt:
             if wag:
                 actions.append(("new", {"type": "support", "scheme_id": wag, "variable_bindings": bindings, "text": literal}))
+            c_text = conc_en
+            if not wag and not fragment and wid not in ("other", "none") and conc:
+                f = compact(conc)
+                board = state().get("statements") or {}
+                key = f if f in board else next((k for k in board if isinstance(k, str) and norm(k) == norm(f)), None)
+                if key is not None:
+                    c_text = new_other_formula = key
             actions.append(("other-new", {"type": "support", "scheme_id": "AS:other", "text": literal,
-                                          "variable_bindings": dict(own, C=conc_en)}))
+                                          "variable_bindings": dict(own, C=c_text)}))
         comparison = COMPARISON.get(inst.get("comparison"))
         for how, act in actions:
             if comparison and wag and act.get("scheme_id") == wag:
@@ -2106,7 +2182,9 @@ def main():
             # concludes the one or the other (Walton and Gordon 2015, p. 520: the same statement can be the
             # conclusion of more than one argument); or it is an amendment or another course, an argument of its own.
             if how == "new" and tclaim and tclaim != thesis_id and not trec:
-                game = (norm(claim), "¬" + norm(claim))
+                # The claim's negation is negated, then normalized: that of ¬p is p, as the board keys it, not ¬¬p
+                # (the code review of 24 December 2026, CODE-3).
+                game = (norm(claim), norm("¬" + claim))
                 lands = norm(tgt.get("formula")) in game and norm(entry["executed"].get("conclusion")) in game
                 if not lands and (a.get("role") or {}).get("kind") not in ("action_amendment", "alternative_means"):
                     entry["integration"] = "cascade"
@@ -2140,11 +2218,12 @@ def main():
         # an Other move made of a record's formula is compared as that formula
         # (formula_view): a move at a premise of a claim played with Other
         # concludes it, or its negation.
-        if how == "other-new":
+        if how == "other-new" and not new_other_formula:
             # A new Other argument concludes the statement the game makes from
             # the claim's English (its C), not a formula: not compared (T20).
             entry["conclusion_preserved"] = None
-        elif how in ("cq", "statement", "new", "other", "cq-other") and tpart != "inference":
+        elif how in ("cq", "statement", "new", "other", "cq-other", "other-new") and tpart != "inference":
+            # (A new Other argument of a claim whose scheme the game lacks, at its formula on the board: D109.)
             expected = norm(entry["intended"].get("conclusion"))
             if bound.get(how) and (entry.get("executed") or {}).get("scheme_id") in THESIS_INDEPENDENT:
                 # The answer variable bound to the target's whole formula: the move is compared with that formula, and
@@ -2167,6 +2246,10 @@ def main():
                 entry["integration"] = "failed"  # nothing to compare (T7, T8, T12)
             elif entry["integration"] == "as_intended" and seen != actual:
                 entry["integration"] = "conclusion_changed"
+                entry["conclusion_change"] = {"annotated": expected, "executed": actual}
+            elif entry["integration"] == "coverage_gap" and expected and actual and seen != actual:
+                # A coverage gap that concludes another formula than its instance names both (D109, choice (C6)), as a
+                # conclusion_changed row does; it counts as no success.
                 entry["conclusion_change"] = {"annotated": expected, "executed": actual}
         if subargument is not None and how in ("statement", "new"):
             # A sign at a practical target, played as a subargument: as intended (its own argument, compared as any) where

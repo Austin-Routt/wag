@@ -44,6 +44,8 @@ two moves of one side.
 | b- | Con: AS:bridge_possible_harm, A `tax_meat`, G `demand_falls` | concludes `¬should_be_performed(tax_meat)` |
 | c3 | Pro: AS:consequences, A `tax_meat`, G `demand_falls` | concludes `should_be_performed(tax_meat)` |
 | n3 | Con: AS:negative_consequences, A `tax_meat`, G `demand_falls` | concludes `¬should_be_performed(tax_meat)` |
+| an | Pro: AS:analogy, P1 `the_sugar_tax_cut_sugar_use`, P2 `the_meat_tax_cuts_meat_use`, C1 `the_sugar_tax`, C2 `the_meat_tax` (since change 6 (a)) | concludes `the_meat_tax_cuts_meat_use` |
+| s | Pro: AS:sign, A `smoke_seen`, B `fire_nearby` (since change 6 (a)) | concludes `true_in_situation(fire_nearby)` |
 
 `demand_falls` is one G for both sides: a good to one (fewer emissions) and a harm to the other
 (fewer farm jobs), so that both bridges share the exception
@@ -129,6 +131,11 @@ needs the statement. The case is played on m+ and b+ (b+ concludes it), and is r
 | A5.3 | pg; Con answers CQ:goal_possible of pg with AS:sign, against | accepted; `possible_goal(emissions_fall)` Out; pg out of force |
 | A5.4 | c1; Con answers CQ:likelihood of c1 with AS:sign | refused, S5 |
 
+Since change 6 (a) (2026-12-24) the shipped data marks sign's warrant to a practical conclusion
+unreviewed (D103's mark, below A8), so the first profile refuses A5.1's answer (A8.3). A5.1 is played
+in a game with no profile, where D009's backup edge plays as written (the registration's amendment of
+23 December); its scripted route (`reference-routes-shipped.txt`) likewise.
+
 ### A6. AS:consequences at CQ:opposite_consequences (D009)
 
 | Case | Board, then the move | Expected |
@@ -174,7 +181,7 @@ Run on 2026-11-28, on the data a0352a9944190d8b: every outcome as written.
 |---|---|---|
 | A8.1 | pr; Con answers CQ:side_effect of pr with AS:sign | refused, P5 |
 | A8.2 | pg; the same answer to pg's CQ:side_effect | refused, P5 |
-| A8.3 | c1; A5.1's answer (sign at positive consequences' side-effect question) | accepted, as before |
+| A8.3 | c1; A5.1's answer (sign at positive consequences' side-effect question) | accepted, as before (since change 6 (a), on the data before D103's mark only: below) |
 | A8.4 | pr, in a game with no profile; A8.1's answer | accepted: P5 is a rule of the profile |
 
 Added 2026-11-28, with the code's first run on today's data and before their tests: P5 leaves out
@@ -201,10 +208,16 @@ named route of the same unreviewed warrant). The rule reads a mark in the game's
 `practical_warrant: unreviewed`, which change 6 (a) adds; these cases play on a copy of the data with the
 mark set (`newFGameD103`), and the cases above, on the shipped data, are unchanged until then.
 
+Since change 6 (a) (2026-12-24) the shipped data carries the mark: the cases below play on it, and the
+marked copy (`newFGameD103`) is gone. A8.3 is also played on the data before the mark (the frozen
+`8768b69a348c00dc`), where the answer is accepted, as the games recorded on that data were played:
+the mark is what switches the rule on. A8.5's two answers at c1 are offered there, and on the shipped
+data only in a game with no profile. A8.6 and A8.7 above (accepted) hold in a game with no profile.
+
 | Case | Board, then the move (sign's warrant marked) | Expected |
 |---|---|---|
-| A8.3 | c1; A5.1's answer, and its supporting polarity | refused, P5 (D103) |
-| A8.5 | the moves offered about pr and c1, and about the board's statements | none made with AS:sign concludes `should_be_performed(A)` or its negation; on the shipped data, A5.1's two answers at c1 still offered |
+| A8.3 | c1; A5.1's answer, and its supporting polarity | refused, P5 (D103); on the data before the mark, the answer accepted, concluding `¬should_be_performed(tax_meat)` |
+| A8.5 | the moves offered about pr and c1, and about the board's statements | none made with AS:sign concludes `should_be_performed(A)` or its negation; on the data before the mark, A5.1's two answers at c1 offered; with no profile, both offered at pr and at c1 |
 | A8.6 | A8.6 above | refused, P5 (D103); with no profile, accepted, concluding `¬should_be_performed(tax_meat)` |
 | A8.7 | A8.7 above, and the supporting move about the statement | refused, P5 (D103); with no profile, accepted |
 | A8.8 | c1; Pro supports c1's premise `brings_about(tax_meat,emissions_fall)` with AS:sign | accepted: sign still supports a descriptive premise |
@@ -295,6 +308,110 @@ the exception's negation. Section K holds the check's E1 and W1.
 | A9.11b | an inquiry whose claim is `¬worth_finding_out_first(tax_meat,demand_falls)`, no bridge: the moves the game offers against the claim | only AS:expert_opinion and AS:position_to_know: arguing against the negation argues for the exception |
 | A9.13b | a recorded game with A9.8d's move, made by a build that accepted it (6916369), loaded | refused with A9.13's named error |
 | A9.13c | a recorded game played on other scheme data, one of whose moves this build refuses by the form, loaded on this build's data | refused with A9.13's named error, which also gives the other data's remedy: this build replays it with `--data` on the data the game was played with |
+
+### A10. AS:analogy's backup edges and its counter-analogy (D057, D001; change 6 (a), written before the tests)
+
+The game's analogy takes walton.yml's two-case form (D001): it binds P1, C1 and C2, and the game binds
+P2, its answer variable, to the answer. It backs, by explicit backup edges, every question the game asks
+at a premise (it asks none at an assumption locus: CQ:correlation, at sign's assumption strong_correlation(A,B), is asked at
+the premise locus, and analogy backs it) or an exception but the bridges' CQ:worth_finding_out_first, which refuses Other (A4.8), and
+CQ:other_case at the conclusion, which a counter-analogy answers (D057). It backs no rebuttal question at a
+conclusion (A10.4, A10.4b). Each answer below gives P1 `the_sugar_tax_cut_sugar_use`, C1 `the_sugar_tax` and
+C2 `the_meat_tax` but where it says otherwise.
+
+| Case | Board, then the move | Expected |
+|---|---|---|
+| A10.1 | c1; Pro defends c1 at CQ:likelihood with AS:analogy (a premise) | accepted; it concludes c1's premise `brings_about(tax_meat,emissions_fall)` |
+| A10.2 | c1; Con answers CQ:bad_outweighs of c1 with AS:analogy, against (an exception) | accepted; it concludes `bad_outweighs(tax_meat,emissions_fall)`, which is In; c1 out of force |
+| A10.3 | an; Con answers CQ:other_case of an with AS:analogy, P1 `the_soda_tax_left_soda_use_unchanged`, C1 `the_soda_tax`: the counter-analogy | accepted, a rebuttal: it concludes `¬the_meat_tax_cuts_meat_use`; an stays in force; the two weigh alike, so `the_meat_tax_cuts_meat_use` is not In; recorded as an answer to CQ:other_case of an, attack type rebuttal |
+| A10.4 | c1; Con answers CQ:side_effect of c1 with AS:analogy | refused, S5 (no edge: the conclusion locus is the counter-analogy's) |
+| A10.4b | n1; Pro answers CQ:opposite_consequences of n1, Con's negative consequences argument, with AS:analogy | refused, S5 (no edge: the conclusion locus is the counter-analogy's) |
+| A10.5 | c1; A10.1's answer with P2 `demand_falls` | refused, S9: the target fixes P2, and `demand_falls` names another statement |
+| A10.6 | an; Pro defends an at CQ:other_case with AS:analogy | accepted: it concludes `the_meat_tax_cuts_meat_use`, an's conclusion |
+| A10.7 | c1; Con answers CQ:other_case of c1 with AS:analogy | refused, S3: positive consequences is not asked CQ:other_case |
+
+Recorded after the first run (2026-12-24): A10.5 was accepted, concluding c1's premise
+`brings_about(tax_meat,emissions_fall)`. The page was wrong, not the game: on a move with a target the
+game does not read a value given for the answer variable, and binds it to the answer
+(`game-rules.md` §2, D181), so P2 cannot be bound to a wrong target; S9 refuses a value only for a
+variable the target fixes otherwise. The test now checks that, and that `demand_falls` is no statement
+of the board. The answer bound to the wrong target is A10.5b, added after the run:
+
+| Case | Board, then the move | Expected |
+|---|---|---|
+| A10.5b | c1; A10.1's answer, naming c1's other premise `good(emissions_fall)` as the premise it answers | refused, S8: CQ:likelihood is about `brings_about(tax_meat,emissions_fall)` |
+
+Every other case of A10 and A11 ran as written (2026-12-24, on the shipped data `7fe4c92215962f8d`).
+
+A10.4b was added on 2026-12-25, after the D047 review of change 6 (a), round 1 (GAME #2: no case refused
+analogy at CQ:opposite_consequences, the other rebuttal question at a conclusion), before its test; it ran
+as written (on the shipped data `ae9aa0ca2804805c`, whose CQ:other_case asks for another case as like the
+target as the source is, choice 1's first rewording), and again on `851a66cac9d94c63`, whose question asks for
+another case similar to the target (choice 1 as settled under the owner's rule of 2026-12-25).
+
+The D047 review's round 2 (GAME #1) found, and the developer's check confirmed, that the engine did not hold a
+counter-analogy's C2 to the target of the analogy it answers: the validation accepted a counter-analogy whose C2 named
+another case, so long as its conclusion was the opposite statement (A10.3 and the shipped reference game bound C2 to
+the target, as the guidelines require, §3). Round 3 marked it blocking, and since then the engine binds it: S9 of NASCQ's
+validation (`keepCase`) gives an analogy made at an analogy's conclusion the target's C2 (the data has no field for
+the binding, and a backup edge binds nothing, so the engine names analogy's target case, `targetCases`), and the offers
+bind it (`answerFixed`). The cases are below.
+
+Added 2026-12-25 after the D047 review of change 6 (a), round 3 (GAME #1, blocking), before their tests: the game binds
+the counter-analogy's C2 to the target. An analogy made at the conclusion of an analogy, as the answer to CQ:other_case
+of either polarity or as a direct rebuttal or defence of that conclusion, concludes the target's claim or its opposite,
+a claim about the target's case (D001: P2 says of C2 what P1 says of C1), so its C2 is the target's C2, which the game
+binds as it binds P2 to the answer (S9): the mover need not give it, and a C2 that names another case is refused. The
+counter-analogy argues from its further case, C3, to the target (the guidelines' §3 and §8 item 10: C1 the further
+case, C2 the target, P2 the opposite of the claim attacked): its premises are similar_to(C3,C2), in_case(Q,C3) and
+corresponds(Q,¬P2), and its exception difference_against(C3,C2,¬P2), Q and C3 being its P1 and C1. A move about a
+statement names no analogy, so it binds nothing. The cases below give P1 `the_soda_tax_left_soda_use_unchanged` and C1
+`the_soda_tax`, as A10.3, but where they say otherwise.
+
+| Case | Board, then the move | Expected |
+|---|---|---|
+| A10.3b | an; A10.3's answer with C2 `the_tobacco_tax` | refused, S9, the refusal naming C2, an's C2 `the_meat_tax` and the value given, and saying that the analogy argues to an's target |
+| A10.3c | an; A10.3's answer with no C2 | accepted, as A10.3: C2 bound to `the_meat_tax`; the counter-analogy's premises are `similar_to(the_soda_tax,the_meat_tax)`, `in_case(the_soda_tax_left_soda_use_unchanged,the_soda_tax)` and `corresponds(the_soda_tax_left_soda_use_unchanged,not(the_meat_tax_cuts_meat_use))`, its exception `difference_against(the_soda_tax,the_meat_tax,not(the_meat_tax_cuts_meat_use))`, and the move's record binds C2 to `the_meat_tax` |
+| A10.3d | an; Con rebuts an directly with AS:analogy (an attack of type rebuttal, answering no question): with C2 `the_tobacco_tax`, and with no C2 | refused, S9, as A10.3b; accepted, concluding `¬the_meat_tax_cuts_meat_use`, its C2 `the_meat_tax` |
+| A10.3e | an; the moves the game offers at CQ:other_case of an with AS:analogy (`GameState.EnumerateActions`) | an attack and a defence, each with C2 bound to `the_meat_tax`, not for the player to fill |
+| A10.3f | an; Con argues against `the_meat_tax_cuts_meat_use` with AS:analogy, a move about the statement, with C2 `the_tobacco_tax` | accepted: a move about a statement names no analogy whose case it could keep; its correspondence premise, which pairs the two claims, is challenged like any premise |
+| A10.6b | an; A10.6's defence with C2 `the_soda_tax` | refused, S9: an analogy for an's claim from another case is about an's target too |
+
+Added 2026-12-25 with the planted defects below, after the cases above had run and before its own test: the binding is
+the conclusion's alone.
+
+| Case | Board, then the move | Expected |
+|---|---|---|
+| A10.3g | an; Con answers CQ:truth of an with AS:analogy, against (a premise), P1 `the_levy_left_sugar_use_unchanged`, C1 `the_old_sugar_levy`, C2 `the_sugar_tax` | accepted: an analogy at a premise of an analogy keeps no case; it concludes `¬in_case(the_sugar_tax_cut_sugar_use,the_sugar_tax)`, its C2 `the_sugar_tax` |
+
+A10.3b to A10.3g and A10.6b ran as written (2026-12-25, on the shipped data `851a66cac9d94c63`), and A10.3, A10.6 and
+the shipped reference route of A10.3 as before. The refusal of A10.3b reads: "S9: Argument from Analogy at the
+conclusion of a1, an argument of the same scheme, argues to a1's target case: a1's C2 is the_meat_tax, not
+"the_tobacco_tax"; it argues from a case of its own, its C1, to that target, as the counter-analogy of CQ:other_case
+does for the opposite claim (D001, D057). Leave C2 out: the game binds it". Thirteen of the 33 golden games on the
+shipped data changed (1, 4, 9, 10, 11, 12, 14, 19, 25, 26, 27, 29 and 31 of
+`testdata/reference-digests-shipped.txt`): each offers CQ:other_case's analogy answers, whose C2 a computer player no
+longer draws, so its random draws move on by one: in eight of them two random players made a counter-analogy, and in
+the other five a greedy player, which fills every offer it tries, takes part (in one of them, game 29, a counter-analogy
+was made too). None of their moves is refused by the binding (a scan of their moves on a scratch copy), and
+the scripted routes (`reference-routes-shipped.txt`) and the 33 games on the frozen data are unchanged.
+`nascq-edges.md` shows the counter-analogy about the target case.
+
+### A11. Sign's CQ:other_event at its exception (D002; change 6 (a), written before the tests)
+
+The game's sign has the exception `more_reliable(A,B)`, which names the finding and the condition it
+is taken to indicate (D002), and CQ:other_event asks it there: the critic raises it with an argument,
+where until change 6 (a) the question was asked alone at the inference, which put the argument out of
+force until the proponent answered.
+
+| Case | Board, then the move | Expected |
+|---|---|---|
+| A11.1 | s; Con asks CQ:other_event of s alone | refused, Q1 |
+| A11.2 | s; Con answers CQ:other_event of s with AS:expert_opinion, W `dr_lee`, D `fire_science` | accepted; it concludes `more_reliable(smoke_seen,fire_nearby)`, which is In; s out of force |
+| A11.3 | s; Con answers it with Other, P1 `a smoke machine at the fair` | accepted (the question does not refuse Other); the exception In; s out of force |
+| A11.4 | s; Pro defends s at CQ:other_event with Other, P1 `no fair today` | accepted; it concludes `¬more_reliable(smoke_seen,fire_nearby)`; s in force |
+| A11.5 | s, and s2 (Pro: AS:sign, A `ash_falling`, B `fire_nearby`); A11.2's answer at s | s out of force and s2 in force: the exception names its finding, so an explanation shown against one sign argument does not defeat another (D002) |
+| A11.6 | s; Con answers CQ:other_event of s with AS:analogy | accepted (D057); it concludes `more_reliable(smoke_seen,fire_nearby)` |
 
 ## B. Other and the thesis-independent schemes
 
@@ -593,8 +710,9 @@ record before the replay, which the loader does not do.
   golden set on the shipped data with a profile (step 7's second part).
 - Recording-1 (a paid reply recovered after a crash, with no second call) belongs to G, the journal.
 - Every answer offered at every question concluding what its locus and polarity call for is
-  TestEveryEdgeCase's (the 246 answers of `docs/scheme-registry/nascq-edges.md`; 243 before step
-  C5.3's switch).
+  TestEveryEdgeCase's (the 344 answers of `docs/scheme-registry/nascq-edges.md` since change 6 (a),
+  whose analogy backs 49 more questions' ask edges, both ways; 246 before it, 243 before step C5.3's
+  switch).
 
 ## Planted defects
 
@@ -746,3 +864,16 @@ offers' check skipped before any bridge" turns the form bound off inside `Refusi
 of S5's layers as well as the offers, and was run against A9.11 only; a defect in the offers alone
 (the check's R3) fails A9.11 too, so what was recorded holds.
 
+Planted for A10.3b to A10.3g and A10.6b (2026-12-25, after the D047 review of change 6 (a), round 3, GAME #1; written
+before they were planted), each on a copy of the tree:
+
+| Defect | Caught by |
+|---|---|
+| the target's case not kept (S9's `keepCase` skipped) | A10.3b, A10.3c, A10.3d, A10.6b |
+| the case kept, but the mover's C2 not compared with it | A10.3b, A10.3d, A10.6b |
+| the case kept only for an answer to a question, not for a direct rebuttal | A10.3d |
+| the case kept only for an attack, not for a defence | A10.6b |
+| the offers not binding C2 | A10.3e |
+| the case kept at every locus of an analogy, not only at its conclusion | A10.3g |
+
+Each was planted on a copy of the tree with the fix (2026-12-25), and each failed exactly the cases named.

@@ -16,14 +16,14 @@ walton:
   source: Douglas Walton, A Pragmatic Theory of Fallacy, The University of Alabama
     Press, Tuscaloosa and London, 1995, p. 148
 formulas:
-  variables: [S, C, R]
+  variables: [S, C, C2, R]
   premises:
-  - similar_case(C)
+  - similar_to(C,C2)
   - rule_of_case(R,C)
   - has_conclusion(R,S)
   exceptions:
-  - relevant_differences(R,C)
-  - inapplicable_rule(R)
+  - difference_against(C,C2,S)
+  - inapplicable_rule(R,C2)
   conclusions:
   - S
 book:
@@ -42,12 +42,14 @@ families:
   name: Analogy and case-based arguments
   relation: related
   note: walton.yml content applies the rule of a precedent case similar to the current
-    one (similar_case/1, which analogy also used until its two-case form of 2026-10-22)
+    one; since D058 (change 6, proposal D186) it shares similar_to(C,C2) and difference_against(C,C2,S)
+    with analogy, both cases named
   status: generated
 - family: F20
   name: Rules, exceptions and excuses
   relation: counterpart
-  note: 'walton.yml content: precedent case'
+  note: 'walton.yml content: precedent case; of established_rule, whose application
+    it answers, changed by a precedent'
   status: generated
 premise_map:
 - entry: "57"
@@ -58,7 +60,7 @@ premise_map:
   status: generated
 - entry: "57"
   label: Minor Premise
-  formulas: [{formula: similar_case(C), locus: premise}]
+  formulas: [{formula: 'similar_to(C,C2)', locus: premise}]
   note: 'approximate: a similar case, not a counter-case'
   status: generated
 - entry: "57"
@@ -72,8 +74,10 @@ critical_questions:
   book:
     entry: "57"
     label: CQ1
-  targets: [{formula: inapplicable_rule(R), locus: exception}]
-  note: approximate
+  targets: [{formula: 'inapplicable_rule(R,C2)', locus: exception}]
+  note: 'approximate; since the D047 review of change 6 (a), round 1 (X4, D186 #3),
+    the exception names the current case C2, so that it blocks this application of
+    the rule and no other'
   paraphrase: ""
   answer: ""
   status: generated
@@ -82,6 +86,9 @@ critical_questions:
     entry: "57"
     label: CQ2
   targets: []
+  note: 'no formula: the book''s 57 is about a counter-case that forces an exception
+    to the rule, which walton.yml''s precedent scheme does not formalize (the partial
+    link)'
   paraphrase: ""
   answer: ""
   status: generated
@@ -90,9 +97,28 @@ critical_questions:
     entry: "57"
     label: CQ3
   targets: []
+  note: 'no formula: the book''s 57 is about a counter-case that forces an exception
+    to the rule, which walton.yml''s precedent scheme does not formalize (the partial
+    link)'
   paraphrase: ""
   answer: ""
   status: generated
+- id: walton/difference_against
+  targets: [{formula: 'difference_against(C,C2,S)', locus: exception}]
+  note: 'walton.yml''s exception since decision D058 (proposal D186, change 6): analogy''s
+    formula, the precedent compared with the current case and the difference telling
+    against the conclusion; it was relevant_differences(R,C), which put the rule where
+    a case belongs. Neither of the book''s 57/CQ2 and CQ3 maps to it: the book''s
+    57 is another argument (the partial link).'
+  paraphrase: Do the precedent C and the current case C2 differ in a way that tells
+    against S here?
+  answer: 'The critic, who raises it with an argument. Against: a difference between
+    C and C2 that tells against S, such as a fact the ruling in C turned on that C2
+    lacks, which undercuts the argument through difference_against(C,C2,S); relevant_difference
+    concludes it, as at analogy''s exception. For: showing that the cases agree in
+    every respect the ruling in C turned on, or that the difference does not tell
+    against S.'
+  status: drafted by Claude Code, 2026-12-24
 summary:
   text: ""
   status: todo
@@ -100,7 +126,46 @@ contrasts:
 - scheme: analogy
   text: ""
   status: todo
-- scheme: rule
+- scheme: rule_physical_world_1
+  text: ""
+  status: todo
+- scheme: rule_physical_world_2
+  text: ""
+  status: todo
+- scheme: rule_mental_world
+  text: ""
+  status: todo
+- scheme: established_rule
+  text: ""
+  status: todo
+- scheme: established_rule_actor
+  text: ""
+  status: todo
+- scheme: rule_evaluative
+  text: ""
+  status: todo
+- scheme: rule_prescriptive
+  text: ""
+  status: todo
+- scheme: regulative_rule
+  text: ""
+  status: todo
+- scheme: exceptional
+  text: ""
+  status: todo
+- scheme: bridge_from_exceptional_case
+  text: ""
+  status: todo
+- scheme: plea_for_excuse
+  text: ""
+  status: todo
+- scheme: defeasible_modus_ponens
+  text: ""
+  status: todo
+- scheme: treat_alike
+  text: ""
+  status: todo
+- scheme: definition_unfolding
   text: ""
   status: todo
 examples: []
@@ -114,6 +179,34 @@ discrepancies:
     to the rule). Same source (A Pragmatic Theory of Fallacy 1995, p. 148).'
   decision: ""
   status: generated
+- kind: other
+  about: relevant_differences(R,C)
+  detail: 'walton.yml''s exception relevant_differences(R,C) put the rule R where
+    a case belongs: its template read relevant differences between case R and case
+    C (found by the second independent review of proposal D001-D028-D029).'
+  decision: 'Decided 2026-11-22 (D058) and applied 2026-12-24 (proposal D186, change
+    6): the exception compares the precedent case C with the current case C2, naming
+    both, as D001''s two-case analogy does, with analogy''s directional formula difference_against(C,C2,S);
+    the similarity premise names both cases too, similar_to(C,C2), so that C2 is bound
+    in a premise. inapplicable_rule(R) still covered a rule that does not apply here;
+    that it named only the rule was outside D058 (see the next discrepancy).'
+  status: drafted by Claude Code, 2026-12-25
+- kind: other
+  about: inapplicable_rule(R)
+  detail: 'walton.yml''s exception inapplicable_rule(R), 57/CQ1''s target, named the
+    rule alone: two applications of one rule to two current cases shared the statement,
+    so one argument that the rule does not apply to one case defeated its application
+    to the other too (the D047 review of change 6 (a), round 1, X4, D186 #3; a statement
+    is keyed by its formula, game-rules.md §9).'
+  decision: 'Settled 2026-12-25 by the developer from the literature, as X1 and X2
+    were, and checked in the review''s round 2: the exception names the current case,
+    inapplicable_rule(R,C2) ("Rule R does not apply to the case C2."), so that it
+    blocks this application of this rule and no other, as D024 scopes the rule family''s
+    exceptions (57/CQ1 asks whether the rule really applies to this case: Walton,
+    Reed and Macagno 2008, p. 344; Walton 2005, p. 84). links.json maps 57/CQ1 there;
+    inapplicable_rule/1 is kept as an orphan. An engine test, one rule and two current
+    cases, shows an argument for it undercutting that application alone (TestChange6R2ExceptionToRuleNamesTheCase).'
+  status: drafted by Claude Code, 2026-12-25
 classification:
   source: ""
   reasoning: ""
@@ -134,3 +227,11 @@ history:
   by: wag-cli --catalogue-gen
   what: skeleton generated from walton.yml, links.json, families.json and the game's
     NASCQ
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'D058 applied (proposal D186, change 6): the question walton/difference_against
+    at difference_against(C,C2,S), and a discrepancy recording the repair'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 1 (X4, D186 #3): the exception inapplicable_rule(R,C2),
+    57/CQ1''s target, names the current case; a discrepancy records the fix'

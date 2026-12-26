@@ -32,7 +32,7 @@
      "scheme": "witness_testimony",
      "relation": "specialization",
      "compendium": "3",
-     "note": "adds a truth-telling (sincerity) premise"
+     "note": "adds a truth-telling (sincerity) premise, and the testimony as a variable of its own, testifies(W,T) and account_contains(T,S) (D035, change 6)"
     },
     {
      "scheme": "position_to_know_ad_populum",
@@ -125,6 +125,11 @@
      "relation": "variant",
      "compendium": "5",
      "note": "the book's comment: a variant of the popular opinion scheme (p. 314)"
+    },
+    {
+     "scheme": "bridge_from_popular_opinion",
+     "relation": "related",
+     "note": "a bridge (decision D011; change 6, proposal D186): from popular_opinion's conclusion reason_in_favor(A) to A, an explicit warrant with an exception of its own, acceptance_not_evidence(A)"
     }
    ]
   },
@@ -156,6 +161,11 @@
      "relation": "counterpart",
      "compendium": "6.4",
      "note": "negative counterpart of 6.3"
+    },
+    {
+     "scheme": "partial_ground",
+     "relation": "related",
+     "note": "an undercutter of an argument whose conclusion reaches beyond its ground (draft D-02; change 6 (a), proposal D188, decided under D047 in change 6 (a)'s round): the converse accident of argument from example, as a scheme of its own; where the attacked argument is an argument from example, that scheme's own questions (typicality, special circumstances) come first"
     }
    ]
   },
@@ -190,7 +200,7 @@
      "scheme": "exception_to_rule",
      "relation": "related",
      "compendium": "57",
-     "note": "walton.yml content applies the rule of a precedent case similar to the current one (similar_case/1, which analogy also used until its two-case form of 2026-10-22)"
+     "note": "walton.yml content applies the rule of a precedent case similar to the current one; since D058 (change 6, proposal D186) it shares similar_to(C,C2) and difference_against(C,C2,S) with analogy, both cases named"
     },
     {
      "scheme": "a_fortiori",
@@ -342,6 +352,11 @@
      "relation": "related",
      "compendium": "59.2",
      "note": "concludes a classification from appearance"
+    },
+    {
+     "scheme": "definition_unfolding",
+     "relation": "related",
+     "note": "unfolding a definition (candidate C028; decision D176; change 6 (a), proposal D188, cross-listed here after the D047 review of change 6 (a), round 1): from a thing's being of a defined kind to its meeting the definition's condition, the converse of definition_to_verbal_classification; also F20"
     },
     {
      "scheme": "rule_physical_world_1",
@@ -638,6 +653,11 @@
      "note": "the weak reading of 28 (the cause may occur; the effect may occur), for hypothetical causal steps; written for walton.yml by the owner's decision of 2026-10-22 (audit N8)"
     },
     {
+     "scheme": "predicted_to_possible",
+     "relation": "related",
+     "note": "WAG's scheme (decision D037; change 6, proposal D186): an event that will occur may occur, in the same context, so that a step from an actual cause (cause_to_effect) meets a modal step (cause_to_effect_modal); nothing derives has_occurred from will_occur"
+    },
+    {
      "scheme": "correlation_to_cause",
      "relation": "variant",
      "compendium": "29"
@@ -658,6 +678,16 @@
      "scheme": "factor_interference",
      "relation": "related",
      "note": "WAG's answer scheme for cause to effect's exception interference(E1,E2), the book's 28/CQ3 made out (change 5, proposal D173)"
+    },
+    {
+     "scheme": "bridge_from_causal_chain",
+     "relation": "related",
+     "note": "a bridge (decision D038; change 6, proposal D186): an action that brings about E, and E's causing G, back brings_about(A,G), one causal link at a time, with cause to effect's exception interference(E,G); also F15"
+    },
+    {
+     "scheme": "bridge_from_causal_chain_modal",
+     "relation": "related",
+     "note": "a bridge (decision D038; change 6, proposal D186), bridge_from_causal_chain's modal form: from may_bring_about(A,E) and causes(E,G) to may_bring_about(A,G); also F15"
     }
    ]
   },
@@ -797,6 +827,11 @@
      "note": "a sided flip of bad_outweighs_good, not a polarity pair (D053): the two conclude different predicates. Answer scheme (D075; candidate C003, D064): concludes good_outweighs(A,G), the exception of negative_consequences; since 2026-11-24"
     },
     {
+     "scheme": "greater_good",
+     "relation": "specialization",
+     "note": "a domain version of good_outweighs_bad (decision D083, candidate C013; change 6, proposal D186): the harm is needed for a good the action brings about and that matters more; an answer scheme (D075) for negative consequences' exception good_outweighs(A,B)"
+    },
+    {
      "scheme": "positive_consequences_modal",
      "relation": "variant",
      "compendium": "33.1",
@@ -807,6 +842,11 @@
      "relation": "variant",
      "compendium": "33.2",
      "note": "of negative_consequences in the modal mood (decision D008, 2026-11-25); to positive_consequences_modal a sided flip, not a D053 polarity pair"
+    },
+    {
+     "scheme": "precaution",
+     "relation": "specialization",
+     "note": "a domain version of negative_consequences_modal (decision D083, candidate C008; change 6, proposal D186): the possible harm catastrophic and irreversible, each a premise; it reaches the practical conclusion only by bridge_from_possible_harm"
     },
     {
      "scheme": "bridge_from_possible_good",
@@ -862,6 +902,16 @@
      "scheme": "pragmatic_evaluation_bad_modal",
      "relation": "variant",
      "note": "of pragmatic_evaluation_bad in the modal mood (proposal D173); to pragmatic_evaluation_good_modal a sided flip, not a D053 polarity pair"
+    },
+    {
+     "scheme": "bridge_from_causal_chain",
+     "relation": "related",
+     "note": "a bridge (decision D038; change 6, proposal D186): a causal chain behind a consequence argument backs its premise brings_about(A,G) only through it, keeping the steps' modality and context; also F13"
+    },
+    {
+     "scheme": "bridge_from_causal_chain_modal",
+     "relation": "related",
+     "note": "a bridge (decision D038; change 6, proposal D186): the modal form, backing may_bring_about(A,G), the premise of the modal consequence schemes; also F13"
     }
    ]
   },
@@ -1037,7 +1087,7 @@
     "book-ch9: 54-58 consecutive",
     "walton: category files C/2 \"defeasible rule-based arguments\" and C/4"
    ],
-   "generic": "rule",
+   "generic": "",
    "members": [
     {
      "scheme": "rule_physical_world_1",
@@ -1059,17 +1109,30 @@
     },
     {
      "scheme": "established_rule",
-     "relation": "specialization",
+     "relation": "variant",
      "compendium": "55.1"
     },
     {
-     "scheme": "rule",
-     "relation": "generic",
-     "compendium": "55.2"
+     "scheme": "established_rule_actor",
+     "relation": "variant",
+     "compendium": "55.1",
+     "note": "the established rule's actor and action form, naming the agent and the action type (decision D025; proposal D019-D020-D024-D026, as the schemes library's established_rule_actor); it concludes must_do(P,A), the regulative rule's predicate"
+    },
+    {
+     "scheme": "rule_evaluative",
+     "relation": "variant",
+     "compendium": "55.2",
+     "note": "55.2's evaluative reading, an evaluation justified in a situation (decision D026, 2026-11-22; proposal D019-D020-D024-D026): rule bound an evaluation and a conduct in its rule premise and its conclusion, the book's slash, and is retired for its two forms"
+    },
+    {
+     "scheme": "rule_prescriptive",
+     "relation": "variant",
+     "compendium": "55.2",
+     "note": "55.2's prescriptive reading, a conduct required in a situation (decision D026; proposal D019-D020-D024-D026): it concludes is_required(C), the statement the argument from alternatives uses"
     },
     {
      "scheme": "regulative_rule",
-     "relation": "specialization",
+     "relation": "variant",
      "compendium": "55.3",
      "note": "regulative rule"
     },
@@ -1077,18 +1140,24 @@
      "scheme": "exceptional",
      "relation": "counterpart",
      "compendium": "56",
-     "note": "waives the rule"
+     "note": "waives the rule: of established_rule, whose application it answers, waived for the case (55.1's third question; decision D104 binds its rule and its case)"
+    },
+    {
+     "scheme": "bridge_from_exceptional_case",
+     "relation": "related",
+     "note": "a bridge (decision D108; proposal D019-D020-D024-D026): from the exceptional case's conclusion and the waiver's taking effect to the established rule's exception rule_exception_or_excuse(R,C), the answer to 55.1's third question"
     },
     {
      "scheme": "exception_to_rule",
      "relation": "counterpart",
      "compendium": "57",
-     "note": "walton.yml content: precedent case"
+     "note": "walton.yml content: precedent case; of established_rule, whose application it answers, changed by a precedent"
     },
     {
      "scheme": "plea_for_excuse",
      "relation": "counterpart",
-     "compendium": "58"
+     "compendium": "58",
+     "note": "of established_rule, whose application it answers, excused for the agent"
     },
     {
      "scheme": "defeasible_modus_ponens",
@@ -1099,6 +1168,11 @@
      "scheme": "treat_alike",
      "relation": "related",
      "note": "it concludes ¬decides(R,C1), that the criterion should not decide this case, undercutting the argument that applies it there; also F04"
+    },
+    {
+     "scheme": "definition_unfolding",
+     "relation": "related",
+     "note": "unfolding a definition (candidate C028; decision D176; change 6 (a), proposal D188): a strict child of established_rule (D177), the definition applied as the rule, with no exception; it runs the other way from definition_to_verbal_classification; also F07"
     }
    ]
   },
@@ -1125,6 +1199,22 @@
      "scheme": "memory",
      "relation": "variant",
      "compendium": "60"
+    }
+   ]
+  },
+  {
+   "id": "F22",
+   "name": "Deductive reasoning",
+   "basis": [
+    "book-p.349: deductive reasoning, the first kind of reasoning in the book's classification (deductive modus ponens, disjunctive syllogism, hypothetical syllogism, reductio ad absurdum); Walton 2013, p. 110, keeps the list",
+    "D177: a small, closed deductive family of strict schemes, each entering through the candidates process (C029 through D176)"
+   ],
+   "generic": "",
+   "members": [
+    {
+     "scheme": "reductio",
+     "relation": "subtype",
+     "note": "reductio ad absurdum (candidate C029; decision D176; change 6 (a), proposal D188), which the book lists under deductive reasoning (p. 349): strict (D177), its one side condition, that the derivation used no other open supposition, an assumption"
     }
    ]
   }

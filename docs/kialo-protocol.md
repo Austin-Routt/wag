@@ -1,10 +1,14 @@
 # The Kialo protocol: taking in, sampling, annotating and converging many discussions
 
-**Status.** Version 3.1.2, 6 December 2026 (version 3.1 of 5 December, with D150 to D154 after wave 0's calibration
+**Status.** Version 3.2.0, 24 December 2026: version 3.1.2 with the rule changes of 8 to 23 December 2026 and the
+notes of 24 December, each dated, with its commit and its decision, in §15. The text that governed a wave is version
+3.1.2 with the changes dated before the wave's run.
+
+Version 3.1.2, 6 December 2026 (version 3.1 of 5 December, with D150 to D154 after wave 0's calibration
 and the independent review of 6 December): a draft for the external reviewers, to iterate until the reviews converge
 (the owner, 5 December: "we will iterate until converged"; "Go ahead and build revision 3."; "Based on your analysis,
 please close all remaining gaps."). From version 3.1 a round ends as D149 says. It is registered
-(process.md §5) before wave 1.
+(process.md §5) before wave 1. A change to a rule since is a new version, dated in §15.
 - **Asked for by D141 (2)**, decided by the owner on 5 December 2026: "Go with your recommendations for D141."
 - **What it builds on:**
   - D140 (d): theses of policy, value and fact enter the gold;
@@ -559,6 +563,18 @@ passes:
       A's key study, B E9; verifier V3). Its version 2 states its unit, the record's primary inference, the step that
       reaches the claim's target, asks the other two, and adds a route for a thing judged good or bad by the end it
       serves. Wave 0 measures it.
+  - **Note of 24 December 2026** (the system review of that day, METH-7 and METH-9; no rule changes). Two
+    statements above say more than their sources:
+    - Huang et al. 2024, PDF p. 2 names other models only as one kind of feedback from outside the model. In the
+      paper's own test, critique and debate among models did no better than majority voting at an equal number of
+      responses (pp. 2 and 7), and it warns that wrong feedback misleads models easily (p. 9). It gives no evidence
+      that other models' feedback calibrates a consensus.
+    - Gold v1 on 13292, the first of the references "people have already made" above, was made by models: it is
+      project reference v1 (D145), which the owner verified on one item (13292.218). A calibration against it, and
+      the bounds below, measure the consensus's disagreement with a model-made reference on one development
+      discussion.
+
+    D143 carries the same note.
 - **Bounds and the stop rule** (version 1's review, E3).
   - **The bound.** Each field's bound is registered before wave 1, from the calibration kit's run through the whole
     loop (K34, wave 0).
@@ -1098,3 +1114,28 @@ both reviews; the synthesis's §3 numbers the rows):
 | The integrity and exposure audits, and the replay through WAG's own handler (revision 2's synthesis §6; A W2) | K7, K9, K26, K43 |
 | The protocol's own text (B E10; A W3; B's outcomes E1–E3, W1, W2) | K3, K13, K26, K31, K33, K35 |
 | The end of the review rounds | K34 step 4; D149 |
+
+## 15. Changes after version 3.1.2
+
+Version 3.1.2 (6 December 2026) is the registered text. Each later change to a rule is listed here, with its date,
+its commit and the decision it follows, so that the text in force on any day can be read off; the rule's own text
+above says what it is now. Version 3.2.0 (24 December 2026) gathers them.
+
+| Date | Commit | Rule | What changed | Decision |
+|---|---|---|---|---|
+| 2026-12-08 | `5902776` | K33 | Meta-argumentation is done when WAG's own judgments carry public, challengeable reasons, and the stage-4 trial does better than K22's notes at matched cost; a discussion's own meta layer becomes a row of its own, platform discourse | D158 |
+| 2026-12-08 | `74db4d9` | K41 | A field whose value is not the drafter's names the value its posterior and votes are of (`posterior_of`) | D157 |
+| 2026-12-09 | `fa63b2b` | K41 | A further placement whose claim is held back, or whose exact target D144 cannot resolve, no longer holds its record: it keeps its claim and relation, its exact target dropped and listed for review | D162 |
+| 2026-12-09 | `7ed0c18` | K25 | Wave 2's share of agreed claims sent to review, set from wave 1's measure: every claim is reviewed | D152 |
+| 2026-12-10 | `05aaf39` | K34 | Change 4, between wave 1 and wave 2, named: division's formulas, the two templates with a space before their bracket, four titles, and D160's text in the guidelines | D042, D154, D160 |
+| 2026-12-11 | `ac40ffb` | K33, K40 | Discussions of value and of fact are played in the debate game; the persuasion protocol stays the research goal | D163 |
+| 2026-12-11 | `7f02e8f` | K19 (the proxy) | A vote for a reading that leaves its relation open under D102: the replay reveals the claim's statement in its target's argument (`revealed`), where it did not play it | D164, with D155 and D102 |
+| 2026-12-13 | `1936716` | K19 | The owner may declare a smaller panel for named discussions, a declared deviation that the release's tier shows (wave 2's deviation 7, from 34335 on) | D150's declared deviations; the owner, 12 December |
+| 2026-12-16 | `3d9f9f9` | K12 | The alignment may name its passes: an atom whose meanings differ between passes is aligned in each pass apart, and only one whose meanings differ within one pass is deferred | D142, as the owner amended its record on 16 December |
+| 2026-12-16 | `9359be0` | K34 | Change 5, after wave 2's stage 2b: the guidelines' version 5, its catalogue, the validators, its API gate, and the census of the 307 released Other steps, Meta or DeepSeek counting in Claude's place where Claude reviewed | D172, D173, D174; D171 as amended |
+| 2026-12-16 | `3670859` | K34 | Change 5's catalogue is proposal D173's version 2: fourteen schemes and four exceptions, after the named model's review | D173 |
+| 2026-12-23 | `0d3e5da` | K43 | The side that moves is composed along the claim's target chain to the thesis; what the chain does not settle is flagged, not guessed | D073 |
+| 2026-12-23 | `de1e10b` | K43 | The replay joins a status only to the files its run recorded, each by its sha256 and name, or to a migration a report beside the status records | none: a fault the third party's review of the test design found (its F10), fixed with tests |
+| 2026-12-23 | `ac80d77` | K31 | The held-out test's design, draft 3, approved with the full panel; registered after a comparable development run on the finished instrument | D180 |
+| 2026-12-23 | `1fda419` | K31 | The held-out test's strict game measure counts a move with generic support as one with Other | D180 (the design's §13) |
+| 2026-12-24 | this version | K26 | Notes of correction on two of K26's statements (Huang et al. 2024; project reference v1); no rule changes | the system review of 24 December (METH-7, METH-9) |

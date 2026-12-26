@@ -226,7 +226,7 @@ Fields this contract does not name are allowed and not read.
 | `id` | yes | `<claim>#<n>`: the item's claim ID, `#`, and a positive number (no leading zero) |
 | `primary` | yes | `true` for exactly one instance of the item, a lone instance too. An annotator's record lists it first, as `<claim>#1`; a gold keeps the ids its history gave them (R12) |
 | `context` | no (the case's default) | A context of the case |
-| `scheme` | yes | `walton_id`, `compendium` (null if none), `wag_id` (null if none), `fit`, `confidence`, `alternatives`; `description` optional |
+| `scheme` | yes | `walton_id`, `compendium` (null if none), `wag_id` (the core game's scheme, null if it has none; an extended game may still play the scheme: §10, R16), `fit`, `confidence`, `alternatives`; `description` optional |
 | `bindings` | yes | Every variable of the scheme, each to an atom; in a fragment, a variable of formulas it does not state is `{"unstated": "<why>"}` |
 | `premises` | yes | As in format 1: `role`, `formula`, `en`, `status`; `note` optional; `cite` when `status` is `inferred` (R19), and not needed otherwise |
 | `conclusion` | yes | `formula` (null only for `other` when it concludes no formula, for `none` when the claim states no proposition, and for a fragment whose conclusion names a variable it leaves unstated: no formula can be written without it; a `none` instance otherwise concludes the claim's own statement, since 2026-11-29, D111), `en` |
@@ -243,6 +243,19 @@ instance of the same file. A target in a claim whose annotation the annotator ca
 annotated yet, or any earlier one in an independent first pass) names its primary instance
 `<claim>#1`, by the rule that an annotator's record numbers its primary instance `#1`; another
 instance of it is `{"unresolved": why}`.
+
+**Primary first, and ids that stay** (the D047 review of change 6, round 1, its fault 13 on the
+guidelines, 25 December 2026). The two rules meet only where an edit makes another instance of a
+record primary: its ids stay, so its primary is no longer `#1`. Primary-first numbering is the rule
+of an annotator's new record (R12); a gold's ids follow its history, and R12 exempts it (nine of
+the batch-2 gold's items have a primary other than `#1`). No flow of change 6 makes such an edit:
+`recode_c6.py` renames and adds formulas in place and gives its readings by instance id, and the
+annotation pipeline never edits a record (one call per claim). Nor does anything find an instance
+by its number alone: `validate.py` and `to_wag.py` match exact ids within one file, `converge.py`
+reads `<claim>#1` as the primary only where the pass's own record is not known, else that record's
+`primary` flag, and then requires the instance to hold the target's part and formula (§14), and
+the scores compare targets by their structure (the primary, or a secondary instance's scheme and
+conclusion).
 
 ## 6. Targets
 
@@ -323,7 +336,7 @@ not stored.
 
 ## 10. The rules
 
-`validate.py` checks a format-2 file with these rules, R12 to R22 (and R23 when asked), besides R2, R4 and R7–R11 (R1 is format 1's; R3,
+`validate.py` checks a format-2 file with these rules, R12 to R22, R24 and R25 (and R23 when asked; R26 it reports, and refuses when asked), besides R2, R4 and R7–R11 (R1 is format 1's; R3,
 R5 and R6 of the adjudication are coding conventions, not checks, and R13 replaces R5's
 primary-only targets). The field contract (R16) is checked first: a malformed item is reported once,
 never as a traceback, and no other item's rule reads it as a target. The Go check
@@ -341,8 +354,10 @@ that keeps the contract, some of its messages are worded otherwise. Before, a ru
 valid answers that `validate.py` refuses (the review of 3 December 2026, §5: an atom the lexicon
 lacks, a question R2 refuses, a note without its candidate pattern). `TestCheckInAgreesWithValidatePy`
 plants defects in the gold, read as an annotator's file, and runs both on each: they refuse the same
-claims, with the same messages for the field contract and the rules ported that day, and R22's word for word since
-revision 3.1 (`validator_parity_test.go`). What is
+claims, with the same messages for the field contract and the rules ported that day, R22's word for word since
+revision 3.1, R24's and R25's since round 3 of change 6's D047 review, and R26's since change 6 (a) after that round,
+when both are asked for it; on a file checked without asking for it, what `validate.py` reports is what the Go check
+asked for would refuse, word for word (`validator_parity_test.go`). What is
 `validate.py`'s alone: a gold's own rules (its pins, adjudications and accepted readings' targets,
 R17 and R21); an old `walton.yml` id read as its new one (`id-migrations.json`; the Go check says it
 is not a scheme of `walton.yml`); and R20's rules that read the whole file, which the Go check reads
@@ -360,7 +375,7 @@ as `1`, and an object's keys in sorted order, not in the file's (finding 6).
 | R13 | A target, and each `other_kialo_parents` entry that names a part (any part, the inference included), names an instance of its claim, and a formula of that instance in that part; a format-1 target names the primary instance's | yes |
 | R14 | An agent position is bound to an actor of the case, an action position to an action or an alias of one, and every action of an instance with an agent is its agent's; and the thesis's primary instance concludes `should_be_performed` of the case's thesis action (the guidelines §4; the Go check since 2026-11-29, D111). Since change 3 (D140 (d)): by the thesis's kind, the case record's formula for a thesis of value or fact (§3), whose atoms are the lexicon's, and a value's predicate `good`, `bad` or one `contraries` declares. Since revision 3.1, each kind's formula (the reviews of revision 3: A E11, B change-3 E2): a value's evaluates no action of the case, nor an alias of one; a fact's is no verdict on an action, so not `should_be_performed`, negated or not, whatever its argument, and it is an atom, or a predicate applied to atoms with no empty argument, negated or not. A negated evaluation is a fact | yes (with a case record); the thesis's kind and formula when it reads the case record, which it then refuses |
 | R15 | An instance's context is one of the case's, and a claim's primary instance is in its target instance's context | yes (with a case record) |
-| R16 | Every field of §4–§8, each of its type; nulls only where §8 allows them, markers only where it allows them; no `re_parented`; `kialo_parent` and `kialo_relation` as `items.json` has them (the thesis's `null` target of a reply is read as its three nulls, §4); a gold names its case and pins every input it is checked against. Since change 3: `narrative_form`, where given, is one of `story`, `anecdote`, `example` and `none` (never null); `proposed_atoms`, where given, is a non-empty object from snake_case atoms (`\Z`) the lexicon lacks to a non-blank English | yes, since 2026-12-03, but a gold's case and pins (before, in part); an instance's `wag_id` is the game's scheme that plays its scheme, or null |
+| R16 | Every field of §4–§8, each of its type; nulls only where §8 allows them, markers only where it allows them; no `re_parented`; `kialo_parent` and `kialo_relation` as `items.json` has them (the thesis's `null` target of a reply is read as its three nulls, §4); a gold names its case and pins every input it is checked against. Since change 3: `narrative_form`, where given, is one of `story`, `anecdote`, `example` and `none` (never null); `proposed_atoms`, where given, is a non-empty object from snake_case atoms (`\Z`) the lexicon lacks to a non-blank English | yes, since 2026-12-03, but a gold's case and pins (before, in part); an instance's `wag_id` is the core game's scheme for its scheme, or null when the core game has none (an extended game may still play it, §10) |
 | R17 | A `verified` item's revision and its claim's text are the ones verified, `by` is the owner, and it has no unresolved value | no |
 | R18 | An instance whose fit is `explicit` has every premise-role formula (`role: premise`) explicit; an assumption or exception may be supplied (guidelines §5 item 6; since D086 round 1's draft 2, 2026-11-27). The guidelines also ask that the text state the conclusion (since 2026-12-03, D135): that is the annotator's reading, which no check reads | yes |
 | R19 | An inferred premise cites (`cite`) another claim of the discussion, the one that says it: a claim `items.json` lists, of the batch or of a claim's context (its parents, ancestors, siblings and children) (guidelines §2 item 3; since the same draft; the context's claims since the independent review of that draft) | yes, since 2026-11-28 (the output format, guidelines §4, has `cite`; ChatGPT's patch 02 of exchange 2): the citation's type, that it names another claim, and that the dataset lists it; with no dataset, the first two |
@@ -368,6 +383,9 @@ as `1`, and an object's keys in sorted order, not in the file's (finding 6).
 | R21 | In a gold, the English (`en`) of a formula that is one positive predicate over atoms of the lexicon, with a template in `walton.yml`, is that template filled with the atoms' lexicon texts, each in single quotes (guidelines §4: the English uses the `language` templates). A negation, a nested formula and a bare proposition are not checked, nor a file that is not a gold (since 2026-11-28: a template changed after a proposal's application, with the gold's English left as it was, passed every check once re-pinned) | no: the Go check reads no English |
 | R22 | An attack concludes against its target (D138, D147; since revision 3.1, the reviews of revision 3: A E11, B change-3 E1). A claim against its target (polarity `against`; not a proposal of another course, an amended action or a backing) at a conclusion or a premise of its target's instance (`actual`) has a primary instance that concludes that formula's negation or, of an evaluation, its contrary, as R20 reads one. A bare assertion (`none`) at a premise concludes its own statement, never the formula it attacks; at a conclusion it concludes the negation, as any attack does. A claim at an exception is R8's, and so is an answer scheme, which R11 places at an exception; a target R13 refuses is reported there, so each defect is reported once | yes, since revision 3.1, with `validate.py`'s messages |
 | R23 | An item with an `other` instance names its pattern in `notes.candidate_pattern`, a candidate's id where one fits, else a short name: material for finding new schemes (the guidelines' version 5, §7, R5.5; change 5, D172). It is asked for (`validate.py --named-other`), not checked by default: records made before version 5, the gold among them, were not held to it | no |
+| R24 | A conclusion of the rule family is about one case (guidelines §3.2; D024, D058; proposal D186 #3 and X4; since round 3 of change 6's D047 review). `exception_to_rule`'s S is its conclusion for its current case C2, and the established rule's C, which the bridge from an exceptional case ties to its case X by `case_of(C,X)` (OC19), the conclusion about X: across the file, no conclusion is bound for two cases, so an S used again for another current case, or crossed with the one another case's instance binds, is refused at each instance that binds it. No formula of `exception_to_rule` names C2 with S, so what the bindings do not show is not refused: an established rule, which names no case, that concludes a precedent's S, and two cases whose conclusions are crossed with nothing else binding either | yes, with `validate.py`'s messages; a record annotated later is refused when it is checked |
+| R25 | Popular opinion's reason has its parent in the record (D011; proposal D186; the guidelines §8 item 6; since the same round). The premise `reason_in_favor(A)` of `bridge_from_popular_opinion`, whatever its status, and a premise or assumption `reason_in_favor(A)` of any other instance that is `supplied`, is the conclusion of a secondary `popular_opinion` instance of the same record, for the same A: `popular_opinion` is the one scheme of `walton.yml` that concludes it, and the bridge is never counted beside the reason it bridges. Which instance the premise's note names is free text, which no rule reads | yes, with `validate.py`'s messages |
+| R26 | A backing or an amendment takes no generic step over its own argument (D138; the guidelines §6 item 3 and §8, R6.1; since change 6 (a) after round 3 of its D047 review). A record whose role is `premise_backing` or `action_amendment`, of either polarity, or a `cq_answer` for a premise or an assumption of its target (part `premise`, polarity `for`), has no primary instance that is a generic step, `defeasible_modus_ponens` or `other`, taking as a premise (role `premise`: `defeasible_modus_ponens`'s ground, never its conditional) the conclusion of another instance of the record with a scheme of its own (not `defeasible_modus_ponens`, `other` or `none`): its own argument is its primary instance. Each such record is named once, with both instances. An attack takes its step (D138), and so does a defence at an exception (R8). Records made before the check, the releases among them, were not held to it, so `validate.py` reports it (`REPORTED`) and passes the file; with `--d138-steps` it refuses it | when asked for (`Collection.D138Steps`), with `validate.py`'s message: every finding of the Go check is a problem, so it has none to report |
 
 Rules that change in format 2:
 - **R4** (D039): a step whose cause is only proposed or possible is `cause_to_effect_modal`. Format 2
@@ -389,8 +407,15 @@ Rules that change in format 2:
   there, it names a question the game asks of the scheme at a formula of the game's own form, one
   `walton.yml`'s scheme lacks (analogy's `relevant_differences`), not one asked at another formula of the
   scheme, at its conclusion or of the whole argument; and none when the game asks the scheme none.
-- **R16** (since step C5.2): an instance's `wag_id` is the game's scheme for its `walton.yml` scheme, as the
-  pinned `schemes.json` maps them, or null when the game plays none.
+- **R16** (since step C5.2): an instance's `wag_id` is the core game's scheme for its `walton.yml` scheme, as the
+  pinned `schemes.json` maps them, or null when the core game has none. The core game's `schemes.json` holds its 17
+  schemes, so `wag_id` names one of them or nothing. A null does not mean that the game cannot play the scheme: a
+  game made with the extended schemes (`docs/game-rules.md` §9; the replay, `to_wag.py`, asks for them) plays each
+  `walton.yml` scheme the core game lacks as `AS:<walton_id>`, but for those the extended layer leaves out, each
+  with its reason (`wag/data/nascq/extended/nascq.json`, `excluded`: a ground formula that every instance would
+  share, `pop_scheme`'s two conclusions, and `credible_source`, a `core.yml` id kept for games recorded before
+  2026-10-13), which neither layer plays. No field records the extended layer's scheme: it is `AS:` and the
+  `walton_id`.
 
 ## 11. Agreement
 

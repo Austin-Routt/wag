@@ -162,16 +162,30 @@ function render() {
   renderPlay();
 }
 
+// pointsNote says, in a claim game, that its points do not decide it
+// (docs/game-rules.md §4): the claim's label decides which side wins a
+// debate, unless a player forfeits (§5), and is a solo game's or an
+// inquiry's result; points only name the winning side's player with the most
+// points. '' in a game played on points.
+function pointsNote() {
+  if (!G || G.config.objective !== 'claim') return '';
+  if (G.config.mode === 'inquiry' || G.players.length < 2) return 'Points do not decide this game: its result is the claim’s label.';
+  return 'Points do not decide this game: the claim’s label when it ends decides which side wins, unless a player forfeits' +
+    (G.players.length > 2 ? '; points only name the winning side’s player with the most points.' : '.');
+}
+
 function renderGamebar() {
   const bar = $('#gamebar');
   if (!G) { bar.innerHTML = ''; return; }
+  const pts = pointsNote();
   const players = G.players.map(p => {
     const cls = ['pill', p.id === G.active && !G.over ? 'active' : '', p.side].join(' ');
     const kind = p.kind === 'human' ? '' : ` <span class="muted">(${esc({ llm: 'language model', claude: 'Claude', model: p.model, greedy: 'rule bot', random: 'rule bot' }[p.kind] || p.kind)})</span>`;
-    return `<span class="${cls}" title="${esc(p.side || '')}">${esc(p.id)}${kind} <b>${p.score.toFixed(1)}</b>${p.resigned ? ' ✗' : ''}</span>`;
+    return `<span class="${cls}" title="${esc([p.side, pts && `${p.score.toFixed(1)} points. ${pts}`].filter(Boolean).join(' · '))}">${esc(p.id)}${kind} <b>${p.score.toFixed(1)}</b>${p.resigned ? ' ✗' : ''}</span>`;
   }).join('');
   const verdict = G.config.objective === 'claim'
-    ? `<span class="pill">Claim <span class="lbl ${(G.verdict || 'out').toLowerCase()}">${esc(G.verdict || 'Out')}</span></span>` : '';
+    ? `<span class="pill">Claim <span class="lbl ${(G.verdict || 'out').toLowerCase()}">${esc(G.verdict || 'Out')}</span></span>
+       <span class="pill small ptsnote" title="${esc(pts)}">points do not decide</span>` : '';
   const role = ui.role || { role: 'owner' };
   const mod = G.config.moderated && role.role === 'owner' ? `<label class="inline small"><input type="checkbox" id="modtoggle" ${ui.moderator ? 'checked' : ''}> I am the moderator</label>` : '';
   const you = role.role === 'seat' ? `<span class="pill" title="This page plays with the key its owner shared">You: ${esc(role.seat)}</span>`
@@ -274,9 +288,10 @@ function renderSetup() {
           <label class="inline"><input type="checkbox" id="o_mod" ${s.moderated ? 'checked' : ''}> Moderator: every move waits for approval</label>
           <label class="inline"><input type="checkbox" id="o_ev" ${s.require_evidence ? 'checked' : ''}> Require sources for schemes that need evidence</label>
           <div class="grid2">
-            <div><label>Claim (debates; empty: pro's first argument states it). A recommendation is argued with every recommendation scheme only as a formula; a sentence only with the schemes that conclude any statement</label><input type="text" id="o_claim" value="${esc(s.claim)}" placeholder="e.g. should_be_performed(tax_meat), or a sentence: Governments should tax meat."></div>
+            <div><label>Claim (debates; empty: pro's first argument states it). A recommendation is argued with every recommendation scheme only as a formula; a sentence only with the schemes that conclude any statement</label><input type="text" id="o_claim" value="${esc(s.claim)}" placeholder="e.g. should_be_performed(tax_meat), or a sentence: Eating less meat lowers emissions."></div>
             <div><label>Proof standard of the claim</label><select id="o_std">${['PE', 'CCE', 'BRD'].map(x => `<option ${s.standard === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
           </div>
+          <div id="o_claimhint">${claimHintHTML(s)}</div>
           <div class="grid3">
             <div><label>Max rounds (blank: mode's)</label><input type="number" id="o_rounds" min="0" value="${esc(s.max_rounds)}"></div>
             <div><label>Answer questions within (turns)</label><input type="number" id="o_within" min="0" value="${esc(s.answer_within)}"></div>
@@ -368,11 +383,16 @@ function renderSetup() {
     s.caseText = await f.text(); s.caseName = f.name; keepForm(); renderSetup();
   };
   const nocase = $('#o_nocase'); if (nocase) nocase.onclick = () => { s.caseText = ''; s.caseName = ''; keepForm(); renderSetup(); };
+  // The claim's hint follows what is typed (a sentence that recommends is
+  // offered its formula), and the form keeps the claim and the agent typed.
+  $('#o_claim').addEventListener('input', () => { s.claim = $('#o_claim').value; s.claimMadeFormula = ''; drawClaimHint(s); });
+  $('#o_agent').addEventListener('input', () => { s.agent = $('#o_agent').value; drawClaimHint(s); });
+  wireClaimHint(s);
   $('#start').onclick = async () => {
     const num = id => { const v = $(id).value.trim(); return v === '' ? undefined : +v; };
     s.allow_other = $('#o_other').checked; s.any_premise = $('#o_anyp').checked; s.moderated = $('#o_mod').checked; s.require_evidence = $('#o_ev').checked;
     s.extended = !!($('#o_ext') && $('#o_ext').checked);
-    s.claim = $('#o_claim').value; s.standard = $('#o_std').value; s.title = $('#o_title').value;
+    s.claim = $('#o_claim').value; s.standard = $('#o_std').value; s.title = $('#o_title').value; s.claimMadeFormula = '';
     s.max_rounds = $('#o_rounds').value; s.answer_within = $('#o_within').value; s.scoring = $('#o_scoring').value;
     s.agent = $('#o_agent').value; s.situation = $('#o_situation').value;
     const known = (META.contexts || []).find(c => c.id === s.context && !c.local);
@@ -470,6 +490,61 @@ function weightsEditor(s) {
     <label class="small inline">Load a preset… <input type="file" id="wload" accept=".json,application/json"></label></p></details>`;
 }
 
+// recommendationOf reads a claim written as a sentence as a recommendation,
+// when it reads as one: a modal of what should be done ("should", "ought
+// to", "must", ...). It gives the words after the modal, up to a clause of
+// reasons, as the action ("The city should build bike lanes." gives "build
+// bike lanes"), whether the sentence advises against it ("should not"), and
+// the words before the modal as its subject, when they read as one. A guess,
+// which the player edits before using it; null for a formula (the game reads
+// a formula as written) or for a sentence with no such modal.
+const RECOMMENDS = /^(.*?)\b(should|ought|must|shall|has to|have to|needs? to|had better)(n['’]t)?\b(\s+not\b)?(?:\s+to\b)?\s*(.*?)[\s.!?;:]*$/i;
+function recommendationOf(text) {
+  const t = String(text || '').trim();
+  if (!t || /^[¬\s]*[A-Za-z_][A-Za-z0-9_]*\s*\(/.test(t)) return null;
+  const m = t.match(RECOMMENDS);
+  if (!m) return null;
+  let subject = m[1].trim().replace(/[,;:]+$/, '').trim();
+  let action = m[5].split(/[,;]|\b(?:because|since|so that|in order to|if|unless|as long as|given that|which)\b/i)[0].trim();
+  const passive = /^be\s/i.test(action); // "X should be banned": the action is the player's to name
+  if (passive) action = (subject + ' ' + action.replace(/^be\s+/i, '')).trim();
+  if (passive || subject.split(/\s+/).length > 4 || /\b(that|if|when|because|whether|why)\b|[,;:]/i.test(subject) || /^(it|there|this|that|one)$/i.test(subject)) subject = '';
+  return { action, negative: !!(m[3] || m[4]), subject: atomOf(subject.replace(/^(the|a|an)\s+/i, '')) };
+}
+// claimFormula is the recommendation's formula with the action named, or ''.
+function claimFormula(r, action) { const a = atomOf(action); return a ? `${r.negative ? '¬' : ''}should_be_performed(${a})` : ''; }
+// claimHintHTML warns, under the new game's claim, when a sentence reads as a
+// recommendation: as free text it is argued by none of the practical schemes,
+// and D103's rule does not reach it (docs/game-rules.md §2, P5). It offers the
+// formula, with the action the player names, and, when no agent is given, the
+// sentence's subject as the agent who decides.
+function claimHintHTML(s) {
+  if (s.claimMadeFormula) return `<div class="claimhint ok small">The claim is now the formula <span class="mono">${esc(s.claimMadeFormula)}</span>: practical reasoning, the consequence schemes and the bridges can argue for or against it, and D103's rule applies to it: sign concludes what should be done by no route.</div>`;
+  const r = recommendationOf(s.claim);
+  if (!r) return '';
+  if (s.hintFor !== s.claim) { s.hintFor = s.claim; s.hintAction = r.action; }
+  const agentFree = r.subject && !s.caseText && !String(s.agent || '').trim();
+  return `<div class="claimhint small"><b>This claim reads as a recommendation.</b> As a sentence it is free text to the game: only Other and the schemes that conclude any statement (expert opinion, position to know, sign, analogy) can argue for or against it, not practical reasoning or the consequence schemes, and D103's rule, by which sign concludes no recommendation, does not reach it. Written as the formula <span class="mono">${r.negative ? '¬' : ''}should_be_performed(<i>action</i>)</span>, every recommendation scheme can argue it.
+    <label for="o_hintaction">The action it ${r.negative ? 'advises against' : 'recommends'}, in a few words (edit it if need be)</label>
+    <input type="text" id="o_hintaction" value="${esc(s.hintAction)}" placeholder="e.g. build bike lanes">
+    ${agentFree ? `<label class="small"><input type="checkbox" id="o_hintagent" ${s.hintAgent === false ? '' : 'checked'}> and make <span class="mono">${esc(r.subject)}</span> the agent who decides (<i>Who decides</i>, below)</label>` : ''}
+    <p><button class="small" id="o_hintuse">Use <span class="mono" id="o_hintformula"></span></button></p></div>`;
+}
+function wireClaimHint(s) {
+  const use = $('#o_hintuse'); if (!use) return;
+  const r = recommendationOf(s.claim), act = $('#o_hintaction'), ag = $('#o_hintagent');
+  const show = () => { const f = claimFormula(r, s.hintAction); $('#o_hintformula').textContent = f || '(name the action first)'; use.disabled = !f; };
+  act.oninput = () => { s.hintAction = act.value; show(); };
+  if (ag) ag.onchange = () => { s.hintAgent = ag.checked; };
+  use.onclick = () => {
+    const f = claimFormula(r, s.hintAction); if (!f) return;
+    if (ag && ag.checked) { s.agent = r.subject; $('#o_agent').value = r.subject; }
+    s.claim = f; $('#o_claim').value = f; s.claimMadeFormula = f; drawClaimHint(s);
+  };
+  show();
+}
+function drawClaimHint(s) { const h = $('#o_claimhint'); if (h) { h.innerHTML = claimHintHTML(s); wireClaimHint(s); } }
+
 function afterImport(r) {
   const p = r.report;
   toast(`Imported “${p.title}”: ${p.arguments} arguments (${p.pros} pros, ${p.cons} cons; ${p.voted} with votes), ${p.cycles} left out as cycles.`, 8000);
@@ -544,7 +619,7 @@ function entryCard(l, i, depth, parent) {
   const t = l.target ? G.arguments[l.target] : null;
   const pa = l.parent ? G.arguments[l.parent] : null;
   const head = `<div class="ehead"><span class="num">#${i + 1}</span><span class="muted">round ${l.round}</span><b>${esc(l.player === 'moderator' ? 'The moderator' : l.player)}</b> <span class="kind ${cls}">${esc(verb)}</span>
-    <span class="grow"></span><span class="small muted">${deltasText(l.deltas)}</span></div>`;
+    <span class="grow"></span><span class="small muted"${pointsNote() ? ` title="${esc(pointsNote())}"` : ''}>${deltasText(l.deltas)}</span></div>`;
   let body = '';
   if (l.kind === 'rejected') {
     body = `<div class="small">${esc(l.reason || 'The move was not legal.')}</div><div class="small muted">A rejected move costs points; the same player moves again.</div>`;
@@ -788,10 +863,13 @@ function cqPanel(a, cqid) {
   const says = (CQ[cqid] && CQ[cqid].answer_en) || { against: 'no', for: 'yes' };
   const btn = (k, label, tip) => `<button class="small" data-act="${k}" data-arg="${esc(a.id)}" data-cqid="${esc(cqid)}" ${G.can_move && can(k) ? '' : 'disabled'} title="${can(k) ? tip : 'Raise an exception or a counterclaim with an argument: whoever raises it must prove it'}">${label}</button>`;
   const about = { premise: 'a premise: its author must defend it', exception: 'an exception: whoever raises it must argue it', conclusion: 'the conclusion: a counterargument', argument: 'the inference: do the reasons support the conclusion?' }[c.locus] || c.locus;
+  // A finished or read-only game takes no move: its panel says so, and offers none.
+  const closed = G.over ? '<div class="small muted"><b>Game over.</b> No move can ask or answer this question now.</div>'
+    : G.inspect ? '<div class="small muted"><b>Read-only.</b> This game takes no move.</div>' : '';
   return `<div class="cqpanel"><b>${esc(c.name)}</b> <span class="muted small">— about ${esc(about)}</span><div>${esc(c.question)}</div>
     ${stmts ? `<ul class="small">${stmts}</ul>` : ''}${hist ? `<div class="small muted">${hist}</div>` : ''}
-    <div class="row">${btn('attack', `Attack: answer “${esc(says.against)}”`, 'Answer the question against the argument, with an argument of your own')}${btn('defend', `Defend: answer “${esc(says.for)}”`, 'Answer the question in favour of the argument, with an argument of your own')}${btn('question', 'Just ask', 'Ask without answering: the argument stops counting until its author answers, unless what you ask about is already backed by an argument in force; the question stays open until answered')}</div>
-    ${G.can_move ? '' : '<div class="small muted">Wait for your turn to act on it.</div>'}</div>`;
+    ${closed || `<div class="row">${btn('attack', `Attack: answer “${esc(says.against)}”`, 'Answer the question against the argument, with an argument of your own')}${btn('defend', `Defend: answer “${esc(says.for)}”`, 'Answer the question in favour of the argument, with an argument of your own')}${btn('question', 'Just ask', 'Ask without answering: the argument stops counting until its author answers, unless what you ask about is already backed by an argument in force; the question stays open until answered')}</div>
+    ${G.can_move ? '' : '<div class="small muted">Wait for your turn to act on it.</div>'}`}</div>`;
 }
 
 function boardClick(e) {
@@ -899,9 +977,14 @@ function legacyPanel() {
 
 function outcomePanel() {
   const o = G.outcome || {};
-  const win = G.config.mode === 'inquiry' ? 'An inquiry: no one wins; the result is the claim\'s label' : o.winner ? `<b>${esc(o.winner)}</b> wins` : (o.draw ? 'A draw' : (G.players.length === 1 ? 'Solo game' : 'No winner'));
+  const side = o.winning_side && G.players.length > 2 ? ` (the ${esc(o.winning_side)} side)` : '';
+  const win = G.config.mode === 'inquiry' ? 'An inquiry: no one wins; the result is the claim\'s label'
+    : o.winner ? `<b>${esc(o.winner)}</b> wins${side}`
+    : o.winning_side ? `The <b>${esc(o.winning_side)}</b> side wins; its players tie on points, so none is named its winner`
+    : (o.draw ? 'A draw' : (G.players.length === 1 ? 'Solo game' : 'No winner'));
   const vs = (G.verdicts || []).length > 1 ? `<p class="small">The same dispute under other weights: ${G.verdicts.map(v => `${esc(v.context === 'this game' ? 'this game' : v.name)} ${lbl(v.claim)}`).join(' · ')}</p>` : '';
-  return `<div class="panel outcome"><h2>Game over</h2><p>${win}. ${esc(o.reason || '')}</p>${o.claim ? `<p>Claim: ${esc(stmtText(o.claim))} — ${lbl((o.verdict || 'out').toLowerCase())}</p>` : ''}${vs}</div>`;
+  const pts = pointsNote() ? `<p class="small muted">${esc(pointsNote())} Points: ${G.players.map(p => `${esc(p.id)} ${p.score.toFixed(1)}`).join(' · ')}.</p>` : '';
+  return `<div class="panel outcome"><h2>Game over</h2><p>${win}. ${esc(o.reason || '')}</p>${o.claim ? `<p>Claim: ${esc(stmtText(o.claim))} — ${lbl((o.verdict || 'out').toLowerCase())}</p>` : ''}${vs}${pts}</div>`;
 }
 
 function pendingPanel() {
@@ -1075,7 +1158,11 @@ function schemeCard(sc, cq) {
     why = `<div class="small">${linked ? '🔗 linked in the NASCQ: this scheme backs answers to this question' : sc.thesis_independent ? '◎ thesis-independent: it can back an answer to any question' : ''}
       · semantic types: question <b>${esc(CQ[cq].semantic_type)}</b>, scheme <b>${esc(sc.semantic_type)}</b>${CQ[cq].semantic_type === sc.semantic_type ? ' ✓' : ''}</div>`;
   }
-  const ev = sc.evidence ? `<div class="small">${sc.evidence === 'required' ? '<span class="req">Evidence required</span>' : 'Evidence recommended'}: ${esc(sc.evidence_note_en)}</div>` : '';
+  // A scheme's evidence "required" is required only where the game requires
+  // sources (GameConfig.RequireEvidence); elsewhere a source is recommended.
+  const required = sc.evidence === 'required' && !!(G && G.config && G.config.require_evidence);
+  const ev = sc.evidence ? `<div class="small">${required ? '<span class="req">Evidence required</span>'
+    : sc.evidence === 'required' ? 'Evidence recommended (required only in a game that requires sources)' : 'Evidence recommended'}: ${esc(sc.evidence_note_en)}</div>` : '';
   return `<div class="schemecard"><b>${esc(sc.name)}</b> <span class="muted small">${esc(sc.id)} · ${esc(sc.semantic_type)}${sc.thesis_independent ? ' · thesis-independent' : ''}</span>
     <div class="small">${esc(sc.description_en || '')}</div>${tmpl}${why}${ev}</div>`;
 }
@@ -1314,7 +1401,7 @@ function schedulePreview(c, build, delay = 350) {
     try { p = await api(`/api/games/${G.id}/preview`, { action: a }); } catch (e) { p = { ok: false, error: e.message }; }
     if (seq !== ui.previewSeq || !$('#preview')) return;
     const changes = (p.changes || []).slice(0, 8).map(x => `<div class="chg">${lbl(x.before === 'new' ? 'undecided' : x.before)} → ${lbl(x.after)} ${esc(short(x.text, 70))}</div>`).join('');
-    const deltas = p.deltas && Object.keys(p.deltas).length ? `<div class="small">Scores: ${Object.entries(p.deltas).map(([k, v]) => `${esc(k)} ${v > 0 ? '+' : ''}${v.toFixed(1)}`).join(', ')}</div>` : '';
+    const deltas = p.deltas && Object.keys(p.deltas).length ? `<div class="small">${pointsNote() ? '<span title="' + esc(pointsNote()) + '">Points (they do not decide this game)</span>' : 'Scores'}: ${Object.entries(p.deltas).map(([k, v]) => `${esc(k)} ${v > 0 ? '+' : ''}${v.toFixed(1)}`).join(', ')}</div>` : '';
     box.innerHTML = `<div class="preview ${p.ok ? 'ok' : 'bad'}">
       ${p.conclusion ? `<div>You argue that <b>C</b>: ${rich(p.conclusion)}</div>` : ''}
       ${p.premises && p.premises.length ? '<div class="small">because</div><ol>' + p.premises.map(x => `<li>${rich(x)}</li>`).join('') + '</ol>' : ''}
@@ -1420,7 +1507,7 @@ function renderRules() {
   $('#main').innerHTML = `<div class="rules panel">
   <h2>How WAG works</h2>
   <p><b>Arguments are built from Walton's argumentation schemes.</b> You may write your argument in your own words first; then you choose the scheme it fits from the official list (the NASCQ) and break your words into the scheme's parts, its variables. The engine instantiates the scheme in Carneades: its premises, its assumptions and its exceptions become statements on the board, and every statement is labelled IN, OUT or UNDECIDED after every move.</p>
-  <p><b>Every scheme has critical questions, and each question is linked to the schemes that can back an answer to it.</b> The NASCQ (Pyon &amp; Ri 2022) records both links: <i>ask</i> edges (which questions apply to an argument made with a scheme, and which part of it each is about) and <i>backup</i> edges (which schemes can support an answer). Thesis-independent schemes (expert opinion, position to know, analogy) can back any answer. The schemes and questions tab shows the whole network.</p>
+  <p><b>Every scheme has critical questions, and each question is linked to the schemes that can back an answer to it.</b> The NASCQ (Pyon &amp; Ri 2022) records both links: <i>ask</i> edges (which questions apply to an argument made with a scheme, and which part of it each is about) and <i>backup</i> edges (which schemes can support an answer). Thesis-independent schemes (expert opinion and position to know) can back an answer to any question. Analogy is not one: in its two-case form (decision D001, since change 6 (a)), its links (D057) let it back an answer to every question of the core game asked at a premise, an assumption or an exception, and to its own other-case question, with a counter-analogy; it answers neither rebuttal question at a conclusion (side effects, opposite consequences), which a consequence argument answers, nor the bridges' finding-out-first question. An extended scheme's questions are answered by the thesis-independent schemes and Other only. The schemes and questions tab shows the whole network.</p>
   <p><b>A critical question is about one part of the argument</b> (Gordon, Prakken &amp; Walton 2007):</p>
   <ul>
     <li>a <b>premise</b> (or assumption): it holds by presumption; asking the question makes it OUT until the proponent answers; arguing the negative answer undermines it;</li>
@@ -1429,7 +1516,7 @@ function renderRules() {
     <li>the <b>inference</b>: the negative answer undercuts the argument.</li>
   </ul>
   <p><b>Answers are arguments too.</b> A negative answer attacks, a positive answer defends, and either one is a new instance of a scheme with its own critical questions. So a dispute deepens: each answer protects the part above it until it is knocked out.</p>
-  <p><b>Moves:</b> New argument · Attack (answer a question against an argument) · Defend (answer it in the argument's favour) · Ask (a question without an answer: the proponent must answer) · Pass · Resign.</p>
+  <p><b>Moves:</b> New argument · For / against (argue for or against any statement on the board, the claim included) · Attack (answer a question against an argument) · Defend (answer it in the argument's favour) · Ask (a question without an answer: the proponent must answer) · Pass · Resign.</p>
   <p><b>Any premise can be challenged.</b> Walton's critical questions point at the typical weak spots of a scheme, which are often its exceptions and its conclusion; practical reasoning, for example, has five, and only one (possibility) is about one of its premises. With the option <i>Any premise can be questioned</i> (on by default), the generic <i>Premise Acceptability</i> question is asked of every premise that no question of the scheme is about.</p>
   <p><b>How to read the English.</b> The players' own words appear in ‘single quotes’; a statement inside another statement in “double quotes”, and one nested deeper in [brackets], shortened. On an argument, its conclusion is called C, so its premises read “‘The IPCC’ says that C” rather than repeating it.</p>
   <p><b>Who plays.</b> A seat is a person in this browser; a <i>language model</i> (you copy the seat's prompt into any chatbot and paste its reply back: the text protocol, <span class="mono">docs/protocol.md</span>); a model through its provider's API (Gemini, Claude, OpenAI, DeepSeek, a local server: when the server runs with <span class="mono">--model</span>, <span class="mono">--models</span> or <span class="mono">--claude</span>; docs/llm.md); or a <i>rule bot</i>, which plays legal moves with placeholder words and tests the rules, not the arguments.</p>

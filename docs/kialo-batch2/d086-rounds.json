@@ -708,9 +708,9 @@
    ],
    "draft": 4,
    "review": "agreed",
-   "agreed_rev": "24fadd61d9755733c8b27b4e03e9e33ac7fed69ccdffefd82140224897507924",
+   "agreed_rev": "e8fee9be6b2966f8104527fc9ade6d4db0c571debae98e7a688615e8f594bf13",
    "agreed_by": "the owner's choice",
-   "agreed_date": "2026-12-16",
+   "agreed_date": "2026-12-24",
    "objections": [],
    "exchanges": [
     {
@@ -760,6 +760,14 @@
      "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
      "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the owner's choice) is carried to the new revision",
      "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
+    },
+    {
+     "exchange": "change 6",
+     "date": "2026-12-24",
+     "draft": 4,
+     "reviewer": "none: proposal D186 changes the catalogue, not this item's coding",
+     "developer": "alternative_normative's formulas mapped (proposal D186; D017, D016): can_be_required to exclusive_requirement_alternatives, not_required to the negation of is_required; its coding unchanged, so the agreement (the owner's choice) is carried to the new revision",
+     "record": "docs/proposals/D186.yml; docs/kialo-batch2/recode_c6.py"
     }
    ]
   },
@@ -968,9 +976,9 @@
    ],
    "draft": 3,
    "review": "agreed",
-   "agreed_rev": "63756823e4ab70227b8174a1b3ec37d450e30a54d34202c5668398f273f0ee2a",
+   "agreed_rev": "54c5ca21e55717a87917fd3786d381f63baed5e0f8fae00e1d9f02b25678566e",
    "agreed_by": "the owner's choice",
-   "agreed_date": "2026-12-04",
+   "agreed_date": "2026-12-24",
    "objections": [],
    "joined": 1,
    "joined_why": "its challenge record at the classification premise named 13292.141, which backs its causal step 13292.2#2 now",
@@ -998,6 +1006,14 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
+    },
+    {
+     "exchange": "change 6",
+     "date": "2026-12-24",
+     "draft": 3,
+     "reviewer": "none: proposal D186 changes the catalogue, not this item's coding",
+     "developer": "the new exception of its scheme (proposal D186; D032), supplied; its coding unchanged, so the agreement (the owner's choice) is carried to the new revision",
+     "record": "docs/proposals/D186.yml; docs/kialo-batch2/recode_c6.py"
     }
    ]
   },
@@ -1101,9 +1117,9 @@
    ],
    "draft": 1,
    "review": "agreed",
-   "agreed_rev": "67eb0d29bcf4b8c17dda772b555a5be93d91daf3790b5dac0d7666368c3851dc",
+   "agreed_rev": "ad46d576ccd2a0c537b43646f70581928a4782d489859292cea0e8bdedb1730f",
    "agreed_by": "the owner's choice",
-   "agreed_date": "2026-12-04",
+   "agreed_date": "2026-12-24",
    "objections": [],
    "exchanges": [
     {
@@ -1113,6 +1129,14 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
+    },
+    {
+     "exchange": "change 6",
+     "date": "2026-12-24",
+     "draft": 1,
+     "reviewer": "none: proposal D186 changes the catalogue, not this item's coding",
+     "developer": "the new exception of its scheme (proposal D186; D032), supplied; its coding unchanged, so the agreement (the owner's choice) is carried to the new revision",
+     "record": "docs/proposals/D186.yml; docs/kialo-batch2/recode_c6.py"
     }
    ]
   },
@@ -1126,9 +1150,9 @@
    ],
    "draft": 3,
    "review": "agreed",
-   "agreed_rev": "a5b214887846b0197491c569fbf23f04f4b14efc023bea560544f4eb14cde70d",
+   "agreed_rev": "01c3ebd33d5d5b752b36d6ce0891b6b4f265ae3a76d6479175d6cf1b3a96a569",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-11-28",
+   "agreed_date": "2026-12-24",
    "objections": [],
    "exchanges": [
     {
@@ -1154,6 +1178,14 @@
      "reviewer": "agreed",
      "developer": "agreed",
      "record": "wag-workspace verify/chatgpt-x3-2026-11-28/ITEMS.md"
+    },
+    {
+     "exchange": "change 6",
+     "date": "2026-12-24",
+     "draft": 3,
+     "reviewer": "none: proposal D186 changes the catalogue, not this item's coding",
+     "developer": "the new exception of its scheme (proposal D186; D032), supplied; its coding unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D186.yml; docs/kialo-batch2/recode_c6.py"
     }
    ]
   },
@@ -1165,11 +1197,11 @@
     "polarity",
     "scheme"
    ],
-   "draft": 1,
+   "draft": 2,
    "review": "agreed",
-   "agreed_rev": "7802bb64802a6377effae5c9fd64a85e9f2267f592ac47c5c176cbbec42eb448",
-   "agreed_by": "the owner's choice",
-   "agreed_date": "2026-12-04",
+   "agreed_rev": "e93506590e35da07e5440ebce57f406d611bb78625be927cc5bf540427dd4ae1",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-12-25",
    "objections": [],
    "exchanges": [
     {
@@ -1187,6 +1219,22 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
+    },
+    {
+     "exchange": "change 6",
+     "date": "2026-12-24",
+     "draft": 2,
+     "reviewer": "not yet: the recode changes its coding, which is reviewed again",
+     "developer": "its rule instance read as rule_prescriptive, as proposal D019-D020-D024-D026 reads the gold (D026: the evaluation part, a higher rate on beef, is the rule's content, read as the conduct): its rule premise rule_conduct(A,C), its conclusion is_required(C), E dropped; the challenge at its rule premise follows. Its coding changed, so back to review; the agreement of 2026-12-04 (the owner's choice) is not carried",
+     "record": "docs/proposals/D019-D020-D024-D026.yml; docs/kialo-batch2/recode_c6.py"
+    },
+    {
+     "exchange": "change 6 review",
+     "date": "2026-12-25",
+     "draft": 2,
+     "reviewer": "the D047 review of change 6, round 1 (its REVIEW-RULES reply, \"gold\": agree): the recoding reads the conduct the claim states; the agreement is on the recoding, not a fresh adjudication of the claim",
+     "developer": "agreed, as the developer's check of the reply found: its recoding concludes the conduct the claim states (a higher rate on beef than on wild game), so it reads as rule_prescriptive; agreed again by REGISTER-C6's fifth amendment (item 3), so that the build's freeze takes it",
+     "record": "wag-workspace verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md; d047/received/chatgpt-d047-change6-v2-replies.zip (REVIEW-RULES.json)"
     }
    ]
   },
@@ -1471,9 +1519,9 @@
    ],
    "draft": 2,
    "review": "agreed",
-   "agreed_rev": "bcf6e278522945a74c6052af5b5facc4ca1e0e30cbf7e3134d6deafa953b2202",
+   "agreed_rev": "300e4003dfc19a21d77f52c98266fd31b2e7ed614dfedbab9ad53513327b55af",
    "agreed_by": "the reviewer and the developer",
-   "agreed_date": "2026-12-16",
+   "agreed_date": "2026-12-24",
    "objections": [],
    "exchanges": [
     {
@@ -1507,6 +1555,14 @@
      "reviewer": "none: proposal D173 changes the catalogue, not this item's coding",
      "developer": "the new exceptions of its scheme supplied, as an instance lists every exception of its scheme; the coding agreed is unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
      "record": "docs/proposals/D173.yml; docs/kialo-batch2/recode_c5.py"
+    },
+    {
+     "exchange": "change 6",
+     "date": "2026-12-24",
+     "draft": 2,
+     "reviewer": "none: the proposal renames a retired scheme an alternative named, not this item's coding",
+     "developer": "its alternative rule named rule_prescriptive, the form it means (tax design, a conduct; the proposal's reading); its coding unchanged, so the agreement (the reviewer and the developer) is carried to the new revision",
+     "record": "docs/proposals/D019-D020-D024-D026.yml; docs/kialo-batch2/recode_c6.py"
     }
    ]
   },
@@ -1846,11 +1902,11 @@
     "target_claim",
     "target_instance"
    ],
-   "draft": 2,
+   "draft": 3,
    "review": "agreed",
-   "agreed_rev": "b9bd5a9fe83976bb04370f4516c764b77c1e5c62a264cfb92f296e4fdaacd7a2",
-   "agreed_by": "the owner's choice",
-   "agreed_date": "2026-12-04",
+   "agreed_rev": "98c46b8c2a89c2090b462d39c962b552d28d52ffe651c32c8df44e25f5f5b727",
+   "agreed_by": "the reviewer and the developer",
+   "agreed_date": "2026-12-25",
    "objections": [],
    "exchanges": [
     {
@@ -1876,6 +1932,22 @@
      "reviewer": "not asked again: the owner chose",
      "developer": "the owner's decision on the fields the second vote left to a person (D137): draft 5's recommendation adopted",
      "record": "wag-workspace verify/votes-2026-12-04/SIGN-OFF-draft5-signed.md (signed by the owner, 2026-12-04: \"I've chosen the recommend options only\"); owner-audit.json there"
+    },
+    {
+     "exchange": "change 6",
+     "date": "2026-12-24",
+     "draft": 3,
+     "reviewer": "not yet: the recode changes its coding, which is reviewed again",
+     "developer": "its secondary rule instance read as rule_prescriptive, as the proposal reads the gold (the liberty to choose is the rule's content, read as the conduct): rule_conduct(A,C), concluding is_required(C), E dropped; #2's premise that carries #1's conclusion carries is_required(state_stays_out_of_meat_eating), the challenge at the rule premise follows, and #2's alternative rule is rule_prescriptive. Its coding changed, so back to review; the agreement of 2026-12-04 (the owner's choice) is not carried",
+     "record": "docs/proposals/D019-D020-D024-D026.yml; docs/kialo-batch2/recode_c6.py"
+    },
+    {
+     "exchange": "change 6 review",
+     "date": "2026-12-25",
+     "draft": 3,
+     "reviewer": "the D047 review of change 6, round 1 (its REVIEW-RULES reply, \"gold\": agree): the recoding reads the conduct the claim states; the agreement is on the recoding, not a fresh adjudication of the claim",
+     "developer": "agreed, as the developer's check of the reply found: its recoding states the noninterference conduct as the rule's content, and its #2 reasons from it; #2 keeps its own interference premise and rebuttal; agreed again by REGISTER-C6's fifth amendment (item 3), so that the build's freeze takes it",
+     "record": "wag-workspace verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md; d047/received/chatgpt-d047-change6-v2-replies.zip (REVIEW-RULES.json)"
     }
    ]
   },

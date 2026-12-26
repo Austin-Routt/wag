@@ -79,7 +79,7 @@
   "CQ:other_event": {
     "name": "Other Event Question",
     "semantic_type": "causality",
-    "question_template_en": "Would some cause other than {B} account better for the observed {A}?",
+    "question_template_en": "Is there an event other than {B} that would explain the finding {A} better than {B} does?",
     "answer_en": {"against": "yes", "for": "no"},
     "caes_mapping": {
       "positive_answer_type": "support",
@@ -189,12 +189,12 @@
   "CQ:other_case": {
     "name": "Other Case Question",
     "semantic_type": "property",
-    "question_template_en": "Is there another case, much like the source, in which the counterpart of the claim did not hold?",
+    "question_template_en": "Is there another case, similar to the target, in which the claim did not hold?",
     "answer_en": {"against": "yes", "for": "no"},
     "caes_mapping": {
       "positive_answer_type": "support",
-      "negative_answer_type": "undercutter",
-      "target": "argument"
+      "negative_answer_type": "rebuttal",
+      "target": "conclusion"
     }
   },
   "CQ:legitimate_value": {

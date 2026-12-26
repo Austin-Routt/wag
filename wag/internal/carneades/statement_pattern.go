@@ -109,8 +109,12 @@ func variablesAsConstants(t terms.Term) terms.Term {
 // the external review of exchange 3).
 func UndercutterStatement(formula string) bool {
 	// An unset claim is permitted: the first argument can supply it. Avoid
-	// sending that sentinel to the term reader, which emits a parse error.
-	if strings.TrimSpace(formula) == "" {
+	// sending that sentinel to the term reader, which emits a parse error;
+	// nor negation signs alone ("¬", an assertion's statement: "EOF missing
+	// term" on stderr, CODE-9 of the review of 24 December 2026), as
+	// AssertedStatementID and findOrCreateStatement do not; nor a text that
+	// does not write undercut, which cannot name the undercutter.
+	if onlyNegations(formula) || !strings.Contains(formula, "undercut") {
 		return false
 	}
 	t, ok := terms.ReadString(formula)

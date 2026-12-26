@@ -22,6 +22,9 @@ formulas:
   - applicable(R)
   assumptions:
   - valid(R)
+  exceptions:
+  - conflicting_or_overriding_rule(R,C)
+  - rule_exception_or_excuse(R,C)
   conclusions:
   - C
 book:
@@ -31,14 +34,17 @@ book:
   parent: "55"
   match: exact
   note: Same title and source (A Pragmatic Theory of Fallacy 1995, p. 147); upstream
-    Carneades encodes it as generic rule application (rule R with conclusion C applies
-    and is valid), so the obligation "a must carry out A" is the bound conclusion
-    C.
+    Carneades encodes it as generic rule application (a rule R with conclusion C applies
+    and is valid), so the obligation the entry concludes is the bound conclusion C.
+    Since D024 its CQ2 and CQ3 map to the exceptions the schemes library has, and
+    since D106 its CQ1 to has_conclusion(R,C) and applicable(R), as the catalogue
+    entry has it. The form that names the agent and the action type is established_rule_actor
+    (D025).
   status: generated
 families:
 - family: F20
   name: Rules, exceptions and excuses
-  relation: specialization
+  relation: variant
   status: generated
 premise_map:
 - entry: "55.1"
@@ -56,7 +62,7 @@ premise_map:
 - entry: "55.1"
   label: Conclusion
   formulas: [{formula: C, locus: conclusion}]
-  note: 'bare variable; book: "a must carry out A"'
+  note: 'bare variable: the obligation the entry concludes'
   status: generated
 critical_questions:
 - id: 55.1/CQ1
@@ -64,58 +70,72 @@ critical_questions:
     entry: "55.1"
     label: CQ1
   targets: [{formula: 'has_conclusion(R,C)', locus: premise}, {formula: applicable(R),
-      locus: premise}]
-  note: Generated with applicable(R) alone. The book asks whether the action the rule
-    requires includes this act, which in walton.yml's encoding is whether R has the
-    conclusion C here; whether R's conditions hold for this agent is applicable(R).
-    The question puts both in doubt, so both are targets.
-  paraphrase: Does what R requires actually cover the act that C says the agent must
-    perform, in this case?
+      locus: premise, paraphrase: 'Does R govern the matter it is applied to at all?'}]
+  note: 'Since D106 (2026-11-28, applied 2026-12-24) links.json maps CQ1 to has_conclusion(R,C)
+    and applicable(R), as this entry had it: the book asks whether the action the
+    rule requires includes this act, which in walton.yml''s encoding is whether R
+    has the conclusion C here. applicable(R) and valid(R) name R alone, so every application
+    of R on a board shares them (the D047 review of change 6 (a), round 1): a claim
+    that R does not reach this case, or this agent, goes at has_conclusion(R,C), whose
+    C names the case; applicable(R) is for a claim that R does not govern the matter
+    at all, which holds for every application of R alike; where two applications of
+    one rule must differ in applicability, R names the rule as it holds for each case.
+    A formula of applicability that bears its case, applicable(R,C), is settled for
+    change 7 (choice 4, by the developer under the owner''s rule of 2026-12-25).'
+  paraphrase: Does R require, of agents placed as this one is, acts of a kind that
+    takes in the act C demands here?
   answer: 'The proponent, once asked. Against: showing that R requires some other
     type of action, of which the act in C is not an instance, or that R''s conditions
-    do not hold for this agent, which undermines has_conclusion(R,C) or applicable(R).
-    For: the wording of R, or how it is applied, showing that it demands acts of this
-    type of agents in this position.'
-  status: drafted by Claude Code, 2026-10-22
+    do not hold for this agent or this case, which undermines has_conclusion(R,C);
+    showing that R does not govern the matter at all undermines applicable(R), and
+    with it every application of R on the board. For: the wording of R, or how it
+    is applied, showing that it demands acts of this type of agents in this position.'
+  status: drafted by Claude Code, 2026-12-25
 - id: 55.1/CQ2
   book:
     entry: "55.1"
     label: CQ2
-  targets: []
-  note: 'conflicting rules: no formula. See the discrepancy on CQ2 and CQ3.'
+  targets: [{formula: 'conflicting_or_overriding_rule(R,C)', locus: exception}]
+  note: 'Since D024 (applied 2026-12-24) the exception conflicting_or_overriding_rule(R,C),
+    as the schemes library has it. It names the rule and the conclusion, so it blocks
+    every application of R that concludes C: two applications of one rule written
+    alike for two cases share it, and where they must be told apart the conclusion
+    bears its case.'
   paraphrase: Does some other rule in force clash with R here, or take priority over
     it?
-  answer: 'The critic, who raises it with an argument. Against: another rule that
-    binds the agent, requires something incompatible with C, and outranks R or is
-    more specific to the case, which would undercut the argument through an exception
-    that walton.yml lacks; until one is added, it is raised as a rebuttal of C, an
-    argument from the other rule. For: showing that the rules can both be met, or
-    that R takes priority.'
-  status: drafted by Claude Code, 2026-10-22
+  answer: 'The critic, who raises it with an argument for the exception (D003): another
+    rule in force that binds the agent, requires something incompatible with C, and
+    outranks R or is more specific to the case. No answer scheme concludes the exception,
+    so a claim that argues it is coded by the guidelines'' R5.4: its reason with its
+    own scheme where one fits, and the step to the exception a defeasible modus ponens.
+    For: showing that the rules can both be met, or that R takes priority.'
+  status: drafted by Claude Code, 2026-12-24
 - id: 55.1/CQ3
   book:
     entry: "55.1"
     label: CQ3
-  targets: []
-  note: 'exceptional case: no formula. The book''s major premise itself reserves the
-    exception, and the book reads this question as a counterargument showing that
-    the case does not fall under the rule (p. 71). That reading could point to applicable(R),
-    but applicable(R) is a premise, which would put the burden on the proponent; the
-    major premise''s reservation puts it on whoever claims the exception. See the
-    discrepancy on CQ2 and CQ3.'
+  targets: [{formula: 'rule_exception_or_excuse(R,C)', locus: exception}]
+  note: 'Since D024 (applied 2026-12-24) the exception rule_exception_or_excuse(R,C),
+    as the schemes library has it. It names the rule and the conclusion, as CQ2''s
+    does: a waiver of R for a case X reaches a conclusion about X through a bridge
+    instance for that conclusion, with case_of(C,X).'
   paraphrase: Does something about this agent's situation, such as illness, an emergency
     or an accepted excuse, take the case outside what R demands?
-  answer: 'The critic, who raises it with an argument. Against: circumstances that
-    make this case an exception, or an excuse the rule recognises (illness, an emergency),
-    which would undercut the argument through an exception that walton.yml lacks;
-    until one is added, it is raised with argument for an exceptional case (exceptional)
-    or plea_for_excuse. For: showing that the circumstances are ordinary, or that
-    the excuse is not one the rule allows.'
-  status: drafted by Claude Code, 2026-10-22
+  answer: 'The critic, who raises it with an argument for the exception (D003). An
+    exceptional case answers it through bridge_from_exceptional_case (D108): the case
+    X can be waived under R, the waiver takes effect, and C is the conclusion about
+    X. An excuse, which the bridge does not reach, is coded by the guidelines'' R5.4:
+    its reason a plea for excuse where that fits, and the step to the exception a
+    defeasible modus ponens; an answer route from a plea for excuse is a candidate.
+    For: showing that the circumstances are ordinary, or that the excuse is not one
+    the rule allows.'
+  status: drafted by Claude Code, 2026-12-24
 - id: walton/valid
   targets: [{formula: valid(R), locus: assumption}]
   note: No book question asks it; the book's premises take the rule to be established,
-    and walton.yml's assumption valid(R) carries that.
+    and walton.yml's assumption valid(R) carries that. It names R alone, so an argument
+    that R is not in force takes out every application of R on the board, as applicable(R)
+    does (55.1/CQ1's note).
   paraphrase: Is R a binding rule, properly made and still in force for those it governs?
   answer: 'The proponent, once asked: the assumption holds until it is questioned.
     Against: showing that R was never adopted by anyone with the standing to make
@@ -124,21 +144,44 @@ critical_questions:
     it is still in force.'
   status: drafted by Claude Code, 2026-10-22
 summary:
-  text: Use it when an agent is said to have to do something because a standing rule
+  text: 'Use it when an agent is said to have to do something because a standing rule
     R, accepted by those it governs (a regulation, a house rule, an agreed policy
-    or deadline), requires that type of action of agents in the agent's position.
+    or deadline), requires that type of action of agents in the agent''s position.
     It concludes the obligation C for this case, barring an exceptional case or an
-    overriding rule; the rule's standing and the duty it imposes set it apart from
-    rule (55.2), where any principle linking a situation to an evaluation or a conduct
-    will do.
-  status: drafted by Claude Code, 2026-10-22
+    overriding rule; the rule''s standing and the duty it imposes set it apart from
+    argument from rules (55.2: rule_evaluative and rule_prescriptive since D026),
+    where any principle linking a situation to an evaluation or a conduct will do.
+    Since D024 (2026-12-24) its exceptions are a conflicting or overriding rule and
+    an exceptional case or excuse, each naming R and C; the form that names the agent
+    and the action type is established_rule_actor (D025).'
+  status: drafted by Claude Code, 2026-12-24
 contrasts:
-- scheme: rule
+- scheme: rule_physical_world_1
+  text: ""
+  status: todo
+- scheme: rule_physical_world_2
+  text: ""
+  status: todo
+- scheme: rule_mental_world
+  text: ""
+  status: todo
+- scheme: established_rule_actor
+  text: 'The same entry''s actor and action form (D025): choose established_rule_actor
+    when the claim names the agent and the action the rule requires of agents like
+    it, concluding must_do(P,A); the generic form binds the rule and a bare conclusion
+    C.'
+  status: drafted by Claude Code, 2026-12-24
+- scheme: rule_evaluative
+  text: Choose rule_evaluative when a principle attaches an evaluation to a kind of
+    situation; choose established_rule when a rule in force for a class of agents
+    is applied to one of them, concluding what that agent must do.
+  status: drafted by Claude Code, 2026-12-24
+- scheme: rule_prescriptive
   text: Choose established_rule when the text cites a rule in force for a class of
-    agents and concludes what this agent must do; choose rule when a principle attaches
-    an evaluation or a conduct to a kind of situation, whether or not it is a rule
-    in force.
-  status: drafted by Claude Code, 2026-10-22
+    agents and concludes what this agent must do; choose rule_prescriptive when a
+    principle attaches a required conduct to a kind of situation, whether or not it
+    is a rule in force.
+  status: drafted by Claude Code, 2026-12-24
 - scheme: regulative_rule
   text: Choose regulative_rule when the text states that an act is prohibited or obligatory
     and concludes that someone must (not) do it; choose established_rule when it cites
@@ -152,6 +195,27 @@ contrasts:
     the agent''s case is an exception. Choose it for the reply that 55.1/CQ3 invites;
     choose established_rule for the argument that applies the rule.'
   status: drafted by Claude Code, 2026-10-22
+- scheme: bridge_from_exceptional_case
+  text: ""
+  status: todo
+- scheme: exception_to_rule
+  text: ""
+  status: todo
+- scheme: plea_for_excuse
+  text: ""
+  status: todo
+- scheme: defeasible_modus_ponens
+  text: Choose defeasible_modus_ponens for a conditional the arguer puts forward without
+    appeal to its standing as a rule; choose established_rule when the rule is an
+    accepted one, whose validity and applicability can be questioned as such (valid(R),
+    applicable(R)).
+  status: drafted by Claude Code, 2026-10-22
+- scheme: treat_alike
+  text: ""
+  status: todo
+- scheme: definition_unfolding
+  text: ""
+  status: todo
 - scheme: verbal_classification
   text: 'The book calls established rule the pragmatic counterpart of verbal classification
     (p. 70): choose established_rule when the conclusion is what the agent must do,
@@ -162,27 +226,23 @@ contrasts:
     to think it acceptable; choose established_rule when it cites a rule that requires
     it. A common practice is not yet a rule.
   status: drafted by Claude Code, 2026-10-22
-- scheme: defeasible_modus_ponens
-  text: Choose defeasible_modus_ponens for a conditional the arguer puts forward without
-    appeal to its standing as a rule; choose established_rule when the rule is an
-    accepted one, whose validity and applicability can be questioned as such (valid(R),
-    applicable(R)).
-  status: drafted by Claude Code, 2026-10-22
 examples:
-- text: The school's food policy requires a meat-free option at every lunch, so the
-    caterer has to offer one on barbecue day too.
-  coding: 'R = the school''s food-policy rule on lunches, as it applies to the caterer;
-    C = the caterer must offer a meat-free option on barbecue day. Stated: has_conclusion(R,C)
-    (the rule requires a meat-free option at every lunch), applicable(R) (barbecue
-    day is a school lunch). Supplied: valid(R). Conclusion: C. 55.1/CQ3 is where a
-    claim that barbecue day is special would go.'
-  status: drafted by Claude Code, 2026-10-22
+- text: The school's food policy requires a meat-free option at every lunch, so one
+    has to be offered on barbecue day too.
+  coding: 'R = the school''s food-policy rule on lunches; C = a meat-free option must
+    be offered at the barbecue-day lunch. Stated: has_conclusion(R,C) (the rule requires
+    a meat-free option at every lunch, and barbecue day''s is one). Supplied: applicable(R),
+    valid(R). Conclusion: C. 55.1/CQ3 is where a claim that barbecue day is special
+    would go.'
+  status: drafted by Claude Code, 2026-12-25
 - text: Club rules say members must sign their guests in at the front desk, so you
     will have to sign your sister in.
-  coding: 'R = the club''s rule on guests; C = you must sign your sister in at the
-    front desk. Stated: has_conclusion(R,C), applicable(R) (you are a member, your
-    sister your guest). Supplied: valid(R). Conclusion: C.'
-  status: drafted by Claude Code, 2026-10-22
+  coding: 'Near miss: it is established_rule_actor (C = your sister''s visit; R =
+    the club''s rule on guests; P = you; A = signing your sister in at the front desk),
+    since it applies the rule to a member and an act it requires of members (the guidelines''
+    §2).'
+  near_miss: true
+  status: drafted by Claude Code, 2026-12-25
 - text: Elsewhere, governments have put taxes on ecologically damaging businesses,
     e.g., carbon tax, oil tax etc.
   kialo: "13292.30"
@@ -191,6 +251,62 @@ examples:
     gold rejects established_rule because no rule is stated, only practice).'
   near_miss: true
   status: drafted by Claude Code, 2026-10-22
+- text: The club's rules require every guest to be signed in at the front desk. Dana's
+    sister is a guest at the club tonight, so she must be signed in at the front desk.
+  coding: 'established_rule: C = Dana''s sister must be signed in at the front desk
+    tonight; R = the club''s guest rule. Pressed with 55.1/CQ1: "The guest rule covers
+    the gym and the pool; Dana''s sister is going only to the café, which the rule
+    leaves out." Pressed with 55.1/CQ3: "Dana''s sister uses a wheelchair, the front
+    desk is up a flight of stairs, and the club lets such guests be signed in at the
+    side door." CQ1 puts in doubt whether the rule reaches this visit: the reply leaves
+    out a kind of visit that takes this one in, so it goes at has_conclusion(R,C),
+    whose C names the visit, not at applicable(R), which every application of the
+    guest rule shares (D106; the D047 review of change 6 (a), rounds 1 and 2); CQ3
+    is the exception, the critic''s to make out (D024). The claim applies the rule
+    to no agent and act of a kind it requires: one that did (a member and the signing-in
+    the rule requires of her) would be the actor form (the guidelines'' §2; the two
+    arguments of established_rule_actor''s entry, and rule_prescriptive''s near miss
+    of the council''s bylaw). Invented (proposal D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
+- text: Under the exam board's rules, a candidate who misses a paper is given a zero
+    for it. Ana missed Tuesday's statistics paper, so the board must record a zero
+    for her paper.
+  coding: 'established_rule: C = the board must record a zero for Ana''s missed paper;
+    R = the exam board''s zero rule for missed papers. Pressed with 55.1/CQ2: "The
+    university''s disability policy, which takes priority over the board''s rules,
+    requires a deferred paper for a student with a registered condition, and Ana has
+    one." Pressed with walton/valid: "The board dropped the zero rule in September;
+    since then a missed paper is sat again later." The answer example of bridge_from_exceptional_case''s
+    entry answers this argument''s third question with Ana''s operation, 56''s exceptional
+    case. Invented (proposal D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-24
+- text: The hospital's dispensing code requires a second check of every prescription
+    for a controlled drug, in the night pharmacy as in the day one and at any hour,
+    and makes no exception for an emergency on a ward; so checking twice each such
+    prescription that comes in during tonight's emergency is obligatory.
+  coding: 'established_rule, as an answer, once change 7 makes the regulative rule
+    playable (the game leaves it out for its ground warrant do_obligator), to the
+    challenge of the premise obligatory(X) of the regulative-rule argument that the
+    night pharmacist must check twice each controlled-drug prescription that comes
+    in during tonight''s emergency (regulative_rule''s entry), where the game will
+    bind the conclusion C to that premise''s statement; until then a catalogue illustration,
+    which no board can play. Bindings: C = checking twice each controlled-drug prescription
+    that comes in during tonight''s emergency is obligatory; R = the hospital''s dispensing
+    code. Pressed with walton/valid: "The trust replaced the dispensing code in June
+    with its new medicines policy, which leaves the second check to the ward." Invented
+    (proposal D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
+- text: When a guest comes into the clubhouse, signing them in at the front desk is
+    required; Dana's sister is coming in tonight; so signing her in is required.
+  coding: 'Near miss of established_rule: it is rule_prescriptive (A = Dana''s sister
+    is coming into the clubhouse tonight as a guest; C = signing Dana''s sister in
+    at the front desk). A principle that attaches a conduct to a situation, with no
+    rule in force for a class of agents and no agent it binds: the prescriptive form
+    of argument from rules (55.2). The established rule cites a rule in force for
+    agents like Dana and concludes what Dana must do. Invented (proposal D019-D020-D024-D026,
+    version 6).'
+  near_miss: true
+  status: drafted by Claude Code, 2026-12-24
 discrepancies:
 - kind: book-walton
   about: CQ2 and CQ3
@@ -198,15 +314,12 @@ discrepancies:
     (a conflicting or overriding rule) and CQ3 (an exceptional case, extenuating circumstances,
     an excuse) raise them. walton.yml's established_rule has no exception formula,
     so neither question targets a formula.
-  decision: 'Decided 2026-11-22 (D024): established_rule gets the two exceptions,
-    an overriding rule and an exceptional case, as the schemes library has them (55.1).
-    rule (55.2) keeps its form; questions from 55.1 apply to it only as derived questions.
-    (The review left the second half vague.) Not yet applied. Before: Leave both without
-    targets, and code such a challenge as a rebuttal of C, or as an argument for an
-    exceptional case or a plea for excuse. open: add exceptions to walton.yml, for
-    instance one that another rule overrides R here and one that the case is an exception
-    to R; regulative_rule''s excuse is a model.'
-  status: drafted by Claude Code, 2026-10-22
+  decision: 'Decided 2026-11-22 (D024) and applied 2026-12-24 (proposal D019-D020-D024-D026,
+    version 6): established_rule has the exceptions conflicting_or_overriding_rule(R,C)
+    and rule_exception_or_excuse(R,C), as the schemes library has them, and 55.1/CQ2
+    and CQ3 target them; the argument from rules (55.2) takes none of them, its two
+    forms carrying 55.1''s questions as derived ones.'
+  status: drafted by Claude Code, 2026-12-24
 - kind: book-walton
   about: encoding
   detail: 'The book''s scheme is about an agent a and a type of action A that the
@@ -214,13 +327,11 @@ discrepancies:
     do A. walton.yml encodes generic rule application, with only a rule R and a conclusion
     C: the agent, the action type and the obligation are folded into C, and the rule''s
     being established into valid(R).'
-  decision: 'Decided 2026-11-22 (D025): Yes: a variant naming the agent and the action
-    type, beside the generic form, as the schemes library''s established_rule_actor.
-    Not yet applied. Before: No change: bind C to the obligation (that a is bound
-    to do A) and R to the rule as it applies to a; the questions read as drafted.
-    open: whether a formula naming the agent and the action type is worth adding,
-    so that 55.1/CQ1 could target the rule''s action type directly.'
-  status: drafted by Claude Code, 2026-10-22
+  decision: 'Decided 2026-11-22 (D025) and applied 2026-12-24 (proposal D019-D020-D024-D026,
+    version 6): established_rule_actor, beside the generic form, names the case, the
+    rule, the agent and the action type, as the schemes library has it, and concludes
+    must_do(P,A), the regulative rule''s predicate.'
+  status: drafted by Claude Code, 2026-12-24
 classification:
   source: independent
   reasoning: epistemic
@@ -229,11 +340,12 @@ classification:
   status: drafted by Claude Code, 2026-10-22
 specialises:
   scheme: ""
-  note: 'Specialises nothing: the book prints it beside argument from rules (55.2)
-    under 55, as siblings, and in walton.yml''s formulas neither narrows the other:
-    established_rule applies any rule R with a bare conclusion C, while rule concludes
-    that an evaluation or a conduct is justified or required.'
-  status: drafted by Claude Code, 2026-10-22
+  note: 'Specialises nothing: the book prints it beside argument from rules (55.2,
+    in two forms since D026) under 55, as siblings, and in walton.yml''s formulas
+    neither narrows the other: established_rule applies any rule R with a bare conclusion
+    C, while rule_evaluative and rule_prescriptive conclude that an evaluation is
+    justified or a conduct required.'
+  status: drafted by Claude Code, 2026-12-24
 dialogue_types:
   proper: [deliberation, persuasion]
   suspect: []
@@ -261,3 +373,30 @@ history:
 - date: "2026-10-22"
   by: Claude Code
   what: Added the contrast back to defeasible_modus_ponens (cross-entry check, 2026-10-22).
+- date: "2026-12-24"
+  by: Claude Code
+  what: CQ1's note (D106), CQ2's and CQ3's answers and notes at their exceptions (D024),
+    the summary and specialises naming argument from rules' two forms, the two discrepancies
+    closed (D024, D025), the contrasts with rule rewritten for its forms, and the
+    examples of proposal D019-D020-D024-D026, version 6 (change 6 (a))
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 1: 55.1/CQ1''s note and answer, and
+    walton/valid''s note, say that applicable(R) and valid(R) are shared by every
+    application of R, so that a claim that R does not reach this case goes at has_conclusion(R,C);
+    the café example''s coding follows'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (P1, NF3; X1, the check''s finding):
+    55.1/CQ1''s note and answer put at applicable(R) only a claim that R does not
+    govern the matter at all, and the note says that the formula that bears the case,
+    applicable(R,C), is settled for change 7 (choice 4); the café example reworded
+    without an agent, its note contrasting the actor form; the food-policy example
+    without its agent, the case at has_conclusion(R,C), and the club example a near
+    miss, the actor form; the dispensing code''s answer as round 2 revised the proposal'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 3 (RULES #1, NEW2): 55.1/CQ1''s target
+    applicable(R) carries its own question, whether R governs the matter it is applied
+    to at all, which the extended layer asks there, and applicable(R)''s template
+    says so; the club example''s C without its time'

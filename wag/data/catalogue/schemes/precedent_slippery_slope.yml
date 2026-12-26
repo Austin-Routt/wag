@@ -24,7 +24,7 @@ formulas:
   - precedent_chain(C1,Cn,R)
   - intolerable_exception(Cn,R)
   conclusions:
-  - ¬case_exception(C0)
+  - ¬case_exception(R,C0)
 book:
 - entry: "50"
   title: Precedent Slippery Slope Argument
@@ -34,7 +34,9 @@ book:
     file formalizes 50 (walton-clean/CHANGELOG.md, "Changes decided by the owner").
     Partial: the Intolerable Outcome Premise is read at the end of the series, Cn,
     where the book prints C0; and the Related Cases Premise is split into the first
-    pair and the chain.'
+    pair and the chain. Since D104 its conclusion names the rule, so that it still
+    meets the premise of the argument for an exceptional case about the same rule
+    and case.'
   status: generated
 families:
 - family: F17
@@ -62,9 +64,10 @@ premise_map:
   status: generated
 - entry: "50"
   label: Conclusion
-  formulas: [{formula: ¬case_exception(C0), locus: conclusion}]
+  formulas: [{formula: '¬case_exception(R,C0)', locus: conclusion}]
   note: the negation of the premise of the argument for an exceptional case (exceptional),
-    which the slope counters (book p. 117)
+    which the slope counters through its claim premise (p. 340), for the same rule
+    since D104
   status: generated
 critical_questions:
 - id: 50/CQ1
@@ -72,26 +75,31 @@ critical_questions:
     entry: "50"
     label: CQ1
   targets: [{formula: 'sets_precedent(C0,C1,R)', locus: premise}]
-  paraphrase: ""
-  answer: ""
-  status: generated
+  paraphrase: Would treating C0 as an exception to R really commit us to treating
+    C1 as one too?
+  answer: 'The proponent, once asked: what makes C1 like C0 under R, so that an exception
+    for one commits us to the other.'
+  status: drafted by Claude Code, 2026-12-24
 - id: 50/CQ2
   book:
     entry: "50"
     label: CQ2
   targets: [{formula: 'precedent_chain(C1,Cn,R)', locus: premise}]
-  paraphrase: ""
-  answer: ""
-  status: generated
+  paraphrase: What shows that each case in the chain from C1 to Cn would follow from
+    the one before it?
+  answer: 'The proponent, once asked: how each case of the chain from C1 to Cn would
+    follow from the one before it.'
+  status: drafted by Claude Code, 2026-12-24
 - id: 50/CQ3
   book:
     entry: "50"
     label: CQ3
   targets: [{formula: 'intolerable_exception(Cn,R)', locus: premise}]
   note: the book asks it of C0; read at Cn, with the premise
-  paraphrase: ""
-  answer: ""
-  status: generated
+  paraphrase: Would an exception to R for Cn really be intolerable, or only unwelcome?
+  answer: 'The proponent, once asked: why an exception to R for Cn would be intolerable,
+    not merely unwelcome.'
+  status: drafted by Claude Code, 2026-12-24
 summary:
   text: ""
   status: todo
@@ -99,7 +107,51 @@ contrasts:
 - scheme: slippery_slope_base_case
   text: ""
   status: todo
-examples: []
+examples:
+- text: Ana says her operation makes her missed paper an exception to the zero rule.
+    But if her booked operation counts, Ben's booked dental appointment must count
+    too, and then any booked appointment at all, and a rule that bends for every appointment
+    would be intolerable. So Ana's paper cannot be an exception to it.
+  coding: 'precedent_slippery_slope: C0 = Ana''s paper, missed for an operation; C1
+    = Ben''s paper, missed for a dental appointment; Cn = any paper missed for a booked
+    appointment; R = the exam board''s zero rule for missed papers. Pressed with 50/CQ1:
+    "No one can sit a paper the day after an operation, while a dental check-up can
+    be moved: waiving the rule for Ana commits the board to nothing for Ben." Pressed
+    with 50/CQ2: "From Ben''s appointment to every booked appointment the chain is
+    only asserted; nothing shows the board would have to go on." Pressed with 50/CQ3:
+    "Letting candidates with booked appointments sit their papers later would be a
+    nuisance, not intolerable: every paper would still be sat." It concludes ¬case_exception(R,C0),
+    the negation of the exceptional case''s premise for the same rule and the same
+    paper (exceptional''s entry), so the two meet in the engine; with the one-place
+    formula of today the slope named no rule (point (a)). Invented (proposal D019-D020-D024-D026,
+    version 6).'
+  status: drafted by Claude Code, 2026-12-25
+- text: 'The Greens say their garden room is an exception to the building-line rule.
+    If the council lets it stand, it must let their neighbours build out too, and
+    so in the end grant every house on the street a room out to the pavement, which
+    would be intolerable: the building line would then hold for no house on the street.
+    So their case cannot be an exception.'
+  coding: 'precedent_slippery_slope: C0 = the Greens'' garden room over the building
+    line; C1 = a neighbour''s garden room over the building line; Cn = a room out
+    to the pavement for every house on the street; R = the council''s building-line
+    rule. Pressed with a challenge of claimed_exception(C0,R): "The Greens never asked
+    for an exception: they say the room is behind the line, and they have the survey
+    to show it." Pressed with 50/CQ1: "Their room is on a corner plot, the only one
+    on the street, so letting it stand binds the council to nothing for the others."
+    The end case is a request the council would be bound to grant, through the chain
+    of like cases, and the intolerable thing is that permission; that every owner
+    would then build is a prediction of its own, which the slope does not argue. Invented
+    (proposal D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
+- text: Making an exception for Ana would mean booking the exam hall a second time,
+    at a cost the board cannot spare; so the board should not make one.
+  coding: 'Near miss of precedent_slippery_slope: it is negative_consequences (A =
+    the board making an exception for Ana''s missed paper; G = the board paying to
+    book the exam hall a second time). A cost of granting the exception, not a chain
+    of cases that must be treated alike: negative consequences. Invented (proposal
+    D019-D020-D024-D026, version 6).'
+  near_miss: true
+  status: drafted by Claude Code, 2026-12-24
 discrepancies:
 - kind: partial-link
   about: "50"
@@ -107,7 +159,9 @@ discrepancies:
     owner''s decision of 2026-10-22, since no upstream file formalizes 50 (walton-clean/CHANGELOG.md,
     "Changes decided by the owner"). Partial: the Intolerable Outcome Premise is read
     at the end of the series, Cn, where the book prints C0; and the Related Cases
-    Premise is split into the first pair and the chain.'
+    Premise is split into the first pair and the chain. Since D104 its conclusion
+    names the rule, so that it still meets the premise of the argument for an exceptional
+    case about the same rule and case.'
   decision: ""
   status: generated
 classification:
@@ -130,3 +184,15 @@ history:
   by: wag-cli --catalogue-gen
   what: skeleton generated from walton.yml, links.json, families.json and the game's
     NASCQ
+- date: "2026-12-24"
+  by: Claude Code
+  what: its questions' texts and the examples of proposal D019-D020-D024-D026, version
+    6 (change 6 (a))
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (P14; X1, the check''s finding):
+    the examples brought into line with proposal D019-D020-D024-D026 as round 2 revised
+    it (Ana''s 50/CQ3 reply; the garden room''s end case a request the council would
+    be bound to grant, with its note), and the garden room''s intolerable outcome
+    the permission itself, that the building line would then hold for no house on
+    the street, not a result of building'

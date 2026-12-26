@@ -73,6 +73,21 @@ func (n *NASCQ) Extend(data []byte) error {
 			return fmt.Errorf("the extended schemes: ask edge %d (%s of %s) joins no scheme and question of its own", i, e.CQ, e.Scheme)
 		}
 	}
+	// A question whose bare negative presses another (Bare) presses one the
+	// same scheme asks, alone, at a premise.
+	asked := map[[2]string]string{}
+	for _, e := range f.AskEdges {
+		asked[[2]string{e.CQ, e.Scheme}] = e.Locus
+	}
+	for _, e := range f.AskEdges {
+		b := f.Questions[e.CQ].Bare
+		if b == "" {
+			continue
+		}
+		if l, ok := asked[[2]string{b, e.Scheme}]; !ok || l != LocusPremise || f.Questions[b].Bare != "" {
+			return fmt.Errorf("the extended schemes: %s's bare negative presses %s, which %s does not ask alone at a premise", e.CQ, b, e.Scheme)
+		}
+	}
 	for id, s := range f.Schemes {
 		s.ID, s.Extended = id, true
 		n.Schemes[id] = s

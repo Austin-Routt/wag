@@ -1,0 +1,12 @@
+{
+ "format": "wag-retired-schemes/1",
+ "note": "Scheme IDs that a decision retired from walton.yml with no one successor: a split is not a rename, and id-migrations.json (walton-clean) maps one id to one. A record that names one is refused with its successors and the decision, by validate.py (docs/kialo-batch2, which pins this file, R16) and by the annotation check (wag/internal/annotate). A record made before reads by its claim which successor it meant: change 6's recode (docs/kialo-batch2/recode_c6.py) maps what a mapping can, and leaves the rest to a reading.",
+ "schemes": {
+  "rule": {
+   "replaced_by": ["rule_evaluative", "rule_prescriptive"],
+   "decision": "D026",
+   "date": "2026-12-24",
+   "note": "Argument from rules (55.2), which bound an evaluation E and a conduct C in its rule premise and its conclusion (the book's slash), split into its evaluative form, concluding evaluation_justified(E), and its prescriptive form, concluding is_required(C) (proposal D019-D020-D024-D026, version 6; change 6)."
+  }
+ }
+}

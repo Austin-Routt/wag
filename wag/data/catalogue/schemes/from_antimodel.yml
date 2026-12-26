@@ -68,6 +68,9 @@ contrasts:
 - scheme: from_model
   text: ""
   status: todo
+- scheme: partial_ground
+  text: ""
+  status: todo
 examples: []
 discrepancies: []
 classification:

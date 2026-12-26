@@ -1,0 +1,60 @@
+# The skips WAG's Go suite may take in the test step of tools/check-all.sh and of CI (.github/workflows/ci.yml), which
+# give go test's -json output to tools/check_go_test_json.py. Every skip is printed with its reason; a skip that no line
+# below allows fails the step.
+#
+# Only a skip the machine causes is allowed: a tool it lacks, links it cannot make, its operating system, its network,
+# or a service a test calls only when asked to. A test that skips because the data changed (a file of the repository
+# moved, a fixture is gone, the register has no open decision) is not allowed here: it fails, or is made to test what
+# it is for. Until the code review of 24 December 2026 (CODE-2, CODE-7) the gate and CI counted every skip as a pass,
+# and TestRevision2PromptIsUnchanged skipped unseen from change 5 to change 6 (a).
+#
+# One skip a line, four fields separated by " | ":
+#
+#   PACKAGE | TEST | REASON | WHY
+#
+# PACKAGE is the package's path below the wag module; TEST the test's name as go test gives it (a subtest's with its
+# parent's, spaces written _), or NAME/* for any subtest of NAME; REASON a Python regular expression that the skip's
+# message matches from its start (re.match: "no python3$" is that message alone); WHY why the skip is the machine's.
+
+# A tool the machine lacks: python3, for a test that runs a script of the repository beside Go's own reading
+# (agreement.py, validate.py, converge.py), and true(1).
+internal/annotate | TestAgreementJSONIsWhatAgreementPyMakes | no python3$ | python3 is not on PATH: the test runs agreement.py
+internal/annotate | TestAgreementPyMatchesGoAcrossFormats | no python3$ | python3 is not on PATH: the test runs agreement.py
+internal/annotate | TestAgreementPyMatchesGoOnTargets | no python3$ | python3 is not on PATH: the test runs agreement.py
+internal/annotate | TestAgreementPyMatchesGoWithAliases | no python3$ | python3 is not on PATH: the test runs agreement.py
+internal/annotate | TestAgreementPyRefusesTheCaseGoRefuses | no python3$ | python3 is not on PATH: the test runs agreement.py
+internal/annotate | TestARunsFilePassesValidatePy | no python3$ | python3 is not on PATH: the test runs validate.py
+internal/annotate | TestCanonicalJSONIsConvergePys | no python3$ | python3 is not on PATH: the test runs converge.py's canonical JSON
+internal/annotate | TestCanonicalMatchesAgreementPy | no python3$ | python3 is not on PATH: the test runs agreement.py
+internal/annotate | TestCheckInAgreesWithValidatePy | no python3$ | python3 is not on PATH: the test runs validate.py
+internal/annotate | TestKindsAgreeWithValidatePy | no python3$ | python3 is not on PATH: the test runs validate.py
+internal/annotate | TestReParentedIsDerivedAsAgreementPyDerivesIt | no python3$ | python3 is not on PATH: the test runs agreement.py
+internal/annotate | TestRoundingMatchesAgreementPy | no python3$ | python3 is not on PATH: the test runs agreement.py
+internal/annotate | TestStructuralTargetMatchesPython | no python3$ | python3 is not on PATH: the test runs agreement.py
+internal/annotate | TestTS9ParityWithPythonOnEveryShape | no python3$ | python3 is not on PATH: the test runs agreement.py
+internal/annotate | TestTS11ParityWithPythonOnEveryField | no python3$ | python3 is not on PATH: the test runs agreement.py
+internal/server | TestAHelperIsReaped | no true\(1\) on this computer$ | true(1) is not on PATH: the helper the test starts and waits for
+
+# Links the machine cannot make (Windows without the privilege): each test makes a symbolic link to see it refused.
+internal/annotate | TestALogThatCannotBeOpenedDamagesTheRun | no symbolic links here: | the machine makes no symbolic link
+internal/evidence | TestIndependentIOPayloadConfinement/directory_symlink | symlink unavailable: | the machine makes no symbolic link
+internal/evidence | TestIndependentIOPayloadConfinement/file_symlink | symlink unavailable: | the machine makes no symbolic link
+internal/evidence | TestRuleCodes/symbolic_link_inside_the_root | no symbolic links here: | the machine makes no symbolic link
+internal/server | TestG5fCraftedIdsAndLinksAreRefused | no symbolic links here: | the machine makes no symbolic link
+internal/server | TestR6PathsAndLinks/a_link_below | no symbolic links here: | the machine makes no symbolic link
+internal/server | TestR6PathsAndLinks/records.json_a_link | no symbolic links here: | the machine makes no symbolic link
+internal/server | TestR6PathsAndLinks/the_NAME_folder_a_link | no symbolic links here: | the machine makes no symbolic link
+internal/server | TestR6PathsAndLinks/the_evidence_folder_a_link | no symbolic links here: | the machine makes no symbolic link
+internal/server | TestX10AFolderLinkWithATrailingSeparator | no links here: | the machine makes no symbolic link
+
+# The operating system.
+cmd/wag-llm | TestAuditV2SummaryFailureStopsPlay | requires Linux /dev/full fault sink$ | only Linux has /dev/full, where every write fails
+internal/fsutil | TestALinkAtTheTemporaryPathIsLeftAlone | links need privileges on Windows$ | Windows: a link needs a privilege there
+internal/fsutil | TestWriteFileGivesTheModeAskedFor | file modes are Unix$ | Windows: a file there has no Unix mode
+
+# The machine's network: an address other than loopback, and a listener on it.
+internal/server | TestThisComputerAtItsNetworkAddressIsTheOwner | no network address on this machine but loopback$ | the machine has no network address but loopback
+internal/server | TestThisComputerAtItsNetworkAddressIsTheOwner | listen tcp | the machine cannot listen on its network address
+
+# A service a test calls only when asked to: the real providers, which need keys and the network and may cost credits.
+internal/llm | TestLive | set WAG_LIVE_TESTS to call real providers$ | the live providers are called only when WAG_LIVE_TESTS names them

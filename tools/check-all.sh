@@ -37,7 +37,11 @@ step vet go vet ./...
 # The game package alone takes four minutes on two cores, and go test's default
 # limit is ten for a package: on a busy machine the step failed on time, not on
 # a test (the review of 13 December 2026). The limit is stated, and generous.
-step test go test -count=1 -timeout 30m ./...
+# go test -json, read by tools/check_go_test_json.py (its own tests first): a
+# failed test or build fails the step, every skip is shown with its reason, and
+# a skip tools/go-test-skips.txt does not allow fails it (the code review of 24
+# December 2026, CODE-2 and CODE-7: a skipped test was counted as a pass).
+step test bash -c 'python3 -I ../tools/test_check_go_test_json.py && set -o pipefail && go test -count=1 -timeout 30m -json ./... 2>&1 | python3 -I ../tools/check_go_test_json.py ../tools/go-test-skips.txt'
 step evidence go run ./cmd/wag-evidence ../examples/evidence/bundle.json
 step engine bash -c 'cd .. && bash tools/engine-tests.sh'
 step lint go run ./cmd/wag-cli --lint
@@ -45,6 +49,7 @@ step catalogue-gen bash -c 'go run ./cmd/wag-cli --catalogue-gen && git diff --e
 step catalogue-check go run ./cmd/wag-cli --catalogue-check
 step registry bash -c 'python3 ../tools/test_registry_gate.py && bash ../tools/check-registry.sh'
 step decision-status bash -c 'python3 -I ../tools/test_check_decision_status.py && python3 -I ../tools/check_decision_status.py'
+step doc-counts bash -c 'python3 -I ../tools/test_check_doc_counts.py && python3 -I ../tools/check_doc_counts.py'
 
 # The Python job.
 cd "$root" || exit 2
@@ -64,6 +69,7 @@ step test-ask-check python3 -I docs/kialo-routes/test_ask_check.py
 step test-converge python3 -I docs/kialo-routes/test_converge.py
 step test-migrate-d167 python3 -I docs/kialo-routes/test_migrate_d167.py
 step test-migrate-c5-exceptions python3 -I docs/kialo-routes/test_migrate_c5_exceptions.py
+step test-recode-c6 python3 -I docs/kialo-batch2/test_recode_c6.py
 step test-own-scheme python3 -I docs/kialo-routes/test_own_scheme.py
 step test-fidelity python3 -I docs/kialo-routes/test_fidelity.py
 step test-to-wag-inputs python3 -I docs/kialo-batch2/test_to_wag_inputs.py
@@ -80,8 +86,17 @@ step rebuild bash -c 'sh docs/scheme-registry/walton-clean/check/run.sh "$1" && 
 # releases failed the record contract after change 5). They are private, so CI has no step for them: where the
 # workspace is at hand, WAG_RELEASE_CHECK names its check (wag-workspace kialo/check_releases.py), which validates
 # every current release with this tree's validate.py. It writes nothing here.
-if [ -n "${WAG_RELEASE_CHECK:-}" ]; then
+# Where the workspace sits beside the tree (or WAG_WORKSPACE names it), an unset WAG_RELEASE_CHECK fails, so that a
+# merge made without the release check cannot pass unseen (the system review of 24 December 2026, PLAN-14);
+# WAG_RELEASE_CHECK=skip skips the check on purpose, and says so.
+ws="${WAG_WORKSPACE:-$(dirname "$root")/wag-workspace}"
+if [ "${WAG_RELEASE_CHECK:-}" = skip ]; then
+	echo "SKIP releases (WAG_RELEASE_CHECK=skip: skipped on purpose)"
+elif [ -n "${WAG_RELEASE_CHECK:-}" ]; then
 	step releases python3 -I "$WAG_RELEASE_CHECK" "$root"
+elif [ -f "$ws/kialo/check_releases.py" ]; then
+	echo "FAIL releases (the workspace $ws is beside the tree, but WAG_RELEASE_CHECK is not set: name its check, or set WAG_RELEASE_CHECK=skip)"
+	fail=1
 else
 	echo "SKIP releases (WAG_RELEASE_CHECK is not set: the releases are private, and CI does not have them)"
 fi

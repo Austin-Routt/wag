@@ -136,7 +136,10 @@ func shippedRoutes() []struct {
 			g.bPlus("demand_falls")
 			g.mPlus("demand_falls")
 		}},
-		{"A5.1 sign at CQ:side_effect", func(g *fgame) {
+		{"A5.1 sign at CQ:side_effect, with no profile", func(g *fgame) {
+			// Since change 6 (a) the first profile refuses it (D103's mark,
+			// A8.3): the route plays in a game with no profile.
+			g.gs.Config.Profile, g.gs.Profile = nil, nil
 			c1 := g.c1()
 			g.play("Con", answer("attack", "CQ:side_effect", "AS:sign", c1, vb("A", "food_banks_report_strain")))
 		}},
@@ -155,6 +158,23 @@ func shippedRoutes() []struct {
 		{"A7.1 negative consequences at CQ:side_effect", func(g *fgame) {
 			c1 := g.c1()
 			g.play("Con", answer("attack", "CQ:side_effect", "AS:negative_consequences", c1, vb("A", "tax_meat", "G", "food_costlier")))
+		}},
+		{"A10.1 analogy at CQ:likelihood, a premise", func(g *fgame) {
+			c1 := g.c1()
+			g.play("Pro", answer("support", "CQ:likelihood", "AS:analogy", c1, analogyCases()))
+		}},
+		{"A10.2 analogy at CQ:bad_outweighs, an exception", func(g *fgame) {
+			c1 := g.c1()
+			g.play("Con", answer("attack", "CQ:bad_outweighs", "AS:analogy", c1, analogyCases()))
+		}},
+		{"A10.3 the counter-analogy at CQ:other_case", func(g *fgame) {
+			an := g.an()
+			g.play("Con", answer("attack", "CQ:other_case", "AS:analogy", an,
+				vb("P1", "the_soda_tax_left_soda_use_unchanged", "C1", "the_soda_tax", "C2", "the_meat_tax")))
+		}},
+		{"A11.2 an expert at sign's CQ:other_event, its exception", func(g *fgame) {
+			s := g.s()
+			g.play("Con", answer("attack", "CQ:other_event", "AS:expert_opinion", s, vb("W", "dr_lee", "D", "fire_science")))
 		}},
 		{"B1 Other at CQ:too_slight", func(g *fgame) {
 			c1 := g.c1()

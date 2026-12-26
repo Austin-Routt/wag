@@ -11,7 +11,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from edits import ADD, OPS, ID_MAP  # noqa: E402
+from edits import ADD, OWN, OPS, ID_MAP  # noqa: E402
 
 PRED_MAP = {op["old"]: op["new"] for op in OPS if op["op"] == "rename"}
 PRED_MAP["true"] = "is_true"
@@ -44,6 +44,13 @@ def main(a, b):
     added_ids = {op["scheme"] for op in OPS if op["category"] == ADD and op.get("scheme")}
     extra = [y["id"] for y in sb if y["id"] in added_ids]
     sb = [y for y in sb if y["id"] not in added_ids]
+    # Schemes a decision removes (since 2026-12-24, decision D026: rule, retired for its two forms, proposal
+    # D019-D020-D024-D026): their "- id:" line is deleted by an op of the owner's decisions; they are only in the
+    # syntax-only file, and are listed, not paired.
+    removed_ids = {op["scheme"] for op in OPS if op["op"] == "delete" and op["category"] == OWN and op.get("scheme")
+                   and op["before"].strip() == "- id: " + op["scheme"]}
+    gone = [x["id"] for x in sa if ID_MAP.get(x["id"], x["id"]) in removed_ids]
+    sa = [x for x in sa if ID_MAP.get(x["id"], x["id"]) not in removed_ids]
     assert len(sa) == len(sb), (len(sa), len(sb))
     n = 0
     for x, y in zip(sa, sb):
@@ -63,6 +70,8 @@ def main(a, b):
     print(f"{n} scheme-level difference(s) after renames")
     if extra:
         print(f"added by the owner's decision (not compared): {', '.join(extra)}")
+    if gone:
+        print(f"removed by the owner's decision (not compared): {', '.join(gone)}")
     la, lb = A["language"], B["language"]
     ka = {norm(k.split("/")[0], {}) + ("/" + k.split("/")[1] if "/" in k else ""): k for k in la}
     added = sorted(set(lb) - set(ka))

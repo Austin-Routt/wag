@@ -239,20 +239,22 @@ null); the review's records then propose atoms of their own, which that alignmen
 refused it. With --interim the alignment may lack the proposals of the review's records alone, made after it: they are
 left as written, each with its English, and listed in status.json's and release.json's "interim" with the claims they
 hold; a record whose such atom is a spelling the alignment so far, or the lexicon, gives another English is held ("one
-meaning, one atom", W5). Any other difference from the proposals the alignment was made from is refused, as without
-it. The final alignment, made from the complete run after the last level, aligns them all, and the final convergence
-takes --review-all and no --interim (the two are refused together, as are --interim and --proxy-votes). A parent's
-record that the final alignment rewrites is a record that changed: its children are reviewed again (above). An interim
-convergence is no release: --base-release refuses one, and its report says so.
+meaning, one atom", W5): a run whose lexicon.json cannot be read is refused, as --align refuses it. Any other difference
+from the proposals the alignment was made from is refused, as without it. The final alignment, made from the complete
+run after the last level, aligns them all, and the final convergence takes --review-all and no --interim (the two are
+refused together, as are --interim and --proxy-votes). A parent's record that the final alignment rewrites is a record
+that changed: its children are reviewed again (above). An interim convergence is no release: --base-release refuses one,
+and its report says so.
 
 **A run against an earlier release (--base-release DIR).** DIR holds an earlier convergence of the same dataset, its
 released.json and release.json (14258's wave-1 release, 55 of 77). Its released records are fixed: they are targets
 for D144 and records of the assembled discussion that validate.py checks, and they are never voted on, reviewed,
 released again or rewritten. The run's own claims are those its passes coded (run.json's items: `wag-llm annotate
---only`, the claims the release held back), and the run is refused if any of them is released there; --review-all's
-checks, the incomplete-passes check and the scoring apply to them alone. status.json, release.json and the report
-name the base release (its folder and the sha256 of its two files) and how many targets resolved into it, and
-released.json holds the run's records only.
+--only`, the claims the release held back), and the run is refused if any of them is released there; so is a release
+converged from a run of another dataset, where that run's folder is here, and one whose run.json there cannot be read.
+--review-all's checks, the incomplete-passes check and the scoring apply to the run's own claims alone. status.json,
+release.json and the report name the base release (its folder and the sha256 of its two files) and how many targets
+resolved into it, and released.json holds the run's records only.
 
 **What it writes:**
 - `OUT_DIR/converged.json`: the development view, a format-2 annotation file, every claim's record, the drafter's
@@ -1693,8 +1695,8 @@ def read_base_release(path, items, dataset):
     records are fixed for this run (a run on some claims of a discussion, against an earlier release). Refused unless
     the two files are one release's (each released record is release.json's, without its status), it is not a
     diagnostic one, each record is a claim of ITEMS (items.json's) given once, and the run release.json names, where
-    it can be read, is of the dataset DATASET. Returns the release's folder, the sha256 of its two files and its records
-    by claim."""
+    that run's folder is here, is of the dataset DATASET: its run.json says so, and one that cannot be read, or is no
+    run's settings, is refused. Returns the release's folder, the sha256 of its two files and its records by claim."""
     def refuse(why):
         raise SystemExit('--base-release %s: %s' % (path, why))
     try:
@@ -1721,14 +1723,25 @@ def read_base_release(path, items, dataset):
     if other:
         refuse('%s %s not claims of this dataset\'s items.json' % (', '.join(other[:5]), 'is' if len(other) == 1 else 'are'))
     rj = os.path.join(release['run'], 'run.json') if isinstance(release.get('run'), str) and release['run'] else None
-    if dataset is not None and rj and os.path.isfile(rj):
+    if dataset is not None and rj:
+        # A run folder that is not here (a release copied from another machine) says nothing, as before. One that is
+        # here says which dataset the release was converged from, and a run.json there that cannot be read is refused:
+        # before (the code review of 24 December 2026, CODE-10), it was read as a run of no dataset, and a release
+        # converged from another dataset's run was taken.
         try:
             made = read(rj)
-        except (OSError, ValueError):
+        except (FileNotFoundError, NotADirectoryError):
             made = None
-        st = made.get('settings', made) if isinstance(made, dict) else {}
-        if isinstance(st, dict) and st.get('dataset') is not None and str(st.get('dataset')) != str(dataset):
-            refuse('it was converged from a run of the dataset %s, not this run\'s %s' % (st.get('dataset'), dataset))
+        except (OSError, ValueError) as e:
+            refuse('its run\'s run.json %s cannot be read (%s): it says which dataset the release was converged from'
+                   % (rj, getattr(e, 'strerror', None) or e))
+        if made is not None:
+            st = made.get('settings', made) if isinstance(made, dict) else None
+            if not isinstance(st, dict):
+                refuse('its run\'s run.json %s is not a run\'s settings: it says which dataset the release was converged '
+                       'from' % rj)
+            if st.get('dataset') is not None and str(st.get('dataset')) != str(dataset):
+                refuse('it was converged from a run of the dataset %s, not this run\'s %s' % (st.get('dataset'), dataset))
     return {'dir': os.path.abspath(path), 'released.json': digest(os.path.join(path, 'released.json')),
             'release.json': digest(os.path.join(path, 'release.json')), 'records': {r['kialo_claim_id']: r for r in recs}}
 
@@ -2123,14 +2136,22 @@ def main(argv):
     # the alignment so far or the lexicon gives another English is held (one spelling, one meaning: W5, W6).
     interim_held = collections.defaultdict(list)
     if interim:
+        # Each of the review's later proposals is held against the lexicon: --interim needs it, as --align does (which
+        # read it above, and refuses one it cannot read). Before (the code review of 24 December 2026, CODE-10), a
+        # lexicon that could not be read was read as none, and no proposal was held against it.
         if lex is None:
+            lpath = os.path.join(ds, 'lexicon.json')
             try:
-                lex = read(os.path.join(ds, 'lexicon.json'))
-            except (OSError, ValueError):
-                lex = {}
+                lex = read(lpath)
+            except (OSError, ValueError) as e:
+                raise SystemExit('--interim needs the dataset\'s lexicon.json, to hold the review\'s later proposals against '
+                                 'it: %s: %s' % (lpath, getattr(e, 'strerror', None) or e))
+        if not isinstance(lex, dict):
+            raise SystemExit('--interim needs the dataset\'s lexicon.json, to hold the review\'s later proposals against it: '
+                             'it is not a lexicon ({"atom": "English", ...})')
         for p in late:
             a, en = p['atom'], p['english']
-            given_ = [('the lexicon', lex[a])] if isinstance(lex, dict) and a in lex else []
+            given_ = [('the lexicon', lex[a])] if a in lex else []
             given_ += [('the alignment\'s new atoms', new[a])] if a in new else []
             given_ += [('%s\'s proposal' % q['pass'], q['english']) for q in aligned_now if q['atom'] == a and a in amap]
             other = sorted({'%s: %r' % (w, e) for w, e in given_ if canonical(e) != canonical(en)})

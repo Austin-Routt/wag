@@ -461,7 +461,8 @@ step applies the other four, written before the code (2026-11-28); the cases are
   (A8.3, D009). The warrant (an observed sign to a practical conclusion) is the same, so whether P5
   should reach them is put to the owner (D103), with the developer's recommendation to keep the decided
   scope until the warrant's review, since reaching A8.3 would reopen D009; the route is recorded as
-  a candidate (`docs/candidates.yml`).
+  a candidate (`docs/candidates.yml`). D103 decided that P5 reaches them (2026-12-13): change 6 (b)
+  gave the game the rule, and change 6 (a) the mark in the shipped data (`practical_warrant`).
 - **Two layers for (4).** NASCQ refuses a move about the exception, or against its negation, with
   a scheme that does not back the question, before the move is placed; the game's check after
   placement refuses any argument a move places that concludes the exception with such a scheme, a
@@ -603,5 +604,8 @@ Recording-1 (a paid reply recovered after a crash, with no second call), belongs
 The other five game schemes' changes wait for their families; their fields move to the catalogue in
 C5.1, and in C5.2 only D009's listed changes reach them (their question texts, the values scheme's
 description and sign's "generally"), with the refinement of D094's split of the questions shared over
-two formulas. 33.4's `fails_to_avert` and `harm_reduction` wait for a profile that includes them. The
+two formulas. Change 6 (a) (2026-12-24) takes two of them: analogy plays `walton.yml`'s two-case form,
+with its explicit backup edges and the counter-analogy at CQ:other_case (D001, D057), and sign asks
+CQ:other_event at its exception `more_reliable(A,B)` (D002), its record marking its warrant to a
+practical conclusion unreviewed (D103's mark); the data before is frozen as `8768b69a348c00dc`. 33.4's `fails_to_avert` and `harm_reduction` wait for a profile that includes them. The
 contexts' weights for today's schemes stay as they are (calibrated, plan §6).

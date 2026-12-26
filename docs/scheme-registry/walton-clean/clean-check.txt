@@ -3,24 +3,20 @@ walton-check walton.yml
 == 1. import ==
 strict YAML decode (unknown or duplicate keys): 0 error(s)
 stderr during import: ""
-schemes: 144, language keys: 499
+schemes: 156, language keys: 537
 
 == 2. Carneades validator ==
-before instantiation: 5 problem(s)
+before instantiation: 3 problem(s)
   [argument scheme] ad_hominem: variable declared but not used: S
   [argument scheme] ad_hominem: variable not used in premises or deletions: S
   [argument scheme] ad_hominem: variable not used in premises or deletions: S
-  [argument scheme] regulative_rule: variable declared but not used: A
-  [argument scheme] regulative_rule: variable not used in premises or deletions: A
-after instantiating every scheme: 5 problem(s)
+after instantiating every scheme: 3 problem(s)
   [argument scheme] ad_hominem: variable declared but not used: S
   [argument scheme] ad_hominem: variable not used in premises or deletions: S
   [argument scheme] ad_hominem: variable not used in premises or deletions: S
-  [argument scheme] regulative_rule: variable declared but not used: A
-  [argument scheme] regulative_rule: variable not used in premises or deletions: A
 
 == 3. InstantiateScheme ==
-  1 popular_opinion                            PASS  args=1/1 premises+assumptions=3 exceptions=1
+  1 popular_opinion                            PASS  args=1/1 premises+assumptions=2 exceptions=1
   2 pop_scheme                                 PASS  args=2/2 premises+assumptions=1 exceptions=0
   3 position_to_know_ad_populum                PASS  args=1/1 premises+assumptions=2 exceptions=0
   4 expert_opinion_ad_populum                  PASS  args=1/1 premises+assumptions=2 exceptions=0
@@ -49,7 +45,7 @@ after instantiating every scheme: 5 problem(s)
  27 opposition-normative                       PASS  args=1/1 premises+assumptions=2 exceptions=0
  28 rhetorical_oppositions_normative           PASS  args=1/1 premises+assumptions=2 exceptions=0
  29 rhetorical_oppositions_descriptive         PASS  args=1/1 premises+assumptions=2 exceptions=0
- 30 alternative_cognitive                      PASS  args=1/1 premises+assumptions=2 exceptions=0
+ 30 alternative_cognitive                      PASS  args=1/1 premises+assumptions=2 exceptions=1
  31 alternative_normative                      PASS  args=1/1 premises+assumptions=2 exceptions=0
  32 verbal_classification_vagueness            PASS  args=1/1 premises+assumptions=3 exceptions=1
  33 verbal_classification_arbitrariness        PASS  args=1/1 premises+assumptions=3 exceptions=0
@@ -108,63 +104,75 @@ after instantiating every scheme: 5 problem(s)
  86 rule_physical_world_1                      PASS  args=1/1 premises+assumptions=2 exceptions=1
  87 rule_physical_world_2                      PASS  args=1/1 premises+assumptions=2 exceptions=1
  88 rule_mental_world                          PASS  args=1/1 premises+assumptions=2 exceptions=1
- 89 rule                                       PASS  args=1/1 premises+assumptions=2 exceptions=0
- 90 regulative_rule                            PASS  args=1/1 premises+assumptions=2 exceptions=1
- 91 exceptional                                PASS  args=1/1 premises+assumptions=3 exceptions=0
- 92 plea_for_excuse                            PASS  args=1/1 premises+assumptions=4 exceptions=1
- 93 perception                                 PASS  args=1/1 premises+assumptions=2 exceptions=1
- 94 memory                                     PASS  args=1/1 premises+assumptions=2 exceptions=0
- 95 abduction                                  PASS  args=1/1 premises+assumptions=3 exceptions=1
- 96 analogy                                    PASS  args=1/1 premises+assumptions=3 exceptions=1
- 97 appearance                                 PASS  args=1/1 premises+assumptions=1 exceptions=0
- 98 cause_to_effect                            PASS  args=1/1 premises+assumptions=2 exceptions=1
- 99 cause_to_effect_modal                      PASS  args=1/1 premises+assumptions=2 exceptions=1
-100 correlation_to_cause                       PASS  args=1/1 premises+assumptions=2 exceptions=1
-101 credible_source                            PASS  args=1/1 premises+assumptions=3 exceptions=3
-102 definition_to_verbal_classification        PASS  args=1/1 premises+assumptions=2 exceptions=1
-103 defeasible_modus_ponens                    PASS  args=1/1 premises+assumptions=2 exceptions=0
-104 established_rule                           PASS  args=1/1 premises+assumptions=3 exceptions=0
-105 ethotic1                                   PASS  args=1/1 premises+assumptions=3 exceptions=0
-106 ethotic2                                   PASS  args=1/1 premises+assumptions=3 exceptions=0
-107 expert_opinion                             PASS  args=1/1 premises+assumptions=4 exceptions=2
-108 ignorance                                  PASS  args=1/1 premises+assumptions=2 exceptions=1
-109 negative_consequences                      PASS  args=1/1 premises+assumptions=2 exceptions=4
-110 negative_consequences_reasoning            PASS  args=1/1 premises+assumptions=2 exceptions=1
-111 position_to_know                           PASS  args=1/1 premises+assumptions=3 exceptions=1
-112 positive_consequences                      PASS  args=1/1 premises+assumptions=2 exceptions=5
-113 bad_outweighs_good                         PASS  args=1/1 premises+assumptions=3 exceptions=0
-114 good_outweighs_bad                         PASS  args=1/1 premises+assumptions=3 exceptions=0
-115 positive_consequences_modal                PASS  args=1/1 premises+assumptions=2 exceptions=3
-116 negative_consequences_modal                PASS  args=1/1 premises+assumptions=2 exceptions=3
-117 bridge_from_possible_good                  PASS  args=1/1 premises+assumptions=2 exceptions=1
-118 bridge_from_possible_harm                  PASS  args=1/1 premises+assumptions=2 exceptions=1
-119 harm_reduction                             PASS  args=1/1 premises+assumptions=2 exceptions=2
-120 finding_out_first                          PASS  args=1/1 premises+assumptions=3 exceptions=0
-121 practical_reasoning1                       PASS  args=1/1 premises+assumptions=8 exceptions=5
-122 practical_reasoning2                       PASS  args=1/1 premises+assumptions=6 exceptions=5
-123 better_means                               PASS  args=1/1 premises+assumptions=4 exceptions=0
-124 exception_to_rule                          PASS  args=1/1 premises+assumptions=3 exceptions=2
-125 slippery_slope_base_case                   PASS  args=1/1 premises+assumptions=2 exceptions=0
-126 slippery_slope_inductive_step              PASS  args=1/1 premises+assumptions=2 exceptions=0
-127 sunk_costs                                 PASS  args=1/1 premises+assumptions=3 exceptions=1
-128 sunk_costs_precommitment                   PASS  args=1/1 premises+assumptions=2 exceptions=0
-129 verbal_classification                      PASS  args=1/1 premises+assumptions=2 exceptions=0
-130 witness_testimony                          PASS  args=1/1 premises+assumptions=5 exceptions=4
-131 a_fortiori                                 PASS  args=1/1 premises+assumptions=3 exceptions=1
-132 parallel_argument_refutation               PASS  args=1/1 premises+assumptions=3 exceptions=1
-133 incentive_prediction                       PASS  args=1/1 premises+assumptions=3 exceptions=1
-134 lesser_evil                                PASS  args=1/1 premises+assumptions=6 exceptions=2
-135 factor_interference                        PASS  args=1/1 premises+assumptions=2 exceptions=0
-136 slight_consequence                         PASS  args=1/1 premises+assumptions=2 exceptions=0
-137 relevant_difference                        PASS  args=1/1 premises+assumptions=2 exceptions=0
-138 better_course                              PASS  args=1/1 premises+assumptions=3 exceptions=0
-139 treat_alike                                PASS  args=1/1 premises+assumptions=3 exceptions=1
-140 counterexample                             PASS  args=1/1 premises+assumptions=2 exceptions=0
-141 pragmatic_evaluation_good                  PASS  args=1/1 premises+assumptions=2 exceptions=1
-142 pragmatic_evaluation_bad                   PASS  args=1/1 premises+assumptions=2 exceptions=1
-143 pragmatic_evaluation_good_modal            PASS  args=1/1 premises+assumptions=3 exceptions=1
-144 pragmatic_evaluation_bad_modal             PASS  args=1/1 premises+assumptions=3 exceptions=1
-schemes failing instantiation: 0 of 144
+ 89 rule_evaluative                            PASS  args=1/1 premises+assumptions=2 exceptions=0
+ 90 rule_prescriptive                          PASS  args=1/1 premises+assumptions=2 exceptions=0
+ 91 regulative_rule                            PASS  args=1/1 premises+assumptions=3 exceptions=1
+ 92 exceptional                                PASS  args=1/1 premises+assumptions=3 exceptions=0
+ 93 bridge_from_exceptional_case               PASS  args=1/1 premises+assumptions=3 exceptions=0
+ 94 plea_for_excuse                            PASS  args=1/1 premises+assumptions=4 exceptions=1
+ 95 perception                                 PASS  args=1/1 premises+assumptions=2 exceptions=1
+ 96 memory                                     PASS  args=1/1 premises+assumptions=2 exceptions=0
+ 97 abduction                                  PASS  args=1/1 premises+assumptions=3 exceptions=1
+ 98 analogy                                    PASS  args=1/1 premises+assumptions=3 exceptions=1
+ 99 appearance                                 PASS  args=1/1 premises+assumptions=1 exceptions=0
+100 cause_to_effect                            PASS  args=1/1 premises+assumptions=2 exceptions=1
+101 cause_to_effect_modal                      PASS  args=1/1 premises+assumptions=2 exceptions=1
+102 correlation_to_cause                       PASS  args=1/1 premises+assumptions=2 exceptions=1
+103 credible_source                            PASS  args=1/1 premises+assumptions=3 exceptions=3
+104 definition_to_verbal_classification        PASS  args=1/1 premises+assumptions=2 exceptions=1
+105 defeasible_modus_ponens                    PASS  args=1/1 premises+assumptions=2 exceptions=1
+106 established_rule                           PASS  args=1/1 premises+assumptions=3 exceptions=2
+107 established_rule_actor                     PASS  args=1/1 premises+assumptions=2 exceptions=2
+108 ethotic1                                   PASS  args=1/1 premises+assumptions=3 exceptions=0
+109 ethotic2                                   PASS  args=1/1 premises+assumptions=3 exceptions=0
+110 expert_opinion                             PASS  args=1/1 premises+assumptions=4 exceptions=2
+111 ignorance                                  PASS  args=1/1 premises+assumptions=2 exceptions=1
+112 negative_consequences                      PASS  args=1/1 premises+assumptions=2 exceptions=4
+113 negative_consequences_reasoning            PASS  args=1/1 premises+assumptions=2 exceptions=1
+114 position_to_know                           PASS  args=1/1 premises+assumptions=3 exceptions=2
+115 positive_consequences                      PASS  args=1/1 premises+assumptions=2 exceptions=5
+116 bad_outweighs_good                         PASS  args=1/1 premises+assumptions=3 exceptions=0
+117 good_outweighs_bad                         PASS  args=1/1 premises+assumptions=3 exceptions=0
+118 positive_consequences_modal                PASS  args=1/1 premises+assumptions=2 exceptions=3
+119 negative_consequences_modal                PASS  args=1/1 premises+assumptions=2 exceptions=3
+120 bridge_from_possible_good                  PASS  args=1/1 premises+assumptions=2 exceptions=1
+121 bridge_from_possible_harm                  PASS  args=1/1 premises+assumptions=2 exceptions=1
+122 harm_reduction                             PASS  args=1/1 premises+assumptions=2 exceptions=2
+123 finding_out_first                          PASS  args=1/1 premises+assumptions=3 exceptions=0
+124 practical_reasoning1                       PASS  args=1/1 premises+assumptions=8 exceptions=5
+125 practical_reasoning2                       PASS  args=1/1 premises+assumptions=6 exceptions=5
+126 better_means                               PASS  args=1/1 premises+assumptions=4 exceptions=0
+127 exception_to_rule                          PASS  args=1/1 premises+assumptions=3 exceptions=2
+128 slippery_slope_base_case                   PASS  args=1/1 premises+assumptions=2 exceptions=0
+129 slippery_slope_inductive_step              PASS  args=1/1 premises+assumptions=2 exceptions=0
+130 sunk_costs                                 PASS  args=1/1 premises+assumptions=3 exceptions=1
+131 sunk_costs_precommitment                   PASS  args=1/1 premises+assumptions=2 exceptions=0
+132 verbal_classification                      PASS  args=1/1 premises+assumptions=2 exceptions=1
+133 witness_testimony                          PASS  args=1/1 premises+assumptions=6 exceptions=4
+134 a_fortiori                                 PASS  args=1/1 premises+assumptions=3 exceptions=1
+135 parallel_argument_refutation               PASS  args=1/1 premises+assumptions=3 exceptions=1
+136 incentive_prediction                       PASS  args=1/1 premises+assumptions=3 exceptions=1
+137 lesser_evil                                PASS  args=1/1 premises+assumptions=6 exceptions=2
+138 factor_interference                        PASS  args=1/1 premises+assumptions=2 exceptions=0
+139 slight_consequence                         PASS  args=1/1 premises+assumptions=2 exceptions=0
+140 relevant_difference                        PASS  args=1/1 premises+assumptions=2 exceptions=0
+141 better_course                              PASS  args=1/1 premises+assumptions=3 exceptions=0
+142 treat_alike                                PASS  args=1/1 premises+assumptions=3 exceptions=1
+143 counterexample                             PASS  args=1/1 premises+assumptions=2 exceptions=0
+144 pragmatic_evaluation_good                  PASS  args=1/1 premises+assumptions=2 exceptions=1
+145 pragmatic_evaluation_bad                   PASS  args=1/1 premises+assumptions=2 exceptions=1
+146 pragmatic_evaluation_good_modal            PASS  args=1/1 premises+assumptions=3 exceptions=1
+147 pragmatic_evaluation_bad_modal             PASS  args=1/1 premises+assumptions=3 exceptions=1
+148 bridge_from_popular_opinion                PASS  args=1/1 premises+assumptions=1 exceptions=1
+149 predicted_to_possible                      PASS  args=1/1 premises+assumptions=1 exceptions=0
+150 bridge_from_causal_chain                   PASS  args=1/1 premises+assumptions=2 exceptions=1
+151 bridge_from_causal_chain_modal             PASS  args=1/1 premises+assumptions=2 exceptions=1
+152 precaution                                 PASS  args=1/1 premises+assumptions=4 exceptions=3
+153 greater_good                               PASS  args=1/1 premises+assumptions=6 exceptions=0
+154 partial_ground                             PASS  args=1/1 premises+assumptions=2 exceptions=1
+155 definition_unfolding                       PASS  args=1/1 premises+assumptions=3 exceptions=0
+156 reductio                                   PASS  args=1/1 premises+assumptions=4 exceptions=0
+schemes failing instantiation: 0 of 156
 
 == 4. language ==
 0 problem(s)
@@ -172,9 +180,8 @@ schemes failing instantiation: 0 of 144
 declared variables used in no formula (informational): 0
 
 == per scheme (checks 2-4) ==
-schemes passing every check: 142 of 144
+schemes passing every check: 155 of 156
   FAIL ad_hominem (2 problem(s))
-  FAIL regulative_rule (2 problem(s))
 problems not tied to one scheme (language keys etc.): 0
 
 == GATE ==

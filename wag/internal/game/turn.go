@@ -257,9 +257,10 @@ func (gs *GameState) executeTurn(action nascq.ProposedAction) (*TurnResult, erro
 	if !gs.Adapter.IsAcyclic() {
 		// Rollback: restore the graph exactly as it was before the move. Removing
 		// the move's arguments alone left its statements, issues, assumptions and
-		// undercutter pointers behind.
+		// undercutter pointers behind. The refusal names the cycle, read first.
+		msg := gs.cycleRefusal(argIDs)
 		gs.Adapter.Restore(checkpoint)
-		return gs.rejectGraphMove(player, action, "move creates a cycle in the argument graph"), nil
+		return gs.rejectGraphMove(player, action, msg), nil
 	}
 
 	// S5 (D095 (3)): a question that refuses Other refuses it however its
@@ -703,6 +704,37 @@ func (gs *GameState) undeclaredUndercut(argIDs, presumptions []string, va *nascq
 		}
 	}
 	return ""
+}
+
+// cycleRefusal is the refusal of a move that would close a cycle in the
+// argument graph. It names the cycle's statements, each depending on the
+// next (Adapter.Cycle), searched from the conclusions of the move's
+// arguments, so that a cycle through the move's own conclusion starts there;
+// a statement of text is named by its first words, any other by its id, as
+// the board shows them. It is read before the move is undone, while its
+// statements are on the board. Until the review of 24 December 2026 (PLAY-7)
+// the refusal named no statement, and a person could not see which link
+// closes the loop.
+func (gs *GameState) cycleRefusal(argIDs []string) string {
+	const refusal = "move creates a cycle in the argument graph"
+	var from []string
+	for _, id := range argIDs {
+		if a := gs.Adapter.Graph.Arguments[id]; a != nil && a.Conclusion != nil {
+			from = append(from, a.Conclusion.Id)
+		}
+	}
+	cycle := gs.Adapter.Cycle(from...)
+	if len(cycle) == 0 {
+		return refusal
+	}
+	names := make([]string, len(cycle))
+	for i, id := range cycle {
+		names[i] = id
+		if t := gs.freeText(id); t != "" {
+			names[i] = "“" + shorten(t, 12) + "”"
+		}
+	}
+	return refusal + ": " + strings.Join(names, " → ") + " (each would depend on the next)"
 }
 
 // rejectGraphMove records an adapter or graph-cycle refusal without changing

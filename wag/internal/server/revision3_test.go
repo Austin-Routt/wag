@@ -84,10 +84,13 @@ func TestRevision3AsksForNoReasoning(t *testing.T) {
 // Revision 2's prompt is byte for byte what it was before revision 3 was
 // written: a trace recorded with it replays only if it is (wag-llm replay
 // compares the requests). The digests are of the build of 13 December 2026
-// as received, for an empty board and after one move.
+// as received, for an empty board and after one move, on the data of then,
+// which change 5 changed: the game is played on its frozen copy, as a game
+// recorded on it replays (--data). From change 5 to change 6 (a) the test
+// skipped on the shipped data instead.
 func TestRevision2PromptIsUnchanged(t *testing.T) {
-	srv, ts := newTestServerWith(t)
-	defer ts.Close()
+	srv := onFrozen(t, baselineData)
+	ts := newHandlerServer(t, srv)
 	st := newDebate(t, ts, 2, map[string]any{"title": "revision 2"})
 	sum := func(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s)))[:16] }
 	empty := promptOf(t, ts, st.ID)
@@ -96,7 +99,7 @@ func TestRevision2PromptIsUnchanged(t *testing.T) {
 	do(t, ts, "POST", "/api/games/"+st.ID+"/reply", map[string]string{"reply": `{"action":{"type":"question","target_arg_id":"a1","answers_cq_id":"CQ:premise_acceptable","target_premise_id":"s4","text":"By how much?"}}`}, &mr)
 	after := promptOf(t, ts, st.ID)
 	if h := srv.data.Hash(); h != baselineData {
-		t.Skipf("the scheme data changed (%s): the digests are of %s", h, baselineData)
+		t.Fatalf("the frozen data %s fingerprints as %s", baselineData, h)
 	}
 	if got := sum(empty); got != rev2Empty {
 		t.Errorf("revision 2's prompt on an empty board changed: %s, was %s", got, rev2Empty)

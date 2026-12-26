@@ -108,7 +108,7 @@ func TestCommittedCatalogueIsCurrent(t *testing.T) {
 	s := sources(t)
 	dir := filepath.Join(root, filepath.FromSlash(Dir))
 	if _, err := os.Stat(dir); err != nil {
-		t.Skip("no catalogue yet")
+		t.Fatal("no catalogue:", err)
 	}
 	r, err := Check(dir, s, DefaultOptions())
 	if err != nil {
@@ -215,12 +215,24 @@ func TestCheckFindsFaults(t *testing.T) {
 			}
 		})
 	}
-	// A discrepancy the sources show must stay.
-	dir := generate(t, s)
+	// A discrepancy the sources show must stay. Since change 6 (a) the game
+	// plays walton.yml's formulas for sign as for every scheme (D002, proposal
+	// D186; item A5), so no copy in core.yml differs from walton.yml: the case
+	// drops sign's exception from a copy of the sources' core.yml, which the
+	// sources then show as a game-differs discrepancy.
+	differs := *s
+	differs.Core = map[string]Scheme{}
+	for k, v := range s.Core {
+		differs.Core[k] = v
+	}
+	sign := differs.Core["sign"]
+	sign.Exceptions = nil
+	differs.Core["sign"] = sign
+	dir := generate(t, &differs)
 	e := readEntry(t, dir, "sign")
 	e.Discrepancies = nil
 	writeEntry(t, dir, e)
-	r, _ := Check(dir, s, DefaultOptions())
+	r, _ := Check(dir, &differs, DefaultOptions())
 	if errs := strings.Join(errorsOf(r), "\n"); !strings.Contains(errs, "discrepancy game-differs") {
 		t.Errorf("a dropped discrepancy is not reported:\n%s", errs)
 	}
@@ -231,6 +243,92 @@ func TestCheckFindsFaults(t *testing.T) {
 	errs := strings.Join(errorsOf(r), "\n")
 	if !strings.Contains(errs, "no entry for threat") || !strings.Contains(errs, "index.md: out of date") {
 		t.Errorf("a missing entry or a stale index is not reported:\n%s", errs)
+	}
+}
+
+// A target's own paraphrase (the D047 review of change 6 (a), round 3, RULES
+// 1): a drafted question with several targets, which the game does not ask,
+// may give one target its own words, which the extended schemes ask there
+// (generate.py), and regeneration keeps them; anywhere else the check
+// refuses one.
+func TestTargetParaphrase(t *testing.T) {
+	s := sources(t)
+	const drafted = "drafted by a model, 2026-12-25"
+	cq1 := func(e *Entry) *CQ {
+		t.Helper()
+		c := findCQ(e.CQs, "55.1/CQ1")
+		if c == nil || len(c.Targets) != 2 || c.Targets[1].Formula != "applicable(R)" {
+			t.Fatalf("55.1/CQ1 of established_rule: %+v", c)
+		}
+		return c
+	}
+	well := func(e *Entry) {
+		c := cq1(e)
+		c.Status, c.Paraphrase = drafted, "Does R require of this agent the act C demands here?"
+		c.Targets[1].Paraphrase = "Does R govern the matter it is applied to at all?"
+	}
+	dir := generate(t, s)
+	e := readEntry(t, dir, "established_rule")
+	well(e)
+	writeEntry(t, dir, e)
+	g := &Generator{Src: s, Today: "2026-12-25", By: "test"}
+	if _, err := g.Write(dir); err != nil { // the index counts the drafted question
+		t.Fatal(err)
+	}
+	if got := cq1(readEntry(t, dir, "established_rule")).Targets; got[1].Paraphrase != "Does R govern the matter it is applied to at all?" || got[0].Paraphrase != "" {
+		t.Fatalf("regeneration lost the target's paraphrase, or gave the other target one: %+v", got)
+	}
+	r, err := Check(dir, s, DefaultOptions())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if errs := errorsOf(r); len(errs) > 0 {
+		t.Fatalf("a target's paraphrase on a drafted question with two targets is refused:\n%s", strings.Join(errs, "\n"))
+	}
+	if res, err := g.Write(dir); err != nil || res.Created+res.Updated != 0 {
+		t.Fatalf("a second regeneration changed the entry: %+v %v", res, err)
+	}
+	cases := []struct {
+		name, scheme, want string
+		edit               func(e *Entry)
+	}{
+		{"on a premise map's formula", "established_rule", "a premise map asks no question", func(e *Entry) {
+			well(e)
+			e.PremiseMap[0].Formulas[0].Paraphrase = "Is it so?"
+		}},
+		{"on a question with one target", "established_rule", "the question has one target", func(e *Entry) {
+			well(e)
+			c := findCQ(e.CQs, "55.1/CQ2")
+			c.Status, c.Paraphrase = drafted, "Does another rule outrank R here?"
+			c.Targets[0].Paraphrase = "Does another rule outrank R here?"
+		}},
+		{"on a question not drafted", "established_rule", "draft the question first", func(e *Entry) {
+			well(e)
+			cq1(e).Status = Generated
+		}},
+		{"with braces", "established_rule", "it has braces", func(e *Entry) {
+			well(e)
+			cq1(e).Targets[1].Paraphrase = "Does {R} govern the matter at all?"
+		}},
+		{"on a question the game asks", "expert_opinion", "the game asks it as CQ:expertise", func(e *Entry) {
+			e.CQs[0].Status = drafted
+			e.CQs[0].Targets = append(e.CQs[0].Targets, Target{Formula: "in_domain(S,D)", Locus: "premise", Paraphrase: "Is S in D?"})
+		}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := generate(t, s)
+			e := readEntry(t, dir, tc.scheme)
+			tc.edit(e)
+			writeEntry(t, dir, e)
+			r, err := Check(dir, s, DefaultOptions())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if errs := strings.Join(errorsOf(r), "\n"); !strings.Contains(errs, tc.want) {
+				t.Errorf("want an error containing %q; got:\n%s", tc.want, errs)
+			}
+		})
 	}
 }
 
@@ -459,7 +557,7 @@ func TestCommittedRegister(t *testing.T) {
 		t.Fatal(err)
 	}
 	if reg == nil {
-		t.Skip("no register")
+		t.Fatalf("no register: %s is not here", RegisterFile)
 	}
 	entries, _, err := ReadDir(filepath.Join(root, filepath.FromSlash(Dir)))
 	if err != nil {
@@ -891,13 +989,27 @@ func TestProposalAnswerReferences(t *testing.T) {
 	if e := errs(p); !strings.Contains(strings.Join(e, "\n"), `must conclude bad_outweighs("the plan","the aim")`) {
 		t.Errorf("a walton/ question of a walton.yml scheme: %v", e)
 	}
-	// A question about the argument itself (sign's CQ:other_event) has no
-	// formula to compare.
+	// Sign's CQ:other_event is asked at its exception more_reliable(A,B)
+	// since change 6 (a) (D002): an answer to it binds the formula's
+	// variables, as an answer to any question at a formula does.
 	p = base()
 	x = last(p)
 	x.AnswerTo = &AnswerTo{Scheme: "sign", Question: "CQ:other_event", Polarity: "attack"}
-	if e := errs(p); len(e) != 0 {
-		t.Errorf("an answer to a question about the argument: %v", e)
+	if e := strings.Join(errs(p), "\n"); !strings.Contains(e, "answer_to binds no A, a variable of more_reliable(A,B)") {
+		t.Errorf("an answer to sign's CQ:other_event that binds nothing: %v", e)
+	}
+	// A question about the argument itself has no formula to compare. The
+	// game asks none since change 6 (a) (sign's CQ:other_event was one
+	// until then), so the case adds one to a copy of the sources.
+	about := *s
+	about.AskEdges = append(append([]AskEdge{}, s.AskEdges...), AskEdge{CQ: "CQ:about_the_argument", Scheme: "AS:sign", Locus: "argument"})
+	p = base()
+	x = last(p)
+	x.AnswerTo = &AnswerTo{Scheme: "sign", Question: "CQ:about_the_argument", Polarity: "attack"}
+	for _, f := range CheckProposal(p, &about) {
+		if f.Error {
+			t.Errorf("an answer to a question about the argument: %s", f.Msg)
+		}
 	}
 	// A challenge of a premise, answered by an attack, concludes the
 	// premise's negation.
@@ -1087,7 +1199,7 @@ func TestCommittedCandidates(t *testing.T) {
 		t.Fatal(err)
 	}
 	if cr == nil {
-		t.Skip("no candidates registry")
+		t.Fatalf("no candidates registry: %s is not here", CandidatesFile)
 	}
 	reg, err := LoadRegister(root)
 	if err != nil {
@@ -1696,21 +1808,25 @@ func TestProposalLinksMapEveryPremise(t *testing.T) {
 }
 
 // The check of D022-D093 version 2: links.json names a renamed scheme by its
-// upstream id (exeptional for exceptional, at 56), and every lookup of a
-// scheme's link migrates it: the entry is the scheme's, its printed
-// questions are asked of a proposal, a question the link maps is held to
-// the formula it maps, and one it maps to no formula has nothing to target.
+// upstream id (exeption_to_rule for exception_to_rule, at 57), and every
+// lookup of a scheme's link migrates it: the entry is the scheme's, its
+// printed questions are asked of a proposal, a question the link maps is held
+// to the formula it maps, and one it maps to no formula has nothing to
+// target. The fixture was exceptional's link at 56 (exeptional) until change 6,
+// whose D104 gives 56's questions formulas of their own; 57's link keeps its
+// upstream id and a question at no formula, as 56's had.
 func TestProposalRenamedSchemeLinks(t *testing.T) {
 	s := sources(t)
-	if s.migrate("exeptional") != "exceptional" {
-		t.Skip("id-migrations.json no longer renames exeptional")
+	if s.migrate("exeption_to_rule") != "exception_to_rule" {
+		t.Fatal("id-migrations.json no longer renames exeption_to_rule: the test needs a scheme links.json names by its " +
+			"upstream id (exeption_to_rule at 57 since change 6, exeptional at 56 before): give it another")
 	}
-	w, ok := findWalton(s, "exceptional")
+	w, ok := findWalton(s, "exception_to_rule")
 	if !ok {
-		t.Fatal("walton.yml has no exceptional")
+		t.Fatal("walton.yml has no exception_to_rule")
 	}
-	if es := linkedEntries(s, "exceptional"); !in(es, "56") {
-		t.Errorf("linkedEntries(exceptional) = %v, want 56 (links.json names it exeptional)", es)
+	if es := linkedEntries(s, "exception_to_rule"); !in(es, "57") {
+		t.Errorf("linkedEntries(exception_to_rule) = %v, want 57 (links.json names it exeption_to_rule)", es)
 	}
 	found := func(p *Proposal, want string, isErr bool) bool {
 		for _, f := range CheckProposal(p, s) {
@@ -1721,24 +1837,26 @@ func TestProposalRenamedSchemeLinks(t *testing.T) {
 		return false
 	}
 	p := &Proposal{Decisions: []string{"D999"}, Title: "t", Schemes: []Scheme{w}}
-	if !found(p, "56/CQ1 is printed for 56, and the catalogue will carry it for exceptional", false) {
+	if !found(p, "57/CQ1 is printed for 57, and the catalogue will carry it for exception_to_rule", false) {
 		t.Errorf("a renamed scheme's printed question is not asked of it: %v", CheckProposal(p, s))
 	}
-	// links.json maps 56/CQ1 to case_exception(A): another target is held to it.
-	p.Questions = map[string][]PQuery{"exceptional": {{ID: "56/CQ1", Asks: "q", Target: "rule_can_waived(X)"}}}
-	if !found(p, "links.json maps 56/CQ1 of exceptional to case_exception(A)", false) {
+	// links.json maps 57/CQ1 to inapplicable_rule(R,C2) (since the D047
+	// review of change 6 (a), round 1, X4 (D186 #3): the exception names
+	// the current case): another target is held to it.
+	p.Questions = map[string][]PQuery{"exception_to_rule": {{ID: "57/CQ1", Asks: "q", Target: "similar_case(C)"}}}
+	if !found(p, "links.json maps 57/CQ1 of exception_to_rule to inapplicable_rule(R,C2)", false) {
 		t.Errorf("a renamed scheme's question is not held to its link's formula: %v", CheckProposal(p, s))
 	}
-	p.Questions = map[string][]PQuery{"exceptional": {{ID: "56/CQ1", Asks: "q", Target: "case_exception(A)"}}}
-	if found(p, "56/CQ1", true) || found(p, "links.json maps 56/CQ1", false) {
+	p.Questions = map[string][]PQuery{"exception_to_rule": {{ID: "57/CQ1", Asks: "q", Target: "inapplicable_rule(R,C2)"}}}
+	if found(p, "57/CQ1", true) || found(p, "links.json maps 57/CQ1", false) {
 		t.Errorf("a renamed scheme's question at its link's formula is refused: %v", CheckProposal(p, s))
 	}
-	// 56/CQ2 maps to no formula: not borrowed, and nothing to target.
-	p.Questions = map[string][]PQuery{"exceptional": {{ID: "56/CQ2", Asks: "q", Target: "rule_can_waived(X)"}}}
+	// 57/CQ2 maps to no formula: not borrowed, and nothing to target.
+	p.Questions = map[string][]PQuery{"exception_to_rule": {{ID: "57/CQ2", Asks: "q", Target: "similar_case(C)"}}}
 	if found(p, "borrowed", true) {
 		t.Errorf("a renamed scheme's printed question is called borrowed: %v", CheckProposal(p, s))
 	}
-	if !found(p, "links.json maps CQ2 of exceptional to no formula, so the question has nothing to target", false) {
+	if !found(p, "links.json maps CQ2 of exception_to_rule to no formula, so the question has nothing to target", false) {
 		t.Errorf("a renamed scheme's question without a formula passes silently: %v", CheckProposal(p, s))
 	}
 }
@@ -1753,7 +1871,8 @@ func TestProposalRenamedSchemeLinks(t *testing.T) {
 func TestMG6ProposalReadsLinksThroughTheEdits(t *testing.T) {
 	s := sources(t)
 	if s.edited("popular_practice", "popular_practise(A)") != "popular_practice(A)" {
-		t.Skip("the cleaning no longer edits popular_practise(A)")
+		t.Fatal("the cleaning no longer edits popular_practise(A): the test needs a formula of a link that the " +
+			"cleaning edits: give it another")
 	}
 	w, ok := findWalton(s, "popular_practice")
 	if !ok {
@@ -1810,7 +1929,8 @@ func TestProposalPrintedQuestionsWithoutFormula(t *testing.T) {
 		}
 	}
 	if len(empty) == 0 {
-		t.Skip("links.json now maps every question of 60 to a formula")
+		t.Fatal("links.json now maps every question of 60 to a formula: the test needs a printed question that a " +
+			"link maps to no formula: give it another")
 	}
 	p := &Proposal{Decisions: []string{"D999"}, Title: "t", Schemes: []Scheme{w}}
 	for _, f := range CheckProposal(p, s) {

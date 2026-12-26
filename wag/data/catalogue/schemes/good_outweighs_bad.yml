@@ -125,10 +125,19 @@ contrasts:
     conclude different predicates. Choose good_outweighs_bad against an argument against
     A, bad_outweighs_good against one for A.'
   status: drafted by Claude Code, 2026-11-24
+- scheme: greater_good
+  text: greater_good is this weighing with the harm said to be needed for the good,
+    which the action brings about too (D083, candidate C013); choose greater_good
+    when the claim says the harm is the price of the good, and this scheme when it
+    sets a good against the harm with no such tie.
+  status: drafted by Claude Code, 2026-12-24
 - scheme: positive_consequences_modal
   text: ""
   status: todo
 - scheme: negative_consequences_modal
+  text: ""
+  status: todo
+- scheme: precaution
   text: ""
   status: todo
 - scheme: bridge_from_possible_good
@@ -162,6 +171,12 @@ contrasts:
   text: ""
   status: todo
 - scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain_modal
   text: ""
   status: todo
 examples: []
@@ -216,3 +231,7 @@ history:
   what: 'Step C5.2''s switch (docs/c5-game.md): the game plays the scheme as AS:good_outweighs_bad,
     an answer scheme (D094 (g)), offered only on its backup edge and weighed as the
     argument it answers; the summary names D075''s reasoned none for its questions.'
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'change 6 (proposal D186): the contrast with greater_good, its domain version
+    (D083), drafted'

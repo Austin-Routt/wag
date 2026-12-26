@@ -78,7 +78,9 @@ groups:
       that its premises do not support its conclusion: by citing a parallel
       argument whose conclusion is plainly unacceptable (C002), or by saying
       that a reason for doing something is no reason for believing something
-      (C011). Both conclude, in WAG's engine, that the argument is undercut.
+      (C011), or by showing that its grounds bear only on part of what it
+      concludes (C036). All three conclude, in WAG's engine, that the argument
+      is undercut.
 
   - id: weighing
     name: Weighing consequences
@@ -165,9 +167,10 @@ groups:
     name: Predicting what agents will do
     families: [F10, F14]
     about: >-
-      Predictions of an agent's action from the agent's reasons: what the
-      agent expects an action to bring and wants. They conclude a
-      prediction, not a recommendation.
+      Predictions of what an agent, a source or a method will do: from the
+      agent's reasons, what it expects an action to bring and wants (C009), or
+      from its record at a kind of task (C037). They conclude a prediction, not
+      a recommendation.
 
   - id: proof-steps
     name: Steps of mathematical proof
@@ -183,7 +186,8 @@ groups:
       unfolding"), so the voters' agreement on those names is partly the
       instrument's. Lifting, compactness, suprema and limits, and local to
       global were not suggested; the case split was, and no two voters named
-      it on one unit.
+      it on one unit. Two entered with change 6 (a), proposal D188, after the
+      neutral test of D178: unfolding a definition (C028) and reductio (C029).
 
   - id: mathematical-evidence
     name: Evidence for a mathematical claim
@@ -195,6 +199,10 @@ groups:
       derivation as an argument from evidence to a hypothesis (2019,
       pp. 11-12). The questions ask what a check cannot settle by itself.
 
+  - id: rules-and-exceptions
+    name: "Rules and their exceptions"
+    families: [F20]
+    about: "Forms and answer routes the rule family (F20) lacks once proposal D019-D020-D024-D026 is applied (change 6): the regulative rule's prohibition form, which no item needs yet, and answers to the established rule's third question that the bridge from an exceptional case does not give, an excuse among them. Until they are added, a claim of an excuse is coded by the guidelines' R5.4 (OC19)."
 candidates:
   # --- case-comparison ---------------------------------------------------------
   - id: C001
@@ -839,7 +847,7 @@ candidates:
       by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12)"
       result: domain
       into: "good_outweighs_bad"
-      recorded: "docs/decisions.yml D083: brings_about(A,G) added to the sketch; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument"
+      recorded: "docs/decisions.yml D083: brings_about(A,G) added to the sketch. Applied by proposal D186 (change 6, 2026-12-24) as greater_good, a domain version of good_outweighs_bad, through change 6's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind). Its sketch's two questions target premises, so the scheme has none: needed_for(B,G) and matters_more(G,B) are challenged"
     found:
       - "the independent review of proposal D055-D059, version 1, 2026-10-22"
     confidence: low
@@ -902,68 +910,6 @@ candidates:
         note: It is sometimes right to put someone at risk of death for society's benefit, as with prisoners carried in police cars; a harm accepted for a greater good, without saying it is needed for it.
         found: review of D055-D059 v2
         verified: session check, 2026-10-22
-    sketch:
-      note: On D055-D059 version 2's good_outweighs.
-      schemes:
-        - id: greater_good
-          meta:
-            title: The greater good (candidate)
-            source: Candidate C013, not in the compendium.
-          variables: [A, B, G]
-          premises: ["brings_about(A,B)", "bad(B)", "brings_about(A,G)", "needed_for(B,G)", "good(G)", "matters_more(G,B)"]
-          assumptions: []
-          exceptions: []
-          conclusions: ["good_outweighs(A,B)"]
-      language:
-        needed_for/2: "%s is needed for %s."
-      questions:
-        greater_good:
-          - {id: C013/Q1, asks: "Could G be had without B?", target: "needed_for(B,G)"}
-          - {id: C013/Q2, asks: "Does G really matter more than B?", target: "matters_more(G,B)"}
-    examples:
-      - scheme: greater_good
-        title: The jab
-        invented: true
-        use: argument
-        text: The jab hurts, but without it the child is not protected from measles, which matters far more than a moment's pain.
-        bindings:
-          A: the parents having the child vaccinated
-          B: the child feeling the pain of the jab
-          G: the child being protected from measles
-      - scheme: greater_good
-        title: Suffering and greater goods
-        kialo: "2629.1471"
-        use: argument
-        text: Suffering may be inextricably tied to far greater good things, the loss of which would not be worth the abolition of suffering.
-        bindings:
-          A: God permitting suffering
-          B: suffering in the world
-          G: far greater goods that cannot exist without suffering
-        attacks:
-          - question: C013/Q1
-            text: An all-powerful being could bring about those goods without the suffering; nothing shows that they need it.
-      - scheme: greater_good
-        title: Training camp
-        invented: true
-        use: argument
-        text: The camp is gruelling, but a team cannot get match-fit without it, and being fit for the season matters more than three weeks of sore legs.
-        bindings:
-          A: the club holding a pre-season training camp
-          B: three weeks of sore and tired players
-          G: the team being fit for the season
-        attacks:
-          - question: C013/Q2
-            text: Two players were injured at last year's camp and missed half the season.
-      - scheme: positive_consequences
-        title: Protection from measles
-        invented: true
-        use: near-miss
-        near_miss_of: greater_good
-        text: Vaccinating the child protects it from measles, so the parents should do it.
-        bindings:
-          A: the parents having the child vaccinated
-          G: the child being protected from measles
-        note: It cites a good consequence but sets it against no harm, so it is positive consequences.
     needs:
       - "A premise that the action brings about the good, beside the harm's being needed for it: causing something a good needs does not show that the action produces the good. (ChatGPT's stage review, 2026-11-22; D083 waits for the sketch)"
     open:
@@ -1088,7 +1034,7 @@ candidates:
       by: "ChatGPT, in the owner's place by package (D047 as amended on 2026-12-12)"
       result: domain
       into: "negative_consequences_modal"
-      recorded: "docs/decisions.yml D083; to apply: a proposal (docs/candidates.md §5) and a gated change of the instrument"
+      recorded: "docs/decisions.yml D083. Applied by proposal D186 (change 6, 2026-12-24) as precaution, a domain version of negative_consequences_modal (the harm catastrophic and irreversible, each a premise; the modal scheme's exceptions and conclusion, so that it reaches the practical conclusion only by bridge_from_possible_harm), through change 6's gate; the sketch and its examples left the registry then (the proposal keeps examples of its kind). The sketch's exceptions are not taken: a negligible chance is the bridge's premise matters_to_decision(A,G), and a precaution that costs more is the modal scheme's good_outweighs(A,G)"
     found:
       - "the independent review of proposal D055-D059, version 1, 2026-10-22"
     confidence: medium
@@ -1151,70 +1097,6 @@ candidates:
         note: The dangers of enhancement may be hard to undo, since what would be lost, humanity, cannot be got back; irreversibility without a claim of catastrophe.
         found: review of D055-D059 v4
         verified: session check, 2026-10-23
-    sketch:
-      schemes:
-        - id: precaution
-          meta:
-            title: Precaution against a catastrophic, irreversible risk (candidate)
-            source: Candidate C008, not in the compendium.
-          variables: [A, G]
-          premises: ["may_bring_about(A,G)", "catastrophic(G)", "irreversible(G)"]
-          assumptions: []
-          exceptions: ["negligible_risk(A,G)", "precaution_costs_outweigh(A)"]
-          conclusions: ["¬should_be_performed(A)"]
-      language:
-        catastrophic/1: "%s would be catastrophic."
-        irreversible/1: "%s could not be undone."
-        negligible_risk/2: "The chance that the action %s brings about %s is too small to count."
-        precaution_costs_outweigh/1: "Not doing %s would cost more than the risk it avoids."
-      questions:
-        precaution:
-          - {id: C008/Q1, asks: "Is the chance that doing A brings about G so small that it can be set aside?", target: "negligible_risk(A,G)"}
-          - {id: C008/Q2, asks: "Would not doing A cost more than the risk it avoids?", target: "precaution_costs_outweigh(A)"}
-    examples:
-      - scheme: precaution
-        title: Dimming the sun
-        invented: true
-        use: argument
-        text: Spraying particles into the stratosphere might disrupt the monsoon, which would be a catastrophe that could not be reversed, so it should not be done.
-        bindings:
-          A: spraying particles into the stratosphere
-          G: the monsoon failing
-        attacks:
-          - question: C008/Q2
-            text: Without it, warming will disrupt the monsoon anyway, and more surely.
-      - scheme: precaution
-        title: Editing newborns
-        invented: true
-        use: argument
-        text: Editing the genes of newborns might change our descendants in ways no one could undo, so it should not be allowed.
-        bindings:
-          A: editing the genes of newborns
-          G: inherited changes to humanity that no one could undo
-        note: In our words, after Kialo 13564.175 and 13564.70.
-      - scheme: precaution
-        title: Gene-drive mosquitoes
-        invented: true
-        use: argument
-        text: Releasing gene-drive mosquitoes might wipe out a species that other animals depend on, which could not be undone, so they should not be released.
-        bindings:
-          A: releasing gene-drive mosquitoes
-          G: the collapse of species that depend on the mosquito
-        attacks:
-          - question: C008/Q1
-            text: The targeted species is one of three thousand mosquito species, and no animal is known to depend on it alone.
-          - question: C008/Q2
-            text: Malaria kills hundreds of thousands a year; not releasing them costs more than the risk.
-      - scheme: negative_consequences
-        title: Flooding the valley
-        invented: true
-        use: near-miss
-        near_miss_of: precaution
-        text: Building the dam would flood the farms in the valley, so it should not be built.
-        bindings:
-          A: building the dam
-          G: the valley's farms being flooded
-        note: The harm is certain and not catastrophic; nothing is weighed against a small chance, so it is negative consequences.
     needs:
       - "Magnitude, uncertainty, irreversibility, proportionality and the risks of the alternatives or of mitigation: a merely conceivable harm is not an automatic veto. (ChatGPT's stage review, 2026-11-22; D083 waits for the sketch)"
     open:
@@ -2870,7 +2752,7 @@ candidates:
       date: "2026-12-22"
       by: "owner (\"As long as the data and its analysis supports it, unfolding a definition and reductio should both enter the catalogue (D176)\")"
       result: add
-      recorded: "docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.2); the sketch stays until then"
+      recorded: "docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.2). Applied by proposal D188 (change 6 (a), 2026-12-24) as definition_unfolding, in that design's strict form: the sketch's exception other_definition(G,D) is the assumption used_in_sense(O,G,D) (X6, 2026-12-25; it was used_in_sense(G,D)); the sketch and its examples left the registry then (the proposal keeps examples of its kind). The D047 round reviews its form and D176's condition; a finding against that condition goes to the owner"
     found:
       - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
       - "The proof-family test (D178): a blind vote of four voters and Gemini on questions that name no move, 2026-12-22"
@@ -3041,69 +2923,65 @@ candidates:
         note: "A debate step that draws from what empirical evidence is that observers must have been present; the same step is also a reductio and a modus tollens. Chosen for the test as a debate proof step."
         found: "The proof-family test (D178), 2026-12-22"
         verified: "its blind vote: 3 of 4"
-    sketch:
-      note: A derivation rule of proof; it runs the other way from definition_to_verbal_classification.
-      schemes:
-        - id: definition_unfolding
-          meta:
-            title: Unfolding a definition (candidate)
-            source: Candidate C028, not in the compendium.
-          variables: [O, G, D]
-          premises: ["instance(O,G)", "defined_by(G,D)"]
-          assumptions: []
-          exceptions: ["other_definition(G,D)"]
-          conclusions: ["satisfies_definition(O,D)"]
-      language:
-        defined_by/2: "%s is defined by the condition %s."
-        other_definition/2: "Here %s is used in another sense than %s."
-      questions:
-        definition_unfolding:
-          - {id: C028/Q1, asks: "Is O a G in the exact sense the definition gives, and not only in a looser sense of the word?", target: "instance(O,G)"}
-          - {id: C028/Q2, asks: "Is D the definition of G that is in force here, or is the word used in another sense?", target: "other_definition(G,D)"}
-    examples:
-      - scheme: definition_unfolding
-        title: An even number
-        invented: true
-        use: argument
-        text: Twelve is even, and a number is even when two divides it, so two divides twelve.
-        bindings:
-          O: the number twelve
-          G: the even numbers
-          D: being divisible by two
-      - scheme: definition_unfolding
-        title: Continuity at a point
-        invented: true
-        use: argument
-        text: The function is continuous at zero, and that means its values stay as close to its value at zero as we like once the input is close enough; so for this tolerance there is such a closeness.
-        bindings:
-          O: the function at zero
-          G: the functions continuous at a point
-          D: staying within any tolerance of the value at the point near enough to it
-        attacks:
-          - question: C028/Q2
-            text: In this course continuity is defined by sequences; the condition used is a theorem here, not the definition.
-      - scheme: definition_unfolding
-        title: A square
-        invented: true
-        use: argument
-        text: The figure is a square, and a square is a rectangle whose four sides are equal, so its four sides are equal.
-        bindings:
-          O: the figure
-          G: the squares
-          D: being a rectangle with four equal sides
-      - scheme: definition_to_verbal_classification
-        title: Twelve is even
-        invented: true
-        use: near-miss
-        near_miss_of: definition_unfolding
-        text: Two divides twelve, and a number that two divides is even, so twelve is even.
-        bindings:
-          O: the number twelve
-          D: being divisible by two
-          G: the even numbers
-        note: It runs from the definition's condition to the class, the converse of the candidate, and WAG has it.
+      - source: annotation
+        ref: "luisto.U006"
+        place: luisto
+        fit: clean
+        note: "A step of the story read by the neutral test as applying a definition, unanimously; not among R2b's names."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 4 of 4"
+      - source: annotation
+        ref: "luisto.U022"
+        place: luisto
+        fit: clean
+        note: "A step of the story read by the neutral test as applying a definition; not among R2b's names."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 3 of 4"
+      - source: annotation
+        ref: "luisto.U045"
+        place: luisto
+        fit: strain
+        note: "A step of the story read by the neutral test as applying a definition, in the registered reading only."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 2 of 3, one answer invalid"
+      - source: annotation
+        ref: "luisto.U117"
+        place: luisto
+        fit: strain
+        note: "A step of the story read by the neutral test as applying a definition, the split decided by its tie-breaker."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 2 of 4, with Gemini"
+      - source: annotation
+        ref: "luisto.U133"
+        place: luisto
+        fit: clean
+        note: "A step of the story read by the neutral test as applying a definition; R2b's voters had read it as applying a theorem."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 3 of 4"
+      - source: annotation
+        ref: "luisto.U146"
+        place: luisto
+        fit: clean
+        note: "A step of the story one of the test's story controls (a catalogue scheme in R2b), read as applying a definition: the story's word unpacked by its definition, a fair reading (D176-CHECK)."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 3 of 4"
+      - source: annotation
+        ref: "luisto.U164"
+        also: [C030]
+        place: luisto
+        fit: clean
+        note: "A step of the story read by the neutral test as applying a definition; R2b's voters had named it a construction (C030)."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 3 of 4"
+      - source: annotation
+        ref: "luisto.U182"
+        place: luisto
+        fit: strain
+        note: "A step of the story read by the neutral test as applying a definition, the split decided by its tie-breaker."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 2 of 4, with Gemini"
     needs:
-      - "Change 6 (a) first, the next catalogue change: it rebuilds established_rule's generic form, which this hangs on as a strict child (D024, D025; D177's design, wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.2, which turns the sketch's exception other_definition(G,D) into the assumption used_in_sense(G,D)). Then walton.yml by edits.py, the catalogue entry, the questions and the game's data."
+      - "Applied by proposal D188 (change 6 (a)) as definition_unfolding. The D047 review's round 1 (2026-12-25) found the data support it; its assumption names O since (X6), which round 2 checks. Left: round 2, and change 6 (a)'s gate (the workspace's REGISTER-C6.md)."
     open:
       - "One scheme for every definition, or a family by the kind of definition (a property, a condition with quantifiers, a construction)?"
 
@@ -3119,7 +2997,7 @@ candidates:
       date: "2026-12-22"
       by: "owner (\"As long as the data and its analysis supports it, unfolding a definition and reductio should both enter the catalogue (D176)\")"
       result: add
-      recorded: "docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.1); the sketch stays until then"
+      recorded: "docs/decisions.yml D176: it enters with change 6 (a), in D177's design (wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.1). Applied by proposal D188 (change 6 (a), 2026-12-24) as reductio, in that design's strict form: the sketch's exception other_supposition_used(S,C) is the assumption only_supposition(S,C); the sketch and its examples left the registry then (the proposal keeps examples of its kind). The D047 round reviews its form and D176's condition; a finding against that condition goes to the owner"
     found:
       - "Luisto R2b's counted reading (Claude, Qwen, DeepSeek) and its local moves, sorted by the developer, 2026-12-22"
       - "The proof-family test (D178): a blind vote of four voters and Gemini on questions that name no move, 2026-12-22"
@@ -3204,72 +3082,15 @@ candidates:
         note: "A debate step that calls contradictory what a source would need in order to be empirical evidence. The contradiction is asserted rather than derived. Chosen for the test as a debate proof step; the vote split two against two and Gemini decided."
         found: "The proof-family test (D178), 2026-12-22"
         verified: "its blind vote: 2 of 4, with Gemini"
-    sketch:
-      note: A derivation rule of proof; it refutes a supposition by the contradiction it leads to.
-      schemes:
-        - id: reductio
-          meta:
-            title: Reductio ad absurdum (candidate)
-            source: Candidate C029, not in the compendium.
-          variables: [S, C]
-          premises: ["supposed(S)", "follows_under(S,C)", "contradictory(C)"]
-          assumptions: []
-          exceptions: ["other_supposition_used(S,C)"]
-          conclusions: ["¬S"]
-      language:
-        supposed/1: "Suppose, for the argument, that %s."
-        follows_under/2: "If %s, then %s."
-        contradictory/1: "%s is a contradiction."
-        other_supposition_used/2: "Getting from %s to %s also rests on another supposition, which may be the false one."
-      questions:
-        reductio:
-          - {id: C029/Q1, asks: "Does C really follow from S, using only what is already established?", target: "follows_under(S,C)"}
-          - {id: C029/Q2, asks: "Is C really impossible, or only surprising?", target: "contradictory(C)"}
-          - {id: C029/Q3, asks: "Did the step to C use another supposition, which could be the false one?", target: "other_supposition_used(S,C)"}
-    examples:
-      - scheme: reductio
-        title: No largest prime
-        invented: true
-        use: argument
-        text: Suppose there is a largest prime. Multiply all the primes and add one; no prime on the list divides the result, so some prime is larger than the largest, which cannot be. So there is no largest prime.
-        bindings:
-          S: there is a largest prime
-          C: some prime is larger than the largest prime
-      - scheme: reductio
-        title: The root of two
-        invented: true
-        use: argument
-        text: Suppose the root of two is a fraction in lowest terms. Then its top and bottom are both even, so it was not in lowest terms after all. So it is no such fraction.
-        bindings:
-          S: the root of two is a fraction in lowest terms
-          C: a fraction in lowest terms has an even top and an even bottom
-        attacks:
-          - question: C029/Q1
-            text: That the top is even because its square is even needs a lemma that has not been shown yet.
-      - scheme: reductio
-        title: The alibi
-        invented: true
-        use: argument
-        text: Suppose the gardener did it. Then the gardener was in the study at nine; yet twenty people saw the gardener in the village at nine, and nobody is in two places at once. So the gardener did not do it.
-        bindings:
-          S: the gardener did it
-          C: the gardener was in the study and in the village at nine
-        attacks:
-          - question: C029/Q3
-            text: The argument also supposes that the deed was done at nine; if it was done at eight, that is the supposition that fails.
-      - scheme: counterexample
-        title: An even prime
-        invented: true
-        use: near-miss
-        near_miss_of: reductio
-        text: Not every prime is odd, for two is prime and even.
-        bindings:
-          A: the number two
-          P1: being prime
-          P2: being odd
-        note: A case refutes a universal claim directly, with no supposition carried to a contradiction, so it is counterexample, which WAG has.
+      - source: annotation
+        ref: "luisto.U119"
+        place: luisto
+        fit: clean
+        note: "A step of the story read by the neutral test as refuting a supposition by an impossibility it leads to; its voters also read it as applying a theorem (4 of 4), as R2b's had."
+        found: "The proof-family test (D178), 2026-12-22"
+        verified: "its blind vote: 3 of 4"
     needs:
-      - "Change 6 (a), the next catalogue change, for its one calibrated gate (D121): its form uses no implies(A,B), so D020 does not hold it (D177's design, wag-workspace verify/proof-family-2026-12-22/DESIGN.md §4.1). Then walton.yml by edits.py, the catalogue entry, the questions and the game's data."
+      - "Applied by proposal D188 (change 6 (a)) as reductio. The D047 review's round 1 (2026-12-25) found the data support it, narrowly. Left: its round 2 on the fixes, and change 6 (a)'s gate (the workspace's REGISTER-C6.md). The engine's questions for later (D177 §7): a strict argument's weight, and scope for suppositions."
     open:
       - "Does a reductio of a universal claim, which ends in a counterexample, belong here or with counterexample?"
 
@@ -3318,6 +3139,7 @@ candidates:
         found: "Luisto R2b's counted reading, 2026-12-22"
       - source: annotation
         ref: "luisto.U164"
+        also: [C028]
         place: luisto
         fit: clean
         note: "Settled as a local move (G2); 3 of the 3 counted voters name it so: 'construction'; 'construction by local inverse'; 'local lift construction'."
@@ -3535,3 +3357,190 @@ candidates:
       - "Then the mathematics context preset that weights it (D179, part 2), with its test."
     open:
       - "Who may cite a check in a game, and what counts as its source: the formal statement, the checker's name and version, and its output?"
+
+  # --- found by change 5's census of the released Other steps (drafts D-02 and D-03) ---------------------------------
+  - id: C036
+    name: "The ground covers only part of the conclusion"
+    kind: scheme
+    relation:
+      kind: new
+      why: "An undercutter of any argument whose grounds are about only part of what it concludes. Its sightings undercut arguments of three schemes, so it has no single base to be a question of; its form, applied by proposal D188 as partial_ground, shares only the conclusion undercut(A) with parallel_argument_refutation, 7 formulas from it."
+    group: inference-attacks
+    found:
+      - "The Other analysis, from the coders' names for the steps they coded Other (draft D-02; wag-workspace verify/other-analysis-2026-12-16), 2026-12-16"
+      - "Change 5's census of the released Other steps (wag-workspace verify/change5-2026-12-16/REGISTER-C5.md §3, §11), 2026-12-18"
+    confidence: medium
+    what: "A reply that an argument's grounds are about only part of what it concludes (some of the cases, an earlier time, a condition), so the argument as stated does not support its conclusion."
+    compares: "what an argument's grounds cover, and what it concludes"
+    concludes: "that the argument is undercut, as stated (an argument for the narrower conclusion is another one)"
+    closest:
+      - item: from_example
+        why: "Its questions (6.1's CQ2, CQ3 and CQ5: support, typicality, special circumstances) ask whether one example supports a generalization. This asks of any argument whether its grounds reach its whole conclusion; where the attacked argument is an argument from example, its own questions come first."
+      - item: parallel_argument_refutation
+        why: "It undercuts by a parallel argument with a plainly unacceptable conclusion, not by the reach of the grounds."
+      - item: counterexample
+        why: "It denies a universal claim by a case; this denies only that the grounds reach the whole conclusion (14258.23 has both, as two instances)."
+      - item: "in_domain(S,D), the source schemes' premise"
+        why: "A source whose field covers only part of the claim is that premise's challenge, which comes first."
+    related:
+      - candidate: C002
+        how: Both undercut an argument's inference.
+      - candidate: C011
+        how: Both undercut an argument's inference rather than deny its conclusion.
+    sources:
+      - "Woods and Walton 1982 (Argument: The Logic of the Fallacies), pp. 64-66: secundum quid, what holds in a certain respect taken to hold in every respect, and a sample that must represent its population. Our paraphrase."
+      - "Walton 1992 (Plausible Argument in Everyday Conversation), pp. 73-75: the converse accident, a rule drawn from atypical cases that fits them alone. Our paraphrase."
+      - "Walton 2004 (Relevance in Argumentation), p. 104: secundum quid as the qualifications that attach to a generalization. Our paraphrase."
+      - "Walton and Gordon 2015 (Formalizing Informal Logic, Informal Logic 35(4)), p. 522: an undercutter attacks the link between a reason and its claim. Our paraphrase."
+      - "The book: argument from example (6.1, p. 314) asks whether an example supports the generalization, is typical and has no special circumstances; no scheme of the compendium undercuts any argument for the reach of its ground. ND: nothing found (searched 2026-12-24 for secundum quid and hasty generalization)."
+    sightings:
+      - source: kialo
+        ref: "34335.130"
+        fit: clean
+        note: "An undercutter at the inference of 34335.28#1 (expert_opinion): a ground about an earlier time offered for a later one, as the coders' and the census voters' names read it."
+        found: "the Other analysis, 2026-12-16 (a coder's name)"
+        verified: "change 5's census, 2026-12-18: 3 of 3 counted voters; 2 of 2 without the named reviewer's model"
+      - source: kialo
+        ref: "58092.429"
+        fit: strain
+        note: "An undercutter at the inference of 58092.425#1 (Other): one case offered for a general claim, which the coders read as a reply at argument from example's question; the pilot census (P44) read it as this pattern."
+        found: "the pilot census of the Other steps, 2026-12-16"
+        verified: "change 5's census, 2026-12-18: 2 of 3 counted voters, the third generic support; without the named reviewer's model it stands by the pilot census, 2 of 2"
+      - source: kialo
+        ref: "50879.162"
+        fit: clean
+        note: "An undercutter at the inference of 50879.35#1 (Other): evidence that holds under a condition, offered without it."
+        found: "the Other analysis, 2026-12-16 (a coder's name)"
+        verified: "change 5's census, 2026-12-18: 3 of 3 counted voters; 2 of 2 without the named reviewer's model"
+      - source: kialo
+        ref: "14258.23"
+        fit: clean
+        note: "An undercutter at the inference of 14258.4#1 (negative_consequences): a ground about part of what an action covers, offered for the whole action; the claim's other instance is a counterexample."
+        found: "the Other analysis, 2026-12-16 (a coder's name)"
+        verified: "change 5's census, 2026-12-18: 3 of 3 counted voters; 2 of 2 without the named reviewer's model"
+    needs:
+      - "Applied by proposal D188 (change 6 (a), 2026-12-24) as partial_ground; the D047 review's round 1 (2026-12-25) decided to add it, and its round 2 checks the fixes; the register records the decision (D188) with change 6 (a)'s acceptance (wag-workspace verify/change6-2026-12-23/REGISTER-C6.md §2)."
+    open:
+      - "The census showed its voters the draft's name and description, and one of the description's examples came from 34335.130: re-read the steps with questions that name no pattern, as D178 did for C028 and C029?"
+      - "Under the D047 review's round-3 rule (change 6 (a), 2026-12-25: partial_ground's A is the speaker's own step beyond K, and a premise bound beyond K is questioned with its own question), the sightings 34335.130 and 14258.23, read against single instances coded expert_opinion and negative_consequences, count only if each parent's record holds such a step; otherwise they go to CQ:opinion or CQ:evidence. Re-read them with the others, by questions that name no pattern, before C036's evidence is cited as four sightings."
+      - "One source has (the researcher's Round 7, 2026-12-25; one source under D171, development evidence only): with the options removed, it gave the four steps (census items C169, C184, C190 and C239) four different question routes, which the D047 review's round 2 weighed as weakening confidence in uniform coding, keeping C036 for the scope gap it states across warrants. A reading by D171's panel stays open."
+      - "Where the reply means the narrower conclusion, is the step a correction of the argument (another argument) rather than an undercutter?"
+
+  - id: C037
+    name: "Argument from a track record"
+    kind: scheme
+    relation:
+      kind: new
+      why: "From an agent's, a source's or a method's record at a kind of task to how it will likely do in a further case: the chain of 31.3 and 31.4 with a disposition at one kind of task in place of a trait of character. walton.yml's forms of 31.3 and 31.4 take no variable for the quality or the task; its form as proposal D188 applied it, track_record, shared no formula with any scheme of walton.yml, and went when change 6 (a)'s D047 review rejected it (needs)."
+    group: predicting-agents
+    found:
+      - "The Other analysis, from the coders' names for the steps they coded Other (draft D-03; wag-workspace verify/other-analysis-2026-12-16), 2026-12-16"
+      - "Change 5's census of the released Other steps (wag-workspace verify/change5-2026-12-16/REGISTER-C5.md §3, §11), 2026-12-18"
+    confidence: medium
+    what: "An agent, a source or a method that has done well, or badly, at a kind of task is likely to do so again in a further case of that kind."
+    compares: "a record at a kind of task, and a further case of it"
+    concludes: "that the agent, source or method will likely do as its record shows (a prediction)"
+    closest:
+      - item: abductive_action_to_character and abductive_character_to_action (31.3, 31.4)
+        why: "A track record chains them, but they concern character, an ethical disposition, and walton.yml's forms name neither the quality nor the task."
+      - item: analogy
+        why: "It carries a claim from one case to a like one; a track record generalizes over one agent's many cases (58092.84's record codes the claim's ground as an analogy, and the pilot census read it so)."
+      - item: from_example
+        why: "It generalizes from a typical individual to a kind; a track record from one individual's performances to its next (50879.418's record codes part of the step as an argument from example)."
+      - item: credible_source
+        why: "It concludes what a source asserts from its credibility, which a track record can ground; a track record concludes how the source, agent or method will do."
+      - item: C009
+        why: "It predicts from what the agent wants, not from what it has done."
+    related:
+      - candidate: C009
+        how: Both predict what an agent will do.
+    sources:
+      - "Walton 2006 (Character Evidence: An Abductive Theory), pp. 182-183: inferences from action to character and from character to action, chained, and the same chain formed by inferences that are not about character. Our paraphrase."
+      - "Walton 2006 (Character Evidence), p. 11: a person's habit or an organization's routine practice, a narrow propensity, as evidence of conduct in conformity with it; p. 44: character as an ethical disposition. Our paraphrase."
+      - "Walton 1989 (Informal Logic: A Handbook for Critical Argumentation), p. 183: an expert's track record among the matters a cross-examination questions; the same in the second edition (Informal Logic: A Pragmatic Approach, 2008), p. 232. The draft had cited it as \"Walton 2008, ... A Handbook ..., PDF p. 199\", which is the 1989 edition's p. 183. Our paraphrase."
+      - "Walton 2006 (Fundamentals of Critical Argumentation), p. 34: a source's poor record on its own statements as a reason to doubt it. Our paraphrase."
+      - "The book: 31.3 and 31.4 (p. 330), whose questions ask what the quality is and how it is defined; no scheme of the compendium argues from a record at a kind of task. ND: nothing found (searched 2026-12-24 for track record and past performance)."
+    sightings:
+      - source: kialo
+        ref: "58092.84"
+        fit: strain
+        note: "An undercutter at the inference of 58092.23#2: an agent's earlier successes offered for its next venture; the record codes the claim's own ground (#2) as an analogy, and the pilot census (P36) read it so."
+        found: "the Other analysis, 2026-12-16 (a coder's name)"
+        verified: "change 5's census, 2026-12-18: 3 of 3 counted voters; 2 of 2 without the named reviewer's model"
+      - source: kialo
+        ref: "50879.418"
+        fit: clean
+        note: "A premise attack on 50879.592#1: a source's accuracy where it could be checked, offered for what cannot be; the record's #2 is an argument from example."
+        found: "the Other analysis, 2026-12-16 (a coder's name)"
+        verified: "change 5's census, 2026-12-18: 3 of 3 counted voters; 2 of 2 without the named reviewer's model"
+      - source: kialo
+        ref: "14258.1556"
+        fit: clean
+        note: "A premise backing of 14258.1258#3: a method's failed predictions offered for its unreliability, a poor record."
+        found: "the Other analysis, 2026-12-16 (a coder's name)"
+        verified: "change 5's census, 2026-12-18: 3 of 3 counted voters; 2 of 2 without the named reviewer's model"
+    needs:
+      - "Its first round: applied by proposal D188 (change 6 (a), 2026-12-24) as track_record, it was rejected on its evidence in change 6 (a)'s D047 review, round 1 (25 December 2026), and the developer agreed (wag-workspace verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md): the census showed its voters a description made from these three steps, whose examples came from them; the pilot census (P36) read 58092.84 as an analogy (5 of 6 voters, the named reviewer's model among them; 4 of 5 without it); and two of the three steps (50879.418, 14258.1556) conclude a general disposition, not a prediction for a further case. Change 6 (a) removed the scheme and its five templates before its gate kit was built (REGISTER-C6 §2, the seventh amendment), and it is a candidate again, for fresh testing."
+      - "One source has read the three steps with the options removed (the researcher's Round 7, 2026-12-25; census items C014, C293 and C297; one source under D171, development evidence only): none as a track record, but as a question route, verbal classification and from_example; the D047 review's round 2 found in it no reason to restore C037."
+      - "Steps collected with neutral questions: its sightings re-read, with controls, by questions that name no pattern, as D178 did for C028 and C029, each recording the agent, source or method A, the task T, the quality Q, the further case N and the outcome predicted (the review's C037-3)."
+      - "On its return, two faults of the applied form fixed, each of D002's kind, a statement shared where it should be scoped. The further case: further_case(N,T) bound neither the performer nor the record, so two agents' arguments about one further case shared it, and no premise said that A takes part in N: further_case(N,A,T), or a premise that A takes on N (C037-1). The quality: the assumption representative_record(A,T) and the exception changed_since(A,T) omitted Q, so two arguments about one record and different qualities shared them: representative_record(A,T,Q) and changed_since(A,T,Q), the change one that bears on Q, with record_at(A,T,Q) read as a tendency, Q shown in most of the record's cases, not as occasional incidents (C037-2)."
+      - "Then a sketch on the fixed form, three examples of its use and a near miss, for the candidates process (D047); of proposal D188's examples, the review found two weak, a record of urgent repairs read as missed faults and a forecaster right on every night set against a positive warning (C037-4)."
+    open:
+      - "One scheme with the record's quality a variable, good or bad, or a declared polarity pair (D053)?"
+      - "Whether a general disposition, which two of the sightings conclude, is the scheme's conclusion or a step before it: Walton runs the chain from a past act to a disposition and from the disposition to an act (Character Evidence, 2006, p. 183)."
+
+  # --- found at the rule family's application (proposal D019-D020-D024-D026, version 6) -------------------------------
+  - id: C038
+    name: "Argument from a regulative rule, prohibition form"
+    kind: scheme
+    relation:
+      kind: variant
+      base: [regulative_rule]
+      why: "The regulative rule (55.3) in the form that forbids an act, as the schemes library writes it (regulative_rule_prohibition, the library proposal D019-D020-D024-D026 names): a rule that forbids X for those it addresses, so A must not do X, with the excuse scoped to the agent and the act, as D105 scopes the obligation form's."
+    group: rules-and-exceptions
+    found:
+      - "The developer, from proposal D019-D020-D024-D026 (version 6), at its application, 2026-12-24"
+    confidence: medium
+    what: "An argument that an agent must not do an act because a rule that addresses the agent forbids it, barring an excuse or a weightier duty of that agent."
+    compares: "a rule that forbids an act, and an agent it addresses"
+    concludes: "that the agent must not do the act"
+    closest:
+      - item: regulative_rule
+        why: "It argues from an act's being obligatory to its having to be done; a prohibition is coded with it only by reading the act as an omission, which hides which act the rule names."
+    sources:
+      - "Walton, Reed and Macagno 2008, pp. 343-344: the regulative rule (55.3), whose major premise covers what is obligatory and what is prohibited."
+      - "The schemes library (Austin-Routt/walton-argumentation-schemes-for-carneades-4 at 024b86b; docs/proposals/D019-D020-D024-D026.yml): regulative_rule_prohibition, beside the obligation form."
+    exempt: "A gap shown by analysis: walton.yml's regulative rule has the obligation form alone, and proposal D019-D020-D024-D026 leaves the prohibition form out, since no item needs it (its 'What stays')."
+    needs:
+      - "Items that need it: a claim that someone must not do something because a rule addressing them forbids it."
+      - "Then a sketch on the regulative rule's formulas and three examples with a near miss, for the candidates process (D047)."
+    open:
+      - "Whether the obligation form, with the act read as an omission, codes such claims well enough."
+  - id: C039
+    name: "Answers to the established rule's third question that the bridge does not give"
+    kind: scheme
+    relation:
+      kind: composition
+      base: [bridge_from_exceptional_case, plea_for_excuse, established_rule_actor]
+      why: "An answer scheme, as the bridge from an exceptional case is one (D108): from an exceptional case or an excuse to the actor and action form's exception action_rule_excuse(C,R,P,A), which no scheme concludes, and from a plea for excuse (58) to the generic form's rule_exception_or_excuse(R,C), the excuse half of 55.1's third question, which the bridge does not reach."
+    group: rules-and-exceptions
+    found:
+      - "The developer, from proposal D019-D020-D024-D026 (version 6), at its application, 2026-12-24"
+    confidence: medium
+    what: "An answer to the established rule's third question that concludes the exception it asks about: for the actor and action form, from an exceptional case or an excuse; for the generic form, from a plea for excuse."
+    compares: "an exceptional case or an excuse, and the established rule's application it answers"
+    concludes: "the established rule's exception for that application"
+    closest:
+      - item: bridge_from_exceptional_case
+        why: "It concludes the generic form's exception from an exceptional case whose waiver takes effect, and reaches neither the actor form's exception nor an excuse."
+      - item: plea_for_excuse
+        why: "It concludes that the pleader is exempted from the rule's sanction, not the established rule's exception, so it answers 55.1's third question only through a defeasible modus ponens (the guidelines' R5.4, OC19)."
+    sources:
+      - "Walton, Reed and Macagno 2008, p. 343 (55.1's third question: an exceptional case, extenuating circumstances or an excuse) and p. 344 (56 and 58)."
+      - "Walton 1995, A Pragmatic Theory of Fallacy, p. 147: the argument for an exceptional case as the reply to the established rule's third question."
+    exempt: "A gap shown by analysis: proposal D019-D020-D024-D026 adds the bridge from an exceptional case to the generic form's exception only, which D108 asks; until this is added, such a claim is coded by R5.4 (the guidelines' OC19, cases OC19-b and OC19-d)."
+    needs:
+      - "A sketch for each route, an excuse's tie to its rule and conclusion among its premises, and three examples with a near miss, for the candidates process (D047)."
+    open:
+      - "Whether one answer scheme takes both forms' exceptions, or each form has its own."
+      - "Whether the excuse route needs a premise that the excuse takes effect, as the bridge's waiver_takes_effect(R,X) does (choice (C5))."

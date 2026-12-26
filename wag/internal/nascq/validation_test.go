@@ -119,6 +119,12 @@ func (m *mockGraph) StatementValue(value string) (string, error) {
 	return value, nil
 }
 
+// Keeps: the mock's arguments record no values (it has no bindings), so a
+// move keeps none.
+func (m *mockGraph) Keeps(argID string, vars []string, given map[string]string) (map[string]string, error) {
+	return nil, nil
+}
+
 func (m *mockGraph) AnswerFits(schemeID, answerVar, stmtID string, given map[string]string) (map[string]string, error) {
 	x, ok := strings.CutPrefix(stmtID, m.answerForm+"(")
 	if m.answerForm == "" || !ok || !strings.HasSuffix(x, ")") {

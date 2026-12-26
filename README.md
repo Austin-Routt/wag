@@ -11,7 +11,17 @@ WAG is a turn-based argumentation game, and a research workbench around it.
 
   **The first aim comes first.** The focus is schemes, critical questions and a gold standard made from Kialo. Dialogue types follow once that gold exists ([plan §8](docs/plan.md#8-track-d-dialogue-types)).
 
-**Status on 2026-12-21** (after the third-party review of that day and the register's audit; the numbers are recomputed from the recorded data, in the private workspace, and from this tree).
+**Status on 2026-12-24** (on change 6 (a)'s branch; the counts of schemes, questions and decisions are computed from this tree, and `tools/check_doc_counts.py` holds them to it in the gate and CI; those of the releases come from their recorded data, in the private workspace). New here? Start with [§0](#0-start-here).
+- **Change 6.** Part (b), the engine, is merged: D103's rule, an attack on an inference by a scheme that concludes its undercutter (D184), and one identity for a proposition (D185). Part (a), the catalogue, the guidelines and the game's questions, is built on this branch: the register's decided catalogue fixes, D083's two domain versions and two arity faults (proposal D186); the rule family (proposal D019-D020-D024-D026, with the owner's answers of 24 December to its choices (C1), (C4) and (C6)); three new schemes (proposal D188: `partial_ground`, and D176's `definition_unfolding` and `reductio`; its fourth, `track_record`, rejected in round 1 of the D047 review, is a candidate again); the game's analogy in D001's two-case form with D057's backup edges, sign's exception asked by CQ:other_event (D002) and D103's mark; and the guidelines' version 6. It waits for its outside review (the D047 package) and its API gate (D121), and is merged only if the gate keeps it.
+- **The game** plays <!--count:played-->141<!--/count--> of the catalogue's <!--count:schemes-->156<!--/count--> schemes: <!--count:core_schemes-->17<!--/count--> in every game (<!--count:core_questions-->34<!--/count--> critical questions) and <!--count:extended_schemes-->124<!--/count--> more in the extended layer (<!--count:extended_questions-->171<!--/count--> questions). That count includes the extended layer, which the game's new-game form calls "not yet verified": its schemes and questions are generated from `walton.yml` and the catalogue, off unless a game asks for them, and each weighs 0.5 until a person verifies it ([`docs/game-rules.md`](docs/game-rules.md) §9); the replays ask for it. The other <!--count:left_out-->15<!--/count--> wait: <!--count:left_out_ground-->13<!--/count--> for ground formulas, `pop_scheme` for its two conclusions, and `credible_source`, which `core.yml` lists but no player can choose; change 7 is to make every scheme playable. `witness_testimony` plays, since D034 is applied. Prompt revision 4 is current ([`docs/protocol.md`](docs/protocol.md)).
+- **The data:** seven Kialo discussions are released (13292, 14258, 31115, 34335, 24252, 58092, 50879: 485 claims), coded by several language models and reviewed by a model; none is final. Release v2 recodes their 307 released Other steps (the census settled 293 of them, D174): its kit is built and rehearsed, and it waits for the writer's replies. D073 was applied on 2026-12-23: the replay composes the side that moves along the target chain to the thesis (194 of the releases' 478 rows changed side, none its label).
+- **The held-out test's design is approved** (D180, 2026-12-23: draft 3, with the full panel). It is registered after a comparable development run on the finished instrument.
+- **Who made each value:** no record is verified by a person. The owner chose a census of models first (D143, D171).
+- **The decision register:** <!--count:decisions-->188<!--/count--> decisions, <!--count:decided-->180<!--/count--> decided, <!--count:open-->8<!--/count--> open ([`docs/decisions.md`](docs/decisions.md)). On this branch [`docs/decision-status.yml`](docs/decision-status.yml) says <!--count:status_applied-->122<!--/count--> applied, <!--count:status_partial-->5<!--/count--> in part, <!--count:status_pending-->6<!--/count--> pending, <!--count:status_policy-->37<!--/count--> rules of process, <!--count:status_no_change-->6<!--/count--> kept as they were, <!--count:status_research-->4<!--/count--> research, and the open ones; `tools/check_decision_status.py` holds it to the register.
+- **The book's text** may stay in the public repository: the owner settled this on 2026-12-24 (D043, as superseded; issue 6 below).
+- **Where it is going:** the milestones of [plan §0](docs/plan.md#0-from-2026-11-22-the-order-of-work): change 6 (a)'s review and gate; release v2; change 7, every scheme playable; the comparable development run and the held-out test (D180); the plan's last two discussions (1715, 34152).
+
+**Status on 2026-12-21** (as it was then; after the third-party review of that day and the register's audit; the numbers are recomputed from the recorded data, in the private workspace, and from this tree).
 - **The game** plays 128 of the catalogue's 144 schemes: 17 in every game (34 critical questions) and 111 more in an extended game (147 questions). The other 16 wait: 13 for ground formulas, `pop_scheme` for its two conclusions, `witness_testimony` for D034, and `credible_source`, which `core.yml` lists but no player can choose. Prompt revision 4 is current: an explanation says who decided a statement, a concession or a moderator ([`docs/protocol.md`](docs/protocol.md)).
 - **The data:** seven Kialo discussions are released (13292, 14258, 31115, 34335, 24252, 58092, 50879: 485 claims), coded by several language models and reviewed by a model. Change 5 (accepted on 2026-12-21) added exceptions to three schemes, which the releases lacked; they were added as copies beside the releases (103 exceptions in 64 claims, D174), and every release passes the record contract (`validate.py`), a check the gate now runs where the workspace is at hand. None is final: release v2, the census's recoding of 293 settled steps, is next.
 - **Who made each value:** no record is verified by a person. The owner chose a census of models first (D143, D171).
@@ -40,6 +50,7 @@ The next step is therefore not more code. It is to align and verify that catalog
 **Since 2026-11-22** the order of work is [plan §0](docs/plan.md#0-from-2026-11-22-the-order-of-work): data-driven development with model and human players, family by family, from entries models have checked (marked provisional until a person verifies them). That day WAG moved to the schemes library's engine ([`CARNEADES_FORK.md`](CARNEADES_FORK.md)), and 63 of the register's 66 open decisions were taken under the owner's standing rule ([`process.md`](docs/process.md) §5).
 
 **Contents**
+0. [Start here](#0-start-here)
 1. [How the pieces fit](#1-how-the-pieces-fit)
 2. [Where things stand](#2-where-things-stand)
 3. [Current issues](#3-current-issues)
@@ -49,11 +60,39 @@ The next step is therefore not more code. It is to align and verify that catalog
 7. [Repository layout](#7-repository-layout)
 8. [Sources and licences](#8-sources-and-licences)
 
+## 0. Start here
+
+**Read in this order.**
+1. The status above, and the milestones in [plan §0](docs/plan.md#0-from-2026-11-22-the-order-of-work): what is done and what comes next.
+2. [`docs/game-rules.md`](docs/game-rules.md): the game as implemented.
+3. [`docs/kialo-batch2/guidelines.md`](docs/kialo-batch2/guidelines.md) and [`docs/kialo-protocol.md`](docs/kialo-protocol.md): how a Kialo claim is coded as scheme instances, and how many discussions are annotated and converged by models.
+4. [`docs/process.md`](docs/process.md) and [`docs/decisions.md`](docs/decisions.md): how decisions are taken, recorded and applied.
+5. [Running it](#5-running-it), and the gate that checks the tree.
+
+**Words used here.**
+- **The gate.** Two checks go by this name. *The gate* is `tools/check-all.sh`: every check of CI run at once on a working tree, each step PASS or FAIL ([Running it](#5-running-it)). *A change's gate*, or its API gate (D121): the annotators' prompt with the change is run once by the API on the calibration claims, and read by the rule the change's registration states before the run; by D121's rule the change is refused if, in any field, its losses on the claims both calibration runs coded right exceed the larger of one and that field's noise floor.
+- **The census.** Validation by a census of models, in place of a person's sample (D143, D171): each discussion of stage 2 is coded by at least three voting models of different providers, read with their dependence disclosed; no value is called verified by a person (D045, D145). *Change 5's census* (D174) coded the 307 released Other steps again under change 5's rules: a step two counted voters coded alike is settled (293 of the 307).
+- **Change N.** A numbered change of the annotators' instrument (the parts of their system prompt: the guidelines, `walton.yml`, the question map, the families and the game's NASCQ files) or of the engine. Each is registered before it is built, and its proposals are reviewed by a named model (the D047 package); a change of the prompt is kept only if its API gate keeps it, and the released records follow it by a recode script. Changes 1 to 5 are made; change 6 has two parts, (b) the engine, merged, and (a) the catalogue, the guidelines and the game's questions, built and waiting; change 7 is planned.
+- **Release v2.** The second release of the seven development discussions (D174): each of their 307 released Other steps takes the census's code where it settled one, or stays open, through a kit that shows each step in its context (its words, its chain to the thesis, the thesis). One model writes, `validate.py` checks, a second model reviews, and the owner accepts.
+- **Stand-in.** Made-up input in the place of one that does not exist yet, to rehearse a step: release v2's kit was rehearsed on stand-in replies, and the *stand-in release v2* they make is replayed on every game change since, to show that no label moves (D181 to D185). In the status of 14 December, a *stand-in vote* is a proxy's: a model the owner agreed to, whose vote closes a claim the reviewer gave to a person (D155).
+- **The D047 package.** What a model the owner names answers in the owner's place (D047, as amended on 2026-12-12): each open candidate with its entry, the catalogue and the decisions already taken; the developer checks the answers against the registry before they are recorded. A change's package also holds its proposals, and the answer is their independent review: change 6 (a)'s is the outside review it waits for.
+- **Waves.** The rounds in which Kialo discussions are annotated, each with one frozen instrument ([`docs/kialo-protocol.md`](docs/kialo-protocol.md) §11, K34): wave 0, the calibration on 13292 (and 67251 end to end); wave 1, 31115 and 14258; wave 2, 34335, 24252, 58092 and 50879 so far (stage 2b), with 1715 and 34152 left (stage 2c). A change of the instrument comes between waves.
+- **Rule ids.** A letter, or two, and a number name a rule, and the letter says where it is:
+  - S0 to S9, the NASCQ's checks of a move (S1 the scheme exists, S2 each variable has a value that names something, S7 the target is on the board, S9 the scheme can conclude what the move needs; S4 is no move check), and Q1 and Q2, the question protocol (a question about an exception or a conclusion is not asked alone; a question is asked once): [`docs/game-rules.md`](docs/game-rules.md) §2;
+  - P1 to P6, the game profile's rules (the declared actors and actions; P5 leaves sign's warrant to a practical conclusion out, D103): §2;
+  - A0 to A5, W1 to W4 and C1 to C4, the assert, why and concede moves (§10), and H1 to H3, revealing a hidden premise (§11);
+  - R1 to R23, `validate.py`'s checks of an annotation record, the record contract ([`docs/annotation-records.md`](docs/annotation-records.md)); the guidelines' R5.1 to R5.5 and R6.1 and R6.2 are coding rules of their versions 5 and 6;
+  - K1 to K44, the Kialo protocol's rules;
+  - OC1 to OC19, the guidelines' rules for claims about consequences (§3.1) and about rules and their exceptions (§3.2), each with worked cases in [`rule-cases.yml`](docs/kialo-batch2/rule-cases.yml);
+  - M1 to M9, the milestone decisions of 2026-12-03, kept in the private workspace; the guidelines and the register cite M8: where a claim's own argument stops a step short of its target, the step that reaches the target is the primary instance, and the claim's own argument a secondary one (D138).
+
+  Test cases are named the same way in their own files (T, V, D, H and M in the replay's tests, A in item F's cases): such an id means what the file that cites it says.
+
 ## 1. How the pieces fit
 
 ```
   the book: Walton, Reed & Macagno (2008)        walton.yml: the Carneades collection
-  what a scheme says, its critical questions     the formulas (130 schemes)
+  what a scheme says, its critical questions     the formulas, scheme by scheme
                        \                          /
                         links.json: the book ↔ walton.yml   (drafted, not verified)
                                     |
@@ -61,7 +100,7 @@ The next step is therefore not more code. It is to align and verify that catalog
                                     |          plus schemes derived from data)
                   +-----------------+------------------+
                   |                                    |
-     the game's NASCQ (114 schemes today)  annotation guidelines and prompts
+     the game's NASCQ (core + extended)    annotation guidelines and prompts
                   |                                    |
      WAG games: people, bots, models        Kialo claims → model annotators → reviewer model
      Carneades labels every statement          → your verdicts → gold → new schemes
@@ -71,14 +110,14 @@ The next step is therefore not more code. It is to align and verify that catalog
 
 | Part | State | What works | What is missing | Read |
 |---|---|---|---|---|
-| Game engine | Working; tested | Moves validated by the NASCQ (rules S0–S9, Q1); Carneades labelling; nine modes; rule bots; batch runs | 16 of the 144 schemes are not playable yet; 128 are (17 since step C5.2, 2026-11-27, and 111 more in an extended game, [`docs/game-rules.md`](docs/game-rules.md) §9) | [`wag/README.md`](wag/README.md), [`docs/game-rules.md`](docs/game-rules.md) |
+| Game engine | Working; tested | Moves validated by the NASCQ (rules S0–S9, Q1); Carneades labelling; nine modes; rule bots; batch runs | <!--count:left_out-->15<!--/count--> of the <!--count:schemes-->156<!--/count--> schemes are not playable yet; <!--count:played-->141<!--/count--> are (<!--count:core_schemes-->17<!--/count--> since step C5.2, 2026-11-27, and <!--count:extended_schemes-->124<!--/count--> more in the extended layer, generated and not yet verified, [`docs/game-rules.md`](docs/game-rules.md) §9) | [`wag/README.md`](wag/README.md), [`docs/game-rules.md`](docs/game-rules.md) |
 | Browser dashboard (`wag-server`) | Prototype, used on Windows | **Play:** dialogue and board views. **Models:** type a key, find a model, add it as a player. **Annotate:** runs, model review, your verdicts. Everything is saved in a data folder (`~/WAG`). | A catalogue browser; causes for verdicts | [`docs/prototype.md`](docs/prototype.md), [`docs/llm.md`](docs/llm.md) |
 | Model players and traces | Working: tested with scripted models, and in one real Gemini run | **Providers:** Gemini, Claude, OpenAI-compatible (including local servers), an external command, a mock, a replay. **Traces:** every request, answer, token count and decision. | Measured play quality | [`docs/llm.md`](docs/llm.md), [`docs/protocol.md`](docs/protocol.md) |
 | Text protocol | Working | Any chatbot can play by copy and paste (protocol 2) | | [`docs/protocol.md`](docs/protocol.md) |
 | Evidence records | First slice in the game (E1) | Retained byte identity, selectors, source/target bindings, assessments, dependence records and two-party consent for consideration; in an inquiry of two players, a record set captured before play, offers, consents and withdrawals as moves, citations of admitted bindings, model prompts that quote the records as data, replay and resume ([`docs/e1-evidence.md`](docs/e1-evidence.md)) | Capture by WAG; assessments in play; moves about a source; the other game profiles (Track D); factual and inferential validation | [`docs/evidence-records.md`](docs/evidence-records.md), [`docs/evidence-implementation-plan.md`](docs/evidence-implementation-plan.md) |
 | Kialo import | Working | A captured discussion becomes a game (one statement per claim, keyed by claim ID), or an annotation dataset; `wag-cli --kialo-check` imports a whole folder | | [`wag/README.md`](wag/README.md), [part 8 §2](docs/review-2026-10-15-part8.md#2-claims-merged-by-their-text) |
-| Scheme sources | Aligned in a skeleton | `walton.yml` cleaned so that Carneades loads all 130 schemes (the upstream 111; the formalizations of compendium 33.3, 10.2 and 53, which the upstream collection has only in its category files; one written for 50, which it lacks; and the modal form of 28, cause to effect; all added by the owner on 2026-10-22; the first three answer schemes, added on 2026-11-24, decisions D064 and D075; five consequence schemes, added on 2026-11-25, decisions D008 and D072: the modal variants of 33.1 and 33.2, their two bridges, and the argument from what happens anyway; and five schemes of the first family, added on 2026-11-26, decisions D022, D031 and D063: the negative and graded readings of ends and means, the commitment form of sunk costs, and two bridges from conclusions that name an agent; and the answer scheme for the bridges' exception, added on 2026-11-26, decision D095); the book linked to it; families and pattern signatures | | [`docs/scheme-registry/README.md`](docs/scheme-registry/README.md), [`docs/walton-audit/REPORT.md`](docs/walton-audit/REPORT.md) |
-| Scheme catalogue | Tier 1 drafted and checked (phase 1, step 2) | **Entries:** 130, one per scheme, generated from the book links, `walton.yml`, the families and the NASCQ. **The game's data** (its NASCQ files and `core.yml`) is generated from the catalogue since 2026-11-26 (step C5.1, [`docs/c5-game.md`](docs/c5-game.md)), with the same values; the games played with the data of 15 October to 26 November 2026 replay with `--data wag/data/frozen/e7141ec8dea379bc`, and those played until step C5.2's switch (2026-11-27), when the game took the first family's schemes and questions, with `--data wag/data/frozen/afd3335a23f12f41`. **Questions** (on 2026-11-27): 257, with their formulas (212 from the book, 33 that only `walton.yml` implies, 2 derived, 10 the game's own; 55 with a game part). **Discrepancies:** 217, 173 of them in tier 1's entries. **Tier 1:** 33 entries drafted and checked by models. **Statuses** on every work item. **Commands:** `wag-cli --catalogue-gen` and `--catalogue-check` (formulas, coverage, statuses, and a copy check against the book). | Verification by a person; tier 2's 97 entries; the owner's decisions on the scheme changes tier 1 proposes | [`wag/data/catalogue/README.md`](wag/data/catalogue/README.md), [`DRAFTING.md`](wag/data/catalogue/DRAFTING.md), [`index.md`](wag/data/catalogue/index.md), [`docs/catalogue-alignment.md`](docs/catalogue-alignment.md) |
+| Scheme sources | Aligned in a skeleton | `walton.yml` cleaned so that Carneades loads all <!--count:schemes-->156<!--/count--> schemes (the upstream 111, 110 of them since 2026-12-24, when `rule` was retired for its two forms by decision D026, the first upstream scheme a decision removes; the formalizations of compendium 33.3, 10.2 and 53, which the upstream collection has only in its category files; one written for 50, which it lacks; and the modal form of 28, cause to effect; all added by the owner on 2026-10-22; the first three answer schemes, added on 2026-11-24, decisions D064 and D075; five consequence schemes, added on 2026-11-25, decisions D008 and D072: the modal variants of 33.1 and 33.2, their two bridges, and the argument from what happens anyway; and five schemes of the first family, added on 2026-11-26, decisions D022, D031 and D063: the negative and graded readings of ends and means, the commitment form of sunk costs, and two bridges from conclusions that name an agent; and the answer scheme for the bridges' exception, added on 2026-11-26, decision D095; change 5's fourteen, added on 2026-12-16, proposal D173; and the rule family's four, added on 2026-12-24, proposal D019-D020-D024-D026: the two forms of argument from rules, `rule_evaluative` and `rule_prescriptive`, the established rule's actor form and the bridge from an exceptional case; and nine more of change 6 (a) the same day: proposal D186's six, `predicted_to_possible`, the two causal-chain bridges, the bridge from popular opinion, and D083's `precaution` and `greater_good`, and proposal D188's three, `partial_ground`, `definition_unfolding` and `reductio`, its fourth, `track_record`, removed on 2026-12-25 when round 1 of the D047 review rejected it); the book linked to it; families and pattern signatures | | [`docs/scheme-registry/README.md`](docs/scheme-registry/README.md), [`docs/walton-audit/REPORT.md`](docs/walton-audit/REPORT.md) |
+| Scheme catalogue | Tier 1 drafted and checked (phase 1, step 2) | **Entries:** <!--count:entries-->156<!--/count-->, one per scheme, generated from the book links, `walton.yml`, the families and the NASCQ. **The game's data** (its NASCQ files and `core.yml`) is generated from the catalogue since 2026-11-26 (step C5.1, [`docs/c5-game.md`](docs/c5-game.md)), with the same values; the games played with the data of 15 October to 26 November 2026 replay with `--data wag/data/frozen/e7141ec8dea379bc`, and those played until step C5.2's switch (2026-11-27), when the game took the first family's schemes and questions, with `--data wag/data/frozen/afd3335a23f12f41`. **Questions** (on 2026-11-27): 257, with their formulas (212 from the book, 33 that only `walton.yml` implies, 2 derived, 10 the game's own; 55 with a game part). **Discrepancies:** <!--count:discrepancies-->211<!--/count-->, <!--count:discrepancies_tier1-->137<!--/count--> of them in tier 1's entries (the items of the entries' `discrepancies` lists). **Tier 1:** <!--count:tier1-->34<!--/count--> entries drafted and checked by models (33 until argument from rules was split in two, D026). **Statuses** on every work item. **Commands:** `wag-cli --catalogue-gen` and `--catalogue-check` (formulas, coverage, statuses, and a copy check against the book). | Verification by a person; tier 2's <!--count:tier2-->122<!--/count--> entries; the owner's decisions on the scheme changes tier 1 proposes | [`wag/data/catalogue/README.md`](wag/data/catalogue/README.md), [`DRAFTING.md`](wag/data/catalogue/DRAFTING.md), [`index.md`](wag/data/catalogue/index.md), [`docs/catalogue-alignment.md`](docs/catalogue-alignment.md) |
 | Annotation | Seven discussions released; each passes the record contract (2026-12-21) | 485 released claims; earlier, the four of 2026-12-13 had 244 of 249 records from several model coders and a model reviewer, convergence with a status for every field (K41), replay through the game, validators in Python and Go | A person's verification of any record (none yet: the owner chose a census of models first, D143 and D171); a reference made independently of the models; the plan's last two discussions (1715, 34152); release v2 | [`docs/kialo-batch2/README.md`](docs/kialo-batch2/README.md) |
 | Evaluation | Basic | Validation; per-field agreement and Cohen's kappa; a report per run; re-scoring from recorded calls | Acceptable answers, causes of disagreement, development and test sets, a probe set | [`docs/plan.md`](docs/plan.md) §5 |
 | Dialogue types | Reference written; protocol expansion planned | `debate` and `solo` provide bounded persuasion-oriented argument play; `inquiry` has two players examine a claim together (the inquiry's cooperative relation, not its proof rules); the points modes have no assigned literature type | Commitment-aware persuasion; additional types; shifts; identification in data | [`docs/dialogue-types.md`](docs/dialogue-types.md), [plan §8](docs/plan.md#8-track-d-dialogue-types) |
@@ -157,7 +196,7 @@ The detail, with the effort and the "done when" of each phase, is in [`docs/plan
 1. **Protect and organize the work:** a generated status report, and the agents' briefs and tools in WAG. The private workspace, CI and the decision register are in place since 2026-10-22.
 2. **The owner decides the open decisions** in the register, [`docs/decisions.md`](docs/decisions.md), by priority (confirmed on 2026-10-22). Decided so far: CI (D052); the analogy family in two-case form (D001, D028, D029), made on 2026-10-22 after two independent reviews of its proposal; declared polarity pairs (D053), whose check is still to build. New candidates go to the candidates registry, [`docs/candidates.yml`](docs/candidates.yml), grouped by family and pattern; its view is [`docs/candidates.md`](docs/candidates.md).
 3. **The game's fields** for the 9 game schemes, and the generator that reproduces today's NASCQ from the catalogue.
-4. **The verification protocol,** then a person verifies the 33 tier-1 entries (about 10–15 hours), while the version 4 guidelines are drafted.
+4. **The verification protocol,** then a person verifies the <!--count:tier1-->34<!--/count--> tier-1 entries (about 10–15 hours), while the version 4 guidelines are drafted.
 
 ## 5. Running it
 
@@ -196,6 +235,14 @@ python3 -I docs/kialo-batch2/agreement.py A.json B.json
 
 `FILE.json` is any annotation file, such as a run's `annotations/NAME.json`.
 
+**The gate: every check at once** (Go, and Python 3 with PyYAML):
+
+```sh
+bash tools/check-all.sh UPSTREAM_WALTON_YML [LOGDIR]   # from the repository's root
+```
+
+It runs every step of CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) on the working tree, prints PASS or FAIL for each, keeps each step's log in `LOGDIR`, and exits 0 only if every step passes; a change is merged only when it does. `UPSTREAM_WALTON_YML` is the schemes library's `walton.yml` that the cleaning was written for (its SHA-256 is in the script; CI fetches it). Among the steps: the decision status held to the register (`tools/check_decision_status.py`), and the counts this README and the rulebook's §9 state held to the data (`tools/check_doc_counts.py`: `--list` prints every count it computes, `--write` puts them in the marked places). [`docs/process.md`](docs/process.md) §7 lists the checks.
+
 ## 6. Every document
 
 **Start here**
@@ -208,6 +255,7 @@ python3 -I docs/kialo-batch2/agreement.py A.json B.json
 | [`docs/catalogue-alignment.md`](docs/catalogue-alignment.md) | The plan for complete coverage and alignment of the scheme catalogue: what is left, in which order, and when it is done |
 | [`docs/proposals/`](docs/proposals/) | **Proposals for scheme changes:** the schemes as they would be, and examples rendered in English, for the owner to read before `walton.yml` changes ([`docs/process.md`](docs/process.md) §5). The first: [D001, D028 and D029](docs/proposals/D001-D028-D029.md), the analogy family in two-case form (applied 2026-10-22). The second: [D055 and D059](docs/proposals/D055-D059.md), sided opposite-consequences exceptions for the consequence family (applied 2026-10-23, after four independent reviews and a final check; its annotation rule is now [the guidelines' §3.1](docs/kialo-batch2/guidelines.md)) |
 | [`docs/decisions.md`](docs/decisions.md) | **Every open decision,** with its priority, what it holds up and who decides it; generated from the register, [`docs/decisions.yml`](docs/decisions.yml) |
+| [`docs/decision-status.yml`](docs/decision-status.yml) | **Where each decision applies, and whether it is applied there** (the catalogue, the game, annotation, the releases, the process), with its evidence and, where something is left, its blocker; `tools/check_decision_status.py` holds it to the register ([`process.md`](docs/process.md) §5) |
 | [`docs/candidates.md`](docs/candidates.md) | **Candidates:** schemes, questions, exceptions and links WAG may need, generated from the registry [`candidates.yml`](docs/candidates.yml) ([`process.md`](docs/process.md) §8). Each has its verified sightings, the items it comes closest to, a checked sketch and rendered examples, and its relation to the schemes WAG has (new, variant, specialization, composition, addition or rule), checked against the sketch's computed distance from `walton.yml`. They are grouped by family and pattern so that similar ones are compared and decided together (D056, D063-D069, D072, D074) |
 | [`docs/process.md`](docs/process.md) | How the work is done: one source of truth per fact, statuses, independent agents, feedback from play, the decision register, the private workspace, the checks |
 | [`docs/review-2026-10-22-part13.md`](docs/review-2026-10-22-part13.md) | The owner's review of the goal: what the sources do not define, what the plan lacked, and the decisions of 2026-10-22 |
@@ -227,6 +275,20 @@ python3 -I docs/kialo-batch2/agreement.py A.json B.json
 | [`docs/game-rules.md`](docs/game-rules.md) | The rulebook, as implemented: the board, moves, modes, scoring |
 | [`docs/prototype.md`](docs/prototype.md) | Running and checking the browser prototype, step by step |
 | [`docs/protocol.md`](docs/protocol.md), [`docs/protocol/`](docs/protocol/) | The text protocol by which a model or a person at a chat window plays; its JSON schemas and samples |
+| [`docs/c5-game.md`](docs/c5-game.md) | Step C5: the game's data generated from the catalogue (C5.1), the game takes the first family (C5.2), and the owner's answers to its questions (C5.3) |
+| [`docs/c5-item-f.md`](docs/c5-item-f.md) | Item F: for each question and answer route of the game's data, the outcome a move must have, written before its test (A1 to A11) |
+| [`docs/g-journal.md`](docs/g-journal.md) | G: a model's paid reply kept before it is used, and a game resumed from its folder without asking the model again |
+| [`docs/peer-to-peer.md`](docs/peer-to-peer.md) | True peer-to-peer play: a note for later, not scheduled |
+
+**Evidence**
+
+| Document | What it is |
+|---|---|
+| [`docs/evidence-records.md`](docs/evidence-records.md) | Evidence as records (D076, D077): the design, and its first offline checks |
+| [`docs/evidence-theory-review.md`](docs/evidence-theory-review.md) | The literature review of evidence theory behind that design (2026-11-22) |
+| [`docs/evidence-contract.md`](docs/evidence-contract.md) | The offline record contract `wag-evidence` checks (`wag-evidence/0.1` and `0.2`) |
+| [`docs/evidence-implementation-plan.md`](docs/evidence-implementation-plan.md) | How evidence enters the game, step by step, and how each step is evaluated |
+| [`docs/e1-evidence.md`](docs/e1-evidence.md) | E1, the plan's step 1: evidence records in the game, in an inquiry of two players |
 
 **Language models**
 
@@ -243,6 +305,8 @@ python3 -I docs/kialo-batch2/agreement.py A.json B.json
 | [`docs/scheme-registry/nascq-edges.md`](docs/scheme-registry/nascq-edges.md) | Every critical question of the game, and every answer it allows |
 | [`docs/walton-audit/REPORT.md`](docs/walton-audit/REPORT.md) | The audit of the Carneades Walton collection |
 | [`docs/book-catalogue/catalogue.md`](docs/book-catalogue/catalogue.md) | The book's pp. 1–138 catalogued (contains book text: see issue 6) |
+| [`docs/first-family.md`](docs/first-family.md) | The first family, practical reasoning and the consequences: what the slice holds, what each scheme still needs, and which proposal closes it |
+| [`docs/migrations/`](docs/migrations/) | Two migrations of `walton.yml` with their checks: D081's source dispositions and property-scoped sorites, and D084's `is_a/2` in place of the engine's reserved `is` |
 
 **Kialo annotation**
 
@@ -250,7 +314,10 @@ python3 -I docs/kialo-batch2/agreement.py A.json B.json
 |---|---|
 | [`docs/kialo-pilot/pilot.md`](docs/kialo-pilot/pilot.md) | The first pilot: 20 claims |
 | [`docs/kialo-batch2/README.md`](docs/kialo-batch2/README.md) | Batch 2: 50 claims, two annotators, agreement, gold, the game made from it |
-| [`docs/kialo-batch2/guidelines.md`](docs/kialo-batch2/guidelines.md), [`adjudication.md`](docs/kialo-batch2/adjudication.md) | The guidelines (version 2, with version 3's changes) and how each disagreement was decided |
+| [`docs/kialo-batch2/guidelines.md`](docs/kialo-batch2/guidelines.md), [`adjudication.md`](docs/kialo-batch2/adjudication.md) | The guidelines, version 6 on this branch (version 2's text, with versions 3 to 6 in its §5 to §8), and how each disagreement of batch 2 was decided |
+| [`docs/d086-first-gold.md`](docs/d086-first-gold.md) | The first gold (D086): its plan, its rounds of review and their checks |
+| [`docs/kialo-protocol.md`](docs/kialo-protocol.md) | **The Kialo protocol,** registered: taking in, sampling, annotating and converging many discussions by models (rules K1 to K44), its measures and the held-out test, the waves; with a dated list of its changes |
+| [`docs/kialo-routes/`](docs/kialo-routes/README.md) | The protocol's code: the three annotation routes (API, package, Markdown), the lexicon and its alignment, convergence (`converge.py`), the scheme check (`ask_check.py`), the migrations of released records, each with its tests |
 
 **Carneades**
 
@@ -273,6 +340,7 @@ python3 -I docs/kialo-batch2/agreement.py A.json B.json
 | [`part 9`](docs/review-2026-10-15-part9.md) | *The New Dialectic* (Walton 1998); dialogue types as a second aim |
 | [`part 10`](docs/review-2026-10-15-part10.md) | A second check; the grid, advocacy and action; the quarrel last; the book PDF deleted |
 | [`part 11`](docs/review-2026-10-15-part11.md) | The grid's dimensions and empty cells; candidate and later types |
+| [`stages 0 and 1`](docs/review-2026-11-22-stages.md) | ChatGPT's review of stages 0 and 1 (2026-11-22): what was adopted, refined or left open |
 
 ## 7. Repository layout
 
@@ -284,7 +352,7 @@ python3 -I docs/kialo-batch2/agreement.py A.json B.json
 | `wag/data/` | The game's data (`nascq/`, `schemes/`) and the built-in annotation dataset (`annotation/`), embedded in the binaries; the scheme catalogue (`catalogue/`) |
 | `docs/` | Everything above; `kialo-batch2/` also holds its data and Python checkers |
 | `carneades-4/` | The Carneades 4 fork ([`CARNEADES_FORK.md`](CARNEADES_FORK.md)) |
-| `tools/` | `sync_carneades_fork.sh` |
+| `tools/` | **The gate,** `check-all.sh`: every check of CI on a working tree ([Running it](#5-running-it)). The checks it runs beside the Go and Python suites: `check_decision_status.py`, the decision status held to the register, and `check_doc_counts.py`, the counts of this README and the rulebook's §9 held to the data, each with its test; `check-registry.sh` with `check-registry-result.py` and `test_registry_gate.py`, the registry check, which tolerates no error; `engine-tests.sh`, the vendored engine's own tests; `check_d081_migration.py` and `check_d084_migration.py`. Also: `review-bundle.sh` and `review-offline.sh`, a bundle that runs the gate with no network; `sync_carneades_fork.sh` and `carneades-patches/`, the engine fork's update and WAG's patches to it; `decisions-2026-11-22/`, the script that applied the decisions of 22 November |
 | `.claude/` | The session-start hook for cloud sessions: fetches the Go modules and restores the owner's private workspace, `wag-workspace`, next to WAG ([`docs/process.md`](docs/process.md) §6) |
 
 ## 8. Sources and licences

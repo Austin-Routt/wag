@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"text/scanner"
 
 	"github.com/yourorg/wag/internal/nascq"
 
@@ -29,25 +30,58 @@ const (
 	maxStatementChars = 8000  // a claim, a scheme part, a statement, a declared name
 	maxTextChars      = 32000 // a move's own words
 	maxEvidenceItems  = 64    // sources and binding references of one move
-	maxNesting        = 32    // parentheses within one statement
+	maxNesting        = 32    // levels of one statement's term (nesting)
 	maxParts          = 64    // scheme parts and declarations of one move
 )
 
-// nesting is how deep a text's parentheses go.
+// nesting is how deep a text's term would go as the engine's reader
+// (terms.ReadString) builds it, counted on the reader's own tokens: the same
+// scanner (text/scanner, as ReadString initializes it), whose strings,
+// characters and comments hold no term; the text is not read. A level is
+//   - a bracket, ( or [: an argument list, a group or a list;
+//   - an operator, which nests its operand: a prefix one (¬ - + ! ^), and an
+//     infix one, which the reader chains to the left (p-p-p is -(-(p,p),p)),
+//     in the operators' signs (¬ - + ! ^ * / % & | < > =) and names (or, div,
+//     mod), until a comma or a closing bracket ends the argument.
+//
+// It counts what the reader may nest, never less, and more where the reader
+// would not read the text at all. Until the review of 24 December 2026
+// (CODE-8) only parentheses were counted: a claim 3,999 lists deep was
+// accepted and each read of its board took 78 ms, and one of 3,999 prefix
+// operators, or of 2,666 chained ones, took a new game a minute or seconds,
+// and each read of the board as long.
 func nesting(s string) int {
+	var sc scanner.Scanner
+	sc.Init(strings.NewReader(s))
+	sc.Error = func(*scanner.Scanner, string) {} // the reader warns of what does not read; this count does not
+	chain := []int{0}                            // the operators met in the current argument of each open bracket, the text's first
 	depth, most := 0, 0
-	for _, r := range s {
-		switch r {
-		case '(':
+	operator := func() {
+		depth++
+		chain[len(chain)-1]++
+	}
+	for tok := sc.Scan(); tok != scanner.EOF; tok = sc.Scan() {
+		switch tok {
+		case '(', '[':
 			depth++
-			if depth > most {
-				most = depth
+			chain = append(chain, 0)
+		case ')', ']':
+			if len(chain) > 1 {
+				depth -= 1 + chain[len(chain)-1]
+				chain = chain[:len(chain)-1]
 			}
-		case ')':
-			if depth > 0 {
-				depth--
+		case ',':
+			depth -= chain[len(chain)-1]
+			chain[len(chain)-1] = 0
+		case '¬', '-', '+', '!', '^', '*', '/', '%', '&', '|', '<', '>', '=':
+			operator()
+		case scanner.Ident:
+			switch sc.TokenText() {
+			case "or", "div", "mod":
+				operator()
 			}
 		}
+		most = max(most, depth)
 	}
 	return most
 }
@@ -59,7 +93,7 @@ func checkStatement(what, s string) error {
 		return fmt.Errorf("%s has %d characters: at most %d", what, n, maxStatementChars)
 	}
 	if d := nesting(s); d > maxNesting {
-		return fmt.Errorf("%s is nested %d parentheses deep: at most %d", what, d, maxNesting)
+		return fmt.Errorf("%s is nested %d levels deep (a level is a bracket, ( or [, or an operator, such as ¬ or -): at most %d", what, d, maxNesting)
 	}
 	return nil
 }
@@ -148,11 +182,19 @@ func looksLikeFormula(claim string) bool {
 
 // checkNewClaim refuses, for a new game, a claim that is too large, and two
 // claims that read as one thing on the board and are another to the game
-// (findings B4 and B5), so that no scheme could ever argue for them:
+// (findings B4 and B5):
 //   - a formula that does not read (an unclosed parenthesis): it became a
-//     statement of free text, with no warning;
-//   - not(p): the board shows it as p's negation ("... should not be done"),
-//     but the engine's negation is ¬p, and not(p) is a statement of its own.
+//     statement of free text, with no warning, which no scheme could argue
+//     for;
+//   - a claim written not(p): it is asked for in the spelling the board keys
+//     it by, ¬p (for ¬not(p) and not(not(p)), p). Since D185 the engine
+//     reads not(...) as ¬, but the game reads a claim as it is written to
+//     find the action a recommendation names (canonicalClaim, D063's
+//     CheckClaim, the action withClaim declares), and finds it only in the
+//     spelling ¬should_be_performed(...). Until the review of 24 December
+//     2026 (CODE-4) the refusal said not(p) was a statement of its own,
+//     which D185 had made untrue, and advised ¬ of the term inside: ¬p for
+//     ¬not(p), whose key is p, the opposite claim.
 //
 // A game loaded from an export is not checked for these two: it is replayed
 // as it was played.
@@ -169,7 +211,12 @@ func checkNewClaim(claim string) error {
 			"write it as predicate(part, ...), each part a name without spaces, such as causes(heavy_use, anxiety), or as a plain sentence", claim)
 	}
 	if c, isCompound := t.(terms.Compound); isCompound && c.Functor == "not" && len(c.Args) == 1 {
-		return fmt.Errorf("write the claim's negation as ¬%s: not(...) is a statement of its own to the game, which no scheme concludes, though the board would show it as the negation", c.Args[0].String())
+		key := claim
+		if k, ok := terms.ReadFormula(claim); ok {
+			key = k.String()
+		}
+		return fmt.Errorf("write the claim as %s, the statement the board keys it by: the engine reads not(...) as the negation ¬ (D185), "+
+			"but the game reads the claim as it is written, and finds the action of a recommendation only when its negation is written ¬", key)
 	}
 	return nil
 }

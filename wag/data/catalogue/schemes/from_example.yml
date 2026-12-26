@@ -130,10 +130,13 @@ summary:
   status: drafted by Claude Code, 2026-10-22
 contrasts:
 - scheme: illustration
-  text: Choose illustration when the rule is already among the premises and the case
-    is cited as confirming it; choose from_example when the case is the evidence offered
-    for a rule not yet granted.
-  status: drafted by Claude Code, 2026-10-22
+  text: 'Choose illustration when the rule is already among the premises and the case
+    is cited as confirming it, so that it concludes that the rule is valid, valid_rule(P1,P2)
+    (since the D047 review of change 6 (a), round 1, X5, D186 #4); choose from_example
+    when the case is the evidence offered for a rule not yet granted, which it concludes,
+    usually_properties(P1,P2). Since X2 (proposal D186) the two share the rule''s
+    formula, so an example''s conclusion can back an illustration''s premise.'
+  status: drafted by Claude Code, 2026-12-25
 - scheme: from_model
   text: Choose from_model when an admired individual's conduct is held up for others
     to copy, a practical conclusion (they should do the same); choose from_example
@@ -145,6 +148,9 @@ contrasts:
     for a general claim. A case cited as a warning is antimodel, or negative consequences,
     not example.
   status: drafted by Claude Code, 2026-10-22
+- scheme: partial_ground
+  text: ""
+  status: todo
 - scheme: analogy
   text: 'Choose analogy when the case is used to conclude something about one other
     case; choose from_example when it is used to support a general claim. One case
@@ -250,3 +256,11 @@ history:
 - date: "2026-10-22"
   by: Claude Code
   what: The 13292.61 near miss recoded for analogy's two-case form (D001).
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'X2 (proposal D186, change 6): the contrast with illustration says that the
+    two share the rule''s formula'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 1 (X5, D186 #4): the contrast with
+    illustration names what each concludes'

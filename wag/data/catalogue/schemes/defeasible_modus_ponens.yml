@@ -16,8 +16,10 @@ walton:
 formulas:
   variables: [A, B]
   premises:
-  - implies(A,B)
+  - defeasibly_implies(A,B)
   - A
+  exceptions:
+  - rule_excepted(A,B)
   conclusions:
   - B
 book: []
@@ -28,29 +30,86 @@ families:
   note: generic defeasible rule application, upstream Carneades
   status: generated
 premise_map: []
-critical_questions: []
+critical_questions:
+- id: walton/rule_excepted
+  targets: [{formula: 'rule_excepted(A,B)', locus: exception}]
+  note: 'Derived (D019), not the book''s: the book prints no numbered questions for
+    the form (D021 is open). The exception names the rule''s antecedent and its consequent,
+    so it blocks every argument from A to B by this rule and no other rule from A.
+    What backs the rule is the game''s challenge of the premise defeasibly_implies(A,B),
+    which every premise has.'
+  paraphrase: Does something about this case put it outside the defeasible rule from
+    A to B?
+  answer: 'The critic, who raises it with an argument for the exception (D003): something
+    about this case that puts it outside the rule from A to B. For: showing that the
+    case is an ordinary one of the rule''s kind.'
+  status: drafted by Claude Code, 2026-12-24
 summary:
   text: Use it when a claim B is drawn from a fact A by a rule that holds as a rule
-    but admits exceptions ("as a rule, if A then B", implies(A,B)), and no more specific
-    scheme of the catalogue captures the pattern. It is the bare form of applying
-    a defeasible rule, with no pattern of its own; WAG's plan makes it the form an
-    "other" annotation falls back to, with its rule written out and two questions,
-    what backs the rule and whether this case is an exception (docs/plan.md §2, §3).
-  status: drafted by Claude Code, 2026-10-22
+    but admits exceptions ("as a rule, if A then B", defeasibly_implies(A,B)), and
+    no more specific scheme of the catalogue captures the pattern. It is the bare
+    form of applying a defeasible rule, with no pattern of its own; WAG's plan makes
+    it the form an "other" annotation falls back to, with its rule written out and
+    two questions, what backs the rule and whether this case is an exception (docs/plan.md
+    §2, §3). Since change 5 the guidelines code generic support with it, its conditional
+    supplied (R5.2), and the step from a claim's reason to an exception that no answer
+    scheme concludes (R5.4). Since D020 and D019 (2026-12-24) its rule premise reads
+    as a defeasible rule, and its exception rule_excepted(A,B) names the rule's two
+    ends, so an exception to one rule from A does not undercut another rule from A;
+    the game's Other is to be played as it (plan §3).
+  status: drafted by Claude Code, 2026-12-24
 contrasts:
-- scheme: rule
-  text: Choose rule when the rule applied says what evaluation is justified or what
-    conduct is required in a kind of case (evaluation(A,E,C)); choose defeasible_modus_ponens
-    only when the conditional is of no kind that a catalogue scheme names. Any scheme
-    with a conditional premise fits this general form, so it never wins against a
-    scheme whose premises fit.
-  status: drafted by Claude Code, 2026-10-22
+- scheme: rule_physical_world_1
+  text: ""
+  status: todo
+- scheme: rule_physical_world_2
+  text: ""
+  status: todo
+- scheme: rule_mental_world
+  text: ""
+  status: todo
 - scheme: established_rule
   text: Choose established_rule when the rule is an accepted one, whose validity and
     applicability can be questioned as such (valid(R), applicable(R)); choose defeasible_modus_ponens
     for a conditional the arguer puts forward without appeal to its standing as a
     rule.
   status: drafted by Claude Code, 2026-10-22
+- scheme: established_rule_actor
+  text: ""
+  status: todo
+- scheme: rule_evaluative
+  text: Choose rule_evaluative when the rule applied is a principle that says what
+    evaluation is justified in a kind of case (rule_evaluation(A,E)); choose defeasible_modus_ponens
+    only when the conditional is of no kind that a catalogue scheme names.
+  status: drafted by Claude Code, 2026-12-24
+- scheme: rule_prescriptive
+  text: Choose rule_prescriptive when the rule applied is a principle that says what
+    conduct is required in a kind of case (rule_conduct(A,C)); choose defeasible_modus_ponens
+    only when the conditional is of no kind that a catalogue scheme names. Any scheme
+    with a conditional premise fits this general form, so it never wins against a
+    scheme whose premises fit.
+  status: drafted by Claude Code, 2026-12-24
+- scheme: regulative_rule
+  text: ""
+  status: todo
+- scheme: exceptional
+  text: ""
+  status: todo
+- scheme: bridge_from_exceptional_case
+  text: ""
+  status: todo
+- scheme: exception_to_rule
+  text: ""
+  status: todo
+- scheme: plea_for_excuse
+  text: ""
+  status: todo
+- scheme: treat_alike
+  text: ""
+  status: todo
+- scheme: definition_unfolding
+  text: ""
+  status: todo
 examples:
 - text: Other sources of protein are currently cheaper than meat, providing alternatives
     to this added burden.
@@ -58,10 +117,12 @@ examples:
   coding: 'The gold codes it "other" (mitigation by substitution); under plan §3 an
     "other" is written as a defeasible modus ponens. A = protein cheaper than meat
     is available to those the tax burdens; B = the tax does not make their food unaffordable,
-    ¬brings_about(tax_meat, food_less_affordable_for_poor). Stated: A. Supplied: implies(A,B),
+    ¬brings_about(tax_meat, food_less_affordable_for_poor). Stated: A. Supplied: defeasibly_implies(A,B),
     the rule "as a rule, a tax on one food does not price people out of eating if
-    a cheaper substitute is at hand". Conclusion: B, against the link of 13292.7.'
-  status: drafted by Claude Code, 2026-10-22
+    a cheaper substitute is at hand". Conclusion: B, against the link of 13292.7.
+    The exception rule_excepted(A,B) is listed, supplied, as every instance lists
+    it (since D019).'
+  status: drafted by Claude Code, 2026-12-24
 - text: In places and regions where people would starve due to higher food costs,
     meat is not consumed often or at all – meat is mostly unaffordable to those people.
     Diets there are e.g. composed, mainly or often only, of maize, flour, or rice
@@ -70,21 +131,99 @@ examples:
   coding: 'The gold codes it "other" (absent exposure) and names defeasible_modus_ponens
     as the only walton.yml scheme that fits. A = the people at risk of starving eat
     little or no meat; B = a meat tax does not starve them by cutting their access
-    to meat. Stated: A. Supplied: implies(A,B), "as a rule, a tax on a good cannot
-    harm people through that good if they do not consume it", with the gold''s supplied
-    premise that the tax leaves the price of their staples alone. Conclusion: B, against
-    the premise 13292.127 presupposes.'
-  status: drafted by Claude Code, 2026-10-22
+    to meat. Stated: A. Supplied: defeasibly_implies(A,B), "as a rule, a tax on a
+    good cannot harm people through that good if they do not consume it", with the
+    gold''s supplied premise that the tax leaves the price of their staples alone.
+    Conclusion: B, against the premise 13292.127 presupposes. The exception rule_excepted(A,B)
+    is listed, supplied, as every instance lists it (since D019).'
+  status: drafted by Claude Code, 2026-12-24
 - text: The tax should be linked directly to the environmental impact. For example,
     beef production releases five times the amount of greenhouse gas emissions … Beef
     should have a higher tax than wild game such as venison.
   kialo: "13292.46"
   coding: 'Near miss: it fits the general form (if a meat''s impact is far greater,
     its tax should be higher; beef''s is), but a named scheme fits too, so the named
-    scheme is used: rule (A = beef''s impact is far greater, E = beef warrants a higher
-    tax, C = taxing beef above wild game), as the gold codes it.'
+    scheme is used: rule_prescriptive (A = beef''s impact is far greater, C = taxing
+    beef above wild game), concluding is_required(C), as the gold codes it since change
+    6 (D026: the evaluation part, a higher rate on beef, is the rule''s content, read
+    as the conduct).'
   near_miss: true
-  status: drafted by Claude Code, 2026-10-22
+  status: drafted by Claude Code, 2026-12-24
+- text: Maria paid the plumber by card, and a card payment, as a rule, leaves a record
+    with the one who is paid; so the plumber's records show her payment.
+  coding: 'defeasible_modus_ponens: A = Maria paid the plumber by card; B = the plumber''s
+    records show Maria''s payment. Pressed with walton/rule_excepted: "The plumber''s
+    card reader was offline that week and stored nothing: this payment falls outside
+    the rule." Pressed with a challenge of defeasibly_implies(A,B): "A card payment
+    leaves a record with the bank, not with every trader: many plumbers keep no books
+    of their own." The exception names the rule''s two ends, so the offline reader
+    blocks this step and not another rule from the same fact (that the payment shows
+    on Maria''s bank statement, say). The challenge asks what backs the rule, the
+    first of the two derived questions. Invented (proposal D019-D020-D024-D026, version
+    6).'
+  status: drafted by Claude Code, 2026-12-24
+- text: Mrs Okafor's flight landed at nine, and passengers off a flight that lands
+    at nine are, as a rule, through passport control by ten; so she will be through
+    by ten.
+  coding: 'defeasible_modus_ponens: A = Mrs Okafor''s flight landed at nine; B = Mrs
+    Okafor will be through passport control by ten. Pressed with walton/rule_excepted:
+    "Two other long-haul flights came in at nine as well, and the hall is twice as
+    full as usual: this time an hour will not be enough." Pressed with a challenge
+    of A: "The arrivals board shows that her flight landed at twenty to ten, not at
+    nine." A regularity of timing, not a causal link: the landing does not bring about
+    the passage through control. Version 5''s example here, three days of rain and
+    a flooded path, was a causal link, which the guidelines code with the causal schemes
+    since change 5 (§2 item 2, R5.1), as this entry''s near miss of salt on the steps
+    is coded. Invented (proposal D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
+- text: The river burst its banks an hour ago, and sandbags laid once a river is over
+    its banks come, as a rule, too late to keep the water out of a ground floor; so
+    laying them at the shop's door now would not keep the shop from flooding.
+  coding: 'defeasible_modus_ponens, as an answer to walton/fails_to_avert of an argument
+    from negative consequences in the prudential form (33.4), that the shop''s owner
+    should lay sandbags at its door, or the shop will flood; the game binds the conclusion
+    B to that argument''s exception, fails_to_avert(X,C), as it would for Other once
+    Other is played as this scheme (plan §3). Bindings: A = the river burst its banks
+    an hour ago; B = laying sandbags at the shop''s door now would fail to avert the
+    shop flooding. Pressed with walton/rule_excepted: "The shop stands two feet above
+    the road, on the high side of the street: the water reaches it last, and sandbags
+    laid now would be in time." Since change 5 a claim that argues an exception is
+    coded with the answer scheme that concludes it, and where none does, the step
+    from its reason to the exception is a defeasible modus ponens (the guidelines''
+    R5.4): no answer scheme concludes 33.4''s fails_to_avert(X,C) (OC13). Its conditional
+    is explicit here, since the claim states the regularity (sandbags laid once a
+    river is over its banks come, as a rule, too late); it is supplied only where
+    a claim leaves it unsaid (R5.2). Version 5''s example here answered 28/CQ3''s
+    interference(E1,E2), which factor_interference concludes since change 5: this
+    entry''s near miss of the processors and the tax is that text. Invented (proposal
+    D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
+- text: The caretaker salted the steps at six this morning, and salt keeps ice from
+    forming, so the steps will stay clear of ice today.
+  coding: 'Near miss of defeasible_modus_ponens: it is cause_to_effect (E1 = the caretaker
+    salting the steps at six this morning; E2 = the steps staying clear of ice today).
+    A causal generalization: cause to effect, whose third question asks what could
+    keep the cause from its effect. Defeasible modus ponens is the general form for
+    a rule that no named scheme captures. Invented (proposal D019-D020-D024-D026,
+    version 6).'
+  near_miss: true
+  status: drafted by Claude Code, 2026-12-24
+- text: Firms fighting for market share, as a rule, absorb a new tax rather than pass
+    it on, and the meat processors are fighting hard for theirs; so they would absorb
+    a meat tax, and it would not raise what shoppers pay.
+  coding: 'Near miss of defeasible_modus_ponens: it is factor_interference (E1 = a
+    tax on meat coming in; E2 = the price of meat rising; F = the meat processors''
+    fight for market share, in which they would absorb the tax). A factor present
+    in the case that would keep the cause from its effect, against an argument from
+    cause to effect in the modal form that a tax on meat may raise the price of meat:
+    since change 5 the answer scheme factor_interference concludes 28/CQ3''s interference(E1,E2)
+    (proposal D173; the guidelines'' R5.4), so a reply that names the factor is coded
+    with it, not with defeasible modus ponens, as version 5 of this proposal coded
+    it when no scheme concluded that exception. The rule it cites, that such firms
+    absorb a tax, is what backs its premise blocks(F,E1,E2), which a challenge puts
+    in doubt. Invented (proposal D019-D020-D024-D026, version 6).'
+  near_miss: true
+  status: drafted by Claude Code, 2026-12-24
 discrepancies:
 - kind: not-in-book
   about: defeasible_modus_ponens
@@ -102,24 +241,22 @@ discrepancies:
     questions: what backs the rule, and whether this case is an exception. walton.yml''s
     scheme has no assumption or exception, so neither can be a walton/ question, and
     no book or game question exists.'
-  decision: 'Decided 2026-11-22 (D019): Yes: defeasible modus ponens gets an exception
-    for the case at hand, with a template of our own; its questions are labelled derived,
-    not the book''s (D021). Not yet applied. Before: open, for the owner: add to walton.yml
-    an exception for the case at hand (for example exception(A,B), with a template
-    in our own words). Until then, ask for the backing of the rule by challenging
-    the premise implies(A,B), and raise an exception as an undercutter.'
-  status: drafted by Claude Code, 2026-10-22
+  decision: 'Decided 2026-11-22 (D019) and applied 2026-12-24 (proposal D019-D020-D024-D026,
+    version 6): defeasible modus ponens has the exception rule_excepted(A,B), the
+    defeasible rule from A to B excepted in this case, with a template of our own,
+    asked as walton/rule_excepted; what backs the rule is the challenge of its rule
+    premise. Both questions are derived, not the book''s, while D021 is open.'
+  status: drafted by Claude Code, 2026-12-24
 - kind: other
   about: implies
   detail: The template of implies(A,B) reads as a plain conditional, which would make
     the argument deductive; the scheme's name and its use in WAG's plan make it a
     defeasible rule.
-  decision: 'Decided 2026-11-22 (D020): Yes: defeasibly_implies(A,B) is its rule premise.
-    Not yet applied. Before: No change to the formula. In coding, write the rule out
-    as a defeasible generalization ("as a rule, if A then B"), as plan §3 asks. open,
-    for the owner: use defeasibly_implies(A,B) as the premise; walton.yml already
-    has it, unused, and its template reads as a defeasible rule.'
-  status: drafted by Claude Code, 2026-10-22
+  decision: 'Decided 2026-11-22 (D020) and applied 2026-12-24 (proposal D019-D020-D024-D026,
+    version 6): its rule premise is defeasibly_implies(A,B), whose template reads
+    as a defeasible rule; implies/2 stays, unused by any scheme, for the records that
+    state a conditional with it.'
+  status: drafted by Claude Code, 2026-12-24
 classification:
   source: independent
   reasoning: epistemic
@@ -164,3 +301,16 @@ history:
   what: 'Revised after the independent model check of 2026-10-22 (findings applied:
     the book''s basis (pp. 16, 19, 77; ch. 11 §1; Aberdein''s p. 366); defeasibly_implies
     noted)'
+- date: "2026-12-24"
+  by: Claude Code
+  what: its rule premise defeasibly_implies(A,B) and its exception rule_excepted(A,B)
+    (D020, D019), walton/rule_excepted drafted, the summary on R5.2 and R5.4, the
+    two decided discrepancies closed, the codings of 13292.33, .204 and .46 (rule_prescriptive
+    since D026), the contrasts with rule rewritten for its forms, and the examples
+    of proposal D019-D020-D024-D026, version 6 (change 6 (a))
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (X1, the check''s finding): the
+    examples brought into line with proposal D019-D020-D024-D026 as round 2 revised
+    it: the challenge of A in Mrs Okafor''s flight, and the sandbags'' note (the conditional
+    explicit where the claim states it, R5.2)'

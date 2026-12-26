@@ -19,7 +19,7 @@ Every item that people or models write carries a status. This is phase 1 of [the
 
 | File | What |
 |---|---|
-| `schemes/<id>.yml` | 130 entries, one per `walton.yml` scheme. Every compendium scheme has one (the generator also makes an entry for any compendium scheme that `walton.yml` lacks; since 2026-10-22 there is none) |
+| `schemes/<id>.yml` | 156 entries, one per `walton.yml` scheme. Every compendium scheme has one (the generator also makes an entry for any compendium scheme that `walton.yml` lacks; since 2026-10-22 there is none) |
 | [`index.md`](index.md) | One line per entry, tier 1 first, with how many of its items are verified. Generated. |
 | [`game/`](game/) | The game's data that no single entry holds: the questions, which several schemes share: each one's name, semantic type, answer words and whether Other may answer it (`questions.yml`); the game's sentences where they differ from `walton.yml`'s, each difference with its reason, and their negations (`language.yml`, since step C5.2); the order of the schemes and edges, which is behaviour, the order of the offered moves (`order.yml`); and `core.yml` but the game schemes' blocks (`core.yml.in`). Since step C5's switch ([`docs/c5-game.md`](../../../docs/c5-game.md)) the game's files are generated from them and the entries. |
 | This README | The format, the statuses, the commands, the checks |
@@ -104,7 +104,7 @@ history: [{date: "2026-10-22", by: wag-cli --catalogue-gen, what: skeleton gener
 | `book` | Each compendium entry the scheme formalizes: entry number, title, pages, the heading it sits under, how closely (`exact`, `partial`; `none` for a scheme `walton.yml` lacks), and the entry its questions are printed under, if it shares a list | Work: from `links.json` |
 | `families` | Each family of `families.json` it belongs to, and the relation | Work: from `families.json` |
 | `premise_map` | Each printed premise and conclusion, by its label, and the formulas that express it | Work: from `links.json` |
-| `critical_questions` | Every question of the book's entries (id `<entry>/<label>`, from the entry the list is printed under), and every game question asked of the scheme. A game question sits on the book question that targets the same formula, or on its own (`game/<id>`). A question that only `walton.yml` implies (an assumption or exception nobody asks about) is `walton/<predicate>`. A **derived question** (D007, D023) is one the book asks of the scheme elsewhere than in its compendium entry, or of a related scheme: its id is `derived/<name>`, and `derived` gives its source, chapter, page and name there; the game does not ask it. **`targets`:** the formulas the question puts in doubt, with their role. **`undercuts`:** the question attacks the inference itself. **`paraphrase`:** the question in our own words, with the scheme's variables. **`answer`:** what counts as an answer, and what each answer does. | Work, except `game`, which is source |
+| `critical_questions` | Every question of the book's entries (id `<entry>/<label>`, from the entry the list is printed under), and every game question asked of the scheme. A game question sits on the book question that targets the same formula, or on its own (`game/<id>`). A question that only `walton.yml` implies (an assumption or exception nobody asks about) is `walton/<predicate>`. A **derived question** (D007, D023) is one the book asks of the scheme elsewhere than in its compendium entry, or of a related scheme: its id is `derived/<name>`, and `derived` gives its source, chapter, page and name there; the game does not ask it. **`targets`:** the formulas the question puts in doubt, with their role; a target of a drafted or verified question with several targets, which the game does not ask, may have its own `paraphrase`, the question about that formula alone, which the extended schemes ask there in place of the question's (they ask such a question once per target; 55.1 CQ1's `applicable(R)`, since the D047 review of change 6 (a), round 3). **`undercuts`:** the question attacks the inference itself. **`paraphrase`:** the question in our own words, with the scheme's variables. **`answer`:** what counts as an answer, and what each answer does. | Work, except `game`, which is source |
 | `summary` | When the scheme applies, in two sentences of our own | Work |
 | `contrasts` | "This, not X, when …" for each close relative. Generated as targets to write: the family's generic scheme (for the generic, every member; in a family without a generic, every other member), and the schemes the registry finds close in pattern. People add others. | Work |
 | `examples` | Two or three short claims coded in full, Kialo claims with their ids where possible, and one near miss (`near_miss: true`) | Work |
@@ -203,7 +203,7 @@ Each is compared with the book's text, normalized: lower case, and every variabl
 
 ## Tier 1
 
-33 schemes, verified first: the 13 schemes of the batch-2 gold, their close relatives for contrasts, and defeasible modus ponens, the form "other" falls back to (plan §2). Two joined on 2026-10-22, when the owner gave them schemes of their own: reasoning from negative consequences (compendium 33.3), and the modal form of cause to effect (28, audit N8).
+34 schemes, verified first: the 13 schemes of the batch-2 gold, their close relatives for contrasts, and defeasible modus ponens, the form "other" falls back to (plan §2). Two joined on 2026-10-22, when the owner gave them schemes of their own: reasoning from negative consequences (compendium 33.3), and the modal form of cause to effect (28, audit N8). One more on 2026-12-24, when argument from rules was split into its evaluative and its prescriptive form (D026; proposal D019-D020-D024-D026): `rule` is retired, and the gold's two items are `rule_prescriptive`'s.
 
 | Group | Schemes |
 |---|---|
@@ -212,7 +212,7 @@ Each is compared with the book's text, normalized: lower case, and every variabl
 | Causes and signs | `cause_to_effect`, `cause_to_effect_modal`, `correlation_to_cause`, `sign` |
 | Cases and analogy | `analogy`, `practical_analogy_positive`, `practical_analogy_negative`, `from_example` |
 | Sources | `expert_opinion`, `position_to_know`, `witness_testimony`, `popular_opinion` |
-| Classification and rules | `verbal_classification`, `definition_to_verbal_classification`, `rule`, `established_rule` |
+| Classification and rules | `verbal_classification`, `definition_to_verbal_classification`, `rule_evaluative`, `rule_prescriptive`, `established_rule` |
 | Alternatives and costs | `alternative_cognitive`, `alternative_normative`, `sunk_costs`, `waste` |
 | Slippery slope | `slippery_slope_base_case`, `slippery_slope_inductive_step` |
 | The general form | `defeasible_modus_ponens` |
@@ -225,7 +225,7 @@ Each is compared with the book's text, normalized: lower case, and every variabl
 | Tier 1 now | Count |
 |---|---|
 | Work items | 826: 662 drafted, 164 generated (found right) |
-| Questions | 92: 76 from the book, 35 with a game part, 6 `walton/` questions; 5 attack the inference; 2 have no target yet (established rule's CQ2–3, their missing exceptions recorded) |
+| Questions | 92: 76 from the book, 35 with a game part, 6 `walton/` questions; 5 attack the inference; 2 had no target until 2026-12-24 (established rule's CQ2–3, which target its two exceptions since, D024). Since 2026-12-24 the two forms of argument from rules carry 55.1's three questions as derived questions (D024), six, which the game does not ask |
 | Examples | 107: 49 Kialo claims, 35 near misses |
 | Contrasts | 208, none one-way within tier 1 |
 | Discrepancies | 115, of which 57 have decisions still open, for the owner or a verifier |

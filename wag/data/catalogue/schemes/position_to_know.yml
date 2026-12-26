@@ -72,6 +72,7 @@ formulas:
   - in_domain(S,D)
   exceptions:
   - dishonest(W)
+  - unreliable_in_domain(W,D)
   conclusions:
   - S
 book:
@@ -141,23 +142,30 @@ critical_questions:
       word?
     locus: exception
     pattern: dishonest(W)
-  targets: [{formula: dishonest(W), locus: exception}]
-  note: only "honest" is encoded; "reliable" has no separate formula. walton.yml and
-    the game make it an exception, so the critic carries it; but the book's p. 17
-    counts honesty among the linked premises the audience must accept, and calls this
-    question a second premise (see the discrepancy on CQ2). Since step C5.2 the game
-    asks this paraphrase as CQ:honesty, at dishonest(W); before, it shared CQ:trustworthiness
-    with expert opinion, which asks at untrustworthy(W), and its text added bias and
-    dropped reliability.
+  targets: [{formula: dishonest(W), locus: exception}, {formula: 'unreliable_in_domain(W,D)',
+      locus: exception}]
+  note: 'The book asks whether the source is honest and reliable: dishonest(W) encodes
+    the first and, since decision D010 (proposal D186, change 6), unreliable_in_domain(W,D)
+    the second, a source sincere but not reliable on the claim, scoped to its domain;
+    before, a charge of mere unreliability was put against position_to_know(W,D).
+    walton.yml and the game make both exceptions, so the critic carries them; but
+    the book''s p. 17 counts honesty among the linked premises the audience must accept,
+    and calls this question a second premise (see the discrepancy on CQ2). Since step
+    C5.2 the game asks this paraphrase as CQ:honesty, at dishonest(W); before, it
+    shared CQ:trustworthiness with expert opinion, which asks at untrustworthy(W),
+    and its text added bias and dropped reliability. The game''s core has the exception
+    unreliable_in_domain(W,D) since change 6, with no question of its own yet (the
+    game''s decision).'
   paraphrase: Is W a truthful and dependable source, or is there reason to doubt W's
     word?
   answer: 'The critic, who raises it with an argument. Against: evidence that W has
     lied before, or has a motive to mislead about S, which undercuts the argument
-    through dishonest(W). For: W''s record of truthful reports, and the absence of
-    any reason for W to deceive. A charge that W is honest but careless or unreliable
-    has no formula of its own; it is best put against position_to_know(W,D) (1/CQ1),
-    as a doubt about W''s access.'
-  status: drafted by Claude Code, 2026-10-22
+    through dishonest(W); or evidence that W, however sincere, is not a reliable source
+    on D (W often misremembers or misreads such matters, or passes on what others
+    say without checking it), which undercuts it through unreliable_in_domain(W,D).
+    For: W''s record of truthful and accurate reports on D, and the absence of any
+    reason for W to deceive or to err.'
+  status: drafted by Claude Code, 2026-12-24
 - id: 1/CQ3
   book:
     entry: "1"
@@ -267,14 +275,13 @@ discrepancies:
     treats honesty as a premise the audience must accept for the argument to succeed,
     which would make it an assumption (the proponent's burden), while walton.yml and
     the game make it an exception (the critic's).
-  decision: 'Decided 2026-11-22 (D010): Yes: position_to_know gets an exception for
-    a source who is sincere but not reliable on the claim, scoped to the claim''s
-    domain, beside dishonest(W). Not yet applied. Before: Follow walton.yml: the critic
-    must back a charge of dishonesty, as for expert_opinion''s trustworthiness question
-    (p. 33). p. 17 itself leaves open where premises end and questions begin. A charge
-    of mere unreliability goes against position_to_know(W,D). open: whether walton.yml
-    should add an exception for an unreliable but honest source.'
-  status: drafted by Claude Code, 2026-10-22
+  decision: 'Decided 2026-11-22 (D010) and applied 2026-12-24 (proposal D186, change
+    6): position_to_know has the exception unreliable_in_domain(W,D), a source sincere
+    but not reliable on the claim, scoped to the claim''s domain, beside dishonest(W),
+    and 1/CQ2 targets both. The burden follows walton.yml: the critic backs either
+    charge, as for expert_opinion''s trustworthiness question (p. 33); p. 17 itself
+    leaves open where premises end and questions begin.'
+  status: drafted by Claude Code, 2026-12-24
 - kind: other
   about: game questions
   detail: 'Since step C5.2 the game''s questions are this entry''s paraphrases (D009):
@@ -343,3 +350,8 @@ history:
     (an id over two formulas is split, the refinement of D094); game/CQ:field and
     1/CQ3 have the paraphrases CQ:field and CQ:opinion share with expert_opinion;
     the game-questions discrepancy and the notes say what changed.'
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'D010 applied (proposal D186, change 6): 1/CQ2 targets dishonest(W) and the
+    new exception unreliable_in_domain(W,D); its answer and note, and the discrepancy
+    on CQ2, say so'

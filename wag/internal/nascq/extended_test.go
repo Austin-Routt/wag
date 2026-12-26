@@ -62,7 +62,7 @@ func TestExtendAddsTheExtendedSchemesAndChangesNoBaseNode(t *testing.T) {
 	if len(n.BackupEdges) != len(base.BackupEdges) {
 		t.Errorf("%d backup edges, %d in the base data", len(n.BackupEdges), len(base.BackupEdges))
 	}
-	for _, wid := range []string{"cause_to_effect_modal", "cause_to_effect", "verbal_classification", "established_rule", "rule",
+	for _, wid := range []string{"cause_to_effect_modal", "cause_to_effect", "verbal_classification", "established_rule", "rule_prescriptive",
 		"negative_consequences_prudential", "practical_necessary_condition", "end_and_means_1", "practical_analogy_positive"} {
 		s := n.GetScheme("AS:" + wid)
 		if s == nil || !s.Extended || s.CarneadesID != wid || s.ThesisIndependent {
@@ -88,7 +88,8 @@ func TestExtendAddsTheExtendedSchemesAndChangesNoBaseNode(t *testing.T) {
 // types as an exception (under the same predicate, or the kind the generator
 // names) is raised by the critic at the exception and names the game's
 // question it follows; one of a kind the game asks alone at the inference is
-// asked there, as CQ:other_event is; any other keeps walton.yml's typing, an
+// asked there (none since change 6 (a), which asks CQ:other_event at sign's
+// exception more_reliable(A,B), D002); any other keeps walton.yml's typing, an
 // exception, provisionally, and a question about the inference as a whole is
 // asked there, provisionally (Gordon, Prakken and Walton 2007, p. 19; Walton
 // and Gordon 2015, p. 525; the review of 11 December, finding 10).
@@ -143,17 +144,26 @@ func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
 		t.Error("no provisional typing: the default (walton.yml's own) is not marked")
 	}
 	// The nine schemes the replays played with Other: their questions'
-	// loci, and the precedent each exception follows.
+	// loci, and the precedent each exception follows. The established
+	// rule's 55.1 CQ2 is asked at its exception since change 6 (D024,
+	// proposal D019-D020-D024-D026); before, it was a question about the
+	// inference, provisional too. Since change 6 (proposal D186) 14/CQ2
+	// targets the exception doubtful_classification(F,G) too (D032), so it
+	// is two questions, one per formula; and exception_to_rule's exception
+	// compares the precedent with the current case (D058), analogy's
+	// formula, typed as the game types analogy's.
 	want := map[string]string{
 		"CQ:cause_to_effect:28.CQ1":                                        "premise causes({E1},{E2})",
 		"CQ:cause_to_effect:28.CQ3":                                        "exception interference({E1},{E2}) CQ:intervening_actions",
 		"CQ:cause_to_effect_modal:28.CQ3":                                  "exception interference({E1},{E2}) CQ:intervening_actions",
-		"CQ:verbal_classification:14.CQ2":                                  "premise subclass({F},{G})",
+		"CQ:verbal_classification:14.CQ2.a":                                "premise subclass({F},{G})",
+		"CQ:verbal_classification:14.CQ2.b":                                "exception doubtful_classification({F},{G}) provisional",
+		"CQ:exception_to_rule:walton.difference_against":                   "exception difference_against({C},{C2},{S}) CQ:difference",
 		"CQ:established_rule:walton.valid":                                 "premise valid({R})",
-		"CQ:established_rule:55.1.CQ2":                                     "argument - provisional",
+		"CQ:established_rule:55.1.CQ2":                                     "exception conflicting_or_overriding_rule({R},{C}) provisional",
 		"CQ:negative_consequences_prudential:33.CQ3":                       "exception bad_outweighs({X},{C}) CQ:bad_outweighs",
 		"CQ:negative_consequences_prudential:walton.fails_to_avert":        "exception fails_to_avert({X},{C}) provisional",
-		"CQ:abduction:31.2.CQ2":                                            "argument - CQ:other_event",
+		"CQ:abduction:31.2.CQ2":                                            "exception more_coherent_explanation({T},{S}) CQ:other_event",
 		"CQ:distress:39.CQ4":                                               "exception great_side_effects({B},{X}) CQ:bad_outweighs",
 		"CQ:end_and_means_bad:walton.means_good_outweighs":                 "exception means_good_outweighs({X},{Y}) CQ:good_outweighs",
 		"CQ:harm_reduction:walton.preventable_otherwise":                   "exception preventable_otherwise({A},{E}) CQ:other_means",
@@ -192,7 +202,8 @@ func TestTheExtendedQuestionsAreTypedAsTheGameTypesThem(t *testing.T) {
 // Extend refuses what would change the base data: another format, a scheme,
 // a question or a Carneades identity the base data has, a backup edge, a
 // scheme that backs every question (thesis-independent), and an ask edge
-// of a base scheme.
+// of a base scheme; and a question whose bare negative presses one its scheme
+// does not ask alone at a premise.
 func TestExtendRefusesWhatWouldChangeTheBaseData(t *testing.T) {
 	scheme := func(cid string) string {
 		return `{"carneades_id": "` + cid + `", "name": "X", "semantic_type": "truth", "base_weight": 0.5, "variables": {}}`
@@ -208,6 +219,16 @@ func TestExtendRefusesWhatWouldChangeTheBaseData(t *testing.T) {
 		"independent": `{"format": "wag-nascq-extended/1", "schemes": {"AS:x": {"carneades_id": "x", "name": "X", "thesis_independent": true, "base_weight": 0.5}}}`,
 		"base edge": `{"format": "wag-nascq-extended/1", "schemes": {"AS:x": ` + scheme("x") + `},
 			"critical_questions": {"CQ:x": {"name": "Q"}}, "ask_edges": [{"cq": "CQ:x", "scheme": "AS:sign", "locus": "argument"}]}`,
+		// A bare negative presses a question the scheme asks alone at a
+		// premise (CQNode.Bare): not one it does not ask, nor one at an
+		// exception (the D047 review of change 6 (a), round 3, RULES 3).
+		"bare unasked": `{"format": "wag-nascq-extended/1", "schemes": {"AS:x": ` + scheme("x") + `},
+			"critical_questions": {"CQ:x": {"name": "Q", "bare": "CQ:y"}, "CQ:y": {"name": "Y"}},
+			"ask_edges": [{"cq": "CQ:x", "scheme": "AS:x", "locus": "premise", "pattern": "p({A})"}]}`,
+		"bare exception": `{"format": "wag-nascq-extended/1", "schemes": {"AS:x": ` + scheme("x") + `},
+			"critical_questions": {"CQ:x": {"name": "Q", "bare": "CQ:y"}, "CQ:y": {"name": "Y"}},
+			"ask_edges": [{"cq": "CQ:x", "scheme": "AS:x", "locus": "premise", "pattern": "p({A})"},
+				{"cq": "CQ:y", "scheme": "AS:x", "locus": "exception", "pattern": "e({A})"}]}`,
 	}
 	for name, file := range cases {
 		n := shippedNASCQ(t)

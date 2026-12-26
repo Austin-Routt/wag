@@ -45,7 +45,8 @@ premise_map:
 - entry: "17"
   label: Premise 2
   formulas: [{formula: 'needed_nonarbitrary(A,F)', locus: premise}]
-  note: unparsable; dropped at instantiation
+  note: upstream's formula is unparsable (a doubled parenthesis) and was dropped at
+    instantiation; WAG's cleaned walton.yml reads it as needed_nonarbitrary(A,F)
   status: generated
 - entry: "17"
   label: Premise 3
@@ -61,7 +62,8 @@ critical_questions:
     entry: "17"
     label: CQ1
   targets: [{formula: 'needed_nonarbitrary(A,F)', locus: premise}]
-  note: dropped at instantiation
+  note: upstream's formula is unparsable (a doubled parenthesis) and was dropped at
+    instantiation; WAG's cleaned walton.yml reads it as needed_nonarbitrary(A,F)
   paraphrase: ""
   answer: ""
   status: generated

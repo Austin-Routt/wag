@@ -21,14 +21,11 @@ differences:
     inconsistent_with_other_experts/1: Other experts disagree that %s.
     intervening_actions/2: Something else would have to happen, or be done, before %s could achieve %s.
     judged_positive_value/2: '%s is a positive value for %s.'
-    more_on_point/2: '%s is false in a case more on point than %s.'
     other_credible_sources_disagree/1: Other credible sources dispute %s.
     position_to_know/2: '%s is in a position to know about %s.'
     positive_affects/3: '%s supports the goal %s for %s.'
     reason_retaining_goal/2: '%s is a reason to keep the goal %s.'
-    relevant_differences/1: The case of %s differs in relevant ways.
     should_be_performed/1: '%s should be done.'
-    similar_case/1: '%s is a similar case.'
     strong_correlation/2: '%s and %s are strongly correlated.'
     true_in_situation/1: '%s holds in the current situation.'
     untrustworthy/1: '%s is not a trustworthy source.'
@@ -38,6 +35,11 @@ differences:
 - reason: 'The board''s sentence, with the book''s "generally" (D009: sign''s premise keeps it, since step C5.2).'
   templates:
     indicated_true/2: '%s is generally indicated when %s holds.'
+- reason: 'Sign''s exception with its arguments, more_reliable(A,B) (D002), which the game plays since change 6 (a).
+    The board''s words follow D002''s repair, "an event other than B accounts for A more reliably"; walton.yml''s
+    sentence, which proposal D186 gave it, says "something other than B".'
+  templates:
+    more_reliable/2: '%s is accounted for more reliably by an event other than %s.'
 negations:
   asserts/2: '%s does not say that %s.'
   bad/1: '%s is not bad.'
@@ -47,8 +49,10 @@ negations:
   biased/1: '%s is not biased.'
   bring_about_more_effectively/3: There is no way for %s to reach the state %s more effectively than %s.
   brings_about/2: Doing %s does not bring about %s.
+  corresponds/2: In the other case, the counterpart of %s is not %s.
   credible_source/2: '%s is not a credible expert on %s.'
   current_circumstances/1: The current situation is not %s.
+  difference_against/3: '%s and %s do not differ in a way that tells against %s.'
   dishonest/1: '%s is honest.'
   done_in_time/2: '%s cannot be done before the decision on action %s must be taken.'
   expert/2: '%s is not an expert in %s.'
@@ -76,7 +80,7 @@ negations:
   may_bring_about/2: There is no real chance that the action %s brings about %s.
   more_effective_means/4: 'For %s, %s would not realize %s more effectively than %s: not more surely, sooner or
     at lower cost.'
-  more_on_point/2: '%s is not false in any case more on point than %s.'
+  more_reliable/2: '%s is not accounted for more reliably by any event other than %s.'
   net_benefit/1: All told, the benefits of the action %s do not outweigh its costs.
   net_cost/1: All told, the costs of the action %s do not outweigh its benefits.
   other_credible_sources_disagree/1: No other credible source disputes %s.
@@ -87,13 +91,13 @@ negations:
   promote_more_effectively/3: There is no way for %s to promote the value %s more effectively than %s.
   realize_more_effectively/3: There is no way for %s to realize the goal %s more effectively than %s.
   reason_retaining_goal/2: '%s is no reason to keep the goal %s.'
-  relevant_differences/1: The case of %s does not differ in relevant ways.
   settles_whether/3: '%s would not settle, reliably enough for the decision, whether action %s brings about %s.'
   should_be_performed/1: '%s should not be done.'
-  similar_case/1: '%s is not a similar case.'
+  similar_to/2: '%s is not similar to %s.'
   strong_correlation/2: '%s and %s are not strongly correlated.'
   too_slight/2: In deciding on action %s, %s is not too slight a consequence to count.
   true_in_situation/1: '%s does not hold in the current situation.'
+  unreliable_in_domain/2: '%s is a reliable source on %s.'
   untrustworthy/1: '%s is a trustworthy source.'
   worth_finding_out_first/2: 'It is not worth finding out first whether action %s would bring about %s: that possibility
     counts in deciding on the action now.'

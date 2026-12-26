@@ -32,6 +32,22 @@ import (
 //     against its target, a conclusion or premise of its target's instance:
 //     the formula's negation, or of an evaluation its contrary; a bare
 //     assertion (none) at a premise its own statement, never that premise;
+//   - R24 (guidelines §3.2; D024, D186; since round 3 of change 6's D047
+//     review): a conclusion of the rule family is about one case: no
+//     instance binds exception_to_rule's S, or the bridge from an
+//     exceptional case's C, for another case than the one an instance of
+//     the record or of the annotator's other records binds it for;
+//   - R25 (D011; guidelines §8 item 6; since the same round): a bridge from
+//     popular opinion, or a supplied premise reason_in_favor(A), has its
+//     parent: a secondary popular_opinion instance of the record that
+//     concludes it;
+//   - R26 (D138; guidelines §6 item 3, §8 R6.1), when it is asked for
+//     (Collection.D138Steps, validate.py's --d138-steps): a backing or an
+//     amendment takes no generic step over its own argument, so its primary
+//     instance is no defeasible_modus_ponens or other step from the
+//     conclusion of another of its instances that has a scheme of its own.
+//     validate.py reports it when it is not asked for; this check, whose
+//     every finding is a problem, does not check it then;
 //   - every atom of its formulas and bindings is an atom of the lexicon, or
 //     one the record proposes with its English (D142, as amended; change 3),
 //     and no atom it proposes is the lexicon's;
@@ -394,6 +410,20 @@ func contains(xs []string, x string) bool {
 	return false
 }
 
+// answerSchemes are the answer schemes (D075), validate.py's ANSWER_SCHEMES:
+// each concludes an exception of another scheme, so R11 places a claim whose
+// primary instance is one at an exception, and R22 leaves its conclusion to
+// R8. Both rules read this one list; until the review of 24 December 2026
+// (CODE-1) each kept its own, and both lacked change 6's
+// bridge_from_exceptional_case, which validate.py has.
+// TestAnswerSchemesAreValidatePys holds the list to validate.py's.
+var answerSchemes = []string{"bad_outweighs_good", "good_outweighs_bad", "better_means", "finding_out_first",
+	"factor_interference", "slight_consequence", "relevant_difference", "better_course",
+	"bridge_from_exceptional_case", "greater_good"}
+
+// isAnswerScheme reports whether a walton.yml scheme is an answer scheme.
+func isAnswerScheme(walton string) bool { return contains(answerSchemes, walton) }
+
 // lookupTarget is the instance a target names, as checkTarget reads it: an
 // instance id of the target claim, in the annotator's own annotation of that
 // claim; nil if it is none, or the claim is not annotated, or its record
@@ -508,14 +538,85 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 			}
 		}
 	}
+	// R25 (D011; proposal D186; guidelines §8 item 6; round 3 of change 6's
+	// D047 review, D186 6), as validate.py checks it: popular_opinion, the
+	// one scheme of walton.yml that concludes reason_in_favor(A), is the
+	// secondary instance of a claim that argues from general acceptance, and
+	// the bridge from popular opinion carries its conclusion to A, never
+	// counted beside it. So the premise reason_in_favor(A) of a bridge,
+	// whatever its status, and a premise or assumption reason_in_favor(A) of
+	// any other instance that is supplied, is the conclusion of a secondary
+	// popular_opinion instance of the same record, for the same A, read
+	// without spaces. Which instance the premise's note names is free text,
+	// which no rule reads.
+	var pops []int
+	for k, x := range insts {
+		in, _ := x.(map[string]any)
+		if sc, _ := in["scheme"].(map[string]any); sc["walton_id"] == "popular_opinion" {
+			pops = append(pops, k)
+		}
+	}
+	for k, x := range insts {
+		in, _ := x.(map[string]any)
+		sc, _ := in["scheme"].(map[string]any)
+		bridge := sc["walton_id"] == "bridge_from_popular_opinion"
+		ps, _ := in["premises"].([]any)
+		for _, y := range ps {
+			pm, _ := y.(map[string]any)
+			s, _ := pm["formula"].(string)
+			f := compact(s)
+			neg, p, args := parseFormula(f)
+			if role := pm["role"]; role != "premise" && role != "assumption" || neg || p != "reason_in_favor" || len(args) != 1 {
+				continue
+			}
+			if !bridge && pm["status"] != "supplied" {
+				continue
+			}
+			found, seen := false, []string(nil)
+			for _, j := range pops {
+				if j == k {
+					continue
+				}
+				o, _ := insts[j].(map[string]any)
+				cm, _ := o["conclusion"].(map[string]any)
+				g, _ := cm["formula"].(string)
+				g = compact(g)
+				isPrimary, _ := o["primary"].(bool)
+				switch {
+				case g == f && !isPrimary:
+					found = true
+				case g == f:
+					seen = append(seen, pyText(o["id"])+", which concludes it, is primary")
+				case g == "":
+					seen = append(seen, pyText(o["id"])+" concludes nothing")
+				default:
+					seen = append(seen, pyText(o["id"])+" concludes "+g)
+				}
+			}
+			if found {
+				continue
+			}
+			why := ""
+			if len(seen) > 0 {
+				why = " (" + strings.Join(seen, "; ") + ")"
+			}
+			cid := pyText(a["kialo_claim_id"])
+			if bridge {
+				add("R25 %s is popular opinion's bridge, but no secondary popular_opinion instance of %s concludes its premise %s%s: the bridge carries the reason that the claim's own popular_opinion instance concludes, and is never counted beside it (D011; guidelines §8 item 6)", pyText(in["id"]), cid, f, why)
+			} else {
+				add("R25 %s's premise %s is supplied, but no secondary popular_opinion instance of %s concludes it%s: popular_opinion is the one scheme that concludes reason_in_favor(A), so a supplied reason for A is the conclusion of the claim's own popular_opinion instance (D011; guidelines §8 item 6)", pyText(in["id"]), f, cid, why)
+			}
+		}
+	}
+	// R24 (guidelines §3.2; D024, D186): a conclusion of the rule family is
+	// about one case (checkOneCase).
+	out = append(out, checkOneCase(a, d, set)...)
 	// R11 (D075): an answer scheme's claim is at an exception, or is a
 	// fragment that backs a premise.
 	if own := primary(a); own != nil {
 		osc, _ := own["scheme"].(map[string]any)
 		at := func(part string) bool { return len(act) > 0 && act["part"] == part }
-		switch w, _ := osc["walton_id"].(string); w {
-		case "bad_outweighs_good", "good_outweighs_bad", "better_means", "finding_out_first",
-			"factor_interference", "slight_consequence", "relevant_difference", "better_course":
+		if w, _ := osc["walton_id"].(string); isAnswerScheme(w) {
 			if !at("exception") && !(osc["fit"] == "fragment" && at("premise")) {
 				add("R11 its primary instance is the answer scheme %s, but it is not at an exception", w)
 			}
@@ -541,12 +642,8 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 		claim, _ := act["claim"].(string)
 		own := primary(a)
 		osc, _ := own["scheme"].(map[string]any)
-		answer := false
-		switch osc["walton_id"] {
-		case "bad_outweighs_good", "good_outweighs_bad", "better_means", "finding_out_first",
-			"factor_interference", "slight_consequence", "relevant_difference", "better_course":
-			answer = true
-		}
+		w, _ := osc["walton_id"].(string)
+		answer := isAnswerScheme(w)
 		if ins := lookupTarget(set, claim, act["instance"], d); own != nil && !answer && ins != nil && isText && (part == "conclusion" || part == "premise") && contains(formulasOf(ins, part), compact(f)) {
 			tf := compact(f)
 			cm, _ := own["conclusion"].(map[string]any)
@@ -568,6 +665,14 @@ func (c *Collection) checkValidatorRules(a Annotation, d *Dataset, set map[strin
 					add("R22 an attack at the %s %s concludes %s, not %s (D138)", part, tf, got, strings.Join(want, " or "))
 				}
 			}
+		}
+	}
+	// R26 (D138; guidelines §6 item 3, §8 R6.1), when it is asked for: a
+	// backing or an amendment takes no generic step over its own argument
+	// (genericStep).
+	if c.D138Steps {
+		if m := genericStep(a); m != "" {
+			out = append(out, m)
 		}
 	}
 	out = append(out, checkDiscussionBatch(a, d, set)...)
@@ -879,6 +984,180 @@ func checkDiscussionBatch(a Annotation, d *Dataset, set map[string]Annotation) [
 		}
 	}
 	return out
+}
+
+// caseTie is a conclusion that an instance binds for a case, each without
+// spaces: exception_to_rule's S for its current case C2, the bridge from an
+// exceptional case's C (the established rule's) for its case X, which its
+// case_of(C,X) states.
+type caseTie struct{ conclusion, of, id, variable string }
+
+// caseTies is the ties of a record's instances, in its order.
+func caseTies(x Annotation) []caseTie {
+	var out []caseTie
+	xs, _ := x["instances"].([]any)
+	for _, y := range xs {
+		in, _ := y.(map[string]any)
+		sc, _ := in["scheme"].(map[string]any)
+		v, of := "", ""
+		switch sc["walton_id"] {
+		case "exception_to_rule":
+			v, of = "S", "C2"
+		case "bridge_from_exceptional_case":
+			v, of = "C", "X"
+		default:
+			continue
+		}
+		bm, _ := in["bindings"].(map[string]any)
+		if pyIsText(bm[v]) && pyIsText(bm[of]) {
+			out = append(out, caseTie{compact(bm[v].(string)), compact(bm[of].(string)), pyText(in["id"]), v})
+		}
+	}
+	return out
+}
+
+// checkOneCase is R24 (guidelines §3.2; D024, D058; proposal D186 #3 and
+// X4; round 3 of change 6's D047 review), as validate.py checks it across
+// the file: a conclusion of the rule family is about one case. No formula of
+// exception_to_rule ties its S to its current case C2; the guidelines bind S
+// to an atom for C2's conclusion, never to one that another case shares, as
+// the established rule's C, since an exception that names C2 leaves a shared
+// S standing through another case's application. So a conclusion that an
+// instance of the record binds for one case is bound by no instance, of the
+// record or of the annotator's other records of the dataset's claims, for
+// another: each such instance is refused, naming the others. Records that
+// break the field contract are not read (malformed). What the bindings do
+// not show is not refused: an established rule names no case, and two cases
+// whose conclusions are crossed, with nothing else binding either, are a
+// permutation of atoms that no formula tells apart. A conflict with a record
+// annotated later is said when that record is checked, and both are in a
+// run's report.
+func checkOneCase(a Annotation, d *Dataset, set map[string]Annotation) []string {
+	mine := caseTies(a)
+	if len(mine) == 0 {
+		return nil
+	}
+	cid, _ := a["kialo_claim_id"].(string)
+	all := append([]caseTie(nil), mine...)
+	for claim, x := range set {
+		if claim == cid || d != nil && d.Item(claim) == nil {
+			continue
+		}
+		if ties := caseTies(x); len(ties) > 0 && !malformed(set, claim, d) {
+			all = append(all, ties...)
+		}
+	}
+	var out []string
+	for _, t := range mine {
+		var others []caseTie
+		for _, o := range all {
+			if o.conclusion == t.conclusion && o.of != t.of {
+				others = append(others, o)
+			}
+		}
+		if len(others) == 0 {
+			continue
+		}
+		sort.Slice(others, func(i, j int) bool {
+			x, y := others[i], others[j]
+			if x.id != y.id {
+				return x.id < y.id
+			}
+			if x.variable != y.variable {
+				return x.variable < y.variable
+			}
+			return x.of < y.of
+		})
+		named := make([]string, len(others))
+		for i, o := range others {
+			named[i] = fmt.Sprintf("%s binds %s to it for the case %s", o.id, o.variable, o.of)
+		}
+		out = append(out, fmt.Sprintf("R24 %s binds %s to %s, its conclusion about the case %s, but %s: bind each case's conclusion to an atom of its own, never to one that another case shares, and name each case with one atom (guidelines §3.2; D024, D186)",
+			t.id, t.variable, t.conclusion, t.of, strings.Join(named, ", and ")))
+	}
+	return out
+}
+
+// genericStep is R26 (D138; guidelines §6 item 3, §8 R6.1), as validate.py
+// checks it: its message for a record whose primary instance is a generic
+// step over its own argument, "" for none. Where a claim's own argument stops
+// a step short of its target, the step is its primary instance and its own
+// argument a secondary one (M8): an attack's, which concludes against its
+// target exactly (D138, R22), and a claim's at an exception, which concludes
+// the exception or, in a defence there, its negation (R8). A backing
+// (premise_backing, or a cq_answer for a premise or an assumption of its
+// target, polarity for: a target's part premise names both) reaches in
+// content what it backs, and an amendment (action_amendment) is coded for its
+// amended action with its own scheme (OC6): for them no step is added to
+// restate the target's formula (R6.1). So, whatever its polarity, such a
+// record's primary instance (primary) is no defeasible_modus_ponens or other
+// step that takes as a premise (role premise: defeasible_modus_ponens's
+// ground, never its conditional defeasibly_implies(A,B)) the conclusion, read
+// without spaces, of another instance of the record that has a scheme of its
+// own (neither defeasible_modus_ponens, other nor none). It is said once, of
+// the first such instance in the record's order.
+func genericStep(a Annotation) string {
+	r, _ := a["role"].(map[string]any)
+	kind, _ := r["kind"].(string)
+	tg, _ := a["target"].(map[string]any)
+	act, _ := tg["actual"].(map[string]any)
+	if kind != "premise_backing" && kind != "action_amendment" && !(kind == "cq_answer" && r["polarity"] == "for" && act["part"] == "premise") {
+		return ""
+	}
+	// The primary instance, as primary reads it: the first one marked so,
+	// else the first.
+	insts, _ := a["instances"].([]any)
+	at := -1
+	for k, x := range insts {
+		in, _ := x.(map[string]any)
+		if in == nil {
+			continue
+		}
+		if at < 0 {
+			at = k
+		}
+		if p, _ := in["primary"].(bool); p {
+			at = k
+			break
+		}
+	}
+	if at < 0 {
+		return ""
+	}
+	step := insts[at].(map[string]any)
+	ssc, _ := step["scheme"].(map[string]any)
+	w, _ := ssc["walton_id"].(string)
+	if w != "defeasible_modus_ponens" && w != "other" {
+		return ""
+	}
+	grounds := map[string]bool{}
+	ps, _ := step["premises"].([]any)
+	for _, y := range ps {
+		pm, _ := y.(map[string]any)
+		s, _ := pm["formula"].(string)
+		f := compact(s)
+		neg, p, _ := parseFormula(f)
+		conditional := w == "defeasible_modus_ponens" && !neg && p == "defeasibly_implies"
+		if pm["role"] == "premise" && f != "" && !conditional {
+			grounds[f] = true
+		}
+	}
+	// The claim's own argument: the first other instance with a scheme of
+	// its own whose conclusion the step takes as a premise.
+	for k, x := range insts {
+		in, _ := x.(map[string]any)
+		sc, _ := in["scheme"].(map[string]any)
+		if k == at || in == nil || sc["walton_id"] == "defeasible_modus_ponens" || sc["walton_id"] == "other" || sc["walton_id"] == "none" {
+			continue
+		}
+		cm, _ := in["conclusion"].(map[string]any)
+		g, _ := cm["formula"].(string)
+		if g = compact(g); grounds[g] {
+			return fmt.Sprintf("R26 %s is a generic step (%s) over its own instance %s (%s), whose conclusion %s it takes as a premise: a backing or an amendment takes no step; its own argument is the primary instance (D138; guidelines §6 item 3, §8 R6.1)",
+				pyText(step["id"]), w, pyText(in["id"]), pyText(sc["walton_id"]), g)
+		}
+	}
+	return ""
 }
 
 // goals is an instance's goal premises, as goal_of_agent(P,G), sorted

@@ -412,7 +412,7 @@ func TestFormat1IsCheckedAsMade(t *testing.T) {
 	d, _ := builtin(t)
 	b, err := os.ReadFile("../../../docs/kialo-batch2/gold-format1.json")
 	if err != nil {
-		t.Skip("the docs are not here:", err)
+		t.Fatal("the docs are not here:", err)
 	}
 	// It is checked against the walton.yml it was made with, which format1/
 	// keeps beside it (D039: kept as it was), not as walton.yml is since.
@@ -457,7 +457,7 @@ func TestAgreementFieldsAcrossFormats(t *testing.T) {
 	d, _ := builtin(t)
 	b, err := os.ReadFile("../../../docs/kialo-batch2/gold-format1.json")
 	if err != nil {
-		t.Skip("the docs are not here:", err)
+		t.Fatal("the docs are not here:", err)
 	}
 	_, old, err := parseAnnotationFile(b)
 	if err != nil {
@@ -512,9 +512,11 @@ func TestAgreementFieldsAcrossFormats(t *testing.T) {
 	// another course at 13292.1#2's conclusion (scheme, role, cq, target_part, target_formula, bindings,
 	// instances); 13292.208 a cq_answer at 13292.104#2's link (role, cq, target_formula); 13292.190 against
 	// (polarity); M8 for 13292.29, a primary other (scheme, fit, bindings, instances); 13292.3's X (bindings).
-	want := map[string]float64{"scheme": 0.76, "fit": 0.98, "polarity": 0.98, "instances": 0.56, "target_formula": 0.755,
+	// Change 6 (2026-12-24, recode_c6.py; proposal D019-D020-D024-D026, D026): 13292.46's primary instance is
+	// rule in format 1 and rule_prescriptive since the recode, binding A and C (scheme, bindings, instances).
+	want := map[string]float64{"scheme": 0.74, "fit": 0.98, "polarity": 0.98, "instances": 0.54, "target_formula": 0.755,
 		"role": 0.878, "target_part": 0.857, "cq": 0.796, "target_instance": 0.673, "target_instance_v2": 0.673,
-		"bindings": 0.74, "target_claim": 0.86, "re_parented": 0.96}
+		"bindings": 0.72, "target_claim": 0.86, "re_parented": 0.96}
 	unsettled := map[string]bool{"role": true, "cq": true, "target_part": true, "target_instance": true, "target_instance_v2": true, "target_formula": true}
 	for _, f := range Fields {
 		fa := p.Fields[f]
@@ -595,7 +597,7 @@ func TestAgreementLeavesUnresolvedOut(t *testing.T) {
 func TestFormat1TargetOfAnUnflaggedLoneInstance(t *testing.T) {
 	b, err := os.ReadFile("../../../docs/kialo-batch2/gold-format1.json")
 	if err != nil {
-		t.Skip("the docs are not here:", err)
+		t.Fatal("the docs are not here:", err)
 	}
 	_, old, err := parseAnnotationFile(b)
 	if err != nil {
@@ -1647,7 +1649,7 @@ func TestFormat1FragmentConclusions(t *testing.T) {
 	d, c := builtin(t)
 	b, err := os.ReadFile("../../../docs/kialo-batch2/gold-format1.json")
 	if err != nil {
-		t.Skip("the docs are not here:", err)
+		t.Fatal("the docs are not here:", err)
 	}
 	_, old, err := parseAnnotationFile(b)
 	if err != nil {

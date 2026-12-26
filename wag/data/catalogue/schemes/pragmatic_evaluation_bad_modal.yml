@@ -96,6 +96,9 @@ contrasts:
 - scheme: good_outweighs_bad
   text: ""
   status: todo
+- scheme: greater_good
+  text: ""
+  status: todo
 - scheme: positive_consequences_modal
   text: ""
   status: todo
@@ -105,6 +108,9 @@ contrasts:
     a harm it may lead to. Choose negative_consequences_modal for a verdict on an
     action (OC1).
   status: drafted by Claude Code, 2026-12-17
+- scheme: precaution
+  text: ""
+  status: todo
 - scheme: bridge_from_possible_good
   text: ""
   status: todo
@@ -135,6 +141,12 @@ contrasts:
     mood (the guidelines' mood of the link).
   status: drafted by Claude Code, 2026-12-17
 - scheme: pragmatic_evaluation_good_modal
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain_modal
   text: ""
   status: todo
 examples:

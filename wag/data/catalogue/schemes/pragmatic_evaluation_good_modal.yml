@@ -110,6 +110,9 @@ contrasts:
 - scheme: good_outweighs_bad
   text: ""
   status: todo
+- scheme: greater_good
+  text: ""
+  status: todo
 - scheme: positive_consequences_modal
   text: positive_consequences_modal concludes that an action may be worth doing for
     a good it may bring; pragmatic_evaluation_good_modal that a thing is good for
@@ -117,6 +120,9 @@ contrasts:
     action (OC1).
   status: drafted by Claude Code, 2026-12-17
 - scheme: negative_consequences_modal
+  text: ""
+  status: todo
+- scheme: precaution
   text: ""
   status: todo
 - scheme: bridge_from_possible_good
@@ -150,6 +156,12 @@ contrasts:
   text: ""
   status: todo
 - scheme: pragmatic_evaluation_bad_modal
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain_modal
   text: ""
   status: todo
 examples:

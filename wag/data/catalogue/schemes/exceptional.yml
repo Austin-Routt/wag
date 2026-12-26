@@ -14,78 +14,185 @@ walton:
   id: exceptional
   title: Argument For An Exceptional Case
   source: 'Douglas Walton, A Pragmatic Theory of Fallacy. Tuscaloosa and London: University
-    of Alabama Press, 1995, p. 148.'
+    of Alabama Press, 1995, p. 147.'
 formulas:
-  variables: [A, X]
+  variables: [R, X]
   premises:
-  - rule_can_waived(X)
-  - case_exception(A)
+  - waivable_for_exceptions(R)
+  - case_exception(R,X)
   assumptions:
-  - case_exception(A)
+  - exception_backed(R,X)
   conclusions:
-  - rule_waived(A)
+  - rule_waived(R,X)
 book:
 - entry: "56"
   title: Argument For An Exceptional Case
   pages: "344"
   match: exact
-  note: Same title ("Exceptional Case"); source A Pragmatic Theory of Fallacy 1995
-    (walton.yml prints p. 148, the book p. 147 and also Erlbaum 1996, p. 93).
+  note: 'Same title ("Exceptional Case"); source A Pragmatic Theory of Fallacy 1995,
+    p. 147 (walton.yml printed p. 148, point (e); the book also cites Erlbaum 1996,
+    p. 93). Since D104 every formula names the rule R, and every one but the major
+    premise, a general premise about R and any case (the book binds its case there),
+    names the case X (choice (C1)): the entry ties the case of its minor premise to
+    the case of its conclusion.'
   status: generated
 families:
 - family: F20
   name: Rules, exceptions and excuses
   relation: counterpart
-  note: waives the rule
+  note: 'waives the rule: of established_rule, whose application it answers, waived
+    for the case (55.1''s third question; decision D104 binds its rule and its case)'
   status: generated
 premise_map:
 - entry: "56"
   label: Major Premise
-  formulas: [{formula: rule_can_waived(X), locus: premise}]
-  note: X is not linked to the case A
+  formulas: [{formula: waivable_for_exceptions(R), locus: premise}]
   status: generated
 - entry: "56"
   label: Minor Premise
-  formulas: [{formula: case_exception(A), locus: premise}]
+  formulas: [{formula: 'case_exception(R,X)', locus: premise}]
   status: generated
 - entry: "56"
   label: Conclusion
-  formulas: [{formula: rule_waived(A), locus: conclusion}]
+  formulas: [{formula: 'rule_waived(R,X)', locus: conclusion}]
   status: generated
 critical_questions:
 - id: 56/CQ1
   book:
     entry: "56"
     label: CQ1
-  targets: [{formula: case_exception(A), locus: premise}]
-  note: the same formula is a premise and an assumption
-  paraphrase: ""
-  answer: ""
-  status: generated
+  targets: [{formula: 'case_exception(R,X)', locus: premise}]
+  note: 'whether X is of a kind already recognized: a yes backs the premise; a bare
+    no does not deny it and presses CQ2, whose evidence, exception_backed(R,X), may
+    still make it out; a reasoned denial that X is an exception at all answers CQ1
+    at case_exception(R,X) (the D047 review of change 6 (a), round 3, RULES #3)'
+  paraphrase: Is X an exception of a kind already recognized under R?
+  answer: 'The proponent, once asked: the premise case_exception(R,X) is the claim''s
+    to back. Against: a reason why X is no exception to R at all, beyond its being
+    of no recognized kind, a cq_answer at case_exception(R,X) naming 56 CQ1 (the guidelines''
+    OC19). A reply that only says that X is of no recognized kind presses 56/CQ2 instead,
+    asking for the evidence that exception_backed(R,X) presumes: the book asks, for
+    a case that is not recognized, whether evidence that the rule does not apply to
+    it can be given (p. 344; the D047 review of change 6 (a), round 1).'
+  status: drafted by Claude Code, 2026-12-25
 - id: 56/CQ2
   book:
     entry: "56"
     label: CQ2
-  targets: []
-  paraphrase: ""
-  answer: ""
-  status: generated
+  targets: [{formula: 'exception_backed(R,X)', locus: assumption}]
+  note: 'for a case of no recognized kind, evidence that R does not reach it: presumed
+    until asked (the design''s mapping, DESIGN.md §5; D104 binds its formulas)'
+  paraphrase: If X is no recognized exception, what evidence shows that R does not
+    reach it?
+  answer: 'The proponent, once asked: the assumption exception_backed(R,X) is presumed
+    until it is asked, then the proponent must show, for a case of no recognized kind,
+    that the rule does not reach it. A reply that only denies that X is of a recognized
+    kind asks this question; it does not argue against case_exception(R,X) (56/CQ1''s
+    answer).'
+  status: drafted by Claude Code, 2026-12-25
 - id: 56/CQ3
   book:
     entry: "56"
     label: CQ3
-  targets: []
-  paraphrase: ""
-  answer: ""
-  status: generated
+  targets: [{formula: 'case_exception(R,X)', locus: premise}]
+  note: 'a borderline case: comparable cases support the premise'
+  paraphrase: If X is a borderline case, which comparable cases were treated as exceptions
+    to R?
+  answer: 'The proponent, once asked: comparable cases treated as exceptions to R
+    back case_exception(R,X) for a borderline case. Against: that no comparable case
+    was treated so, a cq_answer naming 56 CQ3.'
+  status: drafted by Claude Code, 2026-12-24
 summary:
   text: ""
   status: todo
 contrasts:
-- scheme: rule
+- scheme: rule_physical_world_1
   text: ""
   status: todo
-examples: []
+- scheme: rule_physical_world_2
+  text: ""
+  status: todo
+- scheme: rule_mental_world
+  text: ""
+  status: todo
+- scheme: established_rule
+  text: ""
+  status: todo
+- scheme: established_rule_actor
+  text: ""
+  status: todo
+- scheme: rule_evaluative
+  text: ""
+  status: todo
+- scheme: rule_prescriptive
+  text: ""
+  status: todo
+- scheme: regulative_rule
+  text: ""
+  status: todo
+- scheme: bridge_from_exceptional_case
+  text: Choose exceptional for the claim that the rule can be waived for the case,
+    rule_waived(R,X); choose the bridge for the step from that, with the waiver in
+    effect, to the established rule's exception for a conclusion about the case.
+  status: drafted by Claude Code, 2026-12-24
+- scheme: exception_to_rule
+  text: ""
+  status: todo
+- scheme: plea_for_excuse
+  text: Choose exceptional when the case is said to be an exception the rule can be
+    waived for, the rule set aside for this case; choose plea_for_excuse when an agent
+    who broke a rule asks to be spared its sanction because of an excuse, the sanction
+    lifted for this act.
+  status: drafted by Claude Code, 2026-12-24
+- scheme: defeasible_modus_ponens
+  text: ""
+  status: todo
+- scheme: treat_alike
+  text: ""
+  status: todo
+- scheme: definition_unfolding
+  text: ""
+  status: todo
+examples:
+- text: Ana missed Tuesday's statistics paper because she was in hospital for an operation.
+    The board's zero rule for missed papers can be waived for any case that is an
+    exception to it, and hers is one; so the rule can be waived for her paper.
+  coding: 'exceptional: R = the exam board''s zero rule for missed papers; X = Ana''s
+    paper, missed for an operation. Pressed with 56/CQ1: "Her case is no exception
+    at all: the board lets a candidate move a paper that clashes with a planned absence,
+    and Ana, whose operation was booked months ahead, never asked to." Pressed with
+    56/CQ2: "As her case is no recognized exception, something must show that the
+    zero rule does not reach an absence like hers, and nothing has been offered."
+    The case of the premises is the case of the conclusion, and the rule is the one
+    waived (D104). The 56/CQ1 reply argues that her case is no exception, with a reason
+    beyond its being of no recognized kind; a reply that only says it is of no recognized
+    kind presses 56/CQ2, as the second does, and the claimant then owes its evidence,
+    exception_backed(R,X). The example of precedent_slippery_slope''s entry argues
+    the negation of the second premise, for the same rule and case. Invented (proposal
+    D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
+- text: The clubhouse's no-dogs rule can be waived for any case that is an exception
+    to it, and Mr Price's guide dog is one; so the rule can be waived for his visit
+    with it.
+  coding: 'exceptional: R = the clubhouse''s no-dogs rule; X = Mr Price''s visit with
+    his guide dog. Pressed with 56/CQ3: "His dog is still in training, not yet a qualified
+    guide dog: a borderline case, and the club has never let in a dog in training."
+    Pressed with a challenge of waivable_for_exceptions(R): "The no-dogs rule comes
+    from the food-hygiene licence of the clubhouse kitchen, which the club has no
+    power to waive, even for a case it would count an exception." Invented (proposal
+    D019-D020-D024-D026, version 6).'
+  status: drafted by Claude Code, 2026-12-25
+- text: The board's rules say that a candidate in hospital on the day of a paper sits
+    it later, and Ana was in hospital on Tuesday; so the board must let her sit the
+    statistics paper later.
+  coding: 'Near miss of exceptional: it is established_rule (C = the board must let
+    Ana sit the statistics paper later; R = the board''s rule for candidates in hospital).
+    The board''s rules provide for her case themselves, so the argument applies a
+    rule, the provision for candidates in hospital: an established rule, not a claim
+    that the zero rule can be waived for an exception to it. Invented (proposal D019-D020-D024-D026,
+    version 6).'
+  near_miss: true
+  status: drafted by Claude Code, 2026-12-24
 discrepancies: []
 classification:
   source: ""
@@ -107,3 +214,26 @@ history:
   by: wag-cli --catalogue-gen
   what: skeleton generated from walton.yml, links.json, families.json and the game's
     NASCQ
+- date: "2026-12-24"
+  by: Claude Code
+  what: its questions' texts and the examples of proposal D019-D020-D024-D026, version
+    6 (change 6 (a)); a contrast with plea_for_excuse and one with the bridge
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 1 (the rule family''s #3): 56/CQ1''s
+    and CQ2''s answers say that a reply that only denies recognition presses 56/CQ2''s
+    evidence; the major premise''s template reads "any case" (the owner''s choice
+    3)'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (NF4; X1, the check''s finding):
+    the examples brought into line with proposal D019-D020-D024-D026 as round 2 revised
+    it ("any case" in the waivable premise, Ana''s 56/CQ1 reply and its note on 56/CQ2),
+    and the guide dog''s challenge of waivable_for_exceptions(R) worded so that it
+    denies the general major premise, that the club has no power to waive the rule
+    even for a case it would count an exception'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 3 (RULES #3): 56/CQ1''s note as links.json
+    has it: a bare no presses 56/CQ2, which the extended layer asks in its place,
+    and a reasoned denial answers 56/CQ1 at case_exception(R,X)'

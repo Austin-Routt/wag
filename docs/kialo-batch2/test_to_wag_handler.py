@@ -195,11 +195,13 @@ class Handler(unittest.TestCase):
                 # since its label is `revealed` and 13292.208 is a challenge again (the review of game-moves); 40 (28)
                 # since the replay routes of 11 December: the fragments, 13292.218 held back here, are as intended
                 # (§3.4), and so are the claims at a secondary instance, now played (§3.5: 13292.182, .194, .198, .202);
-                # with the thesis-independent binding (§3.7), 13292.224 would be, but it is the cascade here.
+                # with the thesis-independent binding (§3.7), 13292.224 would be, but it is the cascade here; 41 (29)
+                # since change 6 (a): 13292.61 plays with the game's analogy in its two-case form (D001), as intended,
+                # where the game's old form refused its bindings (S2) and it was played with Other.
                 m = rows['13292.224']
                 self.assertEqual((m['played'], m['integration'], m.get('played_without_target')),
                                  ('new', 'cascade', '13292.218'))
-                self.assertEqual((rep['integration']['as_intended'], rep['as_intended_not_other']), (40, 28))
+                self.assertEqual((rep['integration']['as_intended'], rep['as_intended_not_other']), (41, 29))
         # What stays as intended, as V4 found it: four amendments, and four moves about the claim or its negation.
         self.assertEqual(kept, {('13292.115', '13292.121', 'lands'), ('13292.7', '13292.180', 'lands'),
                                 ('13292.7', '13292.36', 'lands'), ('13292.7', '13292.56', 'lands'),

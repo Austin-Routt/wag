@@ -20,7 +20,7 @@ formulas:
   premises:
   - correlated(E1,E2)
   assumptions:
-  - explanatory_theory(E1,E2)
+  - more_than_coincidence(E1,E2)
   exceptions:
   - causes_both(E1,E2)
   conclusions:
@@ -64,17 +64,20 @@ critical_questions:
   book:
     entry: "29"
     label: CQ2
-  targets: [{formula: 'explanatory_theory(E1,E2)', locus: assumption}]
-  note: walton.yml's assumption asks for a theory of how E1 causes E2; the book asks
-    more widely for any reason to rule out coincidence (see the discrepancy on CQ2).
+  targets: [{formula: 'more_than_coincidence(E1,E2)', locus: assumption}]
+  note: Since decision D018 (proposal D186, change 6) the assumption is more_than_coincidence(E1,E2),
+    a reason against coincidence, as the book asks; it was explanatory_theory(E1,E2),
+    a theory of how E1 causes E2, which is one such reason (links.json records the
+    migration).
   paraphrase: What reason is there to think that the link between E1 and E2 is more
     than chance?
   answer: 'The proponent, once asked: the assumption holds until it is questioned.
     Against: showing that nothing beyond the bare co-occurrence supports the link
-    (no account of how E1 could produce E2, no repetition in other samples), which
-    undermines explanatory_theory(E1,E2). For: an account of how E1 produces E2, or
-    the association''s recurring in independent studies.'
-  status: drafted by Claude Code, 2026-10-22
+    (no account of how E1 could produce E2, no repetition in other samples, too few
+    cases to tell it from chance), which undermines more_than_coincidence(E1,E2).
+    For: an account of how E1 produces E2, the association''s recurring in independent
+    studies, or enough cases to rule chance out.'
+  status: drafted by Claude Code, 2026-12-24
 - id: 29/CQ3
   book:
     entry: "29"
@@ -109,6 +112,9 @@ contrasts:
     to a cause that may occur; choose correlation_to_cause when the point is to establish
     the link from the fact that the two go together.
   status: drafted by Claude Code, 2026-10-22
+- scheme: predicted_to_possible
+  text: ""
+  status: todo
 - scheme: sign
   text: Choose correlation_to_cause when the conclusion is a causal claim about two
     kinds of event; choose sign when a known association is used to infer, from a
@@ -123,22 +129,30 @@ contrasts:
 - scheme: factor_interference
   text: ""
   status: todo
+- scheme: bridge_from_causal_chain
+  text: ""
+  status: todo
+- scheme: bridge_from_causal_chain_modal
+  text: ""
+  status: todo
 examples:
 - text: Regions where people eat the most red meat also have the highest rates of
     heart disease, so red meat causes heart disease.
   coding: 'E1 = eating a lot of red meat; E2 = heart disease. Stated: correlated(E1,E2)
-    (the regional pattern). Supplied: explanatory_theory(E1,E2) (for instance, saturated
-    fat raising cholesterol). Conclusion: causes(E1,E2). A critic would raise causes_both(E1,E2):
-    wealth, smoking or age may differ between the regions and drive both.'
-  status: drafted by Claude Code, 2026-10-22
+    (the regional pattern). Supplied: more_than_coincidence(E1,E2) (for instance,
+    a known mechanism: saturated fat raising cholesterol). Conclusion: causes(E1,E2).
+    A critic would raise causes_both(E1,E2): wealth, smoking or age may differ between
+    the regions and drive both.'
+  status: drafted by Claude Code, 2026-12-24
 - text: Since the city put in protected bike lanes, cycling injuries have fallen on
     every street that got one; the lanes are what made cycling safer.
   coding: 'E1 = a protected bike lane on a street; E2 = fewer cycling injuries there.
-    Stated: correlated(E1,E2) (street by street, over time). Supplied: explanatory_theory(E1,E2)
-    (separating bikes from cars prevents collisions). Conclusion: causes(E1,E2). Open
-    to 29/CQ1 (were the streets compared with similar streets without lanes?) and
-    to 29/CQ3 (a city-wide drop in traffic over the same years).'
-  status: drafted by Claude Code, 2026-10-22
+    Stated: correlated(E1,E2) (street by street, over time). Supplied: more_than_coincidence(E1,E2)
+    (separating bikes from cars prevents collisions, a mechanism that tells against
+    chance). Conclusion: causes(E1,E2). Open to 29/CQ1 (were the streets compared
+    with similar streets without lanes?) and to 29/CQ3 (a safety programme that put
+    the lanes in and also lowered the speed limit on those streets, so producing both).'
+  status: drafted by Claude Code, 2026-12-25
 - text: Meta-analyses and reviews of studies and trials have shown again and again
     that meat reduction and vegetarianism results not in a decrease of health, but
     in better health, lower mortality and longer lifespans, …
@@ -162,16 +176,15 @@ discrepancies:
 - kind: book-walton
   about: CQ2
   detail: 'The book''s CQ2 asks for any reason to think the correlation is more than
-    a coincidence. walton.yml''s assumption explanatory_theory(E1,E2) asks for a theory
-    of how E1 causes E2, which is one such reason but not the only one: an association
-    that recurs across independent samples is another.'
-  decision: 'Decided 2026-11-22 (D018): Yes: the target of correlation''s second question
-    is widened to a reason against coincidence, with a predicate of its own and its
-    migration recorded. Not yet applied. Before: Keep the target. Until walton.yml
-    words the wider condition, read explanatory_theory(E1,E2) as "there is some reason,
-    beyond the co-occurrence, to think that E1 produces E2", and accept any such reason
-    as a positive answer. open: whether the owner wants the formula''s template widened.'
-  status: drafted by Claude Code, 2026-10-22
+    a coincidence. walton.yml''s assumption explanatory_theory(E1,E2) asked for a
+    theory of how E1 causes E2, which is one such reason but not the only one: an
+    association that recurs across independent samples is another.'
+  decision: 'Decided 2026-11-22 (D018) and applied 2026-12-24 (proposal D186, change
+    6): the target of 29/CQ2 is widened to a reason against coincidence, more_than_coincidence(E1,E2),
+    a predicate of its own; links.json records the migration from explanatory_theory(E1,E2).
+    A theory of how E1 produces E2, an association that recurs in independent samples,
+    or enough cases to rule chance out each answers it.'
+  status: drafted by Claude Code, 2026-12-24
 classification:
   source: independent
   reasoning: epistemic
@@ -221,3 +234,13 @@ history:
   what: 'Revised after the independent model check of cause_to_effect_modal, 2026-10-22
     (findings: the contrast with cause_to_effect sends a measure not yet adopted to
     cause_to_effect_modal)'
+- date: "2026-12-24"
+  by: Claude Code
+  what: 'D018 applied (proposal D186, change 6): 29/CQ2 targets more_than_coincidence(E1,E2);
+    its answer and note, the examples'' codings and the discrepancy on CQ2 say so'
+- date: "2026-12-25"
+  by: Claude Code
+  what: 'The D047 review of change 6 (a), round 2 (D186 P8, the check''s finding):
+    the bike lanes'' 29/CQ3 names a common cause that produces both the lanes and
+    the fall in injuries, a safety programme that also lowered the speed limit, not
+    a city-wide drop in traffic, which does not produce the lanes'

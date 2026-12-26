@@ -1396,4 +1396,420 @@ CHANGE5_D173 += [insert(2068, text, ADD, _D173, scheme='pragmatic_evaluation_bad
 CHANGE5_D173 += [insert(2068, text, ADD, _D173, scheme='pragmatic_evaluation_good_modal') for text in ['', '  - id: pragmatic_evaluation_good_modal', '    meta:', '      title: The Pragmatic Argument from a Possible Effect (positive, evaluative)', '      source: >', '        The pragmatic argument in its evaluative form (as pragmatic_evaluation_good), from an effect the thing', '        or event may lead to. D139 left the mood of the link to its application; WAG keeps the mood of a', '        consequence (D008), so a possible effect has a scheme of its own, whose premise', '        weighs_in_judging(X,G), that the prospect is likely or serious enough to count in judging X, is its', "        arguer's to support. D008's modal consequence schemes reach a practical conclusion through a bridge,", '        since a decision can wait until the possibility is found out; an evaluation decides nothing, so the', '        condition is a premise here. Its exception weighs what X leads to against the prospect of G, not', '        against G, since a good can outweigh a remote prospect and not the effect itself; that the prospect', '        does not count at all is a challenge to weighs_in_judging. Proposal D173 (change 5), after the reviews', "        of its first and second versions; to be decided under D047 in change 5's round. Not in the compendium.", '    variables: [X,G]', '    conclusions:', '      - good(X)', '    premises:', '      - may_lead_to(X,G)', '      - good(G)', '      - weighs_in_judging(X,G)', '    exceptions:', '      - bad_outweighs_prospect(X,G)']]
 CHANGE5_D173 += [insert(2068, text, ADD, _D173, scheme='pragmatic_evaluation_bad_modal') for text in ['', '  - id: pragmatic_evaluation_bad_modal', '    meta:', '      title: The Pragmatic Argument from a Possible Effect (negative, evaluative)', '      source: >', '        The pragmatic argument in its evaluative form, from an effect the thing or event may lead to, its', '        negative reading (as pragmatic_evaluation_good_modal), whose exception weighs what X leads to that is', '        good against the prospect of G. Not in the compendium.', '    variables: [X,G]', '    conclusions:', '      - bad(X)', '    premises:', '      - may_lead_to(X,G)', '      - bad(G)', '      - weighs_in_judging(X,G)', '    exceptions:', '      - good_outweighs_prospect(X,G)']]
 
-OPS += OWNER_REPAIRS + ADDITIONS + ANALOGY + CONSEQUENCES + D084 + PRACTICAL + CONSEQUENCES_C3 + PRACTICAL_C4 + FINDING_OUT_D095 + CAUSAL_D097 + EXAMPLE_FALSIFICATION_D014_D054 + CATALOGUE_ERRATA_D042_D154 + TITLES_D154 + CHANGE5_D173
+# ----------------------------------------------------------------------
+# 2026-12-24: the rule family (F20), proposal D019-D020-D024-D026, version 6 (change 6 (a), item A1), applied on
+# change 6 (a)'s branch and merged only if change 6's gate keeps it: decisions D019, D020, D024, D025 and D026
+# (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28), with the proposal's
+# recommended texts of its choices (C1)-(C7) pending the owner's answers to (C1), (C4) and (C6). Defeasible modus
+# ponens takes the defeasible rule premise and an exception for the case at hand; the established rule its two
+# exceptions and an actor and action form; argument from rules splits into an evaluative and a prescriptive form,
+# and rule is retired (its lines deleted, the first upstream scheme a decision removes); the regulative rule names its
+# addressee and scopes its excuse; the exceptional case names its rule and its case, its duplicated assumption
+# replaced by the target of 56 CQ2 (point (g)); a bridge carries an exceptional case to the established rule's third
+# exception; the precedent slope's conclusion names the rule. Templates are our own, or the schemes library's where
+# the decisions adopt its wording. Drafted op for op in edits_c6_rules_draft.py (removed at the application).
+
+_F20 = ("the rule family (F20), proposal D019-D020-D024-D026, version 6, change 6 (a): decisions D019, D020, D024, "
+        "D025 and D026 (the owner's standing rule of 2026-11-22) and D104-D108 (registered under it on 2026-11-28)")
+_D019 = _F20 + "; D019: defeasible modus ponens gets an exception for the case at hand, which names the rule's two ends"
+_D020 = _F20 + "; D020: its rule premise is defeasibly_implies(A,B), which walton.yml had unused, not the strict implies(A,B)"
+_D024 = (_F20 + "; D024: the established rule's exceptions, a conflicting or overriding rule (55.1 CQ2) and an exceptional "
+         "case or excuse (55.1 CQ3), each scoped to the rule R and the conclusion C, as the schemes library has them")
+_D025 = (_F20 + "; D025: the established rule's actor and action form, beside the generic form, as the schemes library's "
+         "established_rule_actor; it concludes must_do(P,A), the regulative rule's predicate")
+_D026 = (_F20 + "; D026: argument from rules (55.2) bound an evaluation E and a conduct C in its rule premise and its "
+         "conclusion, the book's slash; it becomes an evaluative and a prescriptive form, and rule is retired (choice (C2))")
+_D104 = (_F20 + "; D104: the exceptional case names its rule R and its case X (choice (C1): every formula names R, and "
+         "every one but the general major premise names X); exception_backed(R,X), 56/CQ2 presumed, replaces the "
+         "duplicate case_exception(A)")
+_D105 = (_F20 + "; D105: the regulative rule names its addressee, addressee_of(A,X), and scopes its excuse to the agent "
+         "and the act, excuse_or_overriding_duty(A,X), as the schemes library has them; the 0-ary excuse goes")
+_D108 = (_F20 + "; D108: from the exceptional case to the established rule's exception, a bridge with three premises "
+         "(choice (C5)): rule_waived(R,X), waiver_takes_effect(R,X) and case_of(C,X)")
+_PA = (_F20 + "; point (a), registered under D104: the precedent slope's conclusion names the rule, so that it still "
+       "meets the exceptional case's premise case_exception(R,X) for the same rule and case")
+_PE = _F20 + "; point (e): the exceptional case's source is Walton 1995, p. 147, where the scheme is; p. 148 holds the argument from precedent"
+_PB = (_F20 + "; point (b): a template corrected, our own words or the schemes library's (applicable/1 of a rule, not of "
+       "an argument; the book's slash printed as 'prohibited -obligatory-' in the obligation form)")
+_PF = _F20 + "; point (f), D105: excuse/0 goes with the 0-ary excuse; it is used by no scheme"
+_T = "template for proposal D019-D020-D024-D026's schemes, in our own words"
+_TL = "template for proposal D019-D020-D024-D026's schemes, the schemes library's (D024, D025, D105)"
+_TC4 = ("template for proposal D019-D020-D024-D026's schemes, in our own words (choice (C4): the schemes library's "
+        "repeats eight words of 55.3's rebuttal factor, D043)")
+# Two templates reworded on 2026-12-25, after the D047 review of change 6 (a), round 1 (the workspace's
+# verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md), as the owner's choices 2 and 3 have them (the owner took the
+# developer's recommendations): the actor form's warrant as the book's conditional (RULES #2), and the exceptional
+# case's major premise over any case (RULES #3).
+_TR2 = ("template for proposal D019-D020-D024-D026's schemes, in our own words, reworded after the D047 review of change "
+        "6 (a), round 1 (2026-12-25), as choice ")
+_RULE25 = ("the owner's rule of 2026-12-25 (choices of wording and form are the developer's, decided from the literature, WAG's goals, tests and logic, and a rewording must read more plainly)")
+_R3APP = ("; reworded after the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md) (RULES #1), settled by the developer under " + _RULE25 + ": applicable(R) names the rule alone, and every application of R on a board shares it, so it says that R governs the matter it is applied to; that R reaches the case at hand is has_conclusion(R,C)'s (OC19)")
+_TW = (_TR2 + "2 has it (RULES #2), settled by the developer under " + _RULE25 + ": the warrant is the book's "
+       "conditional, 55.1's major premise, in its own words and CQ1's (Walton, Reed and Macagno 2008, p. 343: types of "
+       "actions that include A, which x must carry out unless the case is an exception), where the schemes library's "
+       "words asserted the duty the argument concludes (D025)")
+_TX = (_TR2 + "3 has it (RULES #3), settled by the developer under " + _RULE25 + ": any case, as 56's major premise "
+       "is general over its case (Walton, Reed and Macagno 2008, p. 344: if the case of x is an exception, the rule can "
+       "be waived in the case of x), choice (C1)'s decided wording")
+
+RULES_F20 = [
+    # ---- the templates: eighteen added, in alphabetical order, three changed, one removed --------------------------
+    insert(18, '  action_rule_excuse/4: "Case %s supplies an exception, extenuating circumstance or excuse under rule %s for actor %s\'s noncompliance with action %s."', ADD, _TL),
+    insert(19, '  addressee_of/2: "%s is subject to the rule concerning %s."', ADD, _TL),
+    sub(34, '"Argument %s is applicable."', '"Rule %s governs the matter it is applied to."', OWN, _PB + _R3APP),
+    insert(76, '  case_exception/2: "%[2]s is an exception to %[1]s."', ADD, _T),
+    insert(77, '  case_of/2: "%s is a conclusion about the case %s."', ADD, _T),
+    insert(97, '  conflicting_action_rule/4: "In case %s, an established rule conflicts with or overrides rule %s for actor %s and action %s."', ADD, _TL),
+    insert(97, '  conflicting_or_overriding_rule/2: "Another established rule conflicts with or overrides rule %s in its application to conclusion %s."', ADD, _TL),
+    sub(118, '"One must not do what is prohibited -obligatory-."',
+        '"What is obligatory must be done, and what is prohibited must not be done."', OWN, _PB),
+    insert(123, '  established_action_rule/4: "In case %s, rule %s is established for actor %s and requires action %s as an instance of its action types."', ADD, _TL),
+    insert(123, '  established_action_warrant/4: "In case %s, if rule %s is established for actor %s and requires types of actions that include %s, then the actor must carry it out unless the case is an exception."', ADD, _TW),
+    insert(124, '  evaluation_justified/1: "The evaluation %s is justified."', ADD, _T),
+    insert(130, '  exception_backed/2: "Unless %[2]s is a recognized kind of exception to %[1]s, there is evidence that the rule does not reach that case."', ADD, _T),
+    insert(131, '  excuse_or_overriding_duty/2: "%s has a good excuse, or a weightier duty, that sets aside the rule on %s."', ADD, _TC4),
+    delete(132, '  excuse/0: "The agent has an adequate excuse or an overriding duty."', OWN, _PF),
+    sub(248, '"%s is prohibited -obligatory-."', '"%s is obligatory."', OWN, _PB),
+    insert(323, '  rule_conduct/2: "When %s is the case, the conduct %s is required."', ADD, _T),
+    insert(323, '  rule_evaluation/2: "When %s is the case, the evaluation %s is justified."', ADD, _T),
+    insert(323, '  rule_excepted/2: "The defeasible rule from %s to %s has an exception in this case."', ADD, _T),
+    insert(323, '  rule_exception_or_excuse/2: "An exceptional case or an adequate excuse defeats rule %s in its application to conclusion %s."', ADD, _TL),
+    insert(326, '  rule_waived/2: "%s can be waived for %s."', ADD, _T),
+    insert(388, '  waivable_for_exceptions/1: "%s can be waived for any case that is an exception to it."', ADD, _TX),
+    insert(388, '  waiver_takes_effect/2: "The waiver of %s for %s takes effect, since the rule\'s own terms except the case or the waiver has been granted."', ADD, _T),
+
+    # ---- precedent_slippery_slope (inserted after line 1573 by ADDITIONS): point (a) ---------------------------------
+    sub(1573, "¬case_exception(C0)", "¬case_exception(R,C0)", OWN, _PA, scheme="precedent_slippery_slope"),
+
+    # ---- rule (lines 1618-1629): retired (D026, choice (C2)); line 1630, the blank line after it, stays ---------------
+] + [delete(n, before, OWN, _D026, scheme="rule") for n, before in [
+    (1618, "  - id: rule"),
+    (1619, "    meta:"),
+    (1620, "      title: Argument From Rules - From Rules"),
+    (1621, "      source: >"),
+    (1622, '             Peter Jan Schellens and Menno De Jong, "Argumentation Schemes in Persuasive  Brochures.'),
+    (1623, '             "Argumentation 18, 2004, p. 311.'),
+    (1624, "    variables: [E,A,C] "),
+    (1625, "    conclusions:"),
+    (1626, "      - evaluation_justified(E,C)"),
+    (1627, "    premises:"),
+    (1628, "      - evaluation(A,E,C)"),
+    (1629, "      - case(A)"),
+]] + [insert(1617, text, ADD, _D026, scheme="rule_evaluative") for text in [
+    "  - id: rule_evaluative",
+    "    meta:",
+    "      title: Argument From Rules - Evaluative Form",
+    "      source: >",
+    "        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University",
+    "        Press, ch. 9, entry 55.2 (its evaluative reading), p. 343. Peter Jan Schellens and Menno De Jong,",
+    '        "Argumentation Schemes in Persuasive Brochures." Argumentation 18, 2004, p. 311. Decision D026.',
+    "    variables: [A,E]",
+    "    conclusions:",
+    "      - evaluation_justified(E)",
+    "    premises:",
+    "      - rule_evaluation(A,E)",
+    "      - case(A)",
+    "",
+]] + [insert(1617, text, ADD, _D026, scheme="rule_prescriptive") for text in [
+    "  - id: rule_prescriptive",
+    "    meta:",
+    "      title: Argument From Rules - Prescriptive Form",
+    "      source: >",
+    "        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University",
+    "        Press, ch. 9, entry 55.2 (its prescriptive reading), p. 343. Peter Jan Schellens and Menno De Jong,",
+    '        "Argumentation Schemes in Persuasive Brochures." Argumentation 18, 2004, p. 311. Decision D026.',
+    "    variables: [A,C]",
+    "    conclusions:",
+    "      - is_required(C)",
+    "    premises:",
+    "      - rule_conduct(A,C)",
+    "      - case(A)",
+]] + [
+    # ---- regulative_rule (lines 1631-1643): D105 ---------------------------------------------------------------------
+    insert(1641, "      - addressee_of(A,X)", OWN, _D105, scheme="regulative_rule"),
+    sub(1643, "- excuse", "- excuse_or_overriding_duty(A,X)", OWN, _D105, scheme="regulative_rule"),
+
+    # ---- exceptional (lines 1645-1658): D104, point (e) --------------------------------------------------------------
+    sub(1650, "p. 148", "p. 147", OWN, _PE, scheme="exceptional"),
+    sub(1651, "[A,X]", "[R,X]", OWN, _D104, scheme="exceptional"),
+    sub(1653, "rule_waived(A)", "rule_waived(R,X)", OWN, _D104, scheme="exceptional"),
+    sub(1655, "rule_can_waived(X)", "waivable_for_exceptions(R)", OWN, _D104, scheme="exceptional"),
+    sub(1656, "case_exception(A)", "case_exception(R,X)", OWN, _D104, scheme="exceptional"),
+    sub(1658, "case_exception(A)", "exception_backed(R,X)", OWN, _D104, scheme="exceptional"),
+] + [insert(1659, text, ADD, _D108, scheme="bridge_from_exceptional_case") for text in [
+    "  - id: bridge_from_exceptional_case",
+    "    meta:",
+    "      title: From an Exceptional Case to the Established Rule's Exception (bridge)",
+    "      source: >",
+    "        WAG's bridge (decisions D108 and D024): when an established rule R can be waived for a case X (the argument",
+    "        for an exceptional case, compendium entry 56, p. 344), the waiver takes effect (the rule's own terms except",
+    "        the case, or the waiver has been granted) and C is the conclusion about X, an exceptional case defeats R in",
+    "        its application to C, the exception rule_exception_or_excuse(R,C) that the argument from an established",
+    "        rule takes for its third question (55.1, p. 343). Walton (A Pragmatic Theory of Fallacy, 1995, p. 147)",
+    "        presents the exceptional case as the critic's reply to that question, and so does the book itself (pp.",
+    "        71-72), where the scheme for it follows the established rule's third question. Not in the compendium.",
+    "    variables: [R,X,C]",
+    "    conclusions:",
+    "      - rule_exception_or_excuse(R,C)",
+    "    premises:",
+    "      - rule_waived(R,X)",
+    "      - waiver_takes_effect(R,X)",
+    "      - case_of(C,X)",
+    "",
+]] + [
+    # ---- defeasible_modus_ponens (lines 1798-1805): D020, D019 -------------------------------------------------------
+    sub(1803, "implies(A,B)", "defeasibly_implies(A,B)", OWN, _D020, scheme="defeasible_modus_ponens"),
+    insert(1805, "    exceptions:", OWN, _D019, scheme="defeasible_modus_ponens"),
+    insert(1805, "      - rule_excepted(A,B)", OWN, _D019, scheme="defeasible_modus_ponens"),
+
+    # ---- established_rule (lines 1807-1819): D024 --------------------------------------------------------------------
+    insert(1819, "    exceptions:", OWN, _D024, scheme="established_rule"),
+    insert(1819, "      - conflicting_or_overriding_rule(R,C)", OWN, _D024, scheme="established_rule"),
+    insert(1819, "      - rule_exception_or_excuse(R,C)", OWN, _D024, scheme="established_rule"),
+] + [insert(1820, text, ADD, _D025, scheme="established_rule_actor") for text in [
+    "  - id: established_rule_actor",
+    "    meta:",
+    "      title: Argument from an Established Rule - Actor and Action Form",
+    "      source: >",
+    "        Walton, Douglas and Reed, Chris and Macagno, Fabrizio (2008). Argumentation Schemes. Cambridge University",
+    "        Press, ch. 9, entry 55.1, p. 343. As the schemes library has it (decision D025): the case, the rule, the",
+    "        agent and the action type the entry names.",
+    "    variables: [C,R,P,A]",
+    "    conclusions:",
+    "      - must_do(P,A)",
+    "    premises:",
+    "      - established_action_rule(C,R,P,A)",
+    "      - established_action_warrant(C,R,P,A)",
+    "    exceptions:",
+    "      - conflicting_action_rule(C,R,P,A)",
+    "      - action_rule_excuse(C,R,P,A)",
+    "",
+]]
+
+# ----------------------------------------------------------------------
+# 2026-12-24: change 6's catalogue, part (a), proposal D186: the decided fixes the register's audit of 2026-12-21
+# listed (D002, D010 to D013, D015 to D018, D032, D034 to D038, D058), D083's C008 and C013, each a domain version, and
+# two arity faults the developer settled from the literature (X1, X2: D166's practice, 2026-12-24). The open forms
+# (F4, F7, F10, F13, F14) follow the developer's notes from the literature (the workspace's
+# verify/change6-2026-12-23/decisions). Templates are our own, or the candidates' sketches' (C008, C013). A template
+# whose only use goes is kept and listed among the orphans, as the cleaning does; cannot_present_sametime/3, which the
+# cleaning itself added for the formula X1 renames, goes.
+_D186 = "change 6, proposal D186: "
+_D186T = "template for proposal D186 (change 6), in our own words"
+_D002 = (_D186 + "D002 (2026-11-22, the owner's standing rule): sign's exception names the finding and the "
+         "proposition it would indicate, more_reliable(A,B), as the schemes library has it, so that another explanation "
+         "shown against one sign argument does not defeat another; the 0-ary atom was one statement for every sign "
+         "argument (audit REPORT §3.2). The alternative event is the answer's witness. The template, keyed /0, becomes "
+         "/2, as D097 replaced interference/1")
+_D010 = (_D186 + "D010: position_to_know gets an exception for a source who is sincere but not reliable on the claim, "
+         "scoped to the claim's domain, beside dishonest(W): the book's question 1/CQ2 asks whether the source is "
+         "honest and reliable")
+_D012 = (_D186 + "D012, D013: one general-acceptance premise stays, generally_accepted(A), named so that it reads as "
+         "accepted, not as true; it is a premise, as the compendium prints it (4), not an assumption. The duplicate "
+         "premise generally_true(A) and the assumption go; generally_true/1 is kept as an orphan")
+_D012T = (_D186 + "D012: the premise that stays takes the reading of the one that goes, \"is generally accepted as "
+          "true\" (its old template lacked the verb)")
+_D011 = (_D186 + "D011 (refined 2026-11-22): popular_opinion keeps reason_in_favor(A), as the book concludes; where a "
+         "game needs it to meet A, this bridge connects them, an explicit warrant with an exception of its own "
+         "(D075's rule for bridges), never counted as evidence beside the reason it bridges (the developer's note F4, "
+         "after Walton 1999, pp. 166-167, 224, 236, and 2006, pp. 91-92)")
+_D015 = (_D186 + "D015: alternative_cognitive gets an exception for an alternative not considered, the critic's to "
+         "show (the book prints no questions for 13)")
+_D017 = (_D186 + "D017, D016: exclusiveness is stated in the premise, exclusive_requirement_alternatives(A,B), as the "
+         "book's either-or premise reads and the schemes library has it, the proponent's to show; the conclusion is "
+         "the negation of is_required(B), which meets only is_required(B): not required is not should not be done "
+         "(D016). can_be_required/2 and not_required/1 are kept as orphans")
+_D018 = (_D186 + "D018: the target of correlation's second question (29/CQ2, any reason to think the correlation is "
+         "more than a coincidence) is widened from explanatory_theory(E1,E2), a theory of how E1 causes E2, which is "
+         "one such reason, to more_than_coincidence(E1,E2), a predicate of its own, an assumption still (the "
+         "developer's note F7, after Walton, Reed and Macagno 2008, p. 329, and Walton 1995, p. 142); links.json "
+         "records the migration. explanatory_theory/2 is kept as an orphan")
+_D032 = (_D186 + "D032: verbal_classification gets an exception for a doubtful classification, "
+         "doubtful_classification(F,G), which the book's 14/CQ2 asks about (a classification resting on a "
+         "definition open to doubt)")
+_D034 = (_D186 + "D034: in_domain(S,D) in witness_testimony too, the order position_to_know and every other scheme "
+         "use, so that one game question asks about both")
+_D035 = (_D186 + "D035: the testimony is a variable of its own, T: the witness gave T as testimony (testifies(W,T)), "
+         "and in T the witness states S as true (account_contains(T,S); its template reworded after the D047 review of "
+         "change 6 (a), round 1, D186 #2), which together state the book's statement premise, "
+         "so asserts(W,S) goes from the scheme; the book's three consistency questions (3/CQ1-CQ3), about what the "
+         "witness said, are about T (the developer's note F10, after Walton, Reed and Macagno 2008, p. 310, and Walton "
+         "2008, pp. 56-58); believes(W,S), biased(W) and implausible(S) are unchanged")
+_D037 = (_D186 + "D037: will_occur(E) supports may_occur(E) only through a scheme of its own, in the same context, so "
+         "that a step from an actual cause meets a modal step when the two are chained; nothing derives "
+         "has_occurred from will_occur")
+_D038 = (_D186 + "D038: a chain of causal steps backs a consequence scheme's brings_about(A,G) only through an "
+         "explicit scheme that keeps the steps' modality and context, a bridge under D075; one application adds one "
+         "causal link, and its exception is cause to effect's, interference(E,G) (the developer's note F13, after "
+         "Walton, Reed and Macagno 2008, p. 328, and Walton 1995, pp. 140-142)")
+_D058 = (_D186 + "D058: the exception compares the precedent case C with the current one, C2, naming both, as D001's "
+         "two-case analogy does, with analogy's directional formula difference_against(C,C2,S), where "
+         "relevant_differences(R,C) put the rule R where a case belongs; the similarity premise names both cases, "
+         "similar_to(C,C2), analogy's predicate, so that C2 is bound in a premise (the developer's note F14, after "
+         "Walton 1995, p. 148, and 2005, pp. 84, 144). similar_case/1 and relevant_differences/2 are kept as orphans")
+_X1 = (_D186 + "X1, settled by the developer from the literature (D166's practice, 2026-12-24): opposition-normative's "
+       "major premise is the conditional of 11.2, cannot_opposite_evaluation(A,X,X2), the upstream's unused predicate "
+       "(its template reworded), where it borrowed the descriptive conclusion's cannot_present_sametime with three "
+       "places (Walton, Reed and Macagno 2008, pp. 317-318); opposition-descriptive_1 keeps its two places. WAG's "
+       "cannot_present_sametime/3, added at the cleaning for the misnamed formula, goes")
+_X1B = (_D186 + "X1b, settled with X1: opposition-normative's minor premise is receives_evaluation(A,X), the "
+        "antecedent of its major premise, which corrects the book's misprint (W' for W) that the upstream file copied; "
+        "as written the scheme argued that A receives X2, so it cannot receive X2")
+_X2 = (_D186 + "X2, settled by the developer from the literature (D166's practice, 2026-12-24): illustration's rule "
+       "is usually_properties(P1,P2), the generalization over any individual that 6.2's first premise states and "
+       "from_example concludes since D014 (Walton, Reed and Macagno 2008, pp. 314-315; Walton 1995, pp. 134-135); X, "
+       "in no other formula, goes. usually_properties/3 is kept as an orphan")
+_C008 = (_D186 + "D083 (2026-12-13), candidate C008: a domain version of negative_consequences_modal, the possible "
+         "harm catastrophic and irreversible, each a premise its arguer supports, reaching the practical conclusion "
+         "only by bridge_from_possible_harm; the modal scheme's premises, exceptions and conclusion are kept")
+_C013 = (_D186 + "D083 (2026-12-13), candidate C013: a domain version of good_outweighs_bad, its sketch with "
+         "brings_about(A,G) added (without it, A's bringing about what G needs does not give G): an answer scheme "
+         "for negative consequences' exception good_outweighs(A,B)")
+_C0T = "template of candidate C008's sketch (docs/candidates.yml), our own words; " + _D186 + "D083"
+_C13T = "template of candidate C013's sketch (docs/candidates.yml), our own words; " + _D186 + "D083"
+# Revised on 2026-12-25, after the D047 review of change 6 (a), round 1 (the workspace's
+# verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md; REGISTER-C6's seventh amendment), before the review's round 2:
+# two arity faults the developer settled from the literature, as X1 and X2 were, each to be checked in round 2
+# (X4, exception_to_rule's inapplicable_rule(R,C2), D186 #3; X5, illustration's valid_rule(P1,P2), D186 #4), and two
+# templates reworded (account_contains/2, D186 #2; unconsidered_alternative/2, D186 #7). inapplicable_rule/1 and
+# valid_rule/1, the upstream templates whose only use goes, are kept as orphans. Settled again on 2026-12-25 under the
+# owner's rule of that day, before round 2's package: X5 concludes valid_rule(P1,P2), since 6.2's conclusion is about the
+# rule; X6 binds definition_unfolding's used_in_sense to the thing O; four templates reworded plainly, each argument
+# named once (carries_over/2, established_action_warrant/4, unconsidered_alternative/2, valid_rule/2).
+_R1 = "the D047 review of change 6 (a), round 1 (2026-12-25), "
+_D186R3 = (_D186 + _R1 + "X4 (D186 #3), settled by the developer from the literature as X1 and X2 were, and checked in the "
+           "review's round 2: exception_to_rule's exception inapplicable_rule(R) named the rule alone, so that one "
+           "argument for it defeated that rule's application to every case; it names the current case, "
+           "inapplicable_rule(R,C2), so that it blocks this application of this rule and no other, as D024 scopes the "
+           "rule family's exceptions (57/CQ1 asks whether the rule really applies to this case: Walton, Reed and "
+           "Macagno 2008, p. 344; Walton 2005, p. 84). inapplicable_rule/1 is kept as an orphan")
+_D186R4 = (_D186 + _R1 + "X5 (D186 #4), settled by the developer from the literature as X2 was, and checked in the review's "
+           "round 2: illustration concluded valid_rule(Y), which names no rule, so that two illustrations of one "
+           "individual by two rules concluded one statement; it concludes valid_rule(P1,P2), that the rule "
+           "usually_properties(P1,P2) is valid, as 6.2's conclusion is about the rule, not the case (Walton, Reed and "
+           "Macagno 2008, p. 315), so that two rules conclude two statements and two illustrations of one rule support "
+           "one; the link to 6.2 is partial, its conclusion restated (links.json). "
+           "valid_rule/1 is kept as an orphan")
+_D186R2 = ("; reworded after " + _R1 + "D186 #2: the statement premise is that the witness states S as true, as the "
+           "book's premise reads (Walton, Reed and Macagno 2008, p. 310), not that the account merely includes S, "
+           "which an account that quotes S or floats it as a guess would do")
+_D186R7 = ("; reworded after " + _R1 + "D186 #7: the alternative not considered is a further answer to the same "
+           "question, which weakens the elimination, not any other possibility; worded more plainly under " + _RULE25)
+
+CHANGE6_D186 = [
+    # the templates (in the language's order)
+    insert(13, '  acceptance_not_evidence/1: "In this matter, the general acceptance of %s is no evidence that it is true: those who accept it are not placed to know, or the question calls for proof of another kind."', ADD, _D186T + "; " + _D011, scheme="language"),
+    insert(13, '  account_contains/2: "In the account %s, the witness states that %s is true."', OWN, _D186T + "; " + _D035 + _D186R2, scheme="language"),
+    dict(op="set", line=67,
+         before='  cannot_opposite_evaluation/3: "If %s receives the evaluation %s. It cannot receive the opposite evaluation %s at the same time and in the same respect."',
+         after='  cannot_opposite_evaluation/3: "If %s is given the evaluation %s, it cannot, in the same respect and at the same time, be given the opposite evaluation %s."',
+         category=OWN, reason=_D186T + " (the upstream line reworded, its broken sentence mended); " + _X1, scheme="language"),
+    sub(68, '\n  cannot_present_sametime/3: "%s cannot present %s and %s at the same time and in the same respect."', '', OWN, _X1, scheme="language"),
+    insert(77, '  catastrophic/1: "%s would be catastrophic."', ADD, _C0T, scheme="language"),
+    insert(119, '  doubtful_classification/2: "Classing %s as a kind of %s rests on a definition that is open to doubt here."', OWN, _D186T + "; " + _D032, scheme="language"),
+    insert(130, '  exclusive_requirement_alternatives/2: "%s and %s are alternatives that cannot both be required."', OWN, _D186T + "; " + _D017, scheme="language"),
+    sub(143, '"%s generally accepted as true."', '"%s is generally accepted as true."', OWN, _D012T, scheme="language"),
+    insert(184, '  inapplicable_rule/2: "Rule %s does not apply to the case %s."', OWN, _D186T + "; " + _D186R3, scheme="language"),
+    insert(199, '  irreversible/1: "%s could not be undone."', ADD, _C0T, scheme="language"),
+    dict(op="set", line=221, before='  more_reliable/0: "There are more reliable account for the sign."',
+         after='  more_reliable/2: "The finding %s is more reliably accounted for by something other than %s."',
+         category=OWN, reason=_D186T + "; " + _D002, scheme="language"),
+    insert(221, '  more_than_coincidence/2: "The correlation between %s and %s is more than a coincidence."', OWN, _D186T + "; " + _D018, scheme="language"),
+    insert(227, '  needed_for/2: "%s is needed for %s."', ADD, _C13T, scheme="language"),
+    insert(367, '  testifies/2: "%s gave %s as testimony."', OWN, _D186T + "; " + _D035, scheme="language"),
+    insert(378, '  unconsidered_alternative/2: "Besides %s and %s there is another answer to the same question that was not considered, so ruling out the first does not establish the second."', OWN, _D186T + "; " + _D015 + _D186R7, scheme="language"),
+    insert(380, '  unreliable_in_domain/2: "%s is not a reliable source on %s, however sincere."', OWN, _D186T + "; " + _D010, scheme="language"),
+    insert(387, '  valid_rule/2: "The rule that whatever has property %s usually has property %s is valid."', OWN, _D186T + "; " + _D186R4, scheme="language"),
+    # popular_opinion (D012, D013; D011 keeps its conclusion)
+    sub(416, "- generally_true(A)", "- generally_accepted(A)", OWN, _D012, scheme="popular_opinion"),
+    delete(418, "    assumptions:", OWN, _D012, scheme="popular_opinion"),
+    delete(419, "      - generally_accepted(A)", OWN, _D012, scheme="popular_opinion"),
+    # illustration (X2; X5, D186 #4, the review's round 1)
+    sub(606, "[X,Y,P1,P2]", "[Y,P1,P2]", OWN, _X2, scheme="illustration"),
+    sub(608, "- valid_rule(Y)", "- valid_rule(P1,P2)", OWN, _D186R4, scheme="illustration"),
+    sub(610, "- usually_properties(X,P1,P2)", "- usually_properties(P1,P2)", OWN, _X2, scheme="illustration"),
+    # opposition-normative (X1, X1b)
+    sub(755, "- cannot_present_sametime(A,X,X2)", "- cannot_opposite_evaluation(A,X,X2)", OWN, _X1, scheme="opposition-normative"),
+    sub(756, "- receives_evaluation(A,X2)", "- receives_evaluation(A,X)", OWN, _X1B, scheme="opposition-normative"),
+    # alternative_cognitive (D015)
+    insert(796, "    exceptions:", OWN, _D015, scheme="alternative_cognitive"),
+    insert(796, "      - unconsidered_alternative(A,B)", OWN, _D015, scheme="alternative_cognitive"),
+    # alternative_normative (D016, D017)
+    sub(806, "- not_required(B)", "- \u00acis_required(B)", OWN, _D017, scheme="alternative_normative"),
+    sub(808, "- can_be_required(A,B)", "- exclusive_requirement_alternatives(A,B)", OWN, _D017, scheme="alternative_normative"),
+    # sign (D002)
+    sub(1171, "- more_reliable", "- more_reliable(A,B)", OWN, _D002, scheme="sign"),
+    # correlation_to_cause (D018)
+    sub(1762, "- explanatory_theory(E1,E2)", "- more_than_coincidence(E1,E2)", OWN, _D018, scheme="correlation_to_cause"),
+    # position_to_know (D010)
+    insert(1911, "      - unreliable_in_domain(W,D)", OWN, _D010, scheme="position_to_know"),
+    # exception_to_rule, the argument from precedent (D058; X4, D186 #3, the review's round 1)
+    sub(1983, "[S,C,R]", "[S,C,C2,R]", OWN, _D058, scheme="exception_to_rule"),
+    sub(1986, "- similar_case(C)", "- similar_to(C,C2)", OWN, _D058, scheme="exception_to_rule"),
+    sub(1990, "- relevant_differences(R,C)", "- difference_against(C,C2,S)", OWN, _D058, scheme="exception_to_rule"),
+    sub(1991, "- inapplicable_rule(R)", "- inapplicable_rule(R,C2)", OWN, _D186R3, scheme="exception_to_rule"),
+    # verbal_classification (D032)
+    insert(2042, "    exceptions:", OWN, _D032, scheme="verbal_classification"),
+    insert(2042, "      - doubtful_classification(F,G)", OWN, _D032, scheme="verbal_classification"),
+    # witness_testimony (D034, D035)
+    sub(2054, "[W,D,S]", "[W,D,S,T]", OWN, _D035, scheme="witness_testimony"),
+    sub(2058, "- in_domain(D,S)", "- in_domain(S,D)", OWN, _D034, scheme="witness_testimony"),
+    sub(2060, "- asserts(W,S)", "- testifies(W,T)", OWN, _D035, scheme="witness_testimony"),
+    insert(2060, "      - account_contains(T,S)", OWN, _D035, scheme="witness_testimony"),
+    sub(2062, "- internally_consistent(S)", "- internally_consistent(T)", OWN, _D035, scheme="witness_testimony"),
+    sub(2064, "- inconsistent_with_known_facts(S)", "- inconsistent_with_known_facts(T)", OWN, _D035, scheme="witness_testimony"),
+    sub(2065, "- inconsistent_with_other_witnesses(S)", "- inconsistent_with_other_witnesses(T)", OWN, _D035, scheme="witness_testimony"),
+]
+CHANGE6_D186 += [insert(2068, text, ADD, _D011, scheme='bridge_from_popular_opinion') for text in ['', '  - id: bridge_from_popular_opinion', '    meta:', '      title: From General Acceptance to the Claim (bridge)', '      source: >', "        WAG's bridge (decision D011, with D075; applied by change 6, proposal D186), after Walton 1999, pp.", "        166-167, 224, 236, and Walton 2006, pp. 91-92: an explicit warrant from popular_opinion's conclusion to", '        the claim, with an exception of its own, never counted as evidence beside the reason it bridges. Not in', '        the compendium.', '    variables: [A]', '    conclusions:', '      - A', '    premises:', '      - reason_in_favor(A)', '    exceptions:', '      - acceptance_not_evidence(A)']]
+CHANGE6_D186 += [insert(2068, text, ADD, _D037, scheme='predicted_to_possible') for text in ['', '  - id: predicted_to_possible', '    meta:', '      title: From a Predicted Event to a Possible One', '      source: >', "        WAG's scheme (decision D037, 2026-11-22; applied by change 6, proposal D186): an event that will occur", '        may occur, in the same context, so that a causal step from an actual cause (cause_to_effect, which', '        concludes will_occur) meets a modal step (cause_to_effect_modal, from may_occur) when the two are', '        chained (D037, D038). Nothing derives has_occurred from will_occur (D037). Not in the compendium.', '    variables: [E]', '    conclusions:', '      - may_occur(E)', '    premises:', '      - will_occur(E)']]
+CHANGE6_D186 += [insert(2068, text, ADD, _D038, scheme='bridge_from_causal_chain') for text in ['', '  - id: bridge_from_causal_chain', '    meta:', '      title: From a Causal Chain to a Consequence (bridge)', '      source: >', "        WAG's bridges (decision D038, under D075; applied by change 6, proposal D186), after 28 (Walton, Reed and", '        Macagno 2008, p. 328; Walton 1995, pp. 140-142): an action that brings about E, and E\'s causing G, back', "        the consequence schemes' premise that the action brings about G, one causal link at a time, with cause to", "        effect's exception interference(E,G). Not in the compendium.", '    variables: [A,E,G]', '    conclusions:', '      - brings_about(A,G)', '    premises:', '      - brings_about(A,E)', '      - causes(E,G)', '    exceptions:', '      - interference(E,G)']]
+CHANGE6_D186 += [insert(2068, text, ADD, _D038, scheme='bridge_from_causal_chain_modal') for text in ['', '  - id: bridge_from_causal_chain_modal', '    meta:', '      title: From a Possible Causal Chain to a Possible Consequence (bridge)', '      source: >', "        WAG's bridges (decision D038, under D075; applied by change 6, proposal D186), after 28 (Walton, Reed and", "        Macagno 2008, p. 328; Walton 1995, pp. 140-142): the modal form of bridge_from_causal_chain, from an", "        action that may bring about E, and E's causing G, to may_bring_about(A,G), the premise of the modal", '        consequence schemes (D008). Not in the compendium.', '    variables: [A,E,G]', '    conclusions:', '      - may_bring_about(A,G)', '    premises:', '      - may_bring_about(A,E)', '      - causes(E,G)', '    exceptions:', '      - interference(E,G)']]
+CHANGE6_D186 += [insert(2068, text, ADD, _C008, scheme='precaution') for text in ['', '  - id: precaution', '    meta:', '      title: Precaution against a Catastrophic, Irreversible Harm', '      source: >', "        WAG's domain version of negative_consequences_modal (candidate C008, decision D083, 2026-12-13; applied", '        by change 6, proposal D186): the harm the action may bring about would be catastrophic and could not be', '        undone, each a premise its arguer supports. It keeps the modal scheme\'s premises, exceptions and', '        conclusion, so it reaches the practical conclusion only by bridge_from_possible_harm, whose premise asks', '        whether the chance matters to the decision given what the harm would be: a merely conceivable harm is', '        no veto. Not in the compendium.', '    variables: [A,G]', '    conclusions:', '      - may_be_unwise_to_perform(A,G)', '    premises:', '      - may_bring_about(A,G)', '      - bad(G)', '      - catastrophic(G)', '      - irreversible(G)', '    exceptions:', '      - good_outweighs(A,G)', '      - too_slight(A,G)', '      - harm_discounted_by_bearer(A,G)']]
+CHANGE6_D186 += [insert(2068, text, ADD, _C013, scheme='greater_good') for text in ['', '  - id: greater_good', '    meta:', '      title: The Greater Good', '      source: >', "        WAG's domain version of good_outweighs_bad (candidate C013, decision D083, 2026-12-13; applied by change", '        6, proposal D186): an answer scheme (D075) that concludes negative consequences\' exception', '        good_outweighs(A,B) from a good G that the action A brings about, that matters more than the harm B,', "        and that cannot be had without B. D083 added brings_about(A,G) to the candidate's sketch: A's bringing", "        about what G needs does not give G. After the side-effects premise of practical reasoning (Walton 1998,", '        The New Dialectic, p. 155). Not in the compendium.', '    variables: [A,B,G]', '    conclusions:', '      - good_outweighs(A,B)', '    premises:', '      - brings_about(A,B)', '      - bad(B)', '      - brings_about(A,G)', '      - needed_for(B,G)', '      - good(G)', '      - matters_more(G,B)']]
+_R3T = ("template reworded after the D047 review of change 6 (a), round 3 (VERIFY-REVIEW3.md), settled by the developer under " + _RULE25 + ": ")
+CHANGE6_D186 += [
+    sub(64, '"Either %s or %s can be the case."', '"Either %s or %s can be the case, and the argument takes these two as the live answers."', OWN, _R3T + "D186 #7: the book's premise (13.1) in its words, with the argument's taking A and B as the live answers, which tells an elimination from a mere list", scheme='alternative_cognitive'),
+    sub(188, '"%s is inconsistent with the known facts."', '"%s is inconsistent with what is known in the case from sources other than the witness."', OWN, _R3T + "D186 #12: the limit its question gives the exception, a source other than the witness (Walton, Reed and Macagno 2008, p. 310)", scheme='witness_testimony'),
+    sub(190, '"%s is inconsistent with what other witnesses assert."', '"%s is inconsistent with what witnesses who did not confer with the witness assert."', OWN, _R3T + "D186 #12: the limit its question gives the exception, witnesses who did not confer with the witness (Walton, Reed and Macagno 2008, p. 310)", scheme='witness_testimony'),
+]
+
+OPS += OWNER_REPAIRS + ADDITIONS + ANALOGY + CONSEQUENCES + D084 + PRACTICAL + CONSEQUENCES_C3 + PRACTICAL_C4 + FINDING_OUT_D095 + CAUSAL_D097 + EXAMPLE_FALSIFICATION_D014_D054 + CATALOGUE_ERRATA_D042_D154 + TITLES_D154 + CHANGE5_D173 + RULES_F20 + CHANGE6_D186
+
+# ----------------------------------------------------------------------
+# 2026-12-24: change 6 (a)'s candidate schemes (proposal D188): partial_ground (draft D-02), decided under D047 in
+# change 6 (a)'s round, and definition_unfolding (C028) and reductio (C029), which D176 lets enter in D177's design.
+# Templates are our own. Revised on 2026-12-25, after the round's first review (the workspace's
+# verify/change6-2026-12-23/d047/read/VERIFY-REVIEW.md): track_record (draft D-03), applied here with the three, was
+# rejected on its evidence and is removed before the gate kit is built (REGISTER-C6 §2), its scheme and its five
+# templates with it (it returns to docs/candidates.yml as C037); partial_ground's three templates are reworded
+# (C036-1, C036-2).
+_D188 = ("change 6 (a), proposal D188 (the census of 18 December 2026; the proof-family test of 22 December 2026, D176): "
+         "a scheme the coders needed, so that a step is coded with it and not with Other")
+_D188T = "template for proposal D188's schemes, in our own words"
+_D188R = _D188T + ", reworded after the D047 review of change 6 (a), round 1 (2026-12-25), "
+_D188X6 = (_D188T + ", bound to the thing after the D047 review of change 6 (a), round 1 (2026-12-25): X6, settled by "
+           "the developer under " + _RULE25 + ", and checked in the review's round 2: used_in_sense(G,D) named "
+           "neither the thing nor the argument, so a challenge of one use of the term counted against every argument "
+           "that used it in that sense; a word's sense is fixed occurrence by occurrence (an equivocation is a word "
+           "meant one way in one occurrence and another way in another: Walton 1996, Fallacies Arising from "
+           "Ambiguity, pp. 5-6), so used_in_sense(O,G,D) speaks of calling O a G")
+
+CHANGE6_D188 = [
+    insert(69, '  carries_over/2: "What argument %s concludes beyond %s is relevantly like what its grounds are about, so they support it too."', ADD,
+           _D188R + "C036-1: the exception is the transfer by likeness that its question asks about, where the template stated the result; each argument named once, as Carneades's validator requires, and worded more plainly under " + _RULE25),
+    insert(96, '  concludes_beyond/2: "The conclusion of argument %s reaches beyond %s."', ADD,
+           _D188R + "C036-2: the conclusion reaches beyond K, where 'claims more than K' presupposed that it contains K, which a ground about an earlier time does not"),
+    insert(98, '  contradictory/1: "%s cannot be so: it contradicts itself or what is granted."', ADD, _D188T),
+    insert(104, '  covers_only/2: "The grounds of argument %s are about %s alone."', ADD,
+           _D188R + "C036-1: 'are about K alone', where 'bear only on K' could be read as having no bearing beyond K, which would deny the exception"),
+    insert(111, '  defined_by/2: "%s is defined by the condition %s."', ADD, _D188T),
+    insert(141, '  follows_under/2: "On the supposition that %s, it follows that %s."', ADD, _D188T),
+    insert(251, '  only_supposition/2: "Getting from %s to %s rests on no other open supposition, only on what is granted."', ADD, _D188T),
+    insert(365, '  supposed/1: "Suppose, for the argument, that %s."', ADD, _D188T),
+    insert(381, '  used_in_sense/3: "Where %s is said to be an instance of class %s, the class is meant as the definition %s defines it."', ADD, _D188X6),
+]
+CHANGE6_D188 += [insert(2068, text, ADD, _D188, scheme='partial_ground') for text in ['', '  - id: partial_ground', '    meta:', '      title: Argument from a Ground That Falls Short of Its Conclusion', '      source: >', "        WAG's scheme from draft D-02 (the Other analysis, 16 December 2026; the census of 18 December 2026: four", "        sightings in four discussions; proposal D188, decided under D047 in change 6 (a)'s review, 2026-12-25). An", '        undercutter: the grounds of an argument are about K alone (some of the cases, an earlier time, a condition),', '        and its conclusion reaches beyond K, so the argument as stated does not support its conclusion; that what it', '        concludes beyond K is relevantly like K, so that its grounds support that too, is its exception, the original', "        arguer's to show. The traditional secundum quid, and the converse accident of argument from example (Woods and", '        Walton 1982, pp. 64-66; Walton 1992, pp. 73-75). Not in the compendium.', '    variables: [A,K]', '    conclusions:', '      - undercut(A)', '    premises:', '      - covers_only(A,K)', '      - concludes_beyond(A,K)', '    exceptions:', '      - carries_over(A,K)']]
+CHANGE6_D188 += [insert(2068, text, ADD, _D188, scheme='definition_unfolding') for text in ['', '  - id: definition_unfolding', '    meta:', '      title: Unfolding a Definition', '      source: >', "        WAG's scheme from candidate C028 (decision D176, 2026-12-22; proposal D188, change 6 (a)). From a thing's", "        being of a defined kind to its meeting the definition's condition: the converse of", '        definition_to_verbal_classification, and a rule of proof writing (Velleman 2019, p. 105; Cummings 2020, p.', '        37). Among the arguments by rule, a strict child of established_rule (D177): no exception; that the term is', "        meant in the definition's sense where the thing is called by it is an assumption (X6). Not in the compendium.", '    variables: [O,G,D]', '    conclusions:', '      - satisfies_definition(O,D)', '    premises:', '      - instance(O,G)', '      - defined_by(G,D)', '    assumptions:', '      - used_in_sense(O,G,D)']]
+CHANGE6_D188 += [insert(2068, text, ADD, _D188, scheme='reductio') for text in ['', '  - id: reductio', '    meta:', '      title: Reductio ad Absurdum', '      source: >', "        WAG's scheme from candidate C029 (decision D176, 2026-12-22; proposal D188, change 6 (a)). A supposition is", '        refuted by an impossibility derived from it with what is granted; listed under deductive reasoning by Walton,', '        Reed and Macagno (2008, p. 349) and Walton (2013, p. 110). Strict (D177): no exception; that the derivation', '        used no other open supposition is an assumption. Not in the compendium.', '    variables: [S,C]', '    conclusions:', '      - ¬S', '    premises:', '      - supposed(S)', '      - follows_under(S,C)', '      - contradictory(C)', '    assumptions:', '      - only_supposition(S,C)']]
+
+OPS += CHANGE6_D188

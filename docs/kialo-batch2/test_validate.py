@@ -1,7 +1,11 @@
 """Planted-defect tests of validate.py's rules: R8 to R11 (decisions D075 and
 D089; proposal D004-D075), the identity contract's R12 to R17 with the
 format-2 forms of R4, R9 and R10 (decision D092, D039;
-docs/annotation-records.md), R20 (D096) and R21 (a gold's English).
+docs/annotation-records.md), R20 (D096) and R21 (a gold's English), since
+round 3 of change 6's D047 review R24 (a rule family conclusion is one case's)
+and R25 (popular opinion's reason has its parent), and since change 6 (a)
+after that round R26 (a backing or an amendment takes no generic step over its
+own argument, D138), reported, or refused with --d138-steps.
 
     python3 -I test_validate.py
 
@@ -100,17 +104,18 @@ def render_english(g):
     return g
 
 
-def run(gold, case=None, pin=True, items=None, english=True, python=sys.executable):
+def run(gold, case=None, pin=True, items=None, english=True, python=sys.executable, args=()):
     """validate.py's exit status, its error lines and its whole output. With
     a case, it is written beside the gold and named with --case, and the
     gold's pin follows it unless pin is false; so with items (--items). Its
     formulas get walton.yml's English first (render_english) unless english
-    is false. python is the interpreter it runs under (case SC21)."""
+    is false. python is the interpreter it runs under (case SC21); args are
+    more of validate.py's arguments (--d138-steps)."""
     if english:
         gold = render_english(gold)
     with tempfile.TemporaryDirectory() as d:
         path = os.path.join(d, 'gold.json')
-        cmd = [python, '-I', '-B', os.path.join(DOC, 'validate.py'), path]
+        cmd = [python, '-I', '-B', os.path.join(DOC, 'validate.py'), path, *args]
         for name, value, flag in (('case.json', case, '--case'), ('items.json', items, '--items')):
             if value is None:
                 continue
@@ -450,6 +455,25 @@ class Rules(unittest.TestCase):
         self.assertIn('UNRESOLVED (1)', out)
         self.assertIn('13292.8: its target formula', out)
 
+    def test_the_guidelines_worked_example_is_a_valid_record(self):
+        # The system review of 24 December 2026 (DOC-4): the guidelines' one complete worked record (§4) is in every
+        # annotator's prompt, and it had lacked an exception change 5 added (net_benefit, D173) and the templates R21
+        # requires. It must pass validate.py in place of the gold's record for its claim, with the gold's
+        # adjudication (a gold's field the example does not show).
+        with open(os.path.join(DOC, 'guidelines.md'), encoding='utf-8') as fh:
+            text = fh.read()
+        section = text[text.index('\n## 4. Output'):text.index('\n## 5. ')]
+        blocks = re.findall(r'```json\n(.*?)\n```', section, re.S)
+        self.assertEqual(len(blocks), 1, 'one worked record in §4')
+        example = json.loads(blocks[0])
+        g = copy.deepcopy(GOLD)
+        items = g['items']
+        at = [k for k, it in enumerate(items) if it['kialo_claim_id'] == example['kialo_claim_id']]
+        self.assertEqual(len(at), 1, example['kialo_claim_id'])
+        example['adjudication'] = items[at[0]].get('adjudication')
+        items[at[0]] = example
+        self.passes(g)
+
     # D115 (2026-11-29): the readings a gold accepts beside its target (target.accepted).
     def accepted(self, g):
         return item(g, '13292.141')['target']['accepted']
@@ -613,17 +637,23 @@ class Rules(unittest.TestCase):
             self.fails(g, cid, ['R2'], f"names the game's {cq}, which the game asks {where}")
 
     def test_r2_challenge_a_question_of_the_whole_argument(self):
-        # Sign's CQ:other_event is asked of the argument: a challenge about
-        # the whole instance (formula null) names it, one at a formula does
-        # not. The sign instance is planted (the gold has none); its
-        # exception more_reliable takes no argument, a formula, not an atom.
+        # Sign's CQ:other_event was the game's question of the whole argument
+        # until change 6 (a); since, the game asks it at sign's exception
+        # more_reliable(A,B) (D002), and asks no question of the whole
+        # argument. A challenge about the whole instance (formula null) that
+        # names it passes R2, which reads a challenge at a formula. One at a
+        # premise is refused, as a question the game asks at another formula
+        # of the scheme is: walton.yml's exception has its arguments too since
+        # proposal D186, so R2 matches it to the game's more_reliable(A,B). The
+        # sign instance is planted (the gold has none).
         def plant(formula):
             g = copy.deepcopy(GOLD)
             it = item(g, '13292.9')
             iid = next_id(it)
             b = {'A': 'meat_industry_harmed', 'B': 'tax_revenue_reduced'}
             prem = [('premise', 'finding_true(meat_industry_harmed)'), ('premise', 'indicated_true(tax_revenue_reduced,meat_industry_harmed)'),
-                    ('assumption', 'strong_correlation(meat_industry_harmed,tax_revenue_reduced)'), ('exception', 'more_reliable')]
+                    ('assumption', 'strong_correlation(meat_industry_harmed,tax_revenue_reduced)'),
+                    ('exception', 'more_reliable(meat_industry_harmed,tax_revenue_reduced)')]
             it['instances'].append({'id': iid, 'primary': False, 'bindings': b,
                                     'scheme': {'walton_id': 'sign', 'compendium': None, 'wag_id': 'AS:sign', 'fit': 'reconstructed',
                                                'confidence': 0.4, 'alternatives': []},
@@ -633,7 +663,7 @@ class Rules(unittest.TestCase):
             return g
         self.passes(plant(None))
         self.fails(plant('finding_true(meat_industry_harmed)'), '13292.9', ['R2'],
-                   "names the game's CQ:other_event, which the game asks of the whole argument")
+                   "names the game's CQ:other_event, which the game asks at more_reliable(...)")
 
     def test_r2_challenge_of_an_answer_scheme(self):
         # The game plays the answer schemes but asks them nothing.
@@ -1470,6 +1500,20 @@ class Rules(unittest.TestCase):
         g['case'] = 'kialo-99999'
         self.fails(g, 'case.json', ['R16'], "the file names the case 'kialo-99999'")
 
+    def test_rt1_a_retired_scheme_is_refused_with_its_successors(self):
+        # Change 6 (D026; proposal D019-D020-D024-D026): rule is split, not renamed, so a record that names it is
+        # refused with its two forms and the decision (wag/data/annotation/retired.json); an id never retired is
+        # refused as before, with nothing added.
+        for wid, want in (('rule', '13292.46: unknown walton_id rule: retired by D026, replaced by rule_evaluative or '
+                                   'rule_prescriptive'),
+                          ('rule_of_thumb', '13292.46: unknown walton_id rule_of_thumb')):
+            with self.subTest(walton_id=wid):
+                g = copy.deepcopy(GOLD)
+                primary(item(g, '13292.46'))['scheme']['walton_id'] = wid
+                code, errors, out = run(g)
+                self.assertEqual(code, 1, out)
+                self.assertIn(want, errors, out)
+
     def test_r13_another_kialo_parents_conclusion(self):
         g = copy.deepcopy(GOLD)
         o = item(g, '13292.180')['target']['other_kialo_parents'][0]
@@ -1478,9 +1522,13 @@ class Rules(unittest.TestCase):
 
     def test_r16_the_pinned_inputs(self):
         g = copy.deepcopy(GOLD)
-        self.assertEqual(len(g['inputs']), 10, 'every input validate.py reads is pinned')
+        # 11 since change 6: retired.json (D026's retired rule) joined the inputs validate.py reads.
+        self.assertEqual(len(g['inputs']), 11, 'every input validate.py reads is pinned')
         g['inputs']['walton.yml'] = '0' * 64
         self.fails(g, 'inputs', ['R16'], 'the gold was checked against another walton.yml')
+        g = copy.deepcopy(GOLD)
+        g['inputs']['retired.json'] = '0' * 64
+        self.fails(g, 'inputs', ['R16'], 'the gold was checked against another retired.json')
         g['inputs']['positions.json'] = '0' * 64
         self.fails(g, 'inputs', ['R16'], 'another positions.json')
         g = copy.deepcopy(GOLD)
@@ -1876,7 +1924,7 @@ class English(unittest.TestCase):
             for rel in ('docs/kialo-batch2/validate.py', 'docs/kialo-batch2/gojson.py', 'docs/kialo-batch2/lexicon.json', 'docs/kialo-batch2/items.json',
                         'docs/kialo-batch2/case.json', 'docs/scheme-registry/walton-clean/walton.yml',
                         'docs/scheme-registry/walton-clean/id-migrations.json', 'docs/scheme-registry/links.json',
-                        'docs/scheme-registry/walton-clean/changes.json',
+                        'docs/scheme-registry/walton-clean/changes.json', 'wag/data/annotation/retired.json',
                         'wag/data/annotation/positions.json', 'wag/data/nascq/schemes.json',
                         'wag/data/nascq/critical_questions.json', 'wag/data/nascq/edges.json'):
                 os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
@@ -2011,7 +2059,7 @@ class EnglishCoverage(unittest.TestCase):
             for rel in ('docs/kialo-batch2/validate.py', 'docs/kialo-batch2/gojson.py', 'docs/kialo-batch2/lexicon.json', 'docs/kialo-batch2/items.json',
                         'docs/kialo-batch2/case.json', 'docs/scheme-registry/walton-clean/walton.yml',
                         'docs/scheme-registry/walton-clean/id-migrations.json', 'docs/scheme-registry/links.json',
-                        'docs/scheme-registry/walton-clean/changes.json',
+                        'docs/scheme-registry/walton-clean/changes.json', 'wag/data/annotation/retired.json',
                         'wag/data/annotation/positions.json', 'wag/data/nascq/schemes.json',
                         'wag/data/nascq/critical_questions.json', 'wag/data/nascq/edges.json'):
                 os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
@@ -2434,11 +2482,14 @@ class RenamedLinks(unittest.TestCase):
           'premises': [('premise', 'popular_practice(meat_production)'), ('premise', 'to_think_acceptable(meat_production)'),
                        ('assumption', 'have_grounds_think(meat_production)')],
           'conclusion': 'acceptable_in_case(meat_production)'}
-    # exceptional (56): its link keeps exeptional; CQ1 at case_exception(A).
-    EX = {'number': '56', 'bindings': {'A': 'meat_production', 'X': 'tax_meat'},
-          'premises': [('premise', 'rule_can_waived(tax_meat)'), ('premise', 'case_exception(meat_production)'),
-                       ('assumption', 'case_exception(meat_production)')],
-          'conclusion': 'rule_waived(meat_production)'}
+    # exceptional (56): its link keeps exeptional; CQ1 at case_exception(R,X). Since change 6 (D104) every formula
+    # names the rule R, and all but the major premise the case X; CQ2 asks the assumption exception_backed(R,X), which
+    # replaced the duplicated case_exception(A), and CQ3 the premise case_exception(R,X), as CQ1 does.
+    EX = {'number': '56', 'bindings': {'R': 'tax_meat', 'X': 'meat_production'},
+          'premises': [('premise', 'waivable_for_exceptions(tax_meat)'),
+                       ('premise', 'case_exception(tax_meat,meat_production)'),
+                       ('assumption', 'exception_backed(tax_meat,meat_production)')],
+          'conclusion': 'rule_waived(tax_meat,meat_production)'}
 
     # ad_hominem (42): its assumptions attack_well_supported and character_relevant have no arguments; links.json
     # maps 42 CQ2 to the second, misspelt character_revelant (case MG10).
@@ -2482,9 +2533,10 @@ class RenamedLinks(unittest.TestCase):
                      "R2 target popular_practice(meat_production) of popular_practice has CQs ['5 CQ1'] but kind=premise_attack")
 
     def test_mg3_the_exceptional_case(self):
-        self.accepted(self.reply('exceptional', self.EX, 'case_exception(meat_production)', 'cq_answer', '56 CQ1'))
-        self.refused(self.reply('exceptional', self.EX, 'case_exception(meat_production)', 'premise_attack', None),
-                     "R2 target case_exception(meat_production) of exceptional has CQs ['56 CQ1'] but kind=premise_attack")
+        self.accepted(self.reply('exceptional', self.EX, 'case_exception(tax_meat,meat_production)', 'cq_answer', '56 CQ1'))
+        self.refused(self.reply('exceptional', self.EX, 'case_exception(tax_meat,meat_production)', 'premise_attack', None),
+                     "R2 target case_exception(tax_meat,meat_production) of exceptional has CQs ['56 CQ1', '56 CQ3'] "
+                     "but kind=premise_attack")
 
     def test_mg10_a_formula_with_no_arguments_and_one_with_spaces(self):
         # MG10 (the check of proposal version 5 and batch P, W1): R2 reads a formula with no arguments by the
@@ -2504,9 +2556,9 @@ class RenamedLinks(unittest.TestCase):
 
     def test_mg4_an_upstream_id_reads_as_its_new_one(self):
         self.accepted(self.reply('popular_practise', self.PP, 'popular_practice(meat_production)', 'cq_answer', '5 CQ1'))
-        self.accepted(self.reply('exeptional', self.EX, 'case_exception(meat_production)', 'cq_answer', '56 CQ1'))
-        self.refused(self.reply('exeptional', self.EX, 'case_exception(meat_production)', 'premise_attack', None),
-                     "has CQs ['56 CQ1'] but kind=premise_attack")
+        self.accepted(self.reply('exeptional', self.EX, 'case_exception(tax_meat,meat_production)', 'cq_answer', '56 CQ1'))
+        self.refused(self.reply('exeptional', self.EX, 'case_exception(tax_meat,meat_production)', 'premise_attack', None),
+                     "has CQs ['56 CQ1', '56 CQ3'] but kind=premise_attack")
 
     def test_mg5_every_link_formula_is_its_schemes(self):
         # Every formula of links.json's question maps, read as R2 reads it (validate.py's own
@@ -2542,7 +2594,8 @@ class RenamedLinks(unittest.TestCase):
     INPUTS = ('docs/kialo-batch2/validate.py', 'docs/kialo-batch2/gojson.py', 'docs/kialo-batch2/lexicon.json',
               'docs/kialo-batch2/items.json', 'docs/kialo-batch2/case.json', 'docs/scheme-registry/walton-clean/walton.yml',
               'docs/scheme-registry/walton-clean/id-migrations.json', 'docs/scheme-registry/links.json',
-              'docs/scheme-registry/walton-clean/changes.json', 'wag/data/annotation/positions.json',
+              'docs/scheme-registry/walton-clean/changes.json', 'wag/data/annotation/retired.json',
+              'wag/data/annotation/positions.json',
               'wag/data/nascq/schemes.json', 'wag/data/nascq/critical_questions.json', 'wag/data/nascq/edges.json')
     CHANGES = 'docs/scheme-registry/walton-clean/changes.json'
 
@@ -3093,7 +3146,7 @@ def kind_discussion(kind):
                 'id': 'fx.1#2', 'primary': False, 'by': 'the discussion', 'scheme': scheme('correlation_to_cause', 'reconstructed', 0.6),
                 'bindings': {'E1': 'evening_screen_use', 'E2': 'poor_sleep'},
                 'premises': [pm('premise', corr, 'inferred', 'fx.2'),
-                             pm('assumption', 'explanatory_theory(evening_screen_use,poor_sleep)'), pm('exception', both)],
+                             pm('assumption', 'more_than_coincidence(evening_screen_use,poor_sleep)'), pm('exception', both)],
                 'conclusion': {'formula': thesis, 'en': thesis}}], role('none', None), thesis_target),
             record('fx.2', text['fx.2'], [none('fx.2', corr)], role('cq_answer', 'for', '29 CQ1'),
                    target('fx.1', 'pro', 'fx.1', 'fx.1#2', 'premise', corr), narrative_form='none'),
@@ -3635,6 +3688,440 @@ class OrdinaryAttacks(unittest.TestCase):
                 self.assertEqual((code, errors), (0, []) if ok else (1, [
                     f'lv.3: R22 an attack at the conclusion good(public_libraries) concludes {f}, not ¬good(public_libraries) '
                     'or bad(public_libraries) or harmful(public_libraries) (D138)']), out)
+
+
+with open(os.path.join(REPO, 'docs', 'scheme-registry', 'walton-clean', 'walton.yml'), encoding='utf-8') as fh:
+    SCHEMES = {s['id']: s for s in yaml.safe_load(fh)['argument_schemes']}
+# Atoms of our own for the planted instances of R24, R25 and R26, the engine's examples (wag/internal/carneades:
+# change6_round2_test.go's precedent, change6_test.go's popular opinion, rules_f20_test.go's rule_prescriptive and
+# defeasible modus ponens), each proposed with its English by the record that names it (D142).
+GLOSS = {'heating_rule': 'the rule that a tenant may withhold rent while the heating is left broken',
+         'council_case': 'the council tenancy case', 'tribunal_case': "last year's tribunal case",
+         'our_tenancy': 'our tenancy', 'their_tenancy': 'their tenancy',
+         'we_may_withhold_rent': 'we may withhold our rent', 'they_may_withhold_rent': 'they may withhold their rent',
+         'tenants_may_withhold_rent': 'tenants may withhold rent',
+         'tap_water_safe': 'the tap water is safe to drink', 'warm_greeting_eases': 'a warm greeting eases a meeting',
+         'beef_impact_greater': 'beef does more harm to the climate than other meat',
+         'tax_beef_higher': 'beef is taxed more highly than other meat', 'card_paid': 'the bill is paid by card',
+         'payment_recorded': 'the payment is recorded', 'payment_rule': "the shop's rule that a card payment is recorded"}
+
+
+def plant_instance(g, cid, scheme, bindings=None, primary=False, status=None, premises=None, conclusion=None):
+    """Plant in cid's record an instance of a scheme of walton.yml, secondary unless primary is asked: its formulas the
+    scheme's with the bindings put in, each supplied but where status gives a formula another, its fit reconstructed.
+    An other instance has the premises given, as (role, formula) pairs, and the conclusion given; a none instance, a
+    bare assertion, the conclusion alone, its fit none. Every atom of GLOSS that it names is proposed by the record,
+    with its English (D142). Returns the instance."""
+    it = item(g, cid)
+    bindings = dict(bindings or {})
+    sub = lambda f: re.sub(r'\b[A-Z][A-Za-z0-9_]*\b', lambda m: bindings.get(m.group(0), m.group(0)), f)
+    if scheme in ('other', 'none'):
+        pairs, concl = premises or [], conclusion
+    else:
+        sch = SCHEMES[scheme]
+        pairs = [(role, sub(f)) for role, key in (('premise', 'premises'), ('assumption', 'assumptions'),
+                                                    ('exception', 'exceptions')) for f in sch.get(key) or []]
+        concl = sub(sch['conclusions'][0])
+    ins = {'id': next_id(it), 'primary': primary,
+           'scheme': {'walton_id': scheme, 'compendium': None, 'wag_id': None,
+                      'fit': 'none' if scheme == 'none' else 'reconstructed', 'confidence': 0.5, 'alternatives': []},
+           'bindings': bindings,
+           'premises': [{'role': role, 'formula': f, 'en': f, 'status': (status or {}).get(f, 'supplied')}
+                        for role, f in pairs],
+           'conclusion': {'formula': concl, 'en': concl}}
+    it['instances'].append(ins)
+    for x in sorted(set(re.findall(r'[a-z][a-z0-9_]*', json.dumps([pairs, concl]))) & set(GLOSS)):
+        it.setdefault('proposed_atoms', {})[x] = GLOSS[x]
+    return ins
+
+
+class RuleFamilyConclusions(unittest.TestCase):
+    """R24 (guidelines §3.2; D024, D058; proposal D186 #3 and X4; the D047 review of change 6, round 3): a conclusion of
+    the rule family is about one case. exception_to_rule's S is its conclusion for its current case C2; the established
+    rule's C is the conclusion about its case at hand, which the bridge from an exceptional case ties to that case X by
+    case_of(C,X) (OC19). Across the file, none is bound for two cases. No formula of exception_to_rule ties S to C2, so
+    a precedent's similarity to c2 combines with has_conclusion(R,s3) where s3 is c3's: refused wherever a binding of
+    the file ties s3 to c3, crossed or reused alike, and not where none does (cases PC1-PC6). The instances are planted
+    in the gold, secondary, their atoms proposed; examples of our own (the engine's, change6_round2_test.go)."""
+
+    TAIL = (": bind each case's conclusion to an atom of its own, never to one that another case shares, and name each "
+            'case with one atom (guidelines §3.2; D024, D186)')
+
+    def precedent(self, g, cid, s, c2, c='council_case'):
+        return plant_instance(g, cid, 'exception_to_rule', {'S': s, 'C': c, 'C2': c2, 'R': 'heating_rule'})['id']
+
+    def bridge(self, g, cid, c, x):
+        """OC19's two instances: the exceptional case X, and the bridge from it, whose case_of(C,X) ties C to X."""
+        plant_instance(g, cid, 'exceptional', {'R': 'heating_rule', 'X': x})
+        return plant_instance(g, cid, 'bridge_from_exceptional_case', {'R': 'heating_rule', 'X': x, 'C': c})['id']
+
+    def refused(self, cid, iid, var, s, case, *others):
+        """R24's message at iid, whose var binds s for case, naming the others ((instance, variable, case))."""
+        return (f'{cid}: R24 {iid} binds {var} to {s}, its conclusion about the case {case}, but '
+                + ', and '.join(f'{o} binds {v} to it for the case {c}' for o, v, c in others) + self.TAIL)
+
+    def check(self, g, want):
+        code, errors, out = run(g)
+        self.assertNotIn('Traceback', out)
+        self.assertEqual((code, sorted(errors)), (1 if want else 0, sorted(want)), out)
+
+    def test_pc1_each_case_its_own_conclusion(self):
+        # Two current cases of one precedent, each its own conclusion, in two records or in one; two precedents for
+        # one case, which share its conclusion; a precedent and an exceptional case for one case, its conclusion the
+        # bridge's C: one case, one conclusion. All pass.
+        for name, plant in (
+                ('two records', lambda g: (self.precedent(g, '13292.7', 'we_may_withhold_rent', 'our_tenancy'),
+                                           self.precedent(g, '13292.12', 'they_may_withhold_rent', 'their_tenancy'))),
+                ('one record', lambda g: (self.precedent(g, '13292.7', 'we_may_withhold_rent', 'our_tenancy'),
+                                          self.precedent(g, '13292.7', 'they_may_withhold_rent', 'their_tenancy'))),
+                ('two precedents', lambda g: (
+                    self.precedent(g, '13292.7', 'we_may_withhold_rent', 'our_tenancy'),
+                    self.precedent(g, '13292.12', 'we_may_withhold_rent', 'our_tenancy', c='tribunal_case'))),
+                ('a precedent and the bridge', lambda g: (
+                    self.precedent(g, '13292.7', 'we_may_withhold_rent', 'our_tenancy'),
+                    self.bridge(g, '13292.12', 'we_may_withhold_rent', 'our_tenancy')))):
+            with self.subTest(case=name):
+                g = copy.deepcopy(GOLD)
+                plant(g)
+                self.check(g, [])
+
+    def test_pc2_a_conclusion_reused_for_another_case(self):
+        # One S for two current cases (D186: an exception that names one leaves it standing through the other's
+        # application): refused at each, naming the other; a third instance names only those of another case.
+        g = copy.deepcopy(GOLD)
+        a = self.precedent(g, '13292.7', 'tenants_may_withhold_rent', 'our_tenancy')
+        b = self.precedent(g, '13292.12', 'tenants_may_withhold_rent', 'their_tenancy')
+        self.check(g, [self.refused('13292.7', a, 'S', 'tenants_may_withhold_rent', 'our_tenancy', (b, 'S', 'their_tenancy')),
+                       self.refused('13292.12', b, 'S', 'tenants_may_withhold_rent', 'their_tenancy', (a, 'S', 'our_tenancy'))])
+        self.assertEqual(self.refused('13292.7', a, 'S', 'tenants_may_withhold_rent', 'our_tenancy', (b, 'S', 'their_tenancy')),
+                         f'13292.7: R24 {a} binds S to tenants_may_withhold_rent, its conclusion about the case our_tenancy, '
+                         f'but {b} binds S to it for the case their_tenancy: bind each case\'s conclusion to an atom of its '
+                         'own, never to one that another case shares, and name each case with one atom (guidelines §3.2; '
+                         'D024, D186)')
+        c = self.precedent(g, '13292.11', 'tenants_may_withhold_rent', 'their_tenancy', c='tribunal_case')
+        self.check(g, [self.refused('13292.7', a, 'S', 'tenants_may_withhold_rent', 'our_tenancy',
+                                    (c, 'S', 'their_tenancy'), (b, 'S', 'their_tenancy')),
+                       self.refused('13292.12', b, 'S', 'tenants_may_withhold_rent', 'their_tenancy', (a, 'S', 'our_tenancy')),
+                       self.refused('13292.11', c, 'S', 'tenants_may_withhold_rent', 'their_tenancy', (a, 'S', 'our_tenancy'))])
+        # In one record, so too.
+        g = copy.deepcopy(GOLD)
+        a = self.precedent(g, '13292.7', 'tenants_may_withhold_rent', 'our_tenancy')
+        b = self.precedent(g, '13292.7', 'tenants_may_withhold_rent', 'their_tenancy')
+        self.check(g, [self.refused('13292.7', a, 'S', 'tenants_may_withhold_rent', 'our_tenancy', (b, 'S', 'their_tenancy')),
+                       self.refused('13292.7', b, 'S', 'tenants_may_withhold_rent', 'their_tenancy', (a, 'S', 'our_tenancy'))])
+
+    def test_pc3_crossed_distinct_atoms(self):
+        # The review's case: a similarity for our_tenancy combined with has_conclusion(R,they_may_withhold_rent), the
+        # conclusion that their_tenancy's own precedent binds, or that their exceptional case's bridge ties to their
+        # tenancy by case_of: refused at both, since which of the two is crossed no binding says.
+        g = copy.deepcopy(GOLD)
+        a = self.precedent(g, '13292.7', 'they_may_withhold_rent', 'our_tenancy')
+        b = self.precedent(g, '13292.12', 'they_may_withhold_rent', 'their_tenancy')
+        self.check(g, [self.refused('13292.7', a, 'S', 'they_may_withhold_rent', 'our_tenancy', (b, 'S', 'their_tenancy')),
+                       self.refused('13292.12', b, 'S', 'they_may_withhold_rent', 'their_tenancy', (a, 'S', 'our_tenancy'))])
+        g = copy.deepcopy(GOLD)
+        a = self.precedent(g, '13292.7', 'they_may_withhold_rent', 'our_tenancy')
+        b = self.bridge(g, '13292.12', 'they_may_withhold_rent', 'their_tenancy')
+        self.check(g, [self.refused('13292.7', a, 'S', 'they_may_withhold_rent', 'our_tenancy', (b, 'C', 'their_tenancy')),
+                       self.refused('13292.12', b, 'C', 'they_may_withhold_rent', 'their_tenancy', (a, 'S', 'our_tenancy'))])
+
+    def test_pc4_a_crossing_no_binding_shows(self):
+        # What no record check can see: our tenancy's precedent concluding their conclusion, and theirs ours, with no
+        # other binding of either. Each S is bound for one case, and nothing in the formulas or the bindings says which
+        # case an atom is about; only a formula of exception_to_rule that names C2 with S would make the crossing a
+        # premise of the record, which a reply can attack and this rule read. It passes: pinned, not endorsed.
+        g = copy.deepcopy(GOLD)
+        self.precedent(g, '13292.7', 'they_may_withhold_rent', 'our_tenancy')
+        self.precedent(g, '13292.12', 'we_may_withhold_rent', 'their_tenancy')
+        self.check(g, [])
+
+    def test_pc5_the_established_rules_conclusion_through_the_bridge(self):
+        # The established rule's C, as the bridge's case_of(C,X) ties it to the case at hand, is one case's too (D024,
+        # OC19): two exceptional cases whose bridges share one C are refused at each.
+        g = copy.deepcopy(GOLD)
+        a = self.bridge(g, '13292.7', 'tenants_may_withhold_rent', 'our_tenancy')
+        b = self.bridge(g, '13292.12', 'tenants_may_withhold_rent', 'their_tenancy')
+        self.check(g, [self.refused('13292.7', a, 'C', 'tenants_may_withhold_rent', 'our_tenancy', (b, 'C', 'their_tenancy')),
+                       self.refused('13292.12', b, 'C', 'tenants_may_withhold_rent', 'their_tenancy', (a, 'C', 'our_tenancy'))])
+
+    def test_pc6_an_established_rule_names_no_case(self):
+        # An established rule that concludes a precedent's S, in the same record or another, is not refused: it names no
+        # case (its C is about the case at hand, which only the bridge's case_of names), and it may be the rule applied to
+        # the current case itself, beside its precedent, which §3.2 allows.
+        for at in ('13292.7', '13292.12'):
+            with self.subTest(established_rule_in=at):
+                g = copy.deepcopy(GOLD)
+                self.precedent(g, '13292.7', 'we_may_withhold_rent', 'our_tenancy')
+                plant_instance(g, at, 'established_rule', {'C': 'we_may_withhold_rent', 'R': 'heating_rule'})
+                self.check(g, [])
+
+
+class PopularOpinionReason(unittest.TestCase):
+    """R25 (D011; proposal D186; guidelines §8 item 6; the D047 review of change 6, round 3, D186 6): popular opinion's
+    reason has its parent in the record. The premise reason_in_favor(A) of bridge_from_popular_opinion, whatever its
+    status, and a supplied premise reason_in_favor(A) of any other instance, is the conclusion of a secondary
+    popular_opinion instance of the same record, for the same A: refused when there is none, when the record's
+    popular_opinion is for another A, or is in another record, or is primary; accepted with its parent, a premise the
+    claim states or cites not read (cases PO1-PO6). The instances are planted in 13292.7's record, examples of our own
+    (the engine's, change6_test.go)."""
+
+    REASON = 'reason_in_favor(tap_water_safe)'
+
+    def bridged(self, why=''):
+        return (f"R25 {{}} is popular opinion's bridge, but no secondary popular_opinion instance of 13292.7 concludes its "
+                f"premise {self.REASON}{why}: the bridge carries the reason that the claim's own popular_opinion instance "
+                'concludes, and is never counted beside it (D011; guidelines §8 item 6)')
+
+    def supplied(self, why=''):
+        return (f"R25 {{}}'s premise {self.REASON} is supplied, but no secondary popular_opinion instance of 13292.7 "
+                f'concludes it{why}: popular_opinion is the one scheme that concludes reason_in_favor(A), so a supplied '
+                "reason for A is the conclusion of the claim's own popular_opinion instance (D011; guidelines §8 item 6)")
+
+    def popular(self, g, a='tap_water_safe', cid='13292.7', primary=False):
+        return plant_instance(g, cid, 'popular_opinion', {'A': a}, primary=primary)['id']
+
+    def bridge(self, g, a='tap_water_safe', status=None):
+        return plant_instance(g, '13292.7', 'bridge_from_popular_opinion', {'A': a}, status=status)['id']
+
+    def step(self, g, status='supplied', cite=None):
+        """An Other step from the reason to A, as a released record codes one: its premise reason_in_favor(A)."""
+        ins = plant_instance(g, '13292.7', 'other', premises=[('premise', self.REASON)], conclusion='tap_water_safe',
+                             status={self.REASON: status})
+        if cite:
+            ins['premises'][0]['cite'] = cite
+        return ins['id']
+
+    def check(self, g, want):
+        code, errors, out = run(g)
+        self.assertNotIn('Traceback', out)
+        self.assertEqual((code, errors), (1 if want else 0, want), out)
+
+    def test_po1_the_reason_with_its_parent(self):
+        # The bridge and its secondary popular_opinion for the same A pass, the premise written with spaces too; so
+        # does an Other step from a supplied reason, with its parent.
+        g = copy.deepcopy(GOLD)
+        self.popular(g)
+        self.bridge(g)
+        self.check(g, [])
+        inst(g, '13292.7#3')['premises'][0]['formula'] = 'reason_in_favor( tap_water_safe )'
+        self.check(g, [])
+        g = copy.deepcopy(GOLD)
+        self.popular(g)
+        self.step(g)
+        self.check(g, [])
+
+    def test_po2_no_parent(self):
+        g = copy.deepcopy(GOLD)
+        b = self.bridge(g)
+        self.check(g, ['13292.7: ' + self.bridged().format(b)])
+        g = copy.deepcopy(GOLD)
+        o = self.step(g)
+        self.check(g, ['13292.7: ' + self.supplied().format(o)])
+
+    def test_po3_a_parent_for_another_a_or_in_another_record(self):
+        # The record's popular_opinion argues for another A: refused, naming it and what it concludes.
+        g = copy.deepcopy(GOLD)
+        p = self.popular(g, a='warm_greeting_eases')
+        b = self.bridge(g)
+        self.check(g, ['13292.7: ' + self.bridged(f' ({p} concludes reason_in_favor(warm_greeting_eases))').format(b)])
+        g = copy.deepcopy(GOLD)
+        p = self.popular(g, a='warm_greeting_eases')
+        o = self.step(g)
+        self.check(g, ['13292.7: ' + self.supplied(f' ({p} concludes reason_in_favor(warm_greeting_eases))').format(o)])
+        # Another claim's popular_opinion is not the claim's own: the bridge counts its own claim's argument once.
+        g = copy.deepcopy(GOLD)
+        self.popular(g, cid='13292.12')
+        b = self.bridge(g)
+        self.check(g, ['13292.7: ' + self.bridged().format(b)])
+
+    def test_po4_the_parent_is_secondary(self):
+        # A popular_opinion that is the claim's primary instance, the bridge beside it: refused, whatever else its
+        # primary conclusion makes of the claim's role.
+        g = copy.deepcopy(GOLD)
+        for x in item(g, '13292.7')['instances']:
+            x['primary'] = False
+        p = self.popular(g, primary=True)
+        b = self.bridge(g)
+        code, errors, out = run(g)
+        self.assertEqual(code, 1, out)
+        self.assertIn('13292.7: ' + self.bridged(f' ({p}, which concludes it, is primary)').format(b), errors)
+        self.assertTrue(all(e.startswith('13292.7: ') for e in errors), errors)
+
+    def test_po5_a_reason_the_claim_states_or_cites(self):
+        # Only a supplied reason is read in another scheme: one the claim states, or cites from another claim (R19), has
+        # no parent to find. A bridge's premise needs its parent whatever its status.
+        for status, cite in (('explicit', None), ('inferred', '13292.12')):
+            with self.subTest(status=status):
+                g = copy.deepcopy(GOLD)
+                self.step(g, status, cite)
+                self.check(g, [])
+        g = copy.deepcopy(GOLD)
+        b = self.bridge(g, status={self.REASON: 'explicit'})
+        self.check(g, ['13292.7: ' + self.bridged().format(b)])
+
+    def test_po6_popular_opinion_alone_concludes_the_reason(self):
+        # R25 names popular_opinion as the parent, since it is walton.yml's one scheme that concludes reason_in_favor(A),
+        # and the bridge its one scheme with that premise: a scheme added to either is R25's to read.
+        concludes = sorted(k for k, s in SCHEMES.items() if any(re.match(r'reason_in_favor\(', f) for f in s['conclusions']))
+        takes = sorted(k for k, s in SCHEMES.items()
+                       if any(re.match(r'reason_in_favor\(', f) for f in (s.get('premises') or []) + (s.get('assumptions') or [])))
+        self.assertEqual((concludes, takes), (['popular_opinion'], ['bridge_from_popular_opinion']))
+
+
+def reported_lines(out):
+    """validate.py's REPORTED lines, R26's findings where it is not asked for as an error, without their indent: as
+    many as its heading counts. [] when it reports nothing."""
+    lines = out.splitlines()
+    at = [k for k, line in enumerate(lines) if line.startswith('REPORTED (')]
+    if not at:
+        return []
+    block = []
+    for line in lines[at[0] + 1:]:
+        if not line.startswith('  '):
+            break
+        block.append(line[2:])
+    assert len(at) == 1 and re.match(r'REPORTED \((\d+)\)', lines[at[0]]).group(1) == str(len(block)), out
+    return block
+
+
+class GenericSteps(unittest.TestCase):
+    """R26 (D138; guidelines §6 item 3, §8 R6.1): a backing or an amendment takes no generic step over its own argument.
+    A record whose role is premise_backing or action_amendment, of either polarity, or a cq_answer for a premise of its
+    target (polarity for), whose primary instance is a defeasible_modus_ponens or other step that takes as a premise the
+    conclusion of another of its instances, one with a scheme of its own, is REPORTED once, naming both, and passes; with
+    --d138-steps it is refused (cases GS1-GS3). An attack's step is D138's, and a defence's at an exception R8's: not read
+    (GS4); nor is a step from what no such instance concludes, defeasible_modus_ponens's conditional not read (GS5), nor
+    one over a none, other or generic instance (GS6). Every case is checked with and without the flag, and the gold
+    passes both ways, reporting nothing (GS7). The instances are planted in the gold, the record's own made secondary;
+    examples of our own (the engine's, rules_f20_test.go)."""
+
+    OWN = {'A': 'beef_impact_greater', 'C': 'tax_beef_higher'}  # rule_prescriptive's bindings, concluding GROUND
+    GROUND = 'is_required(tax_beef_higher)'
+
+    def lift(self, g, cid, concl, step='defeasible_modus_ponens', own='rule_prescriptive', ground=None):
+        """In cid's record, its instances made secondary: the claim's own argument (a rule_prescriptive instance, or one
+        of own's scheme that concludes GROUND) and, as the primary instance, a generic step of step's scheme from ground
+        (GROUND unless it is given) to concl. Returns the step's id and the own instance's."""
+        ground = ground or self.GROUND
+        for x in item(g, cid)['instances']:
+            x['primary'] = False
+        if own == 'rule_prescriptive':
+            o = plant_instance(g, cid, own, self.OWN)
+        elif own == 'defeasible_modus_ponens':
+            o = plant_instance(g, cid, own, {'A': 'card_paid', 'B': self.GROUND})
+        else:
+            o = plant_instance(g, cid, own, premises=[('premise', 'card_paid')] if own == 'other' else [],
+                               conclusion=self.GROUND)
+        if step == 'defeasible_modus_ponens':
+            s = plant_instance(g, cid, step, {'A': ground, 'B': concl}, primary=True)
+        else:
+            s = plant_instance(g, cid, 'other', premises=[('premise', ground)], conclusion=concl, primary=True)
+        return s['id'], o['id']
+
+    def message(self, cid, step, own, w='defeasible_modus_ponens'):
+        return (f'{cid}: R26 {step} is a generic step ({w}) over its own instance {own} (rule_prescriptive), whose '
+                f'conclusion {self.GROUND} it takes as a premise: a backing or an amendment takes no step; its own argument '
+                'is the primary instance (D138; guidelines §6 item 3, §8 R6.1)')
+
+    def check(self, g, want):
+        """validate.py passes g with R26's findings want REPORTED, and no error; with --d138-steps it refuses them, the
+        same lines its errors, and reports nothing."""
+        code, errors, out = run(g)
+        self.assertNotIn('Traceback', out)
+        self.assertEqual((code, errors, reported_lines(out)), (0, [], want), out)
+        code, errors, out = run(g, args=['--d138-steps'])
+        self.assertNotIn('Traceback', out)
+        self.assertEqual((code, errors, reported_lines(out)), (1 if want else 0, want, []), out)
+
+    def test_gs1_a_backings_step(self):
+        # A premise_backing whose primary instance is a generic step from its own argument's conclusion to the premise
+        # it backs, defeasible_modus_ponens or other, the step's premise written with spaces too.
+        for w in ('defeasible_modus_ponens', 'other'):
+            with self.subTest(step=w):
+                g = copy.deepcopy(GOLD)
+                s, o = self.lift(g, '13292.3', 'good(reduced_unhealthy_meat_consumption)', step=w)
+                self.check(g, [self.message('13292.3', s, o, w)])
+        self.assertEqual(self.message('13292.3', '13292.3#3', '13292.3#2'),
+                         '13292.3: R26 13292.3#3 is a generic step (defeasible_modus_ponens) over its own instance '
+                         '13292.3#2 (rule_prescriptive), whose conclusion is_required(tax_beef_higher) it takes as a premise: '
+                         'a backing or an amendment takes no step; its own argument is the primary instance (D138; '
+                         'guidelines §6 item 3, §8 R6.1)')
+        g = copy.deepcopy(GOLD)
+        s, o = self.lift(g, '13292.3', 'good(reduced_unhealthy_meat_consumption)')
+        for pm in inst(g, s)['premises']:
+            if pm['formula'] == self.GROUND:
+                pm['formula'] = 'is_required( tax_beef_higher )'
+        self.check(g, [self.message('13292.3', s, o)])
+
+    def test_gs2_an_answer_for_a_premise(self):
+        # A cq_answer for a premise of its target (polarity for) is a backing (§8, R6.1).
+        g = copy.deepcopy(GOLD)
+        s, o = self.lift(g, '13292.141', 'causes(meat_production,significant_ghg_emissions)')
+        self.check(g, [self.message('13292.141', s, o)])
+
+    def test_gs3_an_amendments_step(self):
+        # An amendment is coded for its amended action with its own scheme (OC6), whether it is for its target
+        # (13292.46) or against it (13292.190).
+        for cid, concl in (('13292.46', 'should_be_performed(tax_meat)'), ('13292.190', '¬should_be_performed(tax_meat)')):
+            with self.subTest(claim=cid):
+                g = copy.deepcopy(GOLD)
+                s, o = self.lift(g, cid, concl)
+                self.check(g, [self.message(cid, s, o)])
+
+    def test_gs4_an_attack_and_a_defence_at_an_exception_take_their_step(self):
+        # D138 wants an attack's step: a rebuttal's, to the opposite of its target's conclusion, and a premise attack's,
+        # to its premise's negation (R22), as the gold's 13292.29 and 13292.233 have theirs. A defence at an exception
+        # (a cq_answer for it) steps to the exception's negation (R8; §7, R5.4). None is read.
+        for cid, concl in (('13292.5', '¬should_be_performed(tax_meat)'),
+                           ('13292.204', '¬brings_about(tax_meat,starvation_from_reduced_meat_access)')):
+            with self.subTest(claim=cid):
+                g = copy.deepcopy(GOLD)
+                self.lift(g, cid, concl)
+                self.check(g, [])
+        g = copy.deepcopy(GOLD)
+        item(g, '13292.182')['role']['polarity'] = 'for'
+        self.lift(g, '13292.182', '¬interference(reduced_meat_consumption,more_anemia_cases)')
+        self.check(g, [])
+
+    def test_gs5_a_step_from_what_no_instance_concludes(self):
+        # A backing's defeasible_modus_ponens from a ground that no instance of the record concludes, its own argument
+        # concluding another formula, is not read; nor is the step's conditional, which an instance of the record
+        # concludes here (an established rule that a card payment is recorded): the ground is its premise read.
+        g = copy.deepcopy(GOLD)
+        self.lift(g, '13292.3', 'good(reduced_unhealthy_meat_consumption)', ground='card_paid')
+        self.check(g, [])
+        g = copy.deepcopy(GOLD)
+        for x in item(g, '13292.3')['instances']:
+            x['primary'] = False
+        plant_instance(g, '13292.3', 'established_rule', {'R': 'payment_rule', 'C': 'defeasibly_implies(card_paid,payment_recorded)'})
+        plant_instance(g, '13292.3', 'defeasible_modus_ponens', {'A': 'card_paid', 'B': 'payment_recorded'}, primary=True)
+        self.check(g, [])
+
+    def test_gs6_a_step_over_a_none_other_or_generic_instance(self):
+        # The instance whose conclusion the step takes is the claim's own argument only when it has a scheme of its own:
+        # a bare assertion (none), an other step or a defeasible_modus_ponens step is none.
+        for own in ('none', 'other', 'defeasible_modus_ponens'):
+            with self.subTest(own=own):
+                g = copy.deepcopy(GOLD)
+                self.lift(g, '13292.3', 'good(reduced_unhealthy_meat_consumption)', own=own)
+                self.check(g, [])
+
+    def test_gs7_the_gold_and_the_flag(self):
+        # The gold reports nothing and passes with the flag too: its two generic steps over a claim's own argument are
+        # attacks' (13292.29, a rebuttal, and 13292.233, an answer against a premise). The OK line names R26 only when it
+        # is asked for. Two records' findings are reported in the file's order, counted in the heading.
+        for args in ([], ['--d138-steps']):
+            with self.subTest(args=args):
+                code, errors, out = run(GOLD, args=args)
+                self.assertEqual((code, errors, reported_lines(out)), (0, [], []), out)
+                self.assertEqual(('R26 ' in out.splitlines()[-1], out.splitlines()[-1].startswith('OK: ')), (bool(args), True), out)
+        g = copy.deepcopy(GOLD)
+        a = self.lift(g, '13292.3', 'good(reduced_unhealthy_meat_consumption)')
+        b = self.lift(g, '13292.46', 'should_be_performed(tax_meat)')
+        self.check(g, [self.message('13292.46', *b), self.message('13292.3', *a)])
+        code, errors, out = run(g)
+        self.assertIn('\nREPORTED (2), not refused: R26, which records made before it were not held to (--d138-steps '
+                      'refuses them; docs/annotation-records.md §10):\n  13292.46: R26 ', out)
 
 
 if __name__ == '__main__':

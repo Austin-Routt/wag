@@ -8,6 +8,7 @@ import (
 
 	caes "github.com/carneades/carneades-4/src/engine/caes"
 
+	"github.com/yourorg/wag/data"
 	"github.com/yourorg/wag/internal/carneades"
 	"github.com/yourorg/wag/internal/nascq"
 )
@@ -118,6 +119,75 @@ func TestInvariantsHoldInRandomPlay(t *testing.T) {
 	}
 }
 
+// newInvariantGame is a game on the data the game ships (package data), made
+// as the server makes one (server.Data.Load, then NewGame): with the extended
+// schemes if extended, and with the default profile, which every game made
+// since step C5.2 has, if profile.
+func newInvariantGame(t *testing.T, profile, extended bool, players ...string) *GameState {
+	t.Helper()
+	ad, err := carneades.NewAdapterFromYAML(data.CoreYAML)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, err := nascq.LoadFromBytes(data.SchemesJSON, data.CQsJSON, data.EdgesJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if extended {
+		if err := ad.AddTheory(data.ExtendedYAML); err != nil {
+			t.Fatal(err)
+		}
+		if err := n.Extend(data.ExtendedNASCQ); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cfg := DefaultGameConfig()
+	cfg.MaxTurns = 12
+	if profile {
+		cfg.Profile = DefaultProfile()
+	}
+	return NewGame(cfg, ad, n, players)
+}
+
+// The invariants hold in random play on the data the game ships, with and
+// without the default profile and the extended schemes, as on the data
+// frozen before step C5.2 (TestInvariantsHoldInRandomPlay), which until the
+// review of 24 December 2026 (CODE-6) was the only data played so. A few
+// games each, for the package's time (an extended game takes about five
+// seconds); the review's 80 games of these four found no violation.
+func TestInvariantsHoldInRandomPlayOnTheShippedData(t *testing.T) {
+	for _, f := range []struct {
+		name              string
+		profile, extended bool
+		games             int
+	}{
+		{"shipped", false, false, 5},
+		{"shipped, with the default profile", true, false, 5},
+		{"shipped and extended", false, true, 2},
+		{"shipped and extended, with the default profile", true, true, 2},
+	} {
+		t.Run(f.name, func(t *testing.T) {
+			games := f.games
+			if testing.Short() {
+				games = 1
+			}
+			for i := 0; i < games; i++ {
+				t.Run(fmt.Sprintf("seed %d", i), func(t *testing.T) {
+					gs := newInvariantGame(t, f.profile, f.extended, "A", "B", "C")
+					playCheckingInvariants(t, gs, []Agent{
+						NewRandomAgent("A", int64(i), 0.05, 0.3),
+						NewRandomAgent("B", int64(i+1000), 0.05, 0.3),
+						NewRandomAgent("C", int64(i+2000), 0.05, 0.3),
+					})
+					if len(gs.Adapter.Graph.Arguments) == 0 {
+						t.Errorf("fixture: the game made no argument (%d moves)", len(gs.MoveHistory))
+					}
+				})
+			}
+		})
+	}
+}
+
 // The batch statistics add up: wins by seat plus ties is the number of games,
 // the move kinds count every accepted move.
 func TestBatchStatisticsAddUp(t *testing.T) {
@@ -140,10 +210,30 @@ func TestBatchStatisticsAddUp(t *testing.T) {
 
 // The invariants include admission: an argument play made, changed so that it
 // is no longer an instance of its scheme, is reported, and so are
-// contradictory assumptions.
+// contradictory assumptions; on the data frozen before step C5.2, and, since
+// the review of 24 December 2026 (CODE-6), on the data the game ships, with
+// the extended schemes too.
 func TestInvariantsReportWhatIsNotAdmitted(t *testing.T) {
+	for _, f := range []struct {
+		name string
+		game func(t *testing.T) *GameState
+	}{
+		{"the frozen data, every CQ asking every scheme", func(t *testing.T) *GameState {
+			return newShippedGame(t, everyCQAsksEverySchemeEdges(t), "A", "B")
+		}},
+		{"the shipped data", func(t *testing.T) *GameState { return newInvariantGame(t, true, false, "A", "B") }},
+		{"the shipped and extended data", func(t *testing.T) *GameState { return newInvariantGame(t, true, true, "A", "B") }},
+	} {
+		t.Run(f.name, func(t *testing.T) { testNotAdmittedIsReported(t, f.game) })
+	}
+}
+
+// testNotAdmittedIsReported plays games of the fixture until one makes a main
+// argument with premises, makes it no instance of its scheme, and requires
+// the invariants to report it, then contradictory assumptions.
+func testNotAdmittedIsReported(t *testing.T, game func(t *testing.T) *GameState) {
 	for seed := int64(0); seed < 40; seed++ {
-		gs := newShippedGame(t, everyCQAsksEverySchemeEdges(t), "A", "B")
+		gs := game(t)
 		playCheckingInvariants(t, gs, []Agent{NewRandomAgent("A", seed, 0.05, 0.3), NewRandomAgent("B", seed+1000, 0.05, 0.3)})
 		ag := gs.Adapter.Graph
 		for _, id := range carneades.SortedKeys(ag.Arguments) {
@@ -159,7 +249,7 @@ func TestInvariantsReportWhatIsNotAdmitted(t *testing.T) {
 				t.Fatalf("argument %s with premise %s: %s", id, unrelated.Id, joined)
 			}
 			// Contradictory assumptions, on a fresh game.
-			gs = newShippedGame(t, prevEdges, "A", "B")
+			gs = game(t)
 			gs.Adapter.Graph.Assumptions = append(gs.Adapter.Graph.Assumptions, "p", "¬p")
 			if joined := fmt.Sprint(gs.CheckInvariants()); !strings.Contains(joined, "the assumptions are not consistent") {
 				t.Fatalf("contradictory assumptions: %s", joined)
